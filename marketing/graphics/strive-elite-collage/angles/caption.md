@@ -2,14 +2,14 @@
 
 Posted with the eight slides in angles/ (01 to 08, posting order).
 
-Maryland talks a lot. Virginia's pulling up to settle it.
+Maryland been talking. Virginia's pulling up.
 
-The Strive Elite 5v5. Monday, Dec 21 at SoFive Columbia. $3,000 cash to the team that wins it all.
+Strive Elite 5v5. Monday, Dec 21. SoFive Columbia. $3,000 cash to whoever runs it.
 
-32 teams. 3 games minimum for every team. Every game recorded and covered by the biggest soccer platforms, so nobody gets to say it didn't happen.
+32 teams. 3 games minimum, every one on camera. The biggest soccer pages are covering it, so no "we would've won" in the group chat after.
 
-Max 10 players a team, all 21 and under. Early bird is $450 a team through Dec 4, then $550. Registration closes Dec 5.
+Max 10 deep, all 21 and under. Early bird $450 a team till Dec 4. $550 after that. Doors close Dec 5.
 
-Register at thestriveapp.com/5v5 (link in bio). Follow @strivesoccerfc, the schedule drops here a week before.
+Link in bio. Lock your squad in, then follow @strivesoccerfc for the schedule.
 
-Pick your side.
+Pick a side.

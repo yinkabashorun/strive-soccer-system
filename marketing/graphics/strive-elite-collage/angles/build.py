@@ -153,14 +153,14 @@ CLOSE = dict(bg=STAD, css="""
 <img class="tro" src="../trophy/photo-trophy-short.png">
 <div class="fade" style="height:520px"></div>
 <div class="row" style="top:900px;font-size:26px;letter-spacing:6px;color:#e9d9ad">MARYLAND VS VIRGINIA. <b style="color:#efd287">PICK YOUR SIDE.</b></div>
-<div class="row" style="top:950px;font-size:28px">32 teams. Max 10 players a team. 3 games minimum, all recorded.</div>
+<div class="row" style="top:950px;font-size:28px">Max 10 players a team. 3 games minimum, all recorded.</div>
 <div class="row" style="top:995px;font-size:30px"><b style="color:#efd287">Early bird $450 a team through Dec 4.</b> $550 on Dec 5.</div>
 <div class="row" style="top:1040px;font-size:30px">Follow <b style="color:#efd287">@strivesoccerfc</b> for the schedule.</div>
 """)
 SWIPE = ('<div style="position:absolute;left:56px;right:120px;bottom:56px;z-index:30;display:flex;justify-content:flex-end;'
          'font-family:Inter;font-weight:600;font-size:20px;letter-spacing:6px;color:#cfc2a0">'
          '<span style="color:#c8a858">SWIPE &rarr;</span></div>')
-FULL = ('<div class="foot" style="bottom:44px;height:auto"><div class="prize"><b>$3,000</b> CASH<span style="color:#c8a858;margin:0 18px">•</span>32 TEAMS</div>'
+FULL = ('<div class="foot" style="bottom:44px;height:auto"><div class="prize"><b>$3,000</b> CASH<span style="color:#c8a858;margin:0 18px">•</span>FIRST 32 TEAMS</div>'
         '<div class="meta">MON, DEC 21<i>•</i>SOFIVE COLUMBIA</div><div class="url">THESTRIVEAPP.COM/5V5</div></div>')
 order = ['01', '02', '04', '06', '03', '05', '07']  # the carousel order: trap, backyard, all talk, group chat, wanted, prediction, 3 games
 for i, k in enumerate(order, 1):

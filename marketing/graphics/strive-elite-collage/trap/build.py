@@ -77,11 +77,11 @@ pages['04'] = dict(bg='', css="""
 .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 55%;display:block}
 .lab{position:absolute;left:60px;top:140px;z-index:12;font-family:'Inter';font-weight:700;font-size:22px;letter-spacing:7px;color:#c8a858}
 """, body="""
-<div class="lab">LAST YEAR'S CHAMPIONS</div>
+<div class="lab">LAST YEAR'S CHAMPIONS<span style="color:#f1e9d6;margin-left:18px">BROKE BALLERS FC</span></div>
 <div class="ph"><img src="../champs/broke-ballers-crop.jpg"></div>
 <div class="big white" style="top:890px;font-size:118px;white-space:nowrap">WHO KNOCKS</div>
 <div class="big gold" style="top:996px;font-size:118px;white-space:nowrap">THEM OFF?</div>
-<div class="line" style="top:1130px;font-size:28px">Broke Ballers FC. Northern Virginia high schoolers. <b style="color:#efd287">They're back.</b></div>
+<div class="line" style="top:1130px;font-size:28px">Last year they were high schoolers from NoVA. <b style="color:#efd287">Now they're back.</b></div>
 <div class="line" style="top:1176px;font-size:28px">Does a Virginia or a Maryland team win it this time?</div>""")
 
 pages['05'] = dict(bg=STAD, css="""

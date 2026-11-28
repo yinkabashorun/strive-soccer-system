@@ -81,7 +81,7 @@ pages['04'] = dict(bg='', css="""
 <div class="ph"><img src="../champs/broke-ballers-crop.jpg"></div>
 <div class="big white" style="top:890px;font-size:118px;white-space:nowrap">WHO KNOCKS</div>
 <div class="big gold" style="top:996px;font-size:118px;white-space:nowrap">THEM OFF?</div>
-<div class="line" style="top:1130px;font-size:28px">Last year they were high schoolers from NoVA. <b style="color:#efd287">Now they're back.</b></div>
+<div class="line" style="top:1130px;font-size:28px">Last year's champs were high schoolers from NoVA. <b style="color:#efd287">Now they're back.</b></div>
 <div class="line" style="top:1176px;font-size:28px">Does a Virginia or a Maryland team win it this time?</div>""")
 
 pages['05'] = dict(bg=STAD, css="""

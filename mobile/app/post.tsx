@@ -31,7 +31,7 @@ import type { PostedView } from "@/social-view";
 import { QuoteRow } from "@/QuoteRow";
 import { ScaledCard, type CardView } from "@/SessionCard";
 import { useInstagram } from "@/use-instagram";
-import { Body, Button, Card, Eyebrow, Head, Icon, Label, Press } from "@/ui";
+import { Body, Button, Card, Eyebrow, Hairline, Head, Icon, Label, Press } from "@/ui";
 import { color, font } from "@/theme";
 
 // TRAINING, TIMED BETWEEN TWO PHOTOS (Coach Yinka, Nov 25 2026: "a pic
@@ -170,23 +170,32 @@ function Kinds({ kind, onPick }: { kind: Kind; onPick: (k: Kind) => void }) {
   );
 }
 
+// WHAT GOES ON THE CARD, right under it: what they worked on, and a quote
+// one tap away, in one card. Both are on the first screen, above the two
+// buttons, on every iPhone: the simulator's first picture of this screen
+// (Nov 28 2026) had "Add a quote" below the buttons, where nobody would
+// find it. Everything else on the page comes after these two.
 function Note({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <>
-      <TextInput
-        style={styles.note}
-        value={value}
-        onChangeText={(v) => onChange(v.replace(/[\r\n]+/g, " "))}
-        placeholder="What did you work on?"
-        placeholderTextColor={color.faint}
-        maxLength={CAPTION_MAX}
-        returnKeyType="done"
-        accessibilityLabel="One line about your training"
-      />
-      <Body dim size={12} style={{ marginTop: 10 }}>
-        {POST_RULES_LINE}
-      </Body>
-    </>
+    <TextInput
+      style={styles.note}
+      value={value}
+      onChangeText={(v) => onChange(v.replace(/[\r\n]+/g, " "))}
+      placeholder="What did you work on?"
+      placeholderTextColor={color.faint}
+      maxLength={CAPTION_MAX}
+      returnKeyType="done"
+      accessibilityLabel="One line about your training"
+    />
+  );
+}
+
+// What a post is and who sees it: the last thing on the page.
+function Rules() {
+  return (
+    <Body dim size={12} style={{ marginTop: 6 }}>
+      {POST_RULES_LINE}
+    </Body>
   );
 }
 
@@ -531,7 +540,7 @@ function ClockPost({ go }: { go: boolean }) {
             before you took this photo?" sitting here: "this is unclear".) */}
         {finishUri ? (
           <ScaledCard
-            height={height * 0.33}
+            height={height * 0.31}
             maxWidth={width - 40}
             cardRef={cardRef}
             face={face}
@@ -541,6 +550,12 @@ function ClockPost({ go }: { go: boolean }) {
             }}
           />
         ) : null}
+        <Card style={{ marginTop: 16, padding: 0 }}>
+          <Note value={caption} onChange={setCaption} />
+          <Hairline />
+          <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
+        </Card>
+        {gym ? <Kinds kind={kind} onPick={setKind} /> : null}
         {/* Forgot to stop the clock: time comes OFF, five minutes a tap. */}
         {lessOpen ? (
           <Body dim size={13.5} style={{ marginTop: 14 }}>
@@ -579,11 +594,6 @@ function ClockPost({ go }: { go: boolean }) {
             </Label>
           </Press>
         ) : null}
-        {gym ? <Kinds kind={kind} onPick={setKind} /> : null}
-        <Note value={caption} onChange={setCaption} />
-        <Card style={{ marginTop: 14, padding: 0 }}>
-          <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
-        </Card>
         <Press
           onPress={() => {
             setError(null);
@@ -598,6 +608,7 @@ function ClockPost({ go }: { go: boolean }) {
             {CLOCK_WORDS.retake}
           </Label>
         </Press>
+        <Rules />
       </FormScreen>
     );
   }
@@ -837,7 +848,7 @@ function SessionPost({ session }: { session: string }) {
     >
       {made ? (
         <ScaledCard
-          height={height * 0.33}
+          height={height * 0.31}
           maxWidth={width - 40}
           cardRef={cardRef}
           face={cardFace({ day: made.day, today: seedDay(), name: you?.name ?? me.data?.free?.name ?? "", minutes: made.minutes, kind: made.kind, note: caption, quoteId })}
@@ -849,16 +860,14 @@ function SessionPost({ session }: { session: string }) {
           <Image source={{ uri: photo.uri }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="Your training photo" />
         </View>
       )}
-      <Head size={36} style={{ marginTop: 18 }}>
-        Your session, your photo
-      </Head>
-      <Body dim style={{ marginTop: 10 }}>
-        Your time is already on your week.
-      </Body>
-      <Note value={caption} onChange={setCaption} />
-      <Card style={{ marginTop: 14, padding: 0 }}>
+      <Card style={{ marginTop: 16, padding: 0 }}>
+        <Note value={caption} onChange={setCaption} />
+        <Hairline />
         <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
       </Card>
+      <Body dim size={13.5} style={{ marginTop: 12, textAlign: "center" }}>
+        Your time is already on your week.
+      </Body>
       <Press
         onPress={() => {
           setPhoto(null);
@@ -871,6 +880,7 @@ function SessionPost({ session }: { session: string }) {
           Take another photo
         </Label>
       </Press>
+      <Rules />
     </FormScreen>
   );
 }
@@ -891,5 +901,5 @@ const styles = StyleSheet.create({
   chips: { flexDirection: "row", gap: 8, marginTop: 18 },
   chip: { flex: 1, minHeight: 64, borderRadius: 18, backgroundColor: color.fill2, borderWidth: 1, borderColor: color.line, alignItems: "center", justifyContent: "center" },
   chipOn: { backgroundColor: color.bone, borderColor: color.bone },
-  note: { marginTop: 14, minHeight: 54, borderRadius: 16, backgroundColor: color.fill2, borderWidth: 1, borderColor: color.line, paddingHorizontal: 16, color: color.bone, fontFamily: font.body, fontSize: 16 },
+  note: { minHeight: 56, paddingHorizontal: 18, color: color.bone, fontFamily: font.body, fontSize: 16 },
 });

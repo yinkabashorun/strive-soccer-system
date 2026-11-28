@@ -192,7 +192,7 @@ describe("the picture", () => {
     expect(card).toContain("<ScaledCard height={height * 0.42} maxWidth={width - 40}");
     // and on the post screen (the clock's post, a finished session's photo) it
     // sits over the line, the quote row and the two buttons
-    expect(code("mobile/app/post.tsx").match(/<ScaledCard\s+height=\{height \* 0\.33\}\s+maxWidth=\{width - 40\}\s+cardRef=\{cardRef\}/g)?.length).toBe(2);
+    expect(code("mobile/app/post.tsx").match(/<ScaledCard\s+height=\{height \* 0\.31\}\s+maxWidth=\{width - 40\}\s+cardRef=\{cardRef\}/g)?.length).toBe(2);
     // one scaled card for both screens
     expect(code("mobile/src/SessionCard.tsx")).toContain("const scale = Math.min(maxWidth / CARD_POINTS.width, height / CARD_POINTS.height);");
   });
@@ -252,6 +252,23 @@ describe("the buttons", () => {
     expect(ready).toContain("note: caption,");
     expect(ready).toContain("<QuoteRow quoteId={quoteId} onPick={setQuoteId} />");
     expect(ready).toContain("<Note value={caption} onChange={setCaption} />");
+    // WHAT GOES ON THE CARD SITS RIGHT UNDER IT, in one card, before anything
+    // else on the page: the simulator's first picture of this screen had "Add
+    // a quote" below the two buttons, out of sight (run #60, Nov 28 2026)
+    expect(ready).toMatch(/<Card style=\{\{ marginTop: 16, padding: 0 \}\}>\s*<Note value=\{caption\} onChange=\{setCaption\} \/>\s*<Hairline \/>\s*<QuoteRow quoteId=\{quoteId\} onPick=\{setQuoteId\} \/>\s*<\/Card>/);
+    const at = (x: string) => ready.indexOf(x);
+    expect(at("<ScaledCard")).toBeGreaterThan(-1);
+    expect(at("<ScaledCard")).toBeLessThan(at("<Note value="));
+    for (const later of ["{gym ? <Kinds", "{lessOpen ?", "{CLOCK_WORDS.retake}", "<Rules />"]) {
+      expect(at(later), later).toBeGreaterThan(at("<QuoteRow quoteId="));
+    }
+    // a finished session's photo is laid out the same way
+    const sessionScreen = post.slice(post.lastIndexOf("{made ? ("));
+    expect(sessionScreen).toMatch(/<Card style=\{\{ marginTop: 16, padding: 0 \}\}>\s*<Note value=\{caption\} onChange=\{setCaption\} \/>\s*<Hairline \/>\s*<QuoteRow/);
+    expect(sessionScreen.indexOf("<QuoteRow")).toBeLessThan(sessionScreen.indexOf("<Rules />"));
+    // the note is just the box; who sees a post is said last, once per screen
+    expect(post).toMatch(/function Note\([\s\S]{0,120}\) \{\s*return \(\s*<TextInput/);
+    expect(post.match(/<Rules \/>/g)?.length).toBe(2);
     // the quote list is one piece, shared with the card screen
     expect(card).toContain("<QuoteRow");
     expect(code("mobile/src/QuoteRow.tsx")).toContain("[null, ...QUOTES].map(");

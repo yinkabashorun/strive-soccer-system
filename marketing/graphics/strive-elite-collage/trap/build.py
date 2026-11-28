@@ -106,7 +106,8 @@ pages['05'] = dict(bg=STAD, css="""
  <div class="t"><b><i style="font-style:normal;color:#e23b3b;text-shadow:0 0 18px #e23b3b">&#9679;</i> REC</b><span>every game on camera</span></div>
  <div class="t"><b>$45</b><span>a player at early bird</span></div>
 </div>
-<div class="line" style="top:1050px;font-size:30px;color:#cfc2a0">Cash to the team that wins it all.</div>""")
+<div class="line" style="top:1030px;font-size:30px;color:#cfc2a0">Cash to the team that wins it all.</div>
+<div class="line" style="top:1080px;font-size:30px"><b style="color:#efd287">Max 10 players a team,</b> all 21 and under.</div>""")
 
 CLOSE = dict(bg=STAD, css="""
 .tro{position:absolute;left:50%;top:430px;height:440px;transform:translateX(-50%);z-index:8;
@@ -118,10 +119,9 @@ CLOSE = dict(bg=STAD, css="""
 <div class="big gold" style="top:316px;font-size:100px;white-space:nowrap">CALLING UP.</div>
 <img class="tro" src="../trophy/photo-trophy-short.png">
 <div class="fade" style="height:560px"></div>
-<div class="row" style="top:870px;font-size:30px">Captains, the link is in bio.</div>
-<div class="row" style="top:915px;font-size:30px"><b style="color:#efd287">Max 10 players a team,</b> all 21 and under.</div>
-<div class="row" style="top:960px;font-size:30px"><b style="color:#efd287">Early bird $450 a team through Dec 4.</b> $550 on Dec 5.</div>
-<div class="row" style="top:1008px;font-size:26px;letter-spacing:5px;color:#e9d9ad">VIRGINIA OR MARYLAND? VOTE IN THE COMMENTS.</div>
+<div class="row" style="top:880px;font-size:30px">Captains, the link is in bio.</div>
+<div class="row" style="top:930px;font-size:30px"><b style="color:#efd287">Early bird $450 a team through Dec 4.</b> $550 on Dec 5.</div>
+<div class="row" style="top:980px;font-size:26px;letter-spacing:5px;color:#e9d9ad">VIRGINIA OR MARYLAND? VOTE IN THE COMMENTS.</div>
 """)
 SWIPE = ('<div style="position:absolute;left:56px;right:120px;bottom:56px;z-index:30;display:flex;justify-content:flex-end;'
          'font-family:Inter;font-weight:600;font-size:20px;letter-spacing:6px;color:#cfc2a0">'

@@ -118,9 +118,10 @@ CLOSE = dict(bg=STAD, css="""
 <div class="big gold" style="top:316px;font-size:100px;white-space:nowrap">CALLING UP.</div>
 <img class="tro" src="../trophy/photo-trophy-short.png">
 <div class="fade" style="height:560px"></div>
-<div class="row" style="top:880px;font-size:30px">Captains, the link is in bio.</div>
-<div class="row" style="top:930px;font-size:30px"><b style="color:#efd287">Early bird $450 a team through Dec 4.</b> $550 on Dec 5.</div>
-<div class="row" style="top:980px;font-size:26px;letter-spacing:5px;color:#e9d9ad">VIRGINIA OR MARYLAND? VOTE IN THE COMMENTS.</div>
+<div class="row" style="top:870px;font-size:30px">Captains, the link is in bio.</div>
+<div class="row" style="top:915px;font-size:30px"><b style="color:#efd287">Max 10 players a team,</b> all 21 and under.</div>
+<div class="row" style="top:960px;font-size:30px"><b style="color:#efd287">Early bird $450 a team through Dec 4.</b> $550 on Dec 5.</div>
+<div class="row" style="top:1008px;font-size:26px;letter-spacing:5px;color:#e9d9ad">VIRGINIA OR MARYLAND? VOTE IN THE COMMENTS.</div>
 """)
 SWIPE = ('<div style="position:absolute;left:56px;right:120px;bottom:56px;z-index:30;display:flex;justify-content:flex-end;'
          'font-family:Inter;font-weight:600;font-size:20px;letter-spacing:6px;color:#cfc2a0">'

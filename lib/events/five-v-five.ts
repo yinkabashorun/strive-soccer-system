@@ -43,7 +43,8 @@ export const FIVE_V_FIVE = {
   registrationForm: "https://api.leadconnectorhq.com/widget/form/lHiFBnSdihwHaGDbeOBO",
   // From his form (read Nov 19): max 9 players, all 21 and under, two
   // jerseys of contrasting colors.
-  rosterMax: 9,
+  // Raised to 10 on Coach Yinka's word Nov 28: "Max 10 players per team".
+  rosterMax: 10,
   maxAge: 21,
 } as const;
 

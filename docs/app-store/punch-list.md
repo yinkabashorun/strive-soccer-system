@@ -99,7 +99,7 @@ left on it. What only a phone can show is `native-device-checklist.md`.
 | N6 | Saved passwords on sign-in (the app and the site name each other) | DONE Nov 25, for the next build. Not proven: the first archive with the new entitlement, and the phone offering the password |
 | N7 | App icon crisp, the whole logo inside the coin | DONE Nov 25 (`scripts/make-app-icon.py`). A vector logo from Coach Yinka would still be better (D6) |
 | N8 | The build number shown in Settings | DONE Nov 25 |
-| N9 | App Store size screenshots from the simulator (1320 x 2868, example data) | DONE Nov 25: the simulator run saves eight under `store/` on the `app-screens` branch. Replaces A17. His to approve (D8) |
+| N9 | App Store size screenshots from the simulator (1320 x 2868, example data) | DONE Nov 25: the simulator run saves nine (the training card added Nov 28) under `store/` on the `app-screens` branch. Replaces A17. His to approve (D8) |
 | N10 | Share my week, as a story-size picture from the Week tab | DONE Nov 25, for the next build. Not proven: the share sheet and Instagram on a phone |
 | N11 | A free account has no Inbox (push only) | TODO |
 | N12 | Tap a training photo to see it full screen | DONE Nov 25 (a profile's grid; the whole photo, pinch to zoom, nothing can be saved or shared from it) |
@@ -126,6 +126,7 @@ left on it. What only a phone can show is `native-device-checklist.md`.
 | N34 | The set timer counts the drill's own time (it restarted whenever a tick saved); a rest can be skipped | ON MAIN Nov 27 (PR #44), for build 11 |
 | N35 | The words name the person (no they, them, their), contractions, "+1 minute", the drill tiles' labels | ON MAIN Nov 27 (PR #44), for build 11 |
 | N36 | Where you stand this week on Friends and over the board; the board above the upgrade card; a club card's matchup as a score | ON MAIN Nov 27 (PR #44), for build 11. Not proven on a phone |
+| N37 | The training card: the finish photo with the session's time, what they worked on and an optional quote; on the post screen with "Share to feed" and "Share to feed and Instagram"; saved to Photos on every share; a card made later from your own post | ON MAIN Nov 28 (PR #48, PR #49), for the next build. Three new native packages never compiled on the TestFlight Mac. Not proven on a phone. HIS: the Meta App ID (until then the Instagram button opens the share sheet) |
 | N17 | The upgrade inside the app opens a web checkout: allowed on the US storefront only (from memory, to verify); Apple's in-app purchase is the fallback | DECIDED Nov 25 2026, his "Keep it": United States only, the web checkout stays. Fallback if Apple objects: take the offer out of the iPhone app |
 
 ## B. Research to settle before the first build

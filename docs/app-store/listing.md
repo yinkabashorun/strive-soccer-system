@@ -41,6 +41,9 @@ Description:
 > POST YOUR TRAINING
 > Take a photo when you start and a photo when you finish. The time between your two photos is your training. Your friends' training opens when you post yours. Give props. Friends are added by request only.
 >
+> YOUR TRAINING CARD
+> Every post makes your card: your photo with your session's time on it, what you worked on, and a quote if you want one. Share it to the feed, or to the feed and Instagram. It saves to your photos every time.
+>
 > YOUR WEEK, YOUR TARGET
 > Set how much you want to train each week and watch the ring close. See how your week stacks up against your friends.
 >
@@ -68,9 +71,10 @@ Free sign-up must be switched on at /coach/free for review.
 
 Made by the simulator run from the real app with example data (one made-up
 player, "Marcus B."; every picture in them is a still of our own drill
-clips): the `store/` folder on the `app-screens` branch, eight PNGs at
-1320 x 2868. Suggested order: Train (home), a drill in the session, Week,
-Friends, a club, a player's profile, the friends board, Courses. HIS to
+clips): the `store/` folder on the `app-screens` branch, nine PNGs at
+1320 x 2868 (the App Store takes up to ten). Suggested order: Train
+(home), a drill in the session, Week, Friends, the training card, a club,
+a player's profile, the friends board, Courses. HIS to
 check: who appears in the drill stills, and whether he wants a headline
 over each one (plain screenshots are allowed). The five older pictures in
 `docs/app-store/screenshots/` are of the website and are not used.
@@ -150,7 +154,16 @@ changes.
 >
 > Account deletion: You > Settings > Delete my account.
 > Notifications: optional, asked once, each kind on or off under Settings.
-> Camera: used only when the player takes their start photo and finish photo for a training post, or a profile photo. Photos: used only when the player chooses a profile photo. To see a friend's training from today, post your own first: Start training, take a photo, wait one minute, Finish my training, take a photo, Post to my friends.
+> Camera: used only when the player takes their start photo and finish photo for a training post, or a profile photo. Photos: read only when the player chooses a profile photo; the app asks for add-only access the first time it saves a picture the player made (their training card when they share a post, or the picture of their week). To see a friend's training from today, post your own first: Start training, take a photo, wait one minute, Finish my training, take a photo, Share to feed.
+>
+> The training card: after the finish photo the app shows a picture made from that photo with the session's time, the player's one line and an optional quote. "Share to feed" posts the training to the player's accepted friends and saves the picture to Photos. "Share to feed and Instagram" does the same and then hands the picture to Instagram (shown only when Instagram is installed). Nothing is posted outside the app without that tap.
+
+TO KNOW, his call (flagged Nov 28 2026): the quote list on the training
+card carries the names of well-known athletes and coaches beside their
+words (lib/elite/quotes.ts, 26 quotes, wording spot-checked). A quote with
+its speaker's name is ordinary attribution and none of them is used to
+promote the app, but if App Review ever questions it, the list is one file
+and the feature works with "No quote".
 
 The two logins are made on the day of submission. Each needs a profile
 photo and a username already set, so the reviewer does not open on the

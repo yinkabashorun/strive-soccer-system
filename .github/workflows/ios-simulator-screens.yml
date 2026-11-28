@@ -162,7 +162,7 @@ jobs:
           # listing shows, kept as PNG. The simulator is a plain iPhone, whose
           # screen has the same shape to within a pixel, so this only scales.
           mkdir -p store
-          for n in 47-train 13-session-drill 14-week 48-train-friends 38-club 52-player 49-train-week 14b-courses; do
+          for n in 47-train 13-session-drill 14-week 48-train-friends session-card 38-club 52-player 49-train-week 14b-courses; do
             [ -e "$n.png" ] && sips -z 2868 1320 "$n.png" --out "store/$n.png" >/dev/null
           done
           for f in *.png taps/*.png; do

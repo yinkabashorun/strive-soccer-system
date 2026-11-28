@@ -116,7 +116,7 @@ pages['06'] = dict(bg='', css="""
 <div class="msgs">
  <div class="who">MARYLAND</div><div class="m l">Maryland &gt; Virginia. not even close</div>
  <div class="who" style="text-align:right;margin-right:14px">VIRGINIA</div><div class="m r">bet</div>
- <div class="m r">$3,000 says prove it. Dec 21, SoFive Columbia</div>
+ <div class="m r">$3,000 says prove it. Dec 21, SoFive Columbia, MD</div>
  <div class="seen">Seen 9:41 PM</div>
  <div class="who">MARYLAND</div><div class="typing"><i></i><i style="opacity:.7"></i><i style="opacity:.4"></i></div>
 </div></div>
@@ -161,7 +161,7 @@ SWIPE = ('<div style="position:absolute;left:56px;right:120px;bottom:56px;z-inde
          'font-family:Inter;font-weight:600;font-size:20px;letter-spacing:6px;color:#cfc2a0">'
          '<span style="color:#c8a858">SWIPE &rarr;</span></div>')
 FULL = ('<div class="foot" style="bottom:44px;height:auto"><div class="prize"><b>$3,000</b> CASH<span style="color:#c8a858;margin:0 18px">•</span>FIRST 32 TEAMS</div>'
-        '<div class="meta">MON, DEC 21<i>•</i>SOFIVE COLUMBIA</div><div class="url">THESTRIVEAPP.COM/5V5</div></div>')
+        '<div class="meta">MON, DEC 21<i>•</i>SOFIVE COLUMBIA, MD</div><div class="url">THESTRIVEAPP.COM/5V5</div></div>')
 order = ['01', '02', '04', '06', '03', '05', '07']  # the carousel order: trap, backyard, all talk, group chat, wanted, prediction, 3 games
 for i, k in enumerate(order, 1):
     v = dict(pages[k]); v['foot'] = SWIPE.format(n=i)

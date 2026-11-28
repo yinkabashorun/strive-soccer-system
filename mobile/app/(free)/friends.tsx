@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useCallback, useRef, useState, type ComponentRef } from "react";
 import { ScrollView, Share, StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { fmtDuration } from "@shared/time-trained";
 import { ADD_ROW } from "@shared/friend-add";
 import { FRIENDS_EMPTY_LINE, FRIENDS_EMPTY_TITLE, perDayMinutes } from "@shared/tracker";
@@ -19,6 +19,7 @@ import { color } from "@/theme";
 import { SquadCard } from "@/SquadCard";
 import { FirstDaysCard } from "@/FirstDaysCard";
 import { StandingLine } from "@/StandingLine";
+import { takePosted } from "@/just-posted";
 
 // Friends (the free app's first tab; the website's /log): who trained
 // today, friend requests, and the feed. A friend's post from today stays
@@ -31,11 +32,28 @@ import { StandingLine } from "@/StandingLine";
 // "Finish my training", "Post my training"). While a clock is running its
 // row sits at the top of the page.
 //
+// AFTER A POST the player lands here (Coach Yinka, Nov 28 2026: "When I post
+// it should take me directly to the friends feed where I see my post"): the
+// page is at its top, their own post is the first thing in the feed (the
+// small one, centred, the way BeReal shows yours), and the friends' posts,
+// open now, rise into place one after the other (src/just-posted.ts,
+// src/FeedCards.tsx).
+//
 // There is no upgrade wording on this screen.
 export default function Friends() {
   const router = useRouter();
   const feed = useFeed();
   const f = feed.data;
+  // a post just went up: back to the top, and the feed opens with some life
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [fresh, setFresh] = useState(0);
+  useFocusEffect(
+    useCallback(() => {
+      if (!takePosted()) return;
+      scroll.current?.scrollTo({ y: 0, animated: false });
+      setFresh(Date.now());
+    }, [])
+  );
   // the friends board, for the one line that says where you stand this week
   const myWeek = useFreeWeek().data;
   const board = myWeek?.board ?? null;
@@ -98,8 +116,19 @@ export default function Friends() {
   ) : null;
   const listAfterFirstPost = f.friendCount > 0 && feedCards.length > 0;
 
+  // After today's post the feed comes first: the player's own post, then a
+  // friend's, with nothing between them. The one quiet button ("Start
+  // training" again) and the first-days list sit under that first friend's
+  // post (or under the player's own, when it is the only one).
+  const extrasAfter = feedCards.length > 1 && feedCards[0].state === "open" && feedCards[0].mine ? 1 : 0;
+  const again = (
+    <View style={{ marginHorizontal: 14 }}>
+      <Button quiet label={clockLabel} onPress={post} />
+    </View>
+  );
+
   return (
-    <Screen onRefresh={refreshFree}>
+    <Screen onRefresh={refreshFree} scrollRef={scroll}>
       <View style={styles.top}>
         <View style={{ flex: 1 }}>
           <Head size={40}>Today</Head>
@@ -140,11 +169,12 @@ export default function Friends() {
       <ClockRow />
 
       {/* Before today's post: one card, one button, the way Train opens
-          (src/TodayHero.tsx). After it: a quiet button, and the feed. */}
+          (src/TodayHero.tsx). After it: the feed, with the quiet button
+          under the first post (or here, when there is no post to show). */}
       {f.unlocked ? (
-        <View style={{ marginHorizontal: 14, marginTop: 16 }}>
-          <Button quiet label={clockLabel} onPress={post} />
-        </View>
+        feedCards.length === 0 || f.friendCount === 0 ? (
+          <View style={{ marginTop: 16 }}>{again}</View>
+        ) : null
       ) : (
         <TodayHero
           locked={heroCard}
@@ -215,15 +245,17 @@ export default function Friends() {
           </Body>
         </Card>
       ) : (
-        <View style={{ gap: 14, marginTop: 16 }}>
+        <View style={{ gap: 22, marginTop: 16 }}>
           {feedCards.map((c, i) => (
-            <View key={c.id} style={{ gap: 14 }}>
+            // `fresh` in the key: after a post, the posts are drawn anew so each one rises in
+            <View key={`${c.id}:${fresh}`} style={{ gap: 18 }}>
               {c.state === "locked" ? (
                 <LockedPost card={c} first={false} friendsToday={f.friendsToday} />
               ) : (
-                <OpenPost card={c} onGone={() => hide(c.id)} />
+                <OpenPost card={c} onGone={() => hide(c.id)} reveal={fresh && i < 4 ? i : undefined} />
               )}
-              {i === 0 && listAfterFirstPost ? firstDays : null}
+              {i === extrasAfter && f.unlocked ? again : null}
+              {i === extrasAfter && listAfterFirstPost ? firstDays : null}
             </View>
           ))}
         </View>

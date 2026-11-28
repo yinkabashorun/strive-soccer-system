@@ -131,12 +131,12 @@ export const CLOCK_WORDS = {
   tooSoon: "Your clock has been running for under a minute. Keep training.",
   ready: "Ready to post",
   retake: "Take my finish photo again",
-  kept: "Your training is saved on this phone. Post it when you are back online.",
+  kept: "No signal. Your training is saved on this phone.",
   typedButton: "Add it to my week",
   backToClock: "Start the clock instead",
   cameraOff: "The camera is turned off for Strive Elite. Turn it on in Settings to start the clock.",
   // a finished clock that could not be sent yet: it sends itself
-  waiting: "It posts by itself when you are back online.",
+  waiting: "It posts by itself when you're back online.",
   // the clock was left running after training ended
   lessLink: "Clock ran too long? Take time off.",
   lessBody: "Take off the time after you stopped training.",

@@ -215,8 +215,11 @@ clock is on main, and migration 089 applied.
    camera does not open.
 7. **NO SIGNAL (the one that matters at a field).** Turn on airplane mode.
    Start a clock, wait two minutes, take the finish photo, tap "Share to
-   feed". It says "Your training is saved on this phone. Post it when
-   you are back online." Close the app. Turn airplane mode off, open the
+   feed". The button spins, then it says "No signal. Your training is
+   saved on this phone. It posts by itself when you're back online." (With
+   signal that line never shows, not even while the button spins: build 11
+   showed it under the spinner on a post that went up.) Close the app. Turn
+   airplane mode off, open the
    app: the row on Friends says "Ready to post"; tap it, post. The time on
    the post is the two minutes between the photos, not the time it waited.
 8. **Posting twice does nothing twice.** On weak signal tap Post, and tap
@@ -475,28 +478,33 @@ friend of the other.
 
 ## The training card, on a phone only (Nov 28 2026, the first build after it)
 
-The card is made on the phone (app/card.tsx, lib/elite/session-card.ts).
+The card is made on the phone (a new post's on the post screen itself,
+app/post.tsx with src/card-share.ts; one made later on app/card.tsx; the
+rules in lib/elite/session-card.ts).
 The simulator's example build shows the screen but never captures, saves or
 shares (mobile/sim/flows/18-session-card.yaml), so each of these is a real
 phone's to prove.
 
-1. **Share to feed.** Train on the clock, take the finish photo. The
-   screen shows your card before anything is posted: your finish photo,
-   STRIVE ELITE with today's date and your name, "Trained today" and the
-   session's time. No totals, no level. Type what you worked on: it lands
-   on the card as you type. Tap "Share to feed". The post goes up, then
-   "Your card" opens and, by itself, makes the picture and saves it: you
-   see the card, "Saved to Photos." and Done. Done: you are back where you
-   started posting, the post is on Friends with the same line. The first
-   time ever, "Know the moment your friends post?" comes after Done.
+1. **Share to feed lands on Friends.** Train on the clock, take the finish
+   photo. The screen shows your card before anything is posted: your finish
+   photo, STRIVE ELITE with today's date and your name, "Trained today" and
+   the session's time. No totals, no level. Type what you worked on: it
+   lands on the card as you type. Tap "Share to feed". The button spins
+   (nothing else is said), the card is saved to Photos by itself, and YOU
+   ARE ON FRIENDS, at the top, with your own post first, whichever tab you
+   started from. There is no card screen and no Done in between. The first
+   time ever, "Know the moment your friends post?" comes first; either
+   answer opens Friends.
 2. **Share to feed and Instagram.** The same, with the second button: the
-   post goes up, the card is saved to Photos, and then the phone goes to
-   Instagram with the card (see 8). Come back to Strive Elite: the card,
-   "Saved to Photos." and Done are there. On a phone without Instagram the
-   second button is not shown.
+   post goes up, the card is saved to Photos, and the phone goes to
+   Instagram with the card (see 8). Come back to Strive Elite: you are on
+   Friends with your post. On a phone without Instagram the second button
+   is not shown.
 3. **After a session's photo** (Strive Pro): finish a session, "Post it to
    your friends", take the photo. The same two buttons and the quote row
-   are there; the card opens after the post with the session's own time.
+   are there. On the tap the photo turns into the card with the session's
+   own time for a moment, it is saved, and you land on Friends (the finish
+   screen is gone from under it).
 4. **The quote.** On the post screen "Add a quote" opens the list; one tap
    puts the quote on the card at once, with who said it in small gold
    letters. "No quote" takes it off. The longest one (Clear, "You do not
@@ -517,10 +525,11 @@ phone's to prove.
    copy in Photos. Change the quote or the line and save: one more copy.
    The post on Friends keeps the line it was posted with.
 7. **The "no" path.** On another phone (or after Settings, Strive Elite,
-   Photos, None), tap "Share to feed": the post still goes up, and the
-   card screen says the card was not saved, with Open Settings (which
-   opens the app's own settings page) and a "Save to Photos" button to
-   try again. With the second button, Instagram still opens with the card.
+   Photos, None), tap "Share to feed": the post still goes up and Friends
+   still opens, with one box from the phone over it, "Your post is up",
+   saying the card was not saved, with Open Settings (which opens the
+   app's own settings page) and OK. With the second button, Instagram
+   still opens with the card. "Make my card" on that post saves it later.
 8. **Instagram.** With a Meta app ID in the build (EXPO_PUBLIC_META_APP_ID):
    Instagram opens on a new story with the card filling it, no purple
    around it. With no app ID in the build: the phone's own share sheet
@@ -528,3 +537,25 @@ phone's to prove.
 9. **No signal.** Airplane mode, then Make my card on a post you have
    opened before: the card is made and saved with the photo already on the
    phone.
+
+## The feed after a post (Nov 28 2026, his build 11 notes; the first build after it)
+
+1. **Your own post is the small one.** On Friends your post is narrow and
+   centred with your name and "Just now" over it; a friend's post is the
+   big photo, edge to edge, with the name and the time over it and nothing
+   boxed around it.
+2. **The two photos swap.** On a post made with the clock the start photo
+   sits small in the corner of the finish photo. Tap the small one: the two
+   trade places, with a light tap you can feel. Tap again: back.
+3. **Props pop.** "Props" sits on the corner of a friend's photo. Tap it:
+   the button jumps and turns white, with a tap you can feel. Your own post
+   has no button; it says "Props from 2 friends" under it once friends give
+   them.
+4. **The feed comes alive after a post.** Arriving from a post, the posts
+   rise into place one after another (under half a second), and the gold
+   line over the feed says who you just passed or what you just locked in.
+   Opening Friends any other way, nothing moves. With Reduce Motion on in
+   the phone's settings, nothing rises.
+5. **"Start training" is under the first friend's post** once today's post
+   is up (or under your own post when it is the only one), never between
+   your post and a friend's.

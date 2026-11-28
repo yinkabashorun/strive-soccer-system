@@ -22,3 +22,14 @@ export function openHome(router: Pick<ReturnType<typeof useRouter>, "canDismiss"
   if (router.canDismiss()) router.dismissAll();
   router.replace(homeOf(state) as Href);
 }
+
+// A POST WENT UP: straight to the Friends feed, where the player's own post
+// is at the top (Coach Yinka, Nov 28 2026). The post screen, and a finished
+// session's screen under it, come off the stack; whichever tab posting
+// started from, the player lands on Friends. src/just-posted.ts tells the
+// tab a post just went up.
+export const FEED = "/(free)/friends" as Href;
+export function openFeed(router: Pick<ReturnType<typeof useRouter>, "canDismiss" | "dismissAll" | "navigate">): void {
+  if (router.canDismiss()) router.dismissAll();
+  router.navigate(FEED);
+}

@@ -385,7 +385,13 @@ describe("the iPhone app", () => {
     expect(sent.match(/await clearClockStore\(\)/g)?.length).toBe(1);
     expect(sent).toContain("if (out.ok || out.final) await clearClockStore();");
     expect(sent).toContain('e.status === 0 && e.code === "offline" ? CLOCK_WORDS.kept : e.message');
-    expect(CLOCK_WORDS.kept).toBe("Your training is saved on this phone. Post it when you are back online.");
+    // his screenshot from build 11, Nov 28 2026: the old line sat under the
+    // spinner of a post that went up ("makes no sense")
+    expect(CLOCK_WORDS.kept).toBe("No signal. Your training is saved on this phone.");
+    expect(CLOCK_WORDS.waiting).toBe("It posts by itself when you're back online.");
+    // it is said only once a try has really failed, never while the post is being sent
+    expect(post).toContain("error ?? (view.at === \"ready\" && view.waiting && !busy ? `${CLOCK_WORDS.kept} ${CLOCK_WORDS.waiting}` : null)");
+    expect(post).toContain("return setError(!res.final && res.message === CLOCK_WORDS.kept ? null : res.message);");
     // what the player chose is stored BEFORE the first try
     const send = store.slice(store.indexOf("export async function sendClock("), store.indexOf("export async function resendClock("));
     expect(send.indexOf("await keep({ ...clock, post });")).toBeGreaterThan(-1);

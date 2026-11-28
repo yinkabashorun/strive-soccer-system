@@ -1,5 +1,6 @@
 import { BAR_MIN, barShare, inviteShare, landedLine, landedLines, matchupSplit, passedFriend, recordShort, SESSION_FALLBACK_MINUTES, sessionMinutes, sessionsToBeat, standingLine, standingSaid } from "@/social-view";
 import { describe, expect, it } from "vitest";
+import { markPosted, takePosted } from "@/just-posted";
 import { chunkedStorage, CHUNK_SIZE, MAX_CHUNKS, parseCount, splitValue, type KV } from "@/auth/chunks";
 import { applyDone } from "@/week-cache";
 import { overlay, outcomeOf, parseTicks, queueTick, REFUSED_LINE, retryDelayMs, settle, UNSENT_LINE, type Tick } from "@/outbox-core";
@@ -1102,5 +1103,25 @@ describe("where you stand this week (Friends and Week)", () => {
     expect(landedLine(null, after, "2026-11-28")).toBeNull();
     expect(landedLine(after, after, "2026-11-28")).toBeNull();
     expect(landedLine(after, kai, "2026-11-28")).toBeNull();
+  });
+});
+
+// Coach Yinka, Nov 28 2026, from build 11: "When I post it should take me
+// directly to the friends feed where I see my post." The post screen leaves
+// a note; Friends takes it once.
+describe("a post just went up", () => {
+  it("Friends is told once, and only for a post from moments ago", () => {
+    expect(takePosted(1_000)).toBe(false);
+    markPosted(1_000);
+    expect(takePosted(3_000)).toBe(true);
+    // taken: opening Friends again does not replay it
+    expect(takePosted(3_500)).toBe(false);
+    // an old note (the app sat on the notifications ask for a minute) is dropped, not replayed later
+    markPosted(10_000);
+    expect(takePosted(10_000 + 60_000)).toBe(false);
+    expect(takePosted(10_000 + 1_000)).toBe(false);
+    // a phone whose clock went backwards never counts as fresh
+    markPosted(50_000);
+    expect(takePosted(40_000)).toBe(false);
   });
 });

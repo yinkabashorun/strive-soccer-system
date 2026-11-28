@@ -26,16 +26,18 @@ CARD = """
 """
 pages = {}
 
-pages['01'] = dict(bg=STAD, css="""
-.tro{position:absolute;left:50%;top:560px;height:560px;transform:translateX(-50%);z-index:8;opacity:.9;
- filter:drop-shadow(0 0 50px rgba(255,210,120,.28)) drop-shadow(0 40px 40px rgba(0,0,0,.85))}
-""", body="""
-<div class="big white" style="top:150px;font-size:150px;white-space:nowrap">WALK IN</div>
-<div class="big white" style="top:282px;font-size:150px;white-space:nowrap">YO TRAP.</div>
-<div class="big gold" style="top:414px;font-size:122px;white-space:nowrap">TAKE OVER YO TRAP.</div>
-<img class="tro" src="../trophy/photo-trophy-short.png">
-<div class="fade" style="height:420px"></div>
-<div class="line" style="top:1140px;font-size:30px;font-weight:600;letter-spacing:4px">MARYLAND <b style="color:#c8a858;margin:0 14px">VS</b> VIRGINIA</div>""")
+# The first trap creative, kept as built in ../angles (Coach Yinka: "keep the first creative ... Virginia pulling up to md").
+VA = ''.join(f'<img class="p" src="../cutouts3/{f}" style="{s}">' for f, s in [
+  ('b3.png', 'left:600px;top:560px;height:520px;z-index:3'),
+  ('b5.png', 'left:270px;top:610px;height:560px;z-index:4'),
+  ('b2.png', 'left:820px;top:640px;height:500px;z-index:5;filter:drop-shadow(0 18px 24px rgba(0,0,0,.75)) contrast(1.08) brightness(1.3)'),
+  ('b4n.png', 'left:20px;top:690px;height:500px;z-index:6'),
+])
+pages['01'] = dict(bg=STAD, css="", body=f"""
+<div class="big white" style="top:135px;font-size:122px;white-space:nowrap">WALK IN YO TRAP.</div>
+<div class="big gold" style="top:255px;font-size:122px;white-space:nowrap">TAKE OVER YO TRAP.</div>
+<div class="line" style="top:398px;font-size:30px">Virginia is pulling up to Maryland. Dec 21.</div>
+{VA}<div class="fade"></div>""")
 
 # The MIAA slide, kept as built in ../angles (Coach Yinka: "keep the Miaa creative").
 pages['02'] = dict(bg=STAD, css="""

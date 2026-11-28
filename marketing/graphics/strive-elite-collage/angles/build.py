@@ -92,7 +92,6 @@ pages['05'] = dict(bg=STAD, css="""
 <img class="p" src="../cutouts5/v2.png" style="left:-40px;top:560px;width:1160px;z-index:6">
 <div class="stamp">SAVED FOR DEC 21</div>
 <div class="fade" style="height:240px;z-index:20;background:linear-gradient(to bottom,rgba(5,5,5,0),rgba(5,5,5,.92) 70%)"></div>
-<div class="pill">Screenshot this, Maryland. <b style="color:#efd287">Prove us wrong.</b></div>
 """)
 
 pages['06'] = dict(bg='', css="""

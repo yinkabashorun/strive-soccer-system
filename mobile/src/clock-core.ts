@@ -117,7 +117,7 @@ export function clockButton(view: ClockView): string {
   return CLOCK_WORDS.finishShort;
 }
 
-// "Finished before you took this photo?": the next amount taken off, one
+// "Clock ran too long? Take time off.": the next amount taken off, one
 // step at a time, never past what leaves a minute and never below none.
 export function lessStep(minutes: number, less: number, direction: -1 | 1): number {
   const next = less + (direction === -1 ? CLOCK_LESS_STEP : -CLOCK_LESS_STEP);

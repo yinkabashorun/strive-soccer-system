@@ -1010,16 +1010,18 @@ describe("the social half is built like the training loop", () => {
   });
 
   // The simulator's first walk of a first post (Nov 25 2026): with the
-  // keyboard up for the note, "Post to my friends" sat behind the keyboard
-  // and the tap aimed at it typed a letter. The button is the page's footer,
+  // keyboard up for the note, the post button sat behind the keyboard and
+  // the tap aimed at it typed a letter. The buttons are the page's footer,
   // which rides on the keyboard, and the note rests with the lengths in view.
-  it("the post button rides on the keyboard while the note is typed", () => {
+  // (Nov 28 2026: the button became his two, "Share to feed" and "Share to
+  // feed and Instagram", in the same footer.)
+  it("the post buttons ride on the keyboard while the note is typed", () => {
     const post = code(path.join(root, "app/post.tsx"));
-    // every screen with the note has its post button in the footer
-    const footers = post.match(/footer=\{\s*<Footer error=\{[^>]*>\s*<Button label=\{CLOCK_WORDS\.(post|typedButton)\}/g) ?? [];
+    // every screen with the note has its buttons in the footer
+    const footers = post.match(/footer=\{\s*<Footer error=\{[^>]*>\s*(<Button label=\{CLOCK_WORDS\.typedButton\}|<ShareButtons )/g) ?? [];
     expect(footers.length).toBe(3);
-    // the post button is never laid out in the page itself
-    expect(post.match(/label=\{CLOCK_WORDS\.post\}/g)?.length).toBe(2);
+    // the share buttons are never laid out in the page itself
+    expect(post.match(/<ShareButtons /g)?.length).toBe(2);
     for (const m of post.matchAll(/<Note value=/g)) {
       const before = post.slice(0, m.index);
       const screen = before.slice(before.lastIndexOf("<FormScreen"));

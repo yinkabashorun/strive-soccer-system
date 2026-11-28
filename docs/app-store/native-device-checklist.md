@@ -492,9 +492,10 @@ phone's to prove.
    lands on the card as you type. Tap "Share to feed". The button spins
    (nothing else is said), the card is saved to Photos by itself, and YOU
    ARE ON FRIENDS, at the top, with your own post first, whichever tab you
-   started from. There is no card screen and no Done in between. The first
-   time ever, "Know the moment your friends post?" comes first; either
-   answer opens Friends.
+   started from. There is no card screen and no Done in between: only the
+   three-second moment (see "The moment after a post"). The first time
+   ever, "Know the moment your friends post?" comes after the moment;
+   either answer opens Friends.
 2. **Share to feed and Instagram.** The same, with the second button: the
    post goes up, the card is saved to Photos, and the phone goes to
    Instagram with the card (see 8). Come back to Strive Elite: you are on
@@ -537,6 +538,45 @@ phone's to prove.
 9. **No signal.** Airplane mode, then Make my card on a post you have
    opened before: the card is made and saved with the photo already on the
    phone.
+
+## The moment after a post, and the sounds (Nov 28 2026; the first build after it)
+
+None of this can be judged in a picture: it is motion, sound and what the
+phone does in your hand. Phone only.
+
+1. **The moment.** Train on the clock, take the finish photo, "Share to
+   feed". The button spins, then the screen goes black with a soft flash and
+   a rush of air: "Posted", your week ring filling from where it stood, your
+   minutes counting up in gold ("+45"), gold flecks around the ring. Then the
+   line lands with a tap you can feel and a short run of notes ("You just
+   passed Nico." with the brighter notes, or "45m locked in. Excellent
+   work."), then how many friends trained today. After about three seconds
+   you are on Friends. A tap anywhere moves on at once. The number is the
+   same one the post shows.
+2. **The very first post.** The moment plays first; "Know the moment your
+   friends post?" comes after it, then Friends.
+3. **A session's photo** (Strive Pro): the ring holds your photo, no "+0",
+   and the line is "Posted. Keep outworking the competition."
+4. **The feed opens.** On Friends a light sweep of air plays once as the
+   posts rise, and each friend's photo comes out of the dark.
+5. **Props.** Tap Props on a friend's photo: a wooden pop, the button
+   jumps, six gold flecks fly out. Tap again to take it back: silent.
+6. **Week moves while you watch.** After a post, open Week: the time in the
+   ring counts up, the ring fills, the bars grow, and if you passed a friend
+   your row slides up over that friend's with a tap you can feel. Scroll,
+   pull to refresh, start a clock: no row ever slides for those.
+7. **A session** (Strive Pro): every Done has the wooden pop; the finish
+   ring has the notes (the brighter ones when it is the week's last session).
+8. **The silent switch.** Flip the phone to silent: the pop, the notes, the
+   rush of air and the sweep all go quiet. The set timer's tones still play,
+   as before. Music playing in another app keeps playing under all of them.
+9. **Settings, Sounds off:** nothing of ours makes a sound, the timer
+   included. Vibration off: no taps. Both are still seen.
+10. **Reduce Motion on** (iPhone Settings, Accessibility, Motion): the moment
+    shows its final state with nothing counting or flying and moves on a
+    little sooner; posts do not rise; rows do not slide; bars are just drawn.
+11. **Are the sounds right?** They were made by a script and measured, never
+    heard: say which are too loud, too long, too bright or not the vibe.
 
 ## The feed after a post (Nov 28 2026, his build 11 notes; the first build after it)
 

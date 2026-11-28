@@ -29,7 +29,8 @@ import { DrillVideo } from "@/DrillVideo";
 import { SetTimer } from "@/SetTimer";
 import { Shade } from "@/Shade";
 import { drillEyebrow, repsTiles } from "@/drill-view";
-import { cue, feel, tick } from "@/feel";
+import { cue, feel, sfx, tick } from "@/feel";
+import { Sparks } from "@/Sparks";
 import { usePrefs } from "@/prefs";
 import { askForRating, setSessionOpen } from "@/rating";
 import { turnOnNotifications } from "@/push";
@@ -124,6 +125,8 @@ function Player({ week, session }: { week: AppWeek; session: AppSession }) {
     if (!drill) return;
     if (!drill.completed) {
       feel("drill");
+      // the video's sound for a drill done
+      sfx("pop");
       const now = Date.now();
       const seconds = secondsOn(clock.current, drill.id, now);
       clock.current = resetDrill(clock.current, drill.id, now);
@@ -140,7 +143,11 @@ function Player({ week, session }: { week: AppWeek; session: AppSession }) {
       const weekDone = !session.extra && left === 0;
       setFinish({ added, weekDone, left });
       setPhase("finish");
-      setTimeout(() => feel(weekDone ? "week" : "session"), 450);
+      setTimeout(() => {
+        feel(weekDone ? "week" : "session");
+        // the ring is closing: the shimmer, brighter when the week is done
+        sfx(weekDone ? "passed" : "landed");
+      }, 450);
     } else {
       setIndex(next);
     }
@@ -441,29 +448,6 @@ function Finish({
         ) : null}
       </View>
     </ScrollView>
-  );
-}
-
-// A few gold flecks drifting up: the reward, nothing more.
-function Sparks() {
-  const flecks = [
-    { l: 60, t: 150, w: 6, h: 14, r: "30deg" },
-    { l: 320, t: 130, w: 5, h: 12, r: "-25deg" },
-    { l: 44, t: 300, w: 4, h: 10, r: "60deg" },
-    { l: 338, t: 290, w: 6, h: 6, r: "0deg" },
-    { l: 110, t: 96, w: 5, h: 5, r: "0deg" },
-    { l: 270, t: 84, w: 4, h: 11, r: "15deg" },
-  ];
-  return (
-    <>
-      {flecks.map((f, i) => (
-        <Animated.View
-          key={i}
-          entering={ZoomIn.delay(300 + i * 70).duration(500)}
-          style={{ position: "absolute", left: f.l, top: f.t, width: f.w, height: f.h, borderRadius: 2, backgroundColor: color.gold, transform: [{ rotate: f.r }], opacity: 0.85 }}
-        />
-      ))}
-    </>
   );
 }
 

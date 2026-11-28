@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useId, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -173,6 +173,7 @@ export function Ring({
   size,
   stroke,
   value,
+  from = 0,
   track = color.fill2,
   animate = true,
   duration = motion.reward,
@@ -181,16 +182,21 @@ export function Ring({
   size: number;
   stroke: number;
   value: number;
+  // where the ring stands before it moves (the week before this post)
+  from?: number;
   track?: string;
   animate?: boolean;
   duration?: number;
   children?: ReactNode;
 }) {
   const reduce = useReducedMotion();
+  // each ring's own gradient: two rings on screen (or one behind a full
+  // screen moment) never borrow each other's paint
+  const paint = `metal-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const v = Math.max(0, Math.min(1, value));
-  const p = useSharedValue(animate && !reduce ? 0 : v);
+  const p = useSharedValue(animate && !reduce ? Math.max(0, Math.min(v, from)) : v);
   useEffect(() => {
     p.value = animate && !reduce ? withTiming(v, { duration, easing: Easing.out(Easing.cubic) }) : v;
   }, [v, animate, reduce, duration, p]);
@@ -199,7 +205,7 @@ export function Ring({
     <View style={{ width: size, height: size }}>
       <Svg width={size} height={size}>
         <Defs>
-          <LinearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+          <LinearGradient id={paint} x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={metal.from} />
             <Stop offset="0.45" stopColor={metal.mid} />
             <Stop offset="1" stopColor={metal.to} />
@@ -211,7 +217,7 @@ export function Ring({
             cx={size / 2}
             cy={size / 2}
             r={r}
-            stroke="url(#metal)"
+            stroke={`url(#${paint})`}
             strokeWidth={stroke}
             fill="none"
             strokeLinecap="round"

@@ -1,6 +1,7 @@
 import { BAR_MIN, barShare, inviteShare, landedLine, landedLines, matchupSplit, passedFriend, recordShort, SESSION_FALLBACK_MINUTES, sessionMinutes, sessionsToBeat, standingLine, standingSaid } from "@/social-view";
 import { describe, expect, it } from "vitest";
 import { markPosted, takePosted } from "@/just-posted";
+import { POSTED_BEATS, countAt, postedView } from "@/social-view";
 import { chunkedStorage, CHUNK_SIZE, MAX_CHUNKS, parseCount, splitValue, type KV } from "@/auth/chunks";
 import { applyDone } from "@/week-cache";
 import { overlay, outcomeOf, parseTicks, queueTick, REFUSED_LINE, retryDelayMs, settle, UNSENT_LINE, type Tick } from "@/outbox-core";
@@ -1123,5 +1124,71 @@ describe("a post just went up", () => {
     // a phone whose clock went backwards never counts as fresh
     markPosted(50_000);
     expect(takePosted(40_000)).toBe(false);
+  });
+});
+
+// "animations after posting and noises to actually make the vibe feel like
+// the video": what the moment after a post shows (src/PostedMoment.tsx).
+describe("the moment a post goes up", () => {
+  const row = (name: string, minutes: number, me = false) => ({ name, minutes, me });
+  const before = [row("Diego R.", 195), row("Nico A.", 150), row("Me", 120, true)];
+  const after = [row("Diego R.", 195), row("Me", 165, true), row("Nico A.", 150)];
+  const base = { minutes: 45, counted: true, before, after, weekMinutes: 165, target: 240, friendsToday: 2, day: "2026-11-28" };
+
+  it("a timed post: its minutes, the ring from where the week stood, the friend passed named", () => {
+    const v = postedView(base);
+    expect(v.added).toBe(45);
+    expect(v.from).toBeCloseTo(120 / 240);
+    expect(v.to).toBeCloseTo(165 / 240);
+    expect(v.line).toBe("You just passed Nico.");
+    expect(v.passed).toBe(true);
+    expect(v.friends).toBe("2 friends trained today. See who put in work.");
+  });
+  it("nobody passed, or no board read yet: one of the three lines with the minutes, held still", () => {
+    const lines = ["45m locked in. Excellent work.", "Posted. Keep outworking the competition.", "Another one in the books. Let's work."];
+    const quiet = postedView({ ...base, before: null, after: null });
+    expect(lines).toContain(quiet.line);
+    expect(quiet.passed).toBe(false);
+    expect(postedView({ ...base, before: null, after: null }).line).toBe(quiet.line);
+    expect(lines).toContain(postedView({ ...base, after: before }).line);
+  });
+  it("a finished session's photo adds no minutes: the ring stays, and the line claims none", () => {
+    const v = postedView({ ...base, counted: false, minutes: 22 });
+    expect(v.added).toBe(0);
+    expect(v.from).toBe(v.to);
+    expect(v.line).toBe("Posted. Keep outworking the competition.");
+    expect(v.line).not.toMatch(/\d/);
+    expect(v.passed).toBe(false);
+  });
+  it("the ring never runs past full or under empty, and a week with no target draws none", () => {
+    expect(postedView({ ...base, weekMinutes: 500 }).to).toBe(1);
+    expect(postedView({ ...base, weekMinutes: 20 }).from).toBe(0);
+    const none = postedView({ ...base, target: 0 });
+    expect([none.from, none.to]).toEqual([0, 0]);
+  });
+  it("friends are only mentioned when one trained today", () => {
+    expect(postedView({ ...base, friendsToday: 0 }).friends).toBeNull();
+    expect(postedView({ ...base, friendsToday: 1 }).friends).toBe("1 friend trained today. See who put in work.");
+  });
+  it("the count starts at nothing, ends on the whole number, and never runs past it", () => {
+    expect(countAt(45, 0)).toBe(0);
+    expect(countAt(45, 1)).toBe(45);
+    expect(countAt(45, 5)).toBe(45);
+    expect(countAt(45, -1)).toBe(0);
+    let last = 0;
+    for (let k = 0; k <= 1.0001; k += 0.05) {
+      const n = countAt(45, k);
+      expect(n).toBeGreaterThanOrEqual(last);
+      expect(n).toBeLessThanOrEqual(45);
+      last = n;
+    }
+  });
+  it("the beats come in order, and the whole moment is about three seconds", () => {
+    expect(POSTED_BEATS.count).toBeLessThan(POSTED_BEATS.line);
+    expect(POSTED_BEATS.count + POSTED_BEATS.countFor).toBeLessThanOrEqual(POSTED_BEATS.line);
+    expect(POSTED_BEATS.line).toBeLessThan(POSTED_BEATS.friends);
+    expect(POSTED_BEATS.friends).toBeLessThan(POSTED_BEATS.done);
+    expect(POSTED_BEATS.done).toBeLessThanOrEqual(3500);
+    expect(POSTED_BEATS.doneStill).toBeLessThan(POSTED_BEATS.done);
   });
 });

@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
-import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { CARD_WORDS } from "@shared/session-card";
@@ -13,7 +13,7 @@ import { blockPlayer, deleteEntry, reportPost, toggleProps } from "./api/free";
 import { cardFromFeed, openCard } from "./card-source";
 import { Avatar, MyAvatar, Star } from "./Avatar";
 import { PlayerLink } from "./ProfileParts";
-import { feel, tick } from "./feel";
+import { feel, sfx, tick } from "./feel";
 import { Shade } from "./Shade";
 import { sheet } from "./sheet";
 import { Body, Head, Label, Press } from "./ui";
@@ -71,13 +71,20 @@ export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: 
   const [swapped, setSwapped] = useState(false);
   const pop = useSharedValue(1);
   const popped = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
+  // props given: a few gold flecks fly out of the button, once per give
+  const [burst, setBurst] = useState(0);
+  const reduce = useReducedMotion();
 
   function give() {
     const before = props;
     setProps({ count: before.count + (before.on ? -1 : 1), on: !before.on });
     feel("drill");
-    // props given: the button pops
-    if (!before.on) pop.value = withSequence(withTiming(1.22, { duration: 90 }), withSpring(1, { damping: 9, stiffness: 220 }));
+    // props given: the button pops, the flecks fly, and it is heard
+    if (!before.on) {
+      pop.value = withSequence(withTiming(1.22, { duration: 90 }), withSpring(1, { damping: 9, stiffness: 220 }));
+      sfx("pop");
+      if (!reduce) setBurst((n) => n + 1);
+    }
     toggleProps(card.id)
       .then((r) => !r.ok && setProps(before))
       .catch(() => setProps(before));
@@ -208,8 +215,12 @@ export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: 
           </Label>
           <Head size={card.mine ? 26 : 34}>{time}</Head>
         </View>
+        {/* the feed just opened because the player posted: a friend's photo
+            comes out of the dark as it rises */}
+        {reveal !== undefined && !card.mine && !reduce ? <Veil delay={260 + reveal * 110} /> : null}
         {card.mine ? null : (
           <Animated.View style={[styles.propsOnPhoto, popped]}>
+            {burst ? <Burst key={burst} /> : null}
             <Press
               onPress={give}
               style={[styles.props, props.on ? styles.propsOn : null]}
@@ -256,6 +267,40 @@ const POST_SHADE: [number, number][] = [
   [1, 0.78],
 ];
 
+// A friend's photo coming out of the dark: what posting opened.
+function Veil({ delay }: { delay: number }) {
+  const dark = useSharedValue(0.62);
+  useEffect(() => {
+    dark.value = withDelay(delay, withTiming(0, { duration: 700, easing: Easing.out(Easing.quad) }));
+  }, [dark, delay]);
+  const style = useAnimatedStyle(() => ({ opacity: dark.value }));
+  return <Animated.View pointerEvents="none" style={[styles.veil, style]} />;
+}
+
+// Props given: six gold flecks fly out of the button and fade. Gold, because
+// props mark work a friend put in.
+const BURST = [0, 1, 2, 3, 4, 5].map((i) => (i * Math.PI) / 3 - Math.PI / 2);
+function Burst() {
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.value = withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) });
+  }, [p]);
+  return (
+    <View pointerEvents="none" style={styles.burst}>
+      {BURST.map((angle) => (
+        <Fleck key={angle} angle={angle} p={p} />
+      ))}
+    </View>
+  );
+}
+function Fleck({ angle, p }: { angle: number; p: SharedValue<number> }) {
+  const style = useAnimatedStyle(() => {
+    const far = 16 + 34 * p.value;
+    return { opacity: 1 - p.value, transform: [{ translateX: Math.cos(angle) * far }, { translateY: Math.sin(angle) * far }, { scale: 1 - 0.5 * p.value }] };
+  });
+  return <Animated.View style={[styles.fleck, style]} />;
+}
+
 const styles = StyleSheet.create({
   locked: { marginHorizontal: 14, borderRadius: radius.card, backgroundColor: "#1c1b17", borderWidth: 1, borderColor: color.line, alignItems: "center", justifyContent: "center", paddingHorizontal: 30 },
   // no box around a post: who and when sit on the page, the photo carries it
@@ -273,6 +318,9 @@ const styles = StyleSheet.create({
   startInsetMine: { left: 8, top: 8, width: "30%", borderRadius: 10 },
   under: { gap: 4, paddingHorizontal: 8, paddingTop: 10 },
   propsOnPhoto: { position: "absolute", right: 12, bottom: 12 },
+  veil: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: color.black },
+  burst: { position: "absolute", left: "50%", top: "50%", width: 0, height: 0 },
+  fleck: { position: "absolute", left: -3, top: -3, width: 6, height: 6, borderRadius: 3, backgroundColor: color.gold },
   props: { minHeight: 44, paddingHorizontal: 18, borderRadius: 22, borderWidth: 1, borderColor: "rgba(242,239,232,0.45)", backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center" },
   propsOn: { backgroundColor: color.bone, borderColor: color.bone },
 });

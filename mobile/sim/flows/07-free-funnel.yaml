@@ -413,8 +413,21 @@ appId: com.strivesoccer.elite
 - tapOn: "Share to feed"
 # The post is up. The card's picture is made and saved from this same screen
 # by itself (src/card-share.ts; the example build saves nothing), so there is
-# no card screen to pass through. Asked once, after the first post, with the
-# reason: the notifications ask.
+# no card screen to pass through.
+# THE MOMENT (src/PostedMoment.tsx): "Posted", the week ring filling, the
+# minutes counting up in gold, the line landing, how many friends trained.
+# On a phone it moves on by itself after about three seconds; the example
+# build holds it until it is tapped, so it can be pictured. The whole screen
+# is one button to a screen reader, ending "Tap to keep going".
+- extendedWaitUntil:
+    visible: ".*Tap to keep going"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t36c-posted-moment
+- tapOn: ".*Tap to keep going"
+# Asked once, after the first post, with the reason: the notifications ask.
+# It comes after the moment, never in front of it.
 - extendedWaitUntil:
     visible: "Not now"
     timeout: 20000

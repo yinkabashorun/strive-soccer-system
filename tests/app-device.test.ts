@@ -584,15 +584,16 @@ describe("the free app", () => {
     const post = code(path.join(root, "app/post.tsx"));
     // after a post that went up (the clock's, or a session's photo): never
     // after training added without the clock, which posts nothing
-    expect(post.match(/if \(!prefs\.pushAsked\) return setAsking\(true\);/g)?.length).toBe(2);
+    expect(post.match(/prefs\.pushAsked \? toFeed\(\) : setAsking\(true\)/g)?.length).toBe(2);
     const typedAdd = post.slice(post.indexOf("async function addTyped()"), post.indexOf("if (asking)"));
     expect(typedAdd).not.toContain("pushAsked");
     // the ask itself is one shared screen, on the post screen once the post
-    // is up; whatever the answer, the Friends feed opens after it
+    // is up and its moment has played (the reward first, the question
+    // after); whatever the answer, the Friends feed opens after it
     const ask = code(path.join(root, "src/AskNotifications.tsx"));
     expect(ask).toContain("Know the moment your friends post?");
     expect(ask).toContain("turnOnNotifications()");
-    expect(post.match(/<AskNotifications onDone=\{\(\) => openFeed\(router\)\} \/>/g)?.length).toBe(2);
+    expect(post.match(/<AskNotifications onDone=\{toFeed\} \/>/g)?.length).toBe(2);
     expect(code(path.join(root, "app/card.tsx"))).not.toContain("AskNotifications");
     // and never from the tabs themselves
     for (const f of pages) expect(code(f), rel(f)).not.toMatch(/turnOnNotifications|requestPermissionsAsync/);
@@ -914,7 +915,7 @@ describe("the social half is built like the training loop", () => {
   it("a post that went up lands on Friends, at the top, on the player's own post", () => {
     const post = code(path.join(root, "app/post.tsx"));
     // both posts (the clock's, a finished session's photo) leave the same way
-    expect(post.match(/markPosted\(\);\s*await refreshFree\(\)\.catch\(\(\) => undefined\);/g)?.length).toBe(2);
+    expect(post.match(/const toFeed = \(\) => \{\s*markPosted\(\);\s*openFeed\(router\);\s*\};/g)?.length).toBe(2);
     expect(post.match(/openFeed\(router\);/g)?.length).toBe(2);
     // the post screen (and a finished session under it) comes off the stack, whichever tab it was opened from
     const home = code(path.join(root, "src/go-home.ts"));
@@ -948,7 +949,7 @@ describe("the social half is built like the training loop", () => {
     expect(open).toContain("{small ? (");
     // props are given on the photo, on a friend's post only, and the button pops when given
     expect(open).toMatch(/\{card\.mine \? null : \(\s*<Animated\.View style=\{\[styles\.propsOnPhoto, popped\]\}>/);
-    expect(open).toContain("if (!before.on) pop.value = withSequence(");
+    expect(open).toMatch(/if \(!before\.on\) \{\s*pop\.value = withSequence\(/);
     // the player's own post says how many friends gave props, never a button to give them
     expect(open).toContain('props.count === 1 ? "Props from 1 friend" : `Props from ${props.count} friends`');
     // after a post each one rises into place; a feed opened any other way stands still
@@ -960,8 +961,8 @@ describe("the social half is built like the training loop", () => {
 
   it("the friends board shows who is ahead at a glance, and the player's own time is the gold one", () => {
     const week = code(path.join(root, "app/(free)/my-week.tsx"));
-    expect(week).toContain("barShare(r.minutes, boardTop)");
-    expect(week).toMatch(/r\.me \? styles\.barMe : null/);
+    expect(week).toContain("<Bar share={barShare(r.minutes, boardTop)} me={r.me} still={reduce} />");
+    expect(week).toMatch(/me \? styles\.barMe : null/);
     expect(week).toMatch(/barMe: \{ backgroundColor: color\.gold \}/);
   });
 
@@ -1190,7 +1191,8 @@ describe("the words name the person, and the scores come first", () => {
     expect(week.indexOf("{BOARD_TITLE}")).toBeLessThan(week.indexOf("<UpgradeCard"));
     expect(week.indexOf("<StandingLine board={w.board}")).toBeGreaterThan(week.indexOf("{BOARD_TITLE}"));
     expect(week).toContain("<StandingLine board={w.board} perDay={perDayMinutes(w.target, w.planDays.length)}");
-    expect(week.indexOf("<StandingLine board={w.board}")).toBeLessThan(week.indexOf("{w.board.map("));
+    expect(week.indexOf("{rows.map(")).toBeGreaterThan(-1);
+    expect(week.indexOf("<StandingLine board={w.board}")).toBeLessThan(week.indexOf("{rows.map("));
   });
 
   it("Friends says where you stand this week under the date, and a tap starts training", () => {

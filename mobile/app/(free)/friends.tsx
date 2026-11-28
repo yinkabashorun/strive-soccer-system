@@ -20,6 +20,7 @@ import { SquadCard } from "@/SquadCard";
 import { FirstDaysCard } from "@/FirstDaysCard";
 import { StandingLine } from "@/StandingLine";
 import { takePosted } from "@/just-posted";
+import { sfx } from "@/feel";
 
 // Friends (the free app's first tab; the website's /log): who trained
 // today, friend requests, and the feed. A friend's post from today stays
@@ -52,6 +53,8 @@ export default function Friends() {
       if (!takePosted()) return;
       scroll.current?.scrollTo({ y: 0, animated: false });
       setFresh(Date.now());
+      // the friends' training opens: a light sweep of air as the posts rise
+      sfx("open");
     }, [])
   );
   // the friends board, for the one line that says where you stand this week

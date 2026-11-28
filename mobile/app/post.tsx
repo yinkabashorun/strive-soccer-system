@@ -4,7 +4,7 @@ import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CAPTION_MAX, KINDS, LOG_CHIPS, POST_RULES_LINE, chipLabel, lockedLine, type Kind } from "@shared/tracker";
+import { CAPTION_MAX, KINDS, LOG_CHIPS, POST_RULES_LINE, chipLabel, lockedLine, type Kind, initialsOf } from "@shared/tracker";
 import { POST_SESSION_DETAIL, POST_SESSION_ROW } from "@shared/one-app";
 import { CARD_WORDS, cardFace, shareButtons, toInstagram, type ShareButton } from "@shared/session-card";
 import { seedDay } from "@shared/voice";
@@ -25,6 +25,9 @@ import { sessionPostFrom } from "@/card-source";
 import { shareCard } from "@/card-share";
 import { openFeed } from "@/go-home";
 import { markPosted } from "@/just-posted";
+import { PostedMoment } from "@/PostedMoment";
+import { boardNow, postedNow } from "@/posted-now";
+import type { PostedView } from "@/social-view";
 import { QuoteRow } from "@/QuoteRow";
 import { ScaledCard, type CardView } from "@/SessionCard";
 import { useInstagram } from "@/use-instagram";
@@ -281,6 +284,8 @@ function ClockPost({ go }: { go: boolean }) {
   // picture is made AFTER it, with the minutes the server counted; `held`
   // is what the card is drawn from meanwhile.
   const [held, setHeld] = useState<{ photo: string; startedMs: number; finishedMs: number; minutes: number | null } | null>(null);
+  // the post is up: the moment that says so, before the feed
+  const [landed, setLanded] = useState<PostedView | null>(null);
   const cardRef = useRef<CardView>(null);
   // the photo is on the card: a picture is never taken before it is
   const drawn = useRef(false);
@@ -373,6 +378,9 @@ function ClockPost({ go }: { go: boolean }) {
     const photo = clock?.finish ? shotUri(clock.finish) : null;
     const snap = clock?.finish && photo ? { photo, startedMs: clock.start.atMs, finishedMs: clock.finish.atMs, minutes: null } : null;
     setHeld(snap);
+    // the friends board as it stands before this post, so a friend this
+    // post passes can be named in the moment that follows
+    const before = boardNow();
     const res = await sendClock(kind, caption, less);
     if (!res.ok) {
       setHeld(null);
@@ -382,7 +390,6 @@ function ClockPost({ go }: { go: boolean }) {
       // footer reads it off the clock itself, once the try is over).
       return setError(!res.final && res.message === CLOCK_WORDS.kept ? null : res.message);
     }
-    feel("session");
     // THE CARD, with the minutes the server counted: its picture is made
     // from the card on this screen and saved to Photos, and for "Share to
     // feed and Instagram" it is sent on to Instagram (src/card-share.ts).
@@ -392,14 +399,21 @@ function ClockPost({ go }: { go: boolean }) {
       const kept = await shareCard({ view: cardRef, photoKey: `clock:${snap.startedMs}`, quoteId, line: caption, instagram: toInstagram(button) });
       if (kept === "refused") tellNotSaved();
     }
-    // STRAIGHT TO THE FRIENDS FEED, with the post already in it.
-    markPosted();
+    // THE MOMENT (src/PostedMoment.tsx): the ring fills, the minutes count
+    // up, the line lands. Then the Friends feed, with the post already in it.
     await refreshFree().catch(() => undefined);
+    const moment = await postedNow({ minutes: res.minutes, counted: true, before });
     setBusy(false);
-    // asked once, after the first post that went up; the feed follows it
-    if (!prefs.pushAsked) return setAsking(true);
-    openFeed(router);
+    setLanded(moment);
   }
+
+  // After the moment: asked once, after the first post that went up, whether
+  // to say when a friend posts; then STRAIGHT TO THE FRIENDS FEED.
+  const toFeed = () => {
+    markPosted();
+    openFeed(router);
+  };
+  const afterMoment = () => (prefs.pushAsked ? toFeed() : setAsking(true));
 
   async function addTyped() {
     if (minutes === null) return;
@@ -417,7 +431,8 @@ function ClockPost({ go }: { go: boolean }) {
     }
   }
 
-  if (asking) return <AskNotifications onDone={() => openFeed(router)} />;
+  if (asking) return <AskNotifications onDone={toFeed} />;
+  if (landed) return <PostedMoment view={landed} initials={initialsOf(you?.name ?? me.data?.free?.name ?? "")} onDone={afterMoment} />;
 
   // ---- said how long, without the clock ----
   if (typed) {
@@ -717,6 +732,8 @@ function SessionPost({ session }: { session: string }) {
   // The session's own time is the server's, known once the post is up: the
   // photo on screen then becomes the card, and its picture is taken.
   const [made, setMade] = useState<{ id: string; day: string; minutes: number; kind: Kind } | null>(null);
+  // the post is up: the moment that says so, before the feed
+  const [landed, setLanded] = useState<PostedView | null>(null);
   const cardRef = useRef<CardView>(null);
   const cardDrawn = useRef<((ok: boolean) => void) | null>(null);
 
@@ -751,7 +768,6 @@ function SessionPost({ session }: { session: string }) {
     setBusy(true);
     try {
       const id = await postTraining({ photo, session, caption });
-      feel("session");
       // THE CARD, with the session's own minutes read back from the feed:
       // the photo on screen becomes the card, its picture is made and saved
       // to Photos, and the second button sends it on to Instagram
@@ -767,12 +783,11 @@ function SessionPost({ session }: { session: string }) {
           if (kept === "refused") tellNotSaved();
         }
       }
-      // STRAIGHT TO THE FRIENDS FEED, with the post already in it.
-      markPosted();
+      // THE MOMENT (src/PostedMoment.tsx), then the Friends feed. The
+      // session's time was on the week when the session ended, so this
+      // photo adds no minutes and the moment claims none.
       await refreshFree().catch(() => undefined);
-      // asked once, after the first post that went up; the feed follows it
-      if (!prefs.pushAsked) return setAsking(true);
-      openFeed(router);
+      setLanded(await postedNow({ minutes: post?.minutes ?? 0, counted: false, before: null }));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : OFFLINE_MESSAGE);
     } finally {
@@ -780,7 +795,16 @@ function SessionPost({ session }: { session: string }) {
     }
   }
 
-  if (asking) return <AskNotifications onDone={() => openFeed(router)} />;
+  // After the moment: asked once, after the first post that went up, whether
+  // to say when a friend posts; then STRAIGHT TO THE FRIENDS FEED.
+  const toFeed = () => {
+    markPosted();
+    openFeed(router);
+  };
+  if (asking) return <AskNotifications onDone={toFeed} />;
+  if (landed) {
+    return <PostedMoment view={landed} initials={initialsOf(you?.name ?? me.data?.free?.name ?? "")} onDone={() => (prefs.pushAsked ? toFeed() : setAsking(true))} />;
+  }
 
   if (!photo) {
     return (

@@ -37,14 +37,25 @@ pages['01'] = dict(bg=STAD, css="""
 <div class="fade" style="height:420px"></div>
 <div class="line" style="top:1140px;font-size:30px;font-weight:600;letter-spacing:4px">MARYLAND <b style="color:#c8a858;margin:0 14px">VS</b> VIRGINIA</div>""")
 
-pages['02'] = dict(bg=STAD, css=CARD, body="""
-<div class="line" style="top:300px;font-size:28px;font-weight:600;letter-spacing:10px;color:#c8a858">MARYLAND SAID IT.</div>
-<div class="cmt" style="top:400px;transform:rotate(-2deg)">
- <div class="who"><div class="av md">MD</div>maryland<span class="tag">MARYLAND</span></div>
- <div class="txt" style="font-size:150px">Them NoVA boys phony.</div>
- <div class="meta2">2m <b>Reply</b></div>
-</div>
-<div class="line" style="top:1110px;font-size:30px;font-weight:600;letter-spacing:5px">VIRGINIA, YOU GONNA TAKE THAT?</div>""")
+# The MIAA slide, kept as built in ../angles (Coach Yinka: "keep the Miaa creative").
+pages['02'] = dict(bg=STAD, css="""
+.bub{position:absolute;z-index:14;font-family:'Inter',sans-serif;font-weight:600;color:#f1e9d6;background:rgba(40,36,30,.88);
+ border:1px solid rgba(200,168,88,.45);border-radius:28px;padding:14px 24px;font-size:26px;box-shadow:0 10px 30px rgba(0,0,0,.7)}
+.card{position:absolute;left:90px;top:590px;width:700px;height:500px;z-index:10;transform:rotate(-3deg);background:#f4ecd8;padding:16px 16px 70px;
+ box-shadow:0 40px 80px rgba(0,0,0,.9)}
+.card img{width:100%;height:100%;object-fit:cover;object-position:50% 70%;display:block}
+.card .cap{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-family:'Oswald';font-weight:700;font-size:30px;letter-spacing:6px;color:#1a140a}
+""", body="""
+<div class="big white" style="top:120px;font-size:92px;white-space:nowrap">&ldquo;THE AVERAGE MIAA TEAM</div>
+<div class="big gold" style="top:222px;font-size:220px">WIPES</div>
+<div class="big white" style="top:410px;font-size:84px;white-space:nowrap">ANY NOVA PUBLIC SCHOOL.&rdquo;</div>
+<div class="line" style="top:520px;font-size:24px;letter-spacing:3px;color:#cfc2a0">MARYLAND SAID IT. NOT US.</div>
+<div class="card"><img src="../cutouts5/loyola-card.jpg"><div class="cap">EXHIBIT A</div></div>
+<img class="p" src="../cutouts5/j1.png" style="left:610px;top:450px;height:690px;z-index:12;filter:drop-shadow(0 24px 30px rgba(0,0,0,.85)) contrast(1.08)">
+<div class="bub" style="left:40px;top:575px;transform:rotate(-6deg)">Maryland runs the DMV</div>
+<div class="bub" style="left:700px;top:1120px;transform:rotate(4deg)">them NoVA boys phony</div>
+<div class="line" style="top:1225px;font-size:30px;font-weight:700;letter-spacing:5px;z-index:15">DEC 21 WE FIND OUT.</div>
+""")
 
 pages['03'] = dict(bg=STAD, css=CARD, body="""
 <div class="line" style="top:150px;font-size:28px;font-weight:600;letter-spacing:10px;color:#c8a858">VIRGINIA ANSWERED.</div>

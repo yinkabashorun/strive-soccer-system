@@ -51,7 +51,6 @@ pages['02'] = dict(bg=STAD, css="""
 <div class="big white" style="top:120px;font-size:92px;white-space:nowrap">&ldquo;THE AVERAGE MIAA TEAM</div>
 <div class="big gold" style="top:222px;font-size:220px">WIPES</div>
 <div class="big white" style="top:410px;font-size:84px;white-space:nowrap">ANY NOVA PUBLIC SCHOOL.&rdquo;</div>
-<div class="line" style="top:520px;font-size:24px;letter-spacing:3px;color:#cfc2a0">MARYLAND SAID IT. NOT US.</div>
 <div class="card"><img src="../cutouts5/loyola-card.jpg"><div class="cap">EXHIBIT A</div></div>
 <img class="p" src="../cutouts5/j1.png" style="left:610px;top:450px;height:690px;z-index:12;filter:drop-shadow(0 24px 30px rgba(0,0,0,.85)) contrast(1.08)">
 <div class="bub" style="left:40px;top:575px;transform:rotate(-6deg)">Maryland runs the DMV</div>
@@ -86,25 +85,37 @@ pages['04'] = dict(bg='', css="""
 <div class="line" style="top:1176px;font-size:28px">Does a Virginia or a Maryland team win it this time?</div>""")
 
 pages['05'] = dict(bg=STAD, css="""
-.li{position:absolute;left:150px;right:120px;z-index:20;display:flex;align-items:baseline;gap:26px;font-family:'Inter';font-weight:500;
- font-size:32px;color:#f1e9d6;text-shadow:0 2px 12px rgba(0,0,0,.9)}
-.li b{font-family:'Oswald';font-weight:700;font-size:56px;color:#efd287;min-width:200px;text-align:right}
+.jump{position:absolute;left:70px;right:70px;top:440px;height:250px;z-index:20;display:flex;align-items:center;justify-content:center;gap:46px;
+ background:rgba(12,11,9,.82);border:1px solid rgba(200,168,88,.45);border-radius:30px;box-shadow:0 30px 70px rgba(0,0,0,.8)}
+.jump .k{font-family:'Inter';font-weight:600;font-size:20px;letter-spacing:6px;color:#cfc2a0;text-align:center}
+.jump .old{font-family:'Oswald';font-weight:700;font-size:92px;color:#8c8678;text-decoration:line-through;text-decoration-thickness:6px;text-decoration-color:#c8a858;line-height:1.1}
+.jump .new{font-family:'Oswald';font-weight:700;font-size:150px;line-height:1.05;background:linear-gradient(180deg,#fff6d8 0%,#efd287 40%,#c39a3c 80%,#8a6420 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(232,190,90,.35))}
+.jump .arr{font-family:'Oswald';font-size:80px;color:#c8a858}
+.tiles{position:absolute;left:70px;right:70px;top:740px;z-index:20;display:flex;gap:24px}
+.t{flex:1;height:250px;background:rgba(12,11,9,.82);border:1px solid rgba(200,168,88,.35);border-radius:26px;text-align:center;padding-top:40px;
+ box-shadow:0 30px 60px rgba(0,0,0,.75)}
+.t b{display:block;font-family:'Oswald';font-weight:700;font-size:96px;line-height:1;color:#efd287}
+.t span{display:block;font-family:'Inter';font-weight:600;font-size:24px;line-height:1.3;color:#f1e9d6;margin-top:18px;padding:0 16px}
 """, body="""
 <div class="big white" style="top:140px;font-size:118px;white-space:nowrap">YOU ONLY NEED</div>
 <div class="big gold" style="top:254px;font-size:118px;white-space:nowrap">ONE GOOD NIGHT.</div>
-<div class="li" style="top:470px"><b>3</b>games minimum, every team</div>
-<div class="li" style="top:600px"><b>$3,000</b>cash to the winner</div>
-<div class="li" style="top:730px"><b>Every</b>game on camera</div>
-<div class="li" style="top:860px"><b>$45</b>a player at early bird</div>
-<div class="line" style="top:1040px;font-size:28px;color:#cfc2a0">Last year the winners took home $700. <b style="color:#efd287">This year it's $3,000.</b></div>""")
+<div class="jump"><div><div class="k">LAST YEAR</div><div class="old">$700</div></div><div class="arr">&rarr;</div><div><div class="k">THIS YEAR</div><div class="new">$3,000</div></div></div>
+<div class="tiles">
+ <div class="t"><b>3</b><span>games minimum, every team</span></div>
+ <div class="t"><b><i style="font-style:normal;color:#e23b3b;text-shadow:0 0 18px #e23b3b">&#9679;</i> REC</b><span>every game on camera</span></div>
+ <div class="t"><b>$45</b><span>a player at early bird</span></div>
+</div>
+<div class="line" style="top:1050px;font-size:30px;color:#cfc2a0">Cash to the team that wins it all.</div>""")
 
 CLOSE = dict(bg=STAD, css="""
-.tro{position:absolute;left:50%;top:400px;height:470px;transform:translateX(-50%);z-index:8;
+.tro{position:absolute;left:50%;top:430px;height:440px;transform:translateX(-50%);z-index:8;
  filter:drop-shadow(0 0 40px rgba(255,210,120,.3)) drop-shadow(0 40px 40px rgba(0,0,0,.85))}
 .row{position:absolute;left:0;right:0;text-align:center;font-family:'Inter';font-weight:600;color:#f1e9d6;z-index:20;letter-spacing:1px}
 """, body="""
-<div class="big white" style="top:130px;font-size:140px;white-space:nowrap">TAG THE 9</div>
-<div class="big gold" style="top:252px;font-size:120px;white-space:nowrap">YOU'RE BRINGING.</div>
+<div class="big white" style="top:120px;font-size:112px;white-space:nowrap">SHARE THIS WITH</div>
+<div class="big gold" style="top:224px;font-size:100px;white-space:nowrap">THE TEAM YOU'RE</div>
+<div class="big gold" style="top:316px;font-size:100px;white-space:nowrap">CALLING UP.</div>
 <img class="tro" src="../trophy/photo-trophy-short.png">
 <div class="fade" style="height:560px"></div>
 <div class="row" style="top:880px;font-size:30px">Captains, the link is in bio.</div>
@@ -114,7 +125,7 @@ CLOSE = dict(bg=STAD, css="""
 SWIPE = ('<div style="position:absolute;left:56px;right:120px;bottom:56px;z-index:30;display:flex;justify-content:flex-end;'
          'font-family:Inter;font-weight:600;font-size:20px;letter-spacing:6px;color:#cfc2a0">'
          '<span style="color:#c8a858">SWIPE &rarr;</span></div>')
-FULL = ('<div class="foot" style="bottom:44px;height:auto"><div class="prize"><b>$3,000</b> CASH<span style="color:#c8a858;margin:0 18px">•</span>FIRST 32 TEAMS</div>'
+FULL = ('<div class="foot" style="bottom:44px;height:auto"><div class="prize"><b>$3,000</b> CASH</div><div class="meta" style="color:#efd287">REGISTRATION CLOSES WHEN EVERY SPOT IS LOCKED IN</div>'
         '<div class="meta">MON, DEC 21<i>•</i>SOFIVE COLUMBIA, MD</div><div class="url">THESTRIVEAPP.COM/5V5</div></div>')
 for k in ['01', '02', '03', '04', '05']:
     v = dict(pages[k]); v['foot'] = SWIPE

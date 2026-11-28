@@ -8,7 +8,7 @@ The Strive Elite 5v5. Monday, Dec 21 at SoFive Columbia. $3,000 cash to the team
 
 32 teams. 3 games minimum for every team. Every game recorded, so nobody gets to say it didn't happen.
 
-Up to 9 players, all 21 and under. Early bird is $450 a team through Dec 1, then $550. Registration closes Dec 5.
+Up to 9 players, all 21 and under. Early bird is $450 a team through Dec 4, then $550. Registration closes Dec 5.
 
 Register at thestriveapp.com/5v5 (link in bio). Follow @strivesoccerfc, the schedule drops here a week before.
 

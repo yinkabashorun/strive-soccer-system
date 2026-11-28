@@ -204,16 +204,18 @@ clock is on main, and migration 089 applied.
 4. **The clock survives the app being closed.** Start a clock, swipe the
    app away, open it again: Friends and Week both show the clock row at
    the top, still counting; one tap opens it.
-5. **The finish.** "Take my finish photo", then the screen shows the
-   finish photo with the start photo in its corner, "Ready to post" and
-   the time between the two. There is nothing to pick a length with.
-   Type a note: the Post button stays above the keyboard.
+5. **The finish.** "Take my finish photo", then the screen shows your
+   training card (the finish photo with the time between the two photos
+   on it) and two buttons: "Share to feed" and, with
+   Instagram on the phone, "Share to feed and Instagram". There is nothing
+   to pick a length with. Type a note: both buttons stay above the
+   keyboard.
 6. **Under a minute.** Start a clock and tap the finish straight away: one
    line says the clock has been running for under a minute, and the
    camera does not open.
 7. **NO SIGNAL (the one that matters at a field).** Turn on airplane mode.
-   Start a clock, wait two minutes, take the finish photo, tap "Post to my
-   friends". It says "Your training is saved on this phone. Post it when
+   Start a clock, wait two minutes, take the finish photo, tap "Share to
+   feed". It says "Your training is saved on this phone. Post it when
    you are back online." Close the app. Turn airplane mode off, open the
    app: the row on Friends says "Ready to post"; tap it, post. The time on
    the post is the two minutes between the photos, not the time it waited.
@@ -237,9 +239,9 @@ clock is on main, and migration 089 applied.
     airplane mode do NOT open the clock again: turn airplane mode off and
     just open the app. Within a few seconds the row is gone and the post
     is on Friends.
-15. **Forgot to stop the clock.** On "Ready to post" tap "Finished before
-    you took this photo?", then "5 min less" twice: the time drops ten
-    minutes; "5 min more" brings it back and never goes above the
+15. **Forgot to stop the clock.** Under the card tap "Clock ran too long?
+    Take time off.", then "5 min less" twice: the time on the card drops
+    ten minutes; "5 min more" brings it back and never goes above the
     measured time. The post shows the lower time.
 12. **A clock nobody finished.** Not worth waiting three hours for on a
     phone: the simulator's pictures and the tests hold it. If it ever
@@ -478,47 +480,51 @@ The simulator's example build shows the screen but never captures, saves or
 shares (mobile/sim/flows/18-session-card.yaml), so each of these is a real
 phone's to prove.
 
-1. **The card after a post.** Train on the clock, take the finish photo,
-   post. "Your card" opens straight away: your finish photo full bleed,
-   STRIVE ELITE at the top with today's date and your name, "Trained today"
-   and the time the post counted, and what you worked on if you wrote a
-   line. No totals, no level. Under the card, the box "What did you work
-   on?" holds that line: type a new one and the card changes as you type,
-   the box stays above the keyboard, and the keyboard's Done puts the
-   keyboard away. The post on Friends keeps the line it was posted with.
-   Close: you are back where you started
-   posting, the post is on Friends. The first time ever, "Know the moment
-   your friends post?" comes after the card, not before it.
-2. **The card after a session's photo** (Strive Pro): finish a session,
-   "Post it to your friends", take the photo, post. The card opens with the
-   session's own time.
-3. **Make my card later.** On Friends, your own post's three dots: "Make my
-   card" opens the card from that post's photo. On You, tap one of your own
-   photos: "Make my card" under it. A friend's post and a friend's photo
-   never offer it.
-4. **The quote.** "Add a quote" opens the list; one tap puts the quote on
-   the card at once, with who said it in small gold letters. "No quote"
-   takes it off. The longest one (Clear, "You do not rise ...") still sits
-   above the time.
-5. **Photos asks once.** On a phone that never saved a card, tap Save to
-   Photos: iOS asks to ADD photos (not to read them), with "Strive Elite
+1. **Share to feed.** Train on the clock, take the finish photo. The
+   screen shows your card before anything is posted: your finish photo,
+   STRIVE ELITE with today's date and your name, "Trained today" and the
+   session's time. No totals, no level. Type what you worked on: it lands
+   on the card as you type. Tap "Share to feed". The post goes up, then
+   "Your card" opens and, by itself, makes the picture and saves it: you
+   see the card, "Saved to Photos." and Done. Done: you are back where you
+   started posting, the post is on Friends with the same line. The first
+   time ever, "Know the moment your friends post?" comes after Done.
+2. **Share to feed and Instagram.** The same, with the second button: the
+   post goes up, the card is saved to Photos, and then the phone goes to
+   Instagram with the card (see 8). Come back to Strive Elite: the card,
+   "Saved to Photos." and Done are there. On a phone without Instagram the
+   second button is not shown.
+3. **After a session's photo** (Strive Pro): finish a session, "Post it to
+   your friends", take the photo. The same two buttons and the quote row
+   are there; the card opens after the post with the session's own time.
+4. **The quote.** On the post screen "Add a quote" opens the list; one tap
+   puts the quote on the card at once, with who said it in small gold
+   letters. "No quote" takes it off. The longest one (Clear, "You do not
+   rise ...") still sits above the time. The saved picture carries it.
+5. **Photos asks once.** On a phone that never saved a card, the first
+   share: iOS asks to ADD photos (not to read them), with "Strive Elite
    saves your training card and the picture of your week to your photo
    library when you share or save them." Allow: "Saved to Photos." Open the
    Photos app: one picture, 1080 x 1920 (Photos, the picture, swipe up:
-   1080 x 1920), sharp, nothing cut off at the edges.
-6. **Saved once.** Tap More, share it somewhere, then Save to Photos again:
-   still ONE copy in Photos. Pick a quote and share again: now a second
-   copy, the one with the quote. Change the line and save: one more copy,
-   with the new line.
+   1080 x 1920), sharp, nothing cut off at the edges, with the time the
+   post counted.
+6. **Make my card later.** On Friends, your own post's three dots: "Make my
+   card" opens the card from that post's photo. On You, tap one of your own
+   photos: "Make my card" under it. A friend's post and a friend's photo
+   never offer it. Here the box "What did you work on?" and the quote row
+   sit under the card, with "Save to Photos" and, with Instagram on the
+   phone, "Share to Instagram". There is no "More". Save twice: still ONE
+   copy in Photos. Change the quote or the line and save: one more copy.
+   The post on Friends keeps the line it was posted with.
 7. **The "no" path.** On another phone (or after Settings, Strive Elite,
-   Photos, None), tap More: the share sheet still opens with the card, and
-   the line says it was not saved, with Open Settings, which opens the
-   app's own settings page.
-8. **Instagram** (only once a Meta app ID is set as EXPO_PUBLIC_META_APP_ID
-   in the build): with Instagram installed, "Instagram story" shows first;
-   tap it: Instagram opens on a new story with the card filling it, no
-   purple around it. Without Instagram on the phone, or with no app ID in
-   the build, the button is not there, and More still reaches Instagram.
+   Photos, None), tap "Share to feed": the post still goes up, and the
+   card screen says the card was not saved, with Open Settings (which
+   opens the app's own settings page) and a "Save to Photos" button to
+   try again. With the second button, Instagram still opens with the card.
+8. **Instagram.** With a Meta app ID in the build (EXPO_PUBLIC_META_APP_ID):
+   Instagram opens on a new story with the card filling it, no purple
+   around it. With no app ID in the build: the phone's own share sheet
+   opens with the card, and Instagram is picked there.
 9. **No signal.** Airplane mode, then Make my card on a post you have
    opened before: the card is made and saved with the photo already on the
    phone.

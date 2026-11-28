@@ -371,40 +371,56 @@ appId: com.strivesoccer.elite
     timeout: 5000
 - tapOn:
     point: "50%,32%"
+# Ready to post: the training card itself, made from the finish photo, and
+# his two buttons under it (Nov 28 2026): "Share to feed" and "Share to feed
+# and Instagram".
 - extendedWaitUntil:
-    visible: "Post to my friends"
+    visible: "Share to feed"
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 3000
+- assertVisible: "Share to feed and Instagram"
 # nobody picks a length: it is the time between the two photos. The example
 # clock starts 45 minutes in and keeps running while this flow visits
 # Friends and Week, so the minutes are matched as a range, never one number.
-- assertVisible: "Ready to post\\. 4[5-9]m\\..*"
+# The time is on the card, which is one picture to a screen reader ("Strive
+# Elite. Sat, Nov 28 · Marcus B.. Trained today, 46m. ..."), so that is what
+# is matched.
+- assertVisible: ".*Trained today, 4[5-9]m.*"
 # Forgot to stop the clock: time comes off, five minutes a tap, and back
-- tapOn: "Finished before you took this photo\\?"
+- tapOn: "Clock ran too long\\? Take time off\\."
 - tapOn: "5 min less"
 - tapOn: "5 min less"
-- assertVisible: "Ready to post\\. 3[5-9]m\\..*"
+- assertVisible: ".*Trained today, 3[5-9]m.*"
 - takeScreenshot: t36a-clock-time-off
 - tapOn: "5 min more"
 - tapOn: "5 min more"
-- assertVisible: "Ready to post\\. 4[5-9]m\\..*"
+- assertVisible: ".*Trained today, 4[5-9]m.*"
 - takeScreenshot: t36-clock-ready
+# a quote, one tap from the list, lands on the card
+- tapOn: "Add a quote"
+- extendedWaitUntil:
+    visible: "Pick a quote"
+    timeout: 10000
+- tapOn: "Effortless is a myth. Roger Federer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- assertVisible: "Change the quote"
 - tapOn: "One line about your training"
 - inputText: "Weak foot only."
-# the post button rides on the keyboard
+# the two buttons ride on the keyboard
 - takeScreenshot: t36b-post-typing
-- tapOn: "Post to my friends"
-# the training card comes first (app/card.tsx): made from the finish photo,
-# closed with one tap, nothing lost. The run on a108f95 looked for the
-# notifications ask here, with the card right there on screen.
+- tapOn: "Share to feed"
+# The post is up. The card screen (app/card.tsx) makes the picture and saves
+# it by itself: the card, the line a save answers with, and Done. (The
+# example build saves nothing; the line is the one a saved card shows.)
 - extendedWaitUntil:
-    visible: "Save to Photos"
+    visible: "Saved to Photos."
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: t36c-post-card
-- tapOn: "Close"
+- tapOn: "Done"
 # asked once, after the first post, with the reason
 - extendedWaitUntil:
     visible: "Not now"

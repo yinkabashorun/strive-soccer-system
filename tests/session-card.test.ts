@@ -9,7 +9,10 @@ import {
   CARD_POINTS,
   CARD_WORDS,
   SAVED_KEEP,
+  autoFor,
   cardButtons,
+  instagramWay,
+  shareButtons,
   cardCapture,
   cardFace,
   cardKey,
@@ -26,6 +29,7 @@ import {
   type CardInput,
 } from "@/lib/elite/session-card";
 import { QUOTES } from "@/lib/elite/quotes";
+import { CLOCK_WORDS } from "@/lib/elite/training-clock";
 
 // THE TRAINING CARD (Coach Yinka, Nov 28 2026: "the card is like strava
 // ... literally copy strava with our own spin"): what is on it, how big the
@@ -181,26 +185,100 @@ describe("the picture", () => {
     expect(card).toMatch(/eyebrow: \{[^}]*textShadowColor/);
   });
   it("the card leaves room on the screen for the line's box, the quote row and the buttons", () => {
-    expect(code("mobile/app/card.tsx")).toContain("(height * 0.42) / CARD_POINTS.height");
+    const card = code("mobile/app/card.tsx");
+    // a card made later has the box, the quote row and the buttons under it;
+    // straight after a post there is nothing to choose, so the card gets the room
+    expect(card).toContain("<ScaledCard height={height * (auto ? 0.54 : 0.42)} maxWidth={width - 40}");
+    // and on the post screen it sits over the line, the quote row and the two buttons
+    expect(code("mobile/app/post.tsx")).toContain("<ScaledCard height={height * 0.33} maxWidth={width - 40} face={face} photo={finishUri} />");
+    // one scaled card for both screens
+    expect(code("mobile/src/SessionCard.tsx")).toContain("const scale = Math.min(maxWidth / CARD_POINTS.width, height / CARD_POINTS.height);");
   });
 });
 
+// Coach Yinka, Nov 28 2026: "what do you mean more. it should be share to
+// feed, which saves to photos, and share to feed and instagram below, which
+// also saves"; "the one that posts to both should auto post to feed but
+// send them to instagram".
 describe("the buttons", () => {
-  it("Instagram story only with Instagram on the phone AND a Meta app ID; then Save to Photos; then More", () => {
-    expect(cardButtons({ instagram: true, metaAppId: "1234567890123456" })).toEqual(["instagram", "save", "more"]);
-    expect(cardButtons({ instagram: false, metaAppId: "1234567890123456" })).toEqual(["save", "more"]);
-    expect(cardButtons({ instagram: true, metaAppId: null })).toEqual(["save", "more"]);
-    expect(cardButtons({ instagram: true, metaAppId: "  " })).toEqual(["save", "more"]);
-    expect(cardButtons({ instagram: true, metaAppId: "not-an-id" })).toEqual(["save", "more"]);
+  const post = code("mobile/app/post.tsx");
+  const card = code("mobile/app/card.tsx");
+
+  it("a new post has his two, in his order: Share to feed, then Share to feed and Instagram when Instagram is on the phone", () => {
+    expect(shareButtons({ instagram: true })).toEqual(["feed", "feedInstagram"]);
+    expect(shareButtons({ instagram: false })).toEqual(["feed"]);
+    expect([CARD_WORDS.shareFeed, CARD_WORDS.shareFeedInstagram]).toEqual(["Share to feed", "Share to feed and Instagram"]);
+    // both post screens (the clock's post, a finished session's photo) show them in the footer, which rides on the keyboard
+    expect(post.match(/<ShareButtons instagram=\{instagram\} busy=\{busy\} going=\{going\} onShare=/g)?.length).toBe(2);
+    expect(post).toContain("shareButtons({ instagram }).map((b, i) =>");
+    expect(post).toContain("const label: Record<ShareButton, string> = { feed: CARD_WORDS.shareFeed, feedInstagram: CARD_WORDS.shareFeedInstagram };");
   });
-  it("the app ID is read from one place, at bundle time, and unset means no Instagram button", () => {
+  it("both put the post up first; the card is then made and saved by itself, and the second one is sent on to Instagram", () => {
+    expect(autoFor("feed")).toBe("save");
+    expect(autoFor("feedInstagram")).toBe("instagram");
+    // the post goes up, and only then is the card opened, told what to do by itself
+    const clock = post.slice(post.indexOf("async function post(button: ShareButton)"), post.indexOf("async function addTyped()"));
+    expect(clock.indexOf("await sendClock(kind, caption, less)")).toBeGreaterThan(-1);
+    expect(clock.indexOf("await sendClock(kind, caption, less)")).toBeLessThan(clock.indexOf("openCard("));
+    expect(clock).toContain("auto: autoFor(button),");
+    expect(clock).toContain("quoteId,");
+    const session = post.slice(post.indexOf("async function send(button: ShareButton)"));
+    expect(session.indexOf("await postTraining({ photo, session, caption })")).toBeLessThan(session.indexOf("sessionCardFrom("));
+    expect(session).toContain("{ quoteId, auto: autoFor(button) }");
+    // the card screen runs once, as soon as the photo is on the card
+    expect(card).toMatch(/if \(!auto \|\| ran\.current\) return;\s*if \(!FIXTURES && drawn === null\) return;\s*ran\.current = true;\s*void run\(auto\);/);
+    // and shows the card, the line a save answers with, and Done: nothing to choose
+    expect(card).toContain("{auto ? null : (");
+    expect(card).toContain("label={CARD_WORDS.done}");
+    expect(CARD_WORDS.done).toBe("Done");
+  });
+  it("the card as it will be shared is on the post screen before the tap, with the line and the quote", () => {
+    const ready = post.slice(post.indexOf("if (clock && clock.finish && view.at"), post.indexOf("// ---- ran too long"));
+    expect(ready).toContain("minutes: counted,");
+    expect(ready).toContain("note: caption,");
+    expect(ready).toContain("<QuoteRow quoteId={quoteId} onPick={setQuoteId} />");
+    expect(ready).toContain("<Note value={caption} onChange={setCaption} />");
+    // the quote list is one piece, shared with the card screen
+    expect(card).toContain("<QuoteRow");
+    expect(code("mobile/src/QuoteRow.tsx")).toContain("[null, ...QUOTES].map(");
+  });
+  // His screenshot of the three lines under the card, Nov 28 2026: "this is
+  // unclear". The time is on the card; the one line left says what it does.
+  it("nothing under the card repeats the time, and the time-off line says what it does", () => {
+    const ready = post.slice(post.indexOf("if (clock && clock.finish && view.at"), post.indexOf("// ---- ran too long"));
+    expect(ready).not.toMatch(/CLOCK_WORDS\.ready|CLOCK_WORDS\.between|clockLength\(/);
+    expect(CLOCK_WORDS.lessLink).toBe("Clock ran too long? Take time off.");
+    expect(Object.keys(CLOCK_WORDS)).not.toContain("between");
+    // opened, it says what the two buttons take off
+    expect(ready).toContain("{CLOCK_WORDS.lessBody}");
+    expect(CLOCK_WORDS.lessBody).toBe("Take off the time after you stopped training.");
+  });
+  it("a card made later has Save to Photos, and Share to Instagram when Instagram is on the phone; there is no More", () => {
+    expect(cardButtons({ instagram: true })).toEqual(["save", "instagram"]);
+    expect(cardButtons({ instagram: false })).toEqual(["save"]);
+    expect([CARD_WORDS.save, CARD_WORDS.shareInstagram]).toEqual(["Save to Photos", "Share to Instagram"]);
+    expect(card).toContain("cardButtons({ instagram })");
+    expect(Object.values(CARD_WORDS).flat()).not.toContain("More");
+    expect(Object.keys(CARD_WORDS)).not.toContain("more");
+  });
+  it("Instagram opens on a story when the build has a Meta app ID, else the phone's share sheet opens with the card", () => {
+    expect(instagramWay("1234567890123456")).toBe("story");
+    for (const id of [null, undefined, "", "  ", "not-an-id"]) expect(instagramWay(id)).toBe("sheet");
     const config = code("mobile/src/config.ts");
     expect(config).toContain('export const META_APP_ID = (process.env.EXPO_PUBLIC_META_APP_ID ?? "").trim() || null;');
-    expect(code("mobile/app/card.tsx")).toContain("cardButtons({ instagram, metaAppId: META_APP_ID })");
+    expect(card).toContain('if (instagramWay(META_APP_ID) === "story" && META_APP_ID) await shareToStory(file, META_APP_ID).catch(() => shareMore(file));');
+    expect(card).toContain("else await shareMore(file);");
   });
-  it("are plain labels, and only those three: no TikTok, no Snapchat", () => {
-    expect([CARD_WORDS.instagram, CARD_WORDS.save, CARD_WORDS.more]).toEqual(["Instagram story", "Save to Photos", "More"]);
-    for (const f of ["mobile/app/card.tsx", "mobile/src/card-native.ts"]) expect(code(f), f).not.toMatch(/tiktok|snapchat/i);
+  it("whether Instagram is on the phone is asked in one place", () => {
+    const hook = code("mobile/src/use-instagram.ts");
+    expect(hook).toContain("if (FIXTURES) return;\n    void instagramReady().then(setOn);");
+    for (const f of ["mobile/app/card.tsx", "mobile/app/post.tsx"]) {
+      expect(code(f), f).toContain("useInstagram()");
+      expect(code(f), f).not.toContain("instagramReady(");
+    }
+  });
+  it("no TikTok, no Snapchat", () => {
+    for (const f of ["mobile/app/card.tsx", "mobile/app/post.tsx", "mobile/src/card-native.ts"]) expect(code(f), f).not.toMatch(/tiktok|snapchat/i);
   });
 });
 
@@ -232,12 +310,16 @@ describe("saved to Photos once per card version", () => {
     expect(run.indexOf("saveOnce(key, file)")).toBeGreaterThan(-1);
     expect(run.indexOf("saveOnce(key, file)")).toBeLessThan(run.indexOf("shareToStory("));
     expect(run.indexOf("saveOnce(key, file)")).toBeLessThan(run.indexOf("shareMore(file)"));
-    expect(card).toContain("if (savedAlready(saved, key))");
-    expect(card).toContain('setPref("cardsSaved", rememberSaved(saved, key))');
+    // straight after a post it is that same run, started by the screen itself
+    expect(card).toContain("void run(auto);");
+    expect(card).toContain("if (savedAlready(kept, key))");
+    expect(card).toContain('setPref("cardsSaved", rememberSaved(kept, key))');
   });
   it("a no from the phone never stops the share: one plain line, and Open Settings", () => {
     const card = code("mobile/app/card.tsx");
-    expect(card).toContain('if (saved === "refused") setNote({ text: CARD_WORDS.notSaved, settings: true });');
+    expect(card).toContain('if (kept === "refused") setNote({ text: CARD_WORDS.notSaved, settings: true });');
+    // after a post the card that did not reach Photos can be saved by hand
+    expect(card).toContain("{!saved && busy === null && ran.current ? <Button quiet label={CARD_WORDS.save}");
     expect(card).toContain("Linking.openSettings()");
     expect(CARD_WORDS.notSaved).toMatch(/Settings/);
   });
@@ -277,9 +359,9 @@ describe("where it lives in the app", () => {
   it("the example build never captures, saves or shares", () => {
     const card = code("mobile/app/card.tsx");
     const run = card.slice(card.indexOf("async function run("), card.indexOf("const label:"));
-    expect(run.indexOf("if (FIXTURES) return")).toBeGreaterThan(-1);
-    expect(run.indexOf("if (FIXTURES) return")).toBeLessThan(run.indexOf("picture(key)"));
-    expect(card).toContain("if (FIXTURES) return;\n    void instagramReady()");
+    expect(run.indexOf("if (FIXTURES) {")).toBeGreaterThan(-1);
+    expect(run.indexOf("if (FIXTURES) {")).toBeLessThan(run.indexOf("picture(key)"));
+    expect(run).toMatch(/if \(FIXTURES\) \{\s*setSaved\(true\);\s*return setNote\(\{ text: CARD_WORDS\.saved \}\);\s*\}/);
     expect(card).toContain("cardSource() ?? (FIXTURES ? exampleCardSource(seedDay()) : null)");
     // its example photo is one of our own stills
     expect(code("mobile/src/card-source.ts")).toContain("/drills/posters/weak-foot-tap-pull-push.jpg");

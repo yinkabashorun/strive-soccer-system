@@ -5,7 +5,11 @@
 // roll"; "just do insta"). Nov 28, after seeing it on a phone screen: "I
 // think it should just be the time of their session and they can put what
 // they worked on": the row of three numbers (this week, all time, level)
-// came off, and the card screen has a box for the line.
+// came off, and the card screen has a box for the line. And: "what do you
+// mean more. it should be share to feed, which saves to photos, and share to
+// feed and instagram below, which also saves": the card is made BEFORE the
+// post, on the post screen, with exactly those two buttons; "Save to
+// Photos" and "More" are gone from a new post.
 //
 // A story-size picture, 1080 x 1920, made ON THE PHONE from the player's
 // own photo of the session, full bleed, with a dark fall top and bottom so
@@ -179,14 +183,37 @@ export function cardSaid(f: CardFace): string {
 
 // ---- the screen ----------------------------------------------------------
 
-export type CardButton = "instagram" | "save" | "more";
+// A NEW POST (app/post.tsx), his two buttons, in his order:
+//   "Share to feed"                the post goes up, the card is saved to Photos
+//   "Share to feed and Instagram"  the same, then Instagram opens with the card
+// The second shows only when Instagram is on the phone.
+export type ShareButton = "feed" | "feedInstagram";
+export function shareButtons(input: { instagram: boolean }): ShareButton[] {
+  return input.instagram ? ["feed", "feedInstagram"] : ["feed"];
+}
 
-// "Instagram story" only when Instagram is on the phone AND a Meta app ID is
-// set (Instagram refuses a story from an app without one); then Save to
-// Photos, then More (the phone's own share sheet).
-export function cardButtons(input: { instagram: boolean; metaAppId: string | null | undefined }): CardButton[] {
-  const id = typeof input.metaAppId === "string" ? input.metaAppId.trim() : "";
-  return [...(input.instagram && /^\d{5,20}$/.test(id) ? (["instagram"] as const) : []), "save", "more"];
+// What the card screen does by itself once the post is up (app/card.tsx):
+// make the picture and save it; for "instagram", hand it to Instagram too.
+export type CardAuto = "save" | "instagram";
+export function autoFor(button: ShareButton): CardAuto {
+  return button === "feedInstagram" ? "instagram" : "save";
+}
+
+// A CARD MADE LATER from a post that is already on the feed ("Make my
+// card"): "Save to Photos", and "Share to Instagram" (which saves too) when
+// Instagram is on the phone. There is no "More".
+export type CardButton = "save" | "instagram";
+export function cardButtons(input: { instagram: boolean }): CardButton[] {
+  return input.instagram ? ["save", "instagram"] : ["save"];
+}
+
+// How the card reaches Instagram. With a Meta app ID in the build it opens
+// straight on a new story with the card filling it (Instagram refuses a
+// story from an app without one). With none set, the phone's own share
+// sheet opens with the card, and Instagram is picked there.
+export function instagramWay(metaAppId: string | null | undefined): "story" | "sheet" {
+  const id = typeof metaAppId === "string" ? metaAppId.trim() : "";
+  return /^\d{5,20}$/.test(id) ? "story" : "sheet";
 }
 
 // One card version: the photo (the post's own key), the quote and the line.
@@ -218,9 +245,11 @@ export const CARD_WORDS = {
   quoteChange: "Change the quote",
   quoteSheet: "Pick a quote",
   quoteNone: "No quote",
-  instagram: "Instagram story",
+  shareFeed: "Share to feed",
+  shareFeedInstagram: "Share to feed and Instagram",
   save: "Save to Photos",
-  more: "More",
+  shareInstagram: "Share to Instagram",
+  done: "Done",
   saved: "Saved to Photos.",
   notSaved: "Your card wasn't saved to Photos. To save it, let Strive Elite add photos in Settings.",
   openSettings: "Open Settings",

@@ -77,7 +77,32 @@ export function SessionCard({ face, photo, onReady, cardRef }: Props) {
   );
 }
 
+// The card as a screen shows it: the same 360 x 640 card, scaled down to
+// fit a height and a width, with rounded corners. The post screen shows it
+// before the post goes up; the card screen shows it and captures it.
+export function ScaledCard({ height, maxWidth, ...card }: Props & { height: number; maxWidth: number }) {
+  const scale = Math.min(maxWidth / CARD_POINTS.width, height / CARD_POINTS.height);
+  const shown = { width: CARD_POINTS.width * scale, height: CARD_POINTS.height * scale };
+  return (
+    <View style={[styles.frame, shown]}>
+      <View
+        style={{
+          position: "absolute",
+          width: CARD_POINTS.width,
+          height: CARD_POINTS.height,
+          left: (shown.width - CARD_POINTS.width) / 2,
+          top: (shown.height - CARD_POINTS.height) / 2,
+          transform: [{ scale }],
+        }}
+      >
+        <SessionCard {...card} />
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  frame: { alignSelf: "center", borderRadius: 22, overflow: "hidden", backgroundColor: color.fill2 },
   card: { width: CARD_POINTS.width, height: CARD_POINTS.height, backgroundColor: color.black, overflow: "hidden" },
   top: { position: "absolute", top: px(150), left: px(72), right: px(72) },
   brand: { fontFamily: font.head, fontSize: px(54), lineHeight: px(64), letterSpacing: px(4), color: color.bone },

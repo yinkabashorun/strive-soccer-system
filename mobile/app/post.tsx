@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Alert, Linking, StyleSheet, TextInput, View } from "react-native";
+import { Alert, Linking, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CAPTION_MAX, KINDS, LOG_CHIPS, POST_RULES_LINE, chipLabel, lockedLine, type Kind } from "@shared/tracker";
 import { POST_SESSION_DETAIL, POST_SESSION_ROW } from "@shared/one-app";
+import { CARD_WORDS, autoFor, cardFace, shareButtons, type ShareButton } from "@shared/session-card";
 import { seedDay } from "@shared/voice";
-import { CLOCK_MIN_SECONDS, CLOCK_WORDS, TYPED_LINE, clockFace, clockLength, lessApplied, lessMax } from "@shared/training-clock";
+import { CLOCK_MIN_SECONDS, CLOCK_WORDS, TYPED_LINE, clockFace, lessApplied, lessMax } from "@shared/training-clock";
 import { useMe } from "@/api/queries";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
-import { fetchFeedNow, logTraining, refreshFree, useFeed } from "@/api/free";
+import { fetchFeedNow, logTraining, refreshFree, useFeed, useFreeYou } from "@/api/free";
 import { Avatar } from "@/Avatar";
 import { finishClock, retakeFinish, sendClock, startClock, stopClock, storedClock, takeClockNote, useClockView } from "@/clock";
 import { cameraFirst, clockView, lessStep, readyMinutes, shotUri } from "@/clock-core";
@@ -21,7 +22,10 @@ import { postTraining, type PickedPhoto } from "@/post-api";
 import { loadPrefs, usePrefs } from "@/prefs";
 import { AskNotifications } from "@/AskNotifications";
 import { openCard, sessionCardFrom } from "@/card-source";
-import { Body, Button, Eyebrow, Head, Icon, Label, Press } from "@/ui";
+import { QuoteRow } from "@/QuoteRow";
+import { ScaledCard } from "@/SessionCard";
+import { useInstagram } from "@/use-instagram";
+import { Body, Button, Card, Eyebrow, Head, Icon, Label, Press } from "@/ui";
 import { color, font } from "@/theme";
 
 // TRAINING, TIMED BETWEEN TWO PHOTOS (Coach Yinka, Nov 25 2026: "a pic
@@ -35,9 +39,16 @@ import { color, font } from "@/theme";
 //              this screen can be closed and opened again.
 //   3. FINISH  one more photo stops it. The time between the two photos is
 //              the training: nobody picks or types a length.
-//   4. POST    training or gym, one optional line, Post to my friends. With
-//              no signal it stays ready on the phone and the same button
-//              sends it later.
+//   4. SHARE   the training card is shown, made from the finish photo with
+//              the session's time over it; training or gym, what they
+//              worked on, an optional quote. Then his two buttons (Nov 28
+//              2026): "Share to feed" (the post goes up and the card is
+//              saved to Photos) and, under it, "Share to feed and
+//              Instagram" (the same, then Instagram opens with the card).
+//              The picture itself is made and saved on the card screen
+//              (app/card.tsx), with the minutes the server counted. With no
+//              signal the post stays ready on the phone and sends itself
+//              later; no card is saved at that moment.
 //
 // BOTH PHOTOS COME FROM THE CAMERA, never from the photo library: a photo
 // from last week cannot start or stop a clock. (The example build that the
@@ -58,7 +69,7 @@ import { color, font } from "@/theme";
 //     how it works first. Closing the camera leaves the screen as it is.
 //   - A POST SENDS ITSELF. With no signal the post is kept on the phone
 //     and the app sends it when it is back online (src/clock.ts).
-//   - FORGOT TO STOP THE CLOCK. "Finished before you took this photo?"
+//   - FORGOT TO STOP THE CLOCK. "Clock ran too long? Take time off."
 //     takes time OFF, five minutes a tap. It can never add time.
 //
 // Opened from a finished session's "Post it to your friends" (a member
@@ -184,6 +195,21 @@ function Footer({ error, calm, children }: { error: string | null; calm?: boolea
   );
 }
 
+// HIS TWO BUTTONS, in his order (lib/elite/session-card.ts shareButtons):
+// "Share to feed", and under it "Share to feed and Instagram" when
+// Instagram is on the phone. Both put the post up and save the card to
+// Photos; the second opens Instagram with the card.
+function ShareButtons({ instagram, busy, going, onShare }: { instagram: boolean; busy: boolean; going: ShareButton | null; onShare: (b: ShareButton) => void }) {
+  const label: Record<ShareButton, string> = { feed: CARD_WORDS.shareFeed, feedInstagram: CARD_WORDS.shareFeedInstagram };
+  return (
+    <View style={{ gap: 10 }}>
+      {shareButtons({ instagram }).map((b, i) => (
+        <Button key={b} quiet={i > 0} label={label[b]} busy={busy && going === b} disabled={busy && going !== b} onPress={() => onShare(b)} />
+      ))}
+    </View>
+  );
+}
+
 function useLeave() {
   const router = useRouter();
   return async () => {
@@ -196,9 +222,12 @@ function useLeave() {
 
 function ClockPost({ go }: { go: boolean }) {
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   const router = useRouter();
   const leave = useLeave();
   const me = useMe();
+  const you = useFreeYou().data;
+  const instagram = useInstagram();
   const [prefs] = usePrefs();
   const owner = me.data?.viewer.email ?? "";
   const gym = me.data?.free?.gym === true;
@@ -218,6 +247,9 @@ function ClockPost({ go }: { go: boolean }) {
   // minutes taken off, when the clock ran on after training ended
   const [less, setLess] = useState(clock?.post?.less ?? 0);
   const [lessOpen, setLessOpen] = useState((clock?.post?.less ?? 0) > 0);
+  // the quote on the card, and which of the two buttons was tapped
+  const [quoteId, setQuoteId] = useState<string | null>(null);
+  const [going, setGoing] = useState<ShareButton | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cameraOff, setCameraOff] = useState(false);
@@ -300,8 +332,9 @@ function ClockPost({ go }: { go: boolean }) {
     ]);
   }
 
-  async function post() {
+  async function post(button: ShareButton) {
     setError(null);
+    setGoing(button);
     setBusy(true);
     // What the training card is made from, read now: a post that goes up
     // clears the clock and its photos from the phone.
@@ -309,18 +342,30 @@ function ClockPost({ go }: { go: boolean }) {
     const res = await sendClock(kind, caption, less);
     setBusy(false);
     // A refusal that is final cleared the clock: the start screen says why.
-    // A post kept for later says so calmly, under "Ready to post" (the
-    // footer reads it off the clock itself).
+    // A post kept for later says so calmly, over the buttons (the footer
+    // reads it off the clock itself).
     if (!res.ok) return setError(!res.final && res.message === CLOCK_WORDS.kept ? null : res.message);
     feel("drill");
-    // THE CARD FIRST (lib/elite/session-card.ts), with the minutes the
-    // server counted; the notifications ask follows it, once
-    // (app/card.tsx). Closing the card goes back to where posting started.
+    // THE CARD (lib/elite/session-card.ts), with the minutes the server
+    // counted: the card screen makes the picture and saves it to Photos by
+    // itself, and for "Share to feed and Instagram" hands it to Instagram
+    // (app/card.tsx, auto). The notifications ask follows it, once. Done
+    // goes back to where posting started.
     if (made?.photo && res.minutes > 0) {
       void refreshFree();
       return openCard(
         router,
-        { key: `clock:${made.startedMs}`, photo: made.photo, day: seedDay(new Date(made.finishedMs)), minutes: res.minutes, kind, note: caption.trim() || null, askAfter: !prefs.pushAsked },
+        {
+          key: `clock:${made.startedMs}`,
+          photo: made.photo,
+          day: seedDay(new Date(made.finishedMs)),
+          minutes: res.minutes,
+          kind,
+          note: caption.trim() || null,
+          quoteId,
+          auto: autoFor(button),
+          askAfter: !prefs.pushAsked,
+        },
         "replace"
       );
     }
@@ -409,11 +454,21 @@ function ClockPost({ go }: { go: boolean }) {
 
   // ---- both photos taken: ready to post ----
   if (clock && clock.finish && view.at === "ready") {
-    const startUri = shotUri(clock.start);
     const finishUri = shotUri(clock.finish);
     // the time between the photos, and what it counts with time taken off
     const measured = readyMinutes(clock);
     const counted = lessApplied(measured, less);
+    // the card as it will be shared: the finish photo with the session's
+    // time, what they worked on and the quote over it
+    const face = cardFace({
+      day: seedDay(new Date(clock.finish.atMs)),
+      today: seedDay(),
+      name: you?.name ?? me.data?.free?.name ?? "",
+      minutes: counted,
+      kind,
+      note: caption,
+      quoteId,
+    });
     return (
       <FormScreen
         header={<CloseBar />}
@@ -422,28 +477,21 @@ function ClockPost({ go }: { go: boolean }) {
         revealTop={NOTE_REVEAL_TOP}
         footer={
           <Footer error={error ?? (view.waiting ? `${CLOCK_WORDS.kept} ${CLOCK_WORDS.waiting}` : null)} calm={!error || error === CLOCK_WORDS.kept}>
-            <Button label={CLOCK_WORDS.post} busy={busy} onPress={() => void post()} />
+            <ShareButtons instagram={instagram} busy={busy} going={going} onShare={(b) => void post(b)} />
           </Footer>
         }
       >
-        <View style={styles.preview}>
-          {finishUri ? <Image source={{ uri: finishUri }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="Your finish photo" /> : null}
-          {startUri ? (
-            <View style={styles.inset}>
-              <Image source={{ uri: startUri }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="Your start photo" />
-            </View>
-          ) : null}
-        </View>
-        <View accessible accessibilityLabel={`${CLOCK_WORDS.ready}. ${clockLength(counted)}. ${CLOCK_WORDS.between}`}>
-          <Eyebrow style={{ marginTop: 18 }}>{CLOCK_WORDS.ready}</Eyebrow>
-          <Head size={54} style={{ marginTop: 4, textTransform: "none" }}>
-            {clockLength(counted)}
-          </Head>
-          <Body dim size={13.5} style={{ marginTop: 2 }}>
-            {less > 0 ? CLOCK_WORDS.lessBody : CLOCK_WORDS.between}
-          </Body>
-        </View>
+        {/* The card as it will be shared. The session's time is on it, big;
+            nothing under the card repeats it. (Coach Yinka, Nov 28 2026, on
+            "Ready to post / The time between your two photos. / Finished
+            before you took this photo?" sitting here: "this is unclear".) */}
+        {finishUri ? <ScaledCard height={height * 0.33} maxWidth={width - 40} face={face} photo={finishUri} /> : null}
         {/* Forgot to stop the clock: time comes OFF, five minutes a tap. */}
+        {lessOpen ? (
+          <Body dim size={13.5} style={{ marginTop: 14 }}>
+            {CLOCK_WORDS.lessBody}
+          </Body>
+        ) : null}
         {lessOpen ? (
           <View style={styles.less}>
             <Press
@@ -470,7 +518,7 @@ function ClockPost({ go }: { go: boolean }) {
             </Press>
           </View>
         ) : lessMax(measured) > 0 ? (
-          <Press onPress={() => setLessOpen(true)} disabled={busy} style={styles.link} accessibilityLabel={CLOCK_WORDS.lessLink}>
+          <Press onPress={() => setLessOpen(true)} disabled={busy} style={[styles.link, { alignSelf: "center", marginTop: 6 }]} accessibilityLabel={CLOCK_WORDS.lessLink}>
             <Label dim size={14}>
               {CLOCK_WORDS.lessLink}
             </Label>
@@ -478,6 +526,9 @@ function ClockPost({ go }: { go: boolean }) {
         ) : null}
         {gym ? <Kinds kind={kind} onPick={setKind} /> : null}
         <Note value={caption} onChange={setCaption} />
+        <Card style={{ marginTop: 14, padding: 0 }}>
+          <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
+        </Card>
         <Press
           onPress={() => {
             setError(null);
@@ -611,9 +662,12 @@ function SessionPost({ session }: { session: string }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const leave = useLeave();
+  const instagram = useInstagram();
   const [prefs] = usePrefs();
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
   const [caption, setCaption] = useState("");
+  const [quoteId, setQuoteId] = useState<string | null>(null);
+  const [going, setGoing] = useState<ShareButton | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cameraOff, setCameraOff] = useState(false);
@@ -629,17 +683,19 @@ function SessionPost({ session }: { session: string }) {
     setPhoto(shot.photo);
   }
 
-  async function send() {
+  async function send(button: ShareButton) {
     if (!photo) return;
     setError(null);
+    setGoing(button);
     setBusy(true);
     try {
       const id = await postTraining({ photo, session, caption });
       feel("drill");
-      // the card first, with the session's own minutes read back from the
-      // feed; when the post cannot be read back, no card and nothing else
-      // changes
-      const card = sessionCardFrom(await fetchFeedNow().catch(() => undefined), id, photo.uri);
+      // the card, with the session's own minutes read back from the feed:
+      // the card screen makes the picture and saves it by itself, and hands
+      // it to Instagram for the second button; when the post cannot be read
+      // back, no card and nothing else changes
+      const card = sessionCardFrom(await fetchFeedNow().catch(() => undefined), id, photo.uri, { quoteId, auto: autoFor(button) });
       if (card) {
         void refreshFree();
         return openCard(router, { ...card, askAfter: !prefs.pushAsked }, "replace");
@@ -683,7 +739,7 @@ function SessionPost({ session }: { session: string }) {
       revealTop={NOTE_REVEAL_TOP}
       footer={
         <Footer error={error}>
-          <Button label={CLOCK_WORDS.post} busy={busy} onPress={() => void send()} />
+          <ShareButtons instagram={instagram} busy={busy} going={going} onShare={(b) => void send(b)} />
         </Footer>
       }
     >
@@ -697,6 +753,9 @@ function SessionPost({ session }: { session: string }) {
         Your time is already on your week.
       </Body>
       <Note value={caption} onChange={setCaption} />
+      <Card style={{ marginTop: 14, padding: 0 }}>
+        <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
+      </Card>
       <Press
         onPress={() => {
           setPhoto(null);
@@ -716,8 +775,6 @@ function SessionPost({ session }: { session: string }) {
 const styles = StyleSheet.create({
   waiting: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 22, padding: 14, borderRadius: 18, backgroundColor: color.fill2 },
   preview: { width: "62%", alignSelf: "center", aspectRatio: 4 / 5, borderRadius: 24, overflow: "hidden", backgroundColor: color.fill2, marginTop: 6 },
-  // the start photo, small, in the corner of the finish photo
-  inset: { position: "absolute", left: 10, top: 10, width: "34%", aspectRatio: 4 / 5, borderRadius: 12, overflow: "hidden", borderWidth: 2, borderColor: color.black, backgroundColor: color.fill2 },
   clock: { alignItems: "center", marginTop: 18 },
   startThumb: { width: 96, height: 120, borderRadius: 18, overflow: "hidden", backgroundColor: color.fill2, borderWidth: 1, borderColor: color.line },
   // every digit the same width, so the clock does not shake as it counts

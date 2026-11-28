@@ -1,5 +1,6 @@
 import type { Href, useRouter } from "expo-router";
 import type { AppFreeFeed, AppOpenCard } from "@shared/app-contract";
+import type { CardAuto } from "@shared/session-card";
 import type { Kind } from "@shared/tracker";
 import { queryClient } from "./api/queryClient";
 import { freeKeys } from "./api/free";
@@ -16,9 +17,23 @@ import { MEDIA_BASE } from "./config";
 //           camera's file, or the post's signed link from the server
 //   day     the entry's day, YYYY-MM-DD
 //   minutes the entry's own minutes, as the server counted them
+//   quoteId the quote picked on the post screen, if one was
+//   auto    opened straight after a post went up: the card screen makes the
+//           picture and saves it by itself ("save"), and for "instagram"
+//           hands it to Instagram too. Null: a card made later, by hand.
 //   askAfter  opened straight after a post: whatever followed a post before
 //           (the notifications ask, once) follows the card now
-export type CardSource = { key: string; photo: string; day: string; minutes: number; kind: Kind; note: string | null; askAfter: boolean };
+export type CardSource = {
+  key: string;
+  photo: string;
+  day: string;
+  minutes: number;
+  kind: Kind;
+  note: string | null;
+  quoteId: string | null;
+  auto: CardAuto | null;
+  askAfter: boolean;
+};
 
 let source: CardSource | null = null;
 
@@ -43,7 +58,7 @@ export function openCard(router: Nav, next: CardSource, how: "push" | "replace" 
 
 // "Make my card" on one of your own posts in the feed.
 export function cardFromFeed(card: Pick<AppOpenCard, "id" | "photoUrl" | "day" | "minutes" | "kind" | "caption">): CardSource {
-  return { key: `post:${card.id}`, photo: card.photoUrl, day: card.day, minutes: card.minutes, kind: card.kind, note: card.caption ?? null, askAfter: false };
+  return { key: `post:${card.id}`, photo: card.photoUrl, day: card.day, minutes: card.minutes, kind: card.kind, note: card.caption ?? null, quoteId: null, auto: null, askAfter: false };
 }
 
 // "Make my card" on one of your own photos on You. A profile's grid carries
@@ -51,18 +66,23 @@ export function cardFromFeed(card: Pick<AppOpenCard, "id" | "photoUrl" | "day" |
 export function cardFromProfile(post: { id: string; day: string; minutes: number; kind: Kind; photoUrl: string }): CardSource {
   const feed = queryClient.getQueryData<AppFreeFeed>(freeKeys.feed);
   const same = feed?.cards.find((c): c is AppOpenCard => c.state === "open" && c.mine && c.id === post.id);
-  return { key: `post:${post.id}`, photo: post.photoUrl, day: post.day, minutes: post.minutes, kind: post.kind, note: same?.caption ?? null, askAfter: false };
+  return { key: `post:${post.id}`, photo: post.photoUrl, day: post.day, minutes: post.minutes, kind: post.kind, note: same?.caption ?? null, quoteId: null, auto: null, askAfter: false };
 }
 
 // A finished session's photo was just posted: its time is the session's,
 // written by the server, so it is read back from the feed once the post is
 // in it. Null when it is not (the card is then not offered; nothing else
 // about the post changes).
-export function sessionCardFrom(feed: AppFreeFeed | undefined, postId: string | null | undefined, photo: string): CardSource | null {
+export function sessionCardFrom(
+  feed: AppFreeFeed | undefined,
+  postId: string | null | undefined,
+  photo: string,
+  made: { quoteId: string | null; auto: CardAuto }
+): CardSource | null {
   if (!feed || !postId) return null;
   const c = feed.cards.find((x): x is AppOpenCard => x.state === "open" && x.mine && x.id === postId);
   if (!c || !(c.minutes > 0)) return null;
-  return { key: `post:${c.id}`, photo, day: c.day, minutes: c.minutes, kind: c.kind, note: c.caption ?? null, askAfter: true };
+  return { key: `post:${c.id}`, photo, day: c.day, minutes: c.minutes, kind: c.kind, note: c.caption ?? null, quoteId: made.quoteId, auto: made.auto, askAfter: true };
 }
 
 // The example build (the simulator, the browser preview) opens the card on
@@ -75,6 +95,8 @@ export function exampleCardSource(day: string): CardSource {
     minutes: 45,
     kind: "training",
     note: "Weak foot only.",
+    quoteId: null,
+    auto: null,
     askAfter: false,
   };
 }

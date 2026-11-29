@@ -14,11 +14,13 @@ export const FIVE_V_FIVE = {
   name: "Strive Elite 5v5",
   dateLabel: "Monday, December 21",
   shortDate: "Mon, Dec 21",
-  venue: "SoFive Columbia",
+  venue: "SoFive Columbia, MD", // Coach Yinka, Nov 28: "Say SoFive Columbia, Md"
   prize: 3000,
   teams: 32, // Coach Yinka, Nov 19 (was 16)
   minGroupGames: 3, // every team plays at least three group games
-  coverage: "@yslofficial", // the event is picked up by YSL Official
+  // Nov 19: picked up by @yslofficial. Nov 28, his words for the post and
+  // the page: "covered by the biggest soccer platforms".
+  coverage: "the biggest soccer platforms",
   earlyBird: 450,
   standard: 550,
   // Early bird ends the instant Dec 5 starts in New York (Nov 26 at first,
@@ -46,6 +48,11 @@ export const FIVE_V_FIVE = {
   // Raised to 10 on Coach Yinka's word Nov 28: "Max 10 players per team".
   rosterMax: 10,
   maxAge: 21,
+  // Last year's champions, the face of the Nov 28 post (Coach Yinka:
+  // "Broke ballers fc ... high schoolers from northern va. They're coming
+  // back"). $700 is the check in his Dec 27 2025 photo.
+  lastChampions: "Broke Ballers FC",
+  lastPrize: 700,
 } as const;
 
 export type FiveV5Phase = "early" | "standard" | "closed";

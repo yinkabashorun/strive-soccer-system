@@ -1,5 +1,6 @@
 "use client";
 
+import { WEB_TYPED_LINE } from "@/lib/elite/training-clock";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, X } from "lucide-react";
@@ -180,11 +181,11 @@ export function PostComposer({
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
         setBusy(null);
-        return setError(data.error || "Your post was not saved. Try again.");
+        return setError(data.error || "Your post wasn't saved. Try again.");
       }
     } catch {
       setBusy(null);
-      return setError("Your post was not saved. Check your connection and try again.");
+      return setError("Your post wasn't saved. Check your connection and try again.");
     }
     if (ask) {
       shown();
@@ -230,7 +231,7 @@ export function PostComposer({
       }).catch(() => null);
       if (!res || !res.ok) {
         setBusy(null);
-        return setError(res && !res.ok ? res.error : "That take was not saved. Try again.");
+        return setError(res && !res.ok ? res.error : "That take wasn't saved. Try again.");
       }
       landing = drillHref(res.drillId);
     }
@@ -238,7 +239,7 @@ export function PostComposer({
       const res = await logTraining(minutes, gym ? kind : "training").catch(() => null);
       if (!res || !res.ok) {
         setBusy(null);
-        return setError(res && !res.ok ? res.error : "Your time was not saved. Check your connection and try again.");
+        return setError(res && !res.ok ? res.error : "Your time wasn't saved. Check your connection and try again.");
       }
     }
     done(landing);
@@ -251,7 +252,7 @@ export function PostComposer({
     const res = await logTraining(minutes, gym ? kind : "training").catch(() => null);
     if (!res || !res.ok) {
       setBusy(null);
-      return setError(res && !res.ok ? res.error : "That was not saved. Check your connection and try again.");
+      return setError(res && !res.ok ? res.error : "That wasn't saved. Check your connection and try again.");
     }
     done(FREE_WEEK);
   }
@@ -449,7 +450,11 @@ export function PostComposer({
             </button>
           ) : preview ? (
             <>
-              <p className="mt-3 text-[12px] leading-snug text-white/60">{POST_RULES_LINE}</p>
+              {/* The website has no clock: a length picked here is typed, so
+                  it is on the player's own week and on no board. Said before
+                  they post, never found out after (training-clock.ts). */}
+              <p className="mt-3 text-[13px] leading-snug text-white/75">{WEB_TYPED_LINE}</p>
+              <p className="mt-2 text-[12px] leading-snug text-white/60">{POST_RULES_LINE}</p>
               <button
                 type="button"
                 disabled={minutes === null || busy !== null}

@@ -5,8 +5,125 @@ import type Stripe from "stripe";
 import { createServiceClient } from "./supabase/server";
 import { isStripeConfigured, stripe } from "@/lib/stripe";
 import { featureOn, isPro, tierOf, type Feature } from "./tiers";
-import { PRO_PLAN, proAccessFor, proActivation } from "./pro";
+import {
+  NEXT_MONTH_FREE_NOTE,
+  PRO_CURRENCY,
+  PRO_MONTHLY_CENTS,
+  PAYMENTS_OFF_MESSAGE,
+  PRO_ALREADY_ACTIVE_MESSAGE,
+  PRO_PLAN,
+  proAccessFor,
+  proActivation,
+  proCheckoutParams,
+} from "./pro";
+import { APP_URL } from "./app-url";
+import { paymentMayMove } from "./lifetime";
+import { normalizePhone } from "./sms";
 import type { MembershipTier } from "./types";
+
+type Admin = NonNullable<ReturnType<typeof createServiceClient>>;
+
+// ---- The member row -----------------------------------------------------
+
+// The member row every Strive Pro account starts with, whichever way it
+// was started (the website's sign-up, or a free account tapping Start in
+// the app): tier "pro", attributed to the head coach like every week the
+// plan builder makes, and NEVER switched on here. Paying is what switches
+// it on (activateProCheckout).
+export async function createProMember(
+  admin: Admin,
+  input: { profileId: string; fullName: string; age: number; email: string; phone: string }
+): Promise<boolean> {
+  const { data: coach } = await admin
+    .from("elite_profiles")
+    .select("id")
+    .in("role", ["coach", "admin"])
+    .order("role")
+    .limit(1)
+    .maybeSingle();
+  const { error } = await admin.from("elite_players").insert({
+    profile_id: input.profileId,
+    coach_id: (coach?.id as string | undefined) ?? null,
+    full_name: input.fullName,
+    age: input.age,
+    parent_email: input.email,
+    parent_phone: normalizePhone(input.phone) ?? input.phone,
+    tier: "pro",
+    // Never "active" here: the paid checkout switches it on (webhook).
+    subscription_status: "none",
+    current_week: 1,
+    today_focus: "Welcome to Strive Pro. Answer the quiz and your first week is built around you.",
+  });
+  return !error;
+}
+
+// ---- The checkout ---------------------------------------------------------
+
+export type ProCheckout =
+  | { ok: true; url: string; sessionId: string }
+  | { ok: false; status: number; error: string; reason?: "payments_off" | "not_pro" | "active" };
+
+// The Strive Pro card checkout for one account's own member row. Who it is
+// for comes from the caller's session, never from a request body. The
+// price is written inline (lib/elite/pro.ts), and where the member lands
+// is our own address (APP_URL), never a request's Origin header.
+export async function openProCheckout(input: {
+  profileId: string;
+  playerId: string;
+  email: string;
+  returnTo?: "site" | "app" | "parent";
+  cancelPath?: string;
+  // The account is on an EARNED month (lib/elite/squad-pass.ts), which is
+  // "trialing" with no card behind it: a card may be started over it, and
+  // paying turns the membership "active" with nothing lost in between.
+  overEarnedMonth?: boolean;
+}): Promise<ProCheckout> {
+  const off: ProCheckout = { ok: false, status: 503, error: PAYMENTS_OFF_MESSAGE, reason: "payments_off" };
+  if (!isStripeConfigured()) return off;
+  const admin = createServiceClient();
+  if (!admin) return off;
+  const { data: player } = await admin
+    .from("elite_players")
+    .select("id, tier, subscription_status")
+    .eq("id", input.playerId)
+    .maybeSingle();
+  if (!player || !isPro(player.tier as string | null)) {
+    return { ok: false, status: 403, error: "This account is not a Strive Pro account.", reason: "not_pro" };
+  }
+  const earnedOnly = player.subscription_status === "trialing" && input.overEarnedMonth === true;
+  if ((player.subscription_status === "active" || player.subscription_status === "trialing") && !earnedOnly) {
+    return { ok: false, status: 409, error: PRO_ALREADY_ACTIVE_MESSAGE, reason: "active" };
+  }
+  try {
+    const session = await stripe().checkout.sessions.create(
+      proCheckoutParams({
+        profileId: input.profileId,
+        email: input.email,
+        appUrl: APP_URL,
+        customerId: await stripeCustomerFor(input.profileId),
+        returnTo: input.returnTo,
+        cancelPath: input.cancelPath,
+      })
+    );
+    if (!session.url) throw new Error("no_url");
+    return { ok: true, url: session.url, sessionId: session.id };
+  } catch {
+    return { ok: false, status: 502, error: "We couldn't open the checkout. Please try again in a minute." };
+  }
+}
+
+// A checkout that came back to a page with no sign-in (the sheet over the
+// iPhone app): the session id in the address is only a pointer, and what
+// Stripe says about that session decides. A paid Strive Pro checkout
+// switches its own member on, exactly as the webhook would.
+export async function confirmProSession(sessionId: string): Promise<boolean> {
+  if (!isStripeConfigured() || !/^cs_[A-Za-z0-9_]{8,200}$/.test(sessionId)) return false;
+  try {
+    return await activateProCheckout(await stripe().checkout.sessions.retrieve(sessionId));
+  } catch {
+    return false;
+  }
+}
 
 // ---- Switching a membership on and off ---------------------------------
 
@@ -93,12 +210,15 @@ export async function syncProAccess(subscriptionId: string, status: string, dele
     .limit(1);
   const profileId = (rows as { profile_id: string | null }[] | null)?.[0]?.profile_id ?? null;
   if (!profileId) return;
-  const { data: player } = await admin
-    .from("elite_players")
-    .select("id, tier")
-    .eq("profile_id", profileId)
-    .maybeSingle();
+  // read with the lifetime column when the database has it (092); before
+  // that nobody has lifetime access and the plain read answers
+  const withLifetime = await admin.from("elite_players").select("id, tier, lifetime_access").eq("profile_id", profileId).maybeSingle();
+  const { data: player } = withLifetime.error
+    ? await admin.from("elite_players").select("id, tier").eq("profile_id", profileId).maybeSingle()
+    : withLifetime;
   if (!player || !isPro(player.tier as string | null)) return;
+  // a lifetime member is never switched off by a payment (lib/elite/lifetime.ts)
+  if (!paymentMayMove(player as { lifetime_access?: boolean | null }, access)) return;
   await admin.from("elite_players").update({ subscription_status: access }).eq("id", player.id);
 }
 
@@ -148,6 +268,41 @@ async function runningSubscriptionIds(profileId: string): Promise<string[]> {
     .map((r) => r.stripe_subscription_id)
     .filter((id): id is string => Boolean(id));
   return [...new Set(ids)];
+}
+
+// THE NEXT MONTH FREE (lib/elite/squad-pass.ts: a player who pays by card
+// and brought three teammates who train). The month's price is put on the
+// member's Stripe account as a credit, which Stripe takes off their next
+// charge by itself: the next month costs nothing and the membership never
+// stops. `key` is the earned month's own id, sent to Stripe as the
+// idempotency key, so a retry or a second tap can never credit twice.
+//   "credited"  done; `id` is Stripe's own record of the credit
+//   "none"      no card subscription is running: the month is kept
+//   "ending"    the subscription is set to stop: the month is kept, and
+//               is started the usual way once the paid one has ended
+//   "failed"    Stripe could not be reached or refused: nothing changed
+export type NextMonthCredit = { result: "credited"; id: string } | { result: "none" | "ending" | "failed" };
+
+export async function creditNextMonth(profileId: string, key: string): Promise<NextMonthCredit> {
+  const ids = await runningSubscriptionIds(profileId);
+  if (ids.length === 0) return { result: "none" };
+  if (!isStripeConfigured()) return { result: "failed" };
+  try {
+    const sub = await stripe().subscriptions.retrieve(ids[0]);
+    if (sub.status !== "active" && sub.status !== "trialing" && sub.status !== "past_due") return { result: "none" };
+    if (sub.cancel_at_period_end || sub.cancel_at) return { result: "ending" };
+    const customer = typeof sub.customer === "string" ? sub.customer : sub.customer?.id;
+    if (!customer) return { result: "failed" };
+    // a negative amount is a credit: it comes off the next invoice
+    const credit = await stripe().customers.createBalanceTransaction(
+      customer,
+      { amount: -PRO_MONTHLY_CENTS, currency: PRO_CURRENCY, description: NEXT_MONTH_FREE_NOTE },
+      { idempotencyKey: `strive-earned-month-${key}` }
+    );
+    return { result: "credited", id: credit.id };
+  } catch {
+    return { result: "failed" };
+  }
 }
 
 // Does this account have a running Strive Pro subscription to cancel?

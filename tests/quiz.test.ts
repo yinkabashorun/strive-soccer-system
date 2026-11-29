@@ -14,6 +14,7 @@ import {
   selfScale,
   quizInput,
   stepReady,
+  stillToRate,
   type QuizAnswers,
 } from "@/lib/elite/quiz";
 
@@ -192,9 +193,59 @@ describe("a screen moves on only when it is answered", () => {
     expect(QUIZ_STEPS[firstUnanswered(full({ attrs: { ...allFour, defending: undefined } }))].id).toBe("offBall");
   });
 
+  // The simulator, Nov 24 2026: one row of seven was missed and Next did
+  // nothing, with no word of why. A rating page names the row above Next.
+  it("a rating page says which row is still to rate", () => {
+    const on = ATTRIBUTES.filter((x) => x.group === "on");
+    const all = Object.fromEntries(on.map((x) => [x.id, 3]));
+    // nothing rated yet: the page has only just opened, nothing is said
+    expect(stillToRate("on", {})).toBeNull();
+    // every row rated: nothing left to say
+    expect(stillToRate("on", all)).toBeNull();
+    expect(stillToRate("on", { ...all, dribbling: undefined })).toBe("Still to rate: Dribbling and 1v1.");
+    expect(stillToRate("on", { first_touch: 2, close_control: 3 })).toBe("Still to rate: Weak foot, and 4 more.");
+    // a rating that is not on the scale is still open
+    expect(stillToRate("on", { ...all, shooting: 0 })).toBe("Still to rate: Shooting.");
+    // the other page's ratings do not count for this one
+    expect(stillToRate("off", all)).toBeNull();
+    expect(stillToRate("off", { ...all, speed: 4 })).toBe("Still to rate: Agility, and 6 more.");
+    // it agrees with the rule that lets Next through
+    const a = full({ attrs: { ...allFour, dribbling: undefined } });
+    expect(stepReady("onBall", a)).toBe(false);
+    expect(stillToRate("on", a.attrs)).not.toBeNull();
+    // both quiz screens show the line
+    expect(read("components/elite/QuizFlow.tsx")).toContain("stillToRate(");
+    expect(read("mobile/app/onboarding/[step].tsx")).toContain("stillToRate(");
+  });
+
   it("the quiz screen saves through the same action as before", () => {
     const flow = read("components/elite/QuizFlow.tsx");
     expect(flow).toContain("completeOnboarding(quizInput(a))");
     expect(flow).not.toMatch(/—|\bAI\b|automated|algorithm|streak|missed/i);
+  });
+});
+
+// "What if they don't have a club?" (Coach Yinka, Nov 25 2026): the team
+// question may be left empty, and while it is empty the button says so.
+describe("a question that may be left empty says Skip", () => {
+  it("the team and the goals may be skipped while empty, and nothing else", async () => {
+    const { canSkip, stepReady, QUIZ_QUESTIONS } = await import("@/lib/elite/quiz");
+    expect(canSkip("club", { club: "", goals: "" })).toBe(true);
+    expect(canSkip("club", { club: "   ", goals: "" })).toBe(true);
+    expect(canSkip("club", { club: "Renegados FC 2010", goals: "" })).toBe(false);
+    expect(canSkip("goals", { club: "", goals: "" })).toBe(true);
+    for (const id of ["gender", "position", "onBall", "nearby", "parent"]) expect(canSkip(id, { club: "", goals: "" })).toBe(false);
+    // an empty team never holds the quiz up
+    expect(stepReady("club", { club: "" } as never)).toBe(true);
+    // the words under the question say what to do with no team
+    expect(QUIZ_QUESTIONS.club.sub).toBe("Club and age group. No team right now? Skip this one.");
+  });
+
+  it("both quiz screens use the one rule", () => {
+    const fs = require("node:fs") as typeof import("node:fs");
+    const app = fs.readFileSync("mobile/app/onboarding/[step].tsx", "utf8");
+    expect(app).toContain("skip={canSkip(id, a)}");
+    expect(app).toContain('label={last ? "Finish" : skip ? "Skip" : "Next"}');
+    expect(fs.readFileSync("components/elite/QuizFlow.tsx", "utf8")).toContain("canSkip(current.id, a) ? (");
   });
 });

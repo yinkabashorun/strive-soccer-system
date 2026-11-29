@@ -27,6 +27,8 @@ import {
   trackerFor,
 } from "./tracker-server";
 import { DEMO_ASK, DEMO_CLUB_ASK, demoClubs, readDemoState, writeDemoState } from "./tracker-demo";
+import { TYPED } from "./training-clock";
+import { cleanAppLink, cleanBuild } from "./app-version";
 import {
   BIRTH_REQUIRED_MESSAGE,
   BLOCKED_LINK_MESSAGE,
@@ -59,6 +61,7 @@ import {
   mayViewPhoto,
   oldEnough,
   ownsPostPath,
+  ownsStartPath,
   reportText,
   shortName,
   validateMinutes,
@@ -69,6 +72,9 @@ import {
   newReferralCode,
   FRIEND_REQUESTS_FULL_MESSAGE,
   CLUB_REQUESTS_FULL_MESSAGE,
+  CAPTAIN_ONLY_MEMBER,
+  CAPTAIN_SAME,
+  mayBeCaptain,
 } from "./tracker";
 
 // The free app: writing it (migration 069). Every write goes through
@@ -251,7 +257,7 @@ export async function deleteLog(id: string): Promise<{ ok: true } | Fail> {
   }
   const { data: row } = await o.admin
     .from("elite_training_logs")
-    .select("photo_path")
+    .select("photo_path, start_photo_path")
     .eq("id", id)
     .eq("profile_id", o.profileId)
     .maybeSingle();
@@ -261,12 +267,21 @@ export async function deleteLog(id: string): Promise<{ ok: true } | Fail> {
     .eq("id", id)
     .eq("profile_id", o.profileId);
   if (error) return fail(OFFLINE);
-  const path = (row?.photo_path as string | null) ?? null;
-  if (path && ownsPostPath(path, o.profileId)) {
-    await o.admin.storage.from(POST_BUCKET).remove([path]).catch(() => undefined);
-  }
+  // a timed session has two photos: the finish (the post's own) and the start
+  const files = entryFiles(row as EntryFiles | null, o.profileId);
+  if (files.length) await o.admin.storage.from(POST_BUCKET).remove(files).catch(() => undefined);
   touch();
   return { ok: true };
+}
+
+type EntryFiles = { photo_path: string | null; start_photo_path: string | null };
+
+// The stored photos of one entry that really are that account's own.
+function entryFiles(row: EntryFiles | null, profileId: string): string[] {
+  const out: string[] = [];
+  if (row?.photo_path && ownsPostPath(row.photo_path, profileId)) out.push(row.photo_path);
+  if (row?.start_photo_path && ownsStartPath(row.start_photo_path, profileId)) out.push(row.start_photo_path);
+  return out;
 }
 
 // ---- Friends ----------------------------------------------------------
@@ -484,7 +499,8 @@ export async function reportPost(logId: string, reasonInput: string): Promise<{ 
 
 // ---- Clubs -------------------------------------------------------------
 
-type ClubOk = { ok: true; code: string };
+// id: the new club, so a caller can go on to set its county.
+type ClubOk = { ok: true; code: string; id: string };
 const NOT_A_CLUB = "That club is not there any more.";
 
 // "Ask to join" on "Ask to join <club>?", from a club's link opened while
@@ -546,8 +562,9 @@ export async function startClub(nameInput: string): Promise<ClubOk | Fail> {
     const mine = demoClubs();
     if (!mayStartClub(mine.length)) return fail(CLUB_CAP_MESSAGE);
     const code = "NEWCLUBX";
-    writeDemoState({ clubs: [...mine, { id: `demo-club-new-${Date.now()}`, name, code, captain: true, kind: "player" }] });
-    return { ok: true, code };
+    const id = `demo-club-new-${Date.now()}`;
+    writeDemoState({ clubs: [...mine, { id, name, code, captain: true, kind: "player" }] });
+    return { ok: true, code, id };
   }
   if (!mayStartClub((await clubIdsOf(o.admin, o.profileId)).length)) return fail(CLUB_CAP_MESSAGE);
   const club = await newClub({ name, kind: "player", captainId: o.profileId, createdBy: o.profileId });
@@ -558,7 +575,7 @@ export async function startClub(nameInput: string): Promise<ClubOk | Fail> {
     return fail(joined === "too_many" ? CLUB_CAP_MESSAGE : OFFLINE);
   }
   touch();
-  return { ok: true, code: club.join_code };
+  return { ok: true, code: club.join_code, id: club.id };
 }
 
 // Leave a club. Friendships made through it stay as they are: a block is
@@ -637,6 +654,27 @@ export async function removeClubMember(clubId: string, memberId: string): Promis
   await c.o.admin
     .from("elite_tracker_club_bans")
     .upsert({ club_id: clubId, profile_id: memberId }, { onConflict: "club_id,profile_id", ignoreDuplicates: true });
+  touch();
+  return { ok: true };
+}
+
+// The captain makes another member the captain. They stay in the club as
+// a player. Only a member can be given it, and only by the captain: the
+// write itself is held to "still captained by me", so two taps or a
+// hand-over that raced a leave change nothing twice.
+export async function makeCaptain(clubId: string, memberId: string): Promise<{ ok: true } | Fail> {
+  const c = await captainOf(clubId);
+  if (c === "demo") return { ok: true };
+  if ("ok" in c) return c;
+  if (memberId === c.o.profileId) return fail(CAPTAIN_SAME);
+  const members = (await membersOf(c.o.admin, clubId)).map((m) => m.profile_id);
+  if (!mayBeCaptain(c.club, members, memberId)) return fail(CAPTAIN_ONLY_MEMBER);
+  const { error } = await c.o.admin
+    .from("elite_tracker_clubs")
+    .update({ captain_id: memberId })
+    .eq("id", clubId)
+    .eq("captain_id", c.o.profileId);
+  if (error) return fail(OFFLINE);
   touch();
   return { ok: true };
 }
@@ -786,6 +824,34 @@ export async function setFreeSignupOpen(open: boolean): Promise<{ ok: true } | F
   return { ok: true };
 }
 
+// The iPhone app's two settings (lib/elite/app-version.ts): the one link
+// to the app, and the oldest build that still works. A link that is not
+// Apple's own (TestFlight or the App Store) is refused, and so is a build
+// number that is not a whole number; an empty link clears it.
+export async function saveAppVersion(input: { link: string; minBuild: string | number }): Promise<{ ok: true } | Fail> {
+  const c = await coach();
+  if (c.kind === "no") return fail("Only a coach can change this.");
+  const typed = typeof input.link === "string" ? input.link.trim() : "";
+  const link = typed ? cleanAppLink(typed) : null;
+  if (typed && !link) return fail("That is not a TestFlight or App Store link. Paste the link that starts with https://testflight.apple.com or https://apps.apple.com.");
+  const minBuild = cleanBuild(input.minBuild === "" ? 0 : input.minBuild);
+  if (minBuild === null) return fail("The build number is a whole number, like 10. Use 0 to let every build work.");
+  if (c.kind === "demo") return { ok: true };
+  const now = new Date().toISOString();
+  const { error } = await c.admin.from("elite_settings").upsert(
+    [
+      // the value column is never null: an empty string is "no link"
+      { key: "app_link", value: link ?? "", updated_at: now },
+      { key: "app_min_build", value: minBuild, updated_at: now },
+    ],
+    { onConflict: "key" }
+  );
+  if (error) return fail(OFFLINE);
+  revalidatePath("/coach/free");
+  revalidatePath("/join");
+  return { ok: true };
+}
+
 // Change the recommended weekly target for a season. `max` makes it a
 // range ("6 to 12 hours"); null makes it a single number.
 export async function saveTargetRow(input: {
@@ -824,9 +890,11 @@ async function closeReports(c: { admin: Admin; profileId: string }, logId: strin
 }
 
 // "Remove the post": the post is marked taken down (when, and by which
-// coach), its photo is deleted from storage, and its reports are closed.
-// The minutes stay in the player's week. After this the post is shown to
-// nobody.
+// coach), its photos are deleted from storage, and its reports are closed.
+// The minutes stay in the player's own week and stop counting anywhere
+// else: a post a coach took down is no longer proof of anything, so its
+// time comes off the boards (training-clock.ts). After this the post is
+// shown to nobody.
 export async function removePost(logId: string): Promise<{ ok: true } | Fail> {
   if (typeof logId !== "string" || !logId) return fail(NOT_THERE);
   const c = await coach();
@@ -834,19 +902,17 @@ export async function removePost(logId: string): Promise<{ ok: true } | Fail> {
   if (c.kind === "demo") return { ok: true };
   const { data: row } = await c.admin
     .from("elite_training_logs")
-    .select("id, profile_id, photo_path")
+    .select("id, profile_id, photo_path, start_photo_path")
     .eq("id", logId)
     .maybeSingle();
   if (!row) return fail(NOT_THERE);
   const { error } = await c.admin
     .from("elite_training_logs")
-    .update({ removed_at: new Date().toISOString(), removed_by: c.profileId })
+    .update({ removed_at: new Date().toISOString(), removed_by: c.profileId, proof: TYPED })
     .eq("id", logId);
   if (error) return fail(OFFLINE);
-  const path = (row.photo_path as string | null) ?? null;
-  if (path && ownsPostPath(path, row.profile_id as string)) {
-    await c.admin.storage.from(POST_BUCKET).remove([path]).catch(() => undefined);
-  }
+  const files = entryFiles(row as unknown as EntryFiles, row.profile_id as string);
+  if (files.length) await c.admin.storage.from(POST_BUCKET).remove(files).catch(() => undefined);
   await closeReports(c, logId, "removed");
   revalidatePath("/coach/free");
   touch();
@@ -875,11 +941,11 @@ export async function createClub(nameInput: string): Promise<ClubOk | Fail> {
   if (!name) return fail(CLUB_NAME_MESSAGE);
   const c = await coach();
   if (c.kind === "no") return fail("Only a coach can do this.");
-  if (c.kind === "demo") return { ok: true, code: "NEWCLUBX" };
+  if (c.kind === "demo") return { ok: true, code: "NEWCLUBX", id: "demo-club-new" };
   const club = await newClub({ name, kind: "coach", captainId: null, createdBy: c.profileId });
   if (!club) return fail(OFFLINE);
   revalidatePath("/coach/free");
-  return { ok: true, code: club.join_code };
+  return { ok: true, code: club.join_code, id: club.id };
 }
 
 async function closeClubReports(c: { admin: Admin; profileId: string }, clubId: string, action: "renamed" | "archived" | "none") {
@@ -900,6 +966,24 @@ export async function renameClub(clubId: string, nameInput: string): Promise<{ o
   const { error } = await c.admin.from("elite_tracker_clubs").update({ name }).eq("id", clubId);
   if (error) return fail(OFFLINE);
   await closeClubReports(c, clubId, "renamed");
+  revalidatePath("/coach/free");
+  return { ok: true };
+}
+
+// A coach gives any club a captain: one of its own members. A club the
+// coaches made (a 5v5 team) has none until this, and every request to
+// join it waits on a coach; with a captain, the captain lets players in.
+export async function setClubCaptain(clubId: string, memberId: string): Promise<{ ok: true } | Fail> {
+  const c = await coach();
+  if (c.kind === "no") return fail("Only a coach can do this.");
+  if (c.kind === "demo") return { ok: true };
+  const club = typeof clubId === "string" && clubId ? await clubById(c.admin, clubId) : null;
+  if (!club) return fail(NOT_A_CLUB);
+  if (club.captain_id === memberId) return fail(CAPTAIN_SAME);
+  const members = (await membersOf(c.admin, clubId)).map((m) => m.profile_id);
+  if (!mayBeCaptain(club, members, memberId)) return fail(CAPTAIN_ONLY_MEMBER);
+  const { error } = await c.admin.from("elite_tracker_clubs").update({ captain_id: memberId }).eq("id", clubId);
+  if (error) return fail(OFFLINE);
   revalidatePath("/coach/free");
   return { ok: true };
 }

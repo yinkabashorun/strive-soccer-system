@@ -10,7 +10,16 @@ export const SUPABASE_URL = extra.supabaseUrl ?? "";
 export const SUPABASE_KEY = extra.supabaseKey ?? "";
 
 // The example data the screens are rendered with for review screenshots
-// (scripts/screenshots.mjs, web only). Set at bundle time; the iPhone
-// workflow never sets it (tests/fixtures-off.test.ts).
+// (the browser build and the simulator build on GitHub's Mac; see
+// src/api/fixtures.ts). Set at bundle time; the TestFlight workflow never
+// sets it (tests/app-shared.test.ts).
 export const FIXTURES = process.env.EXPO_PUBLIC_FIXTURES === "1";
 export const MEDIA_BASE = process.env.EXPO_PUBLIC_MEDIA_BASE ?? API_BASE;
+
+// The Meta (Facebook) app ID that Instagram asks for before it takes a
+// story from another app (docs/app-store/share-kits-research-2026-11-28.md,
+// section 1). Public, like the keys above; set at bundle time. Not set
+// (today): "Share to feed and Instagram" opens the phone's own share sheet
+// with the card, and Instagram is picked there
+// (lib/elite/session-card.ts instagramWay).
+export const META_APP_ID = (process.env.EXPO_PUBLIC_META_APP_ID ?? "").trim() || null;

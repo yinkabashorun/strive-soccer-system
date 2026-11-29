@@ -80,8 +80,53 @@ poster image on any drill video, so a slow connection shows a black box.
 | A26 | Uploads that survive real life: progress for each clip, the screen kept awake, and large Film Room clips sent in resumable pieces. One line on where to turn the camera back on if it was refused. | DONE Nov 20 (`lib/elite/resumable-upload.ts`, `tests/resumable-upload.test.ts`): 6 MB resumable pieces with up to 4 retries from the server's own offset, a plain upload as fallback, the percent on all three buttons, the screen kept on, the camera line when the picker closes empty. NOT PROVEN against live storage from here: the first real clip is the test |
 | A27 | The public /demo page (it carries the Meta pixel) can never load inside the app. | DONE Nov 18: three guards (`tests/demo-never-in-app.test.ts`) |
 | A28 | Launch screen is plain black matching the first screen, with no logo (Apple's launch guidance). Changes A16: the icon still needs the sharp logo, the launch screen does not. | DONE Nov 18 (never compiled) |
-| A29 | Every push text re-read against Apple's rules: it informs, never orders, never sells; one per event. | DONE Nov 18 as an audit: every push text is in `lib/elite/push-texts.ts` under a test, wording unchanged. His to rule on: see the log |
+| A29 | Every push text re-read against Apple's rules: it informs, never orders, never sells; one per event. | DONE Nov 18 as an audit. REBUILT Nov 24: every notice (bell, push, email subject) is one entry in `lib/elite/notices.ts`, sent only through `lib/elite/notify.ts`, word for word in `tests/push-texts.test.ts`; `lib/elite/push-texts.ts` is gone. The Film Room and check-in pushes no longer end on an instruction, a new week reads the same from both senders, a coach message is titled with the coach's name |
 | A30 | Stop nudging a member who has ignored several nudges in a row. | TODO, needs his word on the number |
+
+## N. The native iPhone app (mobile/), from Nov 23 2026
+
+Sections A to C were written for the first shell (the website inside an
+app). The App Store app is now the native one in `mobile/`; this is what is
+left on it. What only a phone can show is `native-device-checklist.md`.
+
+| ID | Item | Status |
+|---|---|---|
+| N1 | Member core loop: sign in, the agreement, the quiz, "You're in", Home, the session player, Week, You, Settings, delete my account | DONE, builds 5 to 8 |
+| N2 | Join free, the quiz and offer, the free app (Friends, Week, Clubs, You), Courses, the Inbox, one app where Strive Pro adds Train | DONE, build 8 |
+| N3 | The social half polished to the training loop | DONE, build 9 |
+| N4 | A switched-off button looks switched off; a rating page names the row still to rate | DONE, build 9 |
+| N5 | A friend's profile from their face; your clubs and photos on You; the blocked list in Settings | DONE Nov 25, for the next build |
+| N6 | Saved passwords on sign-in (the app and the site name each other) | DONE Nov 25, for the next build. Not proven: the first archive with the new entitlement, and the phone offering the password |
+| N7 | App icon crisp, the whole logo inside the coin | DONE Nov 25 (`scripts/make-app-icon.py`). A vector logo from Coach Yinka would still be better (D6) |
+| N8 | The build number shown in Settings | DONE Nov 25 |
+| N9 | App Store size screenshots from the simulator (1320 x 2868, example data) | DONE Nov 25: the simulator run saves eight under `store/` on the `app-screens` branch. Replaces A17. His to approve (D8) |
+| N10 | Share my week, as a story-size picture from the Week tab | DONE Nov 25, for the next build. Not proven: the share sheet and Instagram on a phone |
+| N11 | A free account has no Inbox (push only) | TODO |
+| N12 | Tap a training photo to see it full screen | DONE Nov 25 (a profile's grid; the whole photo, pinch to zoom, nothing can be saved or shared from it) |
+| N13 | Video posts and My Drills (film a take, Then and now) | TODO, the largest piece left from the website's free app |
+| N14 | Strive events and trained-together tags | TODO |
+| N15 | Links that open the app (a texted link opens the right screen) | TODO, after N6 is proven on a phone |
+| N16 | Review notes, age rating and privacy answers rewritten for the native app in `listing.md` | DONE Nov 25 (the training clock added the same day). His to approve (D8), then entered in App Store Connect (C5) |
+| N18 | The training clock: training timed between a start photo and a finish photo, both from the app's camera; only timed training counts on the boards | DONE Nov 25, on main for the next build (migration 089 applied). Not proven: the camera, a locked phone, airplane mode (`native-device-checklist.md`, "The training clock") |
+| N19 | The door: a new free account is asked once for a teammate's or a club's code and goes straight to the free app with one; the quiz and the offer wait behind the one card on Week | BUILT Nov 26 (migration 090 a file, not applied: until it is, a code still asks and nobody skips the quiz). Not proven on a phone (`native-device-checklist.md`, "The door") |
+| N20 | Games between clubs out of the iPhone app (one switch, `lib/elite/club-games.ts`); club training sessions and the weekly matchup stay; the website is unchanged | BUILT Nov 26. The review notes in `listing.md` no longer mention games |
+| N21 | Champs of the week (one notification to the winners, Monday 5 PM to 9 PM New York, and a gold mark for the week) and "Your clock is still running" (one notification the phone gives itself at 1h 30m) | BUILT Nov 26. The champs notification needs 090. Neither is proven on a phone |
+| N22 | Every member, on any membership, has the whole app (Train, Friends, Week, Clubs, You) | LIVE Nov 26 (server side, PR #41). Not proven on a phone |
+| N23 | The oldest build that still works: an update screen with one button, set by the coaches on /coach/free; fails open | ON MAIN Nov 26 (PR #42). From build 10. Not proven on a phone |
+| N24 | One link to the app; an invite opened on an iPhone shows the code and Get the app | ON MAIN Nov 26 (PR #42). HIS: paste the TestFlight public link on /coach/free |
+| N25 | The app's own broken-screen page, and errors reported to the coaches' App errors card | ON MAIN Nov 26 (PR #42). From build 10 |
+| N26 | Sign-up and app calls sized for a whole event on one Wi-Fi | ON MAIN Nov 26 (PR #42) (server side) |
+| N27 | Launch numbers on /coach/free: the funnel overall and per club | ON MAIN Nov 26 (PR #42) |
+| N28 | The gap list: docs/growth/completeness-2026-11-26.md | OPEN: his calls and the proposed builds are named there |
+| N29 | A paying player's earned month is their next month free; lifetime access | LIVE Nov 26 (PR #42, migrations 091 and 092 applied). A real Stripe credit is not proven |
+| N30 | A club's captaincy can be handed over (the captain, a coach, and on account deletion) | ON MAIN Nov 26 (PR #43), for build 10 |
+| N31 | Email confirmation: a 6 digit code before a new account enters the app | ON MAIN Nov 26 (PR #43), for build 10. DARK until RESEND_API_KEY is in Vercel and migration 093 is applied (both his word) |
+| N32 | Add a friend by exact @username, My code (QR), invite links open the app | ON MAIN Nov 26 (PR #43), for build 10. Universal links only in a signed build made after the site is live |
+| N33 | The Monday card (no notification), the rating ask, a page for parents | ON MAIN Nov 26 (PR #43), for build 10 |
+| N34 | The set timer counts the drill's own time (it restarted whenever a tick saved); a rest can be skipped | ON MAIN Nov 27 (PR #44), for build 11 |
+| N35 | The words name the person (no they, them, their), contractions, "+1 minute", the drill tiles' labels | ON MAIN Nov 27 (PR #44), for build 11 |
+| N36 | Where you stand this week on Friends and over the board; the board above the upgrade card; a club card's matchup as a score | ON MAIN Nov 27 (PR #44), for build 11. Not proven on a phone |
+| N17 | The upgrade inside the app opens a web checkout: allowed on the US storefront only (from memory, to verify); Apple's in-app purchase is the fallback | DECIDED Nov 25 2026, his "Keep it": United States only, the web checkout stays. Fallback if Apple objects: take the offer out of the iPhone app |
 
 ## B. Research to settle before the first build
 
@@ -109,7 +154,7 @@ how sure it is. What each answer turned into:
 |---|---|
 | C1 | First compile and TestFlight upload; fix what it flags. Nothing in `native/` has ever been built. |
 | C2 | Native push end to end on a real iPhone (the three `APNS_` values in Vercel). |
-| C3 | Universal links, so a texted link opens the app (needs the Team ID). |
+| C3 | Universal links, so a texted link opens the app (needs the Team ID). BUILT Nov 26 2026 for an invite link only (`/join`), with add a friend by @username and My code (a QR code); not proven on a phone: `native-device-checklist.md`, "Adding a friend in person". |
 | C4 | Prove B2 to B6 on a real phone, not on paper. |
 | C5 | The privacy answers, age rating, categories and review notes entered in App Store Connect from `listing.md`. |
 | C6 | TestFlight with the current members before public review. |
@@ -184,3 +229,7 @@ the thing in the way.
   (lib/elite/text-filter.ts), and Terms with zero tolerance and a 24-hour
   promise on reports. Listing, review notes and age rating answers updated
   in listing.md (expect 12+ or 13+). 688 tests.
+- Nov 25 2026: section N added: the App Store app is the native one in
+  `mobile/`. N5 to N9 done for the next build (profiles, saved passwords,
+  the icon, the build number, App Store size screenshots from the
+  simulator).

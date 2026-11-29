@@ -15,7 +15,8 @@ import { photoAddress, profileSetupDue, setupSteps } from "@/lib/elite/account-p
 import { suggestUsernames } from "@/lib/elite/account-profile-server";
 import { consentDue } from "@/lib/elite/legal-server";
 import { NO_PROFILE_GATE, type GateCopy } from "@/lib/elite/gates";
-import { memberState } from "@/lib/elite/member-gate";
+import { mayHaveFreeApp, memberState } from "@/lib/elite/member-gate";
+import { ensureFreeApp } from "@/lib/elite/pro-social-server";
 import { memberTabs } from "@/lib/elite/experience";
 import { groupSessions } from "@/lib/elite/session-flow";
 import { liveWeekFor } from "@/lib/elite/time";
@@ -24,6 +25,7 @@ import { SUPPORT_EMAIL } from "@/lib/elite/support";
 import { getTracker, quizDone } from "@/lib/elite/tracker-server";
 import { freeLanding } from "@/lib/elite/tracker";
 import { initials } from "@/lib/utils";
+import { CONFIRM_EMAIL_PATH } from "@/lib/elite/email-confirm";
 
 // The tabs (approved mock v4, Nov 20 2026): Home, Week, Courses and You
 // for Strive Pro; Coach before You for an offer with the coach chat. The
@@ -39,6 +41,10 @@ export default async function PlayerLayout({
   if (!viewer) redirect("/login?next=/dashboard");
   // Coaches AND admins live in the coach app, never the player shell.
   if (viewer.role !== "player") redirect("/coach");
+  // A new account confirms its email first (093): before the agreement,
+  // the photo and @username, and everything after. False for coaches, the
+  // example tour, and while no sender is set up (email-confirm.ts).
+  if (viewer.emailDue) redirect(CONFIRM_EMAIL_PATH);
 
   // The Monday 6am ET unlock is NOT run here: the hourly builder does it
   // first thing every hour (app/api/elite/cron/weekly-plans), and running
@@ -75,10 +81,23 @@ export default async function PlayerLayout({
   //   - a redeemed player who has not finished intake takes the quiz
   //     (demo players are pre-onboarded)
   //   - any other membership not switched on sees the coach screen
+  // A free account that started Strive Pro and has not paid (or whose
+  // Strive Pro ended) still lives in the free training log.
+  // ONE APP (lib/elite/one-app.ts): a member who came through the free
+  // app keeps it, so the free account is read for every Strive Pro row,
+  // on or not (mayHaveFreeApp); state.social says they have both.
+  // EVERY MEMBER HAS THE WHOLE APP (getsFreeApp): one who
+  // bought Strive Pro straight away gets the free app's side made here,
+  // once, exactly as the iPhone app's API does (lib/elite/app-api.ts).
+  const freeAccount =
+    !viewer.demo && mayHaveFreeApp(player)
+      ? ((await getTracker(viewer.profile.id)) ?? (consent ? null : await ensureFreeApp(viewer.profile.id, player)))
+      : null;
   const state = memberState({
     role: viewer.role,
     playerId: viewer.playerId,
-    isFree: Boolean(tracker),
+    isFree: Boolean(freeAccount),
+    hasFreeApp: Boolean(freeAccount),
     consentDue: consent,
     player: viewer.demo && player ? { ...player, onboarded_at: player.onboarded_at ?? "demo" } : player,
   });
@@ -89,6 +108,7 @@ export default async function PlayerLayout({
       </div>
     );
   }
+  if (state.kind === "free" && freeAccount) redirect(freeLanding(quizDone(freeAccount)));
   if (state.kind === "pro_checkout" || state.kind === "membership" || state.kind === "no_profile") {
     return <GateScreen gate={state.gate} />;
   }
@@ -117,7 +137,8 @@ export default async function PlayerLayout({
   const week = Math.max(1, Math.min(live, maxBuilt || 1));
   const sessions = groupSessions(homework.filter((h) => h.week === week && !h.is_extra));
   const weekDone = sessions.length ? sessions.filter((s) => s.list.every((h) => h.completed)).length / sessions.length : 0;
-  const tabs = memberTabs(player?.tier).filter((t) => !keptOutOfThisApp(t.href));
+  const social = state.kind === "ok" && state.social === true;
+  const tabs = memberTabs(player?.tier, social).filter((t) => !keptOutOfThisApp(t.href));
 
   return (
     <div className="member-ui min-h-[100svh] bg-black text-bone lg:flex">

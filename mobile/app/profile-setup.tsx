@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,18 +8,29 @@ import { keys, useMe } from "@/api/queries";
 import { queryClient } from "@/api/queryClient";
 import { signOutEverywhere } from "@/account";
 import { PhotoStep, UsernameStep } from "@/ProfileSteps";
+import { FormScreen } from "@/FormScreen";
 import { Body, Eyebrow, Icon, Label, Press } from "@/ui";
 import { color } from "@/theme";
 
-// The profile photo and @username (081) outside the quiz: once for a member
-// who joined before they were part of onboarding (no skip, like the
-// website's one-time screen; Settings and Sign out stay reachable), and from
-// Settings to change either (?edit=username or ?edit=photo, with Back).
+// The profile photo and @username (081), the ONE screen that asks for them
+// (lib/elite/account-profile.ts profileSetupDue is the one rule that says
+// who owes them; src/navigation.ts says when):
+//   a new member        before the door, so the member card on it carries
+//                       their photo
+//   a free account      after its quiz and before the offer, which shows
+//                       their card
+//   a member from       once, before the app (no skip, like the website's
+//   before 081          one-time screen)
+// Settings and Sign out stay reachable. From Settings it changes either
+// one (?edit=username or ?edit=photo, with Back).
 export default function ProfileSetup() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { edit } = useLocalSearchParams<{ edit?: string }>();
-  const setup = useMe().data?.profileSetup;
+  const me = useMe().data;
+  const setup = me?.profileSetup;
+  // who sees the photo, in the website's words for each kind of account
+  const seenBy = me?.state.kind === "free" ? "your friends and the coaches" : "your coaches";
   const editing: SetupStep | null = edit === "username" || edit === "photo" ? edit : null;
   // The screens owed, fixed when this opens.
   const [steps] = useState<SetupStep[]>(() => (editing ? [editing] : setup?.steps ?? []));
@@ -33,8 +44,7 @@ export default function ProfileSetup() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: color.black }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 24, paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled">
+    <FormScreen safeTop contentStyle={{ paddingTop: 8, paddingHorizontal: 24, paddingBottom: insets.bottom + 40 }}>
         {editing ? (
           <Press onPress={() => router.back()} style={{ width: 44, height: 44, justifyContent: "center" }} accessibilityLabel="Back">
             <Icon name="back" />
@@ -49,7 +59,7 @@ export default function ProfileSetup() {
               {step === "username" ? (
                 <UsernameStep ideas={setup?.ideas ?? []} initial={setup?.username} onDone={() => void done()} />
               ) : (
-                <PhotoStep seenBy="your coaches" onDone={() => void done()} />
+                <PhotoStep seenBy={seenBy} onDone={() => void done()} />
               )}
             </View>
           </Animated.View>
@@ -68,7 +78,6 @@ export default function ProfileSetup() {
             </Press>
           </View>
         ) : null}
-      </ScrollView>
-    </KeyboardAvoidingView>
+    </FormScreen>
   );
 }

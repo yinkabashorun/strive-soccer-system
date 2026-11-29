@@ -9,9 +9,10 @@ import { IconBlock, IconBolt, IconFlag, IconPerson, IconTrash } from "./FreeIcon
 import { blockPlayer, deleteLog, reportPost, toggleProps } from "@/lib/elite/tracker-actions";
 import { fmtDuration } from "@/lib/elite/time-trained";
 import { feel } from "@/lib/elite/native";
-import { REPORT_REASONS, lockedHeadline, lockedHeadlineLines, lockedLine } from "@/lib/elite/tracker";
+import { FRIENDS_EMPTY_LINE, FRIENDS_EMPTY_TITLE, REPORT_REASONS, lockedHeadline, lockedHeadlineLines, lockedLine } from "@/lib/elite/tracker";
 import type { ClubRequestView, FeedView, FriendRequestView, OpenCardView } from "@/lib/elite/tracker-server";
 import type { LockedCard } from "@/lib/elite/tracker";
+import { NOT_TIMED } from "@/lib/elite/training-clock";
 import { usePostLauncher } from "./FreeShell";
 import { FriendAsk } from "./FriendAsk";
 import { FriendRequests } from "./FriendRequests";
@@ -20,6 +21,10 @@ import { TeamRequests } from "./TeamRequests";
 import type { TeamAsks } from "@/lib/elite/club-teams-server";
 import { sendLink } from "./send-link";
 import { StarMark } from "./StarMark";
+import type { Squad } from "@/lib/elite/squad-pass";
+import type { FirstDays } from "@/lib/elite/first-days";
+import { FirstDaysCard } from "./FirstDaysCard";
+import { SquadCard } from "./SquadCard";
 
 // The Friends tab, as the approved mock draws it: TODAY and the date, the
 // week ring in the corner, the row of faces (lit when that friend trained
@@ -37,6 +42,8 @@ export function FriendsFeed({
   clubRequests = [],
   teamAsks,
   inviteLink,
+  squad,
+  firstDays = null,
 }: {
   date: string; // "Wednesday, Nov 18"
   feed: FeedView;
@@ -48,6 +55,8 @@ export function FriendsFeed({
   clubRequests?: ClubRequestView[];
   teamAsks?: TeamAsks;
   inviteLink: string;
+  squad?: Squad | null;
+  firstDays?: FirstDays | null;
 }) {
   const { post, profile } = usePostLauncher();
   const [hidden, setHidden] = useState<Set<string>>(new Set());
@@ -96,16 +105,18 @@ export function FriendsFeed({
         </ul>
       )}
 
+      {firstDays ? <FirstDaysCard list={firstDays} inviteLink={inviteLink} onPost={post} /> : null}
+
       {feed.friendCount === 0 ? (
         <Empty
-          title="Your friends' training lands here"
-          line="Send your link to a teammate. When they join, accept their friend request and you see each other's training every day."
-          inviteLink={inviteLink}
+          title={FRIENDS_EMPTY_TITLE}
+          line={FRIENDS_EMPTY_LINE}
+          inviteLink={squad ? undefined : inviteLink}
         />
       ) : cards.length === 0 ? (
         <Empty
-          title="Nobody has posted yet this week"
-          line="Post a photo of your training and be the first your friends see."
+          title="Nobody has posted this week"
+          line="Be the first. Post a photo of your training."
         />
       ) : (
         <ul className="mt-3.5 space-y-3.5">
@@ -122,6 +133,13 @@ export function FriendsFeed({
           )}
         </ul>
       )}
+
+      {/* Bring your squad: one card, where the invite has always been. */}
+      {squad ? (
+        <div className="mx-[18px]">
+          <SquadCard squad={squad} inviteLink={inviteLink} />
+        </div>
+      ) : null}
 
       {!feed.unlocked && locked.length > 0 && (
         <div className="fixed inset-x-0 bottom-[calc(96px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-md px-[18px]">
@@ -192,7 +210,7 @@ function Empty({ title, line, inviteLink }: { title: string; line: string; invit
     <div className="mx-[18px] mt-6 rounded-[26px] border border-white/[0.09] bg-[#101010] px-6 py-8 text-center">
       <h2 className="font-display text-[30px] font-black uppercase leading-[0.95]">{title}</h2>
       <p className="mx-auto mt-3 max-w-[300px] text-[15px] leading-snug text-white/70">{line}</p>
-      {inviteLink && (
+      {inviteLink ? (
         <button
           type="button"
           onClick={async () => {
@@ -205,7 +223,7 @@ function Empty({ title, line, inviteLink }: { title: string; line: string; invit
         >
           {copied ? "Link copied" : "Send my link"}
         </button>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -301,6 +319,8 @@ function OpenPost({ card, onGone }: { card: OpenCardView; onGone: () => void }) 
         <div className="min-w-0">
           <div className="mb-2 text-[11px] font-bold uppercase tracking-[2.6px] text-accent">
             {card.kind === "gym" ? "Gym" : "Training"}
+            {/* the length was typed, not timed by the clock (training-clock.ts) */}
+            {card.timed === false ? ` · ${NOT_TIMED}` : ""}
           </div>
           <div className="font-display text-[66px] font-black uppercase leading-[0.82] tracking-[-1px]">
             {fmtDuration(card.minutes)}
@@ -353,7 +373,7 @@ function OpenPost({ card, onGone }: { card: OpenCardView; onGone: () => void }) 
                   { label: `Block ${card.first}`, icon: <IconBlock />, red: true, onClick: () => setMenu("block") },
                 ]
           }
-          note={card.mine ? undefined : `${card.first} is not told if you report or block them.`}
+          note={card.mine ? undefined : `${card.first} is never told about a report or a block.`}
         />
       )}
 
@@ -363,7 +383,7 @@ function OpenPost({ card, onGone }: { card: OpenCardView; onGone: () => void }) 
           title="What is wrong with it?"
           onClose={() => setMenu(null)}
           rows={REPORT_REASONS.map((r) => ({ label: r.label, checked: reason === r.id, onClick: () => setReason(r.id) }))}
-          note={`The post leaves your feed and a coach looks at it. ${card.first} is not told who reported it.`}
+          note={`The post leaves your feed and a coach looks at it. ${card.first} isn't told who reported it.`}
         >
           <div className="px-4 pt-2">
             {error && <p className="pb-2 text-sm text-red-400">{error}</p>}
@@ -385,7 +405,7 @@ function OpenPost({ card, onGone }: { card: OpenCardView; onGone: () => void }) 
           title={`Block ${card.first}?`}
           onClose={() => setMenu(null)}
           rows={[{ label: `Block ${card.first}`, icon: <IconBlock />, red: true, disabled: busy, onClick: () => act(() => blockPlayer(card.ownerId)) }]}
-          note={`You stop being friends and you stop seeing each other's training. ${card.first} is not told, and their link will not add you again. You can unblock them in Settings.`}
+          note={`You stop being friends and you stop seeing each other's training. ${card.first} isn't told, and ${card.first}'s link won't add you again. You can unblock ${card.first} in Settings.`}
         >
           {error && <p className="px-[22px] pt-1 text-sm text-red-400">{error}</p>}
         </ActionSheet>

@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCheckin, useMe } from "@/api/queries";
 import { ApiError } from "@/api/client";
 import { feel, tick } from "@/feel";
+import { FormScreen } from "@/FormScreen";
+import { LabeledField } from "@/LabeledField";
 import { Body, Button, Head, Label, Press } from "@/ui";
 import { color, font } from "@/theme";
 
@@ -29,7 +31,7 @@ export default function Checkin() {
       feel("drill");
       setDone(true);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "That did not save. Try again.");
+      setError(e instanceof ApiError ? e.message : "That didn't save. Try again.");
     }
   }
 
@@ -46,8 +48,7 @@ export default function Checkin() {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled">
+    <FormScreen contentStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
         <Head size={32}>Weekly check-in</Head>
         <Body dim style={{ marginTop: 6 }}>
           A minute. It shapes next week.
@@ -59,8 +60,7 @@ export default function Checkin() {
         <Field label="Anything else" value={note} onChange={setNote} />
         {error ? <Body style={{ color: color.danger, marginTop: 12 }}>{error}</Body> : null}
         <Button style={{ marginTop: 22 }} label="Send" busy={save.isPending} onPress={send} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    </FormScreen>
   );
 }
 
@@ -90,12 +90,7 @@ function Scale({ label, value, onChange }: { label: string; value: number; onCha
 }
 
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <View style={{ marginTop: 18 }}>
-      <Label dim size={14}>{label}</Label>
-      <TextInput style={styles.input} value={value} onChangeText={onChange} multiline placeholderTextColor={color.faint} accessibilityLabel={label} />
-    </View>
-  );
+  return <LabeledField style={{ marginTop: 18 }} label={label} labelSize={14} gap={0} inputStyle={styles.input} value={value} onChangeText={onChange} multiline />;
 }
 
 const styles = StyleSheet.create({

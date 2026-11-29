@@ -19,8 +19,13 @@ import { createServiceClient, isSupabaseConfigured } from "./supabase/server";
 import { avatarUrlsOf, clearProfilePhoto, usernamesOf } from "./account-profile-server";
 import type { Viewer } from "./session";
 import { shiftDay } from "./time";
+import { seedDay } from "./voice";
+import { weekCard, weekCardMoment, weekRecap, type WeekCard, type WeekRecap } from "./week-recap";
 import { clubRankingFor } from "./tracker-ranking";
 import { withLine } from "./club-teams";
+import { NO_APP_VERSION, cleanAppVersion, type AppVersion } from "./app-version";
+import { livesInFreeApp } from "./member-gate";
+import { keepsFreeApp } from "./one-app";
 import {
   CLUB_CAP,
   CLUB_REFUSED,
@@ -79,8 +84,12 @@ import {
   type TargetRow,
   type TrainingLog,
   limitHit,
+  onBoards,
+  setUpDone,
   CLUB_REQUESTS_PENDING_MAX,
+  nextCaptain,
 } from "./tracker";
+import { TYPED, countsOnBoards, type Proof } from "./training-clock";
 import {
   demoBlocked,
   DEMO_CLUB_ASK,
@@ -139,8 +148,47 @@ export async function getTracker(profileId: string): Promise<Tracker | null> {
   return { ...row, plan_days: row.plan_days ?? [] };
 }
 
+// A free account made for a Strive Pro member who has none (the rule and
+// the caller: lib/elite/one-app.ts getsFreeApp, pro-social-server.ts). The
+// row holds their own code to share, the season their member quiz gave
+// and the coaches' weekly target for it; nothing else is set. One row per
+// person is held by the table's key: when a second read makes it at the
+// same moment, the insert is refused and the row that exists is read back.
+export async function makeTrackerForMember(profileId: string, season: Season, targetMinutes: number): Promise<Tracker | null> {
+  const admin = createServiceClient();
+  if (!admin) return null;
+  // The code is unique in the database; on the rare clash, draw again.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const { error } = await admin.from("elite_trackers").insert({
+      profile_id: profileId,
+      referral_code: newReferralCode(),
+      season,
+      target_minutes: targetMinutes,
+    });
+    if (!error) break;
+    if (await getTracker(profileId)) break;
+  }
+  return getTracker(profileId);
+}
+
 export async function hasTracker(profileId: string): Promise<boolean> {
   return (await getTracker(profileId)) !== null;
+}
+
+// The facts behind the first-days list (lib/elite/first-days.ts): has this
+// player ever posted a training photo, how many clubs are they on, have
+// they ever given props. Three counts, never the rows. A read that fails
+// says "nothing yet", which only leaves a step open.
+export async function firstDaysFacts(profileId: string): Promise<{ posted: boolean; clubs: number; gaveProps: boolean }> {
+  const admin = createServiceClient();
+  if (!admin) return { posted: false, clubs: 0, gaveProps: false };
+  const count = { count: "exact" as const, head: true };
+  const [posts, clubs, props] = await Promise.all([
+    admin.from("elite_training_logs").select("id", count).eq("profile_id", profileId).not("photo_path", "is", null),
+    admin.from("elite_tracker_club_members").select("club_id", count).eq("profile_id", profileId),
+    admin.from("elite_log_props").select("log_id", count).eq("profile_id", profileId),
+  ]);
+  return { posted: (posts.count ?? 0) > 0, clubs: clubs.count ?? 0, gaveProps: (props.count ?? 0) > 0 };
 }
 
 // This week's entries (Monday to Sunday, New York), newest first. The
@@ -151,16 +199,17 @@ export async function getWeekLogs(profileId: string, today: string): Promise<Tra
   const { monday, sunday } = weekOf(today);
   const { data } = await admin
     .from("elite_training_logs")
-    .select("id, trained_on, minutes, kind, created_at, photo_path, removed_at")
+    .select("id, trained_on, minutes, kind, created_at, photo_path, removed_at, proof")
     .eq("profile_id", profileId)
     .gte("trained_on", monday)
     .lte("trained_on", sunday)
     .order("trained_on", { ascending: false })
     .order("created_at", { ascending: false });
-  type Row = TrainingLog & { photo_path: string | null; removed_at: string | null };
-  return ((data as Row[] | null) ?? []).map(({ photo_path, removed_at, ...l }) => ({
+  type Row = TrainingLog & { photo_path: string | null; removed_at: string | null; proof: Proof | null };
+  return ((data as Row[] | null) ?? []).map(({ photo_path, removed_at, proof, ...l }) => ({
     ...l,
     photo: Boolean(photo_path) && !removed_at,
+    timed: countsOnBoards(proof),
   }));
 }
 
@@ -186,6 +235,24 @@ export async function isFreeSignupOpen(): Promise<boolean> {
   return data.value === true;
 }
 
+// The oldest build of the iPhone app that still works, and the one link to
+// the app (lib/elite/app-version.ts). Two rows of the same settings table
+// the sign-up switch lives in. Anything that cannot be read answers "every
+// build works, no link": this must never lock a player out.
+export async function getAppVersion(): Promise<AppVersion> {
+  const admin = createServiceClient();
+  if (!admin) return NO_APP_VERSION;
+  try {
+    const { data, error } = await admin.from("elite_settings").select("key, value").in("key", ["app_min_build", "app_link"]);
+    if (error || !data) return NO_APP_VERSION;
+    const rows = data as { key: string; value: unknown }[];
+    const of = (key: string) => rows.find((r) => r.key === key)?.value;
+    return cleanAppVersion({ minBuild: of("app_min_build"), link: of("app_link") });
+  } catch {
+    return NO_APP_VERSION;
+  }
+}
+
 // ---- Who is looking ---------------------------------------------------
 
 // The set-up is finished: the four questions are answered, a target is
@@ -193,7 +260,7 @@ export async function isFreeSignupOpen(): Promise<boolean> {
 export function quizDone(
   tracker: Pick<Tracker, "quiz_done_at" | "target_minutes" | "plan_days">
 ): boolean {
-  return Boolean(tracker.quiz_done_at && tracker.target_minutes && tracker.plan_days.length > 0);
+  return setUpDone(tracker);
 }
 
 // Where this signed-in person belongs (lib/elite/tracker.ts homeFor).
@@ -210,11 +277,49 @@ export async function homePathFor(viewer: Viewer): Promise<string> {
 
 // The free account behind this viewer, or null when they do not have one.
 // The example player stands in only when there is no database at all.
+//
+// ONE APP (lib/elite/one-app.ts, Nov 24 2026): a free account KEEPS its
+// free app when it starts Strive Pro. Friends, posts, clubs and the week
+// are the same account's before, during and after a membership; Strive Pro
+// only adds the Train tab. So this answers for a free account AND for a
+// Strive Pro member who has one behind them (keepsFreeApp). An invite
+// family or a member who joined Strive Pro directly has no free account
+// and gets null.
 export async function trackerFor(viewer: Viewer): Promise<Tracker | null> {
+  return (await freeSideOf(viewer))?.tracker ?? null;
+}
+
+// Only an account that LIVES in the free app right now: a free account
+// with no membership on (never started, never paid, or Strive Pro ended).
+// For the few places that must tell a free account from a member: the
+// Account page (a member's has Cancel Strive Pro), what a deleted account
+// held, and which key a phone is kept on file under.
+export async function freeAccountFor(viewer: Viewer): Promise<Tracker | null> {
+  const side = await freeSideOf(viewer);
+  return side && side.lives ? side.tracker : null;
+}
+
+// Both answers in one read: the free account, and whether the person
+// lives in it (`lives`) or has Strive Pro on top of it (not `lives`).
+export async function freeSideOf(viewer: Viewer): Promise<{ tracker: Tracker; lives: boolean } | null> {
   if (viewer.role !== "player") return null;
-  if (viewer.demo) return isSupabaseConfigured() ? null : demoTracker(viewer.profile.id);
-  if (viewer.playerId) return null;
-  return getTracker(viewer.profile.id);
+  if (viewer.demo) {
+    const demo = isSupabaseConfigured() ? null : demoTracker(viewer.profile.id);
+    return demo ? { tracker: demo, lives: true } : null;
+  }
+  const tracker = await getTracker(viewer.profile.id);
+  if (!tracker) return null;
+  if (!viewer.playerId) return { tracker, lives: true };
+  const admin = createServiceClient();
+  if (!admin) return null;
+  const { data } = await admin
+    .from("elite_players")
+    .select("tier, subscription_status")
+    .eq("id", viewer.playerId)
+    .maybeSingle();
+  const player = (data as { tier: string | null; subscription_status: string | null } | null) ?? null;
+  if (!keepsFreeApp({ hasTracker: true, hasPlayer: true, tier: player?.tier, status: player?.subscription_status })) return null;
+  return { tracker, lives: livesInFreeApp({ hasTracker: true, hasPlayer: true, player }) };
 }
 
 export async function weekLogsFor(
@@ -287,6 +392,7 @@ export async function friendsWeekFor(viewer: Viewer, today: string): Promise<Boa
         .select("profile_id, minutes")
         .in("profile_id", some)
         .eq("kind", "training")
+        .neq("proof", TYPED) // typed time counts on the player's own week only
         .gte("trained_on", monday)
         .lte("trained_on", sunday)
         .order("id")
@@ -304,6 +410,82 @@ export async function friendsWeekFor(viewer: Viewer, today: string): Promise<Boa
     starred: starred.has(id),
     photo: photos.get(id) ?? null,
   }));
+}
+
+// The Monday moment (week-recap.ts): last week's numbers for the card at
+// the top of Week. The player's own counting training per week (the same
+// timed-training sum the board uses: auraLogsOf leaves typed time out, and
+// only training is added), their gym last week when they track gym, and
+// each friend's counting training last week (the board's own reader, for
+// last week). Reads only this player and their own friends; sends nothing.
+export async function weekRecapFor(viewer: Viewer, tracker: Tracker, today: string): Promise<WeekRecap | null> {
+  if (viewer.demo) return null;
+  const admin = createServiceClient();
+  if (!admin) return null;
+  const { monday: thisMonday } = weekOf(today);
+  const lastDay = shiftDay(thisMonday, -1); // Sunday of last week
+  const { monday: lastMonday } = weekOf(lastDay);
+  const [own, lastLogs, friends] = await Promise.all([
+    auraLogsOf(admin, viewer.profile.id),
+    getWeekLogs(viewer.profile.id, lastDay),
+    friendsWeekFor(viewer, lastDay),
+  ]);
+  const byWeek = new Map<string, number>();
+  for (const l of own) {
+    if (l.kind !== "training" || l.trained_on >= thisMonday) continue;
+    const m = weekOf(l.trained_on).monday;
+    byWeek.set(m, (byWeek.get(m) ?? 0) + l.minutes);
+  }
+  const lastWeek = byWeek.get(lastMonday) ?? 0;
+  byWeek.delete(lastMonday);
+  const gym = tracksGym(tracker.grade) ? lastLogs.reduce((s, l) => (l.kind === "gym" ? s + l.minutes : s), 0) : 0;
+  return weekRecap({
+    week: thisMonday,
+    lastWeek,
+    earlier: [...byWeek.values()],
+    gymLastWeek: gym,
+    friends: friends.map((f) => f.minutes),
+  });
+}
+
+// The week's card (week-recap.ts weekCard): Sunday from noon New York,
+// this week so far; Monday, last week closed. The same reads as the Monday
+// moment above (the board's own timed-training sums), for the week the
+// card is about, with each friend's name so the line can name them. Null
+// on every other day. Reads only this player and their own friends.
+export async function weekCardFor(viewer: Viewer, tracker: Tracker, now: Date = new Date()): Promise<WeekCard | null> {
+  if (viewer.demo) return null;
+  const moment = weekCardMoment(now);
+  if (!moment) return null;
+  const admin = createServiceClient();
+  if (!admin) return null;
+  const today = seedDay(now); // the New York day of `now`
+  const { monday: thisMonday } = weekOf(today);
+  // a day inside the week the card is about
+  const aboutDay = moment === "sunday" ? today : shiftDay(thisMonday, -1);
+  const { monday: aboutMonday } = weekOf(aboutDay);
+  const [own, logs, friends] = await Promise.all([
+    auraLogsOf(admin, viewer.profile.id),
+    getWeekLogs(viewer.profile.id, aboutDay),
+    friendsWeekFor(viewer, aboutDay),
+  ]);
+  const byWeek = new Map<string, number>();
+  for (const l of own) {
+    if (l.kind !== "training" || l.trained_on > aboutDay) continue;
+    const m = weekOf(l.trained_on).monday;
+    byWeek.set(m, (byWeek.get(m) ?? 0) + l.minutes);
+  }
+  const mine = byWeek.get(aboutMonday) ?? 0;
+  byWeek.delete(aboutMonday);
+  const gym = tracksGym(tracker.grade) ? logs.reduce((s, l) => (l.kind === "gym" ? s + l.minutes : s), 0) : 0;
+  return weekCard({
+    moment,
+    week: aboutMonday,
+    mine,
+    earlier: [...byWeek.values()],
+    gym,
+    friends: friends.map((f) => ({ name: f.name, minutes: f.minutes })),
+  });
 }
 
 // The owner of a link's code, when this viewer could add them: a real
@@ -417,6 +599,25 @@ export async function requestFriend(requester: string, recipient: string): Promi
     .from("elite_tracker_friend_requests")
     .upsert({ requester, recipient }, { onConflict: "requester,recipient", ignoreDuplicates: true });
   return error ? "error" : "sent";
+}
+
+// What already stands between two players, read BEFORE a request is sent,
+// for the wording only (lib/elite/friend-add.ts: adding a friend by their
+// exact @username). It decides nothing and stores nothing: requestFriend
+// above is still the one place a request is made or refused.
+//   removed   the recipient once took the requester off (071): requestFriend
+//             answers "sent" and stores nothing
+//   waiting   a request from the requester is already waiting on them
+// Null when it could not be read.
+export async function friendAskFacts(requester: string, recipient: string): Promise<{ removed: boolean; waiting: boolean } | null> {
+  const admin = createServiceClient();
+  if (!admin || !friendPair(requester, recipient)) return null;
+  const [removed, waiting] = await Promise.all([
+    admin.from("elite_tracker_unfriends").select("remover").eq("remover", recipient).eq("removed", requester).maybeSingle(),
+    admin.from("elite_tracker_friend_requests").select("requester").eq("requester", requester).eq("recipient", recipient).maybeSingle(),
+  ]);
+  if (removed.error || waiting.error) return null;
+  return { removed: Boolean(removed.data), waiting: Boolean(waiting.data) };
 }
 
 // The requests waiting on this viewer, newest first: first name and last
@@ -566,7 +767,7 @@ export async function blocksWith(admin: Admin, profileId: string, ids: string[])
 
 // ---- Posts and the feed -----------------------------------------------
 
-const POST_COLUMNS = "id, profile_id, trained_on, minutes, kind, created_at, photo_path, caption, removed_at";
+const POST_COLUMNS = "id, profile_id, trained_on, minutes, kind, created_at, photo_path, caption, removed_at, proof, start_photo_path";
 
 // First name and last initial for a list of accounts.
 export async function namesOf(admin: Admin, ids: string[]): Promise<Map<string, string>> {
@@ -579,7 +780,7 @@ export async function namesOf(admin: Admin, ids: string[]): Promise<Map<string, 
 }
 
 // Every entry these accounts logged between two days, photo or not.
-async function entriesOf(admin: Admin, ids: string[], since: string, until: string): Promise<PostRow[]> {
+export async function entriesOf(admin: Admin, ids: string[], since: string, until: string): Promise<PostRow[]> {
   const out: PostRow[] = [];
   for (let i = 0; i < ids.length; i += 200) {
     const some = ids.slice(i, i + 200);
@@ -601,14 +802,14 @@ async function entriesOf(admin: Admin, ids: string[], since: string, until: stri
 }
 
 // The ids of the posts this viewer reported: gone from their feed.
-async function reportedBy(admin: Admin, profileId: string): Promise<Set<string>> {
+export async function reportedBy(admin: Admin, profileId: string): Promise<Set<string>> {
   const { data } = await admin.from("elite_post_reports").select("log_id").eq("reporter_id", profileId);
   return new Set(((data as { log_id: string }[] | null) ?? []).map((r) => r.log_id));
 }
 
 // Signed addresses for stored photos, good for a few minutes. Asked for
 // open cards only; a path that could not be signed is simply left out.
-async function signPhotos(admin: Admin, paths: string[]): Promise<Map<string, string>> {
+export async function signPhotos(admin: Admin, paths: string[]): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   if (paths.length === 0) return out;
   const { data } = await admin.storage.from(POST_BUCKET).createSignedUrls(paths, POST_URL_SECONDS);
@@ -618,8 +819,9 @@ async function signPhotos(admin: Admin, paths: string[]): Promise<Map<string, st
 
 // One card as the screen gets it. An open card carries the photo's
 // address; a locked card carries a name and a time and nothing else.
-export type OpenCardView = Omit<OpenCard, "photoPath" | "createdAt"> & {
+export type OpenCardView = Omit<OpenCard, "photoPath" | "createdAt" | "startPhotoPath"> & {
   photoUrl: string;
+  startPhotoUrl?: string | null; // the photo that started the clock, when there is one
   ago: string;
   props: number;
   propped: boolean;
@@ -697,7 +899,7 @@ export async function feedFor(viewer: Viewer, today: string): Promise<FeedView> 
 
   const open = cards.filter((c): c is OpenCard => c.state === "open");
   const [urls, props, together] = await Promise.all([
-    sign(open.map((c) => c.photoPath)),
+    sign(open.flatMap((c) => (c.startPhotoPath ? [c.photoPath, c.startPhotoPath] : [c.photoPath]))),
     propsOf(open.map((c) => c.id)),
     admin ? togetherOf(admin, open.map((c) => c.id)) : Promise.resolve(new Map<string, string[]>()),
   ]);
@@ -727,12 +929,13 @@ export async function feedFor(viewer: Viewer, today: string): Promise<FeedView> 
       if (c.state === "locked") return [{ ...c, photo: photos.get(c.ownerId) ?? null }];
       const photoUrl = urls.get(c.photoPath);
       if (!photoUrl) return []; // the photo could not be reached: no card
-      const { photoPath: _path, createdAt, ...rest } = c;
+      const { photoPath: _path, createdAt, startPhotoPath: start, ...rest } = c;
       void _path;
       return [
         {
           ...rest,
           photoUrl,
+          startPhotoUrl: start ? urls.get(start) ?? null : null,
           ago: timeSince({ day: c.day, createdAt }, nowMs, today),
           props: props.get(c.id)?.count ?? 0,
           propped: props.get(c.id)?.mine ?? false,
@@ -814,6 +1017,7 @@ export async function insertLog(
       trained_on: input.day,
       minutes: input.minutes,
       kind: input.kind,
+      proof: TYPED, // the player said how long: their own week only
       week_target: input.weekTarget || null,
     })
     .select("id")
@@ -852,6 +1056,7 @@ export async function savePost(input: {
     kind: input.kind,
     photo_path: path,
     caption: input.caption,
+    proof: TYPED, // a photo with a typed length: friends see it, no board counts it
     week_target: input.weekTarget || null,
   });
   if (error) {
@@ -859,6 +1064,46 @@ export async function savePost(input: {
     return { ok: false, dayCap: limitHit(error) === "day_cap" };
   }
   return { ok: true, id };
+}
+
+// "Post it to your friends" from a finished session (lib/elite/one-app.ts):
+// the photo goes onto the session's OWN entry (lib/elite/session-log.ts),
+// so the time is on the week once. The photo first, then the entry that
+// points at it; an entry that already has a photo is left alone. NOT a
+// server action: called only by the post route, with the signed-in
+// account's id, an entry id worked out on the server and a checked photo.
+export async function attachSessionPhoto(input: {
+  profileId: string;
+  logId: string;
+  caption: string | null;
+  photo: Uint8Array;
+}): Promise<"ok" | "missing" | "posted" | "error"> {
+  const admin = createServiceClient();
+  const path = postPath(input.profileId, input.logId);
+  if (!admin || !path) return "error";
+  const { data: row, error: readError } = await admin
+    .from("elite_training_logs")
+    .select("id, photo_path")
+    .eq("id", input.logId)
+    .eq("profile_id", input.profileId)
+    .maybeSingle();
+  if (readError) return "error";
+  if (!row) return "missing";
+  if ((row as { photo_path: string | null }).photo_path) return "posted";
+  const up = await admin.storage.from(POST_BUCKET).upload(path, input.photo, { contentType: "image/jpeg", upsert: true });
+  if (up.error) return "error";
+  const { data: changed, error } = await admin
+    .from("elite_training_logs")
+    .update({ photo_path: path, caption: input.caption })
+    .eq("id", input.logId)
+    .eq("profile_id", input.profileId)
+    .is("photo_path", null)
+    .select("id");
+  if (error || !changed?.length) {
+    await admin.storage.from(POST_BUCKET).remove([path]).catch(() => undefined);
+    return error ? "error" : "posted";
+  }
+  return "ok";
 }
 
 // Every photo an account ever posted, removed from storage. Called just
@@ -895,7 +1140,7 @@ export type ClubRow = {
 const CLUB_COLUMNS = "id, name, join_code, kind, captain_id, archived_at";
 type MemberRow = { club_id: string; profile_id: string; joined_at: string };
 
-async function clubByCode(admin: Admin, code: string): Promise<ClubRow | null> {
+export async function clubByCode(admin: Admin, code: string): Promise<ClubRow | null> {
   const { data } = await admin.from("elite_tracker_clubs").select(CLUB_COLUMNS).eq("join_code", code).maybeSingle();
   return (data as ClubRow | null) ?? null;
 }
@@ -903,6 +1148,12 @@ async function clubByCode(admin: Admin, code: string): Promise<ClubRow | null> {
 export async function clubById(admin: Admin, id: string): Promise<ClubRow | null> {
   const { data } = await admin.from("elite_tracker_clubs").select(CLUB_COLUMNS).eq("id", id).maybeSingle();
   return (data as ClubRow | null) ?? null;
+}
+
+// When a club was started (its weeks are read from then).
+export async function clubStartedAt(admin: Admin, id: string): Promise<string | null> {
+  const { data } = await admin.from("elite_tracker_clubs").select("created_at").eq("id", id).maybeSingle();
+  return (data as { created_at: string } | null)?.created_at ?? null;
 }
 
 // The clubs a player is on.
@@ -920,6 +1171,23 @@ export async function membersOf(admin: Admin, clubId: string): Promise<MemberRow
     .order("joined_at")
     .order("profile_id");
   return (data as MemberRow[] | null) ?? [];
+}
+
+// An account that is about to be deleted hands over every club it
+// captains, by the same rule as a captain who leaves (the member who has
+// been in the club longest; nobody left: the club ends). Without this the
+// club keeps its players and loses its captain, and nobody can let a
+// player in. Called before the login is deleted; best effort per club.
+export async function handOverClubsOf(admin: Admin, profileId: string): Promise<void> {
+  const { data } = await admin.from("elite_tracker_clubs").select("id").eq("captain_id", profileId).is("archived_at", null);
+  for (const club of (data as { id: string }[] | null) ?? []) {
+    const next = nextCaptain(await membersOf(admin, club.id), profileId);
+    await admin
+      .from("elite_tracker_clubs")
+      .update(next ? { captain_id: next } : { captain_id: null, archived_at: new Date().toISOString() })
+      .eq("id", club.id)
+      .eq("captain_id", profileId);
+  }
 }
 
 // Make a club with a fresh link code. NOT a server action: called by the
@@ -1187,7 +1455,7 @@ export async function myClubsFor(viewer: Viewer, today: string): Promise<MyClub[
     const minutes = new Map<string, number>();
     const lastDay = new Map<string, string>();
     for (const r of recent) {
-      if (r.kind === "training" && r.trained_on >= monday) minutes.set(r.profile_id, (minutes.get(r.profile_id) ?? 0) + r.minutes);
+      if (onBoards(r) && r.trained_on >= monday) minutes.set(r.profile_id, (minutes.get(r.profile_id) ?? 0) + r.minutes);
       if ((lastDay.get(r.profile_id) ?? "") < r.trained_on) lastDay.set(r.profile_id, r.trained_on);
     }
     out.push({
@@ -1486,6 +1754,7 @@ export async function auraLogsOf(admin: Admin, profileId: string): Promise<AuraL
       .from("elite_training_logs")
       .select("id, trained_on, minutes, kind, photo_path, removed_at, week_target, created_at")
       .eq("profile_id", profileId)
+      .neq("proof", TYPED) // the level is earned by timed training only
       .order("id")
       .range(from, from + 999);
     const rows =

@@ -14,6 +14,7 @@
 import { isOffensive } from "./text-filter";
 import { fmtDuration } from "./time-trained";
 import { shiftDay } from "./time";
+import { countsOnBoards, type Proof } from "./training-clock";
 import type { Role } from "./types";
 
 // ---- The four quiz answers --------------------------------------------
@@ -217,6 +218,7 @@ export type TrainingLog = {
   kind: Kind;
   created_at?: string;
   photo?: boolean; // this entry is a post: it carries a photo friends can see
+  timed?: boolean; // false: the player typed how long (training-clock.ts), so it counts on their own week only
 };
 
 export function validateMinutes(raw: unknown): number | null {
@@ -240,6 +242,12 @@ export function weekOf(today: string): { monday: string; sunday: string } {
 export function logsThisWeek(logs: TrainingLog[], today: string): TrainingLog[] {
   const { monday, sunday } = weekOf(today);
   return logs.filter((l) => l.trained_on >= monday && l.trained_on <= sunday);
+}
+
+// A player's own row on a board: their training this week that counts
+// beyond their own week (training-clock.ts). Their ring counts all of it.
+export function boardMinutes(logs: TrainingLog[]): number {
+  return logs.reduce((s, l) => (l.kind === "training" && l.timed !== false ? s + l.minutes : s), 0);
 }
 
 const sumOf = (logs: { minutes: number; kind: Kind }[], kind: Kind) =>
@@ -436,16 +444,20 @@ export type BoardEntry = { id: string; name: string; minutes: number; starred?: 
 export type BoardRow = BoardEntry & { place: number; time: string; me: boolean };
 export const BOARD_CAP = 10;
 export const BOARD_TITLE = "This week with your friends";
+// Friends with no friends yet (the voice guide, moment 7): the website's
+// feed and the app's Friends tab say the same two lines.
+export const FRIENDS_EMPTY_TITLE = "It hits different when the whole friend group is locked in";
+export const FRIENDS_EMPTY_LINE = "Send your link to a teammate. Accept your teammate's request, and you see each other's training every day.";
 export const BOARD_EMPTY_LINE = "Send your link to a teammate and see who trains more this week.";
 
-export function friendsBoard(entries: BoardEntry[], meId: string): BoardRow[] {
+export function friendsBoard(entries: BoardEntry[], meId: string, cap: number = BOARD_CAP): BoardRow[] {
   const sorted = [...entries].sort(
     (x, y) => y.minutes - x.minutes || x.name.localeCompare(y.name) || x.id.localeCompare(y.id)
   );
   // One place each: a tie is broken by name, so two players never show
   // the same number (Coach Yinka saw two 5s on the same board).
   const rows = sorted.map((e, i) => ({ ...e, place: i + 1, time: fmtDuration(e.minutes), me: e.id === meId }));
-  const top = rows.slice(0, BOARD_CAP);
+  const top = rows.slice(0, cap);
   const mine = rows.find((r) => r.me);
   return mine && !top.includes(mine) ? [...top, mine] : top;
 }
@@ -524,7 +536,7 @@ export function clubAskLine(byCoach: boolean): string {
   return `${byCoach ? "The coaches let you in" : "The club's captain lets you in"}. Then you become friends with everyone in the club, and the club shows on your profile.`;
 }
 export function clubRequestSentLine(name: string, byCoach: boolean): string {
-  return `Request sent. You are in ${name} once ${byCoach ? "the coaches let" : "the captain lets"} you in.`;
+  return `Request sent. You're in ${name} once ${byCoach ? "the coaches let" : "the captain lets"} you in.`;
 }
 export const CLUB_REQUESTS_PENDING_MAX = 10;
 export const CLUB_REQUESTS_FULL_MESSAGE = "You have a lot of club requests waiting already. Give the captains a little time.";
@@ -601,6 +613,31 @@ export function nextCaptain(members: { profile_id: string; joined_at: string }[]
   return rest[0]?.profile_id ?? null;
 }
 
+// HANDING A CLUB OVER (Coach Yinka, Nov 26 2026: "for 3 build c"). A
+// captain can make another member the captain, and a coach can give any
+// club a captain (a club the coaches made has none until then, so every
+// request to join waits on a coach). The new captain must be a member of
+// that club right now; a club that has ended is handed to nobody.
+export function mayBeCaptain(
+  club: { archived_at: string | null },
+  memberIds: readonly string[],
+  toId: unknown
+): toId is string {
+  return typeof toId === "string" && toId.length > 0 && !club.archived_at && memberIds.includes(toId);
+}
+
+export const CAPTAIN_ONLY_MEMBER = "Pick a player who is in the club.";
+export const CAPTAIN_SAME = "That player is already the captain.";
+export const HAND_OVER_ROW = "Make someone else captain";
+export const HAND_OVER_DETAIL = "The new captain lets players in and runs the club. You stay in it.";
+export const HAND_OVER_SHEET_TITLE = "Make someone else captain";
+export const HAND_OVER_SHEET_BODY = "The new captain lets players in, plans sessions and can take players off. You stay in the club as a player.";
+export function handOverAsk(name: string, club: string): string {
+  return `Make ${name} the captain of ${club}?`;
+}
+export const HAND_OVER_ASK_BODY = "You stop being the captain. Only the new captain can hand the club back.";
+export const HAND_OVER_CONFIRM = "Make captain";
+
 // The one text the coaches get for a reported club name.
 export function clubReportText(club: string, url: string): string {
   return `A club name in the free app was reported: "${club}". Look at it here: ${url}`;
@@ -667,6 +704,10 @@ export type CoachClub = {
   code: string;
   captain: string | null;
   members: string[];
+  // the same members with their ids, and the captain's id, so a coach can
+  // make one of them the captain
+  roster?: { id: string; name: string }[];
+  captainId?: string | null;
   ended: boolean;
   // players asking to join (073): the coaches let them in here
   waiting?: { id: string; name: string }[];
@@ -1000,6 +1041,18 @@ export function postPath(profileId: string, logId: string): string | null {
   return UUID.test(profileId) && UUID.test(logId) ? `${profileId}/${logId}.jpg` : null;
 }
 
+// A clock entry's start photo sits beside its finish photo (the post's own
+// photo): <profile id>/start-<entry id>.jpg.
+export function startPhotoPath(profileId: string, logId: string): string | null {
+  return UUID.test(profileId) && UUID.test(logId) ? `${profileId}/start-${logId}.jpg` : null;
+}
+
+export function ownsStartPath(path: string, profileId: string): boolean {
+  const [folder, file, ...more] = path.split("/");
+  const m = /^start-([0-9a-f-]{36})\.jpg$/.exec(file ?? "");
+  return more.length === 0 && folder === profileId && UUID.test(folder) && Boolean(m) && UUID.test(m?.[1] ?? "");
+}
+
 // Is this stored path this account's own photo? Anything that does not
 // match the convention is nobody's.
 export function ownsPostPath(path: string, profileId: string): boolean {
@@ -1108,7 +1161,16 @@ export type PostRow = {
   photo_path: string | null;
   caption: string | null;
   removed_at: string | null; // a coach took the post down
+  proof?: Proof | null; // how the time is known (training-clock.ts); absent reads as counted
+  start_photo_path?: string | null; // a clock entry's start photo
 };
+
+// TRAINING THAT COUNTS BEYOND THE PLAYER'S OWN WEEK: training (never gym)
+// whose time was not simply typed in (training-clock.ts). Every sum for a
+// board, a club or a matchup asks this.
+export function onBoards(l: { kind: Kind; proof?: Proof | null }): boolean {
+  return l.kind === "training" && countsOnBoards(l.proof);
+}
 
 const hasPhoto = (p: PostRow) => Boolean(p.photo_path) && !p.removed_at;
 
@@ -1173,10 +1235,12 @@ export type OpenCard = {
   initials: string;
   kind: Kind;
   minutes: number;
+  timed: boolean; // false: the time was typed, not timed between two photos
   caption: string | null;
   day: string;
   createdAt: string;
   photoPath: string;
+  startPhotoPath?: string | null; // the photo that started the clock
   starred?: boolean;
   photo?: string | null; // the poster's profile photo
 };
@@ -1191,6 +1255,7 @@ export type LockedCard = {
   initials: string;
   kind: Kind;
   minutes: number;
+  timed: boolean;
 };
 export type FeedCard = OpenCard | LockedCard;
 
@@ -1222,6 +1287,7 @@ export function buildFeed(input: {
           initials: initialsOf(name),
           kind: r.kind,
           minutes: r.minutes,
+          timed: countsOnBoards(r.proof),
         };
       }
       return {
@@ -1234,10 +1300,12 @@ export function buildFeed(input: {
         initials: initialsOf(name),
         kind: r.kind,
         minutes: r.minutes,
+        timed: countsOnBoards(r.proof),
         caption: r.caption,
         day: r.trained_on,
         createdAt: r.created_at,
         photoPath: r.photo_path as string,
+        startPhotoPath: r.start_photo_path ?? null,
       };
     });
 }
@@ -1517,6 +1585,16 @@ export function cleanJoin(input: JoinInput): JoinFields | null {
     phone: joinText(input.phone),
     password: input.password as string,
   };
+}
+
+// The free app's set-up is finished: a weekly target is set and at least
+// one training day is picked (the answers behind them are stored with it).
+export function setUpDone(t: {
+  quiz_done_at?: string | null;
+  target_minutes?: number | null;
+  plan_days?: readonly number[] | null;
+}): boolean {
+  return Boolean(t.quiz_done_at && t.target_minutes && (t.plan_days ?? []).length > 0);
 }
 
 // ---- Where a signed-in person belongs ---------------------------------

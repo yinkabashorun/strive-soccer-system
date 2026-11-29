@@ -2,8 +2,9 @@ import { cleanSource } from "@/lib/elite/waitlist";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/elite/supabase/server";
 import { establishSession } from "@/lib/elite/session-start";
+import { sendFirstCode } from "@/lib/elite/email-confirm-server";
 import { normalizePhone } from "@/lib/elite/sms";
-import { rateLimit, clientIp } from "@/lib/rate-limit";
+import { rateLimit, clientIp, JOIN_TRIES_PER_ADDRESS, JOIN_WINDOW_MS } from "@/lib/rate-limit";
 import { AGREEMENT_REQUIRED_MESSAGE, agreementComplete } from "@/lib/elite/legal";
 import { recordConsent } from "@/lib/elite/legal-server";
 import { nyToday } from "@/lib/elite/time";
@@ -39,7 +40,8 @@ export const dynamic = "force-dynamic";
 // POST { birth: { month, year }, firstName, lastName, email, phone, password, ref?, club?, agreed }
 //   -> { ok, signedIn, next } | { error, reason? }
 export async function POST(req: Request) {
-  if (!rateLimit(`join:${clientIp(req)}`, 10, 10 * 60_000)) {
+  // a whole tournament joins from one Wi-Fi (lib/rate-limit.ts)
+  if (!rateLimit(`join:${clientIp(req)}`, JOIN_TRIES_PER_ADDRESS, JOIN_WINDOW_MS)) {
     return NextResponse.json(
       { error: "Too many attempts. Please wait a few minutes and try again." },
       { status: 429 }
@@ -195,6 +197,10 @@ export async function POST(req: Request) {
   // (lib/elite/session-start.ts). If it does not take, the account still
   // exists and the form sends them to sign in. A new account has not
   // answered the four questions yet, so it opens on them.
+  // 5a) the code that confirms the email (093). Best effort: a failed send
+  // never fails the sign-up; "Send a new code" on the screen covers it.
+  await sendFirstCode(userId);
+
   const signedIn = await establishSession(fields.email, fields.password);
   return NextResponse.json({ ok: true, signedIn, next: freeLanding(false) });
 }

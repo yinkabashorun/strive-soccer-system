@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { JOIN_TRIES_PER_ADDRESS, resetRateLimits } from "@/lib/rate-limit";
 
 // The native iPhone app's JSON API (app/api/app/*). What is held here:
 //   - nobody gets in without a well-formed bearer token that Supabase
@@ -16,15 +17,37 @@ type Viewer = {
   role: string;
   playerId: string | null;
   demo: boolean;
+  setup: { available: boolean; username: string | null; hasPhoto: boolean; photoKey: string | null };
 };
 const s = {
   viewer: null as Viewer | null,
   player: null as Record<string, unknown> | null,
   consentDue: false,
   tracker: null as unknown,
+  intake: null as unknown,
+  carried: null as unknown,
+  signupOpen: true,
   seenTokens: [] as (string | null)[],
   calls: [] as { fn: string; args: unknown[] }[],
   homeworkRow: { id: "", completed: true } as { id: string; completed: boolean } | null,
+  // what the website's own tick action answers, and whether the database read fails
+  toggle: { ok: true } as { ok: true } | { ok: false; again: boolean },
+  readFails: false,
+  courses: [] as Record<string, unknown>[],
+  // clubs: is the club one of the caller's, and are the two one-time sheets accepted
+  // whether a notification choice is stored
+  prefsSave: true,
+  clubFound: true,
+  organizerOk: true,
+  playerOk: true,
+  // games between clubs in the app (lib/elite/club-games.ts): off as shipped
+  games: false,
+  // what kind of plan the app's plan route is told it is acting on
+  planKind: "training" as string | null,
+  // Share my week: has the player trained this week (there is a card to make)
+  weekTrained: true,
+  // the training clock: what storing a finished clock answers
+  clockSaved: { ok: true, id: "c1", minutes: 45, fresh: true } as Record<string, unknown>,
 };
 
 function player(over: Record<string, unknown> = {}) {
@@ -50,12 +73,28 @@ function viewer(over: Partial<Viewer> = {}): Viewer {
     role: "player",
     playerId: "p1",
     demo: false,
+    setup: { available: true, username: "marcus.b", hasPhoto: true, photoKey: "k" },
     ...over,
   };
 }
+// Share my week: what the server's own loader hands the route (the real
+// loader and its rules are held in tests/week-card.test.ts).
+const WEEK_CARD = {
+  card: {
+    name: "Marcus B.",
+    week: "Nov 23 to Nov 29",
+    time: "2h 40m",
+    of: "of 4h",
+    share: 2 / 3,
+    days: ["M", "T", "W", "T", "F", "S", "S"].map((letter, i) => ({ letter, trained: i < 2 })),
+    gym: null,
+  },
+  text: "My week of training on Strive. Train with me: https://thestriveapp.com/join?ref=ABCDEFGH&src=share",
+};
 function call(fn: string) {
   return async (...args: unknown[]) => {
     s.calls.push({ fn, args });
+    if (fn === "toggleHomework") return s.toggle;
     if (fn === "completeOnboarding") return { ok: true };
     if (fn === "buildMyFirstWeek") return { status: "waiting" };
     if (fn === "submitCheckin") return { ok: true };
@@ -66,9 +105,123 @@ function call(fn: string) {
     if (fn === "recordConsent") return true;
     if (fn === "loadWeek") return { week: 1 };
     if (fn === "loadYou") return { allTimeMinutes: 0 };
+    if (fn === "loadInbox") return { notices: [] };
+    if (fn === "loadNoticePrefs") return { topics: [], reminder: null };
+    if (fn === "saveNoticeTopic" || fn === "saveReminderChoice") {
+      return s.prefsSave ? { ok: true, prefs: { topics: [], reminder: null } } : { ok: false, error: "That could not be saved. Try again in a minute." };
+    }
     if (fn === "loadBootstrap") return { state: args[1] };
+    if (fn === "startProFromFree") return { ok: true, url: "https://checkout.stripe.com/c/pay/cs_test_1" };
+    if (fn === "confirmUpgrade") return { active: false };
+    if (fn === "toggleProps") return { ok: true, propped: true };
+    if (fn === "logTraining") return { ok: true, id: "l1" };
+    if (fn === "freeWeekCardFor") return s.weekTrained ? WEEK_CARD : null;
+    if (fn === "appClubsFor") return { clubs: [], canStart: true };
+    if (fn === "appClubPageFor" || fn === "appClubNearFor") return s.clubFound ? { id: args[1] } : null;
+    if (fn === "appProfileFor") return s.clubFound ? { id: args[1] } : null;
+    if (fn === "appBlockedFor") return { blocked: [] };
+    if (fn === "startClubInApp") return s.organizerOk ? { ok: true, id: "c1", code: "ABCD2345" } : { ok: false, error: "needs_organizer_ok", needs: "organizer" };
+    if (fn === "askToJoinByCode") return { ok: true, line: "Request sent. You are in Renegados FC once the captain lets you in." };
+    if (fn === "newClubLink") return { ok: true, code: "NEWC2345" };
+    if (fn === "planKindFor") return s.planKind;
+    if (fn === "enterDoorCode") {
+      const typed = (args[0] as { raw: unknown }).raw;
+      return typed === "ABCD2345"
+        ? { ok: true, kind: "club", line: "Request sent. You are in Renegados FC once the captain lets you in.", skipped: true }
+        : { ok: false, error: "That code did not match a teammate or a club. Check it and try again." };
+    }
+    if (fn === "planTraining" || fn === "planGame") return s.organizerOk ? { ok: true, id: "plan1" } : { ok: false, error: "needs_organizer_ok" };
+    if (fn === "setImIn") return s.playerOk ? { ok: true } : { ok: false, error: "needs_player_ok" };
+    if (fn === "enterScore") return { ok: false, error: "Only a captain of either club enters the score, once the game has started." };
     return { ok: true };
   };
+}
+
+// The Courses library as getCourses returns it: a drill course, a lesson
+// course, a link course with pages of its own, one with none, and one
+// that is switched off.
+function library(): Record<string, unknown>[] {
+  const step = (over: Record<string, unknown>) => ({
+    id: "s",
+    course_id: "c",
+    level_no: 1,
+    level_name: null,
+    tag: null,
+    drill_id: null,
+    drill: null,
+    title: null,
+    body: null,
+    video_url: null,
+    download_url: null,
+    cue: null,
+    pass_mark: null,
+    sort: 10,
+    ...over,
+  });
+  const drill = (id: string, title: string, file: string | null, active = true) => ({ id, title, video_url: file, active });
+  return [
+    {
+      id: "c1",
+      slug: "keep-it-up",
+      name: "Keep It Up",
+      subtitle: "The juggling ladder.",
+      intro: "Pass the catch version first.\nThen move up.",
+      kind: "drill",
+      external_url: null,
+      cover_url: null,
+      active: true,
+      sort: 10,
+      steps: [
+        step({ id: "k1", level_name: "One touch", tag: "beginner", drill_id: "d1", drill: drill("d1", "Juggling: one touch, catch", "/drills/juggling-one-touch-catch.mp4"), cue: "Lock the ankle.", pass_mark: "10 in a row" }),
+        step({ id: "k2", level_no: 2, level_name: "Two touches each foot", tag: "advanced", drill_id: "d2", drill: drill("d2", "Juggling: two touches each foot, keep it up", "https://files.example.com/clip.mp4") }),
+        // not filmed, and switched off in the bank: never sent
+        step({ id: "k3", level_no: 2, drill_id: "d3", drill: drill("d3", "Juggling: unfilmed", null) }),
+        step({ id: "k4", level_no: 2, drill_id: "d4", drill: drill("d4", "Juggling: off", "/drills/juggling-head-it-up.mp4", false) }),
+      ],
+    },
+    {
+      id: "c2",
+      slug: "college-recruiting",
+      name: "College Recruiting",
+      subtitle: "The college route, part by part.",
+      intro: null,
+      kind: "lesson",
+      external_url: null,
+      cover_url: "/courses/college-recruiting.jpg",
+      active: true,
+      sort: 20,
+      steps: [
+        step({ id: "l1", level_name: "The CV", title: "The one-page CV", body: "One page.\n\nTEMPLATE\n[Full name]\n[Graduation year]\n\nRULES OF THUMB\n\nFacts only.", download_url: "/downloads/cv.pdf" }),
+      ],
+    },
+    {
+      id: "c3",
+      slug: "dribbling-transformation",
+      name: "Dribbling Transformation",
+      subtitle: "Most dangerous dribbler on the team.",
+      intro: "The password is on this page.",
+      kind: "link",
+      external_url: "https://course.example.com/",
+      cover_url: null,
+      active: true,
+      sort: 15,
+      steps: [step({ id: "t1", level_name: "Start here", title: "Welcome", body: "Train five days a week." })],
+    },
+    { id: "c4", slug: "outside-only", name: "Outside Only", subtitle: null, intro: "pw", kind: "link", external_url: "https://course.example.com/x", cover_url: null, active: true, sort: 30, steps: [] },
+    {
+      id: "c5",
+      slug: "not-yet",
+      name: "Not Yet",
+      subtitle: null,
+      intro: null,
+      kind: "lesson",
+      external_url: null,
+      cover_url: null,
+      active: false,
+      sort: 40,
+      steps: [step({ id: "n1", title: "Soon", body: "Soon." })],
+    },
+  ];
 }
 
 vi.mock("@/lib/elite/session", async () => {
@@ -82,6 +235,9 @@ vi.mock("@/lib/elite/session", async () => {
 });
 vi.mock("@/lib/elite/data", () => ({
   getPlayer: async () => s.player,
+  // as the real getters: active courses for the shelf, any course by its slug
+  getCourses: async () => (s.calls.push({ fn: "getCourses", args: [] }), s.courses.filter((c) => c.active)),
+  getCourse: async (slug: string) => (s.calls.push({ fn: "getCourse", args: [slug] }), s.courses.find((c) => c.slug === slug) ?? null),
   getHomework: async () => [
     { id: "h1", week: 1, completed: true, duration_min: 20, title: "x", exercise: "", reps: "", video_url: null, notes: null, completed_at: null, sort: 0, player_id: "p1" },
   ],
@@ -90,8 +246,117 @@ vi.mock("@/lib/elite/legal-server", () => ({
   consentDue: async () => s.consentDue,
   recordConsent: call("recordConsent"),
 }));
-vi.mock("@/lib/elite/tracker-server", () => ({ getTracker: async () => s.tracker }));
+vi.mock("@/lib/elite/tracker-server", () => ({
+  getTracker: async () => s.tracker,
+  getTargetTable: async () => [],
+  isFreeSignupOpen: async () => s.signupOpen,
+}));
+// the quiz a free account takes: its rules are real, its reads and writes stood in for
+vi.mock("@/lib/elite/free-intake-server", async (actual) => ({
+  ...(await actual<typeof import("@/lib/elite/free-intake-server")>()),
+  readIntake: async () => s.intake ?? { available: false, answers: null, checkout: null },
+  intakeColumnsReady: async () => true,
+  saveFreeIntake: call("saveFreeIntake"),
+  saveFreePlan: call("saveFreePlan"),
+}));
+vi.mock("@/lib/elite/free-app-server", () => ({
+  offerFor: call("offerFor"),
+  planFor: call("planFor"),
+  freeFeedFor: call("freeFeedFor"),
+  freeWeekFor: call("freeWeekFor"),
+  freeWeekCardFor: call("freeWeekCardFor"),
+  freeYouFor: call("freeYouFor"),
+  appProfileFor: call("appProfileFor"),
+  appBlockedFor: call("appBlockedFor"),
+}));
+vi.mock("@/lib/elite/free-upgrade-server", () => ({
+  startProFromFree: call("startProFromFree"),
+  confirmUpgrade: call("confirmUpgrade"),
+  memberAnswersFor: async () => s.carried,
+}));
+vi.mock("@/lib/elite/tracker-actions", () => ({
+  logTraining: call("logTraining"),
+  deleteLog: call("deleteLog"),
+  toggleProps: call("toggleProps"),
+  reportPost: call("reportPost"),
+  blockPlayer: call("blockPlayer"),
+  unblockPlayer: call("unblockPlayer"),
+  removeFriend: call("removeFriend"),
+  reportLine: call("reportLine"),
+  answerFriendRequest: call("answerFriendRequest"),
+  // clubs, for a member and for the captain
+  leaveClub: call("leaveClub"),
+  reportClub: call("reportClub"),
+  renameMyClub: call("renameMyClub"),
+  removeClubMember: call("removeClubMember"),
+  newClubLink: call("newClubLink"),
+  endMyClub: call("endMyClub"),
+  answerClubRequest: call("answerClubRequest"),
+}));
+vi.mock("@/lib/elite/club-app-server", () => ({
+  appClubsFor: call("appClubsFor"),
+  appClubPageFor: call("appClubPageFor"),
+  appClubNearFor: call("appClubNearFor"),
+  startClubInApp: call("startClubInApp"),
+  askToJoinByCode: call("askToJoinByCode"),
+  planKindFor: call("planKindFor"),
+  setClubCountyFromApp: call("setClubCountyFromApp"),
+}));
+// the switch for games between clubs: stood in for, so both directions are held
+vi.mock("@/lib/elite/club-games", async (actual) => ({
+  ...(await actual<typeof import("@/lib/elite/club-games")>()),
+  clubGamesInApp: () => s.games,
+}));
+// the door: its lookups and writes are stood in for (its rules: tests/free-door.test.ts)
+vi.mock("@/lib/elite/free-door-server", () => ({ enterDoorCode: call("enterDoorCode") }));
+// adding a friend in person: its lookups are stood in for (its rules: tests/add-friend.test.ts)
+vi.mock("@/lib/elite/friend-add-server", () => ({
+  askFriendByUsername: async (...args: unknown[]) => {
+    s.calls.push({ fn: "askFriendByUsername", args });
+    return args[1] === "kai.m"
+      ? { ok: true, result: "sent", line: "Request sent. You and Kai M. are friends once Kai M. accepts." }
+      : { ok: false, error: "We could not find that @username. Check the spelling." };
+  },
+  inviteFor: async (...args: unknown[]) => {
+    s.calls.push({ fn: "inviteFor", args });
+    return { ok: true, kind: "friend", code: (args[1] as { code: string }).code, first: "Kai", initials: "KM", body: "When Kai accepts, you see each other's training and the photos you post." };
+  },
+}));
+vi.mock("@/lib/elite/club-teams-actions", () => ({
+  acceptPlayTerms: call("acceptPlayTerms"),
+  planTraining: call("planTraining"),
+  planGame: call("planGame"),
+  answerGame: call("answerGame"),
+  cancelPlan: call("cancelPlan"),
+  setImIn: call("setImIn"),
+  enterScore: call("enterScore"),
+  answerScore: call("answerScore"),
+  reportPlan: call("reportPlan"),
+}));
+// a route that refreshes the website's pages does so inside Next; here it is a no-op
+vi.mock("next/cache", async (actual) => ({ ...(await actual<typeof import("next/cache")>()), revalidatePath: () => undefined }));
+// the training clock: its rules are real (training-clock.ts), its writes stood in for
+vi.mock("@/lib/elite/training-clock-server", () => ({
+  hearClockStart: async (...args: unknown[]) => (s.calls.push({ fn: "hearClockStart", args }), true),
+  forgetClock: async (...args: unknown[]) => void s.calls.push({ fn: "forgetClock", args }),
+  saveClockPost: async (...args: unknown[]) => (s.calls.push({ fn: "saveClockPost", args }), s.clockSaved),
+  nyDayOf: () => "2026-11-25",
+}));
+vi.mock("@/lib/elite/free-notices-server", () => ({
+  noticeFriendPost: async (...args: unknown[]) => (s.calls.push({ fn: "noticeFriendPost", args }), 1),
+  noticeFriendPassed: async (...args: unknown[]) => (s.calls.push({ fn: "noticeFriendPassed", args }), ["u7"]),
+}));
+vi.mock("@/lib/elite/squad-pass-server", () => ({
+  countTeammate: async (...args: unknown[]) => void s.calls.push({ fn: "countTeammate", args }),
+}));
+vi.mock("@/app/api/elite/auth/join/route", () => ({
+  POST: async () => (s.calls.push({ fn: "join", args: [] }), new Response(JSON.stringify({ ok: true, signedIn: true }), { status: 200 })),
+}));
+vi.mock("@/app/api/elite/tracker/post/route", () => ({
+  POST: async () => (s.calls.push({ fn: "storePost", args: [] }), new Response(JSON.stringify({ ok: true, id: "l1" }), { status: 200 })),
+}));
 vi.mock("@/lib/elite/player-actions", () => ({
+  markAllNotificationsRead: call("markAllNotificationsRead"),
   toggleHomework: call("toggleHomework"),
   submitCheckin: call("submitCheckin"),
   completeOnboarding: call("completeOnboarding"),
@@ -115,6 +380,14 @@ vi.mock("@/lib/elite/app-data", () => ({
   loadWeek: call("loadWeek"),
   loadYou: call("loadYou"),
   loadBootstrap: call("loadBootstrap"),
+  loadInbox: call("loadInbox"),
+}));
+// the notification choices: the savers answer for themselves (their own
+// rules are held in tests/notices.test.ts)
+vi.mock("@/lib/elite/notice-prefs-server", () => ({
+  loadNoticePrefs: call("loadNoticePrefs"),
+  saveNoticeTopic: call("saveNoticeTopic"),
+  saveReminderChoice: call("saveReminderChoice"),
 }));
 vi.mock("@/app/api/elite/push/native/route", () => ({
   POST: async () => {
@@ -125,6 +398,11 @@ vi.mock("@/app/api/elite/push/native/route", () => ({
     s.calls.push({ fn: "removePushToken", args: [] });
     return new Response(JSON.stringify({ ok: true }), { status: 200 });
   },
+}));
+vi.mock("@/lib/elite/email-confirm-server", () => ({
+  sendCode: call("sendCode"),
+  confirmCode: call("confirmCode"),
+  changeEmail: call("changeEmail"),
 }));
 vi.mock("@/lib/elite/profile-actions", () => ({
   checkUsername: async (n: string) => (s.calls.push({ fn: "checkUsername", args: [n] }), { ok: true, name: n }),
@@ -138,7 +416,13 @@ vi.mock("@/app/api/elite/profile/photo/route", () => ({
 vi.mock("@/lib/elite/supabase/server", () => ({
   createClient: () => ({
     from: () => ({
-      select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: s.homeworkRow }) }) }) }),
+      select: () => ({
+        eq: () => ({
+          eq: () => ({
+            maybeSingle: async () => (s.readFails ? { data: null, error: { code: "57014" } } : { data: s.homeworkRow, error: null }),
+          }),
+        }),
+      }),
     }),
   }),
 }));
@@ -169,10 +453,54 @@ const ROUTES = {
   accountPassword: () => import("@/app/api/app/account/password/route"),
   username: () => import("@/app/api/app/profile/username/route"),
   photo: () => import("@/app/api/app/profile/photo/route"),
+  freeIntake: () => import("@/app/api/app/free/intake/route"),
+  freeCode: () => import("@/app/api/app/free/code/route"),
+  freeOffer: () => import("@/app/api/app/free/offer/route"),
+  freePlan: () => import("@/app/api/app/free/plan/route"),
+  freeUpgrade: () => import("@/app/api/app/free/upgrade/route"),
+  freeUpgradeConfirm: () => import("@/app/api/app/free/upgrade/confirm/route"),
+  freeFeed: () => import("@/app/api/app/free/feed/route"),
+  freePost: () => import("@/app/api/app/free/post/route"),
+  freeLog: () => import("@/app/api/app/free/log/route"),
+  freeClock: () => import("@/app/api/app/free/clock/route"),
+  freeClockFinish: () => import("@/app/api/app/free/clock/finish/route"),
+  freeProps: () => import("@/app/api/app/free/props/route"),
+  freeReport: () => import("@/app/api/app/free/report/route"),
+  freeBlock: () => import("@/app/api/app/free/block/route"),
+  freeFriend: () => import("@/app/api/app/free/friend/route"),
+  freeFriendAsk: () => import("@/app/api/app/free/friend/ask/route"),
+  freeWeek: () => import("@/app/api/app/free/week/route"),
+  freeWeekCard: () => import("@/app/api/app/free/week/card/route"),
+  freeYou: () => import("@/app/api/app/free/you/route"),
+  freeProfile: () => import("@/app/api/app/free/profile/[id]/route"),
+  freeBlocked: () => import("@/app/api/app/free/blocked/route"),
+  courses: () => import("@/app/api/app/courses/route"),
+  course: () => import("@/app/api/app/courses/[slug]/route"),
+  notices: () => import("@/app/api/app/notices/route"),
+  noticePrefs: () => import("@/app/api/app/notices/prefs/route"),
+  // clubs, in the free app
+  freeClubs: () => import("@/app/api/app/free/clubs/route"),
+  freeClubJoin: () => import("@/app/api/app/free/clubs/join/route"),
+  freeClub: () => import("@/app/api/app/free/clubs/[id]/route"),
+  freeClubNear: () => import("@/app/api/app/free/clubs/[id]/near/route"),
+  freeClubPlans: () => import("@/app/api/app/free/plans/route"),
+  freeClubPlan: () => import("@/app/api/app/free/plans/[id]/route"),
+  freePlayTerms: () => import("@/app/api/app/free/play-terms/route"),
+  // email confirmation (093)
+  emailSend: () => import("@/app/api/app/email/send/route"),
+  emailConfirm: () => import("@/app/api/app/email/confirm/route"),
+  emailChange: () => import("@/app/api/app/email/change/route"),
+};
+// The two routes nobody is signed in for yet.
+const PUBLIC = {
+  freeOpen: () => import("@/app/api/app/free/open/route"),
+  freeJoin: () => import("@/app/api/app/free/join/route"),
 };
 
+type Access = "account" | "player" | "member" | "person" | "free" | "free_only" | "free_app";
+
 // Every handler, its method and the access level it must declare.
-const TABLE: { route: keyof typeof ROUTES; method: "GET" | "POST" | "DELETE"; access: "account" | "player" | "member" }[] = [
+const TABLE: { route: keyof typeof ROUTES; method: "GET" | "POST" | "DELETE"; access: Access }[] = [
   { route: "me", method: "GET", access: "account" },
   { route: "week", method: "GET", access: "member" },
   { route: "you", method: "GET", access: "member" },
@@ -183,29 +511,124 @@ const TABLE: { route: keyof typeof ROUTES; method: "GET" | "POST" | "DELETE"; ac
   { route: "onboarding", method: "POST", access: "player" },
   { route: "firstWeek", method: "POST", access: "player" },
   { route: "consent", method: "POST", access: "account" },
-  { route: "pushToken", method: "POST", access: "player" },
-  { route: "pushToken", method: "DELETE", access: "player" },
+  { route: "pushToken", method: "POST", access: "person" },
+  { route: "pushToken", method: "DELETE", access: "person" },
   { route: "accountDelete", method: "POST", access: "account" },
   { route: "accountPassword", method: "POST", access: "account" },
-  { route: "username", method: "GET", access: "player" },
-  { route: "username", method: "POST", access: "player" },
-  { route: "photo", method: "GET", access: "player" },
-  { route: "photo", method: "POST", access: "player" },
+  { route: "username", method: "GET", access: "person" },
+  { route: "username", method: "POST", access: "person" },
+  { route: "photo", method: "GET", access: "person" },
+  { route: "photo", method: "POST", access: "person" },
+  // the free app
+  { route: "freeIntake", method: "POST", access: "free_only" },
+  // the door: a new free account, before the quiz
+  { route: "freeCode", method: "POST", access: "free" },
+  { route: "freeOffer", method: "GET", access: "free_only" },
+  { route: "freePlan", method: "GET", access: "free" },
+  { route: "freePlan", method: "POST", access: "free" },
+  { route: "freeUpgrade", method: "POST", access: "free_only" },
+  { route: "freeUpgradeConfirm", method: "POST", access: "account" },
+  { route: "freeFeed", method: "GET", access: "free_app" },
+  { route: "freePost", method: "POST", access: "free_app" },
+  { route: "freeLog", method: "POST", access: "free_app" },
+  { route: "freeLog", method: "DELETE", access: "free_app" },
+  // the training clock
+  { route: "freeClock", method: "POST", access: "free_app" },
+  { route: "freeClock", method: "DELETE", access: "free_app" },
+  { route: "freeClockFinish", method: "POST", access: "free_app" },
+  { route: "freeProps", method: "POST", access: "free_app" },
+  { route: "freeReport", method: "POST", access: "free_app" },
+  { route: "freeBlock", method: "POST", access: "free_app" },
+  { route: "freeFriend", method: "POST", access: "free_app" },
+  // adding a friend in person: by exact @username, and who an invite link is from
+  { route: "freeFriendAsk", method: "POST", access: "free_app" },
+  { route: "freeCode", method: "GET", access: "free_app" },
+  { route: "freeWeek", method: "GET", access: "free_app" },
+  { route: "freeWeekCard", method: "GET", access: "free_app" },
+  { route: "freeYou", method: "GET", access: "free_app" },
+  { route: "freeProfile", method: "GET", access: "free_app" },
+  { route: "freeProfile", method: "POST", access: "free_app" },
+  { route: "freeBlocked", method: "GET", access: "free_app" },
+  { route: "freeBlocked", method: "POST", access: "free_app" },
+  { route: "courses", method: "GET", access: "account" },
+  { route: "course", method: "GET", access: "member" },
+  // the Inbox is a member's; the notification choices are anyone's own
+  { route: "notices", method: "GET", access: "member" },
+  { route: "notices", method: "POST", access: "member" },
+  { route: "noticePrefs", method: "GET", access: "person" },
+  { route: "noticePrefs", method: "POST", access: "person" },
+  // clubs: only ever an account in the free app
+  { route: "freeClubs", method: "GET", access: "free_app" },
+  { route: "freeClubs", method: "POST", access: "free_app" },
+  { route: "freeClubJoin", method: "POST", access: "free_app" },
+  { route: "freeClub", method: "GET", access: "free_app" },
+  { route: "freeClub", method: "POST", access: "free_app" },
+  { route: "freeClubNear", method: "GET", access: "free_app" },
+  { route: "freeClubPlans", method: "POST", access: "free_app" },
+  { route: "freeClubPlan", method: "POST", access: "free_app" },
+  { route: "freePlayTerms", method: "POST", access: "free_app" },
+  { route: "emailSend", method: "POST", access: "account" },
+  { route: "emailConfirm", method: "POST", access: "account" },
+  { route: "emailChange", method: "POST", access: "account" },
 ];
+const FOR_FREE = new Set<Access>(["free", "free_only", "free_app"]);
+
+// A free account in the free app: its week is set, its quiz is stored.
+const ANSWERS = {
+  gender: "boy",
+  grade: "high_school",
+  position: "Winger",
+  foot: "Right",
+  level: "Competitive",
+  club: "",
+  attrs: {
+    first_touch: 3, close_control: 4, weak_foot: 1, dribbling: 4, short_passing: 3, long_passing: 3, shooting: 4,
+    speed: 4, agility: 4, strength: 3, fitness: 4, scanning: 3, decisions: 3, movement: 4, defending: 3,
+  },
+  aim: "higher_team",
+  team: "3-4",
+  space: "open",
+  wall: true,
+  goal: false,
+  nearbyAnswered: true,
+};
+function freeAccount(over: Record<string, unknown> = {}) {
+  s.viewer = viewer({ playerId: null });
+  s.player = null;
+  s.tracker = { profile_id: "u1", grade: "high_school", season: "in_season", target_minutes: 240, plan_days: [0, 2], quiz_done_at: "2026-11-24T00:00:00Z", referral_code: "ABCDEFGH", ...over };
+  s.intake = { available: true, answers: ANSWERS, checkout: null };
+}
 
 async function handler(route: keyof typeof ROUTES, method: string) {
-  const mod = (await ROUTES[route]()) as unknown as Record<string, (r: Request) => Promise<Response>>;
+  const mod = (await ROUTES[route]()) as unknown as Record<string, (r: Request, ctx?: unknown) => Promise<Response>>;
   return mod[method];
 }
 
 beforeEach(() => {
+  // each case is one caller from the start: the limiter counts a signed-in
+  // caller as themselves (lib/rate-limit.ts), and every case here signs in
+  // as the same one
+  resetRateLimits();
+  s.prefsSave = true;
   s.viewer = viewer();
   s.player = player();
   s.consentDue = false;
   s.tracker = null;
+  s.intake = null;
+  s.carried = null;
+  s.signupOpen = true;
   s.seenTokens = [];
   s.calls = [];
   s.homeworkRow = { id: "11111111-1111-4111-8111-111111111111", completed: true };
+  s.toggle = { ok: true };
+  s.readFails = false;
+  s.courses = library();
+  s.clubFound = true;
+  s.organizerOk = true;
+  s.playerOk = true;
+  s.games = false;
+  s.planKind = "training";
+  s.weekTrained = true;
 });
 
 describe("the bearer token", () => {
@@ -283,12 +706,151 @@ describe("every route", () => {
       const h = await handler(row.route, row.method);
       s.player = player({ tier: "elite", subscription_status: "none" });
       const res = await h(req(row.method, { body: {} }));
-      if (row.access === "member") {
+      if (row.access === "member" || FOR_FREE.has(row.access)) {
         expect(res.status).toBe(403);
         expect((await res.json()).state.kind).toBe("membership");
       } else expect(res.status).not.toBe(403);
     });
+
+    it(`${label}: a free account reaches its own routes and no member route`, async () => {
+      const h = await handler(row.route, row.method);
+      freeAccount();
+      const res = await h(req(row.method, { body: {} }));
+      if (row.access === "player" || row.access === "member") {
+        expect(res.status).toBe(403);
+        expect((await res.json()).state).toEqual({ kind: "free", stage: "ready" });
+        expect(s.calls).toEqual([]);
+      } else expect(res.status).not.toBe(403);
+    });
+
+    it(`${label}: the free app itself opens only once the week is set and the photo and username are in`, async () => {
+      const h = await handler(row.route, row.method);
+      // the quiz is answered, the week is not set yet: the offer and the set-up only
+      freeAccount({ quiz_done_at: null, plan_days: [] });
+      let res = await h(req(row.method, { body: {} }));
+      if (row.access === "free_app") expect((await res.json()).state).toEqual({ kind: "free", stage: "offer" });
+      expect(res.status === 403).toBe(row.access === "free_app" || row.access === "player" || row.access === "member");
+      // the photo or the username is still owed
+      freeAccount();
+      s.viewer = { ...s.viewer!, setup: { available: true, username: null, hasPhoto: false, photoKey: null } };
+      res = await h(req(row.method, { body: {} }));
+      expect(res.status === 403).toBe(row.access === "free_app" || row.access === "player" || row.access === "member");
+      // the quiz cannot be stored yet (082 not applied): the free app is the website's
+      freeAccount();
+      s.intake = { available: false, answers: null, checkout: null };
+      res = await h(req(row.method, { body: {} }));
+      expect(res.status === 403).toBe(FOR_FREE.has(row.access) || row.access === "player" || row.access === "member");
+    });
   }
+});
+
+describe("an email still to confirm (093)", () => {
+  for (const row of TABLE) {
+    it(`${row.method} ${row.route}: only account routes answer until the code is typed`, async () => {
+      const h = await handler(row.route, row.method);
+      s.viewer = { ...viewer(), emailDue: true } as Viewer;
+      const res = await h(req(row.method, { body: {} }));
+      if (row.access === "account") expect(res.status).not.toBe(403);
+      else {
+        expect(res.status).toBe(403);
+        expect(s.calls).toEqual([]);
+      }
+    });
+  }
+
+  it("the three email routes hand the server only the caller's own account and what was typed", async () => {
+    await (await handler("emailSend", "POST"))(req("POST", { body: { profileId: "someone-else" } }));
+    await (await handler("emailConfirm", "POST"))(req("POST", { body: { code: "123456", profileId: "someone-else" } }));
+    await (await handler("emailChange", "POST"))(req("POST", { body: { email: "new@example.com" } }));
+    expect(s.calls).toEqual([
+      { fn: "sendCode", args: ["u1"] },
+      { fn: "confirmCode", args: ["u1", "123456"] },
+      { fn: "changeEmail", args: ["u1", "new@example.com"] },
+    ]);
+  });
+
+  it("a code that is not text reaches the server as nothing", async () => {
+    await (await handler("emailConfirm", "POST"))(req("POST", { body: { code: 123456 } }));
+    expect(s.calls).toEqual([{ fn: "confirmCode", args: ["u1", null] }]);
+  });
+});
+
+describe("nobody is signed in yet", () => {
+  it("says whether free sign-up is open, from the coaches' own switch", async () => {
+    const { GET } = await PUBLIC.freeOpen();
+    const ask = () => GET(new Request("https://thestriveapp.com/api/app/free/open", { headers: { "x-forwarded-for": `11.0.0.${ip++ % 250}` } }));
+    expect(await (await ask()).json()).toEqual({ open: true });
+    s.signupOpen = false;
+    const closed = await ask();
+    expect(await closed.json()).toEqual({ open: false });
+    expect(closed.headers.get("cache-control")).toContain("no-store");
+    expect(s.seenTokens).toEqual([]); // no viewer is resolved
+  });
+
+  it("joining free is the website's own route, and is rate limited", async () => {
+    const { POST } = await PUBLIC.freeJoin();
+    const join = () =>
+      POST(new Request("https://thestriveapp.com/api/app/free/join", { method: "POST", headers: { "x-forwarded-for": "12.12.12.12" }, body: "{}" }));
+    const codes: number[] = [];
+    // a whole tournament joins from one Wi-Fi: the limit is the event's
+    // size, not a household's (lib/rate-limit.ts, tests/launch-day-limits)
+    for (let i = 0; i < JOIN_TRIES_PER_ADDRESS + 2; i++) codes.push((await join()).status);
+    expect(codes.slice(0, JOIN_TRIES_PER_ADDRESS).every((c) => c === 200)).toBe(true);
+    expect(codes.slice(JOIN_TRIES_PER_ADDRESS)).toEqual([429, 429]);
+    expect(s.calls.filter((c) => c.fn === "join")).toHaveLength(JOIN_TRIES_PER_ADDRESS);
+    const src = (await import("node:fs")).readFileSync("app/api/app/free/join/route.ts", "utf8");
+    expect(src).toContain('import { POST as join } from "@/app/api/elite/auth/join/route"');
+  });
+});
+
+describe("a free account stays free until a membership is on", () => {
+  it("a Strive Pro row that is not switched on does not take the free app away", async () => {
+    const { memberState, livesInFreeApp, mayBeFree } = await import("@/lib/elite/member-gate");
+    const base = { role: "player" as const, playerId: "p1", isFree: true, freeStage: "ready" as const, consentDue: false };
+    // tapped Start, has not paid: still free
+    expect(memberState({ ...base, player: player({ subscription_status: "none", onboarded_at: null }) })).toEqual({ kind: "free", stage: "ready" });
+    // Strive Pro ended: back in the free app
+    expect(memberState({ ...base, player: player({ subscription_status: "canceled" }) }).kind).toBe("free");
+    // paid: a member, at the quiz (only what is still owed is asked)
+    expect(memberState({ ...base, player: player({ subscription_status: "active", onboarded_at: null }) }).kind).toBe("onboarding");
+    expect(memberState({ ...base, player: player() }).kind).toBe("ok");
+    // with no free account behind it, a Strive Pro row that has not paid is the checkout, as before
+    expect(memberState({ ...base, isFree: false, player: player({ subscription_status: "none" }) }).kind).toBe("pro_checkout");
+    // an Elite family is never read as a free account
+    expect(mayBeFree(player({ tier: "elite", subscription_status: "none" }))).toBe(false);
+    expect(mayBeFree(player({ subscription_status: "active" }))).toBe(false);
+    expect(mayBeFree(player({ subscription_status: "none" }))).toBe(true);
+    expect(livesInFreeApp({ hasTracker: false, hasPlayer: false, player: null })).toBe(false);
+    expect(livesInFreeApp({ hasTracker: true, hasPlayer: false, player: null })).toBe(true);
+    expect(livesInFreeApp({ hasTracker: true, hasPlayer: true, player: player() })).toBe(false);
+  });
+
+  it("the app API reads it the same way", async () => {
+    freeAccount();
+    s.viewer = viewer(); // the member row exists now
+    s.player = player({ subscription_status: "none", onboarded_at: null });
+    const feed = await (await handler("freeFeed", "GET"))(req("GET"));
+    expect(feed.status).toBe(200);
+    const week = await (await handler("week", "GET"))(req("GET"));
+    expect(week.status).toBe(403);
+    expect((await week.json()).state.kind).toBe("free");
+    // once paid, the member routes open AND the free routes stay open:
+    // Strive Pro adds to the free app, it never takes it away (one-app.ts)
+    s.player = player({ subscription_status: "active" });
+    expect((await (await handler("freeFeed", "GET"))(req("GET"))).status).toBe(200);
+    expect((await (await handler("week", "GET"))(req("GET"))).status).toBe(200);
+  });
+
+  it("the website's member shell and its free shell use the same rule", async () => {
+    const { readFileSync } = await import("node:fs");
+    const layout = readFileSync("app/(player)/layout.tsx", "utf8");
+    // the free account is read for every Strive Pro row, and made for a
+    // member who has none (lib/elite/one-app.ts getsFreeApp)
+    expect(layout).toContain("!viewer.demo && mayHaveFreeApp(player)");
+    expect(layout).toContain("(await getTracker(viewer.profile.id)) ?? (consent ? null : await ensureFreeApp(viewer.profile.id, player))");
+    expect(layout).toContain('if (state.kind === "free" && freeAccount) redirect(freeLanding(quizDone(freeAccount)));');
+    expect(readFileSync("lib/elite/tracker-server.ts", "utf8")).toContain("livesInFreeApp({ hasTracker: true, hasPlayer: true, player })");
+  });
 });
 
 describe("the gate, one rule with the website", () => {
@@ -319,7 +881,7 @@ describe("the gate, one rule with the website", () => {
 });
 
 describe("bodies are checked first", () => {
-  it("drill: needs a uuid and a boolean, and says when the row did not change", async () => {
+  it("drill: needs a uuid and a boolean, and the row must be the member's own", async () => {
     const h = await handler("drill", "POST");
     expect((await h(req("POST", { body: { id: "x", completed: true } }))).status).toBe(400);
     expect((await h(req("POST", { body: { id: s.homeworkRow!.id } }))).status).toBe(400);
@@ -327,8 +889,36 @@ describe("bodies are checked first", () => {
     const ok = await h(req("POST", { body: { id: s.homeworkRow!.id, completed: true } }));
     expect(ok.status).toBe(200);
     expect(await ok.json()).toMatchObject({ ok: true, completed: true, totalMinutes: 20 });
-    s.homeworkRow = null; // not the member's row, or RLS refused it
-    expect((await h(req("POST", { body: { id: "11111111-1111-4111-8111-111111111111", completed: true } }))).status).toBe(409);
+    // not the member's row: nothing is written, and asking again will not help
+    s.calls = [];
+    s.homeworkRow = null;
+    expect((await h(req("POST", { body: { id: "11111111-1111-4111-8111-111111111111", completed: true } }))).status).toBe(404);
+    expect(s.calls).toEqual([]);
+  });
+
+  // The phone keeps a tick and sends it until it is answered
+  // (mobile/src/outbox.ts). The status tells it which of two things a
+  // failure was: 503 "ask again" or 4xx "asking again will not change it".
+  it("drill: says whether a tick that did not save is worth sending again", async () => {
+    const h = await handler("drill", "POST");
+    const body = { id: s.homeworkRow!.id, completed: true };
+    s.toggle = { ok: false, again: true }; // the database was busy
+    expect((await h(req("POST", { body }))).status).toBe(503);
+    s.toggle = { ok: false, again: false }; // a guard in the database said no
+    expect((await h(req("POST", { body }))).status).toBe(409);
+    s.toggle = { ok: true };
+    s.homeworkRow = { id: body.id, completed: false }; // written, but the row reads otherwise
+    expect((await h(req("POST", { body }))).status).toBe(409);
+    s.readFails = true; // the row could not be read at all
+    expect((await h(req("POST", { body }))).status).toBe(503);
+  });
+
+  it("drill: the same tick twice gets the same answer", async () => {
+    const h = await handler("drill", "POST");
+    const body = { id: s.homeworkRow!.id, completed: true };
+    const a = await (await h(req("POST", { body }))).json();
+    const b = await (await h(req("POST", { body }))).json();
+    expect(b).toEqual(a);
   });
 
   it("extra: a shelf it knows, or a list of picks", async () => {
@@ -401,6 +991,711 @@ describe("bodies are checked first", () => {
     const form = s.calls[1].args[1] as FormData;
     expect(form.get("current")).toBe("a");
     expect(form.get("next")).toBe("bbbbbbbb");
+  });
+});
+
+describe("the Inbox and the notification choices", () => {
+  it("the Inbox is read for the member the token names, with the website's own bell rule", async () => {
+    const res = await (await handler("notices", "GET"))(req("GET"));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ notices: [] });
+    expect(s.calls).toEqual([{ fn: "loadInbox", args: [s.player] }]);
+  });
+
+  it("opening the Inbox marks everything read through the website's own action, and takes nothing from the body", async () => {
+    const res = await (await handler("notices", "POST"))(req("POST", { body: { player_id: "someone-else", ids: ["x"] } }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    expect(s.calls).toEqual([{ fn: "markAllNotificationsRead", args: [] }]);
+  });
+
+  it("the choices are read for the caller, a member or a free account", async () => {
+    const get = await handler("noticePrefs", "GET");
+    expect(await (await get(req("GET"))).json()).toEqual({ prefs: { topics: [], reminder: null } });
+    expect(s.calls[0]).toEqual({ fn: "loadNoticePrefs", args: [s.viewer] });
+    freeAccount();
+    s.calls = [];
+    expect((await get(req("GET"))).status).toBe(200);
+    expect(s.calls[0].fn).toBe("loadNoticePrefs");
+  });
+
+  it("one change a request: a switch, or the reminder time, never both and never neither", async () => {
+    const post = await handler("noticePrefs", "POST");
+    const send = async (body: unknown) => (await post(req("POST", { body }))).status;
+    expect(await send({})).toBe(400);
+    expect(await send({ topic: "week", on: false, reminder: "evening" })).toBe(400);
+    expect(await send({ topic: 3, on: false })).toBe(400);
+    expect(await send({ reminder: 16 })).toBe(400);
+    expect(s.calls).toEqual([]);
+    expect(await send({ topic: "week", on: false })).toBe(200);
+    expect(s.calls[0]).toEqual({ fn: "saveNoticeTopic", args: [s.viewer, "week", false] });
+    expect(await send({ reminder: "after_school" })).toBe(200);
+    expect(s.calls[1]).toEqual({ fn: "saveReminderChoice", args: [s.viewer, "after_school"] });
+  });
+
+  it("a choice that cannot be stored says so, with a line the screen can show", async () => {
+    s.prefsSave = false;
+    const res = await (await handler("noticePrefs", "POST"))(req("POST", { body: { topic: "week", on: false } }));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ ok: false, error: "That could not be saved. Try again in a minute." });
+  });
+});
+
+describe("the free app's bodies are checked first", () => {
+  it("intake: the answers go to the one saver, which answers for itself", async () => {
+    freeAccount({ quiz_done_at: null, plan_days: [] });
+    const h = await handler("freeIntake", "POST");
+    expect((await h(req("POST", { body: { answers: ANSWERS } }))).status).toBe(200);
+    expect(s.calls[0].fn).toBe("saveFreeIntake");
+    expect(s.calls[0].args.slice(0, 2)).toEqual(["u1", ANSWERS]); // the account comes from the token
+  });
+
+  // THE DOOR (Nov 26 2026): a new free account types a teammate's or a
+  // club's code. The route hands over what was typed and who is asking
+  // (from the token), and answers what the one server function answers.
+  it("the door: the typed code and the account go to the one function, which answers for itself", async () => {
+    freeAccount({ quiz_done_at: null, plan_days: [], target_minutes: null, season: null });
+    s.intake = { available: true, answers: null, checkout: null, later: false };
+    const h = await handler("freeCode", "POST");
+    const res = await h(req("POST", { body: { code: "ABCD2345", profileId: "someone-else", skipped: true } }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, kind: "club", line: "Request sent. You are in Renegados FC once the captain lets you in.", skipped: true });
+    const sent = s.calls[0].args[0] as { viewer: { profile: { id: string } }; tracker: { profile_id: string }; intake: unknown; raw: unknown };
+    expect(s.calls[0].fn).toBe("enterDoorCode");
+    expect(sent.raw).toBe("ABCD2345");
+    expect(sent.viewer.profile.id).toBe("u1");
+    expect(sent.tracker.profile_id).toBe("u1");
+    expect(sent.intake).toEqual(s.intake);
+    expect(Object.keys(sent).sort()).toEqual(["intake", "raw", "tracker", "viewer"]);
+  });
+
+  it("the door: a code that matched nobody is a 400 with a line the screen can show", async () => {
+    freeAccount({ quiz_done_at: null, plan_days: [] });
+    s.intake = { available: true, answers: null, checkout: null, later: false };
+    const h = await handler("freeCode", "POST");
+    for (const body of [{ code: "ZZZZ9999" }, { code: 12 }, {}, null]) {
+      const res = await h(req("POST", { body }));
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ ok: false, error: "That code did not match a teammate or a club. Check it and try again." });
+    }
+  });
+
+  it("the door: the photo and the @username come first, so a request carries them", async () => {
+    freeAccount({ quiz_done_at: null, plan_days: [] });
+    s.viewer = { ...s.viewer!, setup: { available: true, username: null, hasPhoto: false, photoKey: null } };
+    const res = await (await handler("freeCode", "POST"))(req("POST", { body: { code: "ABCD2345" } }));
+    expect(res.status).toBe(409);
+    expect(s.calls.filter((c) => c.fn === "enterDoorCode")).toEqual([]);
+  });
+
+  // ADD A FRIEND IN PERSON (Nov 26 2026). The route hands over what was
+  // typed and who is asking (from the token), and answers the one line the
+  // server function answers. A few tries a minute, a few more a day.
+  it("add a friend: the typed @username and the caller go to the one function", async () => {
+    freeAccount();
+    const h = await handler("freeFriendAsk", "POST");
+    const res = await h(req("POST", { body: { username: "kai.m", profileId: "someone-else", id: "x" } }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, result: "sent", line: "Request sent. You and Kai M. are friends once Kai M. accepts." });
+    expect(s.calls[0].fn).toBe("askFriendByUsername");
+    expect((s.calls[0].args[0] as { profile: { id: string } }).profile.id).toBe("u1"); // the account comes from the token
+    expect(s.calls[0].args.slice(1)).toEqual(["kai.m"]);
+    // nobody found is a 400 with the one line the screen shows
+    const none = await h(req("POST", { body: { username: "nobody.here" } }));
+    expect(none.status).toBe(400);
+    expect(await none.json()).toEqual({ ok: false, error: "We could not find that @username. Check the spelling." });
+  });
+
+  it("add a friend: an empty box asks nothing of the server function", async () => {
+    freeAccount();
+    const h = await handler("freeFriendAsk", "POST");
+    for (const body of [{}, null, { username: "" }, { username: "   " }, { username: 12 }, { username: ["kai.m"] }]) {
+      const res = await h(req("POST", { body }));
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ ok: false, error: "Type your friend's @username first." });
+    }
+    expect(s.calls).toEqual([]);
+  });
+
+  it("add a friend: 10 tries a minute and 30 a day per player, and a try that found nobody counts", async () => {
+    freeAccount();
+    const h = await handler("freeFriendAsk", "POST");
+    for (let i = 0; i < 10; i++) expect((await h(req("POST", { body: { username: "nobody.here" } }))).status).toBe(400);
+    expect((await h(req("POST", { body: { username: "kai.m" } }))).status).toBe(429);
+    // the next minutes: the day's own count carries on, from any network address
+    const { rateLimit } = await import("@/lib/rate-limit");
+    const realNow = Date.now;
+    try {
+      let minute = 0;
+      for (let sent = 10; sent < 30; sent++) {
+        if (sent % 10 === 0) Date.now = () => realNow() + ++minute * 61_000;
+        expect((await h(req("POST", { body: { username: "nobody.here" } }))).status, String(sent)).toBe(400);
+      }
+      Date.now = () => realNow() + ++minute * 61_000;
+      const over = await h(req("POST", { body: { username: "kai.m" } }));
+      expect(over.status).toBe(400);
+      expect(await over.json()).toEqual({ ok: false, error: "That is a lot of friend requests for one day. Send more tomorrow." });
+      expect(s.calls.filter((c) => c.fn === "askFriendByUsername")).toHaveLength(30);
+      // the day's count is this player's own: another player is not held by it
+      expect(rateLimit("app:free-friend-ask:day:someone-else", 30, 86_400_000)).toBe(true);
+    } finally {
+      Date.now = realNow;
+    }
+  });
+
+  it("an invite link: who it is from is read for a well-formed code only, and sends nothing", async () => {
+    freeAccount();
+    const h = await handler("freeCode", "GET");
+    const at = (query: string) =>
+      h(new Request(`https://thestriveapp.com/api/app/free/code${query}`, { headers: { authorization: `Bearer ${TOKEN}`, "x-forwarded-for": "10.9.9.9" } }));
+    const res = await at("?code=abcd2345&kind=friend");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, kind: "friend", code: "ABCD2345", first: "Kai", initials: "KM" });
+    expect(s.calls[0].fn).toBe("inviteFor");
+    expect((s.calls[0].args[0] as { profile_id: string }).profile_id).toBe("u1");
+    expect(s.calls[0].args[1]).toEqual({ code: "ABCD2345", kind: "friend" });
+    // a kind it does not know is no kind; a code that is not one is refused before any lookup
+    await at("?code=ABCD2345&kind=admin");
+    expect(s.calls[1].args[1]).toEqual({ code: "ABCD2345", kind: null });
+    for (const bad of ["", "?code=", "?code=ABCD234", "?kind=friend", "?code=..%2F..%2Fx"]) {
+      const no = await at(bad);
+      expect(no.status, bad).toBe(400);
+      expect(await no.json()).toEqual({ ok: false, error: "That link is not an invite. Ask your teammate to send the link again." });
+    }
+    expect(s.calls.map((c) => c.fn)).toEqual(["inviteFor", "inviteFor"]);
+  });
+
+  it("the offer needs the quiz", async () => {
+    freeAccount();
+    const h = await handler("freeOffer", "GET");
+    expect((await h(req("GET"))).status).toBe(200);
+    s.intake = { available: true, answers: null, checkout: null };
+    expect((await h(req("GET"))).status).toBe(409);
+  });
+
+  it("starting a membership takes nothing from the request", async () => {
+    freeAccount();
+    const h = await handler("freeUpgrade", "POST");
+    const res = await h(req("POST", { body: { profileId: "someone-else", price: 1 } }));
+    expect(await res.json()).toEqual({ ok: true, url: "https://checkout.stripe.com/c/pay/cs_test_1" });
+    expect((s.calls[0].args[0] as { profile: { id: string } }).profile.id).toBe("u1");
+    expect(s.calls[0].args).toHaveLength(2); // the viewer and the phone's user agent, nothing else
+  });
+
+  it("log, props, report, block and friend need well-formed ids and choices", async () => {
+    freeAccount();
+    const id = "11111111-1111-4111-8111-111111111111";
+    const post = async (route: keyof typeof ROUTES, body: unknown, method = "POST") => (await (await handler(route, method))(req(method, { body }))).status;
+    expect(await post("freeLog", { minutes: "30", kind: "training" })).toBe(400);
+    expect(await post("freeLog", { minutes: 30, kind: "training" })).toBe(200);
+    expect(await post("freeLog", { id: "x" }, "DELETE")).toBe(400);
+    expect(await post("freeLog", { id }, "DELETE")).toBe(200);
+    expect(await post("freeProps", { id: "nope" })).toBe(400);
+    expect(await post("freeProps", { id })).toBe(200);
+    expect(await post("freeReport", { id, reason: "because" })).toBe(400);
+    expect(await post("freeReport", { id, reason: "bullying" })).toBe(200);
+    expect(await post("freeBlock", { id: 7 })).toBe(400);
+    expect(await post("freeBlock", { id })).toBe(200);
+    expect(await post("freeFriend", { id, accept: "yes" })).toBe(400);
+    expect(await post("freeFriend", { id, accept: true })).toBe(200);
+    expect(s.calls.map((c) => c.fn)).toEqual(["logTraining", "deleteLog", "toggleProps", "reportPost", "blockPlayer", "answerFriendRequest"]);
+  });
+
+  it("Share my week: the player's own card comes back as a picture with its words, and takes nothing from the request", async () => {
+    freeAccount();
+    const h = await handler("freeWeekCard", "GET");
+    const res = await h(req("GET"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    const out = (await res.json()) as { image: string; text: string };
+    // a 1080 x 1920 PNG, as a data URI the phone's image tool reads
+    expect(out.image.startsWith("data:image/png;base64,")).toBe(true);
+    const png = Buffer.from(out.image.slice("data:image/png;base64,".length), "base64");
+    expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
+    expect(out.text).toBe(WEEK_CARD.text);
+    // whose card it is comes from the token: the viewer and their own free account
+    expect(s.calls.map((c) => c.fn)).toEqual(["freeWeekCardFor"]);
+    expect((s.calls[0].args[0] as { profile: { id: string } }).profile.id).toBe("u1");
+    expect((s.calls[0].args[1] as { profile_id: string }).profile_id).toBe("u1");
+    // before any training this week there is no card to make
+    s.weekTrained = false;
+    const none = await h(req("GET"));
+    expect(none.status).toBe(409);
+    expect(await none.json()).toEqual({ error: "nothing_yet" });
+  });
+
+  // THE TRAINING CLOCK (Nov 25 2026): the start is a few numbers and no
+  // photo; the finish is both photos and the phone's own times. A length is
+  // never sent, and whose clock it is always comes from the token.
+  it("the clock's start takes two numbers and nothing else", async () => {
+    freeAccount();
+    const post = async (body: unknown, method = "POST") => (await (await handler("freeClock", method))(req(method, { body }))).status;
+    expect(await post({ started: "1700000000000", ago: 0 })).toBe(400);
+    expect(await post({ started: 1_700_000_000_000 })).toBe(400);
+    expect(await post({ started: 1_700_000_000_000, ago: -1 })).toBe(400);
+    expect(await post({ started: 1_700_000_000_000, ago: 4 * 3600 })).toBe(400); // longer ago than any clock runs
+    expect(await post({ started: 1_700_000_000_000, ago: 3, profileId: "someone-else" })).toBe(200);
+    expect(await post(undefined, "DELETE")).toBe(200);
+    expect(s.calls).toEqual([
+      { fn: "hearClockStart", args: ["u1", 1_700_000_000_000, 3] },
+      { fn: "forgetClock", args: ["u1"] },
+    ]);
+  });
+
+  it("the clock's finish is two real photos and the phone's times: never a length", async () => {
+    freeAccount();
+    const { filesForm } = await import("@/lib/elite/upload-body");
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const jpeg = new Uint8Array(readFileSync(join(__dirname, "fixtures", "photo-exif.jpg")));
+    const h = await handler("freeClockFinish", "POST");
+    const send = async (fields: Record<string, string>, files: { field: string; bytes: Uint8Array }[]) => {
+      const form = filesForm(fields, files.map((f) => ({ ...f, fileName: `${f.field}.jpg`, type: "image/jpeg" })));
+      const r = req("POST");
+      return h(new Request(r.url, { method: "POST", headers: { ...Object.fromEntries(r.headers), "content-type": form.contentType }, body: form.body as unknown as BodyInit }));
+    };
+    const times = { started: "1700000000000", ended: "1700002700000", sent: "1700002705000" };
+    const both = [{ field: "start", bytes: jpeg }, { field: "finish", bytes: jpeg }];
+
+    // a time that is not a number, a missing photo, a file that is not a photo
+    expect((await send({ ...times, started: "soon", kind: "training" }, both)).status).toBe(400);
+    expect((await send({ ...times, kind: "training" }, [both[0]])).status).toBe(400);
+    expect((await send({ ...times, kind: "training" }, [both[0], { field: "finish", bytes: new Uint8Array([1, 2, 3]) }])).status).toBe(400);
+    expect(s.calls).toEqual([]);
+
+    // stored: the account from the token, the times as sent, both photos
+    // cleaned (where and when they were taken removed), and no length anywhere
+    const ok = await send({ ...times, kind: "training", caption: "  Weak foot only.  ", minutes: "150", profileId: "someone-else" }, both);
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toEqual({ ok: true, id: "c1", minutes: 45 });
+    const saved = s.calls[0].args[0] as Record<string, unknown>;
+    expect(s.calls[0].fn).toBe("saveClockPost");
+    expect(Object.keys(saved).sort()).toEqual(["caption", "finishPhoto", "kind", "less", "profileId", "startPhoto", "times", "weekTarget"]);
+    expect(saved.less).toBe(0);
+    expect(saved).toMatchObject({ profileId: "u1", kind: "training", caption: "Weak foot only.", weekTarget: 240, times: { started: 1_700_000_000_000, ended: 1_700_002_700_000, sent: 1_700_002_705_000 } });
+    expect(Buffer.from(saved.startPhoto as Uint8Array).includes(Buffer.from("Exif"))).toBe(false);
+    // friends hear of it and a teammate counts: once, for the write that made the entry
+    // a friend this training passed hears that, and is left out of "just posted"
+    expect(s.calls.slice(1).map((c) => c.fn)).toEqual(["noticeFriendPassed", "noticeFriendPost", "countTeammate"]);
+    expect(s.calls[1].args).toEqual([{ posterId: "u1", entryId: "c1", today: "2026-11-25" }]);
+    expect(s.calls[2].args).toEqual(["u1", "2026-11-25", ["u7"], { kind: "training", minutes: 45, timed: true }]);
+
+    // "finished before I took this photo": time comes off in whole steps, or not at all
+    s.calls.length = 0;
+    expect((await send({ ...times, kind: "training", less: "15" }, both)).status).toBe(200);
+    expect((s.calls[0].args[0] as { less: number }).less).toBe(15);
+    for (const bad of ["7", "-5", "150", "lots"]) expect((await send({ ...times, kind: "training", less: bad }, both)).status, bad).toBe(400);
+
+    // the same finish sent again (a retry on weak signal) says nothing twice
+    s.calls.length = 0;
+    s.clockSaved = { ok: true, id: "c1", minutes: 45, fresh: false };
+    expect((await send({ ...times, kind: "training" }, both)).status).toBe(200);
+    expect(s.calls.map((c) => c.fn)).toEqual(["saveClockPost"]);
+
+    // a refusal names its reason, so the phone knows whether sending again can help
+    for (const [reason, status] of [["short", 400], ["expired", 400], ["overlap", 409], ["day_cap", 400], ["error", 502]] as const) {
+      s.clockSaved = { ok: false, reason };
+      const res = await send({ ...times, kind: "training" }, both);
+      expect(res.status, reason).toBe(status);
+      const body = (await res.json()) as { ok: boolean; error: string; reason?: string };
+      expect(body.ok).toBe(false);
+      expect(body.error).toMatch(/\s/); // a sentence for the player, never a code
+      expect(body.reason).toBe(reason === "error" ? undefined : reason);
+    }
+    s.clockSaved = { ok: true, id: "c1", minutes: 45, fresh: true };
+
+    // gym is for high school and older, here as everywhere
+    freeAccount({ grade: "middle_school" });
+    expect((await send({ ...times, kind: "gym" }, both)).status).toBe(403);
+  });
+
+  it("a post is stored by the website's own route", async () => {
+    freeAccount();
+    expect((await (await handler("freePost", "POST"))(req("POST", { body: {} }))).status).toBe(200);
+    expect(s.calls.map((c) => c.fn)).toEqual(["storePost"]);
+  });
+
+  it("a member who took the quiz as a free account is asked only what is still owed", async () => {
+    const h = await handler("onboarding", "POST");
+    s.player = player({ subscription_status: "active", onboarded_at: null });
+    const { cleanFreeAnswers, memberAnswersFrom } = await import("@/lib/elite/free-intake");
+    s.carried = memberAnswersFrom(cleanFreeAnswers(ANSWERS), 15);
+    // the parent screen is the one a free account was never shown
+    const short = await h(req("POST", { body: { answers: {} } }));
+    expect(short.status).toBe(400);
+    const ok = await h(req("POST", { body: { answers: { parentName: "Dana Bryant", level: "Elite", attrs: { weak_foot: 5 } } } }));
+    expect(ok.status).toBe(200);
+    const input = s.calls[0].args[0] as { parent_name: string; level: string; age: number; weaknesses: string[]; goals: string[] };
+    expect(input.parent_name).toBe("Dana Bryant");
+    // nothing already answered can be rewritten from the phone
+    expect(input.level).toBe("Competitive");
+    expect(input.weaknesses[0]).toBe("Weak foot");
+    expect(input.age).toBe(15);
+    expect(input.goals).toEqual(["Make a higher team"]);
+  });
+});
+
+describe("clubs: bodies are checked first, and every write is the website's own action", () => {
+  const CLUB = "22222222-2222-4222-8222-222222222222";
+  const OTHER = "33333333-3333-4333-8333-333333333333";
+  const PLAYER = "44444444-4444-4444-8444-444444444444";
+  const PLAN = "55555555-5555-4555-8555-555555555555";
+  const go = async (route: keyof typeof ROUTES, method: string, body: unknown, id?: string) =>
+    (await handler(route, method))(req(method, { body }), id === undefined ? undefined : { params: { id } });
+  const fns = () => s.calls.map((c) => c.fn);
+
+  it("the tab: my clubs, read for the caller the token names", async () => {
+    freeAccount();
+    const res = await go("freeClubs", "GET", undefined);
+    expect(await res.json()).toEqual({ clubs: [], canStart: true });
+    expect((s.calls[0].args[0] as { profile: { id: string } }).profile.id).toBe("u1");
+  });
+
+  it("starting a club: a real name, a county from the list or none, the organizer sheet first", async () => {
+    freeAccount();
+    expect((await go("freeClubs", "POST", { name: "" })).status).toBe(400);
+    expect((await go("freeClubs", "POST", { name: "www.join-us.com" })).status).toBe(400);
+    expect((await go("freeClubs", "POST", { name: "Renegados FC", county: "Gainesville" })).status).toBe(400);
+    expect(s.calls).toEqual([]);
+    // the sheet has not been accepted: a step to take, not an error
+    s.organizerOk = false;
+    const needs = await go("freeClubs", "POST", { name: "Renegados FC" });
+    expect(needs.status).toBe(200);
+    expect(await needs.json()).toEqual({ ok: false, needs: "organizer" });
+    s.organizerOk = true;
+    const ok = await go("freeClubs", "POST", { name: "  Renegados   FC ", county: "va-prince-william", captain: "someone-else" });
+    expect(await ok.json()).toEqual({ ok: true, id: "c1", code: "ABCD2345" });
+    const last = s.calls[s.calls.length - 1];
+    expect(last.args.slice(1)).toEqual(["Renegados FC", "va-prince-william"]);
+    expect((last.args[0] as { profile: { id: string } }).profile.id).toBe("u1");
+  });
+
+  it("joining by code: the code alone or a whole pasted link, nothing else", async () => {
+    freeAccount();
+    expect((await go("freeClubJoin", "POST", { code: "nope" })).status).toBe(400);
+    expect((await go("freeClubJoin", "POST", {})).status).toBe(400);
+    expect(s.calls).toEqual([]);
+    const typed = await go("freeClubJoin", "POST", { code: "abcd2345" });
+    expect((await typed.json()).line).toContain("once the captain lets you in");
+    await go("freeClubJoin", "POST", { code: "https://thestriveapp.com/join?club=ABCD2345" });
+    expect(s.calls.map((c) => c.args[1])).toEqual(["ABCD2345", "ABCD2345"]);
+  });
+
+  it("a club's page and its clubs near you: a well-formed id, and 404 for a club that is not the caller's", async () => {
+    freeAccount();
+    for (const route of ["freeClub", "freeClubNear"] as const) {
+      expect((await go(route, "GET", undefined, "../week")).status).toBe(404);
+      expect((await go(route, "GET", undefined)).status).toBe(404);
+    }
+    expect(s.calls).toEqual([]); // an id that is not one never reaches a read
+    expect(await (await go("freeClub", "GET", undefined, CLUB)).json()).toEqual({ club: { id: CLUB } });
+    // clubs near you exist to send a game: while games between clubs are out
+    // of the app it is not found for anyone, and nothing is read
+    s.calls.length = 0;
+    const off = await go("freeClubNear", "GET", undefined, CLUB);
+    expect(off.status).toBe(404);
+    expect(s.calls).toEqual([]);
+    s.games = true;
+    expect(await (await go("freeClubNear", "GET", undefined, CLUB)).json()).toEqual({ near: { id: CLUB } });
+    s.clubFound = false;
+    for (const route of ["freeClub", "freeClubNear"] as const) {
+      const res = await go(route, "GET", undefined, CLUB);
+      expect(res.status).toBe(404);
+      expect(await res.json()).toEqual({ error: "not_found" });
+    }
+  });
+
+  it("a player's profile: a well-formed id or me, a 404 for anyone the caller may not see, and each action is the website's own", async () => {
+    freeAccount();
+    expect((await go("freeProfile", "GET", undefined, "../week")).status).toBe(404);
+    expect((await go("freeProfile", "GET", undefined)).status).toBe(404);
+    expect(s.calls).toEqual([]); // an id that is not one never reaches a read
+    expect(await (await go("freeProfile", "GET", undefined, CLUB)).json()).toEqual({ profile: { id: CLUB } });
+    expect(await (await go("freeProfile", "GET", undefined, "me")).json()).toEqual({ profile: { id: "me" } });
+    s.clubFound = false; // not a friend, or a block either way: the reader answers nothing
+    const hidden = await go("freeProfile", "GET", undefined, CLUB);
+    expect(hidden.status).toBe(404);
+    expect(await hidden.json()).toEqual({ error: "not_found" });
+
+    s.calls.length = 0;
+    const post = async (body: unknown, id: string | undefined = CLUB) => (await go("freeProfile", "POST", body, id)).status;
+    expect(await post({ do: "remove" }, "me")).toBe(400); // nobody acts on "me"
+    expect(await post({ do: "remove" }, "nope")).toBe(400);
+    expect(await post({ do: "delete-them" })).toBe(400);
+    expect(s.calls).toEqual([]);
+    expect(await post({ do: "remove" })).toBe(200);
+    expect(await post({ do: "report_photo" })).toBe(200);
+    expect(await post({ do: "report_line" })).toBe(200);
+    expect(s.calls.map((c) => [c.fn, ...c.args])).toEqual([
+      ["removeFriend", CLUB],
+      ["reportLine", CLUB, "photo"],
+      ["reportLine", CLUB, "line"],
+    ]);
+  });
+
+  it("the blocked list, and taking a block back", async () => {
+    freeAccount();
+    expect(await (await go("freeBlocked", "GET", undefined)).json()).toEqual({ blocked: [] });
+    s.calls.length = 0;
+    expect((await go("freeBlocked", "POST", { id: "nope" })).status).toBe(400);
+    expect((await go("freeBlocked", "POST", {})).status).toBe(400);
+    expect(s.calls).toEqual([]);
+    expect((await go("freeBlocked", "POST", { id: CLUB })).status).toBe(200);
+    expect(s.calls.map((c) => [c.fn, ...c.args])).toEqual([["unblockPlayer", CLUB]]);
+  });
+
+  it("what a member or the captain does to a club goes through the website's action for it", async () => {
+    freeAccount();
+    const post = async (body: unknown, id: string | undefined = CLUB) => (await go("freeClub", "POST", body, id)).status;
+    expect(await post({ do: "leave" }, "nope")).toBe(400);
+    expect(await post({ do: "delete-everything" })).toBe(400);
+    expect(await post({})).toBe(400);
+    expect(await post({ do: "rename" })).toBe(400);
+    expect(await post({ do: "remove", member: "the captain" })).toBe(400);
+    expect(await post({ do: "county", county: 7, open: true })).toBe(400);
+    expect(await post({ do: "county", county: "va-loudoun", open: "yes" })).toBe(400);
+    expect(await post({ do: "request", player: PLAYER, accept: "yes" })).toBe(400);
+    expect(await post({ do: "request", player: "x", accept: true })).toBe(400);
+    expect(s.calls).toEqual([]);
+
+    expect(await post({ do: "leave" })).toBe(200);
+    expect(await post({ do: "report" })).toBe(200);
+    expect(await post({ do: "rename", name: "Renegados" })).toBe(200);
+    expect(await post({ do: "remove", member: PLAYER })).toBe(200);
+    expect(await (await go("freeClub", "POST", { do: "link" }, CLUB)).json()).toEqual({ ok: true, code: "NEWC2345" });
+    expect(await post({ do: "county", county: "va-loudoun", open: true })).toBe(200);
+    expect(await post({ do: "county", county: null, open: false })).toBe(200);
+    expect(await post({ do: "end" })).toBe(200);
+    expect(await post({ do: "request", player: PLAYER, accept: true })).toBe(200);
+    // the county goes through the app's own saver, which leaves "Open to
+    // games" as the website set it while games are out of the app
+    expect(fns()).toEqual(["leaveClub", "reportClub", "renameMyClub", "removeClubMember", "newClubLink", "setClubCountyFromApp", "setClubCountyFromApp", "endMyClub", "answerClubRequest"]);
+    // every action is handed the club from the address, never one from the body
+    for (const c of s.calls) expect(c.args[0]).toBe(CLUB);
+    expect(s.calls[3].args).toEqual([CLUB, PLAYER]);
+    expect(s.calls[5].args).toEqual([CLUB, "va-loudoun", true]);
+    expect(s.calls[8].args).toEqual([CLUB, PLAYER, true]);
+  });
+
+  it("planning: a club, a kind, an opponent for a game; the plan itself is checked by the website's action", async () => {
+    freeAccount();
+    const input = { day: "2026-12-05", time: "18:00", minutes: 60, place: "Braemar Park, Bristow", title: "Finishing night" };
+    expect((await go("freeClubPlans", "POST", { ...input, kind: "training" })).status).toBe(400);
+    expect((await go("freeClubPlans", "POST", { ...input, club: CLUB, kind: "party" })).status).toBe(400);
+    expect((await go("freeClubPlans", "POST", { ...input, club: CLUB, kind: "game" })).status).toBe(400);
+    expect((await go("freeClubPlans", "POST", { ...input, club: CLUB, kind: "game", opponent: "them" })).status).toBe(400);
+    expect(s.calls).toEqual([]);
+    expect(await (await go("freeClubPlans", "POST", { ...input, club: CLUB, kind: "training" })).json()).toEqual({ ok: true, id: "plan1" });
+    // GAMES BETWEEN CLUBS ARE NOT IN THE APP: a game is refused in words
+    // before the website's action is ever reached
+    const noGame = await go("freeClubPlans", "POST", { ...input, club: CLUB, kind: "game", opponent: OTHER });
+    expect(noGame.status).toBe(400);
+    expect((await noGame.json()).error).toBe("Games between clubs are not in the app.");
+    expect(fns()).toEqual(["planTraining"]);
+    // the switch on: a game goes through exactly as it did
+    s.games = true;
+    expect(await (await go("freeClubPlans", "POST", { ...input, club: CLUB, kind: "game", opponent: OTHER })).json()).toEqual({ ok: true, id: "plan1" });
+    expect(s.calls.map((c) => [c.fn, ...c.args.slice(0, -1)])).toEqual([
+      ["planTraining", CLUB],
+      ["planGame", CLUB, OTHER],
+    ]);
+    expect(s.calls[0].args[1]).toEqual(input);
+    // a captain who has not accepted the organizer sheet is told so, as a step
+    s.organizerOk = false;
+    const needs = await go("freeClubPlans", "POST", { ...input, club: CLUB, kind: "training" });
+    expect(needs.status).toBe(200);
+    expect(await needs.json()).toEqual({ ok: false, needs: "organizer" });
+  });
+
+  it("a session or a game: I'm in, the captains' answers, the score, a report", async () => {
+    freeAccount();
+    const post = async (body: unknown, id: string | undefined = PLAN) => go("freeClubPlan", "POST", body, id);
+    expect((await post({ do: "in" }, "nope")).status).toBe(400);
+    expect((await post({ do: "win" })).status).toBe(400);
+    expect((await post({ do: "score", club: "3", opponent: 1 })).status).toBe(400);
+    expect((await post({ do: "report", reason: "because" })).status).toBe(400);
+    expect(s.calls).toEqual([]);
+
+    // GAMES BETWEEN CLUBS ARE NOT IN THE APP. A club's own training session:
+    // I'm in, out, calling it off and a report work; what only a game has is
+    // refused. A game made on the website: nothing at all can be done to it.
+    const tried = (list: string[]) => Promise.all(list.map(async (what) => [what, (await post(what === "score" ? { do: what, club: 3, opponent: 1 } : what === "report" ? { do: what, reason: "place" } : { do: what })).status] as const));
+    expect(await tried(["accept", "pass", "score", "confirm", "dispute"])).toEqual([["accept", 400], ["pass", 400], ["score", 400], ["confirm", 400], ["dispute", 400]]);
+    expect(fns().filter((f) => f !== "planKindFor")).toEqual([]);
+    s.planKind = "game";
+    expect((await tried(["in", "out", "cancel", "report", "accept", "score"])).map(([, status]) => status)).toEqual([400, 400, 400, 400, 400, 400]);
+    expect(fns().filter((f) => f !== "planKindFor")).toEqual([]);
+    expect((await (await post({ do: "in" })).json()).error).toBe("Games between clubs are not in the app.");
+    s.planKind = null; // a plan that is not there
+    expect((await post({ do: "in" })).status).toBe(400);
+    s.planKind = "training";
+    s.calls.length = 0;
+    for (const what of ["in", "out", "cancel"]) expect((await post({ do: what })).status, what).toBe(200);
+    expect(fns().filter((f) => f !== "planKindFor")).toEqual(["setImIn", "setImIn", "cancelPlan"]);
+
+    // the switch on: every action reaches the website's own, as it did,
+    // and the plan's kind is never asked for
+    s.games = true;
+    s.calls.length = 0;
+    for (const what of ["in", "out", "accept", "pass", "cancel", "confirm", "dispute"]) expect((await post({ do: what })).status, what).toBe(200);
+    expect((await post({ do: "report", reason: "place" })).status).toBe(200);
+    expect(s.calls.map((c) => [c.fn, ...c.args])).toEqual([
+      ["setImIn", PLAN, true],
+      ["setImIn", PLAN, false],
+      ["answerGame", PLAN, true],
+      ["answerGame", PLAN, false],
+      ["cancelPlan", PLAN],
+      ["answerScore", PLAN, true],
+      ["answerScore", PLAN, false],
+      ["reportPlan", PLAN, "place"],
+    ]);
+    // the action's own refusal is passed on as it words it
+    const refused = await post({ do: "score", club: 3, opponent: 1 });
+    expect(refused.status).toBe(400);
+    expect((await refused.json()).error).toContain("once the game has started");
+    // a first "I'm in" before the player sheet: a step, not an error
+    s.playerOk = false;
+    const needs = await post({ do: "in" });
+    expect(needs.status).toBe(200);
+    expect(await needs.json()).toEqual({ ok: false, needs: "player" });
+  });
+
+  it("the two one-time sheets are recorded by the website's own action", async () => {
+    freeAccount();
+    expect((await go("freePlayTerms", "POST", { kind: "coach" })).status).toBe(400);
+    expect((await go("freePlayTerms", "POST", {})).status).toBe(400);
+    expect((await go("freePlayTerms", "POST", { kind: "organizer" })).status).toBe(200);
+    expect((await go("freePlayTerms", "POST", { kind: "player" })).status).toBe(200);
+    expect(s.calls.map((c) => [c.fn, ...c.args])).toEqual([
+      ["acceptPlayTerms", "organizer"],
+      ["acceptPlayTerms", "player"],
+    ]);
+  });
+
+  it("starting a club is rate limited hard", async () => {
+    freeAccount();
+    const h = await handler("freeClubs", "POST");
+    const start = () =>
+      h(new Request("https://x/api", { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "x-forwarded-for": "13.13.13.13" }, body: JSON.stringify({ name: "Renegados FC" }) }));
+    const codes: number[] = [];
+    for (let i = 0; i < 12; i++) codes.push((await start()).status);
+    expect(codes.slice(10)).toEqual([429, 429]);
+  });
+});
+
+describe("the Courses library", () => {
+  const course = async (slug: string) => (await handler("course", "GET"))(req("GET"), { params: { slug } });
+
+  it("a member gets the shelf the website shows, open, in its order", async () => {
+    const body = await (await (await handler("courses", "GET"))(req("GET"))).json();
+    expect(body.locked).toBe(false);
+    // a link course is its own pages inside the app; one with none is left out; an off course is not there
+    expect(body.courses.map((c: { slug: string }) => c.slug)).toEqual(["keep-it-up", "dribbling-transformation", "college-recruiting"]);
+    expect(body.courses.every((c: { locked: boolean }) => c.locked === false)).toBe(true);
+    // the cover: the coach's picture, else the still of the first filmed drill, as a whole address
+    expect(body.courses[0].cover).toBe("https://thestriveapp.com/drills/posters/juggling-one-touch-catch.jpg");
+    expect(body.courses[2].cover).toBe("https://thestriveapp.com/courses/college-recruiting.jpg");
+    expect(body.courses[1].cover).toBeNull();
+  });
+
+  it("an account that is not a member gets the shelf locked: name, line and picture, never a step", async () => {
+    const locked = async () => {
+      const res = await (await handler("courses", "GET"))(req("GET"));
+      expect(res.status).toBe(200);
+      return res.json();
+    };
+    const check = (body: { locked: boolean; courses: Record<string, unknown>[] }) => {
+      expect(body.locked).toBe(true);
+      expect(body.courses.length).toBe(3);
+      for (const c of body.courses) {
+        expect(Object.keys(c).sort()).toEqual(["cover", "locked", "name", "slug", "subtitle"]);
+        expect(c.locked).toBe(true);
+      }
+      expect(JSON.stringify(body)).not.toMatch(/Lock the ankle|Facts only|password|Train five days|video|steps|levels/);
+    };
+    // a free account: no player record, a free training log
+    s.viewer = viewer({ playerId: null });
+    s.tracker = { id: "t1" };
+    check(await locked());
+    // and anyone else the gate keeps out of the member app
+    s.viewer = viewer();
+    s.player = player({ tier: "elite", subscription_status: "paused" });
+    check(await locked());
+    s.viewer = viewer({ role: "coach", playerId: null });
+    check(await locked());
+  });
+
+  it("a single course is refused to an account that is not a member, before it is read", async () => {
+    s.viewer = viewer({ playerId: null });
+    s.tracker = { id: "t1" };
+    const res = await course("keep-it-up");
+    expect(res.status).toBe(403);
+    expect((await res.json()).state.kind).toBe("free");
+    expect(s.calls).toEqual([]);
+  });
+
+  it("a member gets a course as the website shows it", async () => {
+    const res = await course("keep-it-up");
+    expect(res.status).toBe(200);
+    const { course: c } = await res.json();
+    expect(c).toMatchObject({ slug: "keep-it-up", name: "Keep It Up", kind: "drill", intro: ["Pass the catch version first.", "Then move up."] });
+    expect(c.levels.map((l: { label: string; name: string }) => [l.label, l.name])).toEqual([
+      ["Level 1", "One touch"],
+      ["Level 2", "Two touches each foot"],
+    ]);
+    // the drill's own name, its clip and still as whole addresses, the cue, the pass mark
+    expect(c.levels[0].steps).toEqual([
+      {
+        id: "k1",
+        kind: "drill",
+        title: "One touch, catch",
+        tag: "beginner",
+        cue: "Lock the ankle.",
+        passMark: "10 in a row",
+        blocks: [],
+        video: "https://thestriveapp.com/drills/juggling-one-touch-catch.mp4",
+        poster: "https://thestriveapp.com/drills/posters/juggling-one-touch-catch.jpg",
+        download: null,
+      },
+    ]);
+    // an unfilmed drill and one switched off in the bank are never sent; a clip hosted elsewhere has no still
+    expect(c.levels[1].steps.map((x: { id: string }) => x.id)).toEqual(["k2"]);
+    expect(c.levels[1].steps[0]).toMatchObject({ video: "https://files.example.com/clip.mp4", poster: null, tag: "advanced" });
+  });
+
+  it("a lesson course comes as pages, its words unchanged", async () => {
+    const { course: c } = await (await course("college-recruiting")).json();
+    expect(c.kind).toBe("lesson");
+    expect(c.levels[0]).toMatchObject({ label: "Part 1", name: "The CV" });
+    const page = c.levels[0].steps[0];
+    expect(page).toMatchObject({ kind: "lesson", title: "The one-page CV", video: null, download: "https://thestriveapp.com/downloads/cv.pdf" });
+    expect(page.blocks).toEqual([
+      { heading: null, text: "One page." },
+      { heading: "TEMPLATE", text: "[Full name]\n[Graduation year]" },
+      { heading: "RULES OF THUMB", text: "" },
+      { heading: null, text: "Facts only." },
+    ]);
+  });
+
+  it("a link course is its own pages, without its address or its password", async () => {
+    const res = await course("dribbling-transformation");
+    const text = await res.text();
+    expect(res.status).toBe(200);
+    expect(text).not.toMatch(/example\.com|password/);
+    const c = JSON.parse(text).course;
+    expect(c).toMatchObject({ kind: "lesson", intro: [] });
+    expect(c.levels[0].steps[0].title).toBe("Welcome");
+  });
+
+  it("answers 404 for a course that is not on the shelf", async () => {
+    for (const slug of ["nope", "not-yet", "outside-only", "../week", "Keep-It-Up", ""]) {
+      const res = await course(slug);
+      expect(res.status, slug).toBe(404);
+      expect(await res.json()).toEqual({ error: "not_found" });
+    }
+    // a slug that is not one never reaches the database
+    expect(s.calls.map((c) => c.args[0])).toEqual(["nope", "not-yet", "outside-only"]);
   });
 });
 

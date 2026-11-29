@@ -22,8 +22,10 @@ import {
   firstUnanswered,
   quizInput,
   stepReady,
+  stillToRate,
   QUIZ_QUESTIONS,
   type QuizAnswers,
+  canSkip,
 } from "@/lib/elite/quiz";
 import {
   FIRST_WEEK_LINE,
@@ -340,7 +342,7 @@ export function QuizFlow({
                 type="email"
                 value={a.parentEmail}
                 onChange={(e) => setA((p) => ({ ...p, parentEmail: e.target.value }))}
-                placeholder="Their email (optional)"
+                placeholder="Parent's email (optional)"
                 aria-label="Parent email"
                 className={fieldCls}
               />
@@ -358,7 +360,7 @@ export function QuizFlow({
                   type="tel"
                   value={a.parentPhone}
                   onChange={(e) => setA((p) => ({ ...p, parentPhone: e.target.value }))}
-                  placeholder="Their phone, for texts"
+                  placeholder="Parent's phone, for texts"
                   aria-label="Parent phone"
                   className={fieldCls}
                 />
@@ -376,6 +378,11 @@ export function QuizFlow({
         {!current.autoAdvance && (
           // pinned to the bottom, riding above the keyboard when it is up
           <div className="sticky z-10 -mx-5 mt-5 bg-black px-5 pb-1 pt-3" style={{ bottom: kb }}>
+          {(current.id === "onBall" || current.id === "offBall") && stillToRate(current.id === "onBall" ? "on" : "off", a.attrs) ? (
+            <p className="mb-2 text-center text-[13px] text-white/60" role="status">
+              {stillToRate(current.id === "onBall" ? "on" : "off", a.attrs)}
+            </p>
+          ) : null}
           <button
             onClick={current.id === "parent" ? finish : next}
             disabled={saving || (current.id === "nearby" ? false : !ready)}
@@ -388,7 +395,7 @@ export function QuizFlow({
               "Saving your answers"
             ) : current.id === "parent" && setup.steps.length === 0 ? (
               "Build my week"
-            ) : (current.id === "club" && !a.club.trim()) || (current.id === "goals" && !a.goals.trim()) ? (
+            ) : canSkip(current.id, a) ? (
               "Skip"
             ) : (
               "Next"

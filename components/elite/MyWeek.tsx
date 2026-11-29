@@ -1,5 +1,6 @@
 "use client";
 
+import { NOT_TIMED } from "@/lib/elite/training-clock";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -24,6 +25,8 @@ import { ShareWeek } from "./ShareWeek";
 import { TrackerSheet } from "./TrackerSheet";
 import { usePostLauncher } from "./FreeShell";
 import { FreeAvatar } from "./FreeAvatar";
+import { MondayCard } from "./MondayCard";
+import type { WeekCard } from "@/lib/elite/week-recap";
 
 // My week (mock screen 4), the accountability piece: the week's training
 // against the target, the seven days (planned outlined, trained filled,
@@ -46,6 +49,7 @@ export function MyWeek({
   inviteLink,
   programHref,
   shareLink,
+  card = null,
 }: {
   logs: TrainingLog[]; // this week's, newest first
   target: number; // training minutes a week
@@ -64,6 +68,7 @@ export function MyWeek({
   // App Store app, where the line is not drawn (programLink in tracker.ts).
   programHref: string | null;
   shareLink: string; // their own join link for everything they share (share-link.ts)
+  card?: WeekCard | null; // the week's card (week-recap.ts weekCard), Sunday noon and Monday
 }) {
   const router = useRouter();
   const { logOnly, profile } = usePostLauncher();
@@ -106,6 +111,9 @@ export function MyWeek({
           <FreeAvatar photo={me.photo} initials={me.initials} size={44} />
         </button>
       </header>
+
+      {/* the Monday moment: last week, once a week, then gone */}
+      <MondayCard card={card} />
 
       <div className="relative mx-auto mt-[18px] h-[204px] w-[204px]">
         <svg viewBox="0 0 236 236" className="absolute inset-0 h-full w-full" aria-hidden>
@@ -220,6 +228,8 @@ export function MyWeek({
                   <span className="flex-1 text-[15px] text-white/70">
                     {l.kind === "gym" ? "Gym" : "Training"}
                     {l.photo ? ", with a photo" : ""}
+                    {/* said without the clock: on the week, on no board (training-clock.ts) */}
+                    {l.timed === false ? `, ${NOT_TIMED.toLowerCase()}` : ""}
                   </span>
                   <span className="font-display text-xl font-bold tabular-nums text-bone">{fmtDuration(l.minutes)}</span>
                   <button

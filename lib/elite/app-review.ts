@@ -51,6 +51,11 @@ export const SCREENS: readonly Screen[] = [
   { path: "/privacy", since: IN_FIRST_BUILD },
   { path: "/terms", since: IN_FIRST_BUILD },
   { path: "/support", since: IN_FIRST_BUILD },
+  // For parents (Nov 26 2026): a plain page for a player's parent, public,
+  // like /support and /privacy, and allowed to open from inside the app.
+  { path: "/parents", since: IN_FIRST_BUILD },
+  // read by the iPhone itself (saved passwords), never opened as a screen
+  { path: "/.well-known/apple-app-site-association", since: IN_FIRST_BUILD },
   { path: APP_UNAVAILABLE_PATH, since: IN_FIRST_BUILD },
 
   // The member side, as the review notes describe it.
@@ -73,6 +78,10 @@ export const SCREENS: readonly Screen[] = [
   { path: "/account", since: IN_FIRST_BUILD },
   { path: "/account/delete", since: IN_FIRST_BUILD },
   { path: "/account/password", since: IN_FIRST_BUILD },
+  // Email confirmation (093, Nov 26 2026): a new account types the code
+  // from its email before anything else. Every shell sends a new account
+  // here, so it is never "not in the app yet".
+  { path: "/confirm-email", since: IN_FIRST_BUILD },
 
   // The coach side (the review notes give the reviewer a coach login).
   { path: "/coach", since: IN_FIRST_BUILD },
@@ -92,6 +101,15 @@ export const SCREENS: readonly Screen[] = [
   // review notes must describe it before that build is submitted.
   { path: "/pro", since: IN_FIRST_BUILD },
   { path: "/pro/join", since: IN_FIRST_BUILD },
+  // Where a Strive Pro checkout opened from the native iPhone app comes
+  // back to, in the sheet over the app (Nov 24 2026): one line saying what
+  // happened and to close the sheet. Nothing is sold on it.
+  { path: "/pro/done", since: IN_FIRST_BUILD },
+  // Send to a parent (Nov 24 2026, lib/elite/parent-link.ts): the page a
+  // parent opens in their own browser from the link their player texted
+  // them, and pays from. It is never opened inside the iPhone app: the app
+  // only shares the link through the phone's share sheet.
+  { path: "/pro/for/[code]", since: WEBSITE_ONLY },
 
   // The free app (photo posts between players, clubs, rankings). In the
   // first build on Coach Yinka's word (Nov 20 2026, "App store asap"):

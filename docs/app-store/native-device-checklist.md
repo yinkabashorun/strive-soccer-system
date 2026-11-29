@@ -604,3 +604,36 @@ phone does in your hand. Phone only.
 5. **"Start training" is under the first friend's post** once today's post
    is up (or under your own post when it is the only one), never between
    your post and a friend's.
+
+## The club photo, on two phones only (Nov 29 2026, migration 094; the first build after it)
+
+Needs migration 094 applied. Until it is, Manage shows no "Club photo" row
+and every club looks as it did. Two free accounts in one club: the captain
+on the first phone, a member on the second.
+
+1. **The captain adds it.** The club's page, Manage, "Club photo": the
+   phone's own sheet reads "A photo of the whole club" with Take a photo and
+   Choose from photos. Pick each once. The camera box is asked the first
+   time and names the club photo; a no shows the line with Open Settings,
+   and Choose from photos still works. The camera or the photos come up
+   about half a second after the sheet closes, never under it.
+2. **It shows at once, then stays.** The photo appears above the row while
+   it is sent ("Saving the club photo."), and is still there after leaving
+   Manage and coming back. A wide team photo is cut to fit in Manage, on
+   the club's page and on its card, never stretched.
+3. **Where it leads.** The club's card on Clubs and the top of the club's
+   page show the club photo, on both phones. A club with no photo looks as
+   before (this week's newest training photo, or its colour).
+4. **Change and remove.** "Club photo" again: a new photo replaces the old
+   one everywhere. "Remove the club photo" asks once, then the club goes
+   back to its crest on both phones.
+5. **The member reports it.** On the second phone, the club's page, the
+   three dots, "Report the club photo", "Send it to the coaches". That
+   phone stops showing the club photo; the captain's phone still shows it
+   and nothing on it says who reported. The coaches get one text, and
+   /coach/free shows the club, the photo, "Remove the photo" and "No
+   action". The captain's menu has no "Report the club photo".
+6. **Nobody outside the club.** A third account that is not in the club
+   sees the club's crest on a friend's profile, never the photo.
+7. **With no signal** the photo is not saved and the line under Manage says
+   so; nothing is left half done.

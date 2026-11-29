@@ -27,12 +27,14 @@ import { MEDIA_BASE } from "@/config";
 //
 //   Renegados FC    Marcus is a member. A week under way, a matchup that
 //                   is on, a session to say "I'm in" to, this week's
-//                   photos (today's locked until he posts).
+//                   photos (today's locked until he posts), and a club
+//                   photo its captain set (Marcus can report it).
 //   Sunday Pickup   Marcus is the captain. A player asking to join, a game
-//                   another club sent, a score to confirm, and no matchup
-//                   this week.
+//                   another club sent, a score to confirm, no matchup this
+//                   week, and no club photo until he adds one in Manage.
 //   Gainesville HS  opened by its own route only: a week that is decided
-//                   ("Your club won the week.").
+//                   ("Your club won the week."), and a club photo Marcus
+//                   set as its captain.
 //
 // What is tapped is kept in memory until the app is closed.
 const m = (file: string) => `${MEDIA_BASE}/drills/posters/${file}.jpg`;
@@ -53,7 +55,29 @@ const live = {
   ins: new Set<string>(),
   answered: new Set<string>(),
   started: null as { name: string; county: string | null } | null,
+  // the club photo (094): the clubs whose captain added one in this run,
+  // the ones it was taken off, and the ones Marcus reported
+  photoSet: new Set<string>(),
+  photoOff: new Set<string>(),
+  photoReported: new Set<string>(),
 };
+
+// The example club photos: stills of our own drill clips standing in for
+// a photo of the whole club. Renegados FC starts with one (Marcus is a
+// member there, so he can report it) and so does Gainesville HS (Marcus is
+// its captain, so Manage shows it with Change and Remove); any other club
+// gets one when its captain adds it. A photo Marcus reported is not sent
+// to him again, as on the real server.
+const STARTING_PHOTOS: Record<string, string> = {
+  "c-renegados": "push-pull-fake-roll",
+  "c-gainesville": "speed-zigzag-sprint-and-backpedal",
+};
+const ADDED_PHOTO = "speed-15-yard-sprint";
+function clubPhotoOf(id: string): string | null {
+  if (live.photoReported.has(id) || live.photoOff.has(id)) return null;
+  if (live.photoSet.has(id)) return m(ADDED_PHOTO);
+  return STARTING_PHOTOS[id] ? m(STARTING_PHOTOS[id]) : null;
+}
 
 type Seed = { key: keyof typeof PEOPLE | "me"; minutes: number; today?: boolean; captain?: boolean; starred?: boolean };
 
@@ -203,6 +227,7 @@ function page(id: string, ctx: Ctx): AppClubPage | null {
       members: members(RENEGADOS_SEEDS, ctx),
       ...splitPlans([training, game]),
       photos: photos(ctx),
+      clubPhoto: clubPhotoOf(RENEGADOS.id),
       share: share(RENEGADOS, "RENE2345"),
       manage: null,
     };
@@ -238,6 +263,7 @@ function page(id: string, ctx: Ctx): AppClubPage | null {
       members: members(PICKUP_SEEDS, ctx),
       ...splitPlans([toConfirm]),
       photos: [],
+      clubPhoto: clubPhotoOf(PICKUP.id),
       share: share(PICKUP, "PKUP2345"),
       manage: {
         requests: live.answered.has("r-andre") ? [] : [{ id: "r-andre", name: "Andre S.", initials: "AS" }],
@@ -274,6 +300,7 @@ function page(id: string, ctx: Ctx): AppClubPage | null {
       next: [],
       results: [],
       photos: [],
+      clubPhoto: clubPhotoOf(GAINESVILLE.id),
       share: share(GAINESVILLE, "GVHS2345"),
       manage: { requests: [], games: [] },
     };
@@ -298,6 +325,7 @@ function page(id: string, ctx: Ctx): AppClubPage | null {
       next: [],
       results: [],
       photos: [],
+      clubPhoto: clubPhotoOf(id),
       share: share(live.started, "STRV2345"),
       manage: { requests: [], games: [] },
     };
@@ -319,6 +347,7 @@ function card(id: string, ctx: Ctx): AppClubCard {
     members: p.membersCount,
     weekTime: p.week.time,
     photo: first?.state === "open" ? first.photoUrl : null,
+    ...(p.clubPhoto ? { clubPhoto: p.clubPhoto } : {}),
     today: p.members.filter((x) => x.today).map((x) => ({ id: x.id, first: x.you ? "You" : x.name.split(" ")[0], initials: x.initials, photo: x.photo, you: x.you })),
     next: next ? `${next.kind === "training" ? next.title ?? "Club training" : `Game against ${(next.opponent ?? next.organizer).name}`} · ${next.when}` : null,
     matchup: p.matchup?.cardLine ?? null,
@@ -379,6 +408,18 @@ export function fixtureClubs(at: string, method: string, body: unknown, ctx: Ctx
   }
   if (at.startsWith("clubs/")) {
     const [id, more] = at.slice("clubs/".length).split("/");
+    // the club photo: the captain adds one, or takes it off
+    if (more === "photo") {
+      if (method === "DELETE") {
+        live.photoSet.delete(id);
+        live.photoOff.add(id);
+      } else {
+        live.photoOff.delete(id);
+        live.photoReported.delete(id);
+        live.photoSet.add(id);
+      }
+      return { ok: true } satisfies AppClubAnswer;
+    }
     if (more === "near") {
       if (!CLUB_GAMES_IN_APP || id !== PICKUP.id) throw notFound();
       return { near: NEAR };
@@ -389,6 +430,7 @@ export function fixtureClubs(at: string, method: string, body: unknown, ctx: Ctx
       return { club: clubPageForApp(raw) };
     }
     if (b.do === "request" && typeof b.player === "string") live.answered.add(b.player);
+    if (b.do === "report_photo") live.photoReported.add(id);
     return { ok: true, ...(b.do === "link" ? { code: "NEWC2345" } : {}) } satisfies AppClubAnswer;
   }
   return { ok: true };

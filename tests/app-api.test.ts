@@ -48,6 +48,8 @@ const s = {
   weekTrained: true,
   // the training clock: what storing a finished clock answers
   clockSaved: { ok: true, id: "c1", minutes: 45, fresh: true } as Record<string, unknown>,
+  // the club photo: what storing one answers (club-photo-server.ts saveClubPhotoAs)
+  photoSaved: "ok" as string,
 };
 
 function player(over: Record<string, unknown> = {}) {
@@ -293,6 +295,15 @@ vi.mock("@/lib/elite/tracker-actions", () => ({
   endMyClub: call("endMyClub"),
   answerClubRequest: call("answerClubRequest"),
 }));
+// the club photo (094): its rules and its storage are held in
+// tests/club-photo.test.ts; here the route's own checks
+vi.mock("@/lib/elite/club-photo-actions", () => ({
+  reportClubPhoto: call("reportClubPhoto"),
+  removeMyClubPhoto: call("removeMyClubPhoto"),
+}));
+vi.mock("@/lib/elite/club-photo-server", () => ({
+  saveClubPhotoAs: async (...args: unknown[]) => (s.calls.push({ fn: "saveClubPhotoAs", args }), s.photoSaved),
+}));
 vi.mock("@/lib/elite/club-app-server", () => ({
   appClubsFor: call("appClubsFor"),
   appClubPageFor: call("appClubPageFor"),
@@ -483,6 +494,7 @@ const ROUTES = {
   freeClubJoin: () => import("@/app/api/app/free/clubs/join/route"),
   freeClub: () => import("@/app/api/app/free/clubs/[id]/route"),
   freeClubNear: () => import("@/app/api/app/free/clubs/[id]/near/route"),
+  freeClubPhoto: () => import("@/app/api/app/free/clubs/[id]/photo/route"),
   freeClubPlans: () => import("@/app/api/app/free/plans/route"),
   freeClubPlan: () => import("@/app/api/app/free/plans/[id]/route"),
   freePlayTerms: () => import("@/app/api/app/free/play-terms/route"),
@@ -564,6 +576,9 @@ const TABLE: { route: keyof typeof ROUTES; method: "GET" | "POST" | "DELETE"; ac
   { route: "freeClub", method: "GET", access: "free_app" },
   { route: "freeClub", method: "POST", access: "free_app" },
   { route: "freeClubNear", method: "GET", access: "free_app" },
+  // the club photo: the captain sets it or takes it off
+  { route: "freeClubPhoto", method: "POST", access: "free_app" },
+  { route: "freeClubPhoto", method: "DELETE", access: "free_app" },
   { route: "freeClubPlans", method: "POST", access: "free_app" },
   { route: "freeClubPlan", method: "POST", access: "free_app" },
   { route: "freePlayTerms", method: "POST", access: "free_app" },
@@ -629,6 +644,7 @@ beforeEach(() => {
   s.games = false;
   s.planKind = "training";
   s.weekTrained = true;
+  s.photoSaved = "ok";
 });
 
 describe("the bearer token", () => {
@@ -1434,6 +1450,70 @@ describe("clubs: bodies are checked first, and every write is the website's own 
     ]);
   });
 
+  // THE CLUB PHOTO (094). The club comes from the address, the caller from
+  // the token, the file is a small whole JPEG, and whether the caller is
+  // this club's captain is the server function's own check.
+  it("the club photo: a well-formed club, a small whole JPEG, stored for the caller the token names", async () => {
+    freeAccount();
+    const jpeg = (width = 640, height = 480) =>
+      Uint8Array.from([
+        0xff, 0xd8,
+        // Exif: where and when it was taken. It must not reach storage.
+        0xff, 0xe1, 0x00, 0x08, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00,
+        0xff, 0xc0, 0x00, 0x0b, 0x08, height >> 8, height & 255, width >> 8, width & 255, 0x01, 0x01, 0x11, 0x00,
+        0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00, 0x12, 0x34, 0x56,
+        0xff, 0xd9,
+      ]);
+    const send = async (file: Uint8Array | null, id: string | null = CLUB) => {
+      const form = new FormData();
+      if (file) form.append("photo", new Blob([file as unknown as BlobPart], { type: "image/jpeg" }), "club.jpg");
+      // a path in the form is never read
+      form.append("path", "clubs/someone-else/photo.jpg");
+      const r = new Request("https://thestriveapp.com/api/app/x", { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "x-forwarded-for": "10.9.9.9" }, body: form });
+      return (await handler("freeClubPhoto", "POST"))(r, id === null ? undefined : { params: { id } });
+    };
+    expect((await send(jpeg(), "../week")).status).toBe(400);
+    expect((await send(jpeg(), null)).status).toBe(400);
+    expect((await send(null)).status).toBe(400); // no file
+    expect((await send(Uint8Array.from([1, 2, 3, 4, 5, 6]))).status).toBe(400); // not a JPEG
+    expect((await send(jpeg(20, 20))).status).toBe(400); // too small to be a photo
+    expect((await send(new Uint8Array(700_000).fill(7))).status).toBe(413); // over the profile photo's limit
+    expect(s.calls).toEqual([]);
+
+    const ok = await send(jpeg());
+    expect(await ok.json()).toEqual({ ok: true });
+    expect(s.calls.map((c) => c.fn)).toEqual(["saveClubPhotoAs"]);
+    const [who, club, stored] = s.calls[0].args as [string, string, Uint8Array];
+    expect([who, club]).toEqual(["u1", CLUB]);
+    // where and when it was taken is gone before it is stored
+    expect(Buffer.from(stored).includes(Buffer.from("Exif"))).toBe(false);
+    expect(stored[0]).toBe(0xff);
+    expect(stored[1]).toBe(0xd8);
+
+    // what the server function answers is passed on in plain words
+    resetRateLimits(); // each part of this case is its own few minutes
+    const answers: [string, number][] = [["not_captain", 403], ["no_club", 404], ["unavailable", 409], ["bad", 400], ["error", 502]];
+    for (const [answer, status] of answers) {
+      s.photoSaved = answer;
+      const res = await send(jpeg());
+      expect(res.status, answer).toBe(status);
+      const body = await res.json();
+      expect(body.ok).toBe(false);
+      expect(body.error).toMatch(/\s/); // a sentence for the player, never a code
+    }
+    resetRateLimits();
+    expect((await (await send(jpeg())).json()).error).toBe("The club photo wasn't saved. Check your connection and try again.");
+    s.photoSaved = "not_captain";
+    expect((await (await send(jpeg())).json()).error).toBe("Only the club's captain can change the club photo.");
+
+    // taking it off: the website's own action, with the club from the address
+    s.calls.length = 0;
+    expect((await go("freeClubPhoto", "DELETE", { club: OTHER }, "nope")).status).toBe(400);
+    expect(s.calls).toEqual([]);
+    expect(await (await go("freeClubPhoto", "DELETE", { club: OTHER }, CLUB)).json()).toEqual({ ok: true });
+    expect(s.calls.map((c) => [c.fn, ...c.args])).toEqual([["removeMyClubPhoto", CLUB]]);
+  });
+
   it("the blocked list, and taking a block back", async () => {
     freeAccount();
     expect(await (await go("freeBlocked", "GET", undefined)).json()).toEqual({ blocked: [] });
@@ -1468,9 +1548,11 @@ describe("clubs: bodies are checked first, and every write is the website's own 
     expect(await post({ do: "county", county: null, open: false })).toBe(200);
     expect(await post({ do: "end" })).toBe(200);
     expect(await post({ do: "request", player: PLAYER, accept: true })).toBe(200);
+    // the club photo is reported through its own action (club-photo-actions.ts)
+    expect(await post({ do: "report_photo" })).toBe(200);
     // the county goes through the app's own saver, which leaves "Open to
     // games" as the website set it while games are out of the app
-    expect(fns()).toEqual(["leaveClub", "reportClub", "renameMyClub", "removeClubMember", "newClubLink", "setClubCountyFromApp", "setClubCountyFromApp", "endMyClub", "answerClubRequest"]);
+    expect(fns()).toEqual(["leaveClub", "reportClub", "renameMyClub", "removeClubMember", "newClubLink", "setClubCountyFromApp", "setClubCountyFromApp", "endMyClub", "answerClubRequest", "reportClubPhoto"]);
     // every action is handed the club from the address, never one from the body
     for (const c of s.calls) expect(c.args[0]).toBe(CLUB);
     expect(s.calls[3].args).toEqual([CLUB, PLAYER]);

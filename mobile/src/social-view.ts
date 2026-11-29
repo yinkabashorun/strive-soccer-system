@@ -132,3 +132,62 @@ export function landedLine(before: readonly StandRow[] | null | undefined, after
   if (who) return `You just passed ${who}.`;
   return pickLine(landedLines(now.minutes - was.minutes), `landed:${day}:${now.minutes}`);
 }
+
+// THE MOMENT A POST GOES UP (src/PostedMoment.tsx; Coach Yinka, Nov 28 2026:
+// "animations after posting and noises to actually make the vibe feel like
+// the video"). What the screen shows, worked out here so it is tested:
+//
+//   added    the minutes this post put on the week. A timed post adds its
+//            minutes; a finished session's photo adds none (the session's
+//            time was on the week the moment the session ended).
+//   from/to  the player's week ring, before this post and with it
+//   line     "You just passed Nico." when the board shows a friend passed;
+//            else one of the three landed lines with the minutes; a session's
+//            photo gets the one that claims no new minutes
+//   passed   a friend was passed (the brighter sound)
+//   friends  how many friends trained today, when any did: their training
+//            is what posting opens
+//
+// Every number is the server's own (the post's minutes as it counted them,
+// the week and the board read back after the post): nothing is estimated.
+export type PostedView = { added: number; from: number; to: number; line: string; passed: boolean; friends: string | null };
+const share = (minutes: number, target: number): number => (target > 0 ? Math.max(0, Math.min(1, minutes / target)) : 0);
+export function postedView(o: {
+  minutes: number;
+  counted: boolean;
+  before: readonly StandRow[] | null | undefined;
+  after: readonly StandRow[] | null | undefined;
+  weekMinutes: number;
+  target: number;
+  friendsToday: number;
+  day: string;
+}): PostedView {
+  const minutes = Math.max(0, Math.round(o.minutes));
+  const added = o.counted ? minutes : 0;
+  const who = o.counted && o.after ? passedFriend(o.before, o.after) : null;
+  const line = who
+    ? `You just passed ${who}.`
+    : o.counted
+      ? pickLine(landedLines(minutes), `landed:${o.day}:${Math.round(o.weekMinutes)}`)
+      : landedLines(minutes)[1];
+  const n = Math.max(0, Math.floor(o.friendsToday));
+  return {
+    added,
+    from: share(o.weekMinutes - added, o.target),
+    to: share(o.weekMinutes, o.target),
+    line,
+    passed: who !== null,
+    friends: n === 0 ? null : `${n === 1 ? "1 friend" : `${n} friends`} trained today. See who put in work.`,
+  };
+}
+
+// The minutes counting up: fast at first, settling on the number. `k` is how
+// far through the count we are, 0 to 1. Always the whole number at the end.
+export function countAt(total: number, k: number): number {
+  const t = Math.max(0, Math.min(1, k));
+  return Math.round(Math.max(0, total) * (1 - Math.pow(1 - t, 3)));
+}
+
+// The moment's clock, in milliseconds from when it opens. One place, so the
+// sound, the haptic and the picture land together.
+export const POSTED_BEATS = { count: 250, countFor: 1100, line: 1350, friends: 1850, done: 3200, doneStill: 2400 } as const;

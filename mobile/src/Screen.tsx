@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ComponentRef, type ReactNode, type RefObject } from "react";
 import { RefreshControl, ScrollView, View, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { color } from "./theme";
@@ -34,8 +34,11 @@ export function Screen({
   onRefresh,
   style,
   bottom = 120,
+  scrollRef,
 }: {
   children: ReactNode;
+  // the page's own handle on its scroll, to go back to the top
+  scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
   onRefresh?: () => Promise<unknown>;
   style?: StyleProp<ViewStyle>;
   bottom?: number;
@@ -45,6 +48,7 @@ export function Screen({
   return (
     <View style={{ flex: 1, backgroundColor: color.black, paddingTop: insets.top }}>
       <ScrollView
+        ref={scrollRef}
         style={{ flex: 1, backgroundColor: color.black }}
         contentContainerStyle={[{ paddingTop: 14, paddingBottom: insets.bottom + bottom }, style]}
         contentInsetAdjustmentBehavior="never"

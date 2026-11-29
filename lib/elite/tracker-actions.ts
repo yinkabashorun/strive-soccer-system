@@ -28,6 +28,7 @@ import {
 } from "./tracker-server";
 import { DEMO_ASK, DEMO_CLUB_ASK, demoClubs, readDemoState, writeDemoState } from "./tracker-demo";
 import { TYPED } from "./training-clock";
+import { endClubPhoto } from "./club-photo-server";
 import { cleanAppLink, cleanBuild } from "./app-version";
 import {
   BIRTH_REQUIRED_MESSAGE,
@@ -605,6 +606,8 @@ export async function leaveClub(clubId: string): Promise<{ ok: true } | Fail> {
       .from("elite_tracker_clubs")
       .update(next ? { captain_id: next } : { captain_id: null, archived_at: new Date().toISOString() })
       .eq("id", clubId);
+    // nobody left: the club has ended, and its photo goes with it (094)
+    if (!next) await endClubPhoto(o.admin, clubId);
   }
   touch();
   return { ok: true };
@@ -709,6 +712,8 @@ export async function endMyClub(clubId: string): Promise<{ ok: true } | Fail> {
     .update({ archived_at: new Date().toISOString() })
     .eq("id", clubId);
   if (error) return fail(OFFLINE);
+  // an ended club keeps its roster and loses its photo (094)
+  await endClubPhoto(c.o.admin, clubId);
   touch();
   return { ok: true };
 }
@@ -998,6 +1003,8 @@ export async function archiveClub(clubId: string): Promise<{ ok: true } | Fail> 
     .update({ archived_at: new Date().toISOString() })
     .eq("id", clubId);
   if (error) return fail(OFFLINE);
+  // an ended club keeps its roster and loses its photo (094)
+  await endClubPhoto(c.admin, clubId);
   await closeClubReports(c, clubId, "archived");
   revalidatePath("/coach/free");
   return { ok: true };

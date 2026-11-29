@@ -41,6 +41,9 @@ Description:
 > POST YOUR TRAINING
 > Take a photo when you start and a photo when you finish. The time between your two photos is your training. Your friends' training opens when you post yours. Give props. Friends are added by request only.
 >
+> YOUR TRAINING CARD
+> Every post makes your card: your photo with your session's time on it, what you worked on, and a quote if you want one. Share it to the feed, or to the feed and Instagram. It saves to your photos every time.
+>
 > YOUR WEEK, YOUR TARGET
 > Set how much you want to train each week and watch the ring close. See how your week stacks up against your friends.
 >
@@ -68,9 +71,10 @@ Free sign-up must be switched on at /coach/free for review.
 
 Made by the simulator run from the real app with example data (one made-up
 player, "Marcus B."; every picture in them is a still of our own drill
-clips): the `store/` folder on the `app-screens` branch, eight PNGs at
-1320 x 2868. Suggested order: Train (home), a drill in the session, Week,
-Friends, a club, a player's profile, the friends board, Courses. HIS to
+clips): the `store/` folder on the `app-screens` branch, nine PNGs at
+1320 x 2868 (the App Store takes up to ten). Suggested order: Train
+(home), a drill in the session, Week, Friends, the training card, a club,
+a player's profile, the friends board, Courses. HIS to
 check: who appears in the drill stills, and whether he wants a headline
 over each one (plain screenshots are allowed). The five older pictures in
 `docs/app-store/screenshots/` are of the website and are not used.
@@ -136,7 +140,7 @@ changes.
 >
 > Anyone can join free on the sign-in screen (Join free). A new player picks a username and a photo, then is asked once, "Have a code from a teammate or a club?". A code sends that teammate a friend request, or asks that club's captain to let the player in, and the player goes straight into the free app. With "I do not have a code" the player takes a short quiz about their game, then is shown Strive Pro once: a weekly training plan built from their answers, as a monthly subscription. "Start Strive Pro" opens our website's checkout. The app is offered on the United States storefront only. "Not now, start free" continues into the free app, which stays free. A player who came in with a code can take the same quiz later from the one card on the Week tab ("See what you get").
 >
-> The free app: a player times their own training between two photos taken in the app's camera ("Start training", then "Finish my training" at least one minute later) and posts it for the friends they accepted. The time between the two photos is what counts toward their weekly target, the friends board and their club. "Trained without the clock?" adds a length by hand, which shows on the player's own week only. A player can start or join a club. There is no public feed and no search: friends are added only by a request the other player accepts, and a club is joined by a code and its captain's approval. Every post, profile photo, Playing for line and club can be reported; any friend or club mate can be blocked (and unblocked under Settings > Blocked players); typed text passes a word filter; every report texts our coaches, who review it within 24 hours and remove the content and the account where needed. Our Terms have zero tolerance for objectionable content.
+> The free app: a player times their own training between two photos taken in the app's camera ("Start training", then "Finish my training" at least one minute later) and posts it for the friends they accepted. The time between the two photos is what counts toward their weekly target, the friends board and their club. "Trained without the clock?" adds a length by hand, which shows on the player's own week only. A player can start or join a club. There is no public feed and no search: friends are added only by a request the other player accepts, and a club is joined by a code and its captain's approval. A club's captain can add one photo of the whole club, seen only by that club's members. Every post, profile photo, club photo, Playing for line and club can be reported; any friend or club mate can be blocked (and unblocked under Settings > Blocked players); typed text passes a word filter; every report texts our coaches, who review it within 24 hours and remove the content and the account where needed. Our Terms have zero tolerance for objectionable content.
 >
 > Clubs: a captain can plan a club training session, seen only by that club's own members. Every session shows which club organized it; Strive does not run or supervise them, a captain accepts that before planning and a player before saying they are in. A place is the name of a public field or park: the app refuses street addresses, links and phone numbers. Clubs do not meet each other through the app: the weekly matchup compares training time only, there is no list of other clubs to browse, no messaging between clubs and no direct messages between players.
 >
@@ -150,7 +154,16 @@ changes.
 >
 > Account deletion: You > Settings > Delete my account.
 > Notifications: optional, asked once, each kind on or off under Settings.
-> Camera: used only when the player takes their start photo and finish photo for a training post, or a profile photo. Photos: used only when the player chooses a profile photo. To see a friend's training from today, post your own first: Start training, take a photo, wait one minute, Finish my training, take a photo, Post to my friends.
+> Camera: used only when the player takes their start photo and finish photo for a training post, or a profile photo. Photos: read only when the player chooses a profile photo; the app asks for add-only access the first time it saves a picture the player made (their training card when they share a post, or the picture of their week). To see a friend's training from today, post your own first: Start training, take a photo, wait one minute, Finish my training, take a photo, Share to feed.
+>
+> The training card: after the finish photo the app shows a picture made from that photo with the session's time, the player's one line and an optional quote. "Share to feed" posts the training to the player's accepted friends and saves the picture to Photos. "Share to feed and Instagram" does the same and then hands the picture to Instagram (shown only when Instagram is installed). Nothing is posted outside the app without that tap.
+
+TO KNOW, his call (flagged Nov 28 2026): the quote list on the training
+card carries the names of well-known athletes and coaches beside their
+words (lib/elite/quotes.ts, 26 quotes, wording spot-checked). A quote with
+its speaker's name is ordinary attribution and none of them is used to
+promote the app, but if App Review ever questions it, the list is one file
+and the feature works with "No quote".
 
 The two logins are made on the day of submission. Each needs a profile
 photo and a username already set, so the reviewer does not open on the

@@ -3,62 +3,44 @@ import { Linking, StyleSheet, TextInput, View, useWindowDimensions } from "react
 import { useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CAPTION_MAX } from "@shared/tracker";
-import { CARD_WORDS, cardButtons, cardFace, cardKey, cardTitle, instagramWay, rememberSaved, savedAlready, type CardButton } from "@shared/session-card";
+import { CARD_WORDS, cardButtons, cardFace, cardTitle, type CardButton } from "@shared/session-card";
 import { seedDay } from "@shared/voice";
 import { useMe } from "@/api/queries";
-import { refreshFree, useFreeYou } from "@/api/free";
-import { AskNotifications } from "@/AskNotifications";
+import { useFreeYou } from "@/api/free";
 import { cardSource, exampleCardSource, forgetCardSource } from "@/card-source";
-import { makeCardFile, saveCard, shareMore, shareToStory } from "@/card-native";
-import { FIXTURES, META_APP_ID } from "@/config";
+import { shareCard } from "@/card-share";
+import { FIXTURES } from "@/config";
 import { feel, tick } from "@/feel";
 import { FormScreen } from "@/FormScreen";
 import { homeOf } from "@/navigation";
-import { loadPrefs, prefsNow, setPref } from "@/prefs";
 import { QuoteRow } from "@/QuoteRow";
 import { ScaledCard, type CardView } from "@/SessionCard";
 import { useInstagram } from "@/use-instagram";
 import { Body, Button, Card, Eyebrow, Hairline, Head, Icon, Label, Press } from "@/ui";
 import { color, font } from "@/theme";
 
-// YOUR CARD (Coach Yinka, Nov 28 2026: "the card is like strava you
-// complete your session and take the picture with text over it"; "it
-// should be share to feed, which saves to photos, and share to feed and
-// instagram below, which also saves").
+// A CARD MADE LATER (Coach Yinka, Nov 28 2026: "the card is like strava you
+// complete your session and take the picture with text over it"): "Make my
+// card" on a post that is already on the feed (the feed's menu on your own
+// post, your own photos on You).
 //
-// TWO WAYS IN (src/card-source.ts):
+// A NEW post's card is not made here. It is put together on the post
+// screen, and made, saved and shared from there the moment the post is up
+// (app/post.tsx, src/card-share.ts); the player then lands on Friends.
 //
-// 1. STRAIGHT AFTER A POST WENT UP (`auto`). The card was put together on
-//    the post screen (app/post.tsx: the line, the quote) and the player
-//    tapped "Share to feed" or "Share to feed and Instagram". This screen
-//    then does the rest BY ITSELF, once the photo is drawn: it makes the
-//    picture with the minutes the server counted, saves it to Photos, and
-//    for "instagram" hands it to Instagram. What the player sees is their
-//    card, "Saved to Photos.", and Done. Nothing to choose here.
+// Under the card: what they worked on (the post's one line, which can be
+// written or changed here; it changes the card, never the post), a quote
+// one tap away, then "Save to Photos" and, when Instagram is on the phone,
+// "Share to Instagram" (which saves too). There is no "More". The page is
+// the shared typing page (src/FormScreen.tsx), so the box stays above the
+// keyboard.
 //
-// 2. A CARD MADE LATER from a post that is already on the feed ("Make my
-//    card": the feed's menu, your photos on You). Under the card: what they
-//    worked on (the post's one line, which can be written or changed here;
-//    it changes the card, never the post), a quote one tap away, then "Save
-//    to Photos" and, when Instagram is on the phone, "Share to Instagram".
-//    The page is the shared typing page (src/FormScreen.tsx), so the box
-//    stays above the keyboard.
+// The save, the once-per-version rule, the phone's Photos prompt and how
+// Instagram is reached are src/card-share.ts. A no from the phone never
+// stops the share: one plain line says the card was not saved, with Open
+// Settings.
 //
-// EVERY SHARE SAVES THE CARD TO PHOTOS ("every time you post it must save
-// to camera roll"), once per card version: the same photo with the same
-// quote and the same line is never saved twice (the versions kept on this
-// phone, prefs.cardsSaved). The iPhone asks for add-only access at the
-// first save with our sentence (app.json NSPhotoLibraryAddUsageDescription).
-// A no never stops the share: one plain line says the card was not saved,
-// with Open Settings.
-//
-// INSTAGRAM (lib/elite/session-card.ts instagramWay): with a Meta app ID in
-// the build, Instagram opens on a new story with the card filling it. With
-// none, the phone's own share sheet opens with the card.
-//
-// Close, or Done, is one tap and loses nothing: the post is already up.
-// Straight after a first post, the notifications ask that used to follow
-// the post follows the card (src/AskNotifications.tsx), once.
+// Close is one tap and loses nothing.
 //
 // The example build (the simulator, the browser preview) opens the card
 // from one of our own stills and never captures, saves or shares: it only
@@ -70,112 +52,50 @@ export default function CardScreen() {
   const { width, height } = useWindowDimensions();
   const me = useMe();
   const you = useFreeYou().data;
+  const instagram = useInstagram();
   const [src] = useState(() => cardSource() ?? (FIXTURES ? exampleCardSource(seedDay()) : null));
-  const auto = src?.auto ?? null;
-  const [quoteId, setQuoteId] = useState<string | null>(() => src?.quoteId ?? null);
+  const [quoteId, setQuoteId] = useState<string | null>(null);
   // what they worked on: starts as the post's one line
   const [line, setLine] = useState(() => src?.note ?? "");
   // the photo is drawn on the card (true), could not be loaded (false), or
   // is still loading (null); a card is never captured before it is drawn
   const [drawn, setDrawn] = useState<boolean | null>(null);
-  const instagram = useInstagram();
   const [busy, setBusy] = useState<CardButton | null>(null);
-  const [saved, setSaved] = useState(false);
   const [note, setNote] = useState<{ text: string; settings?: boolean } | null>(null);
-  const [asking, setAsking] = useState(false);
   const cardRef = useRef<CardView>(null);
-  // one picture per card version: sharing twice does not capture twice
-  const made = useRef<{ key: string; file: string } | null>(null);
 
-  const leave = async () => {
+  const leave = () => {
     forgetCardSource();
-    await refreshFree();
     if (router.canGoBack()) router.back();
     else router.replace(homeOf(me.data?.state) as Href);
   };
 
   // nothing to make a card from (the app was reopened on this screen)
   useEffect(() => {
-    if (!src) void leave();
+    if (!src) leave();
     // once
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // STRAIGHT AFTER A POST: the picture is made, saved and (for Instagram)
-  // handed on by itself, once, as soon as the photo is on the card.
-  const ran = useRef(false);
-  useEffect(() => {
-    if (!auto || ran.current) return;
-    if (!FIXTURES && drawn === null) return;
-    ran.current = true;
-    void run(auto);
-    // once, when the photo is drawn or could not be
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auto, drawn]);
-
   if (!src) return <View style={{ flex: 1, backgroundColor: color.black }} />;
-  if (asking) return <AskNotifications onDone={() => void leave()} />;
 
   const name = you?.name ?? me.data?.free?.name ?? "";
   const face = cardFace({ day: src.day, today: seedDay(), name, minutes: src.minutes, kind: src.kind, note: line, quoteId });
   const buttons = cardButtons({ instagram });
 
-  function close() {
-    if (src?.askAfter && !prefsNow().pushAsked) {
-      forgetCardSource();
-      return setAsking(true);
-    }
-    void leave();
-  }
-
-  async function picture(key: string): Promise<string> {
-    if (made.current?.key === key) return made.current.file;
-    const file = await makeCardFile(cardRef);
-    made.current = { key, file };
-    return file;
-  }
-
-  // Saved once per version. "already": this phone saved this card before.
-  async function saveOnce(key: string, file: string) {
-    const p = await loadPrefs();
-    const kept = Array.isArray(p.cardsSaved) ? p.cardsSaved : [];
-    if (savedAlready(kept, key)) return "already" as const;
-    const r = await saveCard(file);
-    if (r === "saved") await setPref("cardsSaved", rememberSaved(kept, key));
-    return r;
-  }
-
   async function run(which: CardButton) {
     if (busy || !src) return;
+    tick();
     setNote(null);
-    // the example build captures, saves and shares nothing
-    if (FIXTURES) {
-      setSaved(true);
-      return setNote({ text: CARD_WORDS.saved });
-    }
-    // a card is never made without its photo on it
-    if (drawn !== true) return setNote({ text: CARD_WORDS.failed });
+    // a card is never made without its photo on it (the example build makes none)
+    if (!FIXTURES && drawn !== true) return setNote({ text: CARD_WORDS.failed });
     setBusy(which);
-    try {
-      const key = cardKey(src.key, quoteId, line);
-      const file = await picture(key);
-      const kept = await saveOnce(key, file);
-      if (kept === "refused") setNote({ text: CARD_WORDS.notSaved, settings: true });
-      else if (kept === "saved" || kept === "already") {
-        setSaved(true);
-        setNote({ text: CARD_WORDS.saved });
-      } else if (which === "save") setNote({ text: CARD_WORDS.failed });
-      if (kept === "saved") feel("drill");
-      if (which === "instagram") {
-        // Instagram that will not open falls back to the share sheet
-        if (instagramWay(META_APP_ID) === "story" && META_APP_ID) await shareToStory(file, META_APP_ID).catch(() => shareMore(file));
-        else await shareMore(file);
-      }
-    } catch {
-      setNote({ text: CARD_WORDS.failed });
-    } finally {
-      setBusy(null);
-    }
+    const kept = await shareCard({ view: cardRef, photoKey: src.key, quoteId, line, instagram: which === "instagram" });
+    setBusy(null);
+    if (kept === "refused") return setNote({ text: CARD_WORDS.notSaved, settings: true });
+    if (kept === "failed") return setNote({ text: CARD_WORDS.failed });
+    if (kept === "saved") feel("drill");
+    setNote({ text: CARD_WORDS.saved });
   }
 
   const label: Record<CardButton, string> = { save: CARD_WORDS.save, instagram: CARD_WORDS.shareInstagram };
@@ -184,7 +104,7 @@ export default function CardScreen() {
     <View style={{ flex: 1, backgroundColor: color.black }}>
       <FormScreen safeTop contentStyle={{ paddingBottom: insets.bottom + 28 }}>
         <View style={styles.bar}>
-          <Press onPress={close} style={styles.close} accessibilityLabel={CARD_WORDS.close}>
+          <Press onPress={leave} style={styles.close} accessibilityLabel={CARD_WORDS.close}>
             <Icon name="close" />
           </Press>
         </View>
@@ -195,38 +115,33 @@ export default function CardScreen() {
           </Head>
         </View>
 
-        {/* straight after a post there is nothing to choose, so the card gets
-            the room; a card made later leaves room for the box, the quote
-            row and the buttons under it without a scroll */}
-        <ScaledCard height={height * (auto ? 0.54 : 0.42)} maxWidth={width - 40} cardRef={cardRef} face={face} photo={src.photo} onReady={setDrawn} />
+        {/* under half the screen's height, so the box, the quote row, both
+            buttons and the line a save answers with fit without a scroll */}
+        <ScaledCard height={height * 0.42} maxWidth={width - 40} cardRef={cardRef} face={face} photo={src.photo} onReady={setDrawn} />
 
-        {auto ? null : (
-          <Card style={{ marginHorizontal: 20, marginTop: 18, padding: 0 }}>
-            <TextInput
-              style={styles.line}
-              value={line}
-              onChangeText={(v) => {
-                setLine(v.replace(/[\r\n]+/g, " "));
-                setSaved(false);
-                setNote(null);
-              }}
-              placeholder={CARD_WORDS.line}
-              placeholderTextColor={color.faint}
-              maxLength={CAPTION_MAX}
-              returnKeyType="done"
-              accessibilityLabel={CARD_WORDS.line}
-            />
-            <Hairline />
-            <QuoteRow
-              quoteId={quoteId}
-              onPick={(id) => {
-                setQuoteId(id);
-                setSaved(false);
-                setNote(null);
-              }}
-            />
-          </Card>
-        )}
+        <Card style={{ marginHorizontal: 20, marginTop: 18, padding: 0 }}>
+          <TextInput
+            style={styles.line}
+            value={line}
+            onChangeText={(v) => {
+              setLine(v.replace(/[\r\n]+/g, " "));
+              setNote(null);
+            }}
+            placeholder={CARD_WORDS.line}
+            placeholderTextColor={color.faint}
+            maxLength={CAPTION_MAX}
+            returnKeyType="done"
+            accessibilityLabel={CARD_WORDS.line}
+          />
+          <Hairline />
+          <QuoteRow
+            quoteId={quoteId}
+            onPick={(id) => {
+              setQuoteId(id);
+              setNote(null);
+            }}
+          />
+        </Card>
 
         <View style={{ paddingHorizontal: 20, marginTop: 16, gap: 10 }}>
           {note ? (
@@ -241,34 +156,9 @@ export default function CardScreen() {
               ) : null}
             </View>
           ) : null}
-          {auto ? (
-            <>
-              <Button
-                label={CARD_WORDS.done}
-                busy={busy !== null}
-                onPress={() => {
-                  tick();
-                  close();
-                }}
-              />
-              {/* only when the card did not reach Photos by itself */}
-              {!saved && busy === null && ran.current ? <Button quiet label={CARD_WORDS.save} onPress={() => void run("save")} /> : null}
-            </>
-          ) : (
-            buttons.map((b, i) => (
-              <Button
-                key={b}
-                quiet={i > 0}
-                label={label[b]}
-                busy={busy === b}
-                disabled={busy !== null && busy !== b}
-                onPress={() => {
-                  tick();
-                  void run(b);
-                }}
-              />
-            ))
-          )}
+          {buttons.map((b, i) => (
+            <Button key={b} quiet={i > 0} label={label[b]} busy={busy === b} disabled={busy !== null && busy !== b} onPress={() => void run(b)} />
+          ))}
         </View>
       </FormScreen>
     </View>

@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
+import Animated, { ZoomIn } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { useMyPhoto } from "./usePhoto";
 import { Label } from "./ui";
@@ -60,12 +61,19 @@ export function MyAvatar({ uri, initials, size, ring }: { uri?: string | null; i
 
 // The coaches' star beside a name (given and taken away only by a coach):
 // drawn, in the gold of things that were earned.
-export function Star({ size = 13 }: { size?: number }) {
-  return (
+//
+// `pop`: on a player's own profile card the star arrives a beat after the
+// card, springing in a little big and settling (the video's "the best get a
+// star"). Only there: a star in a list or on a post is just drawn. With
+// Reduce Motion the phone skips the spring and the star is simply there.
+export function Star({ size = 13, pop = false }: { size?: number; pop?: boolean }) {
+  const star = (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       <Path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill={color.gold} />
     </Svg>
   );
+  if (!pop) return star;
+  return <Animated.View entering={ZoomIn.springify().damping(8).stiffness(190).delay(450)}>{star}</Animated.View>;
 }
 
 const styles = StyleSheet.create({

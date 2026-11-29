@@ -411,28 +411,37 @@ appId: com.strivesoccer.elite
 # the two buttons ride on the keyboard
 - takeScreenshot: t36b-post-typing
 - tapOn: "Share to feed"
-# The post is up. The card screen (app/card.tsx) makes the picture and saves
-# it by itself: the card, the line a save answers with, and Done. (The
-# example build saves nothing; the line is the one a saved card shows.)
+# The post is up. The card's picture is made and saved from this same screen
+# by itself (src/card-share.ts; the example build saves nothing), so there is
+# no card screen to pass through.
+# THE MOMENT (src/PostedMoment.tsx): "Posted", the week ring filling, the
+# minutes counting up in gold, the line landing, how many friends trained.
+# On a phone it moves on by itself after about three seconds; the example
+# build holds it until it is tapped, so it can be pictured. The whole screen
+# is one button to a screen reader, ending "Tap to keep going".
 - extendedWaitUntil:
-    visible: "Saved to Photos."
+    visible: ".*Tap to keep going"
     timeout: 20000
 - waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: t36c-post-card
-- tapOn: "Done"
-# asked once, after the first post, with the reason
+    timeout: 5000
+- takeScreenshot: t36c-posted-moment
+- tapOn: ".*Tap to keep going"
+# Asked once, after the first post, with the reason: the notifications ask.
+# It comes after the moment, never in front of it.
 - extendedWaitUntil:
     visible: "Not now"
     timeout: 20000
 - takeScreenshot: t37-post-notifications-ask
 - tapOn: "Not now"
-# the clock was opened from Week, so that is where posting returns to
-- tapOn: "Friends"
 
-# The feed is open now, with their own post first. Its one line sits under
-# the photo, so it is scrolled to (the run on 3108e77 looked for it without
-# scrolling and stopped here, with the post right there on screen).
+# STRAIGHT TO THE FRIENDS FEED, with no tap on a tab (Coach Yinka, Nov 28
+# 2026, from build 11: "When I post it should take me directly to the
+# friends feed where I see my post"). The clock was opened from Week here,
+# and the player still lands on Friends, at the top.
+# The feed is open, with their own post first (small and centred, the way a
+# BeReal shows your own) and a friend's post big under it. Its one line sits
+# under the photo, so it is scrolled to (the run on 3108e77 looked for it
+# without scrolling and stopped here, with the post right there on screen).
 # The face, the name and the time are one link to a screen reader ("You.
 # Just now"), which is what the tapping tool matches, so the wait matches
 # the whole of it (the run on 83a8cec waited for "Just now" alone and

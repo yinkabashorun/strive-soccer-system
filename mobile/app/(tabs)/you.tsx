@@ -33,7 +33,7 @@ export default function You() {
 
       <View style={{ marginHorizontal: 20, marginTop: 18 }}>
         {card ? (
-          <MemberCard name={card.name} since={card.since} tier={card.tier} photo={photo} username={me.data?.profileSetup?.username} />
+          <MemberCard name={card.name} since={card.since} tier={card.tier} photo={photo} username={me.data?.profileSetup?.username} sweep />
         ) : (
           <Skeleton height={204} r={22} />
         )}

@@ -4,7 +4,7 @@ import { SHEET_PARAM, shownInSheet } from "@/lib/elite/app-links";
 
 export const metadata = { title: "Privacy Policy · Strive Elite" };
 
-const UPDATED = "November 23, 2026";
+const UPDATED = "November 28, 2026";
 const CONTACT_EMAIL = "coach@strivesoccer100x.com";
 
 export default function PrivacyPage({
@@ -110,7 +110,9 @@ export default function PrivacyPage({
                 accepted that games and sessions are organized by players,
                 the teammates you tag as having trained with you, and, for a
                 Strive event, when you said you were in and the waiver you
-                accepted.
+                accepted. A club&apos;s captain can add one photo of the
+                whole club. Only that club&apos;s members and our coaches
+                see it, a member can report it, and a coach can remove it.
               </li>
               <li>
                 <strong className="text-bone">The waitlist:</strong> while

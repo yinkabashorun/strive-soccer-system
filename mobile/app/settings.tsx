@@ -71,7 +71,7 @@ export default function Settings() {
         {free ? null : (
           <>
             <Hairline />
-            <SettingRow label="Timer sound" value={p.sound} onValue={(v) => set("sound", v)} />
+            <SettingRow label="Sounds" value={p.sound} onValue={(v) => set("sound", v)} />
             <Hairline />
             <SettingRow label="Play drill demos automatically" value={p.autoplay} onValue={(v) => set("autoplay", v)} />
           </>

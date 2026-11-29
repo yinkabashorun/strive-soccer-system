@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
+import { useFocusEffect } from "expo-router";
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, Stop, Text as SvgText } from "react-native-svg";
 import { color, font, metal } from "./theme";
@@ -11,6 +12,11 @@ import { Head } from "./ui";
 // no member number (experience.md). "Elite" and the tier are in the metal:
 // membership is the one thing every member has earned. The photo and the
 // @username sit on it once the profile step (migration 081) is live.
+//
+// THE LIGHT: one soft band of light crosses the card. At the door (`rise`)
+// it follows the card rising. On the You tab (`sweep`) it crosses once each
+// time the tab comes into view, the way the card catches the light in the
+// video. Never with Reduce Motion.
 export function MemberCard({
   name,
   since,
@@ -18,6 +24,7 @@ export function MemberCard({
   photo,
   username,
   rise = false,
+  sweep = false,
 }: {
   name: string;
   since: string | null;
@@ -25,6 +32,7 @@ export function MemberCard({
   photo?: { uri: string; headers?: Record<string, string> } | null;
   username?: string | null;
   rise?: boolean;
+  sweep?: boolean;
 }) {
   const reduce = useReducedMotion();
   const up = useSharedValue(rise ? 0 : 1);
@@ -38,6 +46,13 @@ export function MemberCard({
     up.value = withDelay(500, withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) }));
     sheen.value = withDelay(1400, withTiming(2, { duration: 1100, easing: Easing.inOut(Easing.quad) }));
   }, [rise, reduce, up, sheen]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!sweep || reduce) return;
+      sheen.value = -1;
+      sheen.value = withDelay(350, withTiming(2, { duration: 1100, easing: Easing.inOut(Easing.quad) }));
+    }, [sweep, reduce, sheen])
+  );
 
   // The rise is flat: up 60 points and from 96% to full size, fading in.
   // It used to tilt in 3D (a perspective and a turn about its top edge),
@@ -101,7 +116,7 @@ export function MemberCard({
           </SvgText>
         </Svg>
       </View>
-      {rise && !reduce ? <Animated.View pointerEvents="none" style={[styles.sheen, sheenStyle]} /> : null}
+      {(rise || sweep) && !reduce ? <Animated.View pointerEvents="none" style={[styles.sheen, sheenStyle]} /> : null}
     </Animated.View>
   );
 }

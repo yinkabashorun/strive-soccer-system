@@ -39,30 +39,65 @@ export function tick(): void {
   void Haptics.selectionAsync().catch(() => undefined);
 }
 
-// The set timer's four tones (the website's own, as files: scripts/
-// make-tones.py). They mix with whatever the player is listening to and
-// play even with the phone on silent, like a gym timer.
+// SOUND, two kinds, one switch in Settings ("Sounds").
+//
+// THE SET TIMER'S FOUR TONES (the website's own, as files: scripts/
+// make-tones.py) mix with whatever the player is listening to and play even
+// with the phone on silent, like a gym timer.
+//
+// THE APP'S FIVE SOUNDS (Coach Yinka, Nov 28 2026: "noises to actually make
+// the vibe feel like the video"; made by the same script, no samples):
+//   pop     a drill ticked Done, props given
+//   posted  a post went up
+//   landed  the minutes are locked in
+//   passed  a friend was just passed
+//   open    the friends' training opens
+// These mix with music too, and they FOLLOW THE PHONE'S SILENT SWITCH: a
+// phone on silent in a classroom makes no sound of ours. So the phone is
+// told which kind is about to play, and a sound waits for that to be set.
 export type Cue = "tick" | "go" | "rest" | "done";
-const SOURCES: Record<Cue, number> = {
+export type Sfx = "pop" | "posted" | "landed" | "passed" | "open";
+const SOURCES: Record<Cue | Sfx, number> = {
   tick: require("../assets/sounds/tick.wav"),
   go: require("../assets/sounds/go.wav"),
   rest: require("../assets/sounds/rest.wav"),
   done: require("../assets/sounds/done.wav"),
+  pop: require("../assets/sounds/pop.wav"),
+  posted: require("../assets/sounds/posted.wav"),
+  landed: require("../assets/sounds/landed.wav"),
+  passed: require("../assets/sounds/passed.wav"),
+  open: require("../assets/sounds/open.wav"),
 };
-const players: Partial<Record<Cue, AudioPlayer>> = {};
-let moded = false;
+const players: Partial<Record<Cue | Sfx, AudioPlayer>> = {};
+
+// "timer" plays through silent; "app" does not. Set once per change.
+type Mode = "timer" | "app";
+let mode: Mode | null = null;
+let setting: Promise<unknown> = Promise.resolve();
+function inMode(next: Mode): Promise<unknown> {
+  if (mode === next) return setting;
+  mode = next;
+  setting = setting.then(() => setAudioModeAsync({ playsInSilentMode: next === "timer", interruptionMode: "mixWithOthers" }).catch(() => undefined));
+  return setting;
+}
+
+function play(kind: Cue | Sfx, as: Mode): void {
+  if (!prefsNow().sound) return;
+  void inMode(as).then(() => {
+    try {
+      const p = (players[kind] ??= createAudioPlayer(SOURCES[kind]));
+      p.seekTo(0);
+      p.play();
+    } catch {
+      // a sound is a nicety
+    }
+  });
+}
 
 export function cue(kind: Cue): void {
-  if (!prefsNow().sound) return;
-  try {
-    if (!moded) {
-      moded = true;
-      void setAudioModeAsync({ playsInSilentMode: true, interruptionMode: "mixWithOthers" }).catch(() => undefined);
-    }
-    const p = (players[kind] ??= createAudioPlayer(SOURCES[kind]));
-    p.seekTo(0);
-    p.play();
-  } catch {
-    // a tone is a nicety
-  }
+  play(kind, "timer");
+}
+
+export function sfx(kind: Sfx): void {
+  play(kind, "app");
 }

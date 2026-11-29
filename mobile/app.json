@@ -49,8 +49,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Strive Elite opens your photo library so you can choose your profile photo.",
-          "cameraPermission": "Strive Elite uses the camera for your start photo and your finish photo when you train, and for your profile photo.",
+          "photosPermission": "Strive Elite opens your photo library so you can choose your profile photo or your club photo.",
+          "cameraPermission": "Strive Elite uses the camera for your start photo and your finish photo when you train, for your profile photo, and for your club photo.",
           "microphonePermission": "Strive Elite uses the microphone to record sound with the clips you film."
         }
       ],
@@ -66,7 +66,7 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "Strive Elite opens your photo library so you can choose your profile photo.",
+          "photosPermission": "Strive Elite opens your photo library so you can choose your profile photo or your club photo.",
           "savePhotosPermission": "Strive Elite saves your training card and the picture of your week to your photo library when you share or save them.",
           "isAccessMediaLocationEnabled": false
         }

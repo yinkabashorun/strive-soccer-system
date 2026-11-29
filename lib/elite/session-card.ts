@@ -9,7 +9,11 @@
 // mean more. it should be share to feed, which saves to photos, and share to
 // feed and instagram below, which also saves": the card is made BEFORE the
 // post, on the post screen, with exactly those two buttons; "Save to
-// Photos" and "More" are gone from a new post.
+// Photos" and "More" are gone from a new post. And, from his phone on build
+// 11: "When I post it should take me directly to the friends feed where I
+// see my post": the picture is made and saved from the post screen itself
+// the moment the post is up, and the player lands on Friends. There is no
+// screen in between.
 //
 // A story-size picture, 1080 x 1920, made ON THE PHONE from the player's
 // own photo of the session, full bleed, with a dark fall top and bottom so
@@ -192,11 +196,10 @@ export function shareButtons(input: { instagram: boolean }): ShareButton[] {
   return input.instagram ? ["feed", "feedInstagram"] : ["feed"];
 }
 
-// What the card screen does by itself once the post is up (app/card.tsx):
-// make the picture and save it; for "instagram", hand it to Instagram too.
-export type CardAuto = "save" | "instagram";
-export function autoFor(button: ShareButton): CardAuto {
-  return button === "feedInstagram" ? "instagram" : "save";
+// Does this button send the card on to Instagram once the post is up and
+// the card is saved? (src/card-share.ts)
+export function toInstagram(button: ShareButton): boolean {
+  return button === "feedInstagram";
 }
 
 // A CARD MADE LATER from a post that is already on the feed ("Make my
@@ -249,9 +252,10 @@ export const CARD_WORDS = {
   shareFeedInstagram: "Share to feed and Instagram",
   save: "Save to Photos",
   shareInstagram: "Share to Instagram",
-  done: "Done",
   saved: "Saved to Photos.",
   notSaved: "Your card wasn't saved to Photos. To save it, let Strive Elite add photos in Settings.",
+  notSavedTitle: "Your post is up",
+  ok: "OK",
   openSettings: "Open Settings",
   failed: "We couldn't make your card just now. Try again.",
   make: "Make my card",

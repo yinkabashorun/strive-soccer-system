@@ -88,6 +88,13 @@ export function useFreeWeek() {
   return useQuery({ queryKey: freeKeys.week, queryFn: () => api<AppFreeWeek>(APP_API.freeWeek), enabled: free });
 }
 
+// The week (and its friends board) read again now, whatever is on screen:
+// the moment after a post shows the ring and the friend passed from it
+// (src/posted-now.ts).
+export function fetchWeekNow(): Promise<AppFreeWeek> {
+  return queryClient.fetchQuery({ queryKey: freeKeys.week, queryFn: () => api<AppFreeWeek>(APP_API.freeWeek), staleTime: 0 });
+}
+
 export function useFreeYou() {
   const free = useIsFree("ready");
   return useQuery({ queryKey: freeKeys.you, queryFn: () => api<AppFreeYou>(APP_API.freeYou), enabled: free });

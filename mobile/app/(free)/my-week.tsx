@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Share, StyleSheet, View } from "react-native";
+import Animated, { Easing, LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { useRouter } from "expo-router";
 import { fmtDuration } from "@shared/time-trained";
 import { BOARD_EMPTY_LINE, BOARD_TITLE, STAR_LABEL, firstNameOf, initialsOf, perDayMinutes, stripDayLabel } from "@shared/tracker";
@@ -19,6 +20,8 @@ import { UpgradeCard } from "@/UpgradeCard";
 import { StandingLine } from "@/StandingLine";
 import { MondayCard } from "@/MondayCard";
 import { askForRating } from "@/rating";
+import { feel } from "@/feel";
+import { useCountTo, useWhenSeen } from "@/use-when-seen";
 import { weekAtTarget } from "@/rating-ask";
 import { ShareWeekRow } from "@/ShareWeekRow";
 import { shareWeekShown } from "@/share-week";
@@ -52,6 +55,38 @@ export default function MyWeek() {
     if (train && prefs.proEndedSeen) void setPref("proEndedSeen", false);
   }, [train, prefs.proEndedSeen]);
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
+  // THE RING AND THE BOARD MOVE IN FRONT OF THE PLAYER (src/use-when-seen.ts):
+  // after a post made from another screen, the time counts up, the ring
+  // fills, the bars grow and the player's row climbs past a friend once
+  // this tab is in view, never behind another one.
+  const reduce = useReducedMotion();
+  const minutes = useWhenSeen(w?.minutes ?? 0);
+  const seenBoard = useWhenSeen(w?.board);
+  const counted = useCountTo(minutes, reduce);
+  // A ROW CLIMBS only when the order of the board really changed: the rows
+  // are told to slide one beat before the new order is drawn, and told to
+  // stop after it, so nothing else that moves the page ever slides a row.
+  const [board, setBoard] = useState(seenBoard);
+  const [moving, setMoving] = useState(false);
+  useEffect(() => {
+    if (seenBoard === board) return;
+    if (reduce || !seenBoard || !board || orderOf(seenBoard) === orderOf(board)) return setBoard(seenBoard);
+    setMoving(true);
+    const id = setTimeout(() => setBoard(seenBoard), 40);
+    return () => clearTimeout(id);
+  }, [seenBoard, board, reduce]);
+  useEffect(() => {
+    if (!moving) return;
+    const id = setTimeout(() => setMoving(false), 800);
+    return () => clearTimeout(id);
+  }, [moving]);
+  // the player's own row moved up a place while they watched: felt, once
+  const place = board?.find((r) => r.me)?.place ?? null;
+  const lastPlace = useRef<number | null>(null);
+  useEffect(() => {
+    if (place !== null && lastPlace.current !== null && place < lastPlace.current) feel("drill");
+    lastPlace.current = place;
+  }, [place]);
   // the week reached its target: one of the good moments to ask for an App
   // Store rating (src/rating-ask.ts says whether it may)
   const atTarget = w ? weekAtTarget(w.minutes, w.target) : false;
@@ -99,8 +134,9 @@ export default function MyWeek() {
   }
 
   const entries = w.entries.filter((e) => !gone.has(e.id));
-  const boardTop = Math.max(0, ...w.board.map((r) => r.minutes));
-  const alone = w.board.length <= 1;
+  const rows = board ?? w.board;
+  const boardTop = Math.max(0, ...rows.map((r) => r.minutes));
+  const alone = rows.length <= 1;
   const invite = () => void Share.share(inviteShare(w)).catch(() => undefined);
 
   return (
@@ -130,8 +166,8 @@ export default function MyWeek() {
       <ClockRow />
 
       <View style={styles.ringRow}>
-        <Ring size={132} stroke={10} value={w.target > 0 ? w.minutes / w.target : 0}>
-          <Head size={28}>{fmtDuration(w.minutes)}</Head>
+        <Ring size={132} stroke={10} value={w.target > 0 ? minutes / w.target : 0}>
+          <Head size={28}>{fmtDuration(counted)}</Head>
           <Body dim size={11.5}>{`of ${fmtDuration(w.target)}`}</Body>
         </Ring>
         <View style={{ flex: 1 }}>
@@ -179,8 +215,9 @@ export default function MyWeek() {
         {/* where you stand, and the gap to the next friend */}
         <StandingLine board={w.board} perDay={perDayMinutes(w.target, w.planDays.length)} style={{ marginTop: 6 }} />
         <Card style={{ marginTop: 10, padding: 0 }}>
-          {w.board.map((r, i) => (
-            <View key={r.id}>
+          {rows.map((r, i) => (
+            // a row that passes a friend slides up into its new place
+            <Animated.View key={r.id} layout={moving ? LinearTransition.duration(480).easing(Easing.out(Easing.cubic)) : undefined}>
               {i > 0 ? <Hairline /> : null}
               <PlayerLink id={r.id} you={r.me} first={firstNameOf(r.name)} said={`${r.place}. ${r.me ? "You" : r.name}${r.starred ? `, ${STAR_LABEL}` : ""}. ${r.time}`} style={styles.row}>
                 <Head size={20} style={{ width: 24, color: r.me ? color.bone : color.faint }}>
@@ -197,12 +234,12 @@ export default function MyWeek() {
                   {/* the week side by side: each bar is that player's
                       time against the most anyone on the board trained */}
                   <View style={styles.track}>
-                    <View style={[styles.bar, { width: `${barShare(r.minutes, boardTop) * 100}%` }, r.me ? styles.barMe : null]} />
+                    <Bar share={barShare(r.minutes, boardTop)} me={r.me} still={reduce} />
                   </View>
                 </View>
                 <Head size={20}>{r.time}</Head>
               </PlayerLink>
-            </View>
+            </Animated.View>
           ))}
         </Card>
         {alone ? (
@@ -251,6 +288,21 @@ export default function MyWeek() {
       ) : null}
     </Screen>
   );
+}
+
+// The order of the board, as one word: who is where.
+const orderOf = (rows: readonly { id: string }[]): string => rows.map((r) => r.id).join(",");
+
+// One bar of the friends board: it grows to its length when the board is
+// first drawn, and to its new length when the time behind it changes. The
+// player's own is the gold one.
+function Bar({ share, me, still }: { share: number; me: boolean; still: boolean }) {
+  const w = useSharedValue(still ? share : 0);
+  useEffect(() => {
+    w.value = still ? share : withTiming(share, { duration: 700, easing: Easing.out(Easing.cubic) });
+  }, [share, still, w]);
+  const style = useAnimatedStyle(() => ({ width: `${w.value * 100}%` }));
+  return <Animated.View style={[styles.bar, me ? styles.barMe : null, style]} />;
 }
 
 const styles = StyleSheet.create({

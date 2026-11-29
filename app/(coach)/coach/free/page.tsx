@@ -7,6 +7,7 @@ import { LaunchNumbersCard } from "@/components/elite/LaunchNumbersCard";
 import { ReportsQueue } from "@/components/elite/ReportsQueue";
 import { ClubsAdmin } from "@/components/elite/ClubsAdmin";
 import { LineReports } from "@/components/elite/LineReports";
+import { ClubPhotoReports } from "@/components/elite/ClubPhotoReports";
 import { StarToggle } from "@/components/elite/StarToggle";
 import { WaitlistAdmin } from "@/components/elite/WaitlistAdmin";
 import { TeamsAdmin } from "@/components/elite/TeamsAdmin";
@@ -25,8 +26,9 @@ export const dynamic = "force-dynamic";
 
 // The coach's view of the free app (migration 069): the launch numbers
 // first (is a new player getting going, overall and club by club; left
-// off the page when they cannot be read whole), then reported posts and
-// profile lines first (remove, clear or no action), then the switch that opens or closes free
+// off the page when they cannot be read whole), then reported posts,
+// profile lines and photos, and club photos first (remove, clear or no
+// action), then the switch that opens or closes free
 // sign-up, the link to hand out, the two recommended targets, and
 // everyone who has a free account, each with their aura level and the
 // coaches' star.
@@ -41,7 +43,7 @@ export default async function CoachFreePage() {
   const appVersion = viewer.demo ? NO_APP_VERSION : await getAppVersion();
   const launch = await getLaunchNumbers();
   const openReports =
-    data.reports.length + data.clubReports.length + data.lineReports.length + teams.plans.filter((p) => p.reports.length > 0).length;
+    data.reports.length + data.clubReports.length + data.lineReports.length + data.clubPhotoReports.length + teams.plans.filter((p) => p.reports.length > 0).length;
   const joinedOn = (iso: string) =>
     new Date(iso).toLocaleDateString("en-US", {
       month: "short",
@@ -64,6 +66,8 @@ export default async function CoachFreePage() {
       <ReportsQueue reports={data.reports} />
 
       <LineReports reports={data.lineReports} />
+
+      <ClubPhotoReports reports={data.clubPhotoReports} />
 
       <ClubsAdmin clubs={data.clubs} reports={data.clubReports} appUrl={APP_URL} />
 

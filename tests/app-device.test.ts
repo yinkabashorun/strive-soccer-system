@@ -584,16 +584,17 @@ describe("the free app", () => {
     const post = code(path.join(root, "app/post.tsx"));
     // after a post that went up (the clock's, or a session's photo): never
     // after training added without the clock, which posts nothing
-    expect(post.match(/if \(!prefs\.pushAsked\) \{/g)?.length).toBe(2);
+    expect(post.match(/prefs\.pushAsked \? toFeed\(\) : setAsking\(true\)/g)?.length).toBe(2);
     const typedAdd = post.slice(post.indexOf("async function addTyped()"), post.indexOf("if (asking)"));
     expect(typedAdd).not.toContain("pushAsked");
-    // the ask itself is one shared screen: after the training card when a
-    // post opens one (app/card.tsx), on the post screen when it does not
+    // the ask itself is one shared screen, on the post screen once the post
+    // is up and its moment has played (the reward first, the question
+    // after); whatever the answer, the Friends feed opens after it
     const ask = code(path.join(root, "src/AskNotifications.tsx"));
     expect(ask).toContain("Know the moment your friends post?");
     expect(ask).toContain("turnOnNotifications()");
-    expect(post).toContain("<AskNotifications onDone={() => void leave()} />");
-    expect(code(path.join(root, "app/card.tsx"))).toContain("<AskNotifications onDone={() => void leave()} />");
+    expect(post.match(/<AskNotifications onDone=\{toFeed\} \/>/g)?.length).toBe(2);
+    expect(code(path.join(root, "app/card.tsx"))).not.toContain("AskNotifications");
     // and never from the tabs themselves
     for (const f of pages) expect(code(f), rel(f)).not.toMatch(/turnOnNotifications|requestPermissionsAsync/);
   });
@@ -886,7 +887,9 @@ describe("the social half is built like the training loop", () => {
 
   it("Friends opens on one card with one button until today's post is up", () => {
     // the one button opens the training clock and says where it stands
-    expect(friends).toMatch(/\{f\.unlocked \? \([\s\S]{0,260}<Button quiet label=\{clockLabel\}[\s\S]{0,120}\) : \(\s*<TodayHero/);
+    expect(friends).toMatch(/\{f\.unlocked \? \([\s\S]{0,260}\) : \(\s*<TodayHero/);
+    expect(friends).toMatch(/const again = \(\s*<View[^>]*>\s*<Button quiet label=\{clockLabel\} onPress=\{post\} \/>/);
+    expect(friends.match(/<Button quiet label=\{clockLabel\}/g)?.length).toBe(1);
     expect(friends).toContain("const clockLabel = useClockButton();");
     expect(hero).toContain("<Button label={label} onPress={onPost} />");
     // the card IS the feed's first locked post, so it is not said twice
@@ -904,13 +907,62 @@ describe("the social half is built like the training loop", () => {
 
   it("the first-days list never pushes the photos off the first screen", () => {
     expect(friends).toContain("const listAfterFirstPost = f.friendCount > 0 && feedCards.length > 0;");
-    expect(friends).toContain("{i === 0 && listAfterFirstPost ? firstDays : null}");
+    expect(friends).toContain("{i === extrasAfter && listAfterFirstPost ? firstDays : null}");
+  });
+
+  // Coach Yinka, Nov 28 2026, from build 11: "When I post it should take me
+  // directly to the friends feed where I see my post."
+  it("a post that went up lands on Friends, at the top, on the player's own post", () => {
+    const post = code(path.join(root, "app/post.tsx"));
+    // both posts (the clock's, a finished session's photo) leave the same way
+    expect(post.match(/const toFeed = \(\) => \{\s*markPosted\(\);\s*openFeed\(router\);\s*\};/g)?.length).toBe(2);
+    expect(post.match(/openFeed\(router\);/g)?.length).toBe(2);
+    // the post screen (and a finished session under it) comes off the stack, whichever tab it was opened from
+    const home = code(path.join(root, "src/go-home.ts"));
+    expect(home).toContain('export const FEED = "/(free)/friends" as Href;');
+    expect(home).toMatch(/export function openFeed\([^)]*\): void \{\s*if \(router\.canDismiss\(\)\) router\.dismissAll\(\);\s*router\.navigate\(FEED\);\s*\}/);
+    // Friends takes the note once when it comes into view: the top of the page, and the posts rise in
+    expect(friends).toMatch(/useFocusEffect\(\s*useCallback\(\(\) => \{\s*if \(!takePosted\(\)\) return;\s*scroll\.current\?\.scrollTo\(\{ y: 0, animated: false \}\);\s*setFresh\(Date\.now\(\)\);/);
+    expect(friends).toContain("<Screen onRefresh={refreshFree} scrollRef={scroll}>");
+    expect(friends).toContain("reveal={fresh && i < 4 ? i : undefined}");
+    expect(code(path.join(root, "src/Screen.tsx"))).toContain("ref={scrollRef}");
+    // nothing stands between the player's own post and the first friend's
+    expect(friends).toContain('const extrasAfter = feedCards.length > 1 && feedCards[0].state === "open" && feedCards[0].mine ? 1 : 0;');
+    expect(friends).toContain("{i === extrasAfter && f.unlocked ? again : null}");
+  });
+
+  // "Also, replicate how the be real feed works."
+  it("a post reads the way a BeReal does: who and when, the photo big, the other photo small in its corner, a tap swaps them", () => {
+    const cards = code(path.join(root, "src/FeedCards.tsx"));
+    const open = cards.slice(cards.indexOf("export function OpenPost"));
+    // who and when come first, above the photo; the photo is not inside a box
+    expect(open.indexOf("<PlayerLink")).toBeLessThan(open.indexOf("<View style={[styles.photo, card.mine ? styles.photoMine : null]}>"));
+    expect(cards).toMatch(/open: \{ marginHorizontal: 10 \}/);
+    // a friend's photo is the big one; the player's own is small and centred
+    expect(cards).toMatch(/photoMine: \{[^}]*width: "52%"[^}]*alignSelf: "center"/);
+    // the start photo sits small in the corner, and a tap swaps the two
+    expect(open).toContain("const big = swapped && card.startPhotoUrl ? card.startPhotoUrl : card.photoUrl;");
+    expect(open).toContain("const small = swapped ? card.photoUrl : card.startPhotoUrl;");
+    expect(open).toMatch(/setSwapped\(\(v\) => !v\);/);
+    expect(open).toContain('"The start photo. Swap the two photos"');
+    // a post with one photo has nothing to swap
+    expect(open).toContain("{small ? (");
+    // props are given on the photo, on a friend's post only, and the button pops when given
+    expect(open).toMatch(/\{card\.mine \? null : \(\s*<Animated\.View style=\{\[styles\.propsOnPhoto, popped\]\}>/);
+    expect(open).toMatch(/if \(!before\.on\) \{\s*pop\.value = withSequence\(/);
+    // the player's own post says how many friends gave props, never a button to give them
+    expect(open).toContain('props.count === 1 ? "Props from 1 friend" : `Props from ${props.count} friends`');
+    // after a post each one rises into place; a feed opened any other way stands still
+    expect(open).toContain("if (reveal === undefined) return post;");
+    expect(open).toContain("entering={FadeInDown.delay(120 + reveal * 110).duration(420)}");
+    // nothing on a post counts what was missed or says a player has not trained
+    expect(open).not.toMatch(/has not|hasn't|missed|late\b/i);
   });
 
   it("the friends board shows who is ahead at a glance, and the player's own time is the gold one", () => {
     const week = code(path.join(root, "app/(free)/my-week.tsx"));
-    expect(week).toContain("barShare(r.minutes, boardTop)");
-    expect(week).toMatch(/r\.me \? styles\.barMe : null/);
+    expect(week).toContain("<Bar share={barShare(r.minutes, boardTop)} me={r.me} still={reduce} />");
+    expect(week).toMatch(/me \? styles\.barMe : null/);
     expect(week).toMatch(/barMe: \{ backgroundColor: color\.gold \}/);
   });
 
@@ -1139,7 +1191,8 @@ describe("the words name the person, and the scores come first", () => {
     expect(week.indexOf("{BOARD_TITLE}")).toBeLessThan(week.indexOf("<UpgradeCard"));
     expect(week.indexOf("<StandingLine board={w.board}")).toBeGreaterThan(week.indexOf("{BOARD_TITLE}"));
     expect(week).toContain("<StandingLine board={w.board} perDay={perDayMinutes(w.target, w.planDays.length)}");
-    expect(week.indexOf("<StandingLine board={w.board}")).toBeLessThan(week.indexOf("{w.board.map("));
+    expect(week.indexOf("{rows.map(")).toBeGreaterThan(-1);
+    expect(week.indexOf("<StandingLine board={w.board}")).toBeLessThan(week.indexOf("{rows.map("));
   });
 
   it("Friends says where you stand this week under the date, and a tap starts training", () => {

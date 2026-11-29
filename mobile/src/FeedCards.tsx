@@ -237,7 +237,14 @@ export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: 
     );
     // just posted: your post lands first, the friends' posts rise in after it
     if (reveal === undefined || reduce) return mine;
-    return <Animated.View entering={FadeInDown.springify().damping(15).stiffness(170)}>{mine}</Animated.View>;
+    // just posted: the card lands, and its edge glows gold once (an earned
+    // moment), then settles to the plain hairline
+    return (
+      <Animated.View entering={FadeInDown.springify().damping(15).stiffness(170)}>
+        {mine}
+        <PostedGlow />
+      </Animated.View>
+    );
   }
 
   const givers = card.propsBy ?? [];
@@ -388,6 +395,16 @@ function PropsStamp({ still }: { still: boolean }) {
   );
 }
 
+// The gold edge on your own post the moment it lands: in fast, out slow.
+function PostedGlow() {
+  const g = useSharedValue(0);
+  useEffect(() => {
+    g.value = withDelay(220, withSequence(withTiming(1, { duration: 260 }), withTiming(0, { duration: 1100, easing: Easing.out(Easing.quad) })));
+  }, [g]);
+  const style = useAnimatedStyle(() => ({ opacity: g.value }));
+  return <Animated.View pointerEvents="none" style={[styles.mineGlow, style]} />;
+}
+
 // Dark only under the words on the photo: the rest of it is left as taken.
 const POST_SHADE: [number, number][] = [
   [0.55, 0],
@@ -451,6 +468,7 @@ const styles = StyleSheet.create({
   mineThumb: { width: 104, aspectRatio: 4 / 5, borderRadius: 16, overflow: "hidden", backgroundColor: color.fill2 },
   mineInset: { position: "absolute", left: 6, top: 6, width: "34%", aspectRatio: 4 / 5, borderRadius: 8, overflow: "hidden", borderWidth: 1.5, borderColor: color.black, backgroundColor: color.fill2 },
   mineTop: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
+  mineGlow: { position: "absolute", left: 14, right: 14, top: 0, bottom: 0, borderRadius: radius.card, borderWidth: 1.5, borderColor: color.gold },
   stamp: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
   onPhoto: { position: "absolute", left: 16, bottom: 14 },
   // the start photo, small, in the corner of the finish photo

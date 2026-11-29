@@ -362,5 +362,18 @@
     "bytes": 4313591,
     "hdr": false,
     "sourceHadAudio": true
+  },
+  {
+    "slug": "neymar-feint-course",
+    "title": "Neymar Feint (course page)",
+    "source": "https://files.manuscdn.com/user_upload_by_module/session_file/310519663373072550/oFUpYSVfdHkZMtUl.MP4",
+    "file": "/drills/neymar-feint-course.mp4",
+    "poster": "/drills/posters/neymar-feint-course.jpg",
+    "width": 720,
+    "height": 1280,
+    "seconds": 10.67,
+    "bytes": 1352893,
+    "hdr": false,
+    "sourceHadAudio": true
   }
 ]

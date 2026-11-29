@@ -230,7 +230,13 @@ describe("the star and the member card", () => {
   it("the star springs in on a player's own profile card, and nowhere else", () => {
     const avatar = code("mobile/src/Avatar.tsx");
     expect(avatar).toContain("if (!pop) return star;");
-    expect(avatar).toContain("entering={ZoomIn.springify().damping(8).stiffness(190).delay(450)}");
+    // Nov 29 2026, the film's star: it arrives after the level ring has
+    // closed, pulses once more to 1.3 and glows (a drawn light, never a
+    // shadow); with Reduce Motion it is simply there
+    expect(avatar).toContain("return <PoppingStar size={size}>{star}</PoppingStar>;");
+    expect(avatar).toContain("withTiming(1.3, { duration: B.pulse");
+    expect(avatar).toMatch(/if \(reduce\) \{\s*s\.value = 1;\s*glow\.value = 0;\s*return;/);
+    expect(avatar).toContain('RadialGradient id="starGlow"');
     expect(code("mobile/app/player/[id].tsx")).toContain("{p.starred ? <Star size={16} pop /> : null}");
     expect(code("mobile/app/(free)/me.tsx")).toContain("{y?.starred ? <Star size={16} pop /> : null}");
     // a star in a list, on a post or on a board is just drawn

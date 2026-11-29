@@ -1138,7 +1138,8 @@ describe("the social half is built like the training loop", () => {
     // words are the server's, and it sends them to nobody else
     expect(parts).toContain("{aura.next ? (");
     expect(page).toContain("<LevelBar aura={p.aura} />");
-    expect(page).toContain("<TwoNumbers weekMinutes={p.weekMinutes} allMinutes={p.allMinutes} mine={p.you} />");
+    // the two numbers count up to their real values (the film's profile)
+    expect(page).toContain("<TwoNumbers weekMinutes={p.weekMinutes} allMinutes={p.allMinutes} mine={p.you} count />");
     // one menu, the iPhone's own sheet; the player is never told
     expect(page).toContain("is never told about a report, a removal or a block.");
     for (const label of ['"Report the profile photo"', '"Report the Playing for line"', '"Remove from my friends"', "`Block ${first}`"]) {

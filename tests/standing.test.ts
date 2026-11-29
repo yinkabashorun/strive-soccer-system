@@ -72,7 +72,9 @@ describe("a session is the player's own, and beating means passing", () => {
 });
 
 describe("the words", () => {
-  it("say what happened in his words: the fact, then the teammate's jab", () => {
+  // Nov 29 2026, Coach Yinka: the jab question was "cringe": only the pass
+  // stings, so the words say the pass, never ask the reader anything.
+  it("say the pass plainly: who is in front of you this week, and what did it", () => {
     const one = friendPassedNotice({ first: "Nico", minutes: 45, nyDate: "2026-11-27", to: "u9" });
     expect({ title: one.title, path: one.path, key: one.key }).toEqual({
       title: "Nico just passed you",
@@ -80,17 +82,21 @@ describe("the words", () => {
       key: "friend_passed:2026-11-27",
     });
     // a mix of three (the voice guide, moment 1), held still by who and the day
-    expect(passedBodies(45)).toEqual([
-      "Trained 45m just now. You good with that?",
-      "45m just now. You letting that stand?",
-      "Put in 45m just now. Let's go.",
+    expect(passedBodies(45, "Nico")).toEqual([
+      "45m today put Nico ahead of you this week.",
+      "Nico is in front of you on this week's board now.",
+      "Nico moved past you this week with 45m today.",
     ]);
-    expect(passedBodies(45)).toContain(one.body);
+    expect(passedBodies(45, "Nico")).toContain(one.body);
     expect(friendPassedNotice({ first: "Nico", minutes: 45, nyDate: "2026-11-27", to: "u9" }).body).toBe(one.body);
-    expect(passedBodies(75)[0]).toBe("Trained 1h 15m just now. You good with that?");
-    expect(passedBodies(0)[0]).toBe("Trained 1m just now. You good with that?");
-    // the cold slogan is the version that makes him turn notifications off
-    expect(passedBody(45)).not.toMatch(/your move/i);
+    expect(passedBodies(75, "Nico")[0]).toBe("1h 15m today put Nico ahead of you this week.");
+    expect(passedBodies(0, "Nico")[0]).toBe("1m today put Nico ahead of you this week.");
+    for (const b of passedBodies(45, "Nico")) {
+      // no question at the reader, no cold slogan, about the pass every time
+      expect(b).not.toMatch(/\?|your move|good with that|letting that stand/i);
+      expect(b).toMatch(/ahead of you|in front of you|past you/);
+    }
+    expect(passedBody(45, "Nico")).not.toMatch(/your move/i);
   });
   it("no order, no sale, nothing missed, no shouting, and it names the friend", () => {
     for (const [minutes, to] of [1, 45, 150].flatMap((m) => ["a", "b", "c", "d", "e"].map((to) => [m, to] as const))) {

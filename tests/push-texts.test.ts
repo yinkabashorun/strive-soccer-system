@@ -111,9 +111,8 @@ const EVERY_NOTICE: Record<string, Notice> = {
   "reminder, one drill to go": reminderNotice({ ...facts, drillsLeft: 1 }),
   "reminder, last session of the week": reminderNotice({ ...facts, session: 4, lastOpen: true }),
   "reminders paused": remindersPausedNotice({ nyDate: "2026-11-24" }),
-  "friend posted": friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "training", minutes: 75, mine: 20, to: postTo(3, 0) }),
-  "friend posted, on the come up": friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "training", minutes: 75, mine: 20, to: postTo(3, 1) }),
-  "friend posted, outworking you": friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "training", minutes: 75, mine: 20, to: postTo(3, 2) }),
+  "friend posted": friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "training", minutes: 75, mine: 20, to: postTo(2, 0) }),
+  "friend posted, on the come up": friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "training", minutes: 75, mine: 20, to: postTo(2, 1) }),
   "friend posted, gym": friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "gym", minutes: 45, to: postTo(1, 0) }),
   "friend posted, no length read": friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "training", minutes: 0, to: postTo(1, 0) }),
   "friend passed you": friendPassedNotice({ first: "Kai", minutes: 45, nyDate: "2026-11-24", to: passedTo(0) }),
@@ -279,33 +278,34 @@ describe("the list: every notice, word for word", () => {
     // the number is the hook (voice guide, moment 5)
     expect(words(EVERY_NOTICE["friend posted"])).toEqual({
       title: "Kai's getting work in",
-      body: "1h 15m today. You training today?",
+      body: "1h 15m today. Let's work.",
       path: "/log",
       key: "friend_post:2026-11-24",
     });
-    expect(words(EVERY_NOTICE["friend posted, on the come up"])).toMatchObject({ title: "Kai is on the come up", body: "1h 15m today. Let's work." });
-    expect(words(EVERY_NOTICE["friend posted, outworking you"])).toMatchObject({ title: "Kai is outworking you today", body: "1h 15m. Let's go." });
-    expect(words(EVERY_NOTICE["friend posted, gym"])).toMatchObject({ title: "Kai's getting work in", body: "45m in the gym today. You training today?" });
-    expect(words(EVERY_NOTICE["friend posted, no length read"])).toMatchObject({ title: "Kai's getting work in", body: "You training today?" });
-    // "outworking you" only to a receiver who has done less today
-    for (const mine of [75, 90, null, undefined]) {
+    expect(words(EVERY_NOTICE["friend posted, on the come up"])).toMatchObject({ title: "Kai is on the come up", body: "1h 15m today. Let's go." });
+    expect(words(EVERY_NOTICE["friend posted, gym"])).toMatchObject({ title: "Kai's getting work in", body: "45m in the gym today. Let's work." });
+    expect(words(EVERY_NOTICE["friend posted, no length read"])).toMatchObject({ title: "Kai's getting work in", body: "Let's work." });
+    // Nov 29 2026, Coach Yinka: a friend training is never a jab at you.
+    // No question, no "outworking you", whatever the receiver did today.
+    for (const mine of [0, 20, 75, 90, null, undefined]) {
       for (let k = 0; k < 60; k++) {
-        expect(friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "training", minutes: 75, mine, to: `p${k}` }).title).not.toMatch(/outworking/);
+        const n = friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "training", minutes: 75, mine, to: `p${k}` });
+        expect(`${n.title} ${n.body}`).not.toMatch(/outworking|\?/);
       }
     }
     for (const n of Object.values(EVERY_NOTICE)) expect(n.body).not.toMatch(/opens when you post/);
     // a friend's own timed training put them in front on the friends board
-    // (Coach Yinka's yes, Nov 27 2026), in the words he picked in the copy
-    // quiz: the fact, then the teammate's jab
+    // (Coach Yinka's yes, Nov 27 2026); the words say the pass, never ask
+    // the reader anything (his Nov 29 2026 correction)
     expect(words(EVERY_NOTICE["friend passed you"])).toEqual({
       title: "Kai just passed you",
-      body: "Trained 45m just now. You good with that?",
+      body: "45m today put Kai ahead of you this week.",
       path: "/log",
       key: "friend_passed:2026-11-24",
     });
-    expect(EVERY_NOTICE["friend passed you, letting it stand"].body).toBe("45m just now. You letting that stand?");
-    expect(EVERY_NOTICE["friend passed you, put in"].body).toBe("Put in 45m just now. Let's go.");
-    expect(EVERY_NOTICE["friend passed you, a long one"].body).toBe("Trained 1h 30m just now. You good with that?");
+    expect(EVERY_NOTICE["friend passed you, letting it stand"].body).toBe("Kai is in front of you on this week's board now.");
+    expect(EVERY_NOTICE["friend passed you, put in"].body).toBe("Kai moved past you this week with 45m today.");
+    expect(EVERY_NOTICE["friend passed you, a long one"].body).toBe("1h 30m today put Kai ahead of you this week.");
     expect(words(EVERY_NOTICE.props)).toEqual({
       title: "Kai gave you props",
       body: "On your training post.",

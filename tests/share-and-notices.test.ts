@@ -195,7 +195,7 @@ describe("the words", () => {
     // and the number is the hook (the voice guide, moment 5)
     expect({ title: posted.title, body: posted.body, path: posted.path }).toEqual({
       title: "Diego's getting work in",
-      body: "1h 15m in the gym today. You training today?",
+      body: "1h 15m in the gym today. Let's work.",
       path: "/log",
     });
     expect({ title: props.title, body: props.body, path: props.path }).toEqual({

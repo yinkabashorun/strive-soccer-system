@@ -850,11 +850,20 @@ describe("the offer", () => {
     expect(buttons.filter((b) => /\bquiet\b/.test(b)).map((b) => /label=\{(o\.[\w.]+)\}/.exec(b)?.[1])).toEqual(["o.parent.label"]);
     expect(offer).not.toMatch(/countdown|left today|spots|guarantee|\d+% off|testimonial/i);
   });
-  it("opens the checkout in the sheet over the app, then asks the server what happened", () => {
-    expect(offer).toContain("await openLink(res.url);");
-    expect(offer.indexOf("await openLink(res.url);")).toBeLessThan(offer.indexOf("await confirmUpgrade()"));
-    expect(offer.indexOf("await confirmUpgrade()")).toBeLessThan(offer.indexOf("await rereadMe();"));
-    expect(offer).not.toMatch(/Linking\.openURL/);
+  // Nov 29 2026, his "have it open in safari": the purchase happens outside
+  // the app (Apple 3.1.1(a), United States), and coming back checks it.
+  it("opens the checkout in Safari, then asks the server what happened when the player comes back", () => {
+    expect(offer).toContain("await openInSafari(res.url);");
+    expect(offer).not.toMatch(/openLink\(res\.url\)|WebBrowser/);
+    expect(offer).toMatch(/AppState\.addEventListener\("change"[\s\S]{0,80}"active"[\s\S]{0,40}checkBack\(\)/);
+    const back = offer.slice(offer.indexOf("async function checkBack()"));
+    expect(back.indexOf("await confirmUpgrade()")).toBeLessThan(back.indexOf("await rereadMe()"));
+    expect(offer).toContain("{SAFARI_LINE}");
+    const links = code(path.join(root, "src/links.ts"));
+    expect(links).toMatch(/export function openInSafari\(url: string\)[^}]*if \(!isHttps\(url\)\) return Promise\.resolve\(\);[^}]*Linking\.openURL\(url\)/);
+    // Safari is for the purchase only: every other page of ours stays in the sheet
+    const users = sources.filter((f) => code(f).includes("openInSafari(")).map(rel);
+    expect(users.sort()).toEqual(["app/offer.tsx", "src/links.ts"]);
   });
 });
 

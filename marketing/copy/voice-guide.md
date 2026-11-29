@@ -5,8 +5,8 @@ Draft, Nov 28 2026. Built from Coach Yinka's answers to the ten moments in
 
 ## In one line
 
-A teammate who is a year ahead of you. Hypes the work, calls you out with a
-question, never sounds like a brand. His own short version of the app:
+A teammate who is a year ahead of you. Hypes the work, says it plainly when
+someone passes you, never sounds like a brand. His own short version of the app:
 "Strava for ballers" (said out loud, in DMs and captions; never in the App
 Store listing, the app's name or paid ads).
 
@@ -19,7 +19,14 @@ Store listing, the app's name or paid ads).
    numbers in a row read as spam.
 3. **Say the names.** The friend, the player's club, the other club.
 4. **Two shapes work.**
-   - The fact, then a question: "Trained 45m just now. You good with that?"
+   - The fact, then a question: RETIRED Nov 29 2026 (Coach Yinka: "Trained
+     45m just now. You good with that?" is "cringe and starting a weird
+     culture. nobody has a problem if their friend trains, the only
+     problem would be when their friend passes them"). A friend training
+     is good news, said with the number and a rally. The only line with
+     an edge is when a friend PASSES you, and it says the pass plainly:
+     "45m today put Nico ahead of you this week." Never a question aimed
+     at the reader about a friend's training.
    - The hard fact, then the rally: "You're getting outworked by Haymarket
      08s. Let's go."
 5. **A jab needs a real name and a real number**, and it is aimed at the
@@ -65,8 +72,9 @@ months" is not used until Coach Yinka says what it counts.
 
 Each moment shows the lines it rotates through.
 
-1. **A friend passed you (push).** "Nico just passed you" / "Trained 45m
-   just now. You good with that?"
+1. **A friend passed you (push).** "Nico just passed you" / "45m today put
+   Nico ahead of you this week." · "Nico is in front of you on this week's
+   board now." · "Nico moved past you this week with 45m today."
 2. **You just posted.** "45 minutes locked in. Excellent work." · "Posted.
    Keep outworking the competition." · when it is true: "45 minutes in. You
    just passed Nico."
@@ -77,8 +85,9 @@ Each moment shows the lines it rotates through.
    need, not what's comfortable." then "A week built around your weak
    foot."
 5. **A friend posted (push).** "Diego's getting work in" / "1h 15m today.
-   You training today?" · "Diego is outworking you today" / "1h 15m. Let's
-   go."
+   Let's work." · "Diego is on the come up" / "1h 15m today. Let's go."
+   (No question and no "outworking you": a friend training is not a jab,
+   Nov 29 2026.)
 6. **The invite a player sends.** "Bet you can't outwork me this week. Get
    on Strive Elite. Code: KAI123" · "Let's grind on Strive Elite. Code:
    KAI123"

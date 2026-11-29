@@ -6,12 +6,12 @@ import { STAR_LABEL } from "@shared/tracker";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { blockPlayer, refreshFree, removeFriend, reportProfile, useProfile } from "@/api/free";
 import { refreshClubs } from "@/api/clubs";
-import { Avatar, Star } from "@/Avatar";
+import { Star } from "@/Avatar";
 import { feel, sfx } from "@/feel";
-import { ClubRow, LevelBar, PostGrid, TwoNumbers } from "@/ProfileParts";
+import { ClubRow, LevelBar, LevelRing, PostGrid, TwoNumbers } from "@/ProfileParts";
 import { useBelowClock } from "@/Screen";
 import { choose } from "@/sheet";
-import { Body, Button, Card, Head, Icon, Label, MetalFill, Press, Ring, Skeleton } from "@/ui";
+import { Body, Button, Card, Head, Icon, Label, MetalFill, Press, Skeleton } from "@/ui";
 import { color } from "@/theme";
 import { usePropsTap } from "@/use-props";
 
@@ -166,9 +166,8 @@ export default function Player() {
         <>
           <Card style={styles.card}>
             <View style={styles.who}>
-              <Ring size={104} stroke={5} value={p.aura.progress}>
-                <Avatar uri={p.photo} initials={p.initials} size={88} />
-              </Ring>
+              {/* the film's ring: it closes, then the level pops onto its foot */}
+              <LevelRing aura={p.aura} photo={p.photo} initials={p.initials} />
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }} accessible accessibilityLabel={p.starred ? `${p.name}. ${STAR_LABEL}` : p.name}>
                   <Head size={28} numberOfLines={1}>
@@ -194,7 +193,7 @@ export default function Player() {
               </View>
             </View>
             <LevelBar aura={p.aura} />
-            <TwoNumbers weekMinutes={p.weekMinutes} allMinutes={p.allMinutes} mine={p.you} />
+            <TwoNumbers weekMinutes={p.weekMinutes} allMinutes={p.allMinutes} mine={p.you} count />
           </Card>
 
           {p.propsPost && !p.you ? (
@@ -221,7 +220,7 @@ export default function Player() {
           ) : null}
 
           <ClubRow clubs={p.clubs} />
-          <PostGrid posts={p.posts} first={p.first} mine={p.you} />
+          <PostGrid posts={p.posts} first={p.first} mine={p.you} lead />
         </>
       )}
     </ScrollView>

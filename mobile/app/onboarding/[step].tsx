@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
-import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -37,6 +36,8 @@ import { FormScreen, useRevealOnFocus } from "@/FormScreen";
 import { MEDIA_BASE } from "@/config";
 import { tick } from "@/feel";
 import { useDraft } from "@/quiz-draft";
+import { PICK_WAIT } from "@/film-motion";
+import { PhotoTiles, QuizSegments } from "@/PhotoTiles";
 import { isStep, nextStepId, quizStepIds, stepPosition } from "@/quiz-steps";
 import { Body, Button, Eyebrow, Head, Icon, Label, Press } from "@/ui";
 import { color, font } from "@/theme";
@@ -130,11 +131,12 @@ export default function QuizStep() {
   }
 
   // A tap is the answer: a light tick and the next question comes up.
-  // On the last screen the tap only answers; Finish saves it.
-  function pick(patch: Partial<FreeAnswers>) {
+  // On the last screen the tap only answers; Finish saves it. A photo
+  // tile holds a moment longer, so the tick springing in is seen.
+  function pick(patch: Partial<FreeAnswers>, wait: number = PICK_WAIT.plain) {
     tick();
     set(patch);
-    if (!last) setTimeout(() => next(), 180);
+    if (!last) setTimeout(() => next(), wait);
   }
 
   const ready = readyAt(id);
@@ -151,7 +153,7 @@ export default function QuizStep() {
               <Icon name="back" />
             </Press>
             <View style={styles.progress} accessible accessibilityLabel={`Question ${index + 1} of ${total}`}>
-              <View style={[styles.progressFill, { width: `${((index + 1) / total) * 100}%` }]} />
+              <QuizSegments index={index} total={total} />
             </View>
           </View>
       }
@@ -198,10 +200,9 @@ function NextButton({ ready, last, skip, busy, onNext }: { ready: boolean; last:
   return <Button label={last ? "Finish" : skip ? "Skip" : "Next"} busy={busy} disabled={!ready} onPress={onNext} />;
 }
 
-function Choice({ label, line, on, onPress, image }: { label: string; line?: string; on: boolean; onPress: () => void; image?: string }) {
+function Choice({ label, line, on, onPress }: { label: string; line?: string; on: boolean; onPress: () => void }) {
   return (
-    <Press onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={label} style={[styles.choice, image ? styles.tile : null, on ? styles.choiceOn : null]}>
-      {image ? <Image source={{ uri: image }} style={[StyleSheet.absoluteFill, { opacity: 0.5 }]} contentFit="cover" /> : null}
+    <Press onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={label} style={[styles.choice, on ? styles.choiceOn : null]}>
       <View style={{ flex: 1 }}>
         <Label size={17}>{label}</Label>
         {line ? (
@@ -219,7 +220,7 @@ function Choice({ label, line, on, onPress, image }: { label: string; line?: str
   );
 }
 
-function Answers({ id, a, pick, set }: { id: QuizStepId | FreeStepId; a: FreeAnswers; pick: (p: Partial<FreeAnswers>) => void; set: (p: Partial<FreeAnswers>) => void }) {
+function Answers({ id, a, pick, set }: { id: QuizStepId | FreeStepId; a: FreeAnswers; pick: (p: Partial<FreeAnswers>, wait?: number) => void; set: (p: Partial<FreeAnswers>) => void }) {
   switch (id) {
     // the free quiz's own two questions (lib/elite/free-intake.ts)
     case "grade":
@@ -288,12 +289,13 @@ function Answers({ id, a, pick, set }: { id: QuizStepId | FreeStepId; a: FreeAns
         </View>
       );
     case "space":
+      // the picture question: photo tiles two across, as the film draws it
       return (
-        <View style={{ gap: 10 }}>
-          {SPACES.map((s) => (
-            <Choice key={s.id} label={s.label} line={s.line} image={`${MEDIA_BASE}${s.image}`} on={a.space === s.id} onPress={() => pick({ space: s.id })} />
-          ))}
-        </View>
+        <PhotoTiles
+          choices={SPACES.map((s) => ({ id: s.id, label: s.label, line: s.line, image: `${MEDIA_BASE}${s.image}` }))}
+          picked={a.space}
+          onPick={(space) => pick({ space: space as (typeof SPACES)[number]["id"] }, PICK_WAIT.photo)}
+        />
       );
     case "nearby":
       return (
@@ -394,10 +396,9 @@ const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: color.black },
   head: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14 },
   back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  progress: { flex: 1, height: 4, borderRadius: 2, backgroundColor: color.fill2, overflow: "hidden", marginRight: 10 },
-  progressFill: { height: 4, backgroundColor: color.bone },
+  // the progress in segments, one per question (src/PhotoTiles.tsx QuizSegments)
+  progress: { flex: 1, flexDirection: "row", minHeight: 44, alignItems: "center" },
   choice: { minHeight: 60, borderRadius: 18, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line, paddingHorizontal: 18, paddingVertical: 14, flexDirection: "row", alignItems: "center", overflow: "hidden" },
-  tile: { minHeight: 120, alignItems: "flex-end" },
   choiceOn: { borderColor: color.bone, borderWidth: 2 },
   tickOn: { width: 26, height: 26, borderRadius: 13, backgroundColor: color.bone, alignItems: "center", justifyContent: "center" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },

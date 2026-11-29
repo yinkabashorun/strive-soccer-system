@@ -1440,3 +1440,78 @@ describe("counting up, rising, popping", () => {
   });
 });
 
+
+// The film's moments (Nov 29 2026): marketing/app-redesign/film/film.src.js.
+describe("the film's moments", () => {
+  it("the overshoot passes home a little and lands exactly on it", async () => {
+    const { backOut } = await import("@/film-motion");
+    expect(backOut(0)).toBeCloseTo(0, 6);
+    expect(backOut(1)).toBe(1);
+    const peak = Math.max(...Array.from({ length: 101 }, (_, i) => backOut(i / 100)));
+    expect(peak).toBeGreaterThan(1.05);
+    expect(peak).toBeLessThan(1.2);
+  });
+  it("the drop's cards rise 40 points from 96%, 130 ms apart, over 620 ms", async () => {
+    const { DROP_CARD, dropCardDelay, dropCardLands, dropRise } = await import("@/film-motion");
+    expect(DROP_CARD).toMatchObject({ gap: 130, rise: 620, lift: 40, from: 0.96 });
+    expect(dropCardDelay(1) - dropCardDelay(0)).toBe(130);
+    expect(dropCardLands(2)).toBeGreaterThan(dropCardDelay(2));
+    expect(dropRise(0)).toEqual({ opacity: 0, translateY: 40, scale: 0.96 });
+    expect(dropRise(1)).toEqual({ opacity: 1, translateY: 0, scale: 1 });
+    // past home on the way: above its place and a touch large
+    expect(dropRise(0.6).translateY).toBeLessThan(0);
+    expect(dropRise(0.6).scale).toBeGreaterThan(1);
+  });
+  it("the week's focus is gold only when the line ends on the player's own words for it", async () => {
+    const { dropLineParts } = await import("@/film-motion");
+    expect(dropLineParts("Four sessions. This week goes after your weak foot and first touch.")).toEqual({
+      plain: "Four sessions. This week goes after ",
+      gold: "your weak foot and first touch.",
+    });
+    expect(dropLineParts("Six sessions. This week is built around your game.").gold).toBe("your game.");
+    // anything else is plain, nothing guessed
+    expect(dropLineParts("Four sessions. Built from your answers and how your training goes.")).toEqual({
+      plain: "Four sessions. Built from your answers and how your training goes.",
+      gold: "",
+    });
+    expect(dropLineParts("Four sessions. Back to the pillars: ball mastery, passing.").gold).toBe("");
+    expect(dropLineParts("").gold).toBe("");
+  });
+  it("the quiz's photo tiles sit two across, sized to the phone, and the others step back once one is picked", async () => {
+    const { photoTileSize, tileLook, segments, PICK_WAIT } = await import("@/film-motion");
+    const s = photoTileSize(393);
+    expect(s.width * 2 + 10 + 48).toBeLessThanOrEqual(393);
+    expect(s.height).toBeGreaterThanOrEqual(200);
+    expect(s.height).toBeLessThanOrEqual(240);
+    expect(photoTileSize(320).height).toBeGreaterThanOrEqual(170);
+    expect(photoTileSize(1024).height).toBe(240);
+    // one row of two has the room to stand taller, never past 280
+    expect(photoTileSize(393, 24, 10, 2).height).toBeGreaterThan(s.height);
+    expect(photoTileSize(1024, 24, 10, 2).height).toBe(280);
+    expect(tileLook(false, false)).toEqual({ opacity: 1, scale: 1 });
+    expect(tileLook(true, true)).toEqual({ opacity: 1, scale: 1 });
+    expect(tileLook(false, true)).toEqual({ opacity: 0.28, scale: 0.97 });
+    expect(PICK_WAIT.photo).toBeGreaterThan(PICK_WAIT.plain);
+    expect(segments(2, 5)).toEqual(["done", "done", "now", "next", "next"]);
+    expect(segments(0, 0)).toEqual(["now"]);
+  });
+  it("a profile's level pill and the latest photo's words are the real ones", async () => {
+    const { levelPill, postStamp, dayWord, PROFILE_BEATS } = await import("@/film-motion");
+    expect(levelPill(5)).toBe("LVL 5");
+    expect(levelPill(0)).toBe("LVL 1");
+    expect(postStamp("training", "2026-11-29", "2026-11-29")).toBe("Training · Today");
+    expect(postStamp("gym", "2026-11-28", "2026-11-29")).toBe("Gym · Yesterday");
+    expect(dayWord("2026-11-25", "2026-11-29")).toBe("Wed");
+    expect(dayWord("2026-11-16", "2026-11-29")).toBe("Nov 16");
+    expect(postStamp("training", "not a day", "2026-11-29")).toBe("Training");
+    // the star comes after the ring has closed, the pill as it closes
+    expect(PROFILE_BEATS.star).toBeGreaterThan(PROFILE_BEATS.ring);
+    expect(PROFILE_BEATS.pill).toBeLessThanOrEqual(PROFILE_BEATS.ring);
+  });
+  it("the medals catch the card's light after it has crossed, one after another", async () => {
+    const { MEDAL_SHINE, medalShineAt } = await import("@/film-motion");
+    // the card's band: 350 ms in, 1100 ms across (src/MemberCard.tsx)
+    expect(medalShineAt(0)).toBeGreaterThanOrEqual(350 + 1100 - 300);
+    expect(medalShineAt(2) - medalShineAt(1)).toBe(MEDAL_SHINE.gap);
+  });
+});

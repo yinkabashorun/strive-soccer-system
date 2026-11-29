@@ -21,9 +21,10 @@ export const FIVE_V_FIVE = {
   coverage: "@yslofficial", // the event is picked up by YSL Official
   earlyBird: 450,
   standard: 550,
-  // Early bird ends the instant Dec 2 starts in New York (moved from
-  // Nov 26 on Coach Yinka's word Nov 23: "put early bird december 1st").
-  earlyBirdEndsIso: nyLocalToIso("2026-12-02", "00:00"),
+  // Early bird ends the instant Dec 5 starts in New York (Nov 26 at first,
+  // then Dec 2 on Nov 23, then Dec 5 on Coach Yinka's word Nov 28: "Push
+  // the early bird to Dec 4th").
+  earlyBirdEndsIso: nyLocalToIso("2026-12-05", "00:00"),
   // Final deadline: the whole of Dec 5 counts, so it closes as Dec 6 starts.
   registrationClosesIso: nyLocalToIso("2026-12-06", "00:00"),
   dmWord: "5V5",
@@ -42,7 +43,8 @@ export const FIVE_V_FIVE = {
   registrationForm: "https://api.leadconnectorhq.com/widget/form/lHiFBnSdihwHaGDbeOBO",
   // From his form (read Nov 19): max 9 players, all 21 and under, two
   // jerseys of contrasting colors.
-  rosterMax: 9,
+  // Raised to 10 on Coach Yinka's word Nov 28: "Max 10 players per team".
+  rosterMax: 10,
   maxAge: 21,
 } as const;
 

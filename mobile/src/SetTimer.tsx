@@ -1,16 +1,38 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import Animated, {
+  Easing,
+  FadeIn,
+  FadeOut,
+  ReduceMotion,
+  SlideInDown,
+  SlideOutDown,
+  cancelAnimation,
+  useAnimatedProps,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
+import Svg, { Circle, Defs, LinearGradient, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { clock, planKey, planLine, skipLabel, stepSeconds, timerNext, timerStart, type RepsPlan, type TimerStep } from "@shared/set-timer";
 import { cue, feel } from "./feel";
-import { Body, Button, Head, Eyebrow, Ring } from "./ui";
-import { color } from "./theme";
+import { TIMER_BEATS, timerRingTarget } from "./session-moment";
+import { Body, Button, Head, Eyebrow, MetalFill } from "./ui";
+import { color, metal } from "./theme";
 
 // The drill's sets, timed (approved mock v4, screen 3): the website's own
 // rules (lib/elite/set-timer.ts) walk the sets, a tone and a felt tap at
 // every change. It never ticks the drill for the player and never invents a
 // time the coach did not write.
+//
+// The film's sheet (film.src.js scene 7): it rises from the bottom over the
+// drill and drops back when closed, on a dark gold light; the ring drains
+// smoothly through each step, sets already done are metal, and in the last
+// three seconds of a step the number beats once a second with the tick.
+// Reduce Motion: the sheet fades, the number does not beat.
 const WORD: Record<TimerStep["phase"], string> = {
   ready: "Get ready",
   work: "Go",
@@ -21,6 +43,8 @@ const WORD: Record<TimerStep["phase"], string> = {
 
 export function SetTimer({ plan, name, onClose }: { plan: RepsPlan; name: string; onClose: () => void }) {
   const insets = useSafeAreaInsets();
+  const reduce = useReducedMotion();
+  const beat = useSharedValue(1);
   const [step, setStep] = useState<TimerStep>(() => timerStart(plan));
   const [endsAt, setEndsAt] = useState<number | null>(null);
   const [pausedLeft, setPausedLeft] = useState<number | null>(null);
@@ -60,7 +84,7 @@ export function SetTimer({ plan, name, onClose }: { plan: RepsPlan; name: string
 
   useEffect(() => {
     if (endsAt === null || pausedLeft !== null) return;
-    const id = setInterval(() => setNow(Date.now()), 200);
+    const id = setInterval(() => setNow(Date.now()), 100);
     return () => clearInterval(id);
   }, [endsAt, pausedLeft]);
 
@@ -73,14 +97,20 @@ export function SetTimer({ plan, name, onClose }: { plan: RepsPlan; name: string
     if (whole <= 3 && whole >= 1 && lastTick.current !== whole) {
       lastTick.current = whole;
       cue("tick");
+      // the number beats with the tick
+      if (!reduce) beat.value = withSequence(withTiming(TIMER_BEATS.beat, { duration: 90 }), withTiming(1, { duration: 260, easing: Easing.out(Easing.quad) }));
     }
     if (left <= 0) enter(timerNext(plan, step));
-  }, [left, pausedLeft, enter, plan, step]);
+  }, [left, pausedLeft, enter, plan, step, reduce, beat]);
 
   const waiting = left === null && step.phase !== "done";
   // a rest, and the short count before a set, can always be cut short
   const skip = skipLabel(step);
-  const value = total && left !== null ? left / total : step.phase === "done" ? 1 : 0;
+  // where the ring stands, and where it runs to: worked out when the step
+  // starts, pauses or resumes, never on each tick of the clock
+  const paused = pausedLeft !== null;
+  const ring = timerRingTarget(step.phase, total, paused ? pausedLeft : endsAt === null ? null : Math.max(0, (endsAt - Date.now()) / 1000), paused);
+  const beatStyle = useAnimatedStyle(() => ({ transform: [{ scale: beat.value }] }));
   const after =
     step.phase === "work" && step.set < plan.sets
       ? plan.restSec
@@ -95,7 +125,12 @@ export function SetTimer({ plan, name, onClose }: { plan: RepsPlan; name: string
             : "";
 
   return (
-    <Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(200)} style={[StyleSheet.absoluteFill, styles.wrap]}>
+    <Animated.View
+      entering={reduce ? FadeIn.duration(250) : SlideInDown.duration(TIMER_BEATS.up).easing(Easing.out(Easing.cubic))}
+      exiting={reduce ? FadeOut.duration(200) : SlideOutDown.duration(TIMER_BEATS.down).easing(Easing.in(Easing.cubic))}
+      style={[StyleSheet.absoluteFill, styles.wrap]}
+    >
+      <Glow />
       <View style={{ alignItems: "center", marginTop: insets.top + 60, paddingHorizontal: 24 }}>
         <Head size={24} style={{ textAlign: "center" }} numberOfLines={2}>
           {name}
@@ -105,22 +140,22 @@ export function SetTimer({ plan, name, onClose }: { plan: RepsPlan; name: string
         </Body>
       </View>
       <View style={{ alignItems: "center", marginTop: 40 }}>
-        <Ring size={300} stroke={14} value={value} animate={false}>
-          <Head size={84}>{left === null ? (step.phase === "done" ? "Done" : "Go") : clock(left)}</Head>
+        <TimerRing runKey={`${step.phase}:${step.set}:${endsAt ?? "-"}:${paused ? "p" : "r"}`} target={ring}>
+          <Animated.View style={beatStyle}>
+            <Head size={84}>{left === null ? (step.phase === "done" ? "Done" : "Go") : clock(left)}</Head>
+          </Animated.View>
           <Eyebrow style={{ marginTop: 4 }}>{WORD[step.phase]}</Eyebrow>
-        </Ring>
+        </TimerRing>
       </View>
       <View style={styles.sets}>
-        {Array.from({ length: plan.sets }, (_, i) => (
-          <View
-            key={i}
-            style={[
-              styles.set,
-              i + 1 < step.set || step.phase === "done" ? { backgroundColor: color.gold } : null,
-              i + 1 === step.set && step.phase !== "done" ? { backgroundColor: color.bone } : null,
-            ]}
-          />
-        ))}
+        {Array.from({ length: plan.sets }, (_, i) => {
+          const done = i + 1 < step.set || step.phase === "done";
+          return (
+            <View key={i} style={[styles.set, i + 1 === step.set && step.phase !== "done" ? { backgroundColor: color.bone } : null]}>
+              {done ? <MetalFill radius={4} /> : null}
+            </View>
+          );
+        })}
       </View>
       <Body dim style={{ textAlign: "center", marginTop: 20 }}>
         {after}
@@ -160,9 +195,85 @@ export function SetTimer({ plan, name, onClose }: { plan: RepsPlan; name: string
   );
 }
 
+// The ring, draining smoothly: when a step starts, pauses or resumes it is
+// set to where it stands and told to run down to empty over exactly the
+// time left, so it moves every frame, not every tick of the clock. A pause
+// holds it where it is. runKey changes only at those moments.
+const RING = 300;
+const STROKE = 14;
+const R = (RING - STROKE) / 2;
+const C = 2 * Math.PI * R;
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+function TimerRing({ runKey, target, children }: { runKey: string; target: { from: number; to: number; ms: number }; children: ReactNode }) {
+  const paint = `tr${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const p = useSharedValue(target.from);
+  const targetRef = useRef(target);
+  targetRef.current = target;
+  useEffect(() => {
+    const t = targetRef.current;
+    cancelAnimation(p);
+    if (t.ms > 0 && t.to !== t.from) {
+      p.value = t.from;
+      // the time left is information, not motion: it drains with Reduce
+      // Motion on too (Reanimated would otherwise jump it straight to empty)
+      p.value = withTiming(t.to, { duration: t.ms, easing: Easing.linear, reduceMotion: ReduceMotion.Never });
+    } else {
+      // a held ring settles where it stands; all sets done closes it
+      p.value = withTiming(t.to, { duration: t.to === 1 ? TIMER_BEATS.close : 260, easing: Easing.out(Easing.cubic) });
+    }
+  }, [runKey, p]);
+  const props = useAnimatedProps(() => ({ strokeDashoffset: C * (1 - p.value), strokeOpacity: p.value > 0.001 ? 1 : 0 }));
+  return (
+    <View style={{ width: RING, height: RING }}>
+      <Svg width={RING} height={RING}>
+        <Defs>
+          <LinearGradient id={paint} x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={metal.from} />
+            <Stop offset="0.45" stopColor={metal.mid} />
+            <Stop offset="1" stopColor={metal.to} />
+          </LinearGradient>
+        </Defs>
+        <Circle cx={RING / 2} cy={RING / 2} r={R} stroke={color.fill2} strokeWidth={STROKE} fill="none" />
+        <AnimatedCircle
+          cx={RING / 2}
+          cy={RING / 2}
+          r={R}
+          stroke={`url(#${paint})`}
+          strokeWidth={STROKE}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={`${C} ${C}`}
+          animatedProps={props}
+          transform={`rotate(-90 ${RING / 2} ${RING / 2})`}
+        />
+      </Svg>
+      <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>{children}</View>
+    </View>
+  );
+}
+
+// The film's light behind the timer: a dark gold glow high in the middle,
+// going to black (film.html `.tm`).
+function Glow() {
+  const id = `tg${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  return (
+    <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%">
+      <Defs>
+        <RadialGradient id={id} cx="50%" cy="38%" rx="110%" ry="65%" fx="50%" fy="38%">
+          <Stop offset="0" stopColor="#17140b" />
+          <Stop offset="0.62" stopColor="#000000" />
+          <Stop offset="1" stopColor="#000000" />
+        </RadialGradient>
+      </Defs>
+      <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
+    </Svg>
+  );
+}
+
 const styles = StyleSheet.create({
-  wrap: { backgroundColor: "#060503", zIndex: 20 },
+  wrap: { backgroundColor: color.black, zIndex: 20 },
   sets: { flexDirection: "row", justifyContent: "center", gap: 10, marginTop: 34 },
-  set: { width: 46, height: 8, borderRadius: 4, backgroundColor: color.fill2 },
+  set: { width: 46, height: 8, borderRadius: 4, backgroundColor: color.fill2, overflow: "hidden" },
   buttons: { position: "absolute", left: 20, right: 20, flexDirection: "row", gap: 10 },
 });

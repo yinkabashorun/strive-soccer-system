@@ -1230,3 +1230,135 @@ describe("props, and the feed opening", () => {
   });
 });
 
+
+// The session's moments, as the walkthrough film has them (src/session-moment.ts).
+import {
+  BURST_FLECKS,
+  COUNT_BEATS,
+  DONE_BEATS,
+  FINISH_BEATS,
+  SESSIONS_WORTH_SAYING,
+  TIMER_BEATS,
+  countInEyebrow,
+  countInLine,
+  countInRing,
+  durationWords,
+  finishCount,
+  fleckAt,
+  medalAwayLine,
+  numberLook,
+  popScale,
+  pulseScale,
+  timerRingTarget,
+} from "@/session-moment";
+
+describe("the count-in", () => {
+  it("names the session the way Home counts it", () => {
+    const sessions = [
+      { n: 1, extra: false },
+      { n: 2, extra: false },
+      { n: 3, extra: false },
+      { n: 4, extra: false },
+      { n: 5, extra: true },
+    ];
+    expect(countInEyebrow(sessions, 2)).toBe("Session 2 of 4");
+    expect(countInEyebrow(sessions, 5)).toBe("Extra session");
+  });
+
+  it("says the session's own numbers, singular when it is one", () => {
+    expect(countInLine(4, 22)).toBe("4 drills · about 22 minutes. Grab your ball.");
+    expect(countInLine(1, 1)).toBe("1 drill · about 1 minute. Grab your ball.");
+    expect(countInLine(3, 0)).toBe("3 drills. Grab your ball.");
+    expect(countInLine(4, 22)).not.toMatch(/—/);
+  });
+
+  it("fills the ring a third with each number and closes it as the session starts", () => {
+    expect(countInRing("intro")).toBe(0);
+    expect(countInRing(3)).toBeCloseTo(1 / 3);
+    expect(countInRing(2)).toBeCloseTo(2 / 3);
+    expect(countInRing(1)).toBe(1);
+    expect(countInRing("go")).toBe(1);
+  });
+
+  it("each number lands big, settles to 0.9 and fades, in the film's timing", () => {
+    expect(numberLook(0)).toEqual({ opacity: 0, scale: 1.35 });
+    expect(numberLook(0.35).opacity).toBeCloseTo(1);
+    expect(numberLook(1).opacity).toBeCloseTo(0);
+    expect(numberLook(1).scale).toBeCloseTo(0.9);
+    // the next number arrives as this one is gone
+    expect(COUNT_BEATS.step).toBeGreaterThanOrEqual(COUNT_BEATS.number);
+    expect(COUNT_BEATS.grow).toBe(600);
+    // the photo has grown and the words are in before the 3
+    expect(COUNT_BEATS.words + COUNT_BEATS.wordsFor).toBeLessThanOrEqual(COUNT_BEATS.first);
+  });
+});
+
+describe("a drill ticked Done", () => {
+  it("shows the check for 0.44 s, pops 3%, and slides only 40 points", () => {
+    expect(DONE_BEATS.check).toBe(440);
+    expect(DONE_BEATS.slide).toBe(40);
+    expect(popScale(0)).toBe(1);
+    expect(popScale(0.5)).toBeCloseTo(1.03);
+    expect(popScale(1)).toBeCloseTo(1);
+  });
+});
+
+describe("the set timer's ring", () => {
+  it("runs down to empty over exactly the seconds left, and holds on a pause", () => {
+    expect(timerRingTarget("work", 60, 45, false)).toEqual({ from: 0.75, to: 0, ms: 45000 });
+    expect(timerRingTarget("work", 60, 45, true)).toEqual({ from: 0.75, to: 0.75, ms: 0 });
+    expect(timerRingTarget("done", null, null, false)).toEqual({ from: 1, to: 1, ms: 0 });
+    // counted reps, or between sets: nothing is timed, the ring is empty
+    expect(timerRingTarget("work", null, null, false)).toEqual({ from: 0, to: 0, ms: 0 });
+    expect(timerRingTarget("between", null, null, false)).toEqual({ from: 0, to: 0, ms: 0 });
+    expect(TIMER_BEATS.up).toBe(500);
+  });
+});
+
+describe("the finish", () => {
+  it("pulses to 1.05 as the ring closes", () => {
+    expect(FINISH_BEATS.pulse).toBe(FINISH_BEATS.ring);
+    expect(pulseScale(0.5)).toBeCloseTo(1.05);
+    expect(pulseScale(1)).toBeCloseTo(1);
+  });
+
+  it("bursts eight flecks from the ring's centre to 150 to 206 points, in and then gone", () => {
+    expect(BURST_FLECKS).toHaveLength(8);
+    for (let i = 0; i < 8; i++) {
+      const start = fleckAt(i, 0);
+      expect(Math.hypot(start.x, start.y)).toBeCloseTo(0);
+      expect(start.opacity).toBe(0);
+      const end = fleckAt(i, 1);
+      expect(Math.hypot(end.x, end.y)).toBeCloseTo(150 + (i % 3) * 28);
+      expect(end.opacity).toBeCloseTo(0);
+      expect(fleckAt(i, 0.25).opacity).toBeCloseTo(1);
+    }
+  });
+
+  it("counts the minutes up to exactly what was added", () => {
+    expect(finishCount(22, 0)).toBe(0);
+    expect(finishCount(22, 1)).toBe(22);
+    expect(finishCount(22, 0.5)).toBeLessThanOrEqual(22);
+    expect(finishCount(0, 0.7)).toBe(0);
+  });
+
+  it("says the next medal in whole words, and how many sessions like this one get there only when that is true and short", () => {
+    expect(durationWords(38)).toBe("38 minutes");
+    expect(durationWords(1)).toBe("1 minute");
+    expect(durationWords(60)).toBe("1 hour");
+    expect(durationWords(158)).toBe("2 hours 38 minutes");
+    expect(medalAwayLine(38, 22)).toBe("38 minutes away. Two more sessions like this one get you there.");
+    expect(medalAwayLine(20, 22)).toBe("20 minutes away. One more session like this one gets you there.");
+    // a session that added no time says only how far
+    expect(medalAwayLine(38, 0)).toBe("38 minutes away.");
+    // too many to be worth saying
+    expect(medalAwayLine(600, 20)).toBe("10 hours away.");
+    expect(Math.ceil(600 / 20)).toBeGreaterThan(SESSIONS_WORTH_SAYING);
+    // it is arithmetic on the two numbers, never more sessions than it takes
+    for (const [away, per] of [[38, 22], [100, 25], [44, 11]] as const) {
+      const line = medalAwayLine(away, per);
+      const n = Math.ceil(away / per);
+      if (n <= SESSIONS_WORTH_SAYING) expect(line).toContain(["One", "Two", "Three", "Four", "Five"][n - 1]);
+    }
+  });
+});

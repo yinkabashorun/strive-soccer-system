@@ -181,7 +181,7 @@ export default function Player() {
                   <Head size={28} numberOfLines={1}>
                     {p.name}
                   </Head>
-                  {p.starred ? <Star size={16} /> : null}
+                  {p.starred ? <Star size={16} pop /> : null}
                 </View>
                 {p.username ? (
                   <Body dim size={14} style={{ marginTop: 2 }}>

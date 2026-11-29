@@ -215,3 +215,28 @@ describe("two rings never borrow each other's gold", () => {
     expect(ui).not.toContain('id="metal"');
   });
 });
+
+// The last two pieces of the video's list (Coach Yinka, Nov 28 2026: "build
+// it all"): the coach's star popping on a profile, the light crossing the
+// member card.
+describe("the star and the member card", () => {
+  it("the star springs in on a player's own profile card, and nowhere else", () => {
+    const avatar = code("mobile/src/Avatar.tsx");
+    expect(avatar).toContain("if (!pop) return star;");
+    expect(avatar).toContain("entering={ZoomIn.springify().damping(8).stiffness(190).delay(450)}");
+    expect(code("mobile/app/player/[id].tsx")).toContain("{p.starred ? <Star size={16} pop /> : null}");
+    expect(code("mobile/app/(free)/me.tsx")).toContain("{y?.starred ? <Star size={16} pop /> : null}");
+    // a star in a list, on a post or on a board is just drawn
+    for (const f of ["mobile/src/FeedCards.tsx", "mobile/app/(free)/friends.tsx", "mobile/app/(free)/my-week.tsx", "mobile/app/club/[id]/index.tsx"]) {
+      expect(code(f), f).not.toMatch(/<Star[^>]*\bpop\b/);
+    }
+  });
+  it("the light crosses the member card when the You tab comes into view, never with Reduce Motion", () => {
+    const card = code("mobile/src/MemberCard.tsx");
+    expect(card).toMatch(/useFocusEffect\(\s*useCallback\(\(\) => \{\s*if \(!sweep \|\| reduce\) return;\s*sheen\.value = -1;\s*sheen\.value = withDelay\(350,/);
+    expect(card).toContain("{(rise || sweep) && !reduce ?");
+    for (const f of ["mobile/app/(tabs)/you.tsx", "mobile/app/(free)/me.tsx"]) expect(code(f), f).toMatch(/<MemberCard[^>]* sweep \/>/);
+    // at the door the card still rises with its own light, once
+    for (const f of ["mobile/app/onboarding/index.tsx", "mobile/app/offer.tsx"]) expect(code(f), f).not.toMatch(/<MemberCard[^>]* sweep/);
+  });
+});

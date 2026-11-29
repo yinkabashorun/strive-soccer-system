@@ -575,6 +575,11 @@ phone does in your hand. Phone only.
 10. **Reduce Motion on** (iPhone Settings, Accessibility, Motion): the moment
     shows its final state with nothing counting or flying and moves on a
     little sooner; posts do not rise; rows do not slide; bars are just drawn.
+12. **The star.** Open the profile of a player a coach gave a star (or your
+    own You tab if you have one): the gold star springs in beside the name a
+    beat after the card. In lists and on posts the star is just there.
+13. **The light on your card.** Open the You tab: one soft band of light
+    crosses your member card. Leave the tab and come back: it crosses again.
 11. **Are the sounds right?** They were made by a script and measured, never
     heard: say which are too loud, too long, too bright or not the vibe.
 

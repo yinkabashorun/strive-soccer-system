@@ -58,7 +58,7 @@ export default function Me() {
               <Head size={28} numberOfLines={1}>
                 {name}
               </Head>
-              {y?.starred ? <Star size={16} /> : null}
+              {y?.starred ? <Star size={16} pop /> : null}
             </View>
             {username ? (
               <Body dim size={14} style={{ marginTop: 2 }}>
@@ -102,7 +102,7 @@ export default function Me() {
       {train ? (
         <View style={{ marginHorizontal: 20, marginTop: 22 }}>
           {card ? (
-            <MemberCard name={card.name} since={card.since} tier={card.tier} photo={photo} username={username} />
+            <MemberCard name={card.name} since={card.since} tier={card.tier} photo={photo} username={username} sweep />
           ) : (
             <Skeleton height={204} r={22} />
           )}

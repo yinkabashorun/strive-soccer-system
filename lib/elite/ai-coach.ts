@@ -46,6 +46,24 @@ function client() {
 
 // The system prompt is built per call so it always carries the coach's
 // CURRENT drill bank (the AI composes strictly from it).
+//
+// COST AS THE APP GROWS (Coach Yinka, Nov 29 2026: "structure the training
+// so it doesnt become super expensive as the app scales"). Three rules keep
+// a member's week cheap whatever the member count:
+//   1. Everything that is the same for every player (the methodology, the
+//      drill bank, the voice, the shape) is the SYSTEM prompt, and nothing
+//      about one player is in it: the player, the notes and the hard rules
+//      for that player are the user message. The system prompt is marked
+//      for the prompt cache (planCacheSystem), so the Sunday build pays for
+//      it in full once and then about a tenth for every other player built
+//      within five minutes (the builder runs players one after another).
+//      There are two copies at most: four sessions and six.
+//   2. The model writes only what is the player's own: which bank drills,
+//      the sets and minutes, and the week's words. A drill's setup and cues
+//      come from the bank (bank-conform.ts fromBank), the coach's own words
+//      that match the drill's video, so they are never paid for twice.
+//   3. Every call logs what it cost in tokens, cached and not
+//      ([strive-ai] usage), so the bill can be read from the logs.
 const buildSystem = (bank: Drill[] | undefined, n: number) => `You are the head of player development for Strive Soccer FC, a
 premium youth soccer program.
 
@@ -86,7 +104,7 @@ Return ONLY valid JSON, no prose, matching this shape:
   "weekly_focus": "ONE short line written TO THE PLAYER, 10 words at most, in words a 13 year old would say, naming what this week goes after. Like 'This week goes after your weak foot.' or 'This week is first touch and quick feet.'",
   "sessions": [
     { "title": "Session 1: short label",
-      "drills": [ { "title": "...", "exercise": "Setup first, one short sentence (what to lay out, e.g. 'Line of 5 cones a yard apart.'). Then the execution: exactly what to do, concrete and stepwise.", "reps": "real sets and reps like '3 x 20 each foot' or '4 x 45 sec', NEVER a bare duration", "minutes": 10, "notes": "2-3 key cues, short and punchy, like 'Sell the fake, drop the shoulder, explode out'" } ] }
+      "drills": [ { "title": "the bank title, character for character", "reps": "real sets and reps like '3 x 20 each foot' or '4 x 45 sec', NEVER a bare duration", "minutes": 10 } ] }
   ],
   "parent_update": "2-4 sentences the coach can copy and paste directly into a text message to the parent. First person, the coach's voice ('I saw', 'this week I have him working on'). Refer to the player by first name. No greeting, no sign-off, no app jargon. It must read like a coach texting a parent, not a system summary.",
   "player_summary": "2-3 sentences to the player, second person",
@@ -105,9 +123,9 @@ Rules:
   string. Short-burst speed work needs long recoveries spelled out
   ("8 sprints, walk back for full recovery"). Never pair a 3-minute
   prescription with a 10-minute drill.
-- Every drill's exercise reads setup then execution, and every drill has
-  notes with 2-3 key cues. A player should be able to run the drill from
-  the card alone: what to set up, what to do, what to feel.
+- Write ONLY title, reps and minutes for a drill. The drill's setup and
+  cues come from the drill bank, in the coach's own words, to match its
+  video: do not write them.
 - weekly_focus is the first line the player reads when the week arrives,
   on their phone. One short sentence to them ("your"), 10 words at most.
   No colon, no list, no coach words ("pillars", "non-negotiable",
@@ -128,6 +146,20 @@ Rules:
   anything about their team.
 - Write like a real coach texting his player: plain punctuation only. NEVER
   use an em dash (\u2014) anywhere. Use periods, commas, or colons instead.`;
+
+// The system prompt as one text block marked for the prompt cache (5
+// minute entry, the default). Prompt caching is generally available on the
+// API; this SDK version types it only under beta, hence the cast.
+export function planCacheSystem(text: string): Anthropic.TextBlockParam[] {
+  return [{ type: "text", text, cache_control: { type: "ephemeral" } } as unknown as Anthropic.TextBlockParam];
+}
+
+// "in 1200 (cache write 0, cache read 9800) out 1450": what one call cost.
+export function usageLine(usage: unknown): string {
+  const u = (usage ?? {}) as Record<string, number | null | undefined>;
+  const n = (k: string) => (typeof u[k] === "number" ? (u[k] as number) : 0);
+  return `in ${n("input_tokens")} (cache write ${n("cache_creation_input_tokens")}, cache read ${n("cache_read_input_tokens")}) out ${n("output_tokens")}`;
+}
 
 function extractJSON<T>(raw: string): T | null {
   // Tolerates markdown fences (including an unclosed one from a truncated
@@ -503,9 +535,10 @@ export async function generatePlanFromNotes(
       const res = await c.messages.create({
         model: MODEL,
         max_tokens: maxTokens,
-        system: buildSystem(bank, n),
+        system: planCacheSystem(buildSystem(bank, n)),
         messages: [{ role: "user", content: userMsg }],
       });
+      console.log(`[strive-ai] usage ${usageLine(res.usage)}`);
       const text = res.content
         .map((b) => (b.type === "text" ? b.text : ""))
         .join("")

@@ -235,17 +235,20 @@ export function Ring({
 // A disc in the metal gradient (a medal, a done tick), or dim when not
 // earned yet.
 export function Disc({ size, earned, children }: { size: number; earned: boolean; children?: ReactNode }) {
+  // its own gradient name, like the rings: discs on one screen never borrow
+  // each other's gold (the shared "disc" drew some of them dark)
+  const paint = `disc-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
     <View style={{ width: size, height: size }}>
       <Svg width={size} height={size}>
         <Defs>
-          <LinearGradient id="disc" x1="0" y1="0" x2="1" y2="1">
+          <LinearGradient id={paint} x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={metal.from} />
             <Stop offset="0.45" stopColor={metal.mid} />
             <Stop offset="1" stopColor={metal.to} />
           </LinearGradient>
         </Defs>
-        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={earned ? "url(#disc)" : color.fill2} />
+        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={earned ? `url(#${paint})` : color.fill2} />
       </Svg>
       <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>{children}</View>
     </View>

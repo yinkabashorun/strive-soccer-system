@@ -977,7 +977,8 @@ describe("the social half is built like the training loop", () => {
 
   it("the friends board shows who is ahead at a glance, and the player's own time is the gold one", () => {
     const week = code(path.join(root, "app/(free)/my-week.tsx"));
-    expect(week).toContain("<Bar share={barShare(r.minutes, boardTop)} me={r.me} still={reduce} />");
+    // each bar grows a beat after its row rises, and again on pull to refresh
+    expect(week).toContain("<Bar share={barShare(r.minutes, boardTop)} me={r.me} still={reduce} delay={boardCountDelay(i)} replay={replay} />");
     expect(week).toMatch(/me \? styles\.barMe : null/);
     expect(week).toMatch(/barMe: \{ backgroundColor: color\.gold \}/);
   });

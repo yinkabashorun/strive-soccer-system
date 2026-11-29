@@ -1,15 +1,19 @@
+import { useEffect, useMemo, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import type { AppSession } from "@shared/app-contract";
-import { keys, useWeek } from "@/api/queries";
+import { keys, useMe, useWeek } from "@/api/queries";
+import { useWhenSeen } from "@/use-when-seen";
+import { doneKey, doneSet, newlyDone } from "@/count-up";
+import { PopIn } from "@/PopIn";
 import { useRefused, useTicks } from "@/outbox";
 import { REFUSED_LINE, UNSENT_LINE } from "@/outbox-core";
 import { queryClient } from "@/api/queryClient";
 import { PAGE_TOP, Screen } from "@/Screen";
 import { HERO_SHADE, Shade } from "@/Shade";
-import { Body, Disc, Eyebrow, Head, Icon, Label, Press, Skeleton } from "@/ui";
+import { Body, Disc, Eyebrow, Head, Icon, Label, MetalFill, Press, Skeleton } from "@/ui";
 import { color, radius } from "@/theme";
 import { nextCard, nextStills, rowLine, weekRows, weekSummary, type WeekRow } from "@/week-view";
 
@@ -27,6 +31,22 @@ export default function Week() {
   const unsent = useTicks().length > 0;
   const refused = useRefused();
   const notSaved = Boolean(w?.sessions.some((s) => s.drills.some((d) => refused.includes(d.id))));
+
+  // WHAT WAS JUST DONE MOVES IN FRONT OF THE PLAYER: the sessions done are
+  // held until this tab is in view (src/use-when-seen.ts), remembered for
+  // this player's week, so a session finished since the player last looked
+  // fills its piece of the bar and pops its check; an ordinary visit and
+  // the first look do not.
+  const reduce = useReducedMotion();
+  const pid = useMe().data?.player?.id;
+  const plan = w ? w.sessions.filter((s) => !s.extra) : [];
+  const shownDone = useWhenSeen(w && w.week > 0 ? doneKey(w.sessions) : undefined, pid && w && w.week > 0 ? `week:${pid}:${w.week}` : null);
+  const lastDone = useRef(shownDone);
+  const popped = useMemo(() => newlyDone(lastDone.current, shownDone), [shownDone]);
+  useEffect(() => {
+    lastDone.current = shownDone;
+  }, [shownDone]);
+  const doneNow = new Set(doneSet(shownDone));
 
   return (
     <Screen onRefresh={() => queryClient.invalidateQueries({ queryKey: keys.week })}>
@@ -52,6 +72,14 @@ export default function Week() {
       ) : (
         <>
           {w.focus ? <Body style={{ marginHorizontal: 20, marginTop: 16, fontSize: 16, lineHeight: 22 }}>{w.focus}</Body> : null}
+          {/* the film's bar: one piece per session, metal once it is done */}
+          {plan.length > 1 ? (
+            <View style={styles.segs}>
+              {plan.map((s, i) => (
+                <Segment key={s.n} on={doneNow.has(s.n)} i={i} still={reduce} />
+              ))}
+            </View>
+          ) : null}
           {summary ? (
             <Label size={13} style={{ marginHorizontal: 20, marginTop: 10, color: color.dim }}>
               {summary}
@@ -85,10 +113,10 @@ export default function Week() {
 
           <View style={styles.path}>
             {rows.map((r, i) => (
-              <Animated.View key={r.s.n} entering={FadeInDown.delay(i * 60).duration(320)} style={styles.row}>
+              <Animated.View key={r.s.n} entering={reduce ? FadeIn.duration(250) : FadeInDown.delay(i * 60).duration(320)} style={styles.row}>
                 <Rail r={r} />
                 <View style={styles.cell}>
-                  <SessionRow r={r} onPress={() => router.push(`/session/${r.s.n}`)} />
+                  <SessionRow r={r} pop={popped.includes(r.s.n)} still={reduce} onPress={() => router.push(`/session/${r.s.n}`)} />
                 </View>
               </Animated.View>
             ))}
@@ -113,9 +141,8 @@ function Rail({ r }: { r: WeekRow }) {
       {r.lineAbove ? <View style={[styles.line, { top: 0, height: "50%", backgroundColor: tone(r.lineAbove) }]} /> : null}
       {r.lineBelow ? <View style={[styles.line, { bottom: 0, height: "50%", backgroundColor: tone(r.lineBelow) }]} /> : null}
       {r.state === "done" ? (
-        <Disc size={26} earned>
-          <Icon name="check" size={13} stroke="#1a1408" />
-        </Disc>
+        // the card beside it carries the check; the path just turns gold
+        <Disc size={14} earned />
       ) : r.state === "next" ? (
         <View style={styles.nodeNext}>
           <View style={styles.nodeNextDot} />
@@ -127,23 +154,28 @@ function Rail({ r }: { r: WeekRow }) {
   );
 }
 
-function SessionRow({ r, onPress }: { r: WeekRow; onPress: () => void }) {
+function SessionRow({ r, pop, still, onPress }: { r: WeekRow; pop: boolean; still: boolean; onPress: () => void }) {
   const { s, state } = r;
   if (state === "next") return <NextCard s={s} onPress={onPress} />;
   const line = rowLine(s, state);
 
+  // A finished session keeps its photo, darkened, and wears the film's
+  // metal check; a session finished since the player last looked pops it.
   if (state === "done") {
     return (
       <Press onPress={onPress} accessibilityLabel={`${s.name}, done. ${line}`} style={styles.done}>
+        {s.image ? <Image source={{ uri: s.image }} style={[StyleSheet.absoluteFill, { opacity: 0.28 }]} contentFit="cover" transition={200} /> : null}
         <View style={{ flex: 1 }}>
-          <Label size={15}>{s.name}</Label>
-          <Body dim size={12.5} numberOfLines={1} style={{ marginTop: 2 }}>
-            {line}
+          <Head size={22}>{s.name}</Head>
+          <Body size={13} numberOfLines={1} style={{ marginTop: 4, color: "rgba(244,241,234,0.72)" }}>
+            {`Done · ${line}`}
           </Body>
         </View>
-        <Label size={12} style={{ color: color.gold }}>
-          Done
-        </Label>
+        <PopIn pop={pop} still={still}>
+          <Disc size={40} earned>
+            <Icon name="check" size={18} stroke="#1a1408" />
+          </Disc>
+        </PopIn>
       </Press>
     );
   }
@@ -211,6 +243,24 @@ function NextCard({ s, onPress }: { s: AppSession; onPress: () => void }) {
   );
 }
 
+// One piece of the week's bar: it fills with the metal when its session is
+// done, left to right on the first look, a piece at a time.
+function Segment({ on, i, still }: { on: boolean; i: number; still: boolean }) {
+  const k = useSharedValue(still && on ? 1 : 0);
+  useEffect(() => {
+    const to = on ? 1 : 0;
+    k.value = still ? to : withDelay(on ? 120 + i * 90 : 0, withTiming(to, { duration: 420, easing: Easing.out(Easing.cubic) }));
+  }, [on, i, still, k]);
+  const fill = useAnimatedStyle(() => ({ width: `${k.value * 100}%` }));
+  return (
+    <View style={styles.seg}>
+      <Animated.View style={[styles.segFill, fill]}>
+        <MetalFill radius={3} />
+      </Animated.View>
+    </View>
+  );
+}
+
 const RAIL = 34;
 
 const styles = StyleSheet.create({
@@ -243,17 +293,20 @@ const styles = StyleSheet.create({
   },
   nodeNextDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: color.bone },
   nodeOpen: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: "rgba(242,239,232,0.3)", backgroundColor: color.black },
+  segs: { flexDirection: "row", gap: 6, marginHorizontal: 20, marginTop: 16 },
+  seg: { flex: 1, height: 6, borderRadius: 3, backgroundColor: color.fill2, overflow: "hidden" },
+  segFill: { height: 6, borderRadius: 3, overflow: "hidden" },
   done: {
-    minHeight: 62,
-    borderRadius: 18,
-    backgroundColor: color.fill,
-    borderWidth: 1,
-    borderColor: color.line,
+    minHeight: 88,
+    borderRadius: radius.tile,
+    overflow: "hidden",
+    backgroundColor: "#060606",
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingLeft: 18,
+    paddingRight: 14,
+    paddingVertical: 14,
   },
   open: {
     minHeight: 88,

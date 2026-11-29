@@ -1681,3 +1681,25 @@ export const FREE_AGREEMENT_POINTS: string[] = [
   "Some of that information is handled by the service providers named in the Privacy Policy.",
   "A coach may text or call the number you give us. Message and data rates may apply. Reply STOP to any text to end them.",
 ];
+
+// ---- Props on a post: who gave them (the film, Nov 21 2026; built Nov 29) --
+
+// "You, Diego and 4 others" beside the Props button. `by` is the first names
+// of the viewer's own friends who gave props, newest first (the server
+// never names anyone else); `on` is whether the viewer gave props; `count`
+// is everyone. Two names at most, then the rest as a number. Nothing given
+// yet: no line.
+export function propsWho(o: { on: boolean; count: number; by: readonly string[] }): string | null {
+  const count = Math.max(0, Math.round(o.count));
+  if (count === 0) return null;
+  const names = [...(o.on ? ["You"] : []), ...o.by].slice(0, 2);
+  if (names.length === 0) return count === 1 ? "1 prop" : `${count} props`;
+  const others = Math.max(0, count - names.length);
+  if (others === 0) return names.length === 2 ? `${names[0]} and ${names[1]}` : names[0];
+  return `${names.join(", ")} and ${others} ${others === 1 ? "other" : "others"}`;
+}
+
+// A friend who gave props, as the row of faces shows them.
+export type PropsGiver = { id: string; first: string; photo: string | null };
+export const PROPS_FACES = 2;
+

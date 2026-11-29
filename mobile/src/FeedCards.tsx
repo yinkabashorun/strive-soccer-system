@@ -5,18 +5,18 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { CARD_WORDS } from "@shared/session-card";
 import { fmtDuration } from "@shared/time-trained";
-import { REPORT_REASONS, STAR_LABEL, lockedHeadline, lockedHeadlineLines, lockedLine, type LockedCard } from "@shared/tracker";
+import { REPORT_REASONS, STAR_LABEL, propsWho, lockedHeadline, lockedHeadlineLines, lockedLine, type LockedCard } from "@shared/tracker";
 import type { AppOpenCard } from "@shared/app-contract";
 import { NOT_TIMED } from "@shared/training-clock";
 import { ApiError, OFFLINE_MESSAGE } from "./api/client";
 import { blockPlayer, deleteEntry, reportPost } from "./api/free";
 import { cardFromFeed, openCard } from "./card-source";
-import { Avatar, Star } from "./Avatar";
+import { Avatar, MyAvatar, Star } from "./Avatar";
 import { PlayerLink } from "./ProfileParts";
 import { feel, sfx, tick } from "./feel";
 import { Shade } from "./Shade";
 import { sheet } from "./sheet";
-import { Body, Head, Label, Press } from "./ui";
+import { Body, Head, Icon, Label, MetalFill, Press } from "./ui";
 import { color, radius } from "./theme";
 import { usePropsTap } from "./use-props";
 import { DOUBLE_TAP_MS, ownPropsLine } from "./social-view";
@@ -240,6 +240,8 @@ export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: 
     return <Animated.View entering={FadeInDown.springify().damping(15).stiffness(170)}>{mine}</Animated.View>;
   }
 
+  const givers = card.propsBy ?? [];
+  const who = propsWho({ on: props.on, count: props.count, by: givers.map((g) => g.first) });
   const post = (
     <View style={styles.open}>
       <View style={styles.who}>
@@ -292,32 +294,57 @@ export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: 
             <Image source={{ uri: small }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
           </Press>
         ) : null}
+        {/* the film's on-photo time: the kind small in gold, the time big */}
         <View style={styles.onPhoto}>
-          <Label size={12} dim style={{ letterSpacing: 1.6, textTransform: "uppercase" }}>
+          <Label size={12} style={{ color: color.gold, letterSpacing: 2, textTransform: "uppercase" }}>
             {kindLine}
           </Label>
-          <Head size={34}>{time}</Head>
+          <Head size={40} style={styles.timeOnPhoto}>
+            {time}
+          </Head>
         </View>
         {/* the feed just opened because the player posted: a friend's photo
             comes out of the dark as it rises */}
         {reveal !== undefined && !reduce ? <Veil delay={260 + reveal * 110} /> : null}
         {stamp ? <PropsStamp key={stamp} still={reduce} /> : null}
-        {
-          <Animated.View style={[styles.propsOnPhoto, popped]}>
-            {burst ? <Burst key={burst} /> : null}
-            <Press
-              onPress={give}
-              style={[styles.props, props.on ? styles.propsOn : null]}
-              accessibilityLabel={props.on ? "Take your props back" : `Give ${card.first} props`}
-              accessibilityState={{ selected: props.on }}
-            >
-              <Label size={14} style={{ color: props.on ? color.black : color.bone }}>
-                {props.count > 0 ? `Props ${props.count}` : "Props"}
-              </Label>
-            </Press>
-          </Animated.View>
-        }
       </Pressable>
+      {/* THE FILM'S PROPS ROW: the pill with the bolt (metal gold once given),
+          then the faces of the friends who gave props and their names */}
+      <View style={styles.actions}>
+        <Animated.View style={popped}>
+          {burst ? <Burst key={burst} /> : null}
+          <Press
+            onPress={give}
+            style={[styles.props, props.on ? styles.propsOn : null]}
+            accessibilityLabel={props.on ? "Take your props back" : `Give ${card.first} props`}
+            accessibilityState={{ selected: props.on }}
+          >
+            {props.on ? <MetalFill radius={22} /> : null}
+            {/* over the metal, in its own layer */}
+            <View style={styles.propsInside}>
+              <Icon name="bolt" size={18} stroke={props.on ? color.black : color.bone} />
+              <Label size={14} style={{ color: props.on ? color.black : color.bone }}>
+                Props
+              </Label>
+            </View>
+          </Press>
+        </Animated.View>
+        {who ? (
+          <View style={styles.givers} accessible accessibilityLabel={`Props from ${who}`}>
+            <View style={{ flexDirection: "row" }}>
+              {props.on ? <MyAvatar initials="" size={22} ring /> : null}
+              {givers.slice(0, props.on ? 1 : 2).map((g) => (
+                <View key={g.id} style={styles.giverFace}>
+                  <Avatar uri={g.photo} initials={g.first.slice(0, 1)} size={22} />
+                </View>
+              ))}
+            </View>
+            <Body dim size={12.5} numberOfLines={1} style={{ flex: 1 }}>
+              {who}
+            </Body>
+          </View>
+        ) : null}
+      </View>
       {card.caption || card.together ? (
         <View style={styles.under}>
           {card.caption ? <Body>{card.caption}</Body> : null}
@@ -377,28 +404,37 @@ function Veil({ delay }: { delay: number }) {
   return <Animated.View pointerEvents="none" style={[styles.veil, style]} />;
 }
 
-// Props given: six gold flecks fly out of the button and fade. Gold, because
-// props mark work a friend put in.
-const BURST = [0, 1, 2, 3, 4, 5].map((i) => (i * Math.PI) / 3 - Math.PI / 2);
+// Props given: the film's burst. Eight small metal squares fly out of the
+// button at three lengths, spinning as they go, in for a moment and then
+// fading (film.src.js, the friends' feed). Gold, because props mark work a
+// friend put in.
+const BURST = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ i, angle: (i / 8) * Math.PI * 2 + 0.4, far: 46 + (i % 3) * 14 }));
 function Burst() {
   const p = useSharedValue(0);
   useEffect(() => {
-    p.value = withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) });
+    p.value = withTiming(1, { duration: 780, easing: Easing.linear });
   }, [p]);
   return (
     <View pointerEvents="none" style={styles.burst}>
-      {BURST.map((angle) => (
-        <Fleck key={angle} angle={angle} p={p} />
+      {BURST.map((f) => (
+        <Fleck key={f.i} i={f.i} angle={f.angle} far={f.far} p={p} />
       ))}
     </View>
   );
 }
-function Fleck({ angle, p }: { angle: number; p: SharedValue<number> }) {
+function Fleck({ i, angle, far, p }: { i: number; angle: number; far: number; p: SharedValue<number> }) {
   const style = useAnimatedStyle(() => {
-    const far = 16 + 34 * p.value;
-    return { opacity: 1 - p.value, transform: [{ translateX: Math.cos(angle) * far }, { translateY: Math.sin(angle) * far }, { scale: 1 - 0.5 * p.value }] };
+    const k = p.value;
+    const out = 1 - Math.pow(1 - k, 3);
+    const d = far * out;
+    const o = k <= 0 || k >= 1 ? 0 : k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8;
+    return { opacity: o, transform: [{ translateX: Math.cos(angle) * d }, { translateY: Math.sin(angle) * d }, { rotate: `${i * 40 * k}deg` }] };
   });
-  return <Animated.View style={[styles.fleck, style]} />;
+  return (
+    <Animated.View style={[styles.fleck, style]}>
+      <MetalFill radius={2} />
+    </Animated.View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -420,10 +456,17 @@ const styles = StyleSheet.create({
   // the start photo, small, in the corner of the finish photo
   startInset: { position: "absolute", left: 12, top: 12, width: "28%", aspectRatio: 4 / 5, borderRadius: 14, overflow: "hidden", borderWidth: 2, borderColor: color.black, backgroundColor: color.fill2 },
   under: { gap: 4, paddingHorizontal: 8, paddingTop: 10 },
-  propsOnPhoto: { position: "absolute", right: 12, bottom: 12 },
+  timeOnPhoto: { textShadowColor: "rgba(0,0,0,0.6)", textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 12 },
+  // the film's props row under the photo
+  actions: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 6, paddingTop: 12 },
+  givers: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10 },
+  giverFace: { marginLeft: -6, borderRadius: 13, borderWidth: 2, borderColor: color.black },
   veil: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: color.black },
   burst: { position: "absolute", left: "50%", top: "50%", width: 0, height: 0 },
-  fleck: { position: "absolute", left: -3, top: -3, width: 6, height: 6, borderRadius: 3, backgroundColor: color.gold },
-  props: { minHeight: 44, paddingHorizontal: 18, borderRadius: 22, borderWidth: 1, borderColor: "rgba(242,239,232,0.45)", backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center" },
-  propsOn: { backgroundColor: color.bone, borderColor: color.bone },
+  // the film's flecks: 8 px metal squares, corners 2
+  fleck: { position: "absolute", left: -4, top: -4, width: 8, height: 8, borderRadius: 2, overflow: "hidden" },
+  // the film's pill: dark with a hairline, the bolt and "Props"; metal once given
+  props: { minHeight: 44, flexDirection: "row", gap: 8, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: color.line, backgroundColor: color.fill2, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  propsOn: { backgroundColor: "transparent", borderColor: "transparent" },
+  propsInside: { position: "relative", flexDirection: "row", alignItems: "center", gap: 8 },
 });

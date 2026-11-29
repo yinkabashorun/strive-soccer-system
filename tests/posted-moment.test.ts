@@ -107,16 +107,20 @@ describe("the feed opens, and props answer", () => {
     expect(friends.match(/sfx\(/g)?.length).toBe(1);
   });
 
-  it("props given: the button pops, six gold flecks fly, and it is heard; taking props back is silent", () => {
+  // Nov 29 2026: the film's props (his "the props should look the same as the video")
+  it("props given: the button pops, the film's eight metal flecks spin out, and it is heard; taking props back is silent", () => {
     const cheer = cards.slice(cards.indexOf("function cheer()"), cards.indexOf("function give()"));
     expect(cheer).toMatch(/pop\.value = withSequence\([^\n]*\n\s*sfx\("pop"\);\s*if \(!reduce\) setBurst\(\(n\) => n \+ 1\);/);
     const give = cards.slice(cards.indexOf("function give()"), cards.indexOf("const [stamp, setStamp]"));
     expect(give).toMatch(/const on = !props\.on;\s*set\(on\);\s*feel\("drill"\);\s*if \(on\) cheer\(\);/);
     expect(cards).toContain("{burst ? <Burst key={burst} /> : null}");
-    expect(cards).toContain("const BURST = [0, 1, 2, 3, 4, 5].map(");
-    // gold is for what was earned: the flecks are, the button never is
-    expect(cards).toMatch(/fleck: \{[^}]*backgroundColor: color\.gold/);
-    expect(cards).not.toMatch(/props(On)?: \{[^}]*color\.gold/);
+    expect(cards).toContain("const BURST = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ i, angle: (i / 8) * Math.PI * 2 + 0.4, far: 46 + (i % 3) * 14 }));");
+    expect(cards).toMatch(/\{ rotate: `\$\{i \* 40 \* k\}deg` \}/);
+    // the film's pill: the bolt, metal gold once given, the faces and names beside it
+    expect(cards).toContain('<Icon name="bolt" size={18}');
+    expect(cards).toContain("{props.on ? <MetalFill radius={22} /> : null}");
+    expect(cards).toContain("const who = propsWho({ on: props.on, count: props.count, by: givers.map((g) => g.first) });");
+    expect(cards).toMatch(/fleck: \{[^}]*overflow: "hidden"/);
   });
 });
 

@@ -613,6 +613,10 @@ function fixtureFeed(): AppFreeFeed {
     ago,
     props,
     propped: false,
+    // the friends who gave props: the other example friends, newest first
+    propsBy: FRIENDS.filter((x) => x.id !== f.id)
+      .slice(0, Math.min(props, 2))
+      .map((x) => ({ id: x.id, first: x.first, photo: x.photo })),
     together: null,
     starred: false,
     photo: f.photo,
@@ -627,7 +631,7 @@ function fixtureFeed(): AppFreeFeed {
           caption: "Weak foot only.", day: "2026-11-24", photoUrl: m("/drills/posters/weak-foot-tap-pull-push.jpg"), ago: "Just now", props: 0, propped: false, together: null, starred: false, photo: ME_PHOTO,
           timed: true, startPhotoUrl: m("/drills/posters/weak-foot-outside-pull-inside-pull.jpg"),
         },
-        open("p-diego", FRIENDS[0], "2026-11-24", "42 min ago", 75, "wall-pass-touch-stepover", "Wall work before school.", 2),
+        open("p-diego", FRIENDS[0], "2026-11-24", "42 min ago", 75, "wall-pass-touch-stepover", "Wall work before school.", 5),
         open("p-nico", FRIENDS[1], "2026-11-24", "2h ago", 45, "l-turn-roll-touch", null, 1),
       ]
     : [
@@ -979,7 +983,7 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
     unblocked = true;
     return { ok: true };
   }
-  if (at === "props") return { ok: true, propped: true };
+  if (at === "props") return { ok: true, propped: (body as { on?: unknown } | null)?.on !== false };
   return { ok: true };
 }
 

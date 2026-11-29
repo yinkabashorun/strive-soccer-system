@@ -9,7 +9,7 @@ import type { AreaMinutes } from "./time-trained";
 import type { WeekCard, WeekRecap } from "./week-recap";
 import type { FreeStage } from "./free-intake";
 import type { QuizStepId } from "./quiz";
-import type { BoardRow, Face, Kind, LockedCard, OpenCard, StripDay, TodayLine } from "./tracker";
+import type { BoardRow, Face, Kind, LockedCard, OpenCard, PropsGiver, StripDay, TodayLine } from "./tracker";
 import type { ClubFace, ClubMemberRow, ClubWeek } from "./club-app";
 import type { PlanCard } from "./club-teams";
 import type { MatchupView } from "./club-matchups";
@@ -251,6 +251,8 @@ export type AppOpenCard = Omit<OpenCard, "photoPath" | "createdAt" | "startPhoto
   ago: string;
   props: number;
   propped: boolean;
+  // the viewer's own friends who gave props, newest first, two at most
+  propsBy?: PropsGiver[];
   together?: string | null;
 };
 export type AppFeedCard = AppOpenCard | LockedCard;

@@ -32,6 +32,7 @@ import {
   friendPair,
   friendsBoard,
   perDayMinutes,
+  propsWho,
   raceShare,
   planDaysLabel,
   shortName,
@@ -1114,6 +1115,29 @@ describe("the week ring races the board, never the target", () => {
     for (const f of ["mobile/app/(free)/my-week.tsx", "mobile/app/(free)/friends.tsx", "components/elite/MyWeek.tsx", "components/elite/FriendsFeed.tsx"]) {
       expect(code(f), f).not.toMatch(/of \$\{fmtDuration\([^)]*target|of \{fmtDuration\(target|\.target > 0 \?/);
     }
+  });
+});
+
+// Nov 29 2026, the film's props row: "You, Coach Gary and 4 others". Only
+// the viewer's own friends are ever named; the rest are a number.
+describe("who gave props", () => {
+  it("names two at most, the viewer first, then the rest as a number", () => {
+    expect(propsWho({ on: false, count: 0, by: [] })).toBeNull();
+    expect(propsWho({ on: true, count: 1, by: [] })).toBe("You");
+    expect(propsWho({ on: false, count: 1, by: ["Diego"] })).toBe("Diego");
+    expect(propsWho({ on: true, count: 2, by: ["Diego"] })).toBe("You and Diego");
+    expect(propsWho({ on: true, count: 6, by: ["Nico", "Jalen"] })).toBe("You, Nico and 4 others");
+    expect(propsWho({ on: false, count: 6, by: ["Nico", "Jalen"] })).toBe("Nico, Jalen and 4 others");
+    expect(propsWho({ on: false, count: 3, by: ["Nico"] })).toBe("Nico and 2 others");
+    expect(propsWho({ on: false, count: 2, by: ["Nico"] })).toBe("Nico and 1 other");
+    // givers who are not the viewer's friends are never named
+    expect(propsWho({ on: false, count: 3, by: [] })).toBe("3 props");
+  });
+  it("the server names only the viewer's own friends, never the viewer, two at most", () => {
+    const srv = code("lib/elite/tracker-server.ts");
+    expect(srv).toContain(".filter((x) => x !== me.id && friendIds.has(x))");
+    expect(srv).toContain(".slice(0, PROPS_FACES)");
+    expect(srv).toMatch(/\.order\("created_at", \{ ascending: false \}\)/);
   });
 });
 

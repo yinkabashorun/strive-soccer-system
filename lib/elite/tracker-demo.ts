@@ -367,12 +367,14 @@ export function demoPostRows(meId: string, today: string, nowMs: number): PostRo
 }
 
 // Props on the example posts: a few already there, plus the visitor's.
-export function demoProps(): Map<string, { count: number; mine: boolean }> {
+export function demoProps(friendIds: string[] = []): Map<string, { count: number; mine: boolean; by: string[] }> {
   const given = new Set(readDemoState().props ?? []);
   const base: Record<string, number> = { "demo-post-1": 3, "demo-post-2": 2, "demo-post-4": 5, "demo-post-5": 1 };
-  const out = new Map<string, { count: number; mine: boolean }>();
-  for (const [id, count] of Object.entries(base)) {
-    out.set(id, { count: count + (given.has(id) ? 1 : 0), mine: given.has(id) });
-  }
+  const out = new Map<string, { count: number; mine: boolean; by: string[] }>();
+  Object.entries(base).forEach(([id, count], i) => {
+    // example friends who gave props: whichever example friends there are
+    const by = friendIds.length ? [friendIds[i % friendIds.length], friendIds[(i + 1) % friendIds.length]].slice(0, Math.min(count, 2)) : [];
+    out.set(id, { count: count + (given.has(id) ? 1 : 0), mine: given.has(id), by: [...new Set(by)] });
+  });
   return out;
 }

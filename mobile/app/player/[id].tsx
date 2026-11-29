@@ -11,7 +11,7 @@ import { feel, sfx } from "@/feel";
 import { ClubRow, LevelBar, PostGrid, TwoNumbers } from "@/ProfileParts";
 import { useBelowClock } from "@/Screen";
 import { choose } from "@/sheet";
-import { Body, Button, Card, Head, Icon, Label, Press, Ring, Skeleton } from "@/ui";
+import { Body, Button, Card, Head, Icon, Label, MetalFill, Press, Ring, Skeleton } from "@/ui";
 import { color } from "@/theme";
 import { usePropsTap } from "@/use-props";
 
@@ -204,9 +204,14 @@ export default function Player() {
               accessibilityRole="button"
               accessibilityLabel={propped ? "Take your props back" : `Give ${p.first} props on ${p.first}'s latest training`}
             >
-              <Label size={15} style={propped ? { color: color.black } : null}>
-                {propped ? "Props given" : `Give ${p.first} props`}
-              </Label>
+              {/* the film's props: the bolt, metal gold once given */}
+              {propped ? <MetalFill radius={18} /> : null}
+              <View style={{ position: "relative", flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <Icon name="bolt" size={18} stroke={propped ? color.black : color.bone} />
+                <Label size={15} style={propped ? { color: color.black } : null}>
+                  {propped ? "Props given" : `Give ${p.first} props`}
+                </Label>
+              </View>
             </Press>
           ) : null}
           {note ? (
@@ -234,11 +239,15 @@ const styles = StyleSheet.create({
     marginHorizontal: 14,
     marginTop: 14,
     minHeight: 50,
+    flexDirection: "row",
+    gap: 8,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: "rgba(242,239,232,0.3)",
+    borderColor: color.line,
+    backgroundColor: color.fill2,
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
   },
-  propsOn: { backgroundColor: color.bone, borderColor: color.bone },
+  propsOn: { backgroundColor: "transparent", borderColor: "transparent" },
 });

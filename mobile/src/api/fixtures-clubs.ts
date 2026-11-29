@@ -346,6 +346,8 @@ function card(id: string, ctx: Ctx): AppClubCard {
     ended: p.ended,
     members: p.membersCount,
     weekTime: p.week.time,
+    weekMinutes: p.week.minutes,
+    ...(p.byCoach ? { byCoach: true } : {}),
     photo: first?.state === "open" ? first.photoUrl : null,
     ...(p.clubPhoto ? { clubPhoto: p.clubPhoto } : {}),
     today: p.members.filter((x) => x.today).map((x) => ({ id: x.id, first: x.you ? "You" : x.name.split(" ")[0], initials: x.initials, photo: x.photo, you: x.you })),

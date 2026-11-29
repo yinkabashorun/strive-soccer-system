@@ -92,7 +92,6 @@ pages['05'] = dict(bg=STAD, css="""
 <img class="p" src="../cutouts5/v2.png" style="left:-40px;top:560px;width:1160px;z-index:6">
 <div class="stamp">SAVED FOR DEC 21</div>
 <div class="fade" style="height:240px;z-index:20;background:linear-gradient(to bottom,rgba(5,5,5,0),rgba(5,5,5,.92) 70%)"></div>
-<div class="pill">Screenshot this, Maryland. <b style="color:#efd287">Prove us wrong.</b></div>
 """)
 
 pages['06'] = dict(bg='', css="""
@@ -117,7 +116,7 @@ pages['06'] = dict(bg='', css="""
 <div class="msgs">
  <div class="who">MARYLAND</div><div class="m l">Maryland &gt; Virginia. not even close</div>
  <div class="who" style="text-align:right;margin-right:14px">VIRGINIA</div><div class="m r">bet</div>
- <div class="m r">$3,000 says prove it. Dec 21, SoFive Columbia</div>
+ <div class="m r">$3,000 says prove it. Dec 21, SoFive Columbia, MD</div>
  <div class="seen">Seen 9:41 PM</div>
  <div class="who">MARYLAND</div><div class="typing"><i></i><i style="opacity:.7"></i><i style="opacity:.4"></i></div>
 </div></div>
@@ -154,15 +153,15 @@ CLOSE = dict(bg=STAD, css="""
 <img class="tro" src="../trophy/photo-trophy-short.png">
 <div class="fade" style="height:520px"></div>
 <div class="row" style="top:900px;font-size:26px;letter-spacing:6px;color:#e9d9ad">MARYLAND VS VIRGINIA. <b style="color:#efd287">PICK YOUR SIDE.</b></div>
-<div class="row" style="top:950px;font-size:30px">32 teams. 3 games minimum. Every game recorded.</div>
-<div class="row" style="top:995px;font-size:30px">Early bird <b style="color:#efd287">$450 a team</b> through Dec 1.</div>
+<div class="row" style="top:950px;font-size:28px">Max 10 players a team. 3 games minimum, all recorded.</div>
+<div class="row" style="top:995px;font-size:30px"><b style="color:#efd287">Early bird $450 a team through Dec 4.</b> $550 on Dec 5.</div>
 <div class="row" style="top:1040px;font-size:30px">Follow <b style="color:#efd287">@strivesoccerfc</b> for the schedule.</div>
 """)
 SWIPE = ('<div style="position:absolute;left:56px;right:120px;bottom:56px;z-index:30;display:flex;justify-content:flex-end;'
          'font-family:Inter;font-weight:600;font-size:20px;letter-spacing:6px;color:#cfc2a0">'
          '<span style="color:#c8a858">SWIPE &rarr;</span></div>')
-FULL = ('<div class="foot" style="bottom:44px;height:auto"><div class="prize"><b>$3,000</b> CASH<span style="color:#c8a858;margin:0 18px">•</span>32 TEAMS</div>'
-        '<div class="meta">MON, DEC 21<i>•</i>SOFIVE COLUMBIA</div><div class="url">THESTRIVEAPP.COM/5V5</div></div>')
+FULL = ('<div class="foot" style="bottom:44px;height:auto"><div class="prize"><b>$3,000</b> CASH<span style="color:#c8a858;margin:0 18px">•</span>FIRST 32 TEAMS</div>'
+        '<div class="meta">MON, DEC 21<i>•</i>SOFIVE COLUMBIA, MD</div><div class="url">THESTRIVEAPP.COM/5V5</div></div>')
 order = ['01', '02', '04', '06', '03', '05', '07']  # the carousel order: trap, backyard, all talk, group chat, wanted, prediction, 3 games
 for i, k in enumerate(order, 1):
     v = dict(pages[k]); v['foot'] = SWIPE.format(n=i)

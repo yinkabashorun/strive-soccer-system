@@ -20,7 +20,7 @@ export function FiveVFiveLanding() {
   const included: [string, string][] = [
     [`${E.minGroupGames} games minimum`, `Every team plays at least ${E.minGroupGames} games in the group stage.`],
     ["Every game recorded", "Every game on the day is filmed."],
-    [`Picked up by ${E.coverage}`, `The event is covered by ${E.coverage}.`],
+    ["Covered by the biggest soccer platforms", `Every game on camera and covered by ${E.coverage}.`],
     [`${money(E.prize)} to the winner`, "Cash to the team that wins it all, and the winners are highlighted as the best players in the whole DMV."],
   ];
 
@@ -31,11 +31,10 @@ export function FiveVFiveLanding() {
   ];
 
   const questions: [string, string][] = [
-    ["How many teams get in?", `${E.teams}. When ${E.teams} teams have paid, registration closes.`],
     ["How many players on a team?", `Up to ${E.rosterMax}, all ${E.maxAge} and under. Bring two jerseys of contrasting colors.`],
     ["How do we pay?", "Fill out the registration form and we send your payment link. Your spot is held once it is paid."],
     ["Is the price per player?", `No, per team. ${money(E.earlyBird)} for the whole team through ${earlyLast}, ${money(E.standard)} from ${standardFrom}.`],
-    ["When is the last day to register?", `${finalDay}. Every team pays in full by then, or sooner if all ${E.teams} spots are taken.`],
+    ["When does registration close?", `When every spot is locked in, or at the end of ${finalDay}, whichever comes first. Every team pays in full by then.`],
     ["Is my spot held if I sign up and pay later?", "No. A spot is held only once the entry fee is paid."],
     ["When do we get the schedule?", `We announce the schedule and the social media rollout a week before the event, on Instagram. Follow ${E.handle} so your team does not miss it.`],
   ];
@@ -61,8 +60,29 @@ export function FiveVFiveLanding() {
         />
       </div>
       <p className="mx-auto mt-6 max-w-md text-center text-sm leading-relaxed text-white/60">
-        The most competitive players in the DMV, {E.teams} teams, one day. Maryland or Virginia, who really runs the DMV?
+        Maryland or Virginia, who really runs the DMV? Registration closes when every spot is locked in.
       </p>
+
+      {/* Last year's champions (the Nov 28 post) */}
+      <Reveal variant="build" className="mt-9 rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-accent">Last year&apos;s champions</div>
+        <div className="mt-1 font-display text-2xl font-black uppercase">{E.lastChampions}</div>
+        <p className="mt-2 text-sm text-white/65">
+          Last year&apos;s champs were high schoolers from NoVA. Now they&apos;re back. Who knocks them off?
+        </p>
+        <div className="mx-auto mt-4 flex items-center justify-center gap-4">
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.25em] text-white/45">Last year</div>
+            <div className="font-display text-2xl font-black text-white/40 line-through decoration-accent">{money(E.lastPrize)}</div>
+          </div>
+          <div className="text-accent">&rarr;</div>
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.25em] text-white/45">This year</div>
+            <div className="font-display text-3xl font-black text-accent">{money(E.prize)}</div>
+          </div>
+        </div>
+        <p className="mt-3 text-xs text-white/45">You only need one good night.</p>
+      </Reveal>
 
       {/* Price + register */}
       <Reveal variant="build" className="mt-9 rounded-2xl border border-accent/30 bg-accent/[0.06] p-5 text-center">
@@ -80,8 +100,8 @@ export function FiveVFiveLanding() {
             <div className="mx-auto mt-3 h-px w-16 bg-accent/70" />
             <p className="mt-3 text-sm text-white/65">
               {phase === "early"
-                ? `Early bird ends ${earlyLast} at midnight. ${money(E.standard)} per team from ${standardFrom}. Final deadline ${finalDay}.`
-                : `Early bird has ended. Final deadline ${finalDay}, or sooner if all ${E.teams} spots are taken.`}
+                ? `As low as ${money(E.earlyBird / E.rosterMax)} a player. Early bird ends ${earlyLast} at midnight. ${money(E.standard)} per team on ${standardFrom}, the last day to register.`
+                : `Early bird has ended. Registration closes at the end of ${finalDay}, or sooner when every spot is locked in.`}
             </p>
             <a
               href={target.href}

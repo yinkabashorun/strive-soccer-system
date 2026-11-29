@@ -25,6 +25,7 @@ import { WORDS_DARK, wordsShade } from "@/shade-stops";
 import { START_TELL_AT_MS, cameraFirst, clockButton, clockFields, clockView, lessStep, parseClock, readyMinutes, refusalIsFinal, resendDelayMs, shotUri, startWorthTelling, type Clock } from "@/clock-core";
 import { CLOCK_CAP_MINUTES, CLOCK_LIVE_SECONDS, CLOCK_MIN_SECONDS, CLOCK_WORDS } from "@shared/training-clock";
 import { DOUBLE_TAP_MS, RISE_MAX, nextProps, ownPropsLine, riseOrder } from "@/social-view";
+import { BOARD_MOTION, HOME_MOTION, boardCountDelay, boardRowDelay, countDone, countValue, doneKey, doneSet, easeOut3, newlyDone, overshoot, passGlow, placeRose } from "@/count-up";
 
 function memoryKV(): KV & { map: Map<string, string> } {
   const map = new Map<string, string>();
@@ -1227,6 +1228,82 @@ describe("props, and the feed opening", () => {
     // a long feed: the late ones rise together, never after a long wait
     const many = riseOrder(Array.from({ length: 12 }, (_, i) => `p${i}`), new Set(), new Map());
     expect(Math.max(...many.values())).toBe(RISE_MAX);
+  });
+});
+
+// The film's numbers that count up, rows that rise and dots that pop
+// (src/count-up.ts; Nov 29 2026: "at least as good as the film").
+describe("counting up, rising, popping", () => {
+  it("a count runs the film's out-cubic from where it was to the new number, and lands exactly", () => {
+    expect(easeOut3(0)).toBe(0);
+    expect(easeOut3(1)).toBe(1);
+    expect(easeOut3(0.5)).toBeCloseTo(0.875);
+    expect(countValue(0, 195, 0, 1200)).toBe(0);
+    expect(countValue(0, 195, 600, 1200)).toBe(171);
+    expect(countValue(0, 195, 1200, 1200)).toBe(195);
+    expect(countValue(0, 195, 9999, 1200)).toBe(195);
+    // a later count starts from what was on screen
+    expect(countValue(195, 210, 0, 900)).toBe(195);
+    expect(countValue(195, 210, 900, 900)).toBe(210);
+    // a delay holds the number where it was until it starts
+    expect(countValue(0, 90, 150, 1200, 200)).toBe(0);
+    expect(countDone(1300, 1200, 200)).toBe(false);
+    expect(countDone(1400, 1200, 200)).toBe(true);
+    // nothing to count over: the number just shows
+    expect(countValue(10, 42, 0, 0)).toBe(42);
+    expect(countDone(0, 0)).toBe(true);
+  });
+
+  it("the board rises a row at a time, 0.1 s apart, each time counting a beat after its row, over 1.2 s", () => {
+    expect(BOARD_MOTION.riseMs).toBe(450);
+    expect(BOARD_MOTION.countMs).toBe(1200);
+    expect([0, 1, 2, 3].map(boardRowDelay)).toEqual([0, 100, 200, 300]);
+    expect([0, 1, 2].map(boardCountDelay)).toEqual([100, 200, 300]);
+    // a long board never keeps its last rows waiting
+    expect(boardRowDelay(40)).toBe(BOARD_MOTION.maxSteps * BOARD_MOTION.stepMs);
+    expect(boardRowDelay(-1)).toBe(0);
+  });
+
+  it("passing a friend washes the row gold: up and away again over 1.2 s", () => {
+    expect(passGlow(0)).toBe(0);
+    expect(passGlow(600)).toBeCloseTo(BOARD_MOTION.glowAlpha);
+    expect(passGlow(1200)).toBe(0);
+    expect(passGlow(5000)).toBe(0);
+    expect(passGlow(300)).toBeGreaterThan(0);
+    expect(passGlow(300)).toBeLessThan(BOARD_MOTION.glowAlpha);
+  });
+
+  it("only a place that went up is a climb: never the first look, never on the way down", () => {
+    expect(placeRose(3, 2)).toBe(true);
+    expect(placeRose(2, 1)).toBe(true);
+    expect(placeRose(null, 1)).toBe(false);
+    expect(placeRose(undefined, 1)).toBe(false);
+    expect(placeRose(2, 3)).toBe(false);
+    expect(placeRose(2, 2)).toBe(false);
+    expect(placeRose(2, null)).toBe(false);
+  });
+
+  it("the done dot pops with the film's overshoot: from nothing, a touch past full size, then full", () => {
+    expect(overshoot(0)).toBeCloseTo(0);
+    expect(overshoot(1)).toBe(1);
+    expect(Math.max(...Array.from({ length: 21 }, (_, i) => overshoot(i / 20)))).toBeGreaterThan(1.05);
+    expect(HOME_MOTION).toEqual({ ringMs: 900, countMs: 800, popMs: 520 });
+  });
+
+  it("only a session done since the player last looked pops, and nothing pops on the first look", () => {
+    const s = (n: number, complete: boolean, extra = false) => ({ n, complete, extra });
+    expect(doneKey([s(3, true), s(1, true), s(2, false), s(9, true, true)])).toBe("1,3");
+    expect(doneKey([])).toBe("");
+    expect(doneSet("1,3")).toEqual([1, 3]);
+    expect(doneSet("")).toEqual([]);
+    expect(doneSet(undefined)).toEqual([]);
+    expect(newlyDone(undefined, "1,2")).toEqual([]);
+    expect(newlyDone(null, "1")).toEqual([]);
+    expect(newlyDone("", "1")).toEqual([1]);
+    expect(newlyDone("1", "1,2")).toEqual([2]);
+    expect(newlyDone("1,2", "1,2")).toEqual([]);
+    // a session un-done (a drill unticked) pops nothing
+    expect(newlyDone("1,2", "1")).toEqual([]);
   });
 });
 

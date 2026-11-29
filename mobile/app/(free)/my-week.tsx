@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Share, StyleSheet, View } from "react-native";
-import Animated, { Easing, LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { Easing, FadeIn, FadeInDown, LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming } from "react-native-reanimated";
 import { useRouter } from "expo-router";
 import { fmtDuration } from "@shared/time-trained";
-import { BOARD_EMPTY_LINE, BOARD_TITLE, STAR_LABEL, firstNameOf, initialsOf, perDayMinutes, raceShare, stripDayLabel } from "@shared/tracker";
+import { BOARD_EMPTY_LINE, BOARD_TITLE, STAR_LABEL, firstNameOf, initialsOf, perDayMinutes, raceShare, stripDayLabel, type BoardRow } from "@shared/tracker";
 import { PRO_ENDED_DISMISS, PRO_ENDED_LINE } from "@shared/one-app";
 import { NOT_TIMED } from "@shared/training-clock";
 import { ClockRow } from "@/ClockRow";
 import { OFFLINE_MESSAGE } from "@/api/client";
 import { useMe } from "@/api/queries";
 import { hasTrain } from "@/navigation";
-import { barShare, inviteShare } from "@/social-view";
+import { barShare, inviteShare, standingLine } from "@/social-view";
 import { setPref, usePrefs } from "@/prefs";
 import { deleteEntry, refreshFree, useFreeWeek } from "@/api/free";
 import { Avatar, MyAvatar, Star } from "@/Avatar";
@@ -20,8 +20,9 @@ import { UpgradeCard } from "@/UpgradeCard";
 import { StandingLine } from "@/StandingLine";
 import { MondayCard } from "@/MondayCard";
 import { askForRating } from "@/rating";
-import { feel } from "@/feel";
+import { feel, sfx } from "@/feel";
 import { useCountTo, useWhenSeen } from "@/use-when-seen";
+import { BOARD_MOTION, boardCountDelay, boardRowDelay, placeRose } from "@/count-up";
 import { weekAtTarget } from "@/rating-ask";
 import { ShareWeekRow } from "@/ShareWeekRow";
 import { shareWeekShown } from "@/share-week";
@@ -62,7 +63,12 @@ export default function MyWeek() {
   const reduce = useReducedMotion();
   const minutes = useWhenSeen(w?.minutes ?? 0);
   const seenBoard = useWhenSeen(w?.board);
-  const counted = useCountTo(minutes, reduce);
+  // PULL TO REFRESH plays the week again: the ring fills, every time counts
+  // up from 0 and the bars grow, once the fresh numbers are in
+  const [replay, setReplay] = useState(0);
+  const refresh = () => refreshFree().finally(() => setReplay((n) => n + 1));
+  // the first look counts up from 0, like the film (src/use-when-seen.ts)
+  const counted = useCountTo(minutes, reduce, { replay });
   // A ROW CLIMBS only when the order of the board really changed: the rows
   // are told to slide one beat before the new order is drawn, and told to
   // stop after it, so nothing else that moves the page ever slides a row.
@@ -80,11 +86,18 @@ export default function MyWeek() {
     const id = setTimeout(() => setMoving(false), 800);
     return () => clearTimeout(id);
   }, [moving]);
-  // the player's own row moved up a place while they watched: felt, once
+  // the player's own row moved up a place while they watched: felt, heard
+  // and lit up gold, once (src/count-up.ts placeRose: never on the way
+  // down, never on the first look)
   const place = board?.find((r) => r.me)?.place ?? null;
   const lastPlace = useRef<number | null>(null);
+  const [passed, setPassed] = useState(0);
   useEffect(() => {
-    if (place !== null && lastPlace.current !== null && place < lastPlace.current) feel("drill");
+    if (placeRose(lastPlace.current, place)) {
+      feel("drill");
+      sfx("passed");
+      setPassed((n) => n + 1);
+    }
     lastPlace.current = place;
   }, [place]);
   // the week reached its target: one of the good moments to ask for an App
@@ -138,9 +151,12 @@ export default function MyWeek() {
   const boardTop = Math.max(0, ...rows.map((r) => r.minutes));
   const alone = rows.length <= 1;
   const invite = () => void Share.share(inviteShare(w)).catch(() => undefined);
+  // the line over the board comes in again whenever it says something new
+  const stand = standingLine(w.board, perDayMinutes(w.target, w.planDays.length));
+  const standKey = stand ? `${stand.strong} ${stand.rest ?? ""}` : "none";
 
   return (
-    <Screen onRefresh={refreshFree}>
+    <Screen onRefresh={refresh}>
       <View style={{ paddingHorizontal: 20, paddingTop: PAGE_TOP }}>
         <Head size={40}>Your week</Head>
         <Body dim size={13.5} style={{ marginTop: 6 }}>
@@ -168,7 +184,7 @@ export default function MyWeek() {
       <View style={styles.ringRow}>
         {/* gold against the friend with the most time this week, full on top
             of the board; the target is never shown (Nov 29 2026) */}
-        <Ring size={132} stroke={10} value={raceShare(minutes, rows)}>
+        <Ring key={`ring-${replay}`} size={132} stroke={10} value={raceShare(minutes, rows)}>
           <Head size={28}>{fmtDuration(counted)}</Head>
           <Body dim size={11.5}>this week</Body>
         </Ring>
@@ -214,33 +230,23 @@ export default function MyWeek() {
 
       <View style={{ marginHorizontal: 20, marginTop: 26 }}>
         <Label size={17}>{BOARD_TITLE}</Label>
-        {/* where you stand, and the gap to the next friend */}
-        <StandingLine board={w.board} perDay={perDayMinutes(w.target, w.planDays.length)} style={{ marginTop: 6 }} />
-        <Card style={{ marginTop: 10, padding: 0 }}>
+        {/* where you stand, and the gap to the next friend: it rises in a
+            beat after the board starts, and again whenever it says
+            something new ("You're 1 session away from beating ...") */}
+        <Animated.View key={standKey} entering={reduce ? FadeIn.duration(250) : FadeInDown.delay(260).duration(420)}>
+          <StandingLine board={w.board} perDay={perDayMinutes(w.target, w.planDays.length)} style={{ marginTop: 6 }} />
+        </Animated.View>
+        <Card style={{ marginTop: 10, padding: 0, overflow: "hidden" }}>
           {rows.map((r, i) => (
-            // a row that passes a friend slides up into its new place
-            <Animated.View key={r.id} layout={moving ? LinearTransition.duration(480).easing(Easing.out(Easing.cubic)) : undefined}>
+            // the rows rise one after another (the film's board); a row
+            // that passes a friend slides up into its new place
+            <Animated.View
+              key={r.id}
+              entering={reduce ? FadeIn.duration(250) : FadeInDown.delay(boardRowDelay(i)).duration(BOARD_MOTION.riseMs)}
+              layout={moving ? LinearTransition.duration(480).easing(Easing.out(Easing.cubic)) : undefined}
+            >
               {i > 0 ? <Hairline /> : null}
-              <PlayerLink id={r.id} you={r.me} first={firstNameOf(r.name)} said={`${r.place}. ${r.me ? "You" : r.name}${r.starred ? `, ${STAR_LABEL}` : ""}. ${r.time}`} style={styles.row}>
-                <Head size={20} style={{ width: 24, color: r.me ? color.bone : color.faint }}>
-                  {String(r.place)}
-                </Head>
-                {r.me ? <MyAvatar uri={r.photo} initials={initialsOf(r.name)} size={40} /> : <Avatar uri={r.photo} initials={initialsOf(r.name)} size={40} />}
-                <View style={{ flex: 1 }}>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                    <Label numberOfLines={1} style={{ color: r.me ? color.bone : color.dim }}>
-                      {r.me ? "You" : r.name}
-                    </Label>
-                    {r.starred ? <Star /> : null}
-                  </View>
-                  {/* the week side by side: each bar is that player's
-                      time against the most anyone on the board trained */}
-                  <View style={styles.track}>
-                    <Bar share={barShare(r.minutes, boardTop)} me={r.me} still={reduce} />
-                  </View>
-                </View>
-                <Head size={20}>{r.time}</Head>
-              </PlayerLink>
+              <FriendRow r={r} i={i} boardTop={boardTop} reduce={reduce} replay={replay} passed={r.me ? passed : 0} />
             </Animated.View>
           ))}
         </Card>
@@ -292,17 +298,77 @@ export default function MyWeek() {
   );
 }
 
+const GLOW_ALPHA = BOARD_MOTION.glowAlpha;
+
 // The order of the board, as one word: who is where.
 const orderOf = (rows: readonly { id: string }[]): string => rows.map((r) => r.id).join(",");
+
+// One row of the friends board, the film's: the player's own is gold (place,
+// name, time, and a gold ring around the face), every time counts up from 0
+// the first time the board is seen, a row lower down a beat later, and the
+// player's own row washes gold when it passes a friend. The screen reader
+// hears the time itself, never the count.
+function FriendRow({ r, i, boardTop, reduce, replay, passed }: { r: BoardRow; i: number; boardTop: number; reduce: boolean; replay: number; passed: number }) {
+  const time = useCountTo(r.minutes, reduce, { ms: BOARD_MOTION.countMs, delay: boardCountDelay(i), replay });
+  const tone = r.me ? color.gold : undefined;
+  return (
+    <PlayerLink id={r.id} you={r.me} first={firstNameOf(r.name)} said={`${r.place}. ${r.me ? "You" : r.name}${r.starred ? `, ${STAR_LABEL}` : ""}. ${r.time}`} style={styles.row}>
+      {r.me ? <Glow passed={passed} /> : null}
+      <Head size={20} style={{ width: 26, color: tone ?? color.faint }}>
+        {String(r.place)}
+      </Head>
+      <View style={[styles.face, r.me ? styles.faceMe : null]}>
+        {r.me ? <MyAvatar uri={r.photo} initials={initialsOf(r.name)} size={46} /> : <Avatar uri={r.photo} initials={initialsOf(r.name)} size={46} />}
+      </View>
+      <View style={{ flex: 1 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <Label numberOfLines={1} style={{ color: tone ?? color.dim }}>
+            {r.me ? "You" : r.name}
+          </Label>
+          {r.starred ? <Star /> : null}
+        </View>
+        {/* the week side by side: each bar is that player's
+            time against the most anyone on the board trained */}
+        <View style={styles.track}>
+          <Bar share={barShare(r.minutes, boardTop)} me={r.me} still={reduce} delay={boardCountDelay(i)} replay={replay} />
+        </View>
+      </View>
+      <Head size={23} style={tone ? { color: tone } : undefined}>
+        {fmtDuration(time)}
+      </Head>
+    </PlayerLink>
+  );
+}
+
+// The gold wash on the player's own row when it passes a friend: up and
+// away again over a second (src/count-up.ts passGlow). A wash of colour,
+// not a move, so it stays with Reduce Motion too.
+function Glow({ passed }: { passed: number }) {
+  const g = useSharedValue(0);
+  useEffect(() => {
+    if (passed <= 0) return;
+    g.value = withSequence(withTiming(0, { duration: 0 }), withTiming(1, { duration: BOARD_MOTION.glowMs, easing: Easing.linear }));
+  }, [passed, g]);
+  // the same curve as passGlow, written out: this runs on the UI thread
+  const style = useAnimatedStyle(() => ({ opacity: GLOW_ALPHA * Math.sin(Math.PI * Math.min(1, Math.max(0, g.value))) }));
+  return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.glow, style]} />;
+}
 
 // One bar of the friends board: it grows to its length when the board is
 // first drawn, and to its new length when the time behind it changes. The
 // player's own is the gold one.
-function Bar({ share, me, still }: { share: number; me: boolean; still: boolean }) {
+function Bar({ share, me, still, delay = 0, replay = 0 }: { share: number; me: boolean; still: boolean; delay?: number; replay?: number }) {
   const w = useSharedValue(still ? share : 0);
   useEffect(() => {
-    w.value = still ? share : withTiming(share, { duration: 700, easing: Easing.out(Easing.cubic) });
-  }, [share, still, w]);
+    w.value = still ? share : withDelay(delay, withTiming(share, { duration: 700, easing: Easing.out(Easing.cubic) }));
+  }, [share, still, w, delay]);
+  // pull to refresh: the bar grows again from nothing
+  const lastReplay = useRef(replay);
+  useEffect(() => {
+    if (replay === lastReplay.current) return;
+    lastReplay.current = replay;
+    if (!still) w.value = withSequence(withTiming(0, { duration: 0 }), withDelay(delay, withTiming(share, { duration: 700, easing: Easing.out(Easing.cubic) })));
+  }, [replay, still, share, delay, w]);
   const style = useAnimatedStyle(() => ({ width: `${w.value * 100}%` }));
   return <Animated.View style={[styles.bar, me ? styles.barMe : null, style]} />;
 }
@@ -321,5 +387,10 @@ const styles = StyleSheet.create({
   bar: { height: 5, borderRadius: 3, backgroundColor: "rgba(242,239,232,0.42)" },
   // their own time is the gold one, like the ring above it
   barMe: { backgroundColor: color.gold },
-  row: { minHeight: 66, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16 },
+  row: { minHeight: 70, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16 },
+  // every face sits in the same box so the names line up; the player's
+  // own has the film's ring: a black gap, then gold
+  face: { width: 54, height: 54, borderRadius: 27, alignItems: "center", justifyContent: "center" },
+  faceMe: { borderWidth: 2, borderColor: color.gold, backgroundColor: color.black },
+  glow: { backgroundColor: color.gold },
 });

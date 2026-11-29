@@ -136,17 +136,21 @@ describe("the Week tab moves in front of the player", () => {
   });
 
   it("the time counts to its new value, the ring follows, the bars grow", () => {
-    expect(week).toContain("const counted = useCountTo(minutes, reduce);");
+    // Nov 29 2026, the film: the first look counts up from 0 too, and pull
+    // to refresh plays it again (replay)
+    expect(week).toContain("const counted = useCountTo(minutes, reduce, { replay });");
     expect(week).toContain("<Head size={28}>{fmtDuration(counted)}</Head>");
     // the ring races the board, never the target (Nov 29 2026)
-    expect(week).toContain("<Ring size={132} stroke={10} value={raceShare(minutes, rows)}>");
+    expect(week).toContain("<Ring key={`ring-${replay}`} size={132} stroke={10} value={raceShare(minutes, rows)}>");
     expect(week).toMatch(/function Bar\([\s\S]{0,300}withTiming\(share, \{ duration: 700/);
   });
 
   it("a row slides only when the order of the board changed, and the player feels their own row climb", () => {
     expect(week).toContain("layout={moving ? LinearTransition.duration(480).easing(Easing.out(Easing.cubic)) : undefined}");
     expect(week).toContain("if (reduce || !seenBoard || !board || orderOf(seenBoard) === orderOf(board)) return setBoard(seenBoard);");
-    expect(week).toMatch(/if \(place !== null && lastPlace\.current !== null && place < lastPlace\.current\) feel\("drill"\);/);
+    // felt, heard ("passed") and lit gold, once, only when the place went up
+    // (src/count-up.ts placeRose, tested in mobile/tests/logic.test.ts)
+    expect(week).toMatch(/if \(placeRose\(lastPlace\.current, place\)\) \{\s*feel\("drill"\);\s*sfx\("passed"\);\s*setPassed\(\(n\) => n \+ 1\);\s*\}/);
     // nothing is said or felt when the player's row goes down
     expect(week).not.toMatch(/place > lastPlace/);
   });
@@ -200,7 +204,9 @@ describe("the app's sounds", () => {
     expect(session).toMatch(/feel\("drill"\);\s*sfx\("pop"\);/);
     expect(session).toMatch(/feel\(weekDone \? "week" : "session"\);\s*sfx\(weekDone \? "passed" : "landed"\);/);
     // nothing plays on scrolling, on a tab, on opening a screen or on an undo
-    const users = ["mobile/app/session/[n].tsx", "mobile/src/PostedMoment.tsx", "mobile/src/FeedCards.tsx", "mobile/app/(free)/friends.tsx", "mobile/app/player/[id].tsx"];
+    // Nov 29 2026: the Week tab's board plays "passed" when the player's own
+    // row climbs past a friend in front of them (never on opening the tab)
+    const users = ["mobile/app/session/[n].tsx", "mobile/src/PostedMoment.tsx", "mobile/src/FeedCards.tsx", "mobile/app/(free)/friends.tsx", "mobile/app/player/[id].tsx", "mobile/app/(free)/my-week.tsx"];
     const walk = (dir: string): string[] =>
       require("node:fs")
         .readdirSync(path.join(root, dir))

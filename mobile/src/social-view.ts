@@ -1,4 +1,5 @@
 import { SESSION_FALLBACK_MINUTES, landedLines, sessionMinutes, sessionsToBeat } from "@shared/standing";
+import { raceShare } from "@shared/tracker";
 import { pickLine } from "@shared/voice";
 
 // The small rules behind the social half's pictures (Nov 24 2026: Friends,
@@ -49,7 +50,7 @@ export function inviteShare(p: { invite: string; inviteText?: string }): { messa
 //   "You're 1 session away from beating Nico."
 //
 // A SESSION IS THE PLAYER'S OWN: the length of one training day in the
-// plan they set ("4 days. About 1h a day." is a 1 hour session), or one
+// plan they set (4 days and a 4 hour target is a 1 hour session), or one
 // hour for a player with no days picked yet. So the line is a promise the
 // app can keep: train one of your own sessions on the clock, and you pass
 // that friend if that friend does not train in the meantime. The friend
@@ -140,7 +141,9 @@ export function landedLine(before: readonly StandRow[] | null | undefined, after
 //   added    the minutes this post put on the week. A timed post adds its
 //            minutes; a finished session's photo adds none (the session's
 //            time was on the week the moment the session ended).
-//   from/to  the player's week ring, before this post and with it
+//   from/to  the player's week ring, before this post and with it: gold
+//            against the friend with the most time on the board, full on
+//            top of it, never against the target (Nov 29 2026)
 //   line     "You just passed Nico." when the board shows a friend passed;
 //            else one of the three landed lines with the minutes; a session's
 //            photo gets the one that claims no new minutes
@@ -151,14 +154,12 @@ export function landedLine(before: readonly StandRow[] | null | undefined, after
 // Every number is the server's own (the post's minutes as it counted them,
 // the week and the board read back after the post): nothing is estimated.
 export type PostedView = { added: number; from: number; to: number; line: string; passed: boolean; friends: string | null };
-const share = (minutes: number, target: number): number => (target > 0 ? Math.max(0, Math.min(1, minutes / target)) : 0);
 export function postedView(o: {
   minutes: number;
   counted: boolean;
   before: readonly StandRow[] | null | undefined;
   after: readonly StandRow[] | null | undefined;
   weekMinutes: number;
-  target: number;
   friendsToday: number;
   day: string;
 }): PostedView {
@@ -173,8 +174,8 @@ export function postedView(o: {
   const n = Math.max(0, Math.floor(o.friendsToday));
   return {
     added,
-    from: share(o.weekMinutes - added, o.target),
-    to: share(o.weekMinutes, o.target),
+    from: raceShare(o.weekMinutes - added, o.before ?? o.after),
+    to: raceShare(o.weekMinutes, o.after),
     line,
     passed: who !== null,
     friends: n === 0 ? null : `${n === 1 ? "1 friend" : `${n} friends`} trained today. See who put in work.`,

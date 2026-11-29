@@ -3,7 +3,7 @@ import { ScrollView, Share, StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { fmtDuration } from "@shared/time-trained";
 import { ADD_ROW } from "@shared/friend-add";
-import { FRIENDS_EMPTY_LINE, FRIENDS_EMPTY_TITLE, perDayMinutes } from "@shared/tracker";
+import { FRIENDS_EMPTY_LINE, FRIENDS_EMPTY_TITLE, perDayMinutes, raceShare } from "@shared/tracker";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { answerFriend, refreshFree, useFeed, useFreeWeek } from "@/api/free";
 import { inviteShare } from "@/social-view";
@@ -143,10 +143,10 @@ export default function Friends() {
         </View>
         <Press
           onPress={() => router.navigate("/(free)/my-week")}
-          accessibilityLabel={`Your week: ${fmtDuration(f.week.minutes)} of ${fmtDuration(f.week.target)}`}
+          accessibilityLabel={`Your week: ${fmtDuration(f.week.minutes)}`}
           style={{ minWidth: 52, minHeight: 52, alignItems: "center", justifyContent: "center" }}
         >
-          <Ring size={52} stroke={3} value={f.week.target > 0 ? f.week.minutes / f.week.target : 0}>
+          <Ring size={52} stroke={3} value={raceShare(f.week.minutes, board)}>
             <MyAvatar uri={me?.photo} initials={me?.initials ?? ""} size={40} />
           </Ring>
         </Press>

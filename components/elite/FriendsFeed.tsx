@@ -182,7 +182,7 @@ function WeekRing({
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Your profile. This week: ${fmtDuration(minutes)} of ${fmtDuration(target)}`}
+      aria-label={`Your profile. This week: ${fmtDuration(minutes)}`}
       className="relative grid h-[46px] w-[46px] place-items-center"
     >
       <svg viewBox="0 0 46 46" className="absolute inset-0" aria-hidden>

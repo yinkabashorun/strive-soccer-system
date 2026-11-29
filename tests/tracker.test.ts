@@ -32,6 +32,7 @@ import {
   friendPair,
   friendsBoard,
   perDayMinutes,
+  raceShare,
   planDaysLabel,
   shortName,
   splitLine,
@@ -795,10 +796,10 @@ describe("planning the week", () => {
     expect(perDayMinutes(360, 5)).toBe(70); // 72
     expect(perDayMinutes(30, 7)).toBe(5); // never less than five
     expect(perDayMinutes(240, 0)).toBe(0);
-    expect(splitLine(240, 4)).toBe("4 days. About 1h a day.");
-    expect(splitLine(240, 1)).toBe("1 day. About 4h a day.");
-    expect(splitLine(360, 5)).toBe("5 days. About 1h 10m a day.");
-    expect(splitLine(240, 0)).toBeNull();
+    // the days only, never an amount per day (Nov 29 2026: "No need to demotivate")
+    expect(splitLine(4)).toBe("4 days a week.");
+    expect(splitLine(1)).toBe("1 day a week.");
+    expect(splitLine(0)).toBeNull();
     expect(planDaysLabel([0, 2, 4])).toBe("Mon, Wed, Fri");
   });
 
@@ -832,25 +833,29 @@ describe("planning the week", () => {
 
   it("the line under the days looks at today and forward, never back", () => {
     // a planned day, nothing logged yet
-    expect(todayLine([], [0, 2, 4, 5], 240, today)).toEqual({ strong: "Today is a training day.", rest: "About 1h." });
+    expect(todayLine([], [0, 2, 4, 5], today)).toEqual({ strong: "Today is a training day.", rest: "" });
     // trained today: the next planned day this week
-    expect(todayLine([log(today, 45)], [0, 2, 4, 5], 240, today)).toEqual({
+    expect(todayLine([log(today, 45)], [0, 2, 4, 5], today)).toEqual({
       strong: "Trained today.",
-      rest: "Next up: Friday, about 1h.",
+      rest: "Next up: Friday.",
     });
     // trained today and nothing else planned this week
-    expect(todayLine([log(today, 45)], [0, 2], 240, today)).toEqual({ strong: "Trained today.", rest: "" });
+    expect(todayLine([log(today, 45)], [0, 2], today)).toEqual({ strong: "Trained today.", rest: "" });
     // gym alone is not training
-    expect(todayLine([log(today, 45, "gym")], [0, 4], 240, today)).toEqual({
+    expect(todayLine([log(today, 45, "gym")], [0, 4], today)).toEqual({
       strong: "",
-      rest: "Next up: Friday, about 2h.",
+      rest: "Next up: Friday.",
     });
     // not a planned day, nothing ahead this week, nothing logged: no line at all
-    expect(todayLine([], [0, 1], 240, today)).toBeNull();
-    expect(todayLine([], [], 240, today)).toBeNull();
+    expect(todayLine([], [0, 1], today)).toBeNull();
+    expect(todayLine([], [], today)).toBeNull();
     // Monday and Tuesday were planned and are past: the line never says so
-    const line = todayLine([], [0, 1, 4], 240, today);
+    const line = todayLine([], [0, 1, 4], today);
     expect(`${line?.strong} ${line?.rest}`).not.toMatch(/Monday|Tuesday|missed|skipped|behind/i);
+    // nothing is shown as owed: no amount for a day (Nov 29 2026)
+    for (const l of [todayLine([], [0, 2, 4, 5], today), todayLine([log(today, 45)], [0, 2, 4, 5], today)]) {
+      expect(`${l?.strong} ${l?.rest}`).not.toMatch(/about|\d+[hm]\b/i);
+    }
     expect(longDayLabel(today)).toBe("Wednesday, Nov 18");
   });
 
@@ -1081,3 +1086,26 @@ describe("friends", () => {
     }
   });
 });
+
+// Nov 29 2026, Coach Yinka: "just show how many hours they've trained and
+// let them compete but you don't have to show how many they need to train.
+// No need to demotivate." A ring is gold against the friend with the most
+// time this week, never against the target.
+describe("the week ring races the board, never the target", () => {
+  const b = (...m: number[]) => m.map((minutes) => ({ minutes }));
+  it("is full on top of the board, a share behind it, empty with nothing trained", () => {
+    expect(raceShare(120, b(60, 120))).toBe(1);
+    expect(raceShare(60, b(60, 120))).toBe(0.5);
+    expect(raceShare(0, b(60, 120))).toBe(0);
+    // alone on the board, or no board read: any training is a full ring
+    expect(raceShare(5, [])).toBe(1);
+    expect(raceShare(5, null)).toBe(1);
+    expect(raceShare(-3, b(10))).toBe(0);
+  });
+  it("no screen of the free app says the target as an amount still owed", () => {
+    for (const f of ["mobile/app/(free)/my-week.tsx", "mobile/app/(free)/friends.tsx", "components/elite/MyWeek.tsx", "components/elite/FriendsFeed.tsx"]) {
+      expect(code(f), f).not.toMatch(/of \$\{fmtDuration\([^)]*target|of \{fmtDuration\(target|\.target > 0 \?/);
+    }
+  });
+});
+

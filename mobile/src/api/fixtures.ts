@@ -691,8 +691,8 @@ function fixtureFreeWeek(): AppFreeWeek {
       today: index === 1,
       minutes: index === 0 ? MY_WEEK_MINUTES : index === 1 && l.posted ? POST_MINUTES : 0,
     })),
-    todayLine: l.posted ? { strong: "Trained today.", rest: "Next up: Thursday, about 1h." } : { strong: "Today is a training day.", rest: "About 1h." },
-    splitLine: "4 days. About 1h a day.",
+    todayLine: l.posted ? { strong: "Trained today.", rest: "Next up: Thursday." } : { strong: "Today is a training day.", rest: "" },
+    splitLine: "4 days a week.",
     gymLine: "Gym this week: 30m",
     entries: [
       ...(l.posted ? [{ id: "e-today", day: "2026-11-24", label: "Tue, Nov 24", minutes: POST_MINUTES, kind: "training" as const, photo: true }] : []),

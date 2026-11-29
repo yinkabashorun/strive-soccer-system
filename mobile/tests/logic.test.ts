@@ -1133,13 +1133,14 @@ describe("the moment a post goes up", () => {
   const row = (name: string, minutes: number, me = false) => ({ name, minutes, me });
   const before = [row("Diego R.", 195), row("Nico A.", 150), row("Me", 120, true)];
   const after = [row("Diego R.", 195), row("Me", 165, true), row("Nico A.", 150)];
-  const base = { minutes: 45, counted: true, before, after, weekMinutes: 165, target: 240, friendsToday: 2, day: "2026-11-28" };
+  const base = { minutes: 45, counted: true, before, after, weekMinutes: 165, friendsToday: 2, day: "2026-11-28" };
 
   it("a timed post: its minutes, the ring from where the week stood, the friend passed named", () => {
     const v = postedView(base);
     expect(v.added).toBe(45);
-    expect(v.from).toBeCloseTo(120 / 240);
-    expect(v.to).toBeCloseTo(165 / 240);
+    // against the friend with the most time this week (Diego, 195), never a target
+    expect(v.from).toBeCloseTo(120 / 195);
+    expect(v.to).toBeCloseTo(165 / 195);
     expect(v.line).toBe("You just passed Nico.");
     expect(v.passed).toBe(true);
     expect(v.friends).toBe("2 friends trained today. See who put in work.");
@@ -1160,11 +1161,12 @@ describe("the moment a post goes up", () => {
     expect(v.line).not.toMatch(/\d/);
     expect(v.passed).toBe(false);
   });
-  it("the ring never runs past full or under empty, and a week with no target draws none", () => {
-    expect(postedView({ ...base, weekMinutes: 500 }).to).toBe(1);
+  it("the ring is full on top of the board, never past full or under empty", () => {
+    const top = [row("Diego R.", 195), row("Me", 500, true)];
+    expect(postedView({ ...base, weekMinutes: 500, after: top }).to).toBe(1);
     expect(postedView({ ...base, weekMinutes: 20 }).from).toBe(0);
-    const none = postedView({ ...base, target: 0 });
-    expect([none.from, none.to]).toEqual([0, 0]);
+    // alone on the board with training: a full ring, nothing owed
+    expect(postedView({ ...base, before: null, after: null }).to).toBe(1);
   });
   it("friends are only mentioned when one trained today", () => {
     expect(postedView({ ...base, friendsToday: 0 }).friends).toBeNull();

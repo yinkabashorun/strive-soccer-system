@@ -43,3 +43,11 @@ export const motion = {
 // control is at least 44 tall (A3).
 export const MIN_TYPE = 11;
 export const MIN_TAP = 44;
+
+// HEAD_LINE: the line height for Oswald, the headline face. Below about
+// 1.12 of the size an iPhone cuts the tops off numbers and capitals (the
+// face's "2" stands 0.821 of the size above the baseline and its descent
+// is 0.289: 1.11 together), which is what Coach Yinka saw on the Week tab,
+// Nov 29 2026 ("I don't like how the numbers are cut off"). Every Oswald
+// line in the app uses at least this; tests/app-device.test.ts holds it.
+export const HEAD_LINE = 1.18;

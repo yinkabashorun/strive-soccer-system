@@ -1237,3 +1237,28 @@ describe("the words name the person, and the scores come first", () => {
   });
 });
 
+// Nov 29 2026, Coach Yinka, on the Week tab: "I don't like how the numbers
+// are cut off". Oswald's "2" stands 0.821 of its size above the baseline
+// and the face's descent is 0.289, so a line under 1.11 of the size cuts
+// the tops off on an iPhone. Every Oswald line keeps at least 1.12.
+describe("the headline face is never cut off", () => {
+  const theme = code(path.join(root, "src/theme.ts"));
+  const ui = code(path.join(root, "src/ui.tsx"));
+  const card = code(path.join(root, "src/SessionCard.tsx"));
+  it("one line-height rule, at least 1.12 of the size, used by Head and the training card", () => {
+    const n = Number(/export const HEAD_LINE = ([\d.]+);/.exec(theme)?.[1]);
+    expect(n).toBeGreaterThanOrEqual(1.12);
+    expect(ui).toMatch(/fontFamily: font\.head, fontSize: size, lineHeight: Math\.ceil\(size \* HEAD_LINE\)/);
+    expect(card).toContain("lineHeight: px(quoteSize(q.text) * HEAD_LINE)");
+  });
+  it("every Oswald style with its own line height keeps the same room", () => {
+    for (const f of sources) {
+      for (const m of code(f).matchAll(/fontFamily: font\.head[^}]*?fontSize: px\((\d+)\)[^}]*?lineHeight: px\((\d+)\)/g)) {
+        expect(Number(m[2]) / Number(m[1]), `${rel(f)}: ${m[0]}`).toBeGreaterThanOrEqual(1.12);
+      }
+      // a Head never takes a tighter line height through its style
+      expect(code(f), rel(f)).not.toMatch(/<Head[^>]*lineHeight/);
+    }
+  });
+});
+

@@ -132,7 +132,8 @@ describe("the Week tab moves in front of the player", () => {
   it("the time counts to its new value, the ring follows, the bars grow", () => {
     expect(week).toContain("const counted = useCountTo(minutes, reduce);");
     expect(week).toContain("<Head size={28}>{fmtDuration(counted)}</Head>");
-    expect(week).toContain("<Ring size={132} stroke={10} value={w.target > 0 ? minutes / w.target : 0}>");
+    // the ring races the board, never the target (Nov 29 2026)
+    expect(week).toContain("<Ring size={132} stroke={10} value={raceShare(minutes, rows)}>");
     expect(week).toMatch(/function Bar\([\s\S]{0,300}withTiming\(share, \{ duration: 700/);
   });
 

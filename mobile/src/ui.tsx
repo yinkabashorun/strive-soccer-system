@@ -22,7 +22,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Stop } from "react-native-svg";
-import { color, font, metal, MIN_TAP, motion, radius } from "./theme";
+import { color, font, HEAD_LINE, metal, MIN_TAP, motion, radius } from "./theme";
 
 // The handful of pieces every screen is built from, in the approved look.
 
@@ -34,7 +34,7 @@ export function Head({ children, size = 34, style, numberOfLines }: TProps & { s
     <Text
       numberOfLines={numberOfLines}
       maxFontSizeMultiplier={1.3}
-      style={[{ fontFamily: font.head, fontSize: size, lineHeight: Math.round(size * 1.06), color: color.bone, textTransform: "uppercase", letterSpacing: 0.4 }, style]}
+      style={[{ fontFamily: font.head, fontSize: size, lineHeight: Math.ceil(size * HEAD_LINE), color: color.bone, textTransform: "uppercase", letterSpacing: 0.4 }, style]}
     >
       {children}
     </Text>

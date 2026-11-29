@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { CARD_POINT, CARD_POINTS, cardSaid, cardShade, quoteSize, type CardFace } from "@shared/session-card";
 import { Shade } from "@/Shade";
-import { color, font } from "@/theme";
+import { HEAD_LINE, color, font } from "@/theme";
 
 // THE TRAINING CARD, drawn with views over the player's own photo: the
 // layout of the mock Coach Yinka saw (Nov 28 2026), in the app's own type
@@ -43,7 +43,7 @@ export function SessionCard({ face, photo, onReady, cardRef }: Props) {
 
       {q ? (
         <View style={styles.quote}>
-          <Text allowFontScaling={false} style={[styles.quoteText, { fontSize: px(quoteSize(q.text)), lineHeight: px(quoteSize(q.text) * 1.12) }]}>
+          <Text allowFontScaling={false} style={[styles.quoteText, { fontSize: px(quoteSize(q.text)), lineHeight: px(quoteSize(q.text) * HEAD_LINE) }]}>
             {q.text}
           </Text>
           <Text allowFontScaling={false} style={styles.by}>
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: px(1) },
     textShadowRadius: px(10),
   },
-  time: { fontFamily: font.head, fontSize: px(230), lineHeight: px(240), marginTop: px(6), color: color.bone },
+  time: { fontFamily: font.head, fontSize: px(230), lineHeight: px(272), marginTop: px(6), color: color.bone },
   note: { fontFamily: font.label, fontSize: px(46), lineHeight: px(58), marginTop: px(10), color: color.bone },
   foot: { position: "absolute", left: px(72), right: px(72), bottom: px(110), flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   link: { fontFamily: font.label, fontSize: px(30), color: "rgba(242,239,232,0.85)" },

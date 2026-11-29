@@ -3,7 +3,7 @@ import { Alert, Share, StyleSheet, View } from "react-native";
 import Animated, { Easing, LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { useRouter } from "expo-router";
 import { fmtDuration } from "@shared/time-trained";
-import { BOARD_EMPTY_LINE, BOARD_TITLE, STAR_LABEL, firstNameOf, initialsOf, perDayMinutes, stripDayLabel } from "@shared/tracker";
+import { BOARD_EMPTY_LINE, BOARD_TITLE, STAR_LABEL, firstNameOf, initialsOf, perDayMinutes, raceShare, stripDayLabel } from "@shared/tracker";
 import { PRO_ENDED_DISMISS, PRO_ENDED_LINE } from "@shared/one-app";
 import { NOT_TIMED } from "@shared/training-clock";
 import { ClockRow } from "@/ClockRow";
@@ -166,9 +166,11 @@ export default function MyWeek() {
       <ClockRow />
 
       <View style={styles.ringRow}>
-        <Ring size={132} stroke={10} value={w.target > 0 ? minutes / w.target : 0}>
+        {/* gold against the friend with the most time this week, full on top
+            of the board; the target is never shown (Nov 29 2026) */}
+        <Ring size={132} stroke={10} value={raceShare(minutes, rows)}>
           <Head size={28}>{fmtDuration(counted)}</Head>
-          <Body dim size={11.5}>{`of ${fmtDuration(w.target)}`}</Body>
+          <Body dim size={11.5}>this week</Body>
         </Ring>
         <View style={{ flex: 1 }}>
           {w.todayLine ? (

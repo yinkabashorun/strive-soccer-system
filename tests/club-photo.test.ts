@@ -680,7 +680,7 @@ describe("the two native screens", () => {
     expect(page).toContain('const heroPhoto = clubPicture(c?.clubPhoto, open && open.state === "open" ? open.photoUrl : null);');
     expect(page).toContain("<CrestGlow club={c} />");
     // the crest and the name are drawn either way
-    expect(page).toContain("<Crest club={c} size={64} />");
+    expect(page).toContain("<Crest club={c} size={74} ring={crestRing(c.byCoach)} />");
   });
 
   it("a member who is not the captain can report it, from the club page's menu", () => {

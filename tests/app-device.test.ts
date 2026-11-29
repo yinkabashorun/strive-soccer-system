@@ -245,7 +245,9 @@ describe("the room for the status bar", () => {
     expect(form).toContain("marginTop: safeTop && !header ? insets.top : 0");
     // the pushed pages that scroll on their own
     for (const f of ["app/club/[id]/index.tsx", "app/club/[id]/near.tsx", "app/settings.tsx", "app/week-plan.tsx", "app/offer.tsx"]) {
-      expect(code(path.join(root, f)), f).toMatch(/<ScrollView\s+style=\{\[[^\]]*belowClock\]\}/);
+      // (a club's page scrolls on Reanimated's own scroll view, Nov 29
+      // 2026, so its picture can follow the page)
+      expect(code(path.join(root, f)), f).toMatch(/<(?:Animated\.)?ScrollView\s+style=\{\[[^\]]*belowClock\]\}/);
     }
     // a form with no fixed header of its own asks for the room
     for (const f of sources.filter((x) => /<FormScreen\b/.test(code(x)) && !x.endsWith("FormScreen.tsx"))) {
@@ -613,7 +615,7 @@ describe("the free app", () => {
 // clubs are made up.
 describe("clubs", () => {
   const clubFiles = sources.filter((f) =>
-    /^(app\/club\/|app\/\(free\)\/clubs\.tsx$|src\/(Crest|MatchupCard|PlanCards|CountyPicker|play-terms|sheet)\.tsx?$|src\/api\/clubs\.ts$)/.test(rel(f))
+    /^(app\/club\/|app\/\(free\)\/clubs\.tsx$|src\/(Crest|MatchupCard|PlanCards|CountyPicker|play-terms|sheet|ClubMotion|ClubParts|club-view)\.tsx?$|src\/api\/clubs\.ts$)/.test(rel(f))
   );
   const at = (f: string) => code(path.join(root, f));
 
@@ -627,11 +629,14 @@ describe("clubs", () => {
       "app/club/how.tsx",
       "app/club/join.tsx",
       "app/club/start.tsx",
+      "src/ClubMotion.tsx",
+      "src/ClubParts.tsx",
       "src/CountyPicker.tsx",
       "src/Crest.tsx",
       "src/MatchupCard.tsx",
       "src/PlanCards.tsx",
       "src/api/clubs.ts",
+      "src/club-view.ts",
       "src/play-terms.ts",
       "src/sheet.ts",
     ]);
@@ -741,7 +746,9 @@ describe("clubs", () => {
   it("a captain's tools sit behind one row, and a member is shown none of them", () => {
     const page = at("app/club/[id]/index.tsx");
     expect(page.match(/label="Manage"/g)?.length).toBe(1);
-    expect(page).toMatch(/\{c\.captain \? \(\s*<>\s*\{c\.share \? <Hairline \/> : null\}\s*<SettingRow\s+label="Manage"/);
+    // (Nov 29 2026: Invite to the club is a button high on the page, as in
+    // the walkthrough film, so Manage is the only row left at the bottom)
+    expect(page).toMatch(/\{c\.captain \? \(\s*<Card style=\{styles\.rows\}>\s*<SettingRow label="Manage"/);
     // nothing planned: the captain is offered to plan, everyone else nothing
     expect(page).toContain(") : c.captain && !c.ended ? (");
     // a game is only ever sent to a club from the list of clubs near you

@@ -5,9 +5,11 @@ import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { AppClubPage, AppClubTile, ClubMemberRow } from "@shared/app-contract";
 import { STAR_LABEL, firstNameOf } from "@shared/tracker";
+import { CLUB_PHOTO_WORDS, clubPicture } from "@shared/club-photo";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { leaveClub, refreshClubs, reportClub, useClub } from "@/api/clubs";
 import { blockPlayer, refreshFree } from "@/api/free";
+import { reportClubPhoto } from "@/club-photo";
 import { Avatar, MyAvatar, Star } from "@/Avatar";
 import { PlayerLink } from "@/ProfileParts";
 import Animated, { FadeIn } from "react-native-reanimated";
@@ -25,8 +27,10 @@ import { OPEN_CLOCK, useClockButton } from "@/ClockRow";
 import { color, radius } from "@/theme";
 
 // One club, top to bottom:
-//   the crest, the name, its county and players, and its two records, each
-//   its own line (games, and weeks won in the weekly matchup)
+//   the club's picture (its own photo when its captain set one, a photo of
+//   the whole club; otherwise this week's newest training photo, otherwise
+//   its colour), the crest, the name, its county and players, and its two
+//   records, each its own line (games, and weeks won in the weekly matchup)
 //   THIS WEEK   the club's training time as the one big number, next to
 //               its best week; the weekly matchup right under it; then the
 //               members ranked by this week's training, with their photos
@@ -48,9 +52,10 @@ export default function Club() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const club = useClub(id);
   const c = club.data;
-  // the club's picture: this week's newest training photo the viewer may see
+  // the club's picture: its own photo when it has one (lib/elite/club-photo.ts),
+  // otherwise this week's newest training photo the viewer may see
   const open = c?.photos.find((t) => t.state === "open");
-  const heroPhoto = open && open.state === "open" ? open.photoUrl : null;
+  const heroPhoto = clubPicture(c?.clubPhoto, open && open.state === "open" ? open.photoUrl : null);
   const weeks = recordShort(c?.matchup?.recordLine);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,6 +91,21 @@ export default function Club() {
                   ]),
               },
             ]),
+        // a member who is not the captain, and only while there is a club
+        // photo to report (the captain changes it or takes it off in Manage)
+        ...(page.clubPhoto && !page.captain
+          ? [
+              {
+                label: CLUB_PHOTO_WORDS.report,
+                destructive: true,
+                run: () =>
+                  Alert.alert(CLUB_PHOTO_WORDS.reportAsk, CLUB_PHOTO_WORDS.reportBody, [
+                    { text: "Cancel", style: "cancel" },
+                    { text: CLUB_PHOTO_WORDS.reportSend, style: "destructive", onPress: () => void act(() => reportClubPhoto(page.id), () => Alert.alert(CLUB_PHOTO_WORDS.reportSent)) },
+                  ]),
+              },
+            ]
+          : []),
         ...(others.length
           ? [
               {
@@ -169,8 +189,9 @@ export default function Club() {
       ) : (
         <>
           {/* The club leads with its own picture, the way Train leads with
-              today's session: this week's newest training photo the viewer
-              may see, or the club's own colour until there is one. The
+              today's session: the club photo its captain set, else this
+              week's newest training photo the viewer may see, or the
+              club's own colour until there is one. The
               record is two numbers a player says out loud ("4-1"); the
               plain sentence stays what a screen reader says. */}
           <Animated.View entering={FadeIn.duration(300)} style={[styles.hero, heroPhoto ? styles.heroPhoto : null]}>

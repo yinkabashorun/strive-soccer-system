@@ -719,6 +719,10 @@ describe("free accounts are invisible to everything a member query reads", () =>
     // the launch numbers (coach's free page): every free account, club and
     // timed entry, read only; what leaves it is counts and club names
     "lib/elite/launch-numbers-server.ts",
+    // the club photo (094): one file in the club's own folder of the
+    // private bucket and its pointer on the club's row; a link is signed
+    // only for a member of that club (read again there) or a coach
+    "lib/elite/club-photo-server.ts",
   ]);
   // (the post route stores nothing itself: it hands a checked photo to
   // savePost in tracker-server.ts)

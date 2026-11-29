@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import { useRouter, type Href } from "expo-router";
 import type { AppClubCard } from "@shared/app-contract";
 import { CLUB_CAP_MESSAGE, CLUBS_PER_PLAYER } from "@shared/tracker";
+import { clubPicture } from "@shared/club-photo";
 import { OFFLINE_MESSAGE } from "@/api/client";
 import { refreshClubs, useClubs } from "@/api/clubs";
 import { Avatar, MyAvatar } from "@/Avatar";
@@ -18,6 +19,10 @@ import { color, radius } from "@/theme";
 // alive at a glance: its crest and name, how much the club has trained
 // this week, the faces of the members who trained today, what is next and
 // this week's matchup. Then Start a club, and Have a club code.
+//
+// Behind each card is the club's picture: the club photo its captain set
+// (a photo of the whole club, lib/elite/club-photo.ts), else this week's
+// newest training photo, else the club's own colour.
 //
 // Positive only: a member who has not trained today is simply not in the
 // row of faces, and nothing here says who did not.
@@ -95,15 +100,16 @@ const CLUB_SHADE: [number, number][] = [
 
 function ClubCard({ club, onPress }: { club: AppClubCard; onPress: () => void }) {
   const who = club.today.map((f) => f.first).join(", ");
+  const picture = clubPicture(club.clubPhoto, club.photo);
   return (
     <Press
       onPress={onPress}
       style={styles.card}
       accessibilityLabel={`${club.name}.${club.champs ? ` ${CHAMPS_MARK}.` : ""} ${club.weekTime} trained this week.${who ? ` Trained today: ${who}.` : ""}${club.race ? ` This week against ${club.race.other}. ${club.race.line}` : club.matchup ? ` ${club.matchup}` : ""}`}
     >
-      {club.photo ? (
+      {picture ? (
         <>
-          <Image source={{ uri: club.photo }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} cachePolicy="disk" />
+          <Image source={{ uri: picture }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} cachePolicy="disk" />
           <Shade id={`club-${club.id}`} stops={CLUB_SHADE} />
         </>
       ) : (

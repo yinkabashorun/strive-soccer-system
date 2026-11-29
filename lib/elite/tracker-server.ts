@@ -90,6 +90,7 @@ import {
   nextCaptain,
 } from "./tracker";
 import { TYPED, countsOnBoards, type Proof } from "./training-clock";
+import { clubOwnPhotosFor, clubPhotosForCoach, endClubPhoto } from "./club-photo-server";
 import {
   demoBlocked,
   DEMO_CLUB_ASK,
@@ -1187,6 +1188,8 @@ export async function handOverClubsOf(admin: Admin, profileId: string): Promise<
       .update(next ? { captain_id: next } : { captain_id: null, archived_at: new Date().toISOString() })
       .eq("id", club.id)
       .eq("captain_id", profileId);
+    // nobody left: the club has ended, and its photo goes with it (094)
+    if (!next) await endClubPhoto(admin, club.id);
   }
 }
 
@@ -1482,8 +1485,10 @@ export async function myClubsFor(viewer: Viewer, today: string): Promise<MyClub[
 }
 
 // One club's page: only for its members and coaches. The header photo is
-// the newest post from a member that the viewer may see (the feed's own
-// rules), else none; the rest is the roster and this week's numbers.
+// the club's own photo when its captain set one (094: a member of the club
+// or a coach, nobody else); otherwise the newest post from a member that
+// the viewer may see (the feed's own rules), else none. The rest is the
+// roster and this week's numbers.
 export type ClubPage = {
   club: MyClub;
   startedBy: string | null;
@@ -1565,6 +1570,12 @@ export async function clubPageFor(viewer: Viewer, clubId: string, today: string)
         .sort((x: PostRow, y: PostRow) => y.created_at.localeCompare(x.created_at))[0];
       if (latest?.photo_path) heroUrl = (await signPhotos(admin, [latest.photo_path])).get(latest.photo_path) ?? null;
     }
+    // the club's own photo leads when there is one: for a member (the
+    // membership is read again inside clubOwnPhotosFor), or for a coach
+    const own = staff
+      ? (await clubPhotosForCoach(admin, [clubId])).get(clubId)
+      : (await clubOwnPhotosFor(admin, viewer.profile.id, [clubId])).urls.get(clubId);
+    if (own) heroUrl = own;
   }
 
   const weekTotal = club.members.reduce((s, m) => s + (m.minutes ?? 0), 0);

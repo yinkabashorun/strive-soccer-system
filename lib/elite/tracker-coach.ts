@@ -30,6 +30,8 @@ import {
   type TargetRow,
 } from "./tracker";
 import { TRACKER_COLUMNS, getTargetTable, isFreeSignupOpen, type Tracker } from "./tracker-server";
+import type { ReportedClubPhoto } from "./club-photo";
+import { clubPhotosForCoach } from "./club-photo-server";
 import { demoLogs } from "./tracker-demo";
 
 export type FreeAccount = {
@@ -64,6 +66,7 @@ export type FreeOverview = {
   clubs: CoachClub[]; // newest first
   clubReports: ReportedClub[]; // open
   lineReports: ReportedLine[]; // open
+  clubPhotoReports: ReportedClubPhoto[]; // open (094)
 };
 
 export function demoOverview(today: string): FreeOverview {
@@ -110,6 +113,7 @@ export function demoOverview(today: string): FreeOverview {
       },
     ],
     clubReports: [],
+    clubPhotoReports: [],
     lineReports: [
       {
         profile_id: "demo-friend-3",
@@ -181,7 +185,8 @@ export async function getFreeOverview(): Promise<FreeOverview> {
   type LineReportRow = { profile_id: string; reporter_id: string; what: "line" | "photo"; created_at: string };
   type NoteRow = { profile_id: string; note: string };
   type RequestRow = { club_id: string; profile_id: string };
-  const [rows, logs, pairs, openReports, open, targets, clubRows, memberRows, clubReportRows, lineReportRows, noteRows, requestRows] =
+  type ClubPhotoReportRow = { club_id: string; reporter_id: string; created_at: string };
+  const [rows, logs, pairs, openReports, open, targets, clubRows, memberRows, clubReportRows, lineReportRows, noteRows, requestRows, clubPhotoReportRows] =
     await Promise.all([
     everyRow<Tracker>((from, to) =>
       admin
@@ -256,6 +261,16 @@ export async function getFreeOverview(): Promise<FreeOverview> {
         .select("club_id, profile_id")
         .order("created_at")
         .order("profile_id")
+        .range(from, to)
+    ),
+    // reported club photos (094); a database without the table reads as none
+    everyRow<ClubPhotoReportRow>((from, to) =>
+      admin
+        .from("elite_club_photo_reports")
+        .select("club_id, reporter_id, created_at")
+        .is("resolved_at", null)
+        .order("created_at")
+        .order("id")
         .range(from, to)
     ),
   ]);
@@ -401,6 +416,24 @@ export async function getFreeOverview(): Promise<FreeOverview> {
       };
     });
 
+  // Reported club photos, one card a club, while the photo is still up:
+  // a coach's own short-lived link to it, the club, and who reported it.
+  const photoReportsByClub = new Map<string, ClubPhotoReportRow[]>();
+  for (const r of clubPhotoReportRows) photoReportsByClub.set(r.club_id, [...(photoReportsByClub.get(r.club_id) ?? []), r]);
+  const clubPhotoUrl = await clubPhotosForCoach(admin, [...photoReportsByClub.keys()].filter((id) => clubById.has(id)));
+  const clubPhotoReports: ReportedClubPhoto[] = [...photoReportsByClub.entries()]
+    .filter(([id]) => clubPhotoUrl.has(id))
+    .map(([id, list]) => {
+      const c = clubById.get(id)!;
+      return {
+        club_id: id,
+        name: c.name,
+        captain: c.captain_id ? nameOrNone(c.captain_id) : null,
+        photoUrl: clubPhotoUrl.get(id) ?? null,
+        reports: list.map((r) => ({ reporter: nameOrNone(r.reporter_id), at: r.created_at })),
+      };
+    });
+
   const trackerById = new Map(rows.map((t) => [t.profile_id, t]));
   // Reported profiles, one card per player and per thing reported: the
   // Playing for line while it is still there, the photo while it is still
@@ -448,5 +481,6 @@ export async function getFreeOverview(): Promise<FreeOverview> {
     clubs,
     clubReports,
     lineReports,
+    clubPhotoReports,
   };
 }

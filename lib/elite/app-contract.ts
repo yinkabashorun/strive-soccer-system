@@ -187,6 +187,11 @@ export function appProfilePath(id: string): string {
 export function appClubPath(id: string): string {
   return `${APP_API.freeClubs}/${encodeURIComponent(id)}`;
 }
+// The club's own photo (094): POST the file (the captain sets or changes
+// it), DELETE takes it off.
+export function appClubPhotoPath(id: string): string {
+  return `${appClubPath(id)}/photo`;
+}
 // Clubs near you, for the club's captain.
 export function appClubNearPath(id: string): string {
   return `${appClubPath(id)}/near`;
@@ -372,6 +377,10 @@ export type AppClubCard = {
   // the newest training photo from the club this week that the viewer may
   // see (the feed's own lock), behind the card; null when there is none
   photo: string | null;
+  // the club's own photo (094), set by its captain: a group photo, sent
+  // only to the club's members as a short signed link. It leads the card
+  // in place of `photo`. Not sent when the club has none.
+  clubPhoto?: string;
   // the members who trained today, you first; nobody else is listed
   today: ClubFace[];
   // "Club training · Tue, Nov 24, 6:00 PM", or null
@@ -425,6 +434,13 @@ export type AppClubPage = {
   results: PlanCard[]; // games that have started: their result, or waiting on one
   accepted: { organizer: boolean; player: boolean };
   photos: AppClubTile[];
+  // The club's own photo (lib/elite/club-photo.ts, 094): a group photo its
+  // captain set, sent only to the club's members as a short signed link.
+  //   a link      the club has one, and it leads the page
+  //   null        the club has none (or the viewer reported the one it has)
+  //   not sent    the server cannot keep one yet: the phone shows no
+  //               "Club photo" row and nothing to report
+  clubPhoto?: string | null;
   // what the share sheet sends (the link and the code); null once ended
   share: { text: string; link: string; code: string } | null;
   // the captain's side; null for everyone else

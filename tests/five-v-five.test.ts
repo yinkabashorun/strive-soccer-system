@@ -45,3 +45,18 @@ describe("5v5 pricing", () => {
     expect(money(3000)).toBe("$3,000");
   });
 });
+
+describe("the 5v5 page facts (Coach Yinka, Nov 28)", () => {
+  it("carries the venue, the per-player price and last year's champions", async () => {
+    const { FIVE_V_FIVE, money } = await import("@/lib/events/five-v-five");
+    expect(FIVE_V_FIVE.venue).toBe("SoFive Columbia, MD");
+    expect(money(FIVE_V_FIVE.earlyBird / FIVE_V_FIVE.rosterMax)).toBe("$45");
+    expect(FIVE_V_FIVE.lastChampions).toBe("Broke Ballers FC");
+    expect(money(FIVE_V_FIVE.lastPrize)).toBe("$700");
+  });
+  it("never states a team count on the page", async () => {
+    const fs = await import("node:fs");
+    const src = fs.readFileSync("components/events/FiveVFiveLanding.tsx", "utf8");
+    expect(src).not.toMatch(/E\.teams/);
+  });
+});

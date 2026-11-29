@@ -90,8 +90,10 @@ describe("the four questions", () => {
     expect(GOALS.map((g) => g.id)).toEqual(["start", "higher_team", "college", "pro"]);
     const quiz = code("components/elite/TrackerQuiz.tsx");
     expect(quiz).toContain('useState<Step>("grade")');
-    // then the target, then the days; nothing is saved before the last screen
-    expect(quiz).toContain('const ORDER: Step[] = [...QUIZ_QUESTIONS, "target", "days"];');
+    // then the days, never a target (Nov 29 2026: "No need to demotivate");
+    // nothing is saved before the last screen
+    expect(quiz).toContain('const ORDER: Step[] = [...QUIZ_QUESTIONS, "days"];');
+    expect(quiz).not.toMatch(/Your weekly target|Set your own target|Make that my target/);
     expect((quiz.match(/saveQuiz\(/g) ?? []).length).toBe(1);
     expect(quiz).toContain("saveQuiz({ grade, level, season, goal, target, days })");
     expect(quiz).toContain("What grade are you in?");
@@ -1101,6 +1103,12 @@ describe("the week ring races the board, never the target", () => {
     expect(raceShare(5, [])).toBe(1);
     expect(raceShare(5, null)).toBe(1);
     expect(raceShare(-3, b(10))).toBe(0);
+  });
+  it("the set-up never asks for a target, in the app or on the website", () => {
+    const plan = code("mobile/app/week-plan.tsx");
+    expect(plan).not.toMatch(/How much will you train|stepTarget|TARGET_MIN|TARGET_MAX/);
+    expect(plan).toContain("Which days do you train?");
+    expect(code("components/elite/TrackerQuiz.tsx")).not.toMatch(/stepTarget|TARGET_MIN|TARGET_MAX/);
   });
   it("no screen of the free app says the target as an amount still owed", () => {
     for (const f of ["mobile/app/(free)/my-week.tsx", "mobile/app/(free)/friends.tsx", "components/elite/MyWeek.tsx", "components/elite/FriendsFeed.tsx"]) {

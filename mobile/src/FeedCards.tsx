@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Alert, Pressable, StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
@@ -9,15 +9,17 @@ import { REPORT_REASONS, STAR_LABEL, lockedHeadline, lockedHeadlineLines, locked
 import type { AppOpenCard } from "@shared/app-contract";
 import { NOT_TIMED } from "@shared/training-clock";
 import { ApiError, OFFLINE_MESSAGE } from "./api/client";
-import { blockPlayer, deleteEntry, reportPost, toggleProps } from "./api/free";
+import { blockPlayer, deleteEntry, reportPost } from "./api/free";
 import { cardFromFeed, openCard } from "./card-source";
-import { Avatar, MyAvatar, Star } from "./Avatar";
+import { Avatar, Star } from "./Avatar";
 import { PlayerLink } from "./ProfileParts";
 import { feel, sfx, tick } from "./feel";
 import { Shade } from "./Shade";
 import { sheet } from "./sheet";
 import { Body, Head, Label, Press } from "./ui";
 import { color, radius } from "./theme";
+import { usePropsTap } from "./use-props";
+import { DOUBLE_TAP_MS, ownPropsLine } from "./social-view";
 
 // The two cards of the friends feed (the website's FriendsFeed).
 //
@@ -65,7 +67,8 @@ export function LockedPost({ card, first, friendsToday }: { card: LockedCard; fi
 
 export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: () => void; reveal?: number }) {
   const router = useRouter();
-  const [props, setProps] = useState({ count: card.props, on: card.propped });
+  // the button shows at once; the server is told the state asked for (src/use-props.ts)
+  const { props, set } = usePropsTap(card.id, { count: card.props, on: card.propped });
   const [error, setError] = useState<string | null>(null);
   // the start photo and the finish photo, swapped by a tap on the small one
   const [swapped, setSwapped] = useState(false);
@@ -75,19 +78,37 @@ export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: 
   const [burst, setBurst] = useState(0);
   const reduce = useReducedMotion();
 
+  // props given: the button pops, the flecks fly, and it is heard
+  function cheer() {
+    pop.value = withSequence(withTiming(1.22, { duration: 90 }), withSpring(1, { damping: 9, stiffness: 220 }));
+    sfx("pop");
+    if (!reduce) setBurst((n) => n + 1);
+  }
+
+  // The button: one tap gives props, another takes them back.
   function give() {
-    const before = props;
-    setProps({ count: before.count + (before.on ? -1 : 1), on: !before.on });
+    const on = !props.on;
+    set(on);
     feel("drill");
-    // props given: the button pops, the flecks fly, and it is heard
-    if (!before.on) {
-      pop.value = withSequence(withTiming(1.22, { duration: 90 }), withSpring(1, { damping: 9, stiffness: 220 }));
-      sfx("pop");
-      if (!reduce) setBurst((n) => n + 1);
+    if (on) cheer();
+  }
+
+  // A DOUBLE TAP ON A FRIEND'S PHOTO gives props, the way a double tap likes
+  // a post on Instagram: PROPS lands on the photo with the flecks. It never
+  // takes props back; a second double tap only plays the moment again.
+  const [stamp, setStamp] = useState(0);
+  const lastTap = useRef(0);
+  function tapPhoto() {
+    const now = Date.now();
+    if (now - lastTap.current > DOUBLE_TAP_MS) {
+      lastTap.current = now;
+      return;
     }
-    toggleProps(card.id)
-      .then((r) => !r.ok && setProps(before))
-      .catch(() => setProps(before));
+    lastTap.current = 0;
+    feel("drill");
+    if (!props.on) set(true);
+    cheer();
+    setStamp((n) => n + 1);
   }
 
   // One answer for the three things that take a post off the feed.
@@ -157,19 +178,80 @@ export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: 
   const time = fmtDuration(card.minutes);
   const big = swapped && card.startPhotoUrl ? card.startPhotoUrl : card.photoUrl;
   const small = swapped ? card.photoUrl : card.startPhotoUrl;
-  const whose = card.mine ? "Your" : `${card.first}'s`;
+  const swap = () => {
+    tick();
+    setSwapped((v) => !v);
+  };
+  const kindLine = [card.kind === "gym" ? "Gym" : "Training", card.timed === false ? NOT_TIMED : null].filter(Boolean).join(" · ");
+
+  // YOUR OWN POST is a small card, so your friends' posts are on screen the
+  // moment the feed opens (Coach Yinka, Nov 29 2026: after a post "it should
+  // take you to the same feed where you will see your friends posts"). The
+  // photo on the left (a tap swaps the start and finish photos), your time
+  // beside it, and the props your friends gave you.
+  if (card.mine) {
+    const mine = (
+      <View style={styles.mine}>
+        <Press onPress={swap} style={styles.mineThumb} accessibilityRole="button" accessibilityLabel={small ? "Your photo. Swap the two photos" : "Your photo"}>
+          <Image source={{ uri: big }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+          {small ? (
+            <View style={styles.mineInset}>
+              <Image source={{ uri: small }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+            </View>
+          ) : null}
+        </Press>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <View style={styles.mineTop}>
+            <View style={{ flex: 1 }}>
+              <Label size={14}>Your post</Label>
+              <Body dim size={12.5}>
+                {card.ago}
+              </Body>
+            </View>
+            <Press onPress={more} style={styles.more} accessibilityLabel="Your post: more">
+              <View style={styles.dot} />
+              <View style={styles.dot} />
+              <View style={styles.dot} />
+            </Press>
+          </View>
+          <Label size={10.5} dim style={{ letterSpacing: 1.6, textTransform: "uppercase", marginTop: 4 }}>
+            {kindLine}
+          </Label>
+          <Head size={32}>{time}</Head>
+          {card.caption ? (
+            <Body size={14} numberOfLines={2}>
+              {card.caption}
+            </Body>
+          ) : null}
+          {/* props from friends are earned: gold */}
+          <Label size={13} style={{ marginTop: 6, color: props.count > 0 ? color.gold : color.dim }}>
+            {ownPropsLine(props.count)}
+          </Label>
+          {error ? (
+            <Body size={13.5} style={{ color: color.danger, marginTop: 6 }}>
+              {error}
+            </Body>
+          ) : null}
+        </View>
+      </View>
+    );
+    // just posted: your post lands first, the friends' posts rise in after it
+    if (reveal === undefined || reduce) return mine;
+    return <Animated.View entering={FadeInDown.springify().damping(15).stiffness(170)}>{mine}</Animated.View>;
+  }
+
   const post = (
     <View style={styles.open}>
       <View style={styles.who}>
         {/* the face and the name open that player's profile */}
         <PlayerLink
           id={card.ownerId}
-          you={card.mine}
+          you={false}
           first={card.first}
           said={`${card.starred ? `${card.name}. ${STAR_LABEL}` : card.name}. ${card.ago}`}
           style={styles.whoLink}
         >
-          {card.mine ? <MyAvatar uri={card.photo} initials={card.initials} size={38} /> : <Avatar uri={card.photo} initials={card.initials} size={38} />}
+          <Avatar uri={card.photo} initials={card.initials} size={38} />
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Label numberOfLines={1}>{card.name}</Label>
@@ -180,45 +262,47 @@ export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: 
             </Body>
           </View>
         </PlayerLink>
-        <Press onPress={more} style={styles.more} accessibilityLabel={card.mine ? "Your post: more" : `${card.first}'s post: more`}>
+        <Press onPress={more} style={styles.more} accessibilityLabel={`${card.first}'s post: more`}>
           <View style={styles.dot} />
           <View style={styles.dot} />
           <View style={styles.dot} />
         </Press>
       </View>
-      {/* a friend's photo is the big one; your own is the small one, centred */}
-      <View style={[styles.photo, card.mine ? styles.photoMine : null]}>
+      {/* a friend's photo, the big one: a double tap gives props */}
+      <Pressable
+        onPress={tapPhoto}
+        style={styles.photo}
+        accessibilityHint={props.on ? undefined : `Double tap the photo to give ${card.first} props`}
+      >
         <Image
           source={{ uri: big }}
           style={StyleSheet.absoluteFill}
           contentFit="cover"
           transition={200}
-          accessibilityLabel={`${whose} ${card.kind === "gym" ? "gym" : "training"} photo`}
+          accessibilityLabel={`${card.first}'s ${card.kind === "gym" ? "gym" : "training"} photo`}
         />
         <Shade id={`post-${card.id}`} stops={POST_SHADE} />
         {small ? (
           <Press
-            onPress={() => {
-              tick();
-              setSwapped((v) => !v);
-            }}
-            style={[styles.startInset, card.mine ? styles.startInsetMine : null]}
+            onPress={swap}
+            style={styles.startInset}
             accessibilityRole="button"
             accessibilityLabel={swapped ? "The finish photo. Swap the two photos" : "The start photo. Swap the two photos"}
           >
             <Image source={{ uri: small }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
           </Press>
         ) : null}
-        <View style={[styles.onPhoto, card.mine ? { left: 12, bottom: 10 } : null]}>
-          <Label size={card.mine ? 10.5 : 12} dim style={{ letterSpacing: 1.6, textTransform: "uppercase" }}>
-            {[card.kind === "gym" ? "Gym" : "Training", card.timed === false ? NOT_TIMED : null].filter(Boolean).join(" · ")}
+        <View style={styles.onPhoto}>
+          <Label size={12} dim style={{ letterSpacing: 1.6, textTransform: "uppercase" }}>
+            {kindLine}
           </Label>
-          <Head size={card.mine ? 26 : 34}>{time}</Head>
+          <Head size={34}>{time}</Head>
         </View>
         {/* the feed just opened because the player posted: a friend's photo
             comes out of the dark as it rises */}
-        {reveal !== undefined && !card.mine && !reduce ? <Veil delay={260 + reveal * 110} /> : null}
-        {card.mine ? null : (
+        {reveal !== undefined && !reduce ? <Veil delay={260 + reveal * 110} /> : null}
+        {stamp ? <PropsStamp key={stamp} still={reduce} /> : null}
+        {
           <Animated.View style={[styles.propsOnPhoto, popped]}>
             {burst ? <Burst key={burst} /> : null}
             <Press
@@ -232,20 +316,15 @@ export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: 
               </Label>
             </Press>
           </Animated.View>
-        )}
-      </View>
-      {card.caption || card.together || (card.mine && props.count > 0) ? (
-        <View style={[styles.under, card.mine ? { alignItems: "center" } : null]}>
-          {card.caption ? <Body style={card.mine ? { textAlign: "center" } : null}>{card.caption}</Body> : null}
+        }
+      </Pressable>
+      {card.caption || card.together ? (
+        <View style={styles.under}>
+          {card.caption ? <Body>{card.caption}</Body> : null}
           {card.together ? (
             <Body dim size={13}>
               {card.together}
             </Body>
-          ) : null}
-          {card.mine && props.count > 0 ? (
-            <Label dim size={13.5} style={{ marginTop: 2 }}>
-              {props.count === 1 ? "Props from 1 friend" : `Props from ${props.count} friends`}
-            </Label>
           ) : null}
         </View>
       ) : null}
@@ -259,6 +338,27 @@ export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: 
   // the feed just opened because the player posted: each post rises into place
   if (reveal === undefined) return post;
   return <Animated.View entering={FadeInDown.delay(120 + reveal * 110).duration(420)}>{post}</Animated.View>;
+}
+
+// PROPS landing on a friend's photo after a double tap: it springs in big,
+// the flecks fly from the middle, then it fades. Gold, because props mark
+// work a friend put in.
+function PropsStamp({ still }: { still: boolean }) {
+  const s = useSharedValue(still ? 1 : 0.4);
+  const o = useSharedValue(1);
+  useEffect(() => {
+    if (!still) s.value = withSpring(1, { damping: 7, stiffness: 240 });
+    o.value = withDelay(650, withTiming(0, { duration: 300 }));
+  }, [s, o, still]);
+  const style = useAnimatedStyle(() => ({ opacity: o.value, transform: [{ scale: s.value }] }));
+  return (
+    <Animated.View pointerEvents="none" style={[styles.stamp, style]}>
+      {still ? null : <Burst />}
+      <Head size={56} style={{ color: color.gold, textShadowColor: "rgba(0,0,0,0.55)", textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 14 }}>
+        Props
+      </Head>
+    </Animated.View>
+  );
 }
 
 // Dark only under the words on the photo: the rest of it is left as taken.
@@ -310,12 +410,15 @@ const styles = StyleSheet.create({
   more: { width: 44, height: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 3.5 },
   dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: color.dim },
   photo: { width: "100%", aspectRatio: 4 / 5, borderRadius: 26, overflow: "hidden", backgroundColor: color.fill2 },
-  // your own post: the small one, centred
-  photoMine: { width: "52%", alignSelf: "center", borderRadius: 20 },
+  // your own post: a small card, the photo on the left
+  mine: { marginHorizontal: 14, flexDirection: "row", gap: 14, padding: 10, borderRadius: radius.card, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line },
+  mineThumb: { width: 104, aspectRatio: 4 / 5, borderRadius: 16, overflow: "hidden", backgroundColor: color.fill2 },
+  mineInset: { position: "absolute", left: 6, top: 6, width: "34%", aspectRatio: 4 / 5, borderRadius: 8, overflow: "hidden", borderWidth: 1.5, borderColor: color.black, backgroundColor: color.fill2 },
+  mineTop: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
+  stamp: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
   onPhoto: { position: "absolute", left: 16, bottom: 14 },
   // the start photo, small, in the corner of the finish photo
   startInset: { position: "absolute", left: 12, top: 12, width: "28%", aspectRatio: 4 / 5, borderRadius: 14, overflow: "hidden", borderWidth: 2, borderColor: color.black, backgroundColor: color.fill2 },
-  startInsetMine: { left: 8, top: 8, width: "30%", borderRadius: 10 },
   under: { gap: 4, paddingHorizontal: 8, paddingTop: 10 },
   propsOnPhoto: { position: "absolute", right: 12, bottom: 12 },
   veil: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: color.black },

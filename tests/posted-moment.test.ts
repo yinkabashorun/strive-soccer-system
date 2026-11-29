@@ -101,15 +101,17 @@ describe("the feed opens, and props answer", () => {
   const friends = code("mobile/app/(free)/friends.tsx");
 
   it("arriving from a post, a friend's photo comes out of the dark as it rises, and the opening is heard once", () => {
-    expect(cards).toContain("{reveal !== undefined && !card.mine && !reduce ? <Veil delay={260 + reveal * 110} /> : null}");
+    expect(cards).toContain("{reveal !== undefined && !reduce ? <Veil delay={260 + reveal * 110} /> : null}");
     expect(cards).toMatch(/function Veil\(\{ delay \}[\s\S]{0,260}withDelay\(delay, withTiming\(0,/);
     expect(friends).toMatch(/if \(!takePosted\(\)\) return;[\s\S]{0,260}sfx\("open"\);/);
     expect(friends.match(/sfx\(/g)?.length).toBe(1);
   });
 
   it("props given: the button pops, six gold flecks fly, and it is heard; taking props back is silent", () => {
-    const give = cards.slice(cards.indexOf("function give()"), cards.indexOf("async function act("));
-    expect(give).toMatch(/if \(!before\.on\) \{\s*pop\.value = withSequence\([^\n]*\n\s*sfx\("pop"\);\s*if \(!reduce\) setBurst\(\(n\) => n \+ 1\);\s*\}/);
+    const cheer = cards.slice(cards.indexOf("function cheer()"), cards.indexOf("function give()"));
+    expect(cheer).toMatch(/pop\.value = withSequence\([^\n]*\n\s*sfx\("pop"\);\s*if \(!reduce\) setBurst\(\(n\) => n \+ 1\);/);
+    const give = cards.slice(cards.indexOf("function give()"), cards.indexOf("const [stamp, setStamp]"));
+    expect(give).toMatch(/const on = !props\.on;\s*set\(on\);\s*feel\("drill"\);\s*if \(on\) cheer\(\);/);
     expect(cards).toContain("{burst ? <Burst key={burst} /> : null}");
     expect(cards).toContain("const BURST = [0, 1, 2, 3, 4, 5].map(");
     // gold is for what was earned: the flecks are, the button never is
@@ -194,7 +196,7 @@ describe("the app's sounds", () => {
     expect(session).toMatch(/feel\("drill"\);\s*sfx\("pop"\);/);
     expect(session).toMatch(/feel\(weekDone \? "week" : "session"\);\s*sfx\(weekDone \? "passed" : "landed"\);/);
     // nothing plays on scrolling, on a tab, on opening a screen or on an undo
-    const users = ["mobile/app/session/[n].tsx", "mobile/src/PostedMoment.tsx", "mobile/src/FeedCards.tsx", "mobile/app/(free)/friends.tsx"];
+    const users = ["mobile/app/session/[n].tsx", "mobile/src/PostedMoment.tsx", "mobile/src/FeedCards.tsx", "mobile/app/(free)/friends.tsx", "mobile/app/player/[id].tsx"];
     const walk = (dir: string): string[] =>
       require("node:fs")
         .readdirSync(path.join(root, dir))

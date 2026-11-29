@@ -24,6 +24,7 @@ import { QUIZ_STEPS } from "@shared/quiz";
 import { WORDS_DARK, wordsShade } from "@/shade-stops";
 import { START_TELL_AT_MS, cameraFirst, clockButton, clockFields, clockView, lessStep, parseClock, readyMinutes, refusalIsFinal, resendDelayMs, shotUri, startWorthTelling, type Clock } from "@/clock-core";
 import { CLOCK_CAP_MINUTES, CLOCK_LIVE_SECONDS, CLOCK_MIN_SECONDS, CLOCK_WORDS } from "@shared/training-clock";
+import { DOUBLE_TAP_MS, RISE_MAX, nextProps, ownPropsLine, riseOrder } from "@/social-view";
 
 function memoryKV(): KV & { map: Map<string, string> } {
   const map = new Map<string, string>();
@@ -1194,3 +1195,38 @@ describe("the moment a post goes up", () => {
     expect(POSTED_BEATS.doneStill).toBeLessThan(POSTED_BEATS.done);
   });
 });
+
+// Nov 29 2026, Coach Yinka: "Make sure the props is on point", and "the most
+// important piece is the moment after you post or logging on to see a
+// friend's post. think tiktok or instagram".
+describe("props, and the feed opening", () => {
+  it("the count moves by one only when props really change, never under zero", () => {
+    expect(nextProps({ count: 2, on: false }, true)).toEqual({ count: 3, on: true });
+    expect(nextProps({ count: 3, on: true }, false)).toEqual({ count: 2, on: false });
+    // a double tap on a post already given props changes nothing
+    const on = { count: 3, on: true };
+    expect(nextProps(on, true)).toBe(on);
+    expect(nextProps({ count: 0, on: true }, false)).toEqual({ count: 0, on: false });
+    // two quick taps end where they started
+    expect(nextProps(nextProps({ count: 1, on: false }, true), false)).toEqual({ count: 1, on: false });
+  });
+  it("the player's own post says what friends gave it", () => {
+    expect(ownPropsLine(0)).toBe("Your friends can see it now.");
+    expect(ownPropsLine(1)).toBe("Props from 1 friend");
+    expect(ownPropsLine(4)).toBe("Props from 4 friends");
+    expect(DOUBLE_TAP_MS).toBeLessThanOrEqual(350);
+  });
+  it("posts not seen yet rise in order, a seen one stands still, an order never changes", () => {
+    const first = riseOrder(["a", "b", "c"], new Set(["b"]), new Map());
+    expect([...first]).toEqual([["a", 0], ["c", 1]]);
+    // a new post arriving later takes the next place; the earlier ones keep theirs
+    const later = riseOrder(["n", "a", "b", "c"], new Set(["b"]), first);
+    expect(later.get("a")).toBe(0);
+    expect(later.get("c")).toBe(1);
+    expect(later.get("n")).toBe(2);
+    // a long feed: the late ones rise together, never after a long wait
+    const many = riseOrder(Array.from({ length: 12 }, (_, i) => `p${i}`), new Set(), new Map());
+    expect(Math.max(...many.values())).toBe(RISE_MAX);
+  });
+});
+

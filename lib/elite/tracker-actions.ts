@@ -421,13 +421,17 @@ export async function unblockPlayer(blockedId: string): Promise<{ ok: true } | F
 // Props: one tap gives them, another takes them back. Only on a friend's
 // post this player can see right now (mayGiveProps): never their own,
 // never a locked one.
-export async function toggleProps(logId: string): Promise<{ ok: true; propped: boolean } | Fail> {
+// `want` (the iPhone app, Nov 29 2026): the state the player's last tap
+// asked for. With it the call is a SET, not a flip, so two quick taps, a
+// retry or two requests crossing in the air always end on what the player
+// saw last. Without it (the website), one tap gives and another takes back.
+export async function toggleProps(logId: string, want?: boolean): Promise<{ ok: true; propped: boolean } | Fail> {
   if (typeof logId !== "string" || !logId) return fail(NOT_THERE);
   const o = await owner();
   if (o.kind === "no") return fail(o.error);
   if (o.kind === "demo") {
     const given = new Set(readDemoState().props ?? []);
-    const propped = !given.has(logId);
+    const propped = typeof want === "boolean" ? want : !given.has(logId);
     if (propped) given.add(logId);
     else given.delete(logId);
     writeDemoState({ props: [...given] });
@@ -442,13 +446,17 @@ export async function toggleProps(logId: string): Promise<{ ok: true; propped: b
     .eq("log_id", logId)
     .eq("profile_id", o.profileId)
     .maybeSingle();
-  const { error } = had
-    ? await o.admin.from("elite_log_props").delete().eq("log_id", logId).eq("profile_id", o.profileId)
-    : await o.admin.from("elite_log_props").insert({ log_id: logId, profile_id: o.profileId });
+  const give = typeof want === "boolean" ? want : !had;
+  // already as asked: nothing to write, and nobody hears about it twice
+  if (give === Boolean(had)) return { ok: true, propped: give };
+  // a give that crosses another for the same post is one give, never an error
+  const { error } = give
+    ? await o.admin.from("elite_log_props").upsert({ log_id: logId, profile_id: o.profileId }, { onConflict: "log_id,profile_id", ignoreDuplicates: true })
+    : await o.admin.from("elite_log_props").delete().eq("log_id", logId).eq("profile_id", o.profileId);
   if (error) return fail(OFFLINE);
   // The post's owner hears about new props (078): once per post, three a
   // day at most, never at night. Best effort.
-  if (!had) {
+  if (give) {
     await noticeProps({
       giverId: o.profileId,
       ownerId: found.post.profile_id,
@@ -457,7 +465,7 @@ export async function toggleProps(logId: string): Promise<{ ok: true; propped: b
       today,
     }).catch(() => false);
   }
-  return { ok: true, propped: !had };
+  return { ok: true, propped: give };
 }
 
 // Report a friend's post. It leaves the reporter's feed at once and waits

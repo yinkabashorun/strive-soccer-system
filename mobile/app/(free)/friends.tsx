@@ -20,6 +20,7 @@ import { SquadCard } from "@/SquadCard";
 import { FirstDaysCard } from "@/FirstDaysCard";
 import { StandingLine } from "@/StandingLine";
 import { takePosted } from "@/just-posted";
+import { useRiseOrder } from "@/seen-posts";
 import { sfx } from "@/feel";
 
 // Friends (the free app's first tab; the website's /log): who trained
@@ -85,6 +86,9 @@ export default function Friends() {
 
   const post = () => router.push(OPEN_CLOCK);
   const invite = () => f && void Share.share(inviteShare(f)).catch(() => undefined);
+  // opening the app to the feed: posts this phone hasn't shown yet rise in
+  // one after the other (src/seen-posts.ts); a locked post never counts
+  const rise = useRiseOrder(f ? f.cards.filter((c) => c.state === "open").map((c) => c.id) : []);
 
   if (!f) {
     return (
@@ -255,7 +259,7 @@ export default function Friends() {
               {c.state === "locked" ? (
                 <LockedPost card={c} first={false} friendsToday={f.friendsToday} />
               ) : (
-                <OpenPost card={c} onGone={() => hide(c.id)} reveal={fresh && i < 4 ? i : undefined} />
+                <OpenPost card={c} onGone={() => hide(c.id)} reveal={fresh && i < 4 ? i : rise.get(c.id)} />
               )}
               {i === extrasAfter && f.unlocked ? again : null}
               {i === extrasAfter && listAfterFirstPost ? firstDays : null}

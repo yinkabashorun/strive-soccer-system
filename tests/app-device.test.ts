@@ -933,35 +933,42 @@ describe("the social half is built like the training loop", () => {
     // Friends takes the note once when it comes into view: the top of the page, and the posts rise in
     expect(friends).toMatch(/useFocusEffect\(\s*useCallback\(\(\) => \{\s*if \(!takePosted\(\)\) return;\s*scroll\.current\?\.scrollTo\(\{ y: 0, animated: false \}\);\s*setFresh\(Date\.now\(\)\);/);
     expect(friends).toContain("<Screen onRefresh={refreshFree} scrollRef={scroll}>");
-    expect(friends).toContain("reveal={fresh && i < 4 ? i : undefined}");
+    // after a post every post rises in; opening the app, the ones not seen yet do (src/seen-posts.ts)
+    expect(friends).toContain("reveal={fresh && i < 4 ? i : rise.get(c.id)}");
+    expect(friends).toContain('const rise = useRiseOrder(f ? f.cards.filter((c) => c.state === "open").map((c) => c.id) : []);');
     expect(code(path.join(root, "src/Screen.tsx"))).toContain("ref={scrollRef}");
     // nothing stands between the player's own post and the first friend's
     expect(friends).toContain('const extrasAfter = feedCards.length > 1 && feedCards[0].state === "open" && feedCards[0].mine ? 1 : 0;');
     expect(friends).toContain("{i === extrasAfter && f.unlocked ? again : null}");
   });
 
-  // "Also, replicate how the be real feed works."
-  it("a post reads the way a BeReal does: who and when, the photo big, the other photo small in its corner, a tap swaps them", () => {
+  // "Also, replicate how the be real feed works." Then, Nov 29 2026: after a
+  // post "it should take you to the same feed where you will see your
+  // friends posts": the player's own post is a small card, so the friends'
+  // posts are on screen the moment the feed opens.
+  it("a friend's post reads the way a BeReal does; the player's own is a small card above them", () => {
     const cards = code(path.join(root, "src/FeedCards.tsx"));
     const open = cards.slice(cards.indexOf("export function OpenPost"));
-    // who and when come first, above the photo; the photo is not inside a box
-    expect(open.indexOf("<PlayerLink")).toBeLessThan(open.indexOf("<View style={[styles.photo, card.mine ? styles.photoMine : null]}>"));
+    // the player's own post: its own small card, returned before a friend's layout
+    expect(open.indexOf("if (card.mine) {")).toBeGreaterThan(-1);
+    expect(open.indexOf("if (card.mine) {")).toBeLessThan(open.indexOf("const post = ("));
+    expect(cards).toMatch(/mineThumb: \{ width: 104, aspectRatio: 4 \/ 5/);
+    expect(cards).not.toMatch(/photoMine/);
+    // a friend's post: who and when first, then the photo, which is not inside a box
+    expect(open.indexOf("<PlayerLink")).toBeLessThan(open.indexOf("<Pressable"));
     expect(cards).toMatch(/open: \{ marginHorizontal: 10 \}/);
-    // a friend's photo is the big one; the player's own is small and centred
-    expect(cards).toMatch(/photoMine: \{[^}]*width: "52%"[^}]*alignSelf: "center"/);
     // the start photo sits small in the corner, and a tap swaps the two
     expect(open).toContain("const big = swapped && card.startPhotoUrl ? card.startPhotoUrl : card.photoUrl;");
     expect(open).toContain("const small = swapped ? card.photoUrl : card.startPhotoUrl;");
     expect(open).toMatch(/setSwapped\(\(v\) => !v\);/);
     expect(open).toContain('"The start photo. Swap the two photos"');
-    // a post with one photo has nothing to swap
     expect(open).toContain("{small ? (");
-    // props are given on the photo, on a friend's post only, and the button pops when given
-    expect(open).toMatch(/\{card\.mine \? null : \(\s*<Animated\.View style=\{\[styles\.propsOnPhoto, popped\]\}>/);
-    expect(open).toMatch(/if \(!before\.on\) \{\s*pop\.value = withSequence\(/);
     // the player's own post says how many friends gave props, never a button to give them
-    expect(open).toContain('props.count === 1 ? "Props from 1 friend" : `Props from ${props.count} friends`');
-    // after a post each one rises into place; a feed opened any other way stands still
+    // (the words themselves: mobile/tests/logic.test.ts, ownPropsLine)
+    expect(open).toContain("{ownPropsLine(props.count)}");
+    const mine = open.slice(open.indexOf("if (card.mine) {"), open.indexOf("const post = ("));
+    expect(mine).not.toMatch(/onPress=\{give\}|tapPhoto/);
+    // posts rise into place after a post or when not seen yet; the rest stand still
     expect(open).toContain("if (reveal === undefined) return post;");
     expect(open).toContain("entering={FadeInDown.delay(120 + reveal * 110).duration(420)}");
     // nothing on a post counts what was missed or says a player has not trained

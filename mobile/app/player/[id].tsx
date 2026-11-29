@@ -1,18 +1,19 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Alert, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { STAR_LABEL } from "@shared/tracker";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
-import { blockPlayer, refreshFree, removeFriend, reportProfile, toggleProps, useProfile } from "@/api/free";
+import { blockPlayer, refreshFree, removeFriend, reportProfile, useProfile } from "@/api/free";
 import { refreshClubs } from "@/api/clubs";
 import { Avatar, Star } from "@/Avatar";
-import { feel } from "@/feel";
+import { feel, sfx } from "@/feel";
 import { ClubRow, LevelBar, PostGrid, TwoNumbers } from "@/ProfileParts";
 import { useBelowClock } from "@/Screen";
 import { choose } from "@/sheet";
 import { Body, Button, Card, Head, Icon, Label, Press, Ring, Skeleton } from "@/ui";
 import { color } from "@/theme";
+import { usePropsTap } from "@/use-props";
 
 // A friend's profile, opened from their face anywhere in the free app (the
 // row of faces, a post, the friends board, a club): who they are, the level
@@ -33,13 +34,11 @@ export default function Player() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const q = useProfile(id);
   const p = q.data;
-  const [propped, setPropped] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [pulling, setPulling] = useState(false);
-
-  useEffect(() => {
-    setPropped(p?.propsPost?.propped ?? false);
-  }, [p?.propsPost?.id, p?.propsPost?.propped]);
+  // the same props as the feed's (src/use-props.ts): shows at once, ends right
+  const tap = usePropsTap(p?.propsPost?.id ?? "", { count: 0, on: p?.propsPost?.propped ?? false });
+  const propped = tap.props.on;
 
   const gone = q.error instanceof ApiError && q.error.status === 404;
 
@@ -71,15 +70,9 @@ export default function Player() {
 
   function give() {
     if (!p?.propsPost) return;
-    const before = propped;
-    setPropped(!before);
+    tap.set(!propped);
     feel("drill");
-    toggleProps(p.propsPost.id)
-      .then((r) => {
-        if (!r.ok) setPropped(before);
-        else void refreshFree();
-      })
-      .catch(() => setPropped(before));
+    if (!propped) sfx("pop");
   }
 
   function more() {

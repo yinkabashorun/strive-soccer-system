@@ -2,10 +2,9 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { ChevronLeft, Minus, Plus } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { saveQuiz } from "@/lib/elite/tracker-actions";
 import { DaysPicker } from "./DaysPicker";
-import { fmtDuration } from "@/lib/elite/time-trained";
 import {
   FREE_HOME,
   GOALS,
@@ -13,11 +12,7 @@ import {
   LEVELS,
   QUIZ_QUESTIONS,
   SEASONS,
-  TARGET_MAX,
-  TARGET_MIN,
-  recommendLine,
   recommendation,
-  stepTarget,
   type Goal,
   type Grade,
   type Level,
@@ -25,12 +20,15 @@ import {
   type TargetRow,
 } from "@/lib/elite/tracker";
 
-type Step = (typeof QUIZ_QUESTIONS)[number] | "target" | "days";
-const ORDER: Step[] = [...QUIZ_QUESTIONS, "target", "days"];
+type Step = (typeof QUIZ_QUESTIONS)[number] | "days";
+const ORDER: Step[] = [...QUIZ_QUESTIONS, "days"];
 
-// The set-up: four questions, one a screen, then the weekly target, then
-// the days to train. A tap answers a question and moves on; nothing is
-// saved until the days are picked on the last screen.
+// The set-up: four questions, one a screen, then the days to train. A tap
+// answers a question and moves on; nothing is saved until the days are
+// picked on the last screen. NO TARGET IS ASKED OR SHOWN (Coach Yinka, Nov
+// 29 2026: "you don't have to show how many they need to train. No need to
+// demotivate"): the weekly target is the coaches' recommendation for the
+// season (or what the player already had), kept behind the scenes.
 export function TrackerQuiz({
   targets,
   initial,
@@ -48,7 +46,6 @@ export function TrackerQuiz({
   const [level, setLevel] = useState<Level | null>(initial.level);
   const [season, setSeason] = useState<Season | null>(initial.season);
   const [goal, setGoal] = useState<Goal | null>(initial.goal);
-  const [own, setOwn] = useState<number | null>(null);
   const [target, setTarget] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
@@ -56,17 +53,8 @@ export function TrackerQuiz({
   const at = ORDER.indexOf(step);
   const back = () => {
     setError(null);
-    if (own !== null) return setOwn(null);
     if (at > 0) setStep(ORDER[at - 1]);
   };
-
-  // The target is chosen: on to the days.
-  function choose(minutes: number) {
-    setError(null);
-    setTarget(minutes);
-    setOwn(null);
-    setStep("days");
-  }
 
   function save(days: number[]) {
     if (!grade || !level || !season || !goal || target === null) return;
@@ -79,12 +67,11 @@ export function TrackerQuiz({
     });
   }
 
-  const row = season ? recommendation(targets, season) : null;
 
   return (
     <div className="flex min-h-[calc(100svh-9rem)] flex-col">
       <div className="flex h-11 items-center justify-between">
-        {at > 0 || own !== null ? (
+        {at > 0 ? (
           <button
             type="button"
             onClick={back}
@@ -103,11 +90,7 @@ export function TrackerQuiz({
           <span />
         )}
         <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
-          {step === "target"
-            ? "Your target"
-            : step === "days"
-              ? "Your days"
-              : `${at + 1} of ${QUIZ_QUESTIONS.length}`}
+          {step === "days" ? "Your days" : `${at + 1} of ${QUIZ_QUESTIONS.length}`}
         </span>
       </div>
 
@@ -169,85 +152,13 @@ export function TrackerQuiz({
               picked={goal === o.id}
               onPick={() => {
                 setGoal(o.id);
-                setStep("target");
+                // the target behind the scenes: what they had, else the recommendation
+                setTarget(currentTarget ?? (season ? (recommendation(targets, season)?.minutes ?? null) : null));
+                setStep("days");
               }}
             />
           ))}
         </Question>
-      )}
-
-      {step === "target" && row && level && (
-        <div className="flex flex-1 flex-col pt-6">
-          {own === null ? (
-            <>
-              <h1 className="font-display text-4xl font-black uppercase leading-[0.95]">
-                Your weekly target
-              </h1>
-              <div className="mt-6 font-display text-7xl font-black leading-none text-accent tabular-nums">
-                {fmtDuration(row.minutes)}
-              </div>
-              <p className="mt-5 text-[17px] leading-relaxed text-bone">{recommendLine(row)}</p>
-              <div className="mt-auto space-y-3 pt-8">
-                <button
-                  type="button"
-                  onClick={() => choose(row.minutes)}
-                  className="flex h-14 w-full items-center justify-center rounded-2xl bg-white font-display text-xl font-black uppercase tracking-wide text-black disabled:opacity-60"
-                >
-                  Make that my target
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOwn(currentTarget ?? row.minutes)}
-                  className="flex h-14 w-full items-center justify-center rounded-2xl border border-white/15 text-[15px] font-semibold text-bone"
-                >
-                  Set my own
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <h1 className="font-display text-4xl font-black uppercase leading-[0.95]">
-                Set your own target
-              </h1>
-              <p className="mt-3 text-[15px] leading-relaxed text-white/70">
-                How much you want to train on your own each week.
-              </p>
-              <div className="mt-8 flex items-center justify-between gap-4">
-                <button
-                  type="button"
-                  aria-label="30 minutes less"
-                  disabled={own <= TARGET_MIN}
-                  onClick={() => setOwn(stepTarget(own, -1))}
-                  className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-white/15 text-bone disabled:opacity-30"
-                >
-                  <Minus className="h-6 w-6" />
-                </button>
-                <div className="font-display text-6xl font-black leading-none text-accent tabular-nums">
-                  {fmtDuration(own)}
-                </div>
-                <button
-                  type="button"
-                  aria-label="30 minutes more"
-                  disabled={own >= TARGET_MAX}
-                  onClick={() => setOwn(stepTarget(own, 1))}
-                  className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-white/15 text-bone disabled:opacity-30"
-                >
-                  <Plus className="h-6 w-6" />
-                </button>
-              </div>
-              <p className="mt-3 text-center text-sm text-white/60">a week</p>
-              <div className="mt-auto pt-8">
-                <button
-                  type="button"
-                  onClick={() => choose(own)}
-                  className="flex h-14 w-full items-center justify-center rounded-2xl bg-white font-display text-xl font-black uppercase tracking-wide text-black disabled:opacity-60"
-                >
-                  Use this target
-                </button>
-              </div>
-            </>
-          )}
-        </div>
       )}
 
       {step === "days" && target !== null && (

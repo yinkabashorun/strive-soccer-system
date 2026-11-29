@@ -179,7 +179,27 @@ describe("props", () => {
     expect(claimAt).toBeGreaterThan(-1);
     expect(src.indexOf("propsWithinDay(")).toBeGreaterThan(claimAt);
     expect(src.indexOf("notifyProfile(input.ownerId, propsNotice({ first, postId: input.postId }))")).toBeGreaterThan(claimAt);
-    expect(code("lib/elite/tracker-actions.ts")).toMatch(/if \(!had\) \{\s*await noticeProps\(/);
+    // only a give that really changed something is heard about (a set that was already so writes nothing)
+    expect(code("lib/elite/tracker-actions.ts")).toMatch(/if \(give === Boolean\(had\)\) return \{ ok: true, propped: give \};/);
+    expect(code("lib/elite/tracker-actions.ts")).toMatch(/if \(give\) \{\s*await noticeProps\(/);
+  });
+  // Nov 29 2026: props from the app are a SET (the state the tap asked
+  // for), so quick taps and crossing requests end where the player left them
+  it("a props call from the app sets the state asked for; a give that crosses another is one give", () => {
+    const acts = code("lib/elite/tracker-actions.ts");
+    const fn = acts.slice(acts.indexOf("export async function toggleProps("), acts.indexOf("export async function reportPost("));
+    expect(fn).toContain("export async function toggleProps(logId: string, want?: boolean)");
+    expect(fn).toContain('const give = typeof want === "boolean" ? want : !had;');
+    expect(fn).toMatch(/upsert\(\{ log_id: logId, profile_id: o\.profileId \}, \{ onConflict: "log_id,profile_id", ignoreDuplicates: true \}\)/);
+    const route = code("app/api/app/free/props/route.ts");
+    expect(route).toContain('toggleProps(body.id, typeof body.on === "boolean" ? body.on : undefined)');
+    // every props button in the app goes through the one piece that sends the state
+    const hook = code("mobile/src/use-props.ts");
+    expect(hook).toContain("toggleProps(postId, want)");
+    expect(code("mobile/src/FeedCards.tsx")).toContain("usePropsTap(card.id, { count: card.props, on: card.propped })");
+    expect(code("mobile/app/player/[id].tsx")).toContain("usePropsTap(");
+    expect(code("mobile/src/FeedCards.tsx")).not.toMatch(/toggleProps\(/);
+    expect(code("mobile/app/player/[id].tsx")).not.toMatch(/toggleProps\(/);
   });
   it("uses the friend's first name", () => {
     expect(noticeName("Diego R.")).toBe("Diego");

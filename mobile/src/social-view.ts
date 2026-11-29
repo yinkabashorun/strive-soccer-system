@@ -192,3 +192,41 @@ export function countAt(total: number, k: number): number {
 // The moment's clock, in milliseconds from when it opens. One place, so the
 // sound, the haptic and the picture land together.
 export const POSTED_BEATS = { count: 250, countFor: 1100, line: 1350, friends: 1850, done: 3200, doneStill: 2400 } as const;
+
+// ---- The feed's props and the posts rising in (Nov 29 2026) -----------
+
+// Two taps this close together on a friend's photo are a double tap.
+export const DOUBLE_TAP_MS = 300;
+
+// Under your own post: what your friends gave it.
+export function ownPropsLine(count: number): string {
+  if (count <= 0) return "Your friends can see it now.";
+  return count === 1 ? "Props from 1 friend" : `Props from ${count} friends`;
+}
+
+// Props on a post as the screen shows them (src/use-props.ts).
+export type PropsState = { count: number; on: boolean };
+
+// The count after props are given or taken back: it moves by one only when
+// the state really changes, and never goes under zero.
+export function nextProps(s: PropsState, on: boolean): PropsState {
+  if (s.on === on) return s;
+  return { count: Math.max(0, s.count + (on ? 1 : -1)), on };
+}
+
+// The order a post rises in when the feed opens (src/seen-posts.ts), by id:
+// 0 for the first post this phone has not shown yet, 1 for the next, up to
+// RISE_MAX. A post already seen has no order, so it stands still. `held`
+// is what this screen already gave out, so an order never changes once
+// given.
+export const RISE_MAX = 5;
+export function riseOrder(ids: readonly string[], already: ReadonlySet<string>, held: ReadonlyMap<string, number>): Map<string, number> {
+  const out = new Map(held);
+  let k = held.size;
+  for (const id of ids) {
+    if (already.has(id) || out.has(id)) continue;
+    out.set(id, Math.min(k++, RISE_MAX));
+  }
+  return out;
+}
+

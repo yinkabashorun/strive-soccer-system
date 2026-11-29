@@ -637,3 +637,25 @@ on the first phone, a member on the second.
    sees the club's crest on a friend's profile, never the photo.
 7. **With no signal** the photo is not saved and the line under Manage says
    so; nothing is left half done.
+
+## The feed after a post, props, and no target (build 13, Nov 29 2026)
+
+1. Post a training. After the moment, Friends opens at the top: your own
+   post is a small card (photo on the left, your time, "Your friends can
+   see it now."), and your friends' posts start right under it, on the
+   first screen, each coming out of the dark as it rises.
+2. Double tap a friend's photo: PROPS lands on it in gold with the flecks
+   and a pop, and the button reads "Props N". A second double tap never
+   takes props back.
+3. Tap the Props button fast five times, with the signal weak: it ends on
+   what you tapped last, and the count is right after a pull to refresh.
+4. Close the app, open it again on Friends: the posts rise in one after
+   the other; switch tabs and come back: they stand still.
+5. Week: the ring says your time and "this week", no "of 4h"; it is full
+   when you lead your friends. No line says how much you have left.
+6. Week, Change: the screen asks only for your days.
+7. Start Strive Pro (a free account): the checkout opens in Safari. Pay
+   with a test card, go back to the app: Train opens by itself.
+8. Headlines and big numbers (the Week ring, the board, the training
+   card's time) are never cut off at the top.
+

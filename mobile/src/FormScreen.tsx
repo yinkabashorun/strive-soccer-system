@@ -60,7 +60,11 @@ export function FormScreen({
   contentStyle,
   safeTop,
   revealTop = REVEAL_TOP,
+  scrollKey,
 }: {
+  // When this changes the page goes back to its top (the drill bank's
+  // area chips: a new area starts at its first drill).
+  scrollKey?: string;
   children: ReactNode;
   safeTop?: boolean;
   // How far under the top of the page the box with the cursor comes to rest
@@ -75,6 +79,10 @@ export function FormScreen({
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const scrolled = useRef(0);
   const hasFooter = Boolean(footer);
+  useEffect(() => {
+    if (scrollKey === undefined) return;
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [scrollKey]);
 
   // Scroll the box that has the cursor to just under the top of the page.
   // Only a page with a footer needs it: without one the scroll view makes

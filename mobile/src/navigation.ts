@@ -123,7 +123,7 @@ export function homeOf(state: AppMemberState | null | undefined): string {
 // Routes outside the tabs that still belong to the app area (the Inbox,
 // and the profile screens: changing the photo or the username from
 // Settings).
-const APP_ROUTES = new Set(["(tabs)", "session", "course", "drop", "extra", "checkin", "inbox", "settings", "change-password", "delete-account", "profile-setup"]);
+const APP_ROUTES = new Set(["(tabs)", "session", "course", "drills", "drop", "extra", "checkin", "inbox", "settings", "change-password", "delete-account", "profile-setup"]);
 // The same for the free app: posting and the training card made from a
 // post (app/card.tsx), the offer (opened from the one card
 // on Week, or a locked course), the week's set-up, a club and everything
@@ -132,8 +132,9 @@ const APP_ROUTES = new Set(["(tabs)", "session", "course", "drop", "extra", "che
 // app/friend), and the profile screens.
 const FREE_ROUTES = new Set(["(free)", "post", "card", "offer", "week-plan", "club", "player", "friend", "blocked", "settings", "change-password", "delete-account", "profile-setup"]);
 // What Strive Pro adds to the free tabs, one tap from Train: the session,
-// the Monday drop, extra work, the check-in, a course and the Inbox.
-const TRAIN_ROUTES = new Set(["session", "drop", "extra", "checkin", "course", "inbox"]);
+// the Monday drop, extra work, the check-in, a course, the drill bank and
+// the Inbox.
+const TRAIN_ROUTES = new Set(["session", "drop", "extra", "checkin", "course", "drills", "inbox"]);
 // After the quiz and before the free app: the offer, then the week's set-up.
 const FREE_OFFER_ROUTES = new Set(["offer", "week-plan"]);
 // Signed out: the sign-in screen, and joining free one question a screen.

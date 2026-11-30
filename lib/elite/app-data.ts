@@ -4,6 +4,7 @@
 import { APP_URL } from "./app-url";
 import {
   getAchievements,
+  getDrillBank,
   getHomework,
   getNotifications,
   getProgram,
@@ -18,9 +19,11 @@ import { profileSetupDue, setupSteps } from "./account-profile";
 import { suggestUsernames } from "./account-profile-server";
 import { cardName, cardTierLabel, memberSinceLabel, memberTabs } from "./experience";
 import { AGREEMENT_POINTS, GUARDIAN_STATEMENT, LEGAL_VERSION, TERMS_STATEMENT } from "./legal";
-import { weekPayload, youPayload, type AppWeek, type AppYou } from "./app-payload";
+import { absoluteMedia, weekPayload, youPayload, type AppWeek, type AppYou } from "./app-payload";
+import { drillBankPayload } from "./drill-bank";
+import { extraFinisher, strengthRequired } from "./bank-conform";
 import type { MemberState } from "./member-gate";
-import type { AppBootstrap } from "./app-contract";
+import type { AppBootstrap, AppDrillBank } from "./app-contract";
 import type { Viewer } from "./session";
 import type { Player } from "./types";
 import type { Tracker } from "./tracker-server";
@@ -86,6 +89,30 @@ export async function loadYou(player: Player): Promise<AppYou> {
     }),
     ...(earned ? { earned } : {}),
   };
+}
+
+// The drill bank (lib/elite/drill-bank.ts): every filmed drill, shaped for
+// this member's setup, with what they have done before. Read only; the
+// bank is read with the service client (players cannot read elite_drills
+// under row security), the member's own homework as the member.
+export async function loadDrillBank(player: Player): Promise<AppDrillBank> {
+  const [{ drills: bank }, homework] = await Promise.all([getDrillBank({ onlyWithVideo: true }), getHomework(player.id)]);
+  const env = {
+    has_wall: player.has_wall ?? null,
+    has_goal: player.has_goal ?? null,
+    space: player.space ?? null,
+    offer_opt_in: player.offer_opt_in ?? null,
+    opt_in_drill_ids: player.opt_in_drill_ids ?? null,
+  };
+  const done = new Set(homework.filter((h) => h.completed && h.drill_id).map((h) => h.drill_id as string));
+  return drillBankPayload({
+    bank,
+    env,
+    doneDrillIds: done,
+    // the picker adds a finisher only when the plan calls for strength and one fits
+    finisherAdded: strengthRequired(player.coach_memory) && extraFinisher(bank, env, [], []) !== null,
+    media: (src) => absoluteMedia(src, APP_URL),
+  });
 }
 
 // A member on an EARNED month (no card behind it) is told when it runs to

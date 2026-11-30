@@ -79,6 +79,9 @@ export default function SessionPlayer() {
 type Phase = "count" | "drill" | "finish";
 type FinishFacts = { added: number; weekDone: boolean; left: number };
 
+// Said only after a session that added no time: how time trained counts.
+export const TIME_COUNTS_LINE = "Your time counts from when a drill opens to when you tap Done.";
+
 // The drill on screen leaves 40 points to the left and the next one comes
 // in 40 points from the right a moment later (the film's own distance, not
 // a whole screen).
@@ -512,8 +515,21 @@ function Finish({
           <Animated.View style={[{ width: ringSize, height: ringSize }, pulseStyle]}>
             {!reduce ? <Sparks burst delay={FINISH_BEATS.burst} duration={FINISH_BEATS.burstFor} /> : null}
             <Ring size={ringSize} stroke={12} value={1} track="rgba(200,168,88,0.16)" duration={FINISH_BEATS.ring}>
-              <MetalText text={`+${shown}`} size={72} width={ringSize - 40} label={`Plus ${finish.added} ${finish.added === 1 ? "minute" : "minutes"}`} />
-              <Eyebrow gold={false}>{finish.added === 1 ? "Minute" : "Minutes"}</Eyebrow>
+              {finish.added > 0 ? (
+                <>
+                  <MetalText text={`+${shown}`} size={72} width={ringSize - 40} label={`Plus ${finish.added} ${finish.added === 1 ? "minute" : "minutes"}`} />
+                  <Eyebrow gold={false}>{finish.added === 1 ? "Minute" : "Minutes"}</Eyebrow>
+                </>
+              ) : (
+                // Under a minute on the clock (the drills were tapped through):
+                // never a "+0". The ring says what was done, and the line under
+                // the title says how time counts (Coach Yinka, Nov 30 2026: no
+                // fake stats, and make people proud of their progress).
+                <>
+                  <MetalText text={`${drillIds.length}`} size={72} width={ringSize - 40} label={`${drillIds.length} ${drillIds.length === 1 ? "drill" : "drills"} done`} />
+                  <Eyebrow gold={false}>{drillIds.length === 1 ? "Drill done" : "Drills done"}</Eyebrow>
+                </>
+              )}
             </Ring>
           </Animated.View>
           <Rise delay={FINISH_BEATS.title} style={{ alignItems: "center", paddingHorizontal: 24 }}>
@@ -523,6 +539,11 @@ function Finish({
             <Body dim style={{ marginTop: 8, textAlign: "center" }}>
               {afterSessionLine(finish.left)}
             </Body>
+            {finish.added === 0 ? (
+              <Body dim size={13} style={{ marginTop: 6, textAlign: "center" }}>
+                {TIME_COUNTS_LINE}
+              </Body>
+            ) : null}
           </Rise>
         </View>
         <Rise delay={FINISH_BEATS.stats} style={styles.stats}>

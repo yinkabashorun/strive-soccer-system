@@ -63,7 +63,7 @@ describe("what is on the card", () => {
     expect(f.time).toBe("1h 15m");
     expect(f.note).toBe("Weak foot only.");
     expect(f.link).toBe(CARD_LINK);
-    expect(CARD_LINK).toBe("thestriveapp.com/join");
+    expect(CARD_LINK).toBe("Strive Soccer on the App Store");
     expect(f.quote).toBeNull();
   });
   it("a gym post says gym; a card made later from an older post never says today", () => {
@@ -87,7 +87,7 @@ describe("what is on the card", () => {
   it("just the session's time and what they worked on: no week total, no all-time total, no level", () => {
     const f = cardFace(base);
     expect(Object.keys(f).sort()).toEqual(["badge", "dateLine", "eyebrow", "link", "note", "quote", "time"]);
-    expect(cardSaid(f)).toBe("Strive Elite. Sat, Nov 28 · Marcus B.. Trained today, 1h 15m. Weak foot only.. thestriveapp.com/join");
+    expect(cardSaid(f)).toBe("Strive Elite. Sat, Nov 28 · Marcus B.. Trained today, 1h 15m. Weak foot only.. Strive Soccer on the App Store");
     expect(cardSaid(f)).not.toMatch(/this week|all time|level|lvl/i);
     const drawn = code("mobile/src/SessionCard.tsx");
     expect(drawn).not.toMatch(/stats|weekMinutes|allMinutes|aura/);

@@ -988,6 +988,18 @@ describe("the social half is built like the training loop", () => {
   // and the invite sits under it.
   // Nov 30 2026 (Coach Yinka, on four boxes stacked on a new player's
   // Friends tab): with no friends yet there is ONE card to bring the squad in.
+  // Nov 30 2026 (Coach Yinka, on a "+0 MINUTES" finish screen: "fake stats
+  // / placeholders ... make people feel proud of their progress"): a session
+  // that added no time never shows "+0"; it shows the drills done and says
+  // how time counts.
+  it("a session that added no time shows the drills done, never +0", () => {
+    const s = code(path.join(root, "app/session/[n].tsx"));
+    expect(s).toContain("{finish.added > 0 ? (");
+    expect(s).toContain("text={`${drillIds.length}`}");
+    expect(s).toContain('export const TIME_COUNTS_LINE = "Your time counts from when a drill opens to when you tap Done.";');
+    expect(s).toContain("{finish.added === 0 ? (");
+  });
+
   it("a player with no friends yet sees one card, not a stack", () => {
     const friends = code(path.join(root, "app/(free)/friends.tsx"));
     expect(friends).toContain("const alone = f.friendCount === 0;");

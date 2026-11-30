@@ -22,7 +22,9 @@ import type {
   AppYou,
 } from "@shared/app-contract";
 import { lessonBlocks } from "@shared/app-courses";
-import type { FreeStage } from "@shared/free-intake";
+import type { FreeAnswers, FreeStage } from "@shared/free-intake";
+import { answerSections, isAnswerStep, stepSavable, withStep, type MyAnswers } from "@shared/my-answers";
+import { emptyAnswers } from "@shared/quiz";
 import { auraLabel, friendsBoard, type Face } from "@shared/tracker";
 import { MEDIA_BASE } from "@/config";
 import { fixtureClubs } from "./fixtures-clubs";
@@ -1220,6 +1222,49 @@ function fixtureTotalAfter(body: unknown): number {
   return total;
 }
 
+// Your goals and answers: an example player's answers, kept for the run so
+// a change shows on the list (app/answers). Names and answers are examples.
+let exampleAnswers: FreeAnswers | null = null;
+function fixtureAnswers(method: string, body?: unknown): MyAnswers | { ok: false; error: string } {
+  const l = now();
+  const kind = l.free ? ("free" as const) : ("member" as const);
+  if (!exampleAnswers) {
+    const a: FreeAnswers = {
+      ...emptyAnswers(),
+      gender: "boy",
+      // the same example player the rest of the app shows
+      position: "Attacking midfield",
+      foot: "Right",
+      level: "Competitive",
+      club: "Renegados FC U15",
+      goals: "Make the A team\nGet my weak foot to a 4",
+      team: "3-4",
+      space: "open",
+      wall: true,
+      goal: false,
+      nearbyAnswered: true,
+      parentName: "Dana Bryant",
+      parentEmail: "",
+      parentPhone: "(555) 010-0100",
+      attrs: { first_touch: 3, close_control: 4, weak_foot: 2, dribbling: 4, short_passing: 4, long_passing: 3, shooting: 3, speed: 4, agility: 4, strength: 3, fitness: 4, scanning: 2, decisions: 3, movement: 4, defending: 3 },
+    };
+    if (kind === "member") a.age = 14;
+    else {
+      a.grade = "high_school";
+      a.aim = "higher_team";
+    }
+    exampleAnswers = a;
+  }
+  if (method === "POST") {
+    const b = (body ?? {}) as { step?: unknown; answers?: FreeAnswers };
+    if (!isAnswerStep(kind, b.step) || !b.answers) return { ok: false, error: "That isn't one of your answers." };
+    const next = withStep(exampleAnswers, b.answers, b.step);
+    if (!stepSavable(kind, b.step, next)) return { ok: false, error: "Answer this one to save it." };
+    exampleAnswers = next;
+  }
+  return { kind, quiz: false, answers: exampleAnswers, load: null, sections: answerSections(kind, exampleAnswers) };
+}
+
 export function fixtureResponse(path: string, method: string, body?: unknown): unknown {
   // "update": the server says this build is too old (the example build is
   // build 1), so the run can picture the update screen. Any other example
@@ -1232,6 +1277,7 @@ export function fixtureResponse(path: string, method: string, body?: unknown): u
   if (path.startsWith("/api/app/free/")) return fixtureFree(path, method, body);
   if (path.startsWith("/api/app/email/")) return fixtureEmail(path, body);
   if (path.startsWith("/api/app/me")) return fixtureBootstrap();
+  if (path.startsWith("/api/app/answers")) return fixtureAnswers(method, body);
   if (path.startsWith("/api/app/notices/prefs")) return method === "GET" ? { prefs: fixtureNoticePrefs() } : fixtureSavePrefs(body);
   if (path.startsWith("/api/app/notices")) {
     if (method === "GET") return fixtureInbox();

@@ -1,5 +1,5 @@
 import { Share, StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 import { STAR_LABEL, initialsOf } from "@shared/tracker";
 import { ADD_MY_CODE_DETAIL, MY_CODE_TITLE, SEND_LINK_DETAIL, SEND_LINK_ROW } from "@shared/friend-add";
 import { useMe, useYou } from "@/api/queries";
@@ -13,6 +13,7 @@ import { inviteShare } from "@/social-view";
 import { ClubRow, LevelBar, PostGrid, TwoNumbers } from "@/ProfileParts";
 import { MyAvatar, Star } from "@/Avatar";
 import { PAGE_TOP, Screen } from "@/Screen";
+import { MY_ANSWERS_WORDS } from "@shared/my-answers";
 import { Body, Button, Card, Hairline, Head, Ring, SettingRow, Skeleton } from "@/ui";
 
 // You, in the free app: your photo and @username, your aura level (earned
@@ -137,6 +138,9 @@ export default function Me() {
             <Hairline />
           </>
         ) : null}
+        {/* your goals and every quiz answer, changed any time (app/answers) */}
+        <SettingRow label={MY_ANSWERS_WORDS.row} detail={MY_ANSWERS_WORDS.rowDetail} onPress={() => router.push("/answers" as Href)} />
+        <Hairline />
         <SettingRow label="Settings" detail="Notifications, your photo, your password" onPress={() => router.push("/settings")} />
       </Card>
     </Screen>

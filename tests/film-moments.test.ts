@@ -79,7 +79,8 @@ describe("the drop, as the film draws it", () => {
 });
 
 describe("the quiz's picture question, as the film draws it", () => {
-  const quiz = code("mobile/app/onboarding/[step].tsx");
+  // the question screen and its answers (src/QuizAnswer.tsx, shared with changing an answer later)
+  const quiz = code("mobile/app/onboarding/[step].tsx") + code("mobile/src/QuizAnswer.tsx");
   const tiles = code("mobile/src/PhotoTiles.tsx");
   it("is photo tiles two across, the answer's own words on each, same answers as before", () => {
     expect(quiz).toContain("<PhotoTiles");

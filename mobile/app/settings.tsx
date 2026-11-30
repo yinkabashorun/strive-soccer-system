@@ -2,7 +2,7 @@ import { whatNotifications } from "@shared/notices";
 import { featureOn } from "@shared/tiers";
 import { hasTrain } from "@/navigation";
 import { Linking, ScrollView, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 import Constants from "expo-constants";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SUPPORT_EMAIL, concernMailto } from "@shared/support";
@@ -14,6 +14,7 @@ import { openSite } from "@/links";
 import { usePrefs } from "@/prefs";
 import { turnOffNotifications, turnOnNotifications } from "@/push";
 import { NoticeChoices } from "@/NoticeChoices";
+import { MY_ANSWERS_WORDS } from "@shared/my-answers";
 import { Body, Card, Hairline, Head, Icon, Label, Press, SettingRow } from "@/ui";
 import { useBelowClock } from "@/Screen";
 import { color } from "@/theme";
@@ -81,6 +82,14 @@ export default function Settings() {
       <NoticeChoices>{(rows) => <Section title="Notifications">{rows}</Section>}</NoticeChoices>
 
       <Section title="Account">
+        {/* your goals and every quiz answer (app/answers): for a player in the
+            app, not one still at a gate */}
+        {me.data?.state.kind === "ok" || me.data?.state.kind === "free" ? (
+          <>
+            <SettingRow label={MY_ANSWERS_WORDS.row} detail={MY_ANSWERS_WORDS.rowDetail} onPress={() => router.push("/answers" as Href)} />
+            <Hairline />
+          </>
+        ) : null}
         {me.data?.profileSetup ? (
           <>
             <SettingRow

@@ -8,6 +8,7 @@ import { UnderAge } from "@/components/elite/UnderAge";
 import { WaitlistForm } from "@/components/elite/WaitlistForm";
 import { WaitlistStatus } from "@/components/elite/WaitlistStatus";
 import { APP_URL } from "@/lib/elite/app-url";
+import { invitePreview, invitePreviewImage } from "@/lib/elite/invite-preview";
 import { waitlistInviter, waitlistStatus } from "@/lib/elite/waitlist-server";
 import { WAITLIST_COOKIE, cleanSource, cleanWaitlistCode, waitlistLink } from "@/lib/elite/waitlist";
 import { nyToday } from "@/lib/elite/time";
@@ -23,9 +24,28 @@ import {
   friendAskPath,
 } from "@/lib/elite/tracker";
 
-export const metadata: Metadata = {
-  title: "Join your friends · Strive Elite",
-};
+// The link's preview is the invite itself (lib/elite/invite-preview.ts):
+// who sent it or which club, the line, and a picture with the code.
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams?: { ref?: string; club?: string };
+}): Promise<Metadata> {
+  const ref = cleanReferralCode(searchParams?.ref);
+  const club = cleanClubCode(searchParams?.club);
+  const landing = await inviteLandingFor(ref, club).catch(() => null);
+  const p = invitePreview(
+    landing?.kind === "friend" ? { kind: "friend", first: landing.first } : landing?.kind === "club" ? { kind: "club", name: landing.name } : null,
+    club ?? ref
+  );
+  const image = { url: invitePreviewImage({ ref, club }), width: 1200, height: 630, alt: p.title };
+  return {
+    title: p.title,
+    description: p.description,
+    openGraph: { title: p.title, description: p.description, type: "website", siteName: "Strive Elite", images: [image] },
+    twitter: { card: "summary_large_image", title: p.title, description: p.description, images: [image.url] },
+  };
+}
 
 export const dynamic = "force-dynamic";
 

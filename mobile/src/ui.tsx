@@ -21,8 +21,8 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
-import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Stop } from "react-native-svg";
-import { color, font, metal, MIN_TAP, motion, radius } from "./theme";
+import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
+import { color, font, HEAD_LINE, metal, MIN_TAP, motion, radius } from "./theme";
 
 // The handful of pieces every screen is built from, in the approved look.
 
@@ -34,7 +34,7 @@ export function Head({ children, size = 34, style, numberOfLines }: TProps & { s
     <Text
       numberOfLines={numberOfLines}
       maxFontSizeMultiplier={1.3}
-      style={[{ fontFamily: font.head, fontSize: size, lineHeight: Math.round(size * 1.06), color: color.bone, textTransform: "uppercase", letterSpacing: 0.4 }, style]}
+      style={[{ fontFamily: font.head, fontSize: size, lineHeight: Math.ceil(size * HEAD_LINE), color: color.bone, textTransform: "uppercase", letterSpacing: 0.4 }, style]}
     >
       {children}
     </Text>
@@ -235,17 +235,20 @@ export function Ring({
 // A disc in the metal gradient (a medal, a done tick), or dim when not
 // earned yet.
 export function Disc({ size, earned, children }: { size: number; earned: boolean; children?: ReactNode }) {
+  // its own gradient name, like the rings: discs on one screen never borrow
+  // each other's gold (the shared "disc" drew some of them dark)
+  const paint = `disc-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
     <View style={{ width: size, height: size }}>
       <Svg width={size} height={size}>
         <Defs>
-          <LinearGradient id="disc" x1="0" y1="0" x2="1" y2="1">
+          <LinearGradient id={paint} x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={metal.from} />
             <Stop offset="0.45" stopColor={metal.mid} />
             <Stop offset="1" stopColor={metal.to} />
           </LinearGradient>
         </Defs>
-        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={earned ? "url(#disc)" : color.fill2} />
+        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={earned ? `url(#${paint})` : color.fill2} />
       </Svg>
       <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>{children}</View>
     </View>
@@ -288,6 +291,24 @@ export function Medal({ size, mark }: { size: number; mark: string | null }) {
   );
 }
 
+// The film's metal: the gold gradient filling its parent, for what was
+// earned (props given, a fleck).
+export function MetalFill({ radius: r }: { radius: number }) {
+  const id = `m${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  return (
+    <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%">
+      <Defs>
+        <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0" stopColor={metal.from} />
+          <Stop offset="0.45" stopColor={metal.mid} />
+          <Stop offset="1" stopColor={metal.to} />
+        </LinearGradient>
+      </Defs>
+      <Rect x="0" y="0" width="100%" height="100%" rx={r} ry={r} fill={`url(#${id})`} />
+    </Svg>
+  );
+}
+
 export function Icon({ name, size = 22, stroke = color.bone, fill }: { name: IconName; size?: number; stroke?: string; fill?: string }) {
   const d = ICONS[name];
   const solid = name === "play";
@@ -305,7 +326,7 @@ export function Icon({ name, size = 22, stroke = color.bone, fill }: { name: Ico
   );
 }
 
-export type IconName = "play" | "check" | "close" | "timer" | "chevron" | "back" | "plus" | "lock" | "download" | "bell";
+export type IconName = "play" | "check" | "close" | "timer" | "chevron" | "back" | "plus" | "lock" | "download" | "bell" | "bolt";
 const ICONS: Record<IconName, string> = {
   play: "M7 4.5v15l13-7.5z",
   check: "m5 12.5 4.5 4.5L19 7.5",
@@ -317,6 +338,8 @@ const ICONS: Record<IconName, string> = {
   lock: "M7.5 11V8a4.5 4.5 0 0 1 9 0v3M6.5 11h11a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-6A1.5 1.5 0 0 1 6.5 11z",
   download: "M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14",
   bell: "M6 9.5a6 6 0 1 1 12 0c0 4.5 1.8 6 1.8 6H4.2S6 14 6 9.5zM10 19a2.1 2.1 0 0 0 4 0",
+  // props (the film's own icon)
+  bolt: "M13 2 4 14h7l-1 8 9-12h-7z",
 };
 
 export function SettingRow({

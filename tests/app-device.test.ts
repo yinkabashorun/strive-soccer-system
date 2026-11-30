@@ -245,7 +245,9 @@ describe("the room for the status bar", () => {
     expect(form).toContain("marginTop: safeTop && !header ? insets.top : 0");
     // the pushed pages that scroll on their own
     for (const f of ["app/club/[id]/index.tsx", "app/club/[id]/near.tsx", "app/settings.tsx", "app/week-plan.tsx", "app/offer.tsx"]) {
-      expect(code(path.join(root, f)), f).toMatch(/<ScrollView\s+style=\{\[[^\]]*belowClock\]\}/);
+      // (a club's page scrolls on Reanimated's own scroll view, Nov 29
+      // 2026, so its picture can follow the page)
+      expect(code(path.join(root, f)), f).toMatch(/<(?:Animated\.)?ScrollView\s+style=\{\[[^\]]*belowClock\]\}/);
     }
     // a form with no fixed header of its own asks for the room
     for (const f of sources.filter((x) => /<FormScreen\b/.test(code(x)) && !x.endsWith("FormScreen.tsx"))) {
@@ -613,7 +615,7 @@ describe("the free app", () => {
 // clubs are made up.
 describe("clubs", () => {
   const clubFiles = sources.filter((f) =>
-    /^(app\/club\/|app\/\(free\)\/clubs\.tsx$|src\/(Crest|MatchupCard|PlanCards|CountyPicker|play-terms|sheet)\.tsx?$|src\/api\/clubs\.ts$)/.test(rel(f))
+    /^(app\/club\/|app\/\(free\)\/clubs\.tsx$|src\/(Crest|MatchupCard|PlanCards|CountyPicker|play-terms|sheet|ClubMotion|ClubParts|club-view)\.tsx?$|src\/api\/clubs\.ts$)/.test(rel(f))
   );
   const at = (f: string) => code(path.join(root, f));
 
@@ -627,11 +629,14 @@ describe("clubs", () => {
       "app/club/how.tsx",
       "app/club/join.tsx",
       "app/club/start.tsx",
+      "src/ClubMotion.tsx",
+      "src/ClubParts.tsx",
       "src/CountyPicker.tsx",
       "src/Crest.tsx",
       "src/MatchupCard.tsx",
       "src/PlanCards.tsx",
       "src/api/clubs.ts",
+      "src/club-view.ts",
       "src/play-terms.ts",
       "src/sheet.ts",
     ]);
@@ -741,7 +746,9 @@ describe("clubs", () => {
   it("a captain's tools sit behind one row, and a member is shown none of them", () => {
     const page = at("app/club/[id]/index.tsx");
     expect(page.match(/label="Manage"/g)?.length).toBe(1);
-    expect(page).toMatch(/\{c\.captain \? \(\s*<>\s*\{c\.share \? <Hairline \/> : null\}\s*<SettingRow\s+label="Manage"/);
+    // (Nov 29 2026: Invite to the club is a button high on the page, as in
+    // the walkthrough film, so Manage is the only row left at the bottom)
+    expect(page).toMatch(/\{c\.captain \? \(\s*<Card style=\{styles\.rows\}>\s*<SettingRow label="Manage"/);
     // nothing planned: the captain is offered to plan, everyone else nothing
     expect(page).toContain(") : c.captain && !c.ended ? (");
     // a game is only ever sent to a club from the list of clubs near you
@@ -850,11 +857,20 @@ describe("the offer", () => {
     expect(buttons.filter((b) => /\bquiet\b/.test(b)).map((b) => /label=\{(o\.[\w.]+)\}/.exec(b)?.[1])).toEqual(["o.parent.label"]);
     expect(offer).not.toMatch(/countdown|left today|spots|guarantee|\d+% off|testimonial/i);
   });
-  it("opens the checkout in the sheet over the app, then asks the server what happened", () => {
-    expect(offer).toContain("await openLink(res.url);");
-    expect(offer.indexOf("await openLink(res.url);")).toBeLessThan(offer.indexOf("await confirmUpgrade()"));
-    expect(offer.indexOf("await confirmUpgrade()")).toBeLessThan(offer.indexOf("await rereadMe();"));
-    expect(offer).not.toMatch(/Linking\.openURL/);
+  // Nov 29 2026, his "have it open in safari": the purchase happens outside
+  // the app (Apple 3.1.1(a), United States), and coming back checks it.
+  it("opens the checkout in Safari, then asks the server what happened when the player comes back", () => {
+    expect(offer).toContain("await openInSafari(res.url);");
+    expect(offer).not.toMatch(/openLink\(res\.url\)|WebBrowser/);
+    expect(offer).toMatch(/AppState\.addEventListener\("change"[\s\S]{0,80}"active"[\s\S]{0,40}checkBack\(\)/);
+    const back = offer.slice(offer.indexOf("async function checkBack()"));
+    expect(back.indexOf("await confirmUpgrade()")).toBeLessThan(back.indexOf("await rereadMe()"));
+    expect(offer).toContain("{SAFARI_LINE}");
+    const links = code(path.join(root, "src/links.ts"));
+    expect(links).toMatch(/export function openInSafari\(url: string\)[^}]*if \(!isHttps\(url\)\) return Promise\.resolve\(\);[^}]*Linking\.openURL\(url\)/);
+    // Safari is for the purchase only: every other page of ours stays in the sheet
+    const users = sources.filter((f) => code(f).includes("openInSafari(")).map(rel);
+    expect(users.sort()).toEqual(["app/offer.tsx", "src/links.ts"]);
   });
 });
 
@@ -924,35 +940,42 @@ describe("the social half is built like the training loop", () => {
     // Friends takes the note once when it comes into view: the top of the page, and the posts rise in
     expect(friends).toMatch(/useFocusEffect\(\s*useCallback\(\(\) => \{\s*if \(!takePosted\(\)\) return;\s*scroll\.current\?\.scrollTo\(\{ y: 0, animated: false \}\);\s*setFresh\(Date\.now\(\)\);/);
     expect(friends).toContain("<Screen onRefresh={refreshFree} scrollRef={scroll}>");
-    expect(friends).toContain("reveal={fresh && i < 4 ? i : undefined}");
+    // after a post every post rises in; opening the app, the ones not seen yet do (src/seen-posts.ts)
+    expect(friends).toContain("reveal={fresh && i < 4 ? i : rise.get(c.id)}");
+    expect(friends).toContain('const rise = useRiseOrder(f ? f.cards.filter((c) => c.state === "open").map((c) => c.id) : []);');
     expect(code(path.join(root, "src/Screen.tsx"))).toContain("ref={scrollRef}");
     // nothing stands between the player's own post and the first friend's
     expect(friends).toContain('const extrasAfter = feedCards.length > 1 && feedCards[0].state === "open" && feedCards[0].mine ? 1 : 0;');
     expect(friends).toContain("{i === extrasAfter && f.unlocked ? again : null}");
   });
 
-  // "Also, replicate how the be real feed works."
-  it("a post reads the way a BeReal does: who and when, the photo big, the other photo small in its corner, a tap swaps them", () => {
+  // "Also, replicate how the be real feed works." Then, Nov 29 2026: after a
+  // post "it should take you to the same feed where you will see your
+  // friends posts": the player's own post is a small card, so the friends'
+  // posts are on screen the moment the feed opens.
+  it("a friend's post reads the way a BeReal does; the player's own is a small card above them", () => {
     const cards = code(path.join(root, "src/FeedCards.tsx"));
     const open = cards.slice(cards.indexOf("export function OpenPost"));
-    // who and when come first, above the photo; the photo is not inside a box
-    expect(open.indexOf("<PlayerLink")).toBeLessThan(open.indexOf("<View style={[styles.photo, card.mine ? styles.photoMine : null]}>"));
+    // the player's own post: its own small card, returned before a friend's layout
+    expect(open.indexOf("if (card.mine) {")).toBeGreaterThan(-1);
+    expect(open.indexOf("if (card.mine) {")).toBeLessThan(open.indexOf("const post = ("));
+    expect(cards).toMatch(/mineThumb: \{ width: 104, aspectRatio: 4 \/ 5/);
+    expect(cards).not.toMatch(/photoMine/);
+    // a friend's post: who and when first, then the photo, which is not inside a box
+    expect(open.indexOf("<PlayerLink")).toBeLessThan(open.indexOf("<Pressable"));
     expect(cards).toMatch(/open: \{ marginHorizontal: 10 \}/);
-    // a friend's photo is the big one; the player's own is small and centred
-    expect(cards).toMatch(/photoMine: \{[^}]*width: "52%"[^}]*alignSelf: "center"/);
     // the start photo sits small in the corner, and a tap swaps the two
     expect(open).toContain("const big = swapped && card.startPhotoUrl ? card.startPhotoUrl : card.photoUrl;");
     expect(open).toContain("const small = swapped ? card.photoUrl : card.startPhotoUrl;");
     expect(open).toMatch(/setSwapped\(\(v\) => !v\);/);
     expect(open).toContain('"The start photo. Swap the two photos"');
-    // a post with one photo has nothing to swap
     expect(open).toContain("{small ? (");
-    // props are given on the photo, on a friend's post only, and the button pops when given
-    expect(open).toMatch(/\{card\.mine \? null : \(\s*<Animated\.View style=\{\[styles\.propsOnPhoto, popped\]\}>/);
-    expect(open).toMatch(/if \(!before\.on\) \{\s*pop\.value = withSequence\(/);
     // the player's own post says how many friends gave props, never a button to give them
-    expect(open).toContain('props.count === 1 ? "Props from 1 friend" : `Props from ${props.count} friends`');
-    // after a post each one rises into place; a feed opened any other way stands still
+    // (the words themselves: mobile/tests/logic.test.ts, ownPropsLine)
+    expect(open).toContain("{ownPropsLine(props.count)}");
+    const mine = open.slice(open.indexOf("if (card.mine) {"), open.indexOf("const post = ("));
+    expect(mine).not.toMatch(/onPress=\{give\}|tapPhoto/);
+    // posts rise into place after a post or when not seen yet; the rest stand still
     expect(open).toContain("if (reveal === undefined) return post;");
     expect(open).toContain("entering={FadeInDown.delay(120 + reveal * 110).duration(420)}");
     // nothing on a post counts what was missed or says a player has not trained
@@ -961,7 +984,8 @@ describe("the social half is built like the training loop", () => {
 
   it("the friends board shows who is ahead at a glance, and the player's own time is the gold one", () => {
     const week = code(path.join(root, "app/(free)/my-week.tsx"));
-    expect(week).toContain("<Bar share={barShare(r.minutes, boardTop)} me={r.me} still={reduce} />");
+    // each bar grows a beat after its row rises, and again on pull to refresh
+    expect(week).toContain("<Bar share={barShare(r.minutes, boardTop)} me={r.me} still={reduce} delay={boardCountDelay(i)} replay={replay} />");
     expect(week).toMatch(/me \? styles\.barMe : null/);
     expect(week).toMatch(/barMe: \{ backgroundColor: color\.gold \}/);
   });
@@ -1122,7 +1146,8 @@ describe("the social half is built like the training loop", () => {
     // words are the server's, and it sends them to nobody else
     expect(parts).toContain("{aura.next ? (");
     expect(page).toContain("<LevelBar aura={p.aura} />");
-    expect(page).toContain("<TwoNumbers weekMinutes={p.weekMinutes} allMinutes={p.allMinutes} mine={p.you} />");
+    // the two numbers count up to their real values (the film's profile)
+    expect(page).toContain("<TwoNumbers weekMinutes={p.weekMinutes} allMinutes={p.allMinutes} mine={p.you} count />");
     // one menu, the iPhone's own sheet; the player is never told
     expect(page).toContain("is never told about a report, a removal or a block.");
     for (const label of ['"Report the profile photo"', '"Report the Playing for line"', '"Remove from my friends"', "`Block ${first}`"]) {
@@ -1225,6 +1250,31 @@ describe("the words name the person, and the scores come first", () => {
   it("one minute is a minute on the finish ring", () => {
     expect(code(path.join(root, "app/session/[n].tsx"))).toContain('{finish.added === 1 ? "Minute" : "Minutes"}');
     expect(read(path.resolve(root, "../components/elite/SessionPlayer.tsx"))).toContain('{minutes === 1 ? "Minute" : "Minutes"}');
+  });
+});
+
+// Nov 29 2026, Coach Yinka, on the Week tab: "I don't like how the numbers
+// are cut off". Oswald's "2" stands 0.821 of its size above the baseline
+// and the face's descent is 0.289, so a line under 1.11 of the size cuts
+// the tops off on an iPhone. Every Oswald line keeps at least 1.12.
+describe("the headline face is never cut off", () => {
+  const theme = code(path.join(root, "src/theme.ts"));
+  const ui = code(path.join(root, "src/ui.tsx"));
+  const card = code(path.join(root, "src/SessionCard.tsx"));
+  it("one line-height rule, at least 1.12 of the size, used by Head and the training card", () => {
+    const n = Number(/export const HEAD_LINE = ([\d.]+);/.exec(theme)?.[1]);
+    expect(n).toBeGreaterThanOrEqual(1.12);
+    expect(ui).toMatch(/fontFamily: font\.head, fontSize: size, lineHeight: Math\.ceil\(size \* HEAD_LINE\)/);
+    expect(card).toContain("lineHeight: px(quoteSize(q.text) * HEAD_LINE)");
+  });
+  it("every Oswald style with its own line height keeps the same room", () => {
+    for (const f of sources) {
+      for (const m of code(f).matchAll(/fontFamily: font\.head[^}]*?fontSize: px\((\d+)\)[^}]*?lineHeight: px\((\d+)\)/g)) {
+        expect(Number(m[2]) / Number(m[1]), `${rel(f)}: ${m[0]}`).toBeGreaterThanOrEqual(1.12);
+      }
+      // a Head never takes a tighter line height through its style
+      expect(code(f), rel(f)).not.toMatch(/<Head[^>]*lineHeight/);
+    }
   });
 });
 

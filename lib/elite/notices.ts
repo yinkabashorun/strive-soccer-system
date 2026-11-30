@@ -361,22 +361,24 @@ export function remindersPausedNotice(input: { nyDate: string }): Notice {
 // A FRIEND POSTED (the copy quiz, moment 5, Nov 28 2026): the number is the
 // hook. `minutes` is what the post is worth: the poster's board-counted
 // training today for a timed training post, the post's own length
-// otherwise. `mine` is the receiver's own board-counted training today,
-// given only when it is known; the jab "outworking you today" is said only
-// when it is true. `to` (the receiver) seeds the pick.
+// otherwise. `to` (the receiver) seeds the pick.
+//
+// NO JAB HERE (Coach Yinka, Nov 29 2026: "nobody has a problem if their
+// friend trains, the only problem would be when their friend passes
+// them"): a friend training is good news, said with the number and a
+// rally. No question at the reader ("You training today?") and no
+// "outworking you today". The only competitive notice is the one below,
+// when a friend actually passes you on the board. `mine` is still taken
+// so callers do not change, and is not used for the words.
 export function friendPostLines(input: { first: string; kind?: "training" | "gym"; minutes: number; mine?: number | null }): { title: string; body: string }[] {
   // a length that could not be read is never said as a number
-  if (!(input.minutes > 0)) return [{ title: `${input.first}'s getting work in`, body: "You training today?" }];
+  if (!(input.minutes > 0)) return [{ title: `${input.first}'s getting work in`, body: "Let's work." }];
   const t = fmtDuration(Math.max(1, Math.round(input.minutes)));
-  if (input.kind === "gym") return [{ title: `${input.first}'s getting work in`, body: `${t} in the gym today. You training today?` }];
-  const lines = [
-    { title: `${input.first}'s getting work in`, body: `${t} today. You training today?` },
-    { title: `${input.first} is on the come up`, body: `${t} today. Let's work.` },
+  if (input.kind === "gym") return [{ title: `${input.first}'s getting work in`, body: `${t} in the gym today. Let's work.` }];
+  return [
+    { title: `${input.first}'s getting work in`, body: `${t} today. Let's work.` },
+    { title: `${input.first} is on the come up`, body: `${t} today. Let's go.` },
   ];
-  if (typeof input.mine === "number" && input.mine < input.minutes) {
-    lines.push({ title: `${input.first} is outworking you today`, body: `${t}. Let's go.` });
-  }
-  return lines;
 }
 
 export function friendPostNotice(input: {
@@ -401,29 +403,35 @@ export function friendPostNotice(input: {
 // of, once a day at most per person (free-notices.ts passedKey), never at
 // night.
 //
-// THE WORDS ARE HIS (the copy quiz, moment 1, Nov 27 2026): of four ways to
-// say it, the two that make him open the app were the plain fact ("Nico's
-// ahead of you now. He trained 45 minutes today.") and the teammate's jab
-// ("You good with that?"); the cold slogan ("Your move.") is the one that
-// makes him turn notifications off. So the body is the fact, then the jab:
-// `minutes` is the training the friend just did, the entry that did the
-// passing. What it takes to get the place back is the line the app opens
-// on ("You're 1 session away from beating Nico.").
+// THE WORDS: the plain fact of the pass, which is the only thing that
+// stings (Coach Yinka, Nov 29 2026: the question "Trained 45m just now.
+// You good with that?" is "cringe and starting a weird culture. nobody has
+// a problem if their friend trains, the only problem would be when their
+// friend passes them"). So every body is about the PASS: the friend is in
+// front of you on this week's board, with the training that did it. No
+// question at the reader, no order, no cold slogan ("Your move."). What it
+// takes to get the place back is the line the app opens on ("You're 1
+// session away from beating Nico."). `minutes` is the training the friend
+// just did, the entry that did the passing.
 //
 // A mix (marketing/copy/voice-guide.md, rule 9): three bodies, the pick
 // held still by who it is for and the day (lib/elite/voice.ts).
-export function passedBodies(minutes: number): string[] {
+export function passedBodies(minutes: number, first: string): string[] {
   const t = fmtDuration(Math.max(1, Math.round(minutes)));
-  return [`Trained ${t} just now. You good with that?`, `${t} just now. You letting that stand?`, `Put in ${t} just now. Let's go.`];
+  return [
+    `${t} today put ${first} ahead of you this week.`,
+    `${first} is in front of you on this week's board now.`,
+    `${first} moved past you this week with ${t} today.`,
+  ];
 }
-export function passedBody(minutes: number, seed = ""): string {
-  return pickLine(passedBodies(minutes), `friend_passed:${seed}`);
+export function passedBody(minutes: number, first: string, seed = ""): string {
+  return pickLine(passedBodies(minutes, first), `friend_passed:${seed}`);
 }
 
 export function friendPassedNotice(input: { first: string; minutes: number; nyDate: string; to?: string }): Notice {
   return make("friend_passed", {
     title: `${input.first} just passed you`,
-    body: passedBody(input.minutes, `${input.to ?? ""}:${input.nyDate}`),
+    body: passedBody(input.minutes, input.first, `${input.to ?? ""}:${input.nyDate}`),
     path: "/log",
     key: `friend_passed:${input.nyDate}`,
     collapse: "friend_passed",

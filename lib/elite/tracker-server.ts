@@ -88,6 +88,8 @@ import {
   setUpDone,
   CLUB_REQUESTS_PENDING_MAX,
   nextCaptain,
+  PROPS_FACES,
+  type PropsGiver,
 } from "./tracker";
 import { TYPED, countsOnBoards, type Proof } from "./training-clock";
 import { clubOwnPhotosFor, clubPhotosForCoach, endClubPhoto } from "./club-photo-server";
@@ -826,6 +828,9 @@ export type OpenCardView = Omit<OpenCard, "photoPath" | "createdAt" | "startPhot
   ago: string;
   props: number;
   propped: boolean;
+  // the viewer's own friends who gave props, newest first, two at most
+  // (the faces and names beside the Props button); never anyone else
+  propsBy?: PropsGiver[];
   together?: string | null; // "with Diego, Nico": teammates who added it (077)
 };
 export type FeedCardView = OpenCardView | LockedCard;
@@ -846,7 +851,7 @@ export async function feedFor(viewer: Viewer, today: string): Promise<FeedView> 
   let friends: { id: string; name: string }[];
   let rows: PostRow[];
   let reported: Set<string>;
-  let propsOf: (ids: string[]) => Promise<Map<string, { count: number; mine: boolean }>>;
+  let propsOf: (ids: string[]) => Promise<Map<string, { count: number; mine: boolean; by: string[] }>>;
   let sign: (paths: string[]) => Promise<Map<string, string>>;
   let starred = new Set<string>();
   let photos = new Map<string, string>();
@@ -864,7 +869,7 @@ export async function feedFor(viewer: Viewer, today: string): Promise<FeedView> 
     const mine = new Set(friends.map((f) => f.id));
     rows = demoPostRows(me.id, today, nowMs).filter((r) => r.profile_id === me.id || mine.has(r.profile_id));
     reported = new Set(readDemoState().reported ?? []);
-    propsOf = async () => demoProps();
+    propsOf = async () => demoProps(example.map((f) => f.id));
     sign = async (paths) => new Map(paths.map((p) => [p, p]));
   } else {
     const ids = await friendIdsOf(admin, me.id);
@@ -875,15 +880,16 @@ export async function feedFor(viewer: Viewer, today: string): Promise<FeedView> 
       reportedBy(admin, me.id),
     ]);
     propsOf = async (logIds) => {
-      const out = new Map<string, { count: number; mine: boolean }>();
+      const out = new Map<string, { count: number; mine: boolean; by: string[] }>();
       for (let i = 0; i < logIds.length; i += 200) {
         const { data } = await admin
           .from("elite_log_props")
-          .select("log_id, profile_id")
-          .in("log_id", logIds.slice(i, i + 200));
+          .select("log_id, profile_id, created_at")
+          .in("log_id", logIds.slice(i, i + 200))
+          .order("created_at", { ascending: false });
         for (const r of (data as { log_id: string; profile_id: string }[] | null) ?? []) {
-          const cur = out.get(r.log_id) ?? { count: 0, mine: false };
-          out.set(r.log_id, { count: cur.count + 1, mine: cur.mine || r.profile_id === me.id });
+          const cur = out.get(r.log_id) ?? { count: 0, mine: false, by: [] };
+          out.set(r.log_id, { count: cur.count + 1, mine: cur.mine || r.profile_id === me.id, by: [...cur.by, r.profile_id] });
         }
       }
       return out;
@@ -940,6 +946,10 @@ export async function feedFor(viewer: Viewer, today: string): Promise<FeedView> 
           ago: timeSince({ day: c.day, createdAt }, nowMs, today),
           props: props.get(c.id)?.count ?? 0,
           propped: props.get(c.id)?.mine ?? false,
+          propsBy: (props.get(c.id)?.by ?? [])
+            .filter((x) => x !== me.id && friendIds.has(x))
+            .slice(0, PROPS_FACES)
+            .map((x) => ({ id: x, first: firstNameOf(names.get(x) ?? "A teammate"), photo: photos.get(x) ?? null })),
           together: withFor(c.id),
           starred: starred.has(c.ownerId),
           photo: photos.get(c.ownerId) ?? null,

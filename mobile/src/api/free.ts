@@ -141,7 +141,9 @@ export const confirmUpgrade = () => api<{ active: boolean }>(APP_API.freeUpgrade
 export const sendPost = (upload: Multipart) => api<Ok & { id?: string }>(APP_API.freePost, { method: "POST", upload, timeoutMs: 90_000 });
 export const logTraining = (minutes: number, kind: Kind) => api<Ok>(APP_API.freeLog, { method: "POST", body: { minutes, kind } });
 export const deleteEntry = (id: string) => api<Ok>(APP_API.freeLog, { method: "DELETE", body: { id } });
-export const toggleProps = (id: string) => api<Ok & { propped?: boolean }>(APP_API.freeProps, { method: "POST", body: { id } });
+// `on`: the state the player's tap asked for (a set, never a blind flip)
+export const toggleProps = (id: string, on?: boolean) =>
+  api<Ok & { propped?: boolean }>(APP_API.freeProps, { method: "POST", body: on === undefined ? { id } : { id, on } });
 export const reportPost = (id: string, reason: string) => api<Ok>(APP_API.freeReport, { method: "POST", body: { id, reason } });
 export const blockPlayer = (id: string) => api<Ok>(APP_API.freeBlock, { method: "POST", body: { id } });
 export const removeFriend = (id: string) => api<Ok>(appProfilePath(id), { method: "POST", body: { do: "remove" } });

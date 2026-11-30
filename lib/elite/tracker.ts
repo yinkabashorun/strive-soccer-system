@@ -334,11 +334,27 @@ export function perDayMinutes(target: number, dayCount: number): number {
   return Math.max(5, Math.round(target / dayCount / 5) * 5);
 }
 
-// "4 days. About 1h a day."
-export function splitLine(target: number, dayCount: number): string | null {
+// NOTHING IS SHOWN AS OWED (Coach Yinka, Nov 29 2026: "just show how many
+// hours they've trained and let them compete but you don't have to show
+// how many they need to train. No need to demotivate"). The target stays
+// behind the scenes (it sizes one session for "1 session away from beating
+// Nico"); no line or ring tells a player how much is left.
+
+// "4 days a week." The days a player picked, never an amount per day.
+export function splitLine(dayCount: number): string | null {
   if (dayCount <= 0) return null;
-  const days = dayCount === 1 ? "1 day" : `${dayCount} days`;
-  return `${days}. About ${fmtDuration(perDayMinutes(target, dayCount))} a day.`;
+  return dayCount === 1 ? "1 day a week." : `${dayCount} days a week.`;
+}
+
+// How much of a ring is gold in the free app: your training this week
+// against the most anyone on your friends board trained. On top of the
+// board (or alone on it) with any training, the ring is full. Nothing
+// trained, nothing gold. The target never fills a ring.
+export function raceShare(mine: number, board: readonly { minutes: number }[] | null | undefined): number {
+  const me = Math.max(0, Number(mine) || 0);
+  if (me <= 0) return 0;
+  const top = Math.max(me, ...(board ?? []).map((r) => Math.max(0, Number(r.minutes) || 0)));
+  return Math.min(1, me / top);
 }
 
 // "Mon, Wed, Fri"
@@ -391,24 +407,18 @@ export function stripDayLabel(d: StripDay): string {
 }
 
 // The one line under the strip, in two parts so the first can be set
-// heavier: "Trained today." then "Next up: Friday, about 1h." It only
+// heavier: "Trained today." then "Next up: Friday." It only
 // ever looks at today and forward: what was done today, or the next day
 // that is planned this week. With neither to say, there is no line.
 export type TodayLine = { strong: string; rest: string };
 
-export function todayLine(
-  logs: TrainingLog[],
-  planDays: number[],
-  target: number,
-  today: string
-): TodayLine | null {
-  const share = fmtDuration(perDayMinutes(target, planDays.length));
+export function todayLine(logs: TrainingLog[], planDays: number[], today: string): TodayLine | null {
   const at = dayIndexOf(today);
   const trained = logs.some((l) => l.trained_on === today && l.kind === "training");
   const next = planDays.find((d) => d > at);
-  const nextUp = next === undefined ? "" : `Next up: ${DAY_NAMES[next]}, about ${share}.`;
+  const nextUp = next === undefined ? "" : `Next up: ${DAY_NAMES[next]}.`;
   if (trained) return { strong: "Trained today.", rest: nextUp };
-  if (planDays.includes(at)) return { strong: "Today is a training day.", rest: `About ${share}.` };
+  if (planDays.includes(at)) return { strong: "Today is a training day.", rest: "" };
   return nextUp ? { strong: "", rest: nextUp } : null;
 }
 
@@ -1671,3 +1681,25 @@ export const FREE_AGREEMENT_POINTS: string[] = [
   "Some of that information is handled by the service providers named in the Privacy Policy.",
   "A coach may text or call the number you give us. Message and data rates may apply. Reply STOP to any text to end them.",
 ];
+
+// ---- Props on a post: who gave them (the film, Nov 21 2026; built Nov 29) --
+
+// "You, Diego and 4 others" beside the Props button. `by` is the first names
+// of the viewer's own friends who gave props, newest first (the server
+// never names anyone else); `on` is whether the viewer gave props; `count`
+// is everyone. Two names at most, then the rest as a number. Nothing given
+// yet: no line.
+export function propsWho(o: { on: boolean; count: number; by: readonly string[] }): string | null {
+  const count = Math.max(0, Math.round(o.count));
+  if (count === 0) return null;
+  const names = [...(o.on ? ["You"] : []), ...o.by].slice(0, 2);
+  if (names.length === 0) return count === 1 ? "1 prop" : `${count} props`;
+  const others = Math.max(0, count - names.length);
+  if (others === 0) return names.length === 2 ? `${names[0]} and ${names[1]}` : names[0];
+  return `${names.join(", ")} and ${others} ${others === 1 ? "other" : "others"}`;
+}
+
+// A friend who gave props, as the row of faces shows them.
+export type PropsGiver = { id: string; first: string; photo: string | null };
+export const PROPS_FACES = 2;
+

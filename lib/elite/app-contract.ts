@@ -9,7 +9,7 @@ import type { AreaMinutes } from "./time-trained";
 import type { WeekCard, WeekRecap } from "./week-recap";
 import type { FreeStage } from "./free-intake";
 import type { QuizStepId } from "./quiz";
-import type { BoardRow, Face, Kind, LockedCard, OpenCard, StripDay, TodayLine } from "./tracker";
+import type { BoardRow, Face, Kind, LockedCard, OpenCard, PropsGiver, StripDay, TodayLine } from "./tracker";
 import type { ClubFace, ClubMemberRow, ClubWeek } from "./club-app";
 import type { PlanCard } from "./club-teams";
 import type { MatchupView } from "./club-matchups";
@@ -251,6 +251,8 @@ export type AppOpenCard = Omit<OpenCard, "photoPath" | "createdAt" | "startPhoto
   ago: string;
   props: number;
   propped: boolean;
+  // the viewer's own friends who gave props, newest first, two at most
+  propsBy?: PropsGiver[];
   together?: string | null;
 };
 export type AppFeedCard = AppOpenCard | LockedCard;
@@ -374,6 +376,12 @@ export type AppClubCard = {
   members: number;
   // the club's training this week, as said ("14h")
   weekTime: string;
+  // the same week in minutes, so the card can count up to it; a server
+  // from before it sends none, and the card shows weekTime as it is
+  weekMinutes?: number;
+  // a club a coach made (the 5v5 teams, Strive's own): its crest wears the
+  // gold ring on the tab, the way the coaches' club does in the film
+  byCoach?: boolean;
   // the newest training photo from the club this week that the viewer may
   // see (the feed's own lock), behind the card; null when there is none
   photo: string | null;

@@ -2,26 +2,25 @@ import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { fmtDuration } from "@shared/time-trained";
-import { DAY_NAMES, DAY_SHORT, TARGET_MAX, TARGET_MIN, splitLine, stepTarget } from "@shared/tracker";
+import { DAY_NAMES, DAY_SHORT, splitLine } from "@shared/tracker";
 import { useMe } from "@/api/queries";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { freeKeys, refreshFree, rereadMe, savePlan, usePlan } from "@/api/free";
 import { queryClient } from "@/api/queryClient";
 import { tick } from "@/feel";
 import { openHome } from "@/go-home";
-import { Body, Button, Eyebrow, Head, Icon, Label, Press, Skeleton } from "@/ui";
+import { Body, Button, Eyebrow, Head, Icon, Label, Press } from "@/ui";
 import { useBelowClock } from "@/Screen";
 import { color } from "@/theme";
 
-// Your week: how much training on your own to aim for, and the days you
-// train. It opens after the offer the first time (saving it is what opens
-// the free app), and again from the Week tab to change either.
+// Your week: the days you train. It opens after the offer the first time
+// (saving it is what opens the free app), and again from the Week tab.
 //
-// The target starts at what we recommend for the season the quiz gave
-// (the coaches' own table, on the server); the player can move it. A day
-// that is not picked is not a day missed: nothing here or after it counts
-// what was not done.
+// NO TARGET IS ASKED OR SHOWN (Coach Yinka, Nov 29 2026: "you don't have to
+// show how many they need to train. No need to demotivate"). The weekly
+// target is what the player already had, else the coaches' recommendation
+// for the season, saved behind the scenes. A day that is not picked is not
+// a day missed: nothing here or after it counts what was not done.
 export default function WeekPlan() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -29,6 +28,7 @@ export default function WeekPlan() {
   const me = useMe();
   const plan = usePlan();
   const first = me.data?.state.kind === "free" && me.data.state.stage === "offer";
+  // the weekly target, kept behind the scenes and never shown
   const [target, setTarget] = useState<number | null>(null);
   const [days, setDays] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
@@ -70,7 +70,7 @@ export default function WeekPlan() {
     }
   }
 
-  const split = target !== null ? splitLine(target, days.length) : null;
+  const split = splitLine(days.length);
 
   return (
     <View style={{ flex: 1, backgroundColor: color.black }}>
@@ -85,50 +85,12 @@ export default function WeekPlan() {
         </Press>
         <Eyebrow style={{ marginTop: 14 }}>Your week</Eyebrow>
         <Head size={36} style={{ marginTop: 10 }}>
-          How much will you train on your own?
-        </Head>
-        {loaded ? (
-          <Body dim style={{ marginTop: 10 }}>
-            {loaded.line}
-          </Body>
-        ) : null}
-
-        {target === null ? (
-          <Skeleton height={96} style={{ marginTop: 24 }} />
-        ) : (
-          <View style={styles.stepper}>
-            <Press
-              style={styles.step}
-              disabled={target <= TARGET_MIN}
-              onPress={() => {
-                tick();
-                setTarget(stepTarget(target, -1));
-              }}
-              accessibilityLabel="Less"
-            >
-              <View style={styles.minus} />
-            </Press>
-            <View style={{ flex: 1, alignItems: "center" }} accessible accessibilityLabel={`${fmtDuration(target)} a week`}>
-              <Head size={48}>{fmtDuration(target)}</Head>
-              <Body dim size={13}>a week</Body>
-            </View>
-            <Press
-              style={styles.step}
-              disabled={target >= TARGET_MAX}
-              onPress={() => {
-                tick();
-                setTarget(stepTarget(target, 1));
-              }}
-              accessibilityLabel="More"
-            >
-              <Icon name="plus" />
-            </Press>
-          </View>
-        )}
-
-        <Head size={24} style={{ marginTop: 32 }}>
           Which days do you train?
         </Head>
+        <Body dim style={{ marginTop: 10 }}>
+          Pick your days. Your friends see your time, not a target.
+        </Body>
+
         <View style={styles.days}>
           {DAY_SHORT.map((d, i) => {
             const on = days.includes(i);
@@ -172,9 +134,6 @@ export default function WeekPlan() {
 }
 
 const styles = StyleSheet.create({
-  stepper: { flexDirection: "row", alignItems: "center", marginTop: 24, minHeight: 96, borderRadius: 22, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line, paddingHorizontal: 10 },
-  step: { width: 60, height: 60, borderRadius: 30, backgroundColor: color.fill2, alignItems: "center", justifyContent: "center" },
-  minus: { width: 16, height: 2, borderRadius: 1, backgroundColor: color.bone },
   days: { flexDirection: "row", gap: 6, marginTop: 16 },
   day: { flex: 1, minHeight: 52, borderRadius: 14, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line, alignItems: "center", justifyContent: "center" },
   dayOn: { backgroundColor: color.bone, borderColor: color.bone },

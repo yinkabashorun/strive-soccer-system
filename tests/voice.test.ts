@@ -40,7 +40,7 @@ describe("pickLine: a mix that holds still", () => {
 function everyLine(): string[] {
   const out: string[] = [];
   for (const m of [1, 45, 75, 150]) {
-    out.push(...passedBodies(m), ...landedLines(m), ...milestoneEarnedLines(m === 150 ? 100 : m === 1 ? 1 : 5));
+    out.push(...passedBodies(m, "Nico"), ...landedLines(m), ...milestoneEarnedLines(m === 150 ? 100 : m === 1 ? 1 : 5));
     for (const kind of ["training", "gym"] as const) {
       for (const mine of [null, 0, 200]) for (const l of friendPostLines({ first: "Kai", kind, minutes: m, mine })) out.push(l.title, l.body);
     }

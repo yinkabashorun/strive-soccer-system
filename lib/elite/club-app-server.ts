@@ -98,6 +98,8 @@ export async function appClubsFor(viewer: Viewer, today: string): Promise<AppClu
         ended: c.ended,
         members: c.members.length,
         weekTime: fmtDuration(weekMinutesOf(c)),
+        weekMinutes: weekMinutesOf(c),
+        ...(c.kind === "coach" ? { byCoach: true } : {}),
         photo: newest?.state === "open" ? newest.photoUrl : null,
         ...(own?.urls.get(c.id) ? { clubPhoto: own.urls.get(c.id)! } : {}),
         today: trainedToday(c.members, today),

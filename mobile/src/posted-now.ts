@@ -28,7 +28,6 @@ export async function postedNow(o: { minutes: number; counted: boolean; before: 
     before: o.before,
     after: week?.board ?? null,
     weekMinutes: feed?.week.minutes ?? o.minutes,
-    target: feed?.week.target ?? 0,
     friendsToday: feed?.friendsToday ?? 0,
     day: seedDay(),
   });

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ScrollView, Share, StyleSheet, View } from "react-native";
+import { AppState, ScrollView, Share, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -12,7 +12,7 @@ import { confirmUpgrade, rereadMe, startUpgrade, useOffer } from "@/api/free";
 import { openHome } from "@/go-home";
 import { MemberCard } from "@/MemberCard";
 import { hasTrain } from "@/navigation";
-import { openLink, openSite } from "@/links";
+import { openInSafari, openSite } from "@/links";
 import { Shade } from "@/Shade";
 import { useMyPhoto } from "@/usePhoto";
 import { Body, Button, Eyebrow, Head, Icon, Label, Press, Skeleton } from "@/ui";
@@ -31,10 +31,12 @@ import { color } from "@/theme";
 // nothing is promised.
 //
 // Start: the server makes this account's member row (once) and answers
-// with the card checkout's address, which opens in a sheet over the app.
-// When the sheet closes the server is asked whether it was paid and this
-// account is read again; a paid one is carried on by the gatekeeper, an
-// unpaid one stays right here on the free side.
+// with the card checkout's address, which opens in Safari (src/links.ts
+// openInSafari: a purchase outside the app, Nov 29 2026). When the player
+// comes back to the app the server is asked whether it was paid and this
+// account is read again; a paid one goes on to Train, an unpaid one stays
+// right here on the free side. The page Stripe returns to
+// (/pro/done) has already switched a paid membership on by then.
 export default function Offer() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -44,6 +46,8 @@ export default function Offer() {
   const offer = useOffer();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // true once the checkout is open in Safari: coming back to the app checks it
+  const [inSafari, setInSafari] = useState(false);
   const o = offer.data;
   // After the quiz there is nowhere to go back to: the quiet button goes on
   // to the week's set-up. Opened later from the free app, it closes.
@@ -63,19 +67,33 @@ export default function Offer() {
     try {
       const res = await startUpgrade();
       if (!res.ok) return setError(res.error);
-      await openLink(res.url);
-      await confirmUpgrade().catch(() => null);
-      await rereadMe();
-      // Paid, and Strive Pro is on at once: the offer is done, open Train
-      // (src/go-home.ts). An account that still owes a step is outside this
-      // area and the gatekeeper carries it there; an unpaid one stays here.
-      if (hasTrain(queryClient.getQueryData<AppBootstrap>(keys.me)?.state)) openHome(router);
+      await openInSafari(res.url);
+      setInSafari(true);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : OFFLINE_MESSAGE);
     } finally {
       setBusy(false);
     }
   }
+
+  // Back from Safari: ask the server, then read this account again.
+  async function checkBack() {
+    await confirmUpgrade().catch(() => null);
+    await rereadMe();
+    // Paid, and Strive Pro is on at once: the offer is done, open Train
+    // (src/go-home.ts). An account that still owes a step is outside this
+    // area and the gatekeeper carries it there; an unpaid one stays here.
+    if (hasTrain(queryClient.getQueryData<AppBootstrap>(keys.me)?.state)) openHome(router);
+  }
+
+  useEffect(() => {
+    if (!inSafari) return;
+    const sub = AppState.addEventListener("change", (s) => {
+      if (s === "active") void checkBack().catch(() => undefined);
+    });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inSafari]);
 
   function later() {
     if (first) router.push("/week-plan");
@@ -175,6 +193,11 @@ export default function Offer() {
             </Body>
           ) : null}
           <Button style={{ marginTop: 12 }} label={o.start} busy={busy} onPress={() => void start()} />
+          {inSafari ? (
+            <Body dim size={13.5} style={{ textAlign: "center", marginTop: 8 }}>
+              {SAFARI_LINE}
+            </Body>
+          ) : null}
           {o.parent ? (
             <Button
               quiet
@@ -196,6 +219,10 @@ export default function Offer() {
     </View>
   );
 }
+
+// Under Start once the checkout is open in Safari. The membership turns on
+// when the player comes back to the app, with nothing else to tap.
+export const SAFARI_LINE = "Finish in Safari, then come back here. Strive Pro turns on by itself.";
 
 // clear at the top of the strip, black where it meets the buttons
 const FALL: [number, number][] = [

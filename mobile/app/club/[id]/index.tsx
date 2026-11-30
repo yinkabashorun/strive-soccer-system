@@ -1,8 +1,17 @@
-import { useState } from "react";
-import { Alert, RefreshControl, ScrollView, Share, StyleSheet, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Alert, RefreshControl, ScrollView, Share, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Animated, {
+  Easing,
+  runOnJS,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import type { AppClubPage, AppClubTile, ClubMemberRow } from "@shared/app-contract";
 import { STAR_LABEL, firstNameOf } from "@shared/tracker";
 import { CLUB_PHOTO_WORDS, clubPicture } from "@shared/club-photo";
@@ -12,7 +21,6 @@ import { blockPlayer, refreshFree } from "@/api/free";
 import { reportClubPhoto } from "@/club-photo";
 import { Avatar, MyAvatar, Star } from "@/Avatar";
 import { PlayerLink } from "@/ProfileParts";
-import Animated, { FadeIn } from "react-native-reanimated";
 import { Crest, CrestGlow } from "@/Crest";
 import { HERO_SHADE, Shade } from "@/Shade";
 import { recordShort } from "@/social-view";
@@ -24,19 +32,33 @@ import { choose } from "@/sheet";
 import { Body, Button, Card, Eyebrow, Hairline, Head, Icon, Label, Press, SettingRow, Skeleton } from "@/ui";
 import { useBelowClock } from "@/Screen";
 import { OPEN_CLOCK, useClockButton } from "@/ClockRow";
-import { color, radius } from "@/theme";
+import { PopIn, Rise, useSeenSections } from "@/ClubMotion";
+import { FacesRow, StatsStrip } from "@/ClubParts";
+import { CLUB_MOTION, clubStats, crestRing, heroScroll, staggerMs } from "@/club-view";
+import { color } from "@/theme";
 
-// One club, top to bottom:
-//   the club's picture (its own photo when its captain set one, a photo of
-//   the whole club; otherwise this week's newest training photo, otherwise
-//   its colour), the crest, the name, its county and players, and its two
-//   records, each its own line (games, and weeks won in the weekly matchup)
-//   THIS WEEK   the club's training time as the one big number, next to
-//               its best week; the weekly matchup right under it; then the
-//               members ranked by this week's training, with their photos
+// One club, top to bottom (the walkthrough film's club page, film.html
+// #club, with everything the app knows about a club kept):
+//   the club's picture, full width: its own photo when its captain set one
+//               (a photo of the whole club), otherwise this week's newest
+//               training photo the viewer may see, otherwise its colour;
+//               the crest beside the name, its county, and its records,
+//               each its own number (games, and weeks won in the matchup)
+//   THE NUMBERS players, this week's training and the time per player,
+//               counting up; the best week under them
+//   MEMBERS     the faces, overlapping, and "+N"; then Invite to the club
+//   the weekly matchup, its bar filling when it comes into view
+//   THIS WEEK   the members ranked by this week's training, with photos
 //   NEXT UP     the club's next session or game, who is in, and "I'm in"
-//   THIS WEEK'S PHOTOS  the club's training photos, by the feed's own lock
-//   Invite, and for the captain one row, Manage
+//   TRAINING THIS WEEK  the club's training photos as a strip, by the
+//               feed's own lock
+//   and for the captain one row, Manage
+//
+// Arriving: the picture settles from 1.12 to 1 over 2.6 s; the crest pops
+// in, the name rises, the numbers count up, the faces pop in 60 ms apart,
+// the photos rise one after another. Scrolling, the picture falls behind
+// the page a little, and a pull past the top leans into it. With Reduce
+// Motion nothing travels or grows: things fade in and numbers are numbers.
 //
 // Positive only: a member with nothing logged yet this week is listed
 // with no place and no time, and nothing here says who has not trained.
@@ -44,11 +66,15 @@ import { color, radius } from "@/theme";
 // is shown nothing at all.
 //
 // There is no selling on this screen.
+const HERO_TALL = 300;
+const HERO_PLAIN = 236;
+
 export default function Club() {
   const router = useRouter();
   const clockLabel = useClockButton();
   const insets = useSafeAreaInsets();
   const belowClock = useBelowClock();
+  const reduce = useReducedMotion();
   const { id } = useLocalSearchParams<{ id: string }>();
   const club = useClub(id);
   const c = club.data;
@@ -56,9 +82,39 @@ export default function Club() {
   // otherwise this week's newest training photo the viewer may see
   const open = c?.photos.find((t) => t.state === "open");
   const heroPhoto = clubPicture(c?.clubPhoto, open && open.state === "open" ? open.photoUrl : null);
+  const heroH = heroPhoto ? HERO_TALL : HERO_PLAIN;
   const weeks = recordShort(c?.matchup?.recordLine);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const sections = useSeenSections();
+
+  // the page's scroll, for the picture and for what has come into view
+  const y = useSharedValue(0);
+  const seenTo = useSharedValue(0);
+  const onBottom = sections.onBottom;
+  const scroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      y.value = e.contentOffset.y;
+      const bottom = e.contentOffset.y + e.layoutMeasurement.height;
+      if (bottom > seenTo.value + 30) {
+        seenTo.value = bottom;
+        runOnJS(onBottom)(bottom);
+      }
+    },
+  });
+  const onFrame = (e: LayoutChangeEvent) => onBottom(e.nativeEvent.layout.height);
+
+  // the picture settling as the page opens
+  const zoom = useSharedValue(reduce ? 1 : CLUB_MOTION.heroZoomFrom);
+  useEffect(() => {
+    if (!heroPhoto || reduce) return;
+    zoom.value = withTiming(1, { duration: CLUB_MOTION.heroZoomMs, easing: Easing.out(Easing.cubic) });
+  }, [heroPhoto, reduce, zoom]);
+  const picture = useAnimatedStyle(() => {
+    if (reduce) return {};
+    const s = heroScroll(y.value, heroH);
+    return { transform: [{ translateY: s.translateY }, { scale: zoom.value * s.scale }] };
+  });
 
   // One answer for the things that end with leaving this page.
   async function act(run: () => Promise<{ ok: boolean; error?: string }>, after: () => void) {
@@ -137,13 +193,15 @@ export default function Club() {
     });
   }
 
+  // Back and More sit on the picture, each on a dark disc so they read on
+  // any photo; before the club is loaded they sit on the black.
   const top = (
     <View style={styles.bar}>
       <Press onPress={() => router.back()} style={styles.barButton} accessibilityLabel="Back">
         <Icon name="back" />
       </Press>
       {c ? (
-        <Press onPress={() => more(c)} style={[styles.barButton, { alignItems: "flex-end" }]} accessibilityLabel={`More for ${c.name}`}>
+        <Press onPress={() => more(c)} style={styles.barButton} accessibilityLabel={`More for ${c.name}`}>
           <View style={{ flexDirection: "row", gap: 3.5 }}>
             <View style={styles.dot} />
             <View style={styles.dot} />
@@ -154,12 +212,20 @@ export default function Club() {
     </View>
   );
 
+  const stats = c ? clubStats(c) : null;
+  const { width } = useWindowDimensions();
+  // three photos across the strip, as in the film; more scroll sideways
+  const tileW = Math.floor((width - 28 - 12) / 3);
+
   return (
-    <ScrollView
+    <Animated.ScrollView
       style={[{ flex: 1, backgroundColor: color.black }, belowClock]}
-      contentContainerStyle={{ paddingTop: 8, paddingBottom: insets.bottom + 48 }}
+      contentContainerStyle={{ paddingBottom: insets.bottom + 48 }}
       contentInsetAdjustmentBehavior="never"
       showsVerticalScrollIndicator={false}
+      onScroll={scroll}
+      scrollEventThrottle={16}
+      onLayout={onFrame}
       refreshControl={
         <RefreshControl
           tintColor={color.bone}
@@ -172,82 +238,119 @@ export default function Club() {
         />
       }
     >
-      {top}
-      {!c ? (
-        club.isError || club.isPaused ? (
-          <View style={{ margin: 20 }}>
-            <Body dim>{club.error instanceof ApiError && club.error.status === 404 ? "That club isn't there anymore." : OFFLINE_MESSAGE}</Body>
-            <Button quiet style={{ marginTop: 16 }} label="Try again" busy={club.isFetching} onPress={() => void club.refetch()} />
-          </View>
-        ) : (
-          <View style={{ margin: 14, gap: 14 }}>
-            <Skeleton height={90} />
-            <Skeleton height={170} r={30} />
-            <Skeleton height={240} r={30} />
-          </View>
-        )
+      {!c || !stats ? (
+        <>
+          {top}
+          {club.isError || club.isPaused ? (
+            <View style={{ margin: 20 }}>
+              <Body dim>{club.error instanceof ApiError && club.error.status === 404 ? "That club isn't there anymore." : OFFLINE_MESSAGE}</Body>
+              <Button quiet style={{ marginTop: 16 }} label="Try again" busy={club.isFetching} onPress={() => void club.refetch()} />
+            </View>
+          ) : (
+            <View style={{ margin: 14, gap: 14 }}>
+              <Skeleton height={HERO_TALL - 60} r={24} />
+              <Skeleton height={80} r={18} />
+              <Skeleton height={240} r={24} />
+            </View>
+          )}
+        </>
       ) : (
         <>
-          {/* The club leads with its own picture, the way Train leads with
-              today's session: the club photo its captain set, else this
-              week's newest training photo the viewer may see, or the
-              club's own colour until there is one. The
-              record is two numbers a player says out loud ("4-1"); the
-              plain sentence stays what a screen reader says. */}
-          <Animated.View entering={FadeIn.duration(300)} style={[styles.hero, heroPhoto ? styles.heroPhoto : null]}>
+          {/* The club leads with its own picture, full width, the way Train
+              leads with today's session: the club photo its captain set,
+              else this week's newest training photo the viewer may see, or
+              the club's own colour until there is one. Each record is two
+              numbers a player says out loud ("4-1"); the plain sentence
+              stays what a screen reader says. */}
+          <View style={[styles.hero, { height: heroH }]}>
             {heroPhoto ? (
               <>
-                <Image source={{ uri: heroPhoto }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} cachePolicy="disk" />
+                <Animated.View style={[StyleSheet.absoluteFill, picture]}>
+                  <Image source={{ uri: heroPhoto }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} cachePolicy="disk" />
+                </Animated.View>
                 <Shade id="club-hero" stops={HERO_SHADE} />
               </>
             ) : (
               <CrestGlow club={c} />
             )}
+            <View style={styles.heroTop}>{top}</View>
             <View style={styles.heroIn}>
-              <Crest club={c} size={64} />
-              <Head size={36} style={{ marginTop: 12 }} numberOfLines={2}>
-                {c.name}
-              </Head>
-              <Body size={13.5} style={{ marginTop: 4, color: "rgba(242,239,232,0.8)" }}>
-                {[c.countyName, `${c.membersCount} ${c.membersCount === 1 ? "player" : "players"}`, c.ended ? "Ended" : null].filter(Boolean).join(" · ")}
-              </Body>
-              {/* earned last week, so it is gold: the club won its matchup */}
-              {c.matchup?.champs ? <Eyebrow style={{ marginTop: 10 }}>{CHAMPS_MARK}</Eyebrow> : null}
-              <View style={styles.chips}>
-                {/* the games record only while games between clubs are in
-                    the app (lib/elite/club-games.ts) */}
-                {CLUB_GAMES_IN_APP ? <RecordChip big={c.record} small={c.record === "New" ? "no games yet" : "games won-lost"} says={c.recordLine} /> : null}
-                {weeks ? <RecordChip big={weeks} small="weeks won-lost" says={c.matchup!.recordLine} /> : null}
+              <View style={styles.nameRow}>
+                <PopIn from={CLUB_MOTION.crestFrom} delay={300} ms={420}>
+                  <Crest club={c} size={74} ring={crestRing(c.byCoach)} />
+                </PopIn>
+                <Rise delay={400} style={{ flex: 1 }}>
+                  <Head size={34} numberOfLines={2}>
+                    {c.name}
+                  </Head>
+                  {c.countyName || c.ended ? (
+                    <Body size={13.5} style={{ marginTop: 2, color: "rgba(242,239,232,0.8)" }}>
+                      {[c.countyName, c.ended ? "Ended" : null].filter(Boolean).join(" · ")}
+                    </Body>
+                  ) : null}
+                  {c.matchup?.champs ? <Eyebrow style={{ marginTop: 8 }}>{CHAMPS_MARK}</Eyebrow> : null}
+                </Rise>
               </View>
+              {CLUB_GAMES_IN_APP || weeks ? (
+                <Rise delay={500} style={styles.chips}>
+                  {CLUB_GAMES_IN_APP ? <RecordChip big={c.record} small={c.record === "New" ? "no games yet" : "games won-lost"} says={c.recordLine} /> : null}
+                  {weeks ? <RecordChip big={weeks} small="weeks won-lost" says={c.matchup!.recordLine} /> : null}
+                </Rise>
+              ) : null}
             </View>
-          </Animated.View>
+          </View>
           {error ? (
             <Body size={13.5} style={{ color: color.danger, marginHorizontal: 20, marginTop: 10 }}>
               {error}
             </Body>
           ) : null}
 
-          <Card style={styles.week}>
-            <Eyebrow gold={false}>This week</Eyebrow>
-            <Head size={64} style={{ marginTop: 6 }}>
-              {c.week.time}
-            </Head>
-            <Body dim size={13.5}>
-              trained by your club
-            </Body>
-            {c.week.bestLine ? (
-              c.week.record ? (
-                <Eyebrow style={{ marginTop: 12, lineHeight: 16 }}>{c.week.bestLine}</Eyebrow>
-              ) : (
-                <Label size={15} style={{ marginTop: 12 }}>
-                  {c.week.bestLine}
-                </Label>
-              )
+          <View onLayout={sections.at("stats")}>
+            <Rise go={sections.seen("stats")} delay={sections.lead("stats", 550)}>
+              <StatsStrip stats={stats} go={sections.seen("stats")} delay={sections.lead("stats", 650)} />
+              {c.week.bestLine ? (
+                c.week.record ? (
+                  <Eyebrow style={styles.best}>{c.week.bestLine}</Eyebrow>
+                ) : (
+                  <Body dim size={13.5} style={styles.best}>
+                    {c.week.bestLine}
+                  </Body>
+                )
+              ) : null}
+            </Rise>
+          </View>
+
+          <View onLayout={sections.at("faces")}>
+            <Eyebrow gold={false} style={styles.section}>
+              Members
+            </Eyebrow>
+            <FacesRow members={c.members} total={c.membersCount} go={sections.seen("faces")} delay={sections.lead("faces", 800)} />
+            {c.share ? (
+              <Rise go={sections.seen("faces")} delay={sections.lead("faces", 1100)} style={styles.invite}>
+                <Button
+                  label="Invite to the club"
+                  icon={<Icon name="plus" size={20} stroke={color.black} />}
+                  style={styles.inviteButton}
+                  onPress={() => void Share.share({ message: c.share!.text }).catch(() => undefined)}
+                />
+                <Body dim size={13} style={{ textAlign: "center", marginTop: 8 }}>
+                  {c.byCoach ? "Send the club's code. The coaches let your teammate in." : "Send the club's code. The captain lets your teammate in."}
+                </Body>
+              </Rise>
             ) : null}
-          </Card>
+          </View>
 
-          {c.matchup ? <MatchupCard matchup={c.matchup} /> : null}
+          {c.matchup ? (
+            <View onLayout={sections.at("matchup")}>
+              <Rise go={sections.seen("matchup")} delay={sections.lead("matchup", 1200)}>
+                <MatchupCard matchup={c.matchup} seen={sections.seen("matchup")} delay={sections.lead("matchup", 1450)} />
+              </Rise>
+            </View>
+          ) : null}
 
+          <Eyebrow gold={false} style={styles.section}>
+            This week
+          </Eyebrow>
           <Card style={styles.members}>
             {c.members.map((m, i) => (
               <View key={m.id}>
@@ -289,53 +392,41 @@ export default function Club() {
             </>
           ) : null}
 
-          <Eyebrow gold={false} style={styles.section}>
-            This week&apos;s photos
-          </Eyebrow>
-          {c.photos.length ? (
-            <View style={styles.grid}>
-              {c.photos.map((t) => (
-                <Tile key={t.id} tile={t} onLocked={() => router.push(OPEN_CLOCK)} />
-              ))}
-            </View>
-          ) : (
-            <Body dim style={{ marginHorizontal: 20, marginTop: 8 }}>
-              Post your training and your club sees it here.
-            </Body>
-          )}
-          {c.photos.some((t) => t.state === "locked") ? (
-            <Body dim size={13.5} style={{ marginHorizontal: 20, marginTop: 10 }}>
-              Post your training today to see today&apos;s photos from your club.
-            </Body>
-          ) : null}
+          <View onLayout={sections.at("photos")}>
+            <Eyebrow gold={false} style={styles.section}>
+              Training this week
+            </Eyebrow>
+            {c.photos.length ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
+                {c.photos.map((t, i) => (
+                  <Rise key={t.id} go={sections.seen("photos")} delay={sections.lead("photos", 900) + staggerMs(i, CLUB_MOTION.tileStaggerMs, 5)} by={CLUB_MOTION.tileRise} ms={CLUB_MOTION.tileMs}>
+                    <Tile tile={t} size={{ width: tileW, height: 150 }} onLocked={() => router.push(OPEN_CLOCK)} />
+                  </Rise>
+                ))}
+              </ScrollView>
+            ) : (
+              <Body dim style={{ marginHorizontal: 20, marginTop: 8 }}>
+                Post your training and your club sees it here.
+              </Body>
+            )}
+            {c.photos.some((t) => t.state === "locked") ? (
+              <Body dim size={13.5} style={{ marginHorizontal: 20, marginTop: 10 }}>
+                Post your training today to see today&apos;s photos from your club.
+              </Body>
+            ) : null}
+          </View>
           <View style={{ marginHorizontal: 14, marginTop: 14 }}>
             <Button quiet label={clockLabel} onPress={() => router.push(OPEN_CLOCK)} />
           </View>
 
-          {c.share || c.captain ? (
-          <Card style={styles.rows}>
-            {c.share ? (
-              <SettingRow
-                label="Invite a teammate"
-                detail={c.byCoach ? "Send the club's code. The coaches let your teammate in." : "Send the club's code. The captain lets your teammate in."}
-                onPress={() => void Share.share({ message: c.share!.text }).catch(() => undefined)}
-              />
-            ) : null}
-            {c.captain ? (
-              <>
-                {c.share ? <Hairline /> : null}
-                <SettingRow
-                  label="Manage"
-                  detail={manageLine(c)}
-                  onPress={() => router.push(`/club/${c.id}/manage` as Href)}
-                />
-              </>
-            ) : null}
-          </Card>
+          {c.captain ? (
+            <Card style={styles.rows}>
+              <SettingRow label="Manage" detail={manageLine(c)} onPress={() => router.push(`/club/${c.id}/manage` as Href)} />
+            </Card>
           ) : null}
         </>
       )}
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }
 
@@ -395,7 +486,7 @@ function MemberRow({ m }: { m: ClubMemberRow }) {
           </Body>
         ) : null}
       </View>
-      {m.time ? <Head size={22}>{m.time}</Head> : null}
+      {m.time ? <Head size={22} style={m.you ? { color: color.gold } : null}>{m.time}</Head> : null}
     </PlayerLink>
   );
 }
@@ -403,10 +494,10 @@ function MemberRow({ m }: { m: ClubMemberRow }) {
 // One training photo. A locked one (a teammate's post from today, before
 // you have posted a photo today) is given no photo of the post to draw:
 // whose it is, how long, and a lock. A tap goes to posting your own.
-function Tile({ tile, onLocked }: { tile: AppClubTile; onLocked: () => void }) {
+function Tile({ tile, size, onLocked }: { tile: AppClubTile; size: { width: number; height: number }; onLocked: () => void }) {
   if (tile.state === "locked") {
     return (
-      <Press onPress={onLocked} style={[styles.tile, styles.lockedTile]} accessibilityLabel={`${tile.first} trained ${tile.time} today. Post yours to see the photo.`}>
+      <Press onPress={onLocked} style={[styles.tile, size, styles.lockedTile]} accessibilityLabel={`${tile.first} trained ${tile.time} today. Post yours to see the photo.`}>
         <Avatar uri={tile.photo} initials={tile.initials} size={40} ring />
         <Label size={13} style={{ marginTop: 8 }}>
           {tile.time}
@@ -418,7 +509,7 @@ function Tile({ tile, onLocked }: { tile: AppClubTile; onLocked: () => void }) {
     );
   }
   return (
-    <View style={styles.tile} accessible accessibilityLabel={`${tile.mine ? "Your" : `${tile.first}'s`} training photo, ${tile.time}`}>
+    <View style={[styles.tile, size]} accessible accessibilityLabel={`${tile.mine ? "Your" : `${tile.first}'s`} training photo, ${tile.time}`}>
       <Image source={{ uri: tile.photoUrl }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
       <View style={styles.tileTime}>
         <Label size={12.5}>{tile.time}</Label>
@@ -428,34 +519,28 @@ function Tile({ tile, onLocked }: { tile: AppClubTile; onLocked: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 20 },
-  barButton: { width: 44, height: 44, justifyContent: "center" },
+  bar: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 12, paddingTop: 6 },
+  barButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center" },
   dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: color.bone },
-  hero: {
-    marginHorizontal: 14,
-    marginTop: 4,
-    borderRadius: radius.card,
-    overflow: "hidden",
-    backgroundColor: "#111",
-    borderWidth: 1,
-    borderColor: color.line,
-    justifyContent: "flex-end",
-  },
-  // room for the picture above the words; a club with no photo yet is
-  // only as tall as its words
-  heroPhoto: { minHeight: 300 },
-  heroIn: { padding: 20 },
+  // the picture runs the full width of the phone; what it draws past its
+  // frame (the settle, a pull past the top) is cut at the frame
+  hero: { overflow: "hidden", backgroundColor: "#111", justifyContent: "flex-end" },
+  heroTop: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 2 },
+  heroIn: { paddingHorizontal: 18, paddingBottom: 16 },
+  nameRow: { flexDirection: "row", alignItems: "flex-end", gap: 14 },
   chips: { flexDirection: "row", gap: 8, marginTop: 14 },
   chip: { minWidth: 96, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 16, backgroundColor: "rgba(0,0,0,0.46)", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
-  week: { marginHorizontal: 14, marginTop: 18, padding: 20 },
-  members: { marginHorizontal: 14, marginTop: 14, padding: 0 },
+  best: { marginHorizontal: 20, marginTop: 10, lineHeight: 18 },
+  invite: { marginHorizontal: 14, marginTop: 16 },
+  inviteButton: { minHeight: 52, borderRadius: 16 },
+  members: { marginHorizontal: 14, marginTop: 10, padding: 0 },
   member: { minHeight: 62, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14 },
   place: { width: 18, textAlign: "center" },
   captain: { backgroundColor: color.bone, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   section: { marginHorizontal: 20, marginTop: 28 },
   plan: { gap: 10, marginHorizontal: 14, marginTop: 10 },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 4, marginHorizontal: 14, marginTop: 10 },
-  tile: { width: "32.4%", aspectRatio: 1, borderRadius: 12, overflow: "hidden", backgroundColor: color.fill2 },
+  strip: { gap: 6, paddingHorizontal: 14, marginTop: 10 },
+  tile: { borderRadius: 14, overflow: "hidden", backgroundColor: color.fill2 },
   lockedTile: { alignItems: "center", justifyContent: "center", backgroundColor: "#1c1b17", borderWidth: 1, borderColor: color.line },
   tileTime: { position: "absolute", left: 6, bottom: 6, backgroundColor: "rgba(0,0,0,0.6)", borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3 },
   rows: { marginHorizontal: 14, marginTop: 28, padding: 0 },

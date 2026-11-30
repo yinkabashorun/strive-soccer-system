@@ -101,20 +101,26 @@ describe("the feed opens, and props answer", () => {
   const friends = code("mobile/app/(free)/friends.tsx");
 
   it("arriving from a post, a friend's photo comes out of the dark as it rises, and the opening is heard once", () => {
-    expect(cards).toContain("{reveal !== undefined && !card.mine && !reduce ? <Veil delay={260 + reveal * 110} /> : null}");
+    expect(cards).toContain("{reveal !== undefined && !reduce ? <Veil delay={260 + reveal * 110} /> : null}");
     expect(cards).toMatch(/function Veil\(\{ delay \}[\s\S]{0,260}withDelay\(delay, withTiming\(0,/);
     expect(friends).toMatch(/if \(!takePosted\(\)\) return;[\s\S]{0,260}sfx\("open"\);/);
     expect(friends.match(/sfx\(/g)?.length).toBe(1);
   });
 
-  it("props given: the button pops, six gold flecks fly, and it is heard; taking props back is silent", () => {
-    const give = cards.slice(cards.indexOf("function give()"), cards.indexOf("async function act("));
-    expect(give).toMatch(/if \(!before\.on\) \{\s*pop\.value = withSequence\([^\n]*\n\s*sfx\("pop"\);\s*if \(!reduce\) setBurst\(\(n\) => n \+ 1\);\s*\}/);
+  // Nov 29 2026: the film's props (his "the props should look the same as the video")
+  it("props given: the button pops, the film's eight metal flecks spin out, and it is heard; taking props back is silent", () => {
+    const cheer = cards.slice(cards.indexOf("function cheer()"), cards.indexOf("function give()"));
+    expect(cheer).toMatch(/pop\.value = withSequence\([^\n]*\n\s*sfx\("pop"\);\s*if \(!reduce\) setBurst\(\(n\) => n \+ 1\);/);
+    const give = cards.slice(cards.indexOf("function give()"), cards.indexOf("const [stamp, setStamp]"));
+    expect(give).toMatch(/const on = !props\.on;\s*set\(on\);\s*feel\("drill"\);\s*if \(on\) cheer\(\);/);
     expect(cards).toContain("{burst ? <Burst key={burst} /> : null}");
-    expect(cards).toContain("const BURST = [0, 1, 2, 3, 4, 5].map(");
-    // gold is for what was earned: the flecks are, the button never is
-    expect(cards).toMatch(/fleck: \{[^}]*backgroundColor: color\.gold/);
-    expect(cards).not.toMatch(/props(On)?: \{[^}]*color\.gold/);
+    expect(cards).toContain("const BURST = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ i, angle: (i / 8) * Math.PI * 2 + 0.4, far: 46 + (i % 3) * 14 }));");
+    expect(cards).toMatch(/\{ rotate: `\$\{i \* 40 \* k\}deg` \}/);
+    // the film's pill: the bolt, metal gold once given, the faces and names beside it
+    expect(cards).toContain('<Icon name="bolt" size={18}');
+    expect(cards).toContain("{props.on ? <MetalFill radius={22} /> : null}");
+    expect(cards).toContain("const who = propsWho({ on: props.on, count: props.count, by: givers.map((g) => g.first) });");
+    expect(cards).toMatch(/fleck: \{[^}]*overflow: "hidden"/);
   });
 });
 
@@ -130,16 +136,21 @@ describe("the Week tab moves in front of the player", () => {
   });
 
   it("the time counts to its new value, the ring follows, the bars grow", () => {
-    expect(week).toContain("const counted = useCountTo(minutes, reduce);");
+    // Nov 29 2026, the film: the first look counts up from 0 too, and pull
+    // to refresh plays it again (replay)
+    expect(week).toContain("const counted = useCountTo(minutes, reduce, { replay });");
     expect(week).toContain("<Head size={28}>{fmtDuration(counted)}</Head>");
-    expect(week).toContain("<Ring size={132} stroke={10} value={w.target > 0 ? minutes / w.target : 0}>");
+    // the ring races the board, never the target (Nov 29 2026)
+    expect(week).toContain("<Ring key={`ring-${replay}`} size={132} stroke={10} value={raceShare(minutes, rows)}>");
     expect(week).toMatch(/function Bar\([\s\S]{0,300}withTiming\(share, \{ duration: 700/);
   });
 
   it("a row slides only when the order of the board changed, and the player feels their own row climb", () => {
     expect(week).toContain("layout={moving ? LinearTransition.duration(480).easing(Easing.out(Easing.cubic)) : undefined}");
     expect(week).toContain("if (reduce || !seenBoard || !board || orderOf(seenBoard) === orderOf(board)) return setBoard(seenBoard);");
-    expect(week).toMatch(/if \(place !== null && lastPlace\.current !== null && place < lastPlace\.current\) feel\("drill"\);/);
+    // felt, heard ("passed") and lit gold, once, only when the place went up
+    // (src/count-up.ts placeRose, tested in mobile/tests/logic.test.ts)
+    expect(week).toMatch(/if \(placeRose\(lastPlace\.current, place\)\) \{\s*feel\("drill"\);\s*sfx\("passed"\);\s*setPassed\(\(n\) => n \+ 1\);\s*\}/);
     // nothing is said or felt when the player's row goes down
     expect(week).not.toMatch(/place > lastPlace/);
   });
@@ -193,7 +204,9 @@ describe("the app's sounds", () => {
     expect(session).toMatch(/feel\("drill"\);\s*sfx\("pop"\);/);
     expect(session).toMatch(/feel\(weekDone \? "week" : "session"\);\s*sfx\(weekDone \? "passed" : "landed"\);/);
     // nothing plays on scrolling, on a tab, on opening a screen or on an undo
-    const users = ["mobile/app/session/[n].tsx", "mobile/src/PostedMoment.tsx", "mobile/src/FeedCards.tsx", "mobile/app/(free)/friends.tsx"];
+    // Nov 29 2026: the Week tab's board plays "passed" when the player's own
+    // row climbs past a friend in front of them (never on opening the tab)
+    const users = ["mobile/app/session/[n].tsx", "mobile/src/PostedMoment.tsx", "mobile/src/FeedCards.tsx", "mobile/app/(free)/friends.tsx", "mobile/app/player/[id].tsx", "mobile/app/(free)/my-week.tsx"];
     const walk = (dir: string): string[] =>
       require("node:fs")
         .readdirSync(path.join(root, dir))
@@ -207,6 +220,11 @@ describe("the app's sounds", () => {
 });
 
 describe("two rings never borrow each other's gold", () => {
+  it("each disc draws with its own gradient too", () => {
+    const ui = code("mobile/src/ui.tsx");
+    expect(ui).toContain('const paint = `disc-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;');
+    expect(ui).not.toContain('id="disc"');
+  });
   it("each ring draws with its own gradient", () => {
     const ui = code("mobile/src/ui.tsx");
     expect(ui).toContain('const paint = `metal-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;');
@@ -223,7 +241,13 @@ describe("the star and the member card", () => {
   it("the star springs in on a player's own profile card, and nowhere else", () => {
     const avatar = code("mobile/src/Avatar.tsx");
     expect(avatar).toContain("if (!pop) return star;");
-    expect(avatar).toContain("entering={ZoomIn.springify().damping(8).stiffness(190).delay(450)}");
+    // Nov 29 2026, the film's star: it arrives after the level ring has
+    // closed, pulses once more to 1.3 and glows (a drawn light, never a
+    // shadow); with Reduce Motion it is simply there
+    expect(avatar).toContain("return <PoppingStar size={size}>{star}</PoppingStar>;");
+    expect(avatar).toContain("withTiming(1.3, { duration: B.pulse");
+    expect(avatar).toMatch(/if \(reduce\) \{\s*s\.value = 1;\s*glow\.value = 0;\s*return;/);
+    expect(avatar).toContain('RadialGradient id="starGlow"');
     expect(code("mobile/app/player/[id].tsx")).toContain("{p.starred ? <Star size={16} pop /> : null}");
     expect(code("mobile/app/(free)/me.tsx")).toContain("{y?.starred ? <Star size={16} pop /> : null}");
     // a star in a list, on a post or on a board is just drawn

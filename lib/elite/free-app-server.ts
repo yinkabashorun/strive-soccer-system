@@ -197,8 +197,8 @@ export async function freeWeekFor(
     percent: week.percent,
     planDays: tracker.plan_days,
     strip: weekStrip(logs, tracker.plan_days, today),
-    todayLine: todayLine(logs, tracker.plan_days, target, today),
-    splitLine: splitLine(target, tracker.plan_days.length),
+    todayLine: todayLine(logs, tracker.plan_days, today),
+    splitLine: splitLine(tracker.plan_days.length),
     gymLine: gym ? gymThisWeekLine(week.gymMinutes) : null,
     entries: logs
       .filter((l) => l.kind === "training" || gym)

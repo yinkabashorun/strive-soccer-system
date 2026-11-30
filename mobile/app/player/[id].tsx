@@ -1,18 +1,19 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Alert, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { STAR_LABEL } from "@shared/tracker";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
-import { blockPlayer, refreshFree, removeFriend, reportProfile, toggleProps, useProfile } from "@/api/free";
+import { blockPlayer, refreshFree, removeFriend, reportProfile, useProfile } from "@/api/free";
 import { refreshClubs } from "@/api/clubs";
-import { Avatar, Star } from "@/Avatar";
-import { feel } from "@/feel";
-import { ClubRow, LevelBar, PostGrid, TwoNumbers } from "@/ProfileParts";
+import { Star } from "@/Avatar";
+import { feel, sfx } from "@/feel";
+import { ClubRow, LevelBar, LevelRing, PostGrid, TwoNumbers } from "@/ProfileParts";
 import { useBelowClock } from "@/Screen";
 import { choose } from "@/sheet";
-import { Body, Button, Card, Head, Icon, Label, Press, Ring, Skeleton } from "@/ui";
+import { Body, Button, Card, Head, Icon, Label, MetalFill, Press, Skeleton } from "@/ui";
 import { color } from "@/theme";
+import { usePropsTap } from "@/use-props";
 
 // A friend's profile, opened from their face anywhere in the free app (the
 // row of faces, a post, the friends board, a club): who they are, the level
@@ -33,13 +34,11 @@ export default function Player() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const q = useProfile(id);
   const p = q.data;
-  const [propped, setPropped] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [pulling, setPulling] = useState(false);
-
-  useEffect(() => {
-    setPropped(p?.propsPost?.propped ?? false);
-  }, [p?.propsPost?.id, p?.propsPost?.propped]);
+  // the same props as the feed's (src/use-props.ts): shows at once, ends right
+  const tap = usePropsTap(p?.propsPost?.id ?? "", { count: 0, on: p?.propsPost?.propped ?? false });
+  const propped = tap.props.on;
 
   const gone = q.error instanceof ApiError && q.error.status === 404;
 
@@ -71,15 +70,9 @@ export default function Player() {
 
   function give() {
     if (!p?.propsPost) return;
-    const before = propped;
-    setPropped(!before);
+    tap.set(!propped);
     feel("drill");
-    toggleProps(p.propsPost.id)
-      .then((r) => {
-        if (!r.ok) setPropped(before);
-        else void refreshFree();
-      })
-      .catch(() => setPropped(before));
+    if (!propped) sfx("pop");
   }
 
   function more() {
@@ -173,9 +166,8 @@ export default function Player() {
         <>
           <Card style={styles.card}>
             <View style={styles.who}>
-              <Ring size={104} stroke={5} value={p.aura.progress}>
-                <Avatar uri={p.photo} initials={p.initials} size={88} />
-              </Ring>
+              {/* the film's ring: it closes, then the level pops onto its foot */}
+              <LevelRing aura={p.aura} photo={p.photo} initials={p.initials} />
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }} accessible accessibilityLabel={p.starred ? `${p.name}. ${STAR_LABEL}` : p.name}>
                   <Head size={28} numberOfLines={1}>
@@ -201,7 +193,7 @@ export default function Player() {
               </View>
             </View>
             <LevelBar aura={p.aura} />
-            <TwoNumbers weekMinutes={p.weekMinutes} allMinutes={p.allMinutes} mine={p.you} />
+            <TwoNumbers weekMinutes={p.weekMinutes} allMinutes={p.allMinutes} mine={p.you} count />
           </Card>
 
           {p.propsPost && !p.you ? (
@@ -211,9 +203,14 @@ export default function Player() {
               accessibilityRole="button"
               accessibilityLabel={propped ? "Take your props back" : `Give ${p.first} props on ${p.first}'s latest training`}
             >
-              <Label size={15} style={propped ? { color: color.black } : null}>
-                {propped ? "Props given" : `Give ${p.first} props`}
-              </Label>
+              {/* the film's props: the bolt, metal gold once given */}
+              {propped ? <MetalFill radius={18} /> : null}
+              <View style={{ position: "relative", flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <Icon name="bolt" size={18} stroke={propped ? color.black : color.bone} />
+                <Label size={15} style={propped ? { color: color.black } : null}>
+                  {propped ? "Props given" : `Give ${p.first} props`}
+                </Label>
+              </View>
             </Press>
           ) : null}
           {note ? (
@@ -223,7 +220,7 @@ export default function Player() {
           ) : null}
 
           <ClubRow clubs={p.clubs} />
-          <PostGrid posts={p.posts} first={p.first} mine={p.you} />
+          <PostGrid posts={p.posts} first={p.first} mine={p.you} lead />
         </>
       )}
     </ScrollView>
@@ -241,11 +238,15 @@ const styles = StyleSheet.create({
     marginHorizontal: 14,
     marginTop: 14,
     minHeight: 50,
+    flexDirection: "row",
+    gap: 8,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: "rgba(242,239,232,0.3)",
+    borderColor: color.line,
+    backgroundColor: color.fill2,
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
   },
-  propsOn: { backgroundColor: color.bone, borderColor: color.bone },
+  propsOn: { backgroundColor: "transparent", borderColor: "transparent" },
 });

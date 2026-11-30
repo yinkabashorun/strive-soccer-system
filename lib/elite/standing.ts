@@ -10,7 +10,7 @@
 // notification that goes with it.
 
 // A SESSION IS THE PLAYER'S OWN: the length of one training day in the
-// plan they set ("4 days. About 1h a day." is a 1 hour session), or one
+// plan they set (4 days and a 4 hour target is a 1 hour session), or one
 // hour for a player with no days picked yet.
 import { fmtDuration } from "./time-trained";
 

@@ -72,9 +72,8 @@ Free sign-up must be switched on at /coach/free for review.
 Made by the simulator run from the real app with example data (one made-up
 player, "Marcus B."; every picture in them is a still of our own drill
 clips): the `store/` folder on the `app-screens` branch, nine PNGs at
-1320 x 2868 (the App Store takes up to ten). Suggested order: Train
-(home), a drill in the session, Week, Friends, the training card, a club,
-a player's profile, the friends board, Courses. HIS to
+1320 x 2868 (the App Store takes up to ten). The order and file names
+for build 12 are in `submit.md` (Nov 29 2026). HIS to
 check: who appears in the drill stills, and whether he wants a headline
 over each one (plain screenshots are allowed). The five older pictures in
 `docs/app-store/screenshots/` are of the website and are not used.

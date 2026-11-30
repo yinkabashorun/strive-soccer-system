@@ -1,0 +1,88 @@
+# Submitting Strive Elite to the App Store: the sheet
+
+Written Nov 29 2026 for build 12 (Coach Yinka: "after this lets submit to
+the app store"). App Store Connect is his (or his Chrome assistant's): this
+session cannot open it. Every field is pasted from `listing.md`; this sheet
+gives the ORDER and says what is his.
+
+## Before submitting (in this order)
+
+1. Build 12 shows in App Store Connect, TestFlight tab (Apple emails when it
+   has processed, usually 5 to 30 minutes after the upload).
+2. Install build 12 and do the short check: post a training (start photo,
+   wait a minute, finish photo, Share to feed), the moment after the post,
+   the feed opening, a club photo. Anything wrong: stop, tell me, build 13.
+3. Two reviewer logins, made in build 12 with two spare emails (never a
+   family's):
+   - a FREE player (Join free), with a photo and a username set;
+   - a STRIVE PRO player, with a photo, a username and a live week. On his
+     word I switch Strive Pro on for that one account and build its week,
+     so the reviewer sees Train with a session in it. It is a test account,
+     not a family, but it still needs his word.
+   The passwords go into App Store Connect only, never into chat or the repo.
+4. Free sign-up stays ON (/coach/free). It is on today.
+
+## App Store Connect, field by field
+
+App record "STRIVE SOCCER", bundle ID com.strivesoccer.elite.
+
+**App Information** (left menu)
+- Name, subtitle, categories: `listing.md`, "The fields".
+- Content rights: "Does your app contain, show, or access third-party
+  content?" No. (The drill videos and photos are ours; the training card's
+  quotes are short quotations with the speaker's name, see the note in
+  `listing.md`.)
+- Age rating: answer the questionnaire from `listing.md`, "Age rating
+  questionnaire" (user-generated content: Yes; messaging and chat: No;
+  unrestricted web access: No; everything else None). Never the Kids
+  Category.
+
+**Pricing and Availability**
+- Price: Free.
+- Availability: United States only (his decision, Nov 25).
+
+**App Privacy**
+- Privacy Policy URL https://thestriveapp.com/privacy
+- The data types from `listing.md`, "App privacy answers". Tracking: No.
+
+**Version 1.0, iOS App** (the version page)
+- Screenshots, 6.9-inch display, in this order (files from the simulator run
+  on the merged commit 15d384b, 1320 x 2868):
+  1. 47-train.png (Train, today's session)
+  2. 13-session-drill.png (a drill in the session)
+  3. 48-train-friends.png (Friends)
+  4. session-card.png (the training card)
+  5. 38-club.png (a club and its matchup)
+  6. 52-player.png (a friend's profile)
+  7. 49-train-week.png (Your week, the friends board)
+  8. 14b-courses.png (Courses)
+  9. 14-week.png (the week's sessions)
+  Smaller iPhone sizes are made by Apple from these.
+- Promotional text, description, keywords, support URL: `listing.md`.
+- Build: select build 12.
+- Copyright: "2026 " and the legal name on the Apple account.
+- App Review Information:
+  - Sign-in required: Yes. The two logins from step 3.
+  - Contact: his first and last name, phone and email (his, typed there).
+  - Notes: paste "Notes for the reviewer" from `listing.md`.
+- Version release: "Manually release this version", so it goes live only
+  when he taps Release after approval.
+
+Then "Add for Review", then "Submit for Review".
+
+## What can come back, and the answer ready for each
+
+- 3.1.1, the web checkout: "Start Strive Pro" opens our website's checkout
+  in Safari's sheet inside the app. Apple's current 3.1.1(a) lets an app on
+  the United States storefront show buttons and links to an outside
+  purchase. If review objects to the sheet, the fix is one line (open it in
+  Safari instead, build 13). If review objects to the offer itself, the
+  fallback decided Nov 25 is to take the offer out of the iPhone app.
+- 3.2, "an app for one business": the free app works for any player with no
+  membership; the reply says so.
+- 1.2, user content: report, block, the word filter and the 24-hour review
+  are all in the notes.
+- 2.1, the reviewer cannot get in: the logins, with a photo and a username
+  already set.
+
+Review usually takes one to two days. Apple emails at every change.

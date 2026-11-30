@@ -1,3 +1,4 @@
+import { Linking } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import { API_BASE } from "./config";
 
@@ -13,6 +14,17 @@ export function openSite(path: string): Promise<unknown> {
 export function openLink(url: string): Promise<unknown> {
   if (!isHttps(url)) return Promise.resolve();
   return openSheet(url);
+}
+
+// The Strive Pro checkout, and only that: it opens in Safari itself, not
+// in the sheet over the app. A purchase made outside the app is what
+// Apple's United States rule allows an app to link to (guideline
+// 3.1.1(a)), so the checkout runs in the phone's own browser and the
+// player comes back to the app when it is done (Coach Yinka, Nov 29 2026:
+// "have it open in safari"). Anything that is not https is not opened.
+export function openInSafari(url: string): Promise<unknown> {
+  if (!isHttps(url)) return Promise.resolve();
+  return Linking.openURL(url).catch(() => undefined);
 }
 
 export function isHttps(url: string): boolean {

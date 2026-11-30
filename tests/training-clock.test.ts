@@ -82,16 +82,15 @@ describe("the one rule: which time counts beyond the player's own week", () => {
     expect(boardMinutes([log(45, { timed: true }), log(60, { timed: false }), log(30, { kind: "gym", timed: true }), log(20)])).toBe(65);
   });
 
-  it("a feed card says whether its time was timed, and carries the start photo only when open", () => {
+  it("a feed card says whether its time was timed, and carries the start photo", () => {
     const row = (over: Partial<PostRow>): PostRow =>
       ({ id: "p1", profile_id: "gary", trained_on: "2026-11-25", minutes: 45, kind: "training", photo_path: "gary/p1.jpg", caption: null, created_at: "2026-11-25T20:00:00Z", removed_at: null, ...over }) as PostRow;
     const names = new Map([["gary", "Gary G."], ["me", "Marcus B."]]);
     const viewer = (unlocked: boolean) => ({ id: "me", staff: false, friendIds: new Set(["gary"]), unlocked, reported: new Set<string>() });
     const timed = row({ proof: "clock", start_photo_path: "gary/start-p1.jpg" });
-    const [locked] = buildFeed({ rows: [timed], viewer: viewer(false), names, today: "2026-11-25" });
-    expect(locked).toMatchObject({ state: "locked", timed: true });
-    // nothing of a locked post's photos is ever sent, the start photo included
-    expect(JSON.stringify(locked)).not.toContain(".jpg");
+    // open before the viewer has posted (the lock came off Nov 30 2026)
+    const [before] = buildFeed({ rows: [timed], viewer: viewer(false), names, today: "2026-11-25" });
+    expect(before).toMatchObject({ state: "open", timed: true, startPhotoPath: "gary/start-p1.jpg" });
     const [open] = buildFeed({ rows: [timed], viewer: viewer(true), names, today: "2026-11-25" });
     expect(open).toMatchObject({ state: "open", timed: true, startPhotoPath: "gary/start-p1.jpg" });
     const [typed] = buildFeed({ rows: [row({ proof: "typed" })], viewer: viewer(true), names, today: "2026-11-25" });

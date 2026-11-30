@@ -199,8 +199,10 @@ export const POSTED_BEATS = { count: 250, countFor: 1100, line: 1350, friends: 1
 export const DOUBLE_TAP_MS = 300;
 
 // Under your own post: what your friends gave it.
-export function ownPropsLine(count: number): string {
-  if (count <= 0) return "Your friends can see it now.";
+// `alone`: no friends yet, so nobody else sees the post; it never says
+// friends can see it (build 13 said so to a player with no friends).
+export function ownPropsLine(count: number, alone = false): string {
+  if (count <= 0) return alone ? "Add a friend to share your training." : "Your friends can see it now.";
   return count === 1 ? "Props from 1 friend" : `Props from ${count} friends`;
 }
 

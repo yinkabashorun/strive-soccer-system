@@ -89,8 +89,12 @@ appId: com.strivesoccer.elite
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn: "Back"
-- extendedWaitUntil:
-    visible: "Have a club code?"
+# The film's club cards (Nov 29) are taller, so "Have a club code?" sits
+# below the first screen; a player scrolls to it, and so does this.
+- scrollUntilVisible:
+    element: "Have a club code?"
+    direction: DOWN
+    visibilityPercentage: 100
     timeout: 15000
 - tapOn: "Have a club code?"
 - extendedWaitUntil:

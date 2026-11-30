@@ -24,8 +24,8 @@ export const dynamic = "force-dynamic";
 
 // The Friends tab (mock screens 1 and 3): who trained today, and the last
 // seven days of posts from the friends this player added and from the
-// player. Today's posts from friends stay locked until the player posts a
-// photo of their own today; a locked post is never sent its photo.
+// player. Every friend's post is open the moment it is up (the lock came
+// off Nov 30 2026).
 export default async function FriendsPage({
   searchParams,
 }: {

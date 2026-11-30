@@ -106,6 +106,7 @@ SHOTS='
 29-offer|free_offer|-|13|film
 30-week-plan|free_offer|week-plan|10
 31-friends|locked|-|12|film
+31b-friends-alone|alone|-|12
 32-free-week|locked|my-week|12
 33-free-you|locked|me|11
 34-post|locked|post|10

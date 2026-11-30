@@ -78,6 +78,16 @@ jobs:
           mkdir -p "$RUNNER_TEMP/keys"
           printf '%s' "$ASC_P8" > "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8"
 
+      # Build 13 (Nov 30 2026) failed: every run on a fresh Mac had made a new
+      # development certificate and Apple's limit was full. Old development
+      # certificates are useless to a fresh Mac, so they are cleared first.
+      # Distribution certificates are never touched.
+      - name: Clear old development certificates
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: node ../scripts/asc-clear-dev-certs.mjs
+
       - name: Archive
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}

@@ -901,28 +901,24 @@ describe("the social half is built like the training loop", () => {
   const friends = code(path.join(root, "app/(free)/friends.tsx"));
   const hero = code(path.join(root, "src/TodayHero.tsx"));
 
-  it("Friends opens on one card with one button until today's post is up", () => {
-    // the one button opens the training clock and says where it stands
-    expect(friends).toMatch(/\{f\.unlocked \? \([\s\S]{0,260}\) : \(\s*<TodayHero/);
+  // Nov 30 2026: friends' posts are open whether or not you have posted, so
+  // the hero card only shows on an empty feed; otherwise the Start training
+  // button sits above the posts.
+  it("Friends puts the one button first until today's post is up, and never hides a friend's post", () => {
     expect(friends).toMatch(/const again = \(\s*<View[^>]*>\s*<Button quiet label=\{clockLabel\} onPress=\{post\} \/>/);
     expect(friends.match(/<Button quiet label=\{clockLabel\}/g)?.length).toBe(1);
     expect(friends).toContain("const clockLabel = useClockButton();");
+    expect(friends).toContain("<Button label={clockLabel} onPress={post} />");
+    expect(friends).toContain("<TodayHero label={clockLabel} onPost={post} />");
+    expect(friends).toContain("const feedCards = cards;");
+    expect(friends).not.toMatch(/heroCard/);
     expect(hero).toContain("<Button label={label} onPress={onPost} />");
-    // the card IS the feed's first locked post, so it is not said twice
-    expect(friends).toContain("cards.filter((c) => c.id !== heroCard.id)");
     expect(hero.match(/<Button\b/g)?.length).toBe(1);
-    // its words are the feed's own
-    expect(hero).toContain("lockedHeadlineLines(locked.first, locked.minutes, locked.kind)");
-    // behind them: the friend's profile photo, blurred. Never the post.
-    expect(hero).toMatch(/source=\{\{ uri: locked\.photo \}\}[^>]*blurRadius=/);
-    expect(hero).not.toMatch(/photoUrl/);
-    // nobody is named as not having trained
-    expect(friends).toContain("f.faces.filter((x) => !x.you && x.active)");
-    expect(hero).not.toMatch(/has not|hasn't|missed|behind/i);
+    expect(hero).not.toMatch(/locked|has not|hasn't|missed|behind/i);
   });
 
   it("the first-days list never pushes the photos off the first screen", () => {
-    expect(friends).toContain("const listAfterFirstPost = f.friendCount > 0 && feedCards.length > 0;");
+    expect(friends).toContain("const listAfterFirstPost = feedCards.length > 0;");
     expect(friends).toContain("{i === extrasAfter && listAfterFirstPost ? firstDays : null}");
   });
 
@@ -949,37 +945,54 @@ describe("the social half is built like the training loop", () => {
     expect(friends).toContain("{i === extrasAfter && f.unlocked ? again : null}");
   });
 
-  // "Also, replicate how the be real feed works." Then, Nov 29 2026: after a
-  // post "it should take you to the same feed where you will see your
-  // friends posts": the player's own post is a small card, so the friends'
-  // posts are on screen the moment the feed opens.
-  it("a friend's post reads the way a BeReal does; the player's own is a small card above them", () => {
+  // "Also, replicate how the be real feed works." Then, Nov 29 2026, after
+  // build 13: "after you post youd see your post on the feed like how insta
+  // and tiktok works": the player's own post is a full post at the top, the
+  // same layout as a friend's, and its face and name open the You tab.
+  it("every post reads the way an Instagram post does, the player's own included", () => {
     const cards = code(path.join(root, "src/FeedCards.tsx"));
     const open = cards.slice(cards.indexOf("export function OpenPost"));
-    // the player's own post: its own small card, returned before a friend's layout
-    expect(open.indexOf("if (card.mine) {")).toBeGreaterThan(-1);
-    expect(open.indexOf("if (card.mine) {")).toBeLessThan(open.indexOf("const post = ("));
-    expect(cards).toMatch(/mineThumb: \{ width: 104, aspectRatio: 4 \/ 5/);
-    expect(cards).not.toMatch(/photoMine/);
-    // a friend's post: who and when first, then the photo, which is not inside a box
+    // no separate small card for the player's own post
+    expect(cards).not.toMatch(/mineThumb|photoMine/);
+    expect(open.indexOf("if (card.mine) {\n    if (reduce) return post;")).toBeGreaterThan(open.indexOf("const post = ("));
+    // who and when first, then the photo, which is not inside a box
     expect(open.indexOf("<PlayerLink")).toBeLessThan(open.indexOf("<Pressable"));
     expect(cards).toMatch(/open: \{ marginHorizontal: 10 \}/);
+    // the player's own face and name open their profile, the You tab
+    expect(open).toContain("router.navigate(ONE_APP_ROUTE.you as Href)");
+    expect(open).toContain("Open your profile.");
     // the start photo sits small in the corner, and a tap swaps the two
     expect(open).toContain("const big = swapped && card.startPhotoUrl ? card.startPhotoUrl : card.photoUrl;");
     expect(open).toContain("const small = swapped ? card.photoUrl : card.startPhotoUrl;");
     expect(open).toMatch(/setSwapped\(\(v\) => !v\);/);
     expect(open).toContain('"The start photo. Swap the two photos"');
     expect(open).toContain("{small ? (");
-    // the player's own post says how many friends gave props, never a button to give them
+    // the player's own post says how many friends gave props, never a button
+    // to give them, and a double tap on their own photo gives nothing
     // (the words themselves: mobile/tests/logic.test.ts, ownPropsLine)
-    expect(open).toContain("{ownPropsLine(props.count)}");
-    const mine = open.slice(open.indexOf("if (card.mine) {"), open.indexOf("const post = ("));
-    expect(mine).not.toMatch(/onPress=\{give\}|tapPhoto/);
-    // posts rise into place after a post or when not seen yet; the rest stand still
+    expect(open).toContain("{ownPropsLine(props.count, alone)}");
+    expect(open).toContain("onPress={card.mine ? undefined : tapPhoto}");
+    const mineRow = open.slice(open.indexOf("{card.mine ? (\n        // your own post: the props"), open.indexOf(") : (", open.indexOf("// your own post: the props")));
+    expect(mineRow).not.toMatch(/onPress=\{give\}|tapPhoto/);
+    // just posted: the player's own post lands with the gold glow; the
+    // friends' posts rise in after it; the rest stand still
     expect(open).toContain("if (reveal === undefined) return post;");
+    expect(open).toContain("<PostedGlow />");
     expect(open).toContain("entering={FadeInDown.delay(120 + reveal * 110).duration(420)}");
     // nothing on a post counts what was missed or says a player has not trained
     expect(open).not.toMatch(/has not|hasn't|missed|late\b/i);
+  });
+
+  // Build 13: a player with no friends yet never saw their own post (the
+  // feed was swapped for the "add friends" card). The feed always shows,
+  // and the invite sits under it.
+  it("a player with no friends yet still sees their own post on Friends", () => {
+    const friends = code(path.join(root, "app/(free)/friends.tsx"));
+    expect(friends).toContain("{feedCards.length > 0 ? (");
+    expect(friends).not.toMatch(/f\.friendCount === 0 \? \(\s*<Card style=\{styles\.empty\}>[\s\S]{0,600}\) : cards\.length === 0/);
+    expect(friends.indexOf("{feedCards.length > 0 ? (")).toBeLessThan(friends.indexOf("{FRIENDS_EMPTY_TITLE}"));
+    expect(friends).toContain("alone={f.friendCount === 0}");
+    expect(friends).toContain("const listAfterFirstPost = feedCards.length > 0;");
   });
 
   it("the friends board shows who is ahead at a glance, and the player's own time is the gold one", () => {
@@ -1040,8 +1053,8 @@ describe("the social half is built like the training loop", () => {
     // screen; a session's photo has its own screen and never shows them
     expect(post).toContain("{waiting.length && feed ? (");
     const sessionPost = post.slice(post.indexOf("function SessionPost("));
-    expect(sessionPost).not.toContain("lockedLine");
-    expect(post.match(/lockedLine\(feed\.friendsToday\)/g)?.length).toBe(2);
+    expect(sessionPost).not.toContain("friendsTrainedLine");
+    expect(post.match(/friendsTrainedLine\(feed\.friendsToday\)/g)?.length).toBe(2);
   });
 
   // The simulator's first full walk of the free quiz (Nov 25 2026) stopped on

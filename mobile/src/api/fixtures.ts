@@ -79,7 +79,7 @@ import { INVITE_NOT_ONE, inviteFromParams, type AppInvite } from "@shared/friend
 // email yet (093): it opens on the confirm-email screen, where 123456 is
 // the right code and anything else is wrong, then goes on to the @username
 // and photo like any new free account.
-export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm"] as const;
+export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone"] as const;
 export const FIXTURE_EMAIL_CODE = "123456";
 
 function chosenState(): string {
@@ -130,6 +130,9 @@ type Live = {
   // the code from the email is still owed (093), and where it was sent
   emailDue?: boolean;
   email?: string;
+  // "alone": a free account with no friends yet, the way a new player starts
+  // (build 13: the real feed hid the player's own post in this state)
+  alone?: boolean;
 };
 let live: Live | null = null;
 const watchers = new Set<() => void>();
@@ -137,7 +140,7 @@ const watchers = new Set<() => void>();
 function now(): Live {
   if (!live) {
     const s = chosenState();
-    const free = s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm";
+    const free = s === "alone" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm";
     live = {
       signedIn: s !== "signedout",
       free,
@@ -149,6 +152,7 @@ function now(): Live {
       posted: false,
       later: s === "free_later",
       emailDue: s === "confirm",
+      alone: s === "alone",
     };
   }
   return live;
@@ -635,13 +639,33 @@ function fixtureFeed(): AppFreeFeed {
         open("p-nico", FRIENDS[1], "2026-11-24", "2h ago", 45, "l-turn-roll-touch", null, 1),
       ]
     : [
-        { state: "locked", id: "p-diego", ownerId: FRIENDS[0].id, photo: FRIENDS[0].photo, first: "Diego", initials: "DR", kind: "training", minutes: 75, timed: true },
-        { state: "locked", id: "p-nico", ownerId: FRIENDS[1].id, photo: FRIENDS[1].photo, first: "Nico", initials: "NA", kind: "training", minutes: 45, timed: true },
+        // friends' posts are open before you post (the lock is gone, Nov 30 2026)
+        open("p-diego", FRIENDS[0], "2026-11-24", "42 min ago", 75, "wall-pass-touch-stepover", "Wall work before school.", 5),
+        open("p-nico", FRIENDS[1], "2026-11-24", "2h ago", 45, "l-turn-roll-touch", null, 1),
       ];
   const faces: Face[] = [
     { id: "me", first: "You", initials: "MB", you: true, active: l.posted, starred: false, photo: ME_PHOTO },
     ...FRIENDS.map((f) => ({ id: f.id, first: f.first, initials: f.initials, you: false, active: f.today > 0, starred: false, photo: f.photo })),
   ];
+  // no friends yet: the player's own post, and the invite to bring a teammate
+  if (l.alone) {
+    const mineOnly = today.filter((c) => c.state === "open" && c.mine);
+    const weekMinutes = l.posted ? POST_MINUTES : 0;
+    return {
+      date: "Tuesday, Nov 24",
+      unlocked: l.posted,
+      faces: [faces[0]],
+      friendCount: 0,
+      friendsToday: 0,
+      cards: mineOnly,
+      requests: [],
+      week: { minutes: weekMinutes, target: TARGET, percent: Math.round((weekMinutes / TARGET) * 100) },
+      invite: "https://thestriveapp.com/join?ref=EXAMPLE2",
+      inviteText: INVITE_TEXT,
+      firstDays: firstDays({ joinedAt: new Date(Date.now() - 86_400_000).toISOString(), posted: l.posted, friends: 0, clubs: 0, gaveProps: false }, Date.now()),
+      squad: buildSquad({ trained: [], joined: [], passes: [], runningUntil: null }),
+    };
+  }
   const minutes = MY_WEEK_MINUTES + (l.posted ? POST_MINUTES : 0);
   return {
     date: "Tuesday, Nov 24",
@@ -705,7 +729,7 @@ function fixtureFreeWeek(): AppFreeWeek {
       { id: "e-gym", day: "2026-11-23", label: "Mon, Nov 23", minutes: 30, kind: "gym" as const, photo: false, timed: false },
     ],
     board: friendsBoard(
-      [{ id: "me", name: "Marcus B.", minutes, photo: ME_PHOTO }, ...FRIENDS.map((f) => ({ id: f.id, name: f.name, minutes: f.minutes, photo: f.photo }))],
+      [{ id: "me", name: "Marcus B.", minutes, photo: ME_PHOTO }, ...(l.alone ? [] : FRIENDS.map((f) => ({ id: f.id, name: f.name, minutes: f.minutes, photo: f.photo })))],
       "me"
     ),
     invite: "https://thestriveapp.com/join?ref=EXAMPLE2",

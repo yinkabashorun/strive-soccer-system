@@ -1,7 +1,7 @@
 # The free funnel by taps, start to finish, for a player with NO code: Join
 # free from the sign-in screen, the join screens, the @username and photo,
 # the door ("I don't have a code"), the quiz, the offer, "Not now, start
-# free", the week's target and days, Friends (locked), the training clock
+# free", the week's target and days, Friends, the training clock
 # and its post, the feed unlocked, and Week.
 #
 # Example data only: nothing is sent anywhere, and the account made here
@@ -310,7 +310,7 @@ appId: com.strivesoccer.elite
 - takeScreenshot: t33-week-plan
 - tapOn: "Start my week"
 
-# Friends: today's posts are locked until training is posted today.
+# Friends: the Start training button first, friends' posts open under it.
 - extendedWaitUntil:
     visible: "Start training"
     timeout: 20000

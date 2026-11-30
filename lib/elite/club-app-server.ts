@@ -6,9 +6,8 @@
 // games, record and county: clubTeamFor, nearYouFor, teamAsksFor
 // (club-teams-server.ts), each of which checks every plan again with
 // mayViewPlan. A training photo: the feed's own rule (buildFeed,
-// mayViewPhoto), so a teammate's post from today is locked until the
-// viewer has posted a photo today, and a locked post is sent with no
-// photo of it at all. The weekly matchup: club-matchups-server.ts. The
+// mayViewPhoto), so a teammate's post is open the moment it is up (the
+// lock came off Nov 30 2026). The weekly matchup: club-matchups-server.ts. The
 // club's own photo (094): club-photo-server.ts clubOwnPhotosFor, which reads
 // the viewer's membership again before it signs anything.
 //

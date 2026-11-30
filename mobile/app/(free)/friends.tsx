@@ -9,7 +9,6 @@ import { answerFriend, refreshFree, useFeed, useFreeWeek } from "@/api/free";
 import { inviteShare } from "@/social-view";
 import { Avatar, MyAvatar, Star } from "@/Avatar";
 import { PlayerLink } from "@/ProfileParts";
-import type { LockedCard } from "@shared/tracker";
 import { LockedPost, OpenPost } from "@/FeedCards";
 import { TodayHero } from "@/TodayHero";
 import { ClockRow, OPEN_CLOCK, useClockButton } from "@/ClockRow";
@@ -24,10 +23,10 @@ import { useRiseOrder } from "@/seen-posts";
 import { sfx } from "@/feel";
 
 // Friends (the free app's first tab; the website's /log): who trained
-// today, friend requests, and the feed. A friend's post from today stays
-// locked until you have posted a photo today; the server sends nothing of
-// a locked post but whose it is and how long, so posting yours is the only
-// way to see theirs. Earlier days are always open.
+// today, friend requests, and the feed. Every friend's post is open the
+// moment it is up, whether or not you have posted today (Coach Yinka, Nov
+// 30 2026: "make it so you can see friends post even if you haven't
+// posted"). Until your post is up, the Start training button sits first.
 //
 // Training is timed between two photos (app/post.tsx): the one button here
 // opens the clock, and says where the clock stands ("Start training",
@@ -113,15 +112,12 @@ export default function Friends() {
 
   const cards = f.cards.filter((c) => !gone.has(c.id));
   const requests = f.requests.filter((r) => !gone.has(`r:${r.id}`));
-  // the first of today's locked posts is the hero at the top, not a card
-  // further down saying the same thing twice
-  const heroCard = f.unlocked ? null : (cards.find((c): c is LockedCard => c.state === "locked") ?? null);
-  const feedCards = heroCard ? cards.filter((c) => c.id !== heroCard.id) : cards;
+  const feedCards = cards;
   const me = f.faces.find((x) => x.you);
   const firstDays = f.firstDays ? (
     <FirstDaysCard list={f.firstDays} onPost={post} onInvite={invite} onClubs={() => router.navigate("/clubs")} />
   ) : null;
-  const listAfterFirstPost = f.friendCount > 0 && feedCards.length > 0;
+  const listAfterFirstPost = feedCards.length > 0;
 
   // After today's post the feed comes first: the player's own post, then a
   // friend's, with nothing between them. The one quiet button ("Start
@@ -175,21 +171,19 @@ export default function Friends() {
       {/* a clock that is running or ready to post, always in sight */}
       <ClockRow />
 
-      {/* Before today's post: one card, one button, the way Train opens
-          (src/TodayHero.tsx). After it: the feed, with the quiet button
-          under the first post (or here, when there is no post to show). */}
+      {/* Before today's post: the Start training button first (one card when
+          the feed is empty). After it: the feed, with the quiet button under
+          the first post (or here, when there is no post to show). */}
       {f.unlocked ? (
-        feedCards.length === 0 || f.friendCount === 0 ? (
-          <View style={{ marginTop: 16 }}>{again}</View>
-        ) : null
+        feedCards.length === 0 ? <View style={{ marginTop: 16 }}>{again}</View> : null
+      ) : feedCards.length > 0 ? (
+        // friends' posts are open whether or not you have posted (Nov 30
+        // 2026); the one button to train sits above them
+        <View style={{ marginHorizontal: 14, marginTop: 16 }}>
+          <Button label={clockLabel} onPress={post} />
+        </View>
       ) : (
-        <TodayHero
-          locked={heroCard}
-          faces={f.faces.filter((x) => !x.you && x.active)}
-          friendsToday={f.friendsToday}
-          label={clockLabel}
-          onPost={post}
-        />
+        <TodayHero label={clockLabel} onPost={post} />
       )}
 
       {requests.length ? (
@@ -232,6 +226,37 @@ export default function Friends() {
           do, so the photos are never pushed off the first screen. */}
       {firstDays && !listAfterFirstPost ? firstDays : null}
 
+      {/* THE FEED, the player's own post included, whether or not they have
+          friends yet (build 13 hid the post of a player with no friends:
+          "after you post youd see your post on the feed like how insta and
+          tiktok works") */}
+      {feedCards.length > 0 ? (
+        <View style={{ gap: 22, marginTop: 16 }}>
+          {feedCards.map((c, i) => (
+            // `fresh` in the key: after a post, the posts are drawn anew so each one rises in
+            <View key={`${c.id}:${fresh}`} style={{ gap: 18 }}>
+              {c.state === "locked" ? (
+                <LockedPost card={c} first={false} friendsToday={f.friendsToday} />
+              ) : (
+                <OpenPost card={c} onGone={() => hide(c.id)} reveal={fresh && i < 4 ? i : rise.get(c.id)} alone={f.friendCount === 0} />
+              )}
+              {i === extrasAfter && f.unlocked ? again : null}
+              {i === extrasAfter && listAfterFirstPost ? firstDays : null}
+            </View>
+          ))}
+        </View>
+      ) : f.friendCount > 0 && cards.length === 0 ? (
+        <Card style={styles.empty}>
+          <Head size={28} style={{ textAlign: "center" }}>
+            Nobody has posted this week
+          </Head>
+          <Body dim style={{ textAlign: "center", marginTop: 10 }}>
+            Be the first. Start the clock and train.
+          </Body>
+        </Card>
+      ) : null}
+
+      {/* no friends yet: the invite, under the player's own post */}
       {f.friendCount === 0 ? (
         <Card style={styles.empty}>
           <Head size={28} style={{ textAlign: "center" }}>
@@ -242,31 +267,7 @@ export default function Friends() {
           </Body>
           {f.squad ? null : <Button quiet style={{ marginTop: 18 }} label="Send my link" onPress={invite} />}
         </Card>
-      ) : cards.length === 0 ? (
-        <Card style={styles.empty}>
-          <Head size={28} style={{ textAlign: "center" }}>
-            Nobody has posted this week
-          </Head>
-          <Body dim style={{ textAlign: "center", marginTop: 10 }}>
-            Be the first. Start the clock and train.
-          </Body>
-        </Card>
-      ) : (
-        <View style={{ gap: 22, marginTop: 16 }}>
-          {feedCards.map((c, i) => (
-            // `fresh` in the key: after a post, the posts are drawn anew so each one rises in
-            <View key={`${c.id}:${fresh}`} style={{ gap: 18 }}>
-              {c.state === "locked" ? (
-                <LockedPost card={c} first={false} friendsToday={f.friendsToday} />
-              ) : (
-                <OpenPost card={c} onGone={() => hide(c.id)} reveal={fresh && i < 4 ? i : rise.get(c.id)} />
-              )}
-              {i === extrasAfter && f.unlocked ? again : null}
-              {i === extrasAfter && listAfterFirstPost ? firstDays : null}
-            </View>
-          ))}
-        </View>
-      )}
+      ) : null}
 
       {/* Bring your squad: one card, where the invite has always been. */}
       {f.squad ? (

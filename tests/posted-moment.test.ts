@@ -101,7 +101,8 @@ describe("the feed opens, and props answer", () => {
   const friends = code("mobile/app/(free)/friends.tsx");
 
   it("arriving from a post, a friend's photo comes out of the dark as it rises, and the opening is heard once", () => {
-    expect(cards).toContain("{reveal !== undefined && !reduce ? <Veil delay={260 + reveal * 110} /> : null}");
+    // a friend's photo, never the player's own, which lands with the gold glow
+    expect(cards).toContain("{reveal !== undefined && !reduce && !card.mine ? <Veil delay={260 + reveal * 110} /> : null}");
     expect(cards).toMatch(/function Veil\(\{ delay \}[\s\S]{0,260}withDelay\(delay, withTiming\(0,/);
     expect(friends).toMatch(/if \(!takePosted\(\)\) return;[\s\S]{0,260}sfx\("open"\);/);
     expect(friends.match(/sfx\(/g)?.length).toBe(1);

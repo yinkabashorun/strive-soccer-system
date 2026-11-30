@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 import { CARD_WORDS } from "@shared/session-card";
 import { fmtDuration } from "@shared/time-trained";
 import { REPORT_REASONS, STAR_LABEL, propsWho, lockedHeadline, lockedHeadlineLines, lockedLine, type LockedCard } from "@shared/tracker";
@@ -20,6 +20,7 @@ import { Body, Head, Icon, Label, MetalFill, Press } from "./ui";
 import { color, radius } from "./theme";
 import { usePropsTap } from "./use-props";
 import { DOUBLE_TAP_MS, ownPropsLine } from "./social-view";
+import { ONE_APP_ROUTE } from "./navigation";
 
 // The two cards of the friends feed (the website's FriendsFeed).
 //
@@ -184,82 +185,28 @@ export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: 
   };
   const kindLine = [card.kind === "gym" ? "Gym" : "Training", card.timed === false ? NOT_TIMED : null].filter(Boolean).join(" · ");
 
-  // YOUR OWN POST is a small card, so your friends' posts are on screen the
-  // moment the feed opens (Coach Yinka, Nov 29 2026: after a post "it should
-  // take you to the same feed where you will see your friends posts"). The
-  // photo on the left (a tap swaps the start and finish photos), your time
-  // beside it, and the props your friends gave you.
-  if (card.mine) {
-    const mine = (
-      <View style={styles.mine}>
-        <Press onPress={swap} style={styles.mineThumb} accessibilityRole="button" accessibilityLabel={small ? "Your photo. Swap the two photos" : "Your photo"}>
-          <Image source={{ uri: big }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
-          {small ? (
-            <View style={styles.mineInset}>
-              <Image source={{ uri: small }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
-            </View>
-          ) : null}
-        </Press>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <View style={styles.mineTop}>
-            <View style={{ flex: 1 }}>
-              <Label size={14}>Your post</Label>
-              <Body dim size={12.5}>
-                {card.ago}
-              </Body>
-            </View>
-            <Press onPress={more} style={styles.more} accessibilityLabel="Your post: more">
-              <View style={styles.dot} />
-              <View style={styles.dot} />
-              <View style={styles.dot} />
-            </Press>
-          </View>
-          <Label size={10.5} dim style={{ letterSpacing: 1.6, textTransform: "uppercase", marginTop: 4 }}>
-            {kindLine}
-          </Label>
-          <Head size={32}>{time}</Head>
-          {card.caption ? (
-            <Body size={14} numberOfLines={2}>
-              {card.caption}
-            </Body>
-          ) : null}
-          {/* props from friends are earned: gold */}
-          <Label size={13} style={{ marginTop: 6, color: props.count > 0 ? color.gold : color.dim }}>
-            {ownPropsLine(props.count)}
-          </Label>
-          {error ? (
-            <Body size={13.5} style={{ color: color.danger, marginTop: 6 }}>
-              {error}
-            </Body>
-          ) : null}
-        </View>
-      </View>
-    );
-    // just posted: your post lands first, the friends' posts rise in after it
-    if (reveal === undefined || reduce) return mine;
-    // just posted: the card lands, and its edge glows gold once (an earned
-    // moment), then settles to the plain hairline
-    return (
-      <Animated.View entering={FadeInDown.springify().damping(15).stiffness(170)}>
-        {mine}
-        <PostedGlow />
-      </Animated.View>
-    );
-  }
-
+  // YOUR OWN POST IS A FULL POST, the way Instagram and TikTok show yours
+  // at the top of the feed the moment it is up (Coach Yinka, Nov 29 2026:
+  // "after you post youd see your post on the feed ... the friends feed
+  // should be where i see the post pop up then obviously on my profile").
+  // The same layout as a friend's: your face and name (a tap opens your
+  // profile, the You tab), the photo with your time on it, then the props
+  // your friends gave you. There is no button to give yourself props, and a
+  // double tap on your own photo does nothing.
   const givers = card.propsBy ?? [];
   const who = propsWho({ on: props.on, count: props.count, by: givers.map((g) => g.first) });
   const post = (
     <View style={styles.open}>
       <View style={styles.who}>
-        {/* the face and the name open that player's profile */}
-        <PlayerLink
-          id={card.ownerId}
-          you={false}
-          first={card.first}
-          said={`${card.starred ? `${card.name}. ${STAR_LABEL}` : card.name}. ${card.ago}`}
-          style={styles.whoLink}
-        >
+        {/* the face and the name open that player's profile; on your own
+            post they open yours, the You tab */}
+        {card.mine ? (
+          <Press
+            style={styles.whoLink}
+            onPress={() => router.navigate(ONE_APP_ROUTE.you as Href)}
+            accessibilityRole="button"
+            accessibilityLabel={`Your post. ${card.ago}. Open your profile.`}
+          >
           <Avatar uri={card.photo} initials={card.initials} size={38} />
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -270,25 +217,45 @@ export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: 
               {card.ago}
             </Body>
           </View>
-        </PlayerLink>
-        <Press onPress={more} style={styles.more} accessibilityLabel={`${card.first}'s post: more`}>
+          </Press>
+        ) : (
+          <PlayerLink
+            id={card.ownerId}
+            you={false}
+            first={card.first}
+            said={`${card.starred ? `${card.name}. ${STAR_LABEL}` : card.name}. ${card.ago}`}
+            style={styles.whoLink}
+          >
+          <Avatar uri={card.photo} initials={card.initials} size={38} />
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Label numberOfLines={1}>{card.name}</Label>
+              {card.starred ? <Star /> : null}
+            </View>
+            <Body dim size={12.5}>
+              {card.ago}
+            </Body>
+          </View>
+          </PlayerLink>
+        )}
+        <Press onPress={more} style={styles.more} accessibilityLabel={card.mine ? "Your post: more" : `${card.first}'s post: more`}>
           <View style={styles.dot} />
           <View style={styles.dot} />
           <View style={styles.dot} />
         </Press>
       </View>
-      {/* a friend's photo, the big one: a double tap gives props */}
+      {/* the big photo: on a friend's, a double tap gives props */}
       <Pressable
-        onPress={tapPhoto}
+        onPress={card.mine ? undefined : tapPhoto}
         style={styles.photo}
-        accessibilityHint={props.on ? undefined : `Double tap the photo to give ${card.first} props`}
+        accessibilityHint={card.mine || props.on ? undefined : `Double tap the photo to give ${card.first} props`}
       >
         <Image
           source={{ uri: big }}
           style={StyleSheet.absoluteFill}
           contentFit="cover"
           transition={200}
-          accessibilityLabel={`${card.first}'s ${card.kind === "gym" ? "gym" : "training"} photo`}
+          accessibilityLabel={`${card.mine ? "Your" : `${card.first}'s`} ${card.kind === "gym" ? "gym" : "training"} photo`}
         />
         <Shade id={`post-${card.id}`} stops={POST_SHADE} />
         {small ? (
@@ -312,46 +279,65 @@ export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: 
         </View>
         {/* the feed just opened because the player posted: a friend's photo
             comes out of the dark as it rises */}
-        {reveal !== undefined && !reduce ? <Veil delay={260 + reveal * 110} /> : null}
+        {reveal !== undefined && !reduce && !card.mine ? <Veil delay={260 + reveal * 110} /> : null}
         {stamp ? <PropsStamp key={stamp} still={reduce} /> : null}
       </Pressable>
       {/* THE FILM'S PROPS ROW: the pill with the bolt (metal gold once given),
           then the faces of the friends who gave props and their names */}
-      <View style={styles.actions}>
-        <Animated.View style={popped}>
-          {burst ? <Burst key={burst} /> : null}
-          <Press
-            onPress={give}
-            style={[styles.props, props.on ? styles.propsOn : null]}
-            accessibilityLabel={props.on ? "Take your props back" : `Give ${card.first} props`}
-            accessibilityState={{ selected: props.on }}
-          >
-            {props.on ? <MetalFill radius={22} /> : null}
-            {/* over the metal, in its own layer */}
-            <View style={styles.propsInside}>
-              <Icon name="bolt" size={18} stroke={props.on ? color.black : color.bone} />
-              <Label size={14} style={{ color: props.on ? color.black : color.bone }}>
-                Props
-              </Label>
-            </View>
-          </Press>
-        </Animated.View>
-        {who ? (
-          <View style={styles.givers} accessible accessibilityLabel={`Props from ${who}`}>
+      {card.mine ? (
+        // your own post: the props your friends gave you, gold once there are any
+        <View style={styles.actions} accessible accessibilityLabel={ownPropsLine(props.count)}>
+          <Icon name="bolt" size={18} stroke={props.count > 0 ? color.gold : color.dim} />
+          {givers.length ? (
             <View style={{ flexDirection: "row" }}>
-              {props.on ? <MyAvatar initials="" size={22} ring /> : null}
-              {givers.slice(0, props.on ? 1 : 2).map((g) => (
+              {givers.slice(0, 2).map((g) => (
                 <View key={g.id} style={styles.giverFace}>
                   <Avatar uri={g.photo} initials={g.first.slice(0, 1)} size={22} />
                 </View>
               ))}
             </View>
-            <Body dim size={12.5} numberOfLines={1} style={{ flex: 1 }}>
-              {who}
-            </Body>
-          </View>
-        ) : null}
-      </View>
+          ) : null}
+          <Label size={13.5} style={{ flex: 1, color: props.count > 0 ? color.gold : color.dim }}>
+            {ownPropsLine(props.count)}
+          </Label>
+        </View>
+      ) : (
+        <View style={styles.actions}>
+          <Animated.View style={popped}>
+            {burst ? <Burst key={burst} /> : null}
+            <Press
+              onPress={give}
+              style={[styles.props, props.on ? styles.propsOn : null]}
+              accessibilityLabel={props.on ? "Take your props back" : `Give ${card.first} props`}
+              accessibilityState={{ selected: props.on }}
+            >
+              {props.on ? <MetalFill radius={22} /> : null}
+              {/* over the metal, in its own layer */}
+              <View style={styles.propsInside}>
+                <Icon name="bolt" size={18} stroke={props.on ? color.black : color.bone} />
+                <Label size={14} style={{ color: props.on ? color.black : color.bone }}>
+                  Props
+                </Label>
+              </View>
+            </Press>
+          </Animated.View>
+          {who ? (
+            <View style={styles.givers} accessible accessibilityLabel={`Props from ${who}`}>
+              <View style={{ flexDirection: "row" }}>
+                {props.on ? <MyAvatar initials="" size={22} ring /> : null}
+                {givers.slice(0, props.on ? 1 : 2).map((g) => (
+                  <View key={g.id} style={styles.giverFace}>
+                    <Avatar uri={g.photo} initials={g.first.slice(0, 1)} size={22} />
+                  </View>
+                ))}
+              </View>
+              <Body dim size={12.5} numberOfLines={1} style={{ flex: 1 }}>
+                {who}
+              </Body>
+            </View>
+          ) : null}
+        </View>
+      )}
       {card.caption || card.together ? (
         <View style={styles.under}>
           {card.caption ? <Body>{card.caption}</Body> : null}
@@ -369,8 +355,18 @@ export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: 
       ) : null}
     </View>
   );
-  // the feed just opened because the player posted: each post rises into place
+  // the feed just opened because the player posted: your post lands first and
+  // its edge glows gold once (an earned moment); the friends' posts rise in after
   if (reveal === undefined) return post;
+  if (card.mine) {
+    if (reduce) return post;
+    return (
+      <Animated.View entering={FadeInDown.springify().damping(15).stiffness(170)}>
+        {post}
+        <PostedGlow />
+      </Animated.View>
+    );
+  }
   return <Animated.View entering={FadeInDown.delay(120 + reveal * 110).duration(420)}>{post}</Animated.View>;
 }
 
@@ -464,11 +460,7 @@ const styles = StyleSheet.create({
   dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: color.dim },
   photo: { width: "100%", aspectRatio: 4 / 5, borderRadius: 26, overflow: "hidden", backgroundColor: color.fill2 },
   // your own post: a small card, the photo on the left
-  mine: { marginHorizontal: 14, flexDirection: "row", gap: 14, padding: 10, borderRadius: radius.card, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line },
-  mineThumb: { width: 104, aspectRatio: 4 / 5, borderRadius: 16, overflow: "hidden", backgroundColor: color.fill2 },
-  mineInset: { position: "absolute", left: 6, top: 6, width: "34%", aspectRatio: 4 / 5, borderRadius: 8, overflow: "hidden", borderWidth: 1.5, borderColor: color.black, backgroundColor: color.fill2 },
-  mineTop: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
-  mineGlow: { position: "absolute", left: 14, right: 14, top: 0, bottom: 0, borderRadius: radius.card, borderWidth: 1.5, borderColor: color.gold },
+  mineGlow: { position: "absolute", left: 6, right: 6, top: -4, bottom: -4, borderRadius: 30, borderWidth: 1.5, borderColor: color.gold },
   stamp: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
   onPhoto: { position: "absolute", left: 16, bottom: 14 },
   // the start photo, small, in the corner of the finish photo

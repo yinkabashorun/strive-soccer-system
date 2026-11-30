@@ -180,8 +180,8 @@ export async function POST(req: Request) {
   // failure here never undoes the account.
   if (referredBy) await requestFriend(userId, referredBy).catch(() => "error");
 
-  // 4c) a club's link: the new player joins the club, and with it is
-  // friends with everyone already on it. Best effort, like the friendship.
+  // 4c) a club's link: the new player asks to join the club (joining
+  // makes no friends, Nov 30 2026). Best effort, like the friendship.
   const club = cleanClubCode(body.club);
   // a club's link asks to join; the captain or the coaches let them in (073)
   if (club) await requestClubByCode(userId, club).catch(() => "error");

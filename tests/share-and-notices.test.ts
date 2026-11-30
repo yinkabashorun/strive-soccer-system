@@ -151,8 +151,8 @@ describe("a friend just posted", () => {
     expect(src.indexOf("claim(admin, id, \"friend_post\"")).toBeLessThan(sendAt);
     // the website's post is a typed length; a session's photo is timed
     const web = code("app/api/elite/tracker/post/route.ts");
-    expect(web).toContain("noticeFriendPost(viewer.profile.id, today, [], { kind, minutes, timed: false })");
-    expect(web).toContain('noticeFriendPost(viewer.profile.id, today, [], { kind: "training", minutes: 0, timed: true, entryId: logId })');
+    expect(web).toContain("noticeFriendPost(viewer.profile.id, today, [], { kind, minutes, timed: false, audience })");
+    expect(web).toContain('noticeFriendPost(viewer.profile.id, today, [], { kind: "training", minutes: 0, timed: true, entryId: logId, audience })');
     // the receivers are worked out before the number is: the number never
     // changes who hears it
     expect(src.indexOf("friendPostReceivers({")).toBeLessThan(src.indexOf("boardToday(admin, [posterId, ...receivers], today)"));

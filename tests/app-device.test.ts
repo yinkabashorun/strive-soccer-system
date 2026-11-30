@@ -938,7 +938,7 @@ describe("the social half is built like the training loop", () => {
     expect(friends).toContain("<Screen onRefresh={refreshFree} scrollRef={scroll}>");
     // after a post every post rises in; opening the app, the ones not seen yet do (src/seen-posts.ts)
     expect(friends).toContain("reveal={fresh && i < 4 ? i : rise.get(c.id)}");
-    expect(friends).toContain('const rise = useRiseOrder(f ? f.cards.filter((c) => c.state === "open").map((c) => c.id) : []);');
+    expect(friends).toContain('const rise = useRiseOrder(shown.filter((c) => c.state === "open").map((c) => c.id));');
     expect(code(path.join(root, "src/Screen.tsx"))).toContain("ref={scrollRef}");
     // nothing stands between the player's own post and the first friend's
     expect(friends).toContain('const extrasAfter = feedCards.length > 1 && feedCards[0].state === "open" && feedCards[0].mine ? 1 : 0;');
@@ -970,7 +970,8 @@ describe("the social half is built like the training loop", () => {
     // the player's own post says how many friends gave props, never a button
     // to give them, and a double tap on their own photo gives nothing
     // (the words themselves: mobile/tests/logic.test.ts, ownPropsLine)
-    expect(open).toContain("{ownPropsLine(props.count, alone)}");
+    expect(open).toContain('const seenBy = ownPropsLine(props.count, alone, card.audience ?? "all", clubs);');
+    expect(open).toContain("{seenBy}");
     expect(open).toContain("onPress={card.mine ? undefined : tapPhoto}");
     const mineRow = open.slice(open.indexOf("{card.mine ? (\n        // your own post: the props"), open.indexOf(") : (", open.indexOf("// your own post: the props")));
     expect(mineRow).not.toMatch(/onPress=\{give\}|tapPhoto/);
@@ -1003,9 +1004,9 @@ describe("the social half is built like the training loop", () => {
   it("a player with no friends yet sees one card, not a stack", () => {
     const friends = code(path.join(root, "app/(free)/friends.tsx"));
     expect(friends).toContain("const alone = f.friendCount === 0;");
-    expect(friends).toContain("const firstDays = f.firstDays && !alone ? (");
-    expect(friends).toContain("{f.squad && (!alone || squadReady) ? (");
-    expect(friends).toMatch(/\{!alone \? \(\s*<Press onPress=\{addFriend\}/);
+    expect(friends).toContain("const firstDays = f.firstDays && !alone && !clubsFeed ? (");
+    expect(friends).toContain(") : f.squad && (!alone || squadReady) ? (");
+    expect(friends).toMatch(/\{!alone && !clubsFeed \? \(\s*<Press onPress=\{showCode\}/);
     expect(friends.match(/\{FRIENDS_EMPTY_TITLE\}/g)?.length).toBe(1);
   });
 

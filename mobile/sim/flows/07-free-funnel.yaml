@@ -372,14 +372,14 @@ appId: com.strivesoccer.elite
 - tapOn:
     point: "50%,32%"
 # Ready to post: the training card itself, made from the finish photo, and
-# his two buttons under it (Nov 28 2026): "Share to feed" and "Share to feed
-# and Instagram".
+# "Share to feed" under it. "Share to feed and Instagram" is held off (Coach
+# Yinka, Nov 30 2026: "to make room") for the "Who sees it" row.
 - extendedWaitUntil:
     visible: "Share to feed"
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 3000
-- assertVisible: "Share to feed and Instagram"
+- assertNotVisible: "Share to feed and Instagram"
 # nobody picks a length: it is the time between the two photos. The example
 # clock starts 45 minutes in and keeps running while this flow visits
 # Friends and Week, so the minutes are matched as a range, never one number.
@@ -406,6 +406,19 @@ appId: com.strivesoccer.elite
 - waitForAnimationToEnd:
     timeout: 4000
 - assertVisible: "Change the quote"
+# WHO SEES IT (Nov 30 2026): the row under the quote, Friends and clubs by
+# default; a tap opens the three choices, and the default is kept
+- scrollUntilVisible:
+    element: ".*Who sees it: Friends and clubs.*"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: t36d-post-audience
+- tapOn: ".*Who sees it: Friends and clubs.*"
+- extendedWaitUntil:
+    visible: "Clubs only"
+    timeout: 10000
+- takeScreenshot: t36e-post-audience-choices
+- tapOn: "Friends and clubs"
 - tapOn: "One line about your training"
 - inputText: "Weak foot only."
 # the two buttons ride on the keyboard
@@ -457,6 +470,8 @@ appId: com.strivesoccer.elite
     direction: DOWN
     timeout: 15000
 - takeScreenshot: t38b-own-post-line
+# right after a first post: one quiet line under it, once ever
+- assertVisible: ".*Show your squad.*"
 - tapOn: "Week"
 - extendedWaitUntil:
     visible: "Change your target and days"

@@ -28,7 +28,7 @@ describe("the moment a post goes up", () => {
     // the clock's post: with the minutes the server counted, and the board as it stood before
     const clock = post.slice(post.indexOf("async function post(button: ShareButton)"), post.indexOf("async function addTyped()"));
     expect(clock.indexOf("const before = boardNow();")).toBeGreaterThan(-1);
-    expect(clock.indexOf("const before = boardNow();")).toBeLessThan(clock.indexOf("await sendClock(kind, caption, less)"));
+    expect(clock.indexOf("const before = boardNow();")).toBeLessThan(clock.indexOf("await sendClock(kind, caption, less, audience)"));
     expect(clock).toContain("const moment = await postedNow({ minutes: res.minutes, counted: true, before });");
     expect(clock.indexOf("if (!res.ok) {")).toBeLessThan(clock.indexOf("setLanded(moment);"));
     // a finished session's photo adds no minutes, and claims none

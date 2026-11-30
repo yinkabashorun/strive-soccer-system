@@ -397,11 +397,13 @@ camera, notifications, sound or vibration: lines 4 and 10 stay his phone's.
 
 ## Adding a friend in person, on two phones only (Nov 26 2026)
 
-Add a friend by exact @username, My code (a QR code), and an invite link
-that opens the app (`lib/elite/friend-add.ts`, `lib/elite/friend-link.ts`).
-The simulator pictures the three screens with example data
-(`sim/shots.sh` 60 to 62, `sim/flows/17-add-a-friend.yaml`). What it
-cannot show is below: the QR code being read, and a link opening the app.
+New friends come in by link only (Nov 30 2026): My code (a QR code) and an
+invite link that opens the app (`lib/elite/friend-add.ts`,
+`lib/elite/friend-link.ts`). The typed @username screen is gone; an older
+build that still has it gets one line back saying to use the link. The
+simulator pictures the screens with example data (`sim/shots.sh` 60 to 62,
+`sim/flows/17-find-friends.yaml`). What it cannot show is below: the QR
+code being read, and a link opening the app.
 
 **A link opening the app works only in a signed build with the new
 entitlement** (`applinks:thestriveapp.com` in `mobile/app.json`), made
@@ -415,20 +417,18 @@ and try once more before calling it broken.
 Two phones, each signed in to its own free account (A and B), neither a
 friend of the other.
 
-1. **By @username.** On A: Friends, scroll to the bottom, "Add a friend".
-   Type B's @username with the @ and in capitals: "Request sent. You and
-   <B> are friends once <B> accepts." The button stays above the keyboard
-   the whole time. The request arrives on the other phone: B's Friends
-   shows it, Accept, and both see each other.
-2. **The refusals.** On A type a username nobody has: "We could not find
-   that @username. Check the spelling." Type A's own: "That is your own
-   @username." Type B's again once you are friends: "You are already
-   friends." Tap the button with the box empty: "Type their @username
-   first."
-3. **A block reads as not found.** On B block A. On A type B's @username:
-   the same "We could not find that @username" line as for a name nobody
-   has. Unblock afterwards.
-4. **My code.** On A: "Add a friend", "Show my QR code" (and You, "My QR code").
+1. **No typing a name.** On A: Friends, scroll to the bottom. The quiet
+   row reads "Show my QR code"; nothing on the phone asks for a friend's
+   @username.
+2. **Search finds friends only.** Once A and B are friends, A's Friends has
+   "Search your friends" under the two feeds. Type the start of B's first
+   name, last initial or @username: B shows; a tap opens B's profile. Type a
+   clubmate of A who is not A's friend: "No friend by that name."
+3. **An older build.** On a build that still has the "Add a friend" typing
+   screen (15 or older), type any @username: the one line "Add a friend with
+   your link. Send it, or show your QR code, from the Friends tab." and
+   nothing is sent to anyone.
+4. **My code.** On A: "Show my QR code" on Friends (and You, "My QR code").
    A white card with the QR code, A's name, @username and "My code:
    XXXXXXXX" under it. Turn the phone's brightness down: the code is still
    black on white.
@@ -437,8 +437,8 @@ friend of the other.
    Tap it: the app opens (not Safari) on one screen, "<A's first
    name> invited you", with A's initials and no photo, and "Send <A> a
    friend request". Nothing has been sent yet: A's Friends shows no
-   request until B taps the button. Tap it: the request arrives on the
-   other phone (A's Friends).
+   request until B taps the button. Tap it:
+   the request arrives on the other phone (A's Friends).
 6. **Not now.** Scan again on B and tap "Not now": the screen closes to
    where B was, and A gets nothing.
 7. **A link in Messages opens the app.** A taps "Send my link" and texts
@@ -659,3 +659,29 @@ on the first phone, a member on the second.
 8. Headlines and big numbers (the Week ring, the board, the training
    card's time) are never cut off at the top.
 
+
+## The two feeds, who sees a post, and the quieter invite (Nov 30 2026)
+
+Two phones, A and B, in the same club and NOT friends; a third, C, A's
+friend and in no club. Build 096 must be applied on the server first.
+
+1. **Friends · Clubs.** On A's Friends tab, two words at the top. Tap Clubs:
+   B's posts, each saying "<club> · 42 min ago". Close the app fully and
+   open it: it opens on Clubs (the last one chosen).
+2. **Joining makes no friends.** B joined the club after A: A's friends
+   board and Friends feed do not have B; the Clubs feed does; B's face in
+   the Clubs feed opens B's profile, which can send a friend request.
+3. **Who sees it.** On A post with "Who sees it: Clubs only": B sees it on
+   Clubs, C never sees it, A lands on the Clubs feed. Post again with
+   "Friends only": C sees it, B never does, A lands on Friends. A third post
+   left at "Friends and clubs": both see it. C gets no "just posted"
+   notification for the Clubs only post.
+4. **Club time.** Under A's own timed post: "+45m for <club> this week" in
+   gold. Not on a gym post, not on a post with a typed length.
+5. **The quieter invite.** A brand-new account's first post: one line under
+   it, "Show your squad. Send my link.", which opens the share sheet. Post
+   again: the line never comes back. With one or two friends, the bottom of
+   Friends is one row, "Bring 2 more teammates. Send my link", not the card.
+6. **The post screen.** Only "Share to feed"; "Share to feed and Instagram"
+   is held off. The card made later from a post still has "Share to
+   Instagram".

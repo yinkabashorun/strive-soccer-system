@@ -1,4 +1,5 @@
 import { CLOCK_CAP_MINUTES, CLOCK_LESS_STEP, CLOCK_LIVE_SECONDS, CLOCK_WORDS, clockState, lessApplied, lessMax } from "@shared/training-clock";
+import { DEFAULT_AUDIENCE, audienceOf, type Audience } from "@shared/tracker";
 
 // The training clock as this phone keeps it (the rules are in
 // lib/elite/training-clock.ts; the store is src/clock.ts). Pure, so the
@@ -19,7 +20,9 @@ export type Shot = {
 // What the player chose when they tapped Post. Kept with the clock, so a
 // post that could not be sent (no signal) is sent later BY THE APP, with
 // nothing for the player to do again.
-export type Pending = { kind: "training" | "gym"; caption: string; less: number };
+// `audience`: who sees it (lib/elite/tracker.ts AUDIENCES); absent on a
+// post kept by an older build, which reads as Friends and clubs
+export type Pending = { kind: "training" | "gym"; caption: string; less: number; audience?: Audience };
 
 export type Clock = {
   owner: string; // whose clock it is: a phone follows whoever is signed in
@@ -34,7 +37,7 @@ function pending(raw: unknown): Pending | null {
   const r = raw as Record<string, unknown>;
   if (r.kind !== "training" && r.kind !== "gym") return null;
   const less = typeof r.less === "number" && Number.isInteger(r.less) && r.less >= 0 ? r.less : 0;
-  return { kind: r.kind, caption: typeof r.caption === "string" ? r.caption : "", less };
+  return { kind: r.kind, caption: typeof r.caption === "string" ? r.caption : "", less, audience: audienceOf({ audience: typeof r.audience === "string" ? r.audience : null }) };
 }
 
 function shot(raw: unknown): Shot | null {
@@ -136,6 +139,7 @@ export function clockFields(c: Clock, sentMs: number, p: Pending): Record<string
     kind: p.kind,
     caption: p.caption.trim(),
     less: String(p.less),
+    audience: p.audience ?? DEFAULT_AUDIENCE,
   };
 }
 

@@ -289,7 +289,7 @@ export function ClubScreen({
               disabled: busy,
               onClick: () => act(() => removeClubMember(club.id, m.id), () => { setSheet(null); router.refresh(); }),
             }))}
-          note="The club's link will not let them back in. They stay friends with everyone they made friends with here; to cut one off, block them."
+          note="The club's link will not let them back in. Anyone who is their friend stays their friend; to cut one off, block them."
         />
       )}
 

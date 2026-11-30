@@ -24,7 +24,8 @@ import { QUIZ_STEPS } from "@shared/quiz";
 import { WORDS_DARK, wordsShade } from "@/shade-stops";
 import { START_TELL_AT_MS, cameraFirst, clockButton, clockFields, clockView, lessStep, parseClock, readyMinutes, refusalIsFinal, resendDelayMs, shotUri, startWorthTelling, type Clock } from "@/clock-core";
 import { CLOCK_CAP_MINUTES, CLOCK_LIVE_SECONDS, CLOCK_MIN_SECONDS, CLOCK_WORDS } from "@shared/training-clock";
-import { DOUBLE_TAP_MS, RISE_MAX, nextProps, ownPropsLine, riseOrder } from "@/social-view";
+import { DOUBLE_TAP_MS, RISE_MAX, cleanFeedTab, firstPostInvite, landingTab, nextProps, ownPropsLine, riseOrder, squadRow } from "@/social-view";
+import { buildSquad } from "@shared/squad-pass";
 import { BOARD_MOTION, HOME_MOTION, boardCountDelay, boardRowDelay, countDone, countValue, doneKey, doneSet, easeOut3, newlyDone, overshoot, passGlow, placeRose } from "@/count-up";
 
 function memoryKV(): KV & { map: Map<string, string> } {
@@ -981,13 +982,19 @@ describe("the training clock on the phone", () => {
       kind: "training",
       caption: "Weak foot only.",
       less: "10",
+      // who sees it (Nov 30 2026): a post kept without one is Friends and clubs
+      audience: "all",
     });
+    expect(clockFields(ready, T + 48 * MIN, { kind: "training", caption: "", less: 0, audience: "clubs" })?.audience).toBe("clubs");
     expect(clockFields(running, T, { kind: "training", caption: "", less: 0 })).toBeNull();
   });
 
   it("a post that could not be sent stays with the clock, through the app being closed", () => {
-    const waiting: Clock = { ...ready, post: { kind: "gym", caption: "Legs.", less: 5 } };
+    const waiting: Clock = { ...ready, post: { kind: "gym", caption: "Legs.", less: 5, audience: "friends" } };
     expect(parseClock(JSON.stringify(waiting))).toEqual(waiting);
+    // a post kept by an older build has no audience: it reads as Friends and clubs
+    expect(parseClock(JSON.stringify({ ...ready, post: { kind: "gym", caption: "Legs.", less: 5 } }))?.post?.audience).toBe("all");
+    expect(parseClock(JSON.stringify({ ...ready, post: { kind: "gym", caption: "Legs.", less: 5, audience: "everyone" } }))?.post?.audience).toBe("all");
     // it shows as waiting, at the time it will count
     expect(clockView(waiting, T + 500 * MIN)).toEqual({ at: "ready", minutes: 42, waiting: true });
     // a post is only ever waiting on a finished clock, and only a whole one is kept
@@ -1516,5 +1523,52 @@ describe("the film's moments", () => {
     // the card's band: 350 ms in, 1100 ms across (src/MemberCard.tsx)
     expect(medalShineAt(0)).toBeGreaterThanOrEqual(350 + 1100 - 300);
     expect(medalShineAt(2) - medalShineAt(1)).toBe(MEDAL_SHINE.gap);
+  });
+});
+
+// TWO FEEDS, WHO SEES IT, AND THE QUIETER INVITE (Coach Yinka, Nov 30 2026)
+describe("the two feeds and who sees a post", () => {
+  it("under your own post: who can see it now, by who it is for", () => {
+    expect(ownPropsLine(0, false, "all", true)).toBe("Your friends and your clubs can see it now.");
+    expect(ownPropsLine(0, false, "all", false)).toBe("Your friends can see it now.");
+    expect(ownPropsLine(0, true, "all", true)).toBe("Your clubs can see it now.");
+    expect(ownPropsLine(0, false, "friends", true)).toBe("Your friends can see it now.");
+    expect(ownPropsLine(0, false, "clubs", true)).toBe("Your clubs can see it now.");
+    expect(ownPropsLine(0, false, "clubs", false)).toBe("Join a club to share your training.");
+    expect(ownPropsLine(0, true, "friends", true)).toBe("Add a friend to share your training.");
+    expect(ownPropsLine(3, true, "clubs", false)).toBe("Props from 3 friends");
+  });
+
+  it("the feed the phone remembers is read back strictly, and a post lands where it is", () => {
+    expect(cleanFeedTab("clubs")).toBe("clubs");
+    for (const x of ["friends", null, undefined, "", "CLUBS", "for-you", 7]) expect(cleanFeedTab(x), String(x)).toBe("friends");
+    expect(landingTab("clubs")).toBe("clubs");
+    expect(landingTab("friends")).toBe("friends");
+    expect(landingTab("all")).toBe("friends");
+  });
+});
+
+describe("the quieter invite", () => {
+  const open = buildSquad({ trained: [{ id: "a", name: "Diego R." }], joined: [], passes: [], runningUntil: null });
+  it("with one or two friends the squad card is one row: how many teammates are left", () => {
+    expect(squadRow(open, 1)).toBe("Bring 2 more teammates");
+    expect(squadRow(open, 2)).toBe("Bring 2 more teammates");
+    const two = buildSquad({ trained: [{ id: "a", name: "Diego R." }, { id: "b", name: "Nico A." }], joined: [], passes: [], runningUntil: null });
+    expect(squadRow(two, 1)).toBe("Bring 1 more teammate");
+    // no friends yet, or three or more: the full card, not the row
+    expect(squadRow(open, 0)).toBeNull();
+    expect(squadRow(open, 3)).toBeNull();
+    expect(squadRow(null, 1)).toBeNull();
+    // an earned month waiting is the full card, with its Start button
+    const ready = buildSquad({ trained: [{ id: "a", name: "A" }, { id: "b", name: "B" }, { id: "c", name: "C" }], joined: [], passes: [{ started: false, running: false }], runningUntil: null });
+    expect(squadRow(ready, 1)).toBeNull();
+  });
+
+  it("the line under a first post is said once, right after it, never again", () => {
+    expect(firstPostInvite({ justPosted: true, seen: false, ownPosts: 1 })).toBe(true);
+    expect(firstPostInvite({ justPosted: true, seen: true, ownPosts: 1 })).toBe(false);
+    expect(firstPostInvite({ justPosted: false, seen: false, ownPosts: 1 })).toBe(false);
+    // not a first post
+    expect(firstPostInvite({ justPosted: true, seen: false, ownPosts: 2 })).toBe(false);
   });
 });

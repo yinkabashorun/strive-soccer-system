@@ -1133,9 +1133,9 @@ describe("who gave props", () => {
     // givers who are not the viewer's friends are never named
     expect(propsWho({ on: false, count: 3, by: [] })).toBe("3 props");
   });
-  it("the server names only the viewer's own friends, never the viewer, two at most", () => {
+  it("the server names only the viewer's own friends and clubmates, never the viewer, two at most", () => {
     const srv = code("lib/elite/tracker-server.ts");
-    expect(srv).toContain(".filter((x) => x !== me.id && friendIds.has(x))");
+    expect(srv).toContain(".filter((x) => x !== me.id && (friendIds.has(x) || mates.ids.has(x)))");
     expect(srv).toContain(".slice(0, PROPS_FACES)");
     expect(srv).toMatch(/\.order\("created_at", \{ ascending: false \}\)/);
   });

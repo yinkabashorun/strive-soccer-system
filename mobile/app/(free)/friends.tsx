@@ -1,12 +1,12 @@
-import { useCallback, useRef, useState, type ComponentRef } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import { ScrollView, Share, StyleSheet, View } from "react-native";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { fmtDuration } from "@shared/time-trained";
-import { ADD_ROW } from "@shared/friend-add";
+import { ADD_MY_CODE } from "@shared/friend-add";
 import { FRIENDS_EMPTY_LINE, FRIENDS_EMPTY_TITLE, perDayMinutes, raceShare } from "@shared/tracker";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { answerFriend, refreshFree, useFeed, useFreeWeek } from "@/api/free";
-import { inviteShare } from "@/social-view";
+import { FIRST_POST_INVITE, FIRST_POST_INVITE_LINK, inviteShare, squadRow } from "@/social-view";
 import { Avatar, MyAvatar, Star } from "@/Avatar";
 import { PlayerLink } from "@/ProfileParts";
 import { LockedPost, OpenPost } from "@/FeedCards";
@@ -19,6 +19,9 @@ import { SquadCard } from "@/SquadCard";
 import { FirstDaysCard } from "@/FirstDaysCard";
 import { StandingLine } from "@/StandingLine";
 import { takePosted } from "@/just-posted";
+import { FeedTabs, SearchBar } from "@/FeedTabs";
+import { useFeedTab } from "@/feed-tab";
+import { claimFirstPostInvite } from "@/first-post-invite";
 import { useRiseOrder } from "@/seen-posts";
 import { sfx } from "@/feel";
 
@@ -40,11 +43,38 @@ import { sfx } from "@/feel";
 // open now, rise into place one after the other (src/just-posted.ts,
 // src/FeedCards.tsx).
 //
+// TWO FEEDS (Coach Yinka, Nov 30 2026, like TikTok's Following and For
+// You): "Friends · Clubs" at the top. Friends is your friends' posts and
+// your own; Clubs is your clubmates' posts, each saying its club, and your
+// own. Which feed a post is in is decided by who it is for (the server:
+// lib/elite/tracker.ts inFeed). The app remembers the last one chosen
+// (src/feed-tab.ts). Joining a club makes no friends; a clubmate's face
+// opens their profile, where a friend request can be sent.
+//
+// SEARCH YOUR FRIENDS: a bar under the two feeds once there is a friend;
+// it opens app/search.tsx, which finds accepted friends only. New people
+// come in by link only (Send my link, or the QR code that carries it).
+//
+// THE QUIETER INVITE: no new screen, nothing pops up. With one or two
+// friends the squad card is one row under the feed; right after a first
+// post, one line under it, "Show your squad. Send my link.", once ever.
+//
 // There is no upgrade wording on this screen.
 export default function Friends() {
   const router = useRouter();
   const feed = useFeed();
   const f = feed.data;
+  const [tab, setTab] = useFeedTab();
+  // a link may open one of the two feeds (/(free)/friends?feed=clubs)
+  const { feed: feedParam } = useLocalSearchParams<{ feed?: string }>();
+  useEffect(() => {
+    if (feedParam === "clubs" || feedParam === "friends") setTab(feedParam);
+  }, [feedParam, setTab]);
+  // the feed as it is now, for the moment a post lands (read in the focus effect)
+  const latest = useRef(f);
+  latest.current = f;
+  // "Show your squad. Send my link." under a first post, once ever
+  const [squadNudge, setSquadNudge] = useState(false);
   // a post just went up: back to the top, and the feed opens with some life
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [fresh, setFresh] = useState(0);
@@ -55,6 +85,9 @@ export default function Friends() {
       setFresh(Date.now());
       // the friends' training opens: a light sweep of air as the posts rise
       sfx("open");
+      const cur = latest.current;
+      const own = new Set([...(cur?.cards ?? []), ...(cur?.clubCards ?? [])].filter((c) => c.state === "open" && c.mine).map((c) => c.id));
+      void claimFirstPostInvite({ justPosted: true, ownPosts: own.size }).then((show) => show && setSquadNudge(true));
     }, [])
   );
   // the friends board, for the one line that says where you stand this week
@@ -84,11 +117,15 @@ export default function Friends() {
   }
 
   const post = () => router.push(OPEN_CLOCK);
-  const addFriend = () => router.push("/friend/add");
+  // new friends come in by link only: the QR code carries the same link
+  const showCode = () => router.push("/friend/code");
   const invite = () => f && void Share.share(inviteShare(f)).catch(() => undefined);
+  // the feed on screen: Friends, or Clubs (a server from before Clubs sends none)
+  const clubsFeed = tab === "clubs" && f?.clubCards !== undefined;
+  const shown = f ? (clubsFeed ? f.clubCards ?? [] : f.cards) : [];
   // opening the app to the feed: posts this phone hasn't shown yet rise in
   // one after the other (src/seen-posts.ts); a locked post never counts
-  const rise = useRiseOrder(f ? f.cards.filter((c) => c.state === "open").map((c) => c.id) : []);
+  const rise = useRiseOrder(shown.filter((c) => c.state === "open").map((c) => c.id));
 
   if (!f) {
     return (
@@ -111,16 +148,20 @@ export default function Friends() {
     );
   }
 
-  const cards = f.cards.filter((c) => !gone.has(c.id));
-  const requests = f.requests.filter((r) => !gone.has(`r:${r.id}`));
+  const cards = shown.filter((c) => !gone.has(c.id));
+  const requests = clubsFeed ? [] : f.requests.filter((r) => !gone.has(`r:${r.id}`));
   const feedCards = cards;
   const me = f.faces.find((x) => x.you);
+  const inClub = (f.clubCount ?? 0) > 0;
   // NO FRIENDS YET: one card, "Bring your teammates in", with the link and
-  // add-by-username in it. The first-days list, the squad card and the add
-  // row stay away until there is a friend (an earned month still shows).
+  // the QR code in it. The first-days list, the squad card and the QR row
+  // stay away until there is a friend (an earned month still shows). All of
+  // it lives on the Friends feed; the Clubs feed is the clubs' training.
   const alone = f.friendCount === 0;
   const squadReady = Boolean(f.squad && f.squad.ready > 0);
-  const firstDays = f.firstDays && !alone ? (
+  // one or two friends: the squad card is one quiet row under the feed
+  const squadLine = squadRow(f.squad, f.friendCount);
+  const firstDays = f.firstDays && !alone && !clubsFeed ? (
     <FirstDaysCard list={f.firstDays} onPost={post} onInvite={invite} onClubs={() => router.navigate("/clubs")} />
   ) : null;
   const listAfterFirstPost = feedCards.length > 0;
@@ -158,7 +199,11 @@ export default function Friends() {
         </Press>
       </View>
 
-      {f.faces.length > 1 ? (
+      {/* the two feeds, and the search for your friends once there is one */}
+      {f.clubCards !== undefined ? <FeedTabs tab={tab} onPick={setTab} /> : null}
+      {!clubsFeed && f.friendCount > 0 ? <SearchBar onPress={() => router.push("/search")} /> : null}
+
+      {f.faces.length > 1 && !clubsFeed ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.faces} accessibilityLabel="Who trained today">
           {f.faces.map((x) => (
             <PlayerLink key={x.id} id={x.id} you={x.you} first={x.first} said={`${x.first}${x.active ? ", trained today" : ""}`} style={styles.face}>
@@ -182,9 +227,10 @@ export default function Friends() {
           the first post (or here, when there is no post to show). */}
       {f.unlocked ? (
         feedCards.length === 0 ? <View style={{ marginTop: 16 }}>{again}</View> : null
-      ) : feedCards.length > 0 ? (
+      ) : feedCards.length > 0 || clubsFeed ? (
         // friends' posts are open whether or not you have posted (Nov 30
-        // 2026); the one button to train sits above them
+        // 2026); the one button to train sits above them (on the Clubs
+        // feed always the button: the big card is the Friends feed's)
         <View style={{ marginHorizontal: 14, marginTop: 16 }}>
           <Button label={clockLabel} onPress={post} />
         </View>
@@ -244,17 +290,37 @@ export default function Friends() {
               {c.state === "locked" ? (
                 <LockedPost card={c} first={false} friendsToday={f.friendsToday} />
               ) : (
-                <OpenPost card={c} onGone={() => hide(c.id)} reveal={fresh && i < 4 ? i : rise.get(c.id)} alone={f.friendCount === 0} />
+                <OpenPost card={c} onGone={() => hide(c.id)} reveal={fresh && i < 4 ? i : rise.get(c.id)} alone={f.friendCount === 0} clubs={inClub} />
               )}
+              {/* right after a first post: one quiet line under it, once ever */}
+              {c.state === "open" && c.mine && squadNudge ? (
+                <Press onPress={invite} style={styles.nudge} accessibilityLabel={`${FIRST_POST_INVITE} ${FIRST_POST_INVITE_LINK}`}>
+                  <Body dim size={14}>
+                    {FIRST_POST_INVITE}{" "}
+                    <Body size={14}>{FIRST_POST_INVITE_LINK}</Body>
+                  </Body>
+                </Press>
+              ) : null}
               {i === extrasAfter && f.unlocked ? again : null}
               {i === extrasAfter && listAfterFirstPost ? firstDays : null}
             </View>
           ))}
         </View>
-      ) : f.friendCount > 0 && cards.length === 0 ? (
+      ) : clubsFeed && !inClub ? (
+        // the Clubs feed with no club yet: where clubs are
         <Card style={styles.empty}>
           <Head size={28} style={{ textAlign: "center" }}>
-            Nobody has posted this week
+            No club yet
+          </Head>
+          <Body dim style={{ textAlign: "center", marginTop: 10 }}>
+            Join your team's club or start one. Your club's training shows up here.
+          </Body>
+          <Button quiet style={{ marginTop: 20 }} label="Go to Clubs" onPress={() => router.navigate("/clubs")} />
+        </Card>
+      ) : (clubsFeed ? inClub : f.friendCount > 0) && cards.length === 0 ? (
+        <Card style={styles.empty}>
+          <Head size={28} style={{ textAlign: "center" }}>
+            {clubsFeed ? "Nobody in your clubs has posted this week" : "Nobody has posted this week"}
           </Head>
           <Body dim style={{ textAlign: "center", marginTop: 10 }}>
             Be the first. Start the clock and train.
@@ -263,7 +329,7 @@ export default function Friends() {
       ) : null}
 
       {/* no friends yet: ONE card, under the player's own post */}
-      {alone ? (
+      {alone && !clubsFeed ? (
         <Card style={styles.empty}>
           <Head size={28} style={{ textAlign: "center" }}>
             {FRIENDS_EMPTY_TITLE}
@@ -277,12 +343,20 @@ export default function Friends() {
             </Label>
           ) : null}
           <Button style={{ marginTop: 20 }} label="Send my link" onPress={invite} />
-          <Button quiet style={{ marginTop: 10 }} label={ADD_ROW} onPress={addFriend} />
+          <Button quiet style={{ marginTop: 10 }} label={ADD_MY_CODE} onPress={showCode} />
         </Card>
       ) : null}
 
-      {/* Bring your squad: one card, where the invite has always been. */}
-      {f.squad && (!alone || squadReady) ? (
+      {/* Bring your squad, on the Friends feed only. One or two friends: one
+          quiet row (squadRow). Otherwise the one card, where the invite has
+          always been. */}
+      {clubsFeed ? null : squadLine && !squadReady ? (
+        <Press onPress={invite} style={styles.invite} accessibilityLabel={`${squadLine}. Send my link`}>
+          <Label dim size={14}>
+            {squadLine}. <Label size={14}>Send my link</Label>
+          </Label>
+        </Press>
+      ) : f.squad && (!alone || squadReady) ? (
         <SquadCard squad={f.squad} onSend={invite} />
       ) : !alone ? (
         <Press onPress={invite} style={styles.invite} accessibilityLabel="Send my link to a teammate">
@@ -292,12 +366,13 @@ export default function Friends() {
         </Press>
       ) : null}
 
-      {/* Add a friend in person: their exact @username, or your own code
-          for them to scan (app/friend). One quiet row, under the invite. */}
-      {!alone ? (
-        <Press onPress={addFriend} style={styles.invite} accessibilityLabel={ADD_ROW}>
+      {/* Add a friend in person: your own QR code, which carries your link,
+          for a friend to scan (app/friend/code.tsx). New friends come in by
+          link only. One quiet row, under the invite. */}
+      {!alone && !clubsFeed ? (
+        <Press onPress={showCode} style={styles.invite} accessibilityLabel={ADD_MY_CODE}>
           <Label dim size={14}>
-            {ADD_ROW}
+            {ADD_MY_CODE}
           </Label>
         </Press>
       ) : null}
@@ -314,4 +389,5 @@ const styles = StyleSheet.create({
   accept: { backgroundColor: color.bone, paddingHorizontal: 16 },
   empty: { marginHorizontal: 14, marginTop: 16, paddingVertical: 30, paddingHorizontal: 22 },
   invite: { minHeight: 44, alignSelf: "center", justifyContent: "center", marginTop: 18 },
+  nudge: { minHeight: 44, alignSelf: "center", justifyContent: "center", marginTop: -8 },
 });

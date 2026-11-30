@@ -106,9 +106,10 @@ describe("taking someone off sticks", () => {
     expect(server).toContain('if (hit === "club_removed") return "removed";');
   });
 
-  it("hides a blocked player from a shared club, and shows photos only to friends", () => {
+  it("hides a blocked player from a shared club, and shows photos to clubmates only", () => {
     expect(server).toContain("members.filter((m) => !blockedIds.has(m.profile_id))");
-    expect(server).toContain("friendNow.has(x) && !blockedIds.has(x)");
+    // a clubmate sees a clubmate's photo (mayViewAvatar), never across a block
+    expect(server).toContain("avatarsOf(admin, memberIds.filter((x) => !blockedIds.has(x)))");
     expect(read("components/elite/ClubScreen.tsx")).toContain('label: "Block a player"');
   });
 });

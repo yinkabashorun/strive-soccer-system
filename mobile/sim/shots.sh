@@ -57,12 +57,21 @@
 # with its gold dot. 18-settings carries the Notifications choices under
 # This phone; sim/flows/11-inbox.yaml opens the Inbox by the bell.
 #
-# Adding a friend in person (60 to 62), the "locked" free account
-# (lib/elite/friend-add.ts, lib/elite/friend-link.ts): 60 the "Add a
-# friend" screen (their exact @username); 61 "My code", the player's own
-# invite as a QR code; 62 the one screen an invite link opens, which asks
-# before anything is sent ("Kai invited you"). sim/flows/17-add-a-friend.yaml
-# types a username and opens the code by taps.
+# THE TWO FEEDS (Nov 30 2026), the "locked" free account: 31 Friends (the
+# Friends feed, with the search bar), 31c the Clubs feed (clubmates' posts,
+# each saying its club; Kai is a clubmate, not a friend), 31d the Clubs
+# feed of a player with no club ("No club yet"). The post screen's "Who
+# sees it" row shows once both photos are taken, which a launch cannot
+# reach: sim/flows/07-free-funnel.yaml pictures it (t36d-post-audience).
+#
+# Friends, the "locked" free account (lib/elite/friend-add.ts,
+# lib/elite/friend-link.ts, lib/elite/people-search.ts). New friends come
+# in by link only (Nov 30 2026; the typed @username screen is gone): 60 the
+# search for your friends (accepted friends only); 61 "My code", the
+# player's own invite as a QR code; 62 the one screen an invite link opens,
+# which asks before anything is sent ("Kai invited you").
+# sim/flows/17-find-friends.yaml searches, opens a friend, opens the Clubs
+# feed and the code by taps.
 #
 # The 3, 2, 1 count-in is not here (a picture timed from launch would miss
 # it); sim/flows/03-session.yaml takes it by tapping Start.
@@ -109,6 +118,8 @@ SHOTS='
 30-week-plan|free_offer|week-plan|10
 31-friends|locked|-|12|film
 31b-friends-alone|alone|-|12
+31c-friends-clubs-feed|locked|friends?feed=clubs|12
+31d-clubs-feed-no-club|alone|friends?feed=clubs|12
 32-free-week|locked|my-week|12
 33-free-you|locked|me|11
 34-post|locked|post|10
@@ -137,7 +148,7 @@ SHOTS='
 57-update|update|-|9
 58-week-recap|recap|my-week|12
 59-confirm-email|confirm|-|10
-60-add-friend|locked|friend/add|10
+60-search-friends|locked|search|10
 61-my-code|locked|friend/code|11
 62-invite-link|locked|friend/link?code=EXAMPLE2|11
 session-card|locked|card|11

@@ -66,7 +66,10 @@ export function LockedPost({ card, first, friendsToday }: { card: LockedCard; fi
   );
 }
 
-export function OpenPost({ card, onGone, reveal, alone = false }: { card: AppOpenCard; onGone: () => void; reveal?: number; alone?: boolean }) {
+// `clubs`: the player is in a club (what "who can see it" says under their
+// own post). In the Clubs feed a post says its club beside the time:
+// "Renegados FC · 42 min ago" (card.club, from the server).
+export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }: { card: AppOpenCard; onGone: () => void; reveal?: number; alone?: boolean; clubs?: boolean }) {
   const router = useRouter();
   // the button shows at once; the server is told the state asked for (src/use-props.ts)
   const { props, set } = usePropsTap(card.id, { count: card.props, on: card.propped });
@@ -195,6 +198,8 @@ export function OpenPost({ card, onGone, reveal, alone = false }: { card: AppOpe
   // double tap on your own photo does nothing.
   const givers = card.propsBy ?? [];
   const who = propsWho({ on: props.on, count: props.count, by: givers.map((g) => g.first) });
+  const when = card.club ? `${card.club} · ${card.ago}` : card.ago;
+  const seenBy = ownPropsLine(props.count, alone, card.audience ?? "all", clubs);
   const post = (
     <View style={styles.open}>
       <View style={styles.who}>
@@ -205,7 +210,7 @@ export function OpenPost({ card, onGone, reveal, alone = false }: { card: AppOpe
             style={styles.whoLink}
             onPress={() => router.navigate(ONE_APP_ROUTE.you as Href)}
             accessibilityRole="button"
-            accessibilityLabel={`Your post. ${card.ago}. Open your profile.`}
+            accessibilityLabel={`Your post. ${when}. Open your profile.`}
           >
           <Avatar uri={card.photo} initials={card.initials} size={38} />
           <View style={{ flex: 1 }}>
@@ -213,8 +218,8 @@ export function OpenPost({ card, onGone, reveal, alone = false }: { card: AppOpe
               <Label numberOfLines={1}>{card.name}</Label>
               {card.starred ? <Star /> : null}
             </View>
-            <Body dim size={12.5}>
-              {card.ago}
+            <Body dim size={12.5} numberOfLines={1}>
+              {when}
             </Body>
           </View>
           </Press>
@@ -223,7 +228,7 @@ export function OpenPost({ card, onGone, reveal, alone = false }: { card: AppOpe
             id={card.ownerId}
             you={false}
             first={card.first}
-            said={`${card.starred ? `${card.name}. ${STAR_LABEL}` : card.name}. ${card.ago}`}
+            said={`${card.starred ? `${card.name}. ${STAR_LABEL}` : card.name}. ${when}`}
             style={styles.whoLink}
           >
           <Avatar uri={card.photo} initials={card.initials} size={38} />
@@ -232,8 +237,8 @@ export function OpenPost({ card, onGone, reveal, alone = false }: { card: AppOpe
               <Label numberOfLines={1}>{card.name}</Label>
               {card.starred ? <Star /> : null}
             </View>
-            <Body dim size={12.5}>
-              {card.ago}
+            <Body dim size={12.5} numberOfLines={1}>
+              {when}
             </Body>
           </View>
           </PlayerLink>
@@ -286,7 +291,7 @@ export function OpenPost({ card, onGone, reveal, alone = false }: { card: AppOpe
           then the faces of the friends who gave props and their names */}
       {card.mine ? (
         // your own post: the props your friends gave you, gold once there are any
-        <View style={styles.actions} accessible accessibilityLabel={ownPropsLine(props.count, alone)}>
+        <View style={styles.actions} accessible accessibilityLabel={seenBy}>
           <Icon name="bolt" size={18} stroke={props.count > 0 ? color.gold : color.dim} />
           {givers.length ? (
             <View style={{ flexDirection: "row" }}>
@@ -298,7 +303,7 @@ export function OpenPost({ card, onGone, reveal, alone = false }: { card: AppOpe
             </View>
           ) : null}
           <Label size={13.5} style={{ flex: 1, color: props.count > 0 ? color.gold : color.dim }}>
-            {ownPropsLine(props.count, alone)}
+            {seenBy}
           </Label>
         </View>
       ) : (
@@ -338,13 +343,19 @@ export function OpenPost({ card, onGone, reveal, alone = false }: { card: AppOpe
           ) : null}
         </View>
       )}
-      {card.caption || card.together ? (
+      {card.caption || card.together || card.clubLine ? (
         <View style={styles.under}>
           {card.caption ? <Body>{card.caption}</Body> : null}
           {card.together ? (
             <Body dim size={13}>
               {card.together}
             </Body>
+          ) : null}
+          {/* your own post's time counted for your club this week: earned, so gold */}
+          {card.mine && card.clubLine ? (
+            <Label size={13} style={{ color: color.gold }}>
+              {card.clubLine}
+            </Label>
           ) : null}
         </View>
       ) : null}

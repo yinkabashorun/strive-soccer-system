@@ -65,7 +65,7 @@ export default function StartClub() {
           {made.name}
         </Head>
         <Body dim style={{ marginTop: 12 }}>
-          Send your club&apos;s code to your teammates. Each one asks to join, and you let them in. Then they are friends with everyone in the club.
+          Send your club&apos;s code to your teammates. Each one asks to join, and you let them in. Then the club&apos;s training shows in their Clubs feed.
         </Body>
         <Card style={styles.code}>
           <Body dim size={12.5}>
@@ -92,7 +92,7 @@ export default function StartClub() {
         Start a club
       </Head>
       <Body dim style={{ marginTop: 10 }}>
-        {`Your team. Your pickup crew. The players you train with. You're the captain. You let each player in, and everyone in the club becomes friends. You can be in ${CLUBS_PER_PLAYER} clubs.`}
+        {`Your team. Your pickup crew. The players you train with. You're the captain. You let each player in, and you all see each other's training in the Clubs feed. You can be in ${CLUBS_PER_PLAYER} clubs.`}
       </Body>
       <TextInput
         style={styles.input}

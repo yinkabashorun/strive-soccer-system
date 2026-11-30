@@ -8,8 +8,8 @@ import { TrackerSheet } from "./TrackerSheet";
 
 // "Ask to join <club>?" The one way into a club while signed in: open its
 // link, then send the request here. The captain (or the coaches, for a club
-// a coach made) lets the player in (073); then they are friends with
-// everyone on it. A player at the cap is told plainly, with nothing to tap
+// a coach made) lets the player in (073); then the club's training is in
+// their Clubs feed. A player at the cap is told plainly, with nothing to tap
 // but OK.
 export function ClubAsk({
   ask,

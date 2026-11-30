@@ -219,9 +219,10 @@ describe("the feed", () => {
   it("the server only makes an address for a card the rule opened", () => {
     const server = code("lib/elite/tracker-server.ts");
     const fn = server.slice(server.indexOf("export async function feedFor("), server.indexOf("export async function postForViewer("));
-    expect(fn).toContain('const open = cards.filter((c): c is OpenCard => c.state === "open");');
+    // both feeds (Friends and Clubs, Nov 30 2026): the open cards of either
+    expect(fn).toContain('const open = [...cards, ...clubCards].filter((c): c is OpenCard => c.state === "open");');
     // the photo, and the start photo of a post the clock timed: open cards only
-    expect(fn).toContain("sign(open.flatMap((c) => (c.startPhotoPath ? [c.photoPath, c.startPhotoPath] : [c.photoPath])))");
+    expect(fn).toContain("sign([...new Set(open.flatMap((c) => (c.startPhotoPath ? [c.photoPath, c.startPhotoPath] : [c.photoPath])))])");
     // a locked card gets the friend's profile photo (friends may see it), never the post's
     expect(fn).toContain('if (c.state === "locked") return [{ ...c, photo: photos.get(c.ownerId) ?? null }];');
     // the stored path never reaches the screen, only the short-lived address
@@ -364,7 +365,9 @@ describe("a post's photo and its one line", () => {
 
   it("the posting screen says who sees a photo before anything is sent", () => {
     expect(POST_RULES_LINE).toBe("Photos of your training only. Your friends see them. Coaches can remove a post.");
-    expect(code("components/elite/PostComposer.tsx")).toContain("{POST_RULES_LINE}");
+    // the website posts for friends and clubs (Nov 30 2026); the phone says it by who was picked
+    expect(code("components/elite/PostComposer.tsx")).toContain("{POST_RULES_ALL}");
+    expect(code("mobile/app/post.tsx")).toContain("{pick ? POST_RULES_PICK : POST_RULES_LINE}");
   });
 });
 

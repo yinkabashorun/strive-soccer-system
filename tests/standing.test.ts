@@ -195,7 +195,7 @@ describe("what sets it off: timed training going on the board, once", () => {
     const route = code("app/api/app/free/clock/finish/route.ts");
     const fresh = route.slice(route.indexOf("if (saved.fresh) {"));
     expect(fresh).toContain('kind === "training" ? await noticeFriendPassed({ posterId: viewer.profile.id, entryId: saved.id, today }).catch(() => []) : [];');
-    expect(fresh.indexOf("noticeFriendPassed(")).toBeLessThan(fresh.indexOf("noticeFriendPost(viewer.profile.id, today, passed, { kind, minutes: saved.minutes, timed: true })"));
+    expect(fresh.indexOf("noticeFriendPassed(")).toBeLessThan(fresh.indexOf("noticeFriendPost(viewer.profile.id, today, passed, { kind, minutes: saved.minutes, timed: true, audience })"));
     expect(route.indexOf("saveClockPost(")).toBeLessThan(route.indexOf("noticeFriendPassed("));
     // nowhere else in the route
     expect((route.match(/noticeFriendPassed\(/g) ?? []).length).toBe(1);

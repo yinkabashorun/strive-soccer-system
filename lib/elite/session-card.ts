@@ -24,7 +24,7 @@
 //           what they worked on: the post's one line, which they can write
 //           or change on the card screen (the card's words only; the post
 //           is not changed)
-//   link    thestriveapp.com/join
+//   link    Strive Soccer on the App Store (the App Store record's name, Nov 30 2026)
 //   badge   the App Store badge, only once the app is live there
 //
 // What is never on it: a friend's name, a place on a board, a total or a
@@ -70,7 +70,7 @@ export function cardCapture(pixelRatio: number) {
 // section 7). Off: nothing is drawn in its place.
 export const APP_STORE_BADGE_LIVE = false;
 
-export const CARD_LINK = "thestriveapp.com/join";
+export const CARD_LINK = "Strive Soccer on the App Store";
 
 // The dark falls, as [where 0 to 1 down the card, how dark]. With a quote
 // the top fall runs further down, under the quote.

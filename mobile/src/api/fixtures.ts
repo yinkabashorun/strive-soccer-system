@@ -4,7 +4,9 @@ import type {
   AppCourse,
   AppCourseList,
   AppCourseStep,
+  AppBankDrill,
   AppDrill,
+  AppDrillBank,
   AppExtra,
   AppFeedCard,
   AppFreeFeed,
@@ -359,6 +361,131 @@ export const FIXTURE_EXTRA: AppExtra = {
   warmUpMinutes: 4,
   finisherMinutes: 0,
   error: null,
+};
+
+// The drill bank: part of the real bank, its names, sets, words and clips
+// as the coach wrote them, a few cut short (elite_drills, read Nov 30
+// 2026). The example
+// member trains with a wall in open space, so every drill fits them; the
+// course drills and the warm-ups are not trained on their own, and say so.
+function bankRow(
+  id: string,
+  area: string,
+  title: string,
+  file: string,
+  minutes: number,
+  reps: string,
+  how: string,
+  cues: string,
+  level: AppBankDrill["level"],
+  tags: string[],
+  more: Partial<AppBankDrill> = {}
+): AppBankDrill {
+  return {
+    id,
+    title,
+    area,
+    minutes,
+    reps,
+    how,
+    cues,
+    harder: null,
+    level,
+    tags,
+    poster: m(`/drills/posters/${file}.jpg`),
+    video: m(`/drills/${file}.mp4`),
+    fits: true,
+    trainable: true,
+    why: null,
+    doneBefore: false,
+    ...more,
+  };
+}
+
+const COURSE_WHY = "This one belongs to a course. Work through it there, in Courses.";
+const WARMUP_WHY = "Every session starts with a warm-up like this one.";
+const FEW = ["Few yards"];
+
+export const FIXTURE_DRILL_BANK: AppDrillBank = {
+  groups: [
+    {
+      key: "ball_mastery",
+      label: "Ball mastery",
+      drills: [
+        bankRow("b-bm1", "ball_mastery", "2 touch ball mastery variation 1", "two-touch-ball-mastery-v1", 5, "3 x 1 min, rest 30 sec", "Two cones a foot apart, ball between them. Two touches with the inside of one foot, then the other foot takes over, two touches back. Stay on your toes and keep the ball inside the cones the whole time.", "Light on your toes, soft touches, eyes up once the rhythm is there", 1, FEW, { doneBefore: true }),
+        bankRow("b-bm2", "ball_mastery", "Figure-8 dribble", "figure-8-dribble", 9, "6 x 45 sec on, 45 sec off", "Two cones two yards apart. Tight figure-8 through them, close touches both feet.", "Ball glued to the foot, head up on the straights", 1, FEW),
+        bankRow("b-bm3", "ball_mastery", "2 touch ball mastery variation 2", "two-touch-ball-mastery-v2", 5, "3 x 1 min, rest 30 sec", "Same two cones a foot apart, ball between them. Two touches then a step across the ball, switch feet and repeat the other way. Faster rhythm than variation 1.", "Quick feet, the ball never leaves the gate, head up", 2, FEW),
+        bankRow("b-bm4", "ball_mastery", "L turn, roll, touch", "l-turn-roll-touch", 5, "3 x 1 min, rest 30 sec", "Ball at your feet, no cones. Pull the ball back and push it out to the side for the L turn, sole roll it across to the other foot, one touch to set it, then repeat the other way. Both feet, same speed.", "Sharp L, smooth roll, one clean touch to reset", 2, FEW, { doneBefore: true }),
+        bankRow("b-bm5", "ball_mastery", "Push pull, fake roll, roll across", "push-pull-fake-roll", 5, "3 x 1 min, rest 30 sec", "Two cones two feet apart. Push pull at the first cone, sell the fake roll, then roll the ball across to the other cone and repeat the sequence the other way.", "Sell the fake with your whole body, stay low, no dead touches between moves", 3, FEW),
+        bankRow("b-bm6", "ball_mastery", "One touch, catch", "juggling-one-touch-catch", 5, "3 x 10 reps, rest 30 sec", "Ball in your hands. Drop it, one touch, catch it at your chest. Repeat. Standing in one spot.", "Toe up, ankle locked, hit the middle of the ball. Catch at your chest without reaching.", 1, FEW, { trainable: false, why: COURSE_WHY }),
+      ],
+    },
+    {
+      key: "weak_foot",
+      label: "Weak foot",
+      drills: [
+        bankRow("b-wf1", "weak_foot", "Weak foot tap, pull, push", "weak-foot-tap-pull-push", 5, "3 x 1 min, rest 30 sec", "Ball at your feet, weak foot only. Tap the ball with the inside, pull it back with the sole, push it forward with the laces, then straight into the next rep. Stay in one spot.", "Weak foot only, soft tap, firm push, same rhythm every rep", 1, FEW),
+        bankRow("b-wf2", "weak_foot", "Weak foot pop and settle", "weak-foot-pop-and-settle", 5, "3 x 10 reps, rest 30 sec", "Ball at your feet. Pop it up with the weak foot, let it drop, and settle it dead on the ground with the same foot. Reset and go again.", "Clean pop, soft cushion, ball dead at your feet before the next one", 1, FEW),
+        bankRow("b-wf3", "weak_foot", "Weak foot outside pull, inside pull", "weak-foot-outside-pull-inside-pull", 5, "3 x 1 min, rest 30 sec", "Ball at your feet, weak foot only. Pull the ball across with the outside of the foot, then pull it back the other way with the inside, sole to ball each time. Stay in one spot.", "Weak foot only, ball under control both directions, head up on the last 15", 2, FEW),
+        bankRow("b-wf4", "weak_foot", "Weak foot pop and juggle", "weak-foot-pop-and-juggle", 5, "3 x 1 min, rest 30 sec", "Ball at your feet. Pop it up with the weak foot and keep it up, weak foot only, as many as you can. When it drops, reset and go again.", "Weak foot only, knee soft, ball below the waist, count your best run", 2, FEW, { doneBefore: true }),
+        bankRow("b-wf5", "weak_foot", "Wall pass, touch, stepover", "wall-pass-touch-stepover", 6, "3 x 90 sec, rest 30 sec", "Cone a few feet in front of a wall. Pass into the wall, take a touch off the return, hit a stepover, then touch across to the other side of the cone and pass again.", "Firm pass, clean first touch, sell the stepover before the touch across", 2, ["Wall"]),
+        bankRow("b-wf6", "weak_foot", "Wall pass, touch behind the leg", "wall-pass-behind-the-leg", 6, "3 x 90 sec, rest 30 sec", "Cone a few feet in front of a wall. Pass into the wall, then take the return touch behind your standing leg to the other side of the cone and pass again. Work both feet.", "Firm pass, disguise the touch, stay on your toes through the switch", 3, ["Wall"]),
+      ],
+    },
+    {
+      key: "one_v_one",
+      label: "1v1 moves",
+      drills: [
+        bankRow("b-1v1", "one_v_one", "Neymar Feint", "neymar-feint", 9, "3 x 12 each side, rest 45 sec", "Open space or a single cone as the defender. Dribble forward, stop abruptly, and drop your shoulder in the opposite direction. Explode forward past the defender.", "Sell the fake, drop shoulder, explode out", 1, FEW),
+        bankRow("b-1v2", "one_v_one", "Maradona", "maradona", 9, "3 x 12 each side, rest 45 sec", "One cone as the defender. Dribble in, stop the ball with one sole, spin 180 over it, drag it away with the other sole and accelerate out.", "Stay low through the spin, body between ball and defender, exit at speed", 2, FEW),
+        bankRow("b-1v3", "one_v_one", "Elastico", "elastico", 9, "3 x 12 each side, rest 45 sec", "One cone as the defender. Push the outside of your foot into the ball, then snap it back inside in one fluid touch and go past.", "One motion, sell the outside push, snap inside late", 3, FEW),
+      ],
+    },
+    {
+      key: "passing",
+      label: "Passing",
+      drills: [
+        bankRow("b-ps1", "passing", "Two touch passing", "two-touch-passing", 6, "3 x 90 sec, rest 30 sec", "One cone a few feet from a wall. Pass into the wall with the inside of your foot, take one touch across to the other side of the cone, and pass again with the other foot.", "Inside of the foot, firm and flat, touch across with purpose, never a dead touch", 1, ["Wall"], { doneBefore: true }),
+        bankRow("b-ps2", "passing", "3 cone turning drill", "triangle-turning", 6, "3 x 90 sec, rest 30 sec", "Three cones in a triangle a few feet from a wall, one back cone and two front cones. Pass into the wall from in front of the back cone, take an inside touch around one of the front cones, lap around it and pass again.", "Sharp turn around the cone, ball tight through the lap, firm pass every time", 2, ["Wall"], { doneBefore: true }),
+        bankRow("b-ps3", "passing", "Pass, touch past, Cruyff turn", "pass-cruyff-turn", 6, "3 x 90 sec, rest 30 sec", "Two cones 3 to 5 feet apart, a few feet from a wall. Pass through the gap into the wall, take the return touch past one cone with the inside of your foot, Cruyff turn back into the space, and pass again.", "Sell the Cruyff, turn tight behind the standing leg, firm pass out of the turn", 3, ["Wall"]),
+      ],
+    },
+    {
+      key: "scanning",
+      label: "Scanning",
+      drills: [
+        bankRow("b-sc1", "scanning", "Freestyle dribbling with head up", "freestyle-dribbling-head-up", 8, "4 x 45 sec on, 30 sec off", "Ball at your feet in open space. Dribble freely, mixing touches and moves, and lift your eyes off the ball before every change of direction. Pick a spot ahead, look at it, then move.", "Eyes up before every turn, soft touches, say what you see out loud", 2, []),
+        bankRow("b-sc2", "scanning", "Juggling and scanning", "juggling-and-scanning", 8, "4 x 45 sec on, 30 sec off", "Juggle the ball and shoulder-check both ways between touches without losing it. Start with one check every few touches, then every touch.", "Check both shoulders, keep the ball below the waist, head back to the ball before it drops", 2, FEW),
+      ],
+    },
+    {
+      key: "speed",
+      label: "Speed",
+      drills: [
+        bankRow("b-sp1", "speed", "Kneel and drive", "speed-kneel-and-drive", 5, "4 each side, walk back between each", "Start on one knee at the cone, back knee down, front foot flat. Drive out of the kneel straight into a sprint. Both sides.", "Push the ground away with the front foot. Stay low for the first three steps. The arms drive the legs.", 1, [], { trainable: false, why: COURSE_WHY }),
+        bankRow("b-sp2", "speed", "The cross", "speed-the-cross", 5, "4 rounds, full rest between each", "Five cones in a cross, one in the middle. Start on the middle cone. Sprint to the top cone and backpedal to the middle. Shuffle to each side cone and back. Backpedal to the bottom cone and sprint back.", "Face the same way the whole time. Low in every shuffle, feet never cross. Touch the middle cone every time.", 3, [], { trainable: false, why: COURSE_WHY }),
+      ],
+    },
+    {
+      key: "strength",
+      label: "Strength",
+      drills: [
+        bankRow("b-st1", "strength", "Front plank", "strength-front-plank", 5, "3 x 30 sec", "Forearms and toes, straight line from head to heels. Hold.", "Squeeze glutes, don't let the hips sag", null, FEW),
+        bankRow("b-st2", "strength", "V-ups", "strength-v-ups", 5, "3 x 10, rest 30 sec", "On your back, arms overhead, legs straight. Fold up so the hands and feet meet above the hips, lower back down with control.", "Legs straight, reach for the feet, control the way down", null, FEW),
+        bankRow("b-st3", "strength", "Single leg bridge", "strength-single-leg-bridge", 5, "3 x 8 each side", "On your back, one foot planted, the other knee pulled toward the chest. Drive the hips up through the planted heel, then lower.", "Hips level, no twisting", null, FEW),
+      ],
+    },
+    {
+      key: "warm_ups",
+      label: "Warm-ups",
+      drills: [
+        bankRow("b-wu1", "warm_ups", "Pogo jumps", "plyo-pogo-jumps", 4, "3 x 15", "Feet hip width, hands relaxed. Jump as high as you can using only a slight knee bend, the bounce comes from your ankles and calves. Land and leave the ground again instantly.", "Minimal knee bend, get tall, spring off the floor like it's hot", null, FEW, { trainable: false, why: WARMUP_WHY }),
+        bankRow("b-wu2", "warm_ups", "Broad jumps", "plyo-broad-jumps", 4, "3 x 5", "Feet shoulder width. Sink into a squat, swing your arms back, then explode forward and jump as far as you can. Stick the landing in a squat, hold for one second, reset, and go again.", "Big arm swing, jump out not up, stick every landing quiet", null, FEW, { trainable: false, why: WARMUP_WHY }),
+        bankRow("b-wu3", "warm_ups", "Lateral hops over object", "plyo-lateral-hops", 4, "3 x 20 seconds", "Put a ball, shoe, or cone on the floor. On both feet, hop side to side over it without stopping between reps. Stay on the balls of your feet.", "Quick off the floor, knees soft, eyes up not down", null, FEW, { trainable: false, why: WARMUP_WHY }),
+      ],
+    },
+  ],
+  bookends: { skill: "We add a warm-up first.", strength: "We add a warm-up first." },
 };
 
 // The Courses library: four of the real courses, cut short. The drills,
@@ -1087,6 +1214,7 @@ export function fixtureResponse(path: string, method: string, body?: unknown): u
   if (path.startsWith("/api/app/week")) return { week: FIXTURE_WEEK };
   if (path.startsWith("/api/app/you")) return { you: FIXTURE_YOU };
   if (path.startsWith("/api/app/extra")) return method === "GET" ? FIXTURE_EXTRA : { ok: true, session: 5 };
+  if (path.startsWith("/api/app/drills")) return FIXTURE_DRILL_BANK;
   if (path.startsWith("/api/app/drill")) return { ok: true, totalMinutes: fixtureTotalAfter(body) };
   if (path.startsWith("/api/app/first-week")) return { status: "live", line: null };
   if (path.startsWith("/api/app/profile/username")) return { ok: true, name: "marcus.b" };

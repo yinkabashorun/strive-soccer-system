@@ -230,6 +230,30 @@ export function HomeScreen({ train = false }: { train?: boolean }) {
         </View>
       ) : null}
 
+      {/* The drill bank: every filmed drill, on video, for a paying member
+          to watch and train (app/drills). Shown whatever the week holds. */}
+      {w ? (
+        <View style={[styles.more, w.week > 0 && !w.onBreak ? { marginTop: 8 } : null]}>
+          <Press
+            onPress={() => {
+              tick();
+              router.push("/drills" as Href);
+            }}
+            style={styles.quietRow}
+            accessibilityLabel="Drill bank. Every drill, on video."
+          >
+            <Icon name="grid" size={18} />
+            <View style={{ flex: 1, paddingVertical: 10 }}>
+              <Label>Drill bank</Label>
+              <Body dim size={13}>
+                Every drill, on video.
+              </Body>
+            </View>
+            <Icon name="chevron" size={16} stroke={color.faint} />
+          </Press>
+        </View>
+      ) : null}
+
       {train ? (
         <View style={{ marginTop: 30 }}>
           <View style={{ paddingHorizontal: 20 }}>

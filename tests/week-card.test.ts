@@ -228,7 +228,7 @@ describe("the card's own rules", () => {
 
   it("shows the address only, never the player's code: the full link rides in the words", () => {
     expect(image).toContain("SHARE_LINE");
-    expect(SHARE_LINE).toBe("thestriveapp.com/join");
+    expect(SHARE_LINE).toBe("Strive Soccer on the App Store");
     for (const src of [image, facts, route]) expect(strip(src)).not.toMatch(/referral_code|shareJoinLink|\?ref=|\?w=/);
     const server = read("lib/elite/free-app-server.ts");
     expect(server).toContain('text: shareText("week", link)');

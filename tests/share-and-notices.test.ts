@@ -64,7 +64,7 @@ describe("the share link", () => {
   });
 
   it("the picture and the videos show the address only, never the code", () => {
-    expect(SHARE_LINE).toBe("thestriveapp.com/join");
+    expect(SHARE_LINE).toBe("Strive Soccer on the App Store");
     expect(read("app/api/elite/tracker/card/route.tsx")).toContain("{SHARE_LINE}");
     expect(read("app/api/elite/tracker/card/route.tsx")).not.toMatch(/referral_code|shareJoinLink/);
     const client = code("lib/elite/my-drills-client.ts");

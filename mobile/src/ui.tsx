@@ -326,8 +326,10 @@ export function Icon({ name, size = 22, stroke = color.bone, fill }: { name: Ico
   );
 }
 
-export type IconName = "play" | "check" | "close" | "timer" | "chevron" | "back" | "plus" | "lock" | "download" | "bell" | "bolt" | "search" | "grid";
+export type IconName = "play" | "check" | "close" | "timer" | "chevron" | "back" | "plus" | "lock" | "download" | "bell" | "bolt" | "search" | "grid" | "addFriend";
 const ICONS: Record<IconName, string> = {
+  // a person with a plus beside them: add a friend
+  addFriend: "M15 20a6 6 0 0 0-12 0M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M16 11h6",
   play: "M7 4.5v15l13-7.5z",
   check: "m5 12.5 4.5 4.5L19 7.5",
   close: "M6 6l12 12M18 6 6 18",

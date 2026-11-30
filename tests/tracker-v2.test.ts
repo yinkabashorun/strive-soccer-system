@@ -160,6 +160,8 @@ describe("the profile's grid", () => {
       post(STRANGER, "2026-11-18"),
     ];
     expect(profilePosts(rows, GARY, viewer(), TODAY).map((p) => p.day)).toEqual([TODAY, "2026-11-17"]);
+    // each photo carries when it was posted, so the profile can say the date and time
+    expect(profilePosts(rows, GARY, viewer(), TODAY).map((p) => p.at)).toEqual([rows[0].created_at, rows[1].created_at]);
     const open = profilePosts(rows, GARY, viewer({ unlocked: true }), TODAY);
     expect(open.map((p) => p.day)).toEqual([TODAY, "2026-11-17"]);
     // a post you reported is gone from it too

@@ -11,7 +11,8 @@ import { color } from "@/theme";
 // away. Nothing can be saved, shared or sent from here: a friend's photo
 // stays inside the app. On your OWN photo one button, "Make my card", opens
 // your training card from it (app/card.tsx), which is yours to share.
-export type ViewedPhoto = { uri: string; said: string; time: string; kind: "training" | "gym" };
+// when: the date and time it was posted ("Mon, Nov 24 at 6:42 PM"), empty if unknown
+export type ViewedPhoto = { uri: string; said: string; time: string; kind: "training" | "gym"; when?: string };
 
 export function PhotoViewer({ photo, onClose, onMakeCard }: { photo: ViewedPhoto | null; onClose: () => void; onMakeCard?: () => void }) {
   const insets = useSafeAreaInsets();
@@ -43,6 +44,11 @@ export function PhotoViewer({ photo, onClose, onMakeCard }: { photo: ViewedPhoto
                 {photo.kind === "gym" ? "Gym" : "Training"}
               </Label>
               <Head size={30}>{photo.time}</Head>
+              {photo.when ? (
+                <Label size={14} dim style={{ marginTop: 2 }}>
+                  {photo.when}
+                </Label>
+              ) : null}
               {onMakeCard ? <Button label={CARD_WORDS.make} style={{ marginTop: 16 }} onPress={onMakeCard} /> : null}
             </View>
           </>

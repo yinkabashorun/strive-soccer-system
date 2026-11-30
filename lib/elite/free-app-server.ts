@@ -297,7 +297,7 @@ export async function appProfileFor(viewer: Viewer, target: string, today: strin
     weekMinutes: p.weekMinutes,
     allMinutes: p.allMinutes,
     clubs: p.clubs.map((c) => ({ id: c.id, name: c.name, mine: myClubs.has(c.id) })),
-    posts: p.posts.map((g) => ({ id: g.id, day: g.day, minutes: g.minutes, kind: g.kind, photoUrl: g.photoUrl })),
+    posts: p.posts.map((g) => ({ id: g.id, day: g.day, at: g.at, minutes: g.minutes, kind: g.kind, photoUrl: g.photoUrl })),
     propsPost: p.propsPost,
   };
 }

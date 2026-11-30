@@ -136,8 +136,37 @@ export function dayWord(day: string, today: string): string {
   return `${MONTHS[at.getUTCMonth()]} ${at.getUTCDate()}`;
 }
 
-export function postStamp(kind: "training" | "gym", day: string, today: string): string {
+export function postStamp(kind: "training" | "gym", day: string, today: string, at?: string): string {
   const what = kind === "gym" ? "Gym" : "Training";
   const when = dayWord(day, today);
-  return when ? `${what} · ${when}` : what;
+  const clock = postClock(at);
+  return [what, when, clock].filter(Boolean).join(" · ");
+}
+
+// The time of day a photo was posted, New York time like the rest of the
+// app's days: "6:42 PM". Nothing when the time is unknown (an older build
+// of the server sends none), never a made-up time.
+export function postClock(at?: string): string {
+  if (!at) return "";
+  const t = Date.parse(at);
+  if (Number.isNaN(t)) return "";
+  const s = new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
+  return s.replace(/\s+/g, " ").trim();
+}
+
+// The date and time on a photo in a profile's grid: "Today, 6:42 PM",
+// "Mon, 6:42 PM", "Nov 24, 6:42 PM" (Nov 30 2026: "on the profile add
+// dates and times to the training photos").
+export function postWhen(day: string, today: string, at?: string): string {
+  return [dayWord(day, today), postClock(at)].filter(Boolean).join(", ");
+}
+
+// The full date under a photo opened full screen: "Mon, Nov 24 at 6:42 PM".
+export function postFullWhen(day: string, at?: string): string {
+  const d = Date.parse(`${day}T00:00:00Z`);
+  if (Number.isNaN(d)) return "";
+  const on = new Date(d);
+  const date = `${DAYS[on.getUTCDay()]}, ${MONTHS[on.getUTCMonth()]} ${on.getUTCDate()}`;
+  const clock = postClock(at);
+  return clock ? `${date} at ${clock}` : date;
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, Linking, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AUDIENCES, AUDIENCE_ROW, CAPTION_MAX, DEFAULT_AUDIENCE, KINDS, LOG_CHIPS, POST_RULES_LINE, POST_RULES_PICK, audienceLabel, chipLabel, friendsTrainedLine, type Audience, type Kind, initialsOf } from "@shared/tracker";
 import { POST_SESSION_DETAIL, POST_SESSION_ROW } from "@shared/one-app";
@@ -10,6 +10,7 @@ import { CARD_WORDS, cardFace, shareButtons, toInstagram, type ShareButton } fro
 import { seedDay } from "@shared/voice";
 import { CLOCK_MIN_SECONDS, CLOCK_WORDS, TYPED_LINE, clockFace, lessApplied, lessMax } from "@shared/training-clock";
 import { useMe } from "@/api/queries";
+import { hasTrain } from "@/navigation";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { fetchFeedNow, logTraining, refreshFree, useFeed, useFreeYou } from "@/api/free";
 import { Avatar } from "@/Avatar";
@@ -291,6 +292,32 @@ function useLeave() {
 
 // ---- the clock -------------------------------------------------------------
 
+// Strive Pro on the clock: the drill bank, one tap away, to watch a drill
+// while the clock runs. Back returns here and the clock never stops.
+function EliteDrills() {
+  const router = useRouter();
+  return (
+    <Press
+      onPress={() => {
+        tick();
+        router.push("/drills" as Href);
+      }}
+      style={styles.eliteDrills}
+      accessibilityRole="button"
+      accessibilityLabel={`${CLOCK_WORDS.drills}. ${CLOCK_WORDS.drillsSmall}`}
+    >
+      <Icon name="grid" size={20} />
+      <View style={{ flex: 1 }}>
+        <Label>{CLOCK_WORDS.drills}</Label>
+        <Body dim size={13}>
+          {CLOCK_WORDS.drillsSmall}
+        </Body>
+      </View>
+      <Icon name="chevron" size={16} stroke={color.faint} />
+    </Press>
+  );
+}
+
 function ClockPost({ go }: { go: boolean }) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -302,6 +329,8 @@ function ClockPost({ go }: { go: boolean }) {
   const [prefs] = usePrefs();
   const owner = me.data?.viewer.email ?? "";
   const gym = me.data?.free?.gym === true;
+  // Strive Pro: the drill bank is one tap from the clock
+  const pro = hasTrain(me.data?.state);
   const { clock, view } = useClockView();
   // The friends whose training today opens the moment this is posted:
   // their faces, and the one line the feed's own locked card says. Shown
@@ -715,6 +744,7 @@ function ClockPost({ go }: { go: boolean }) {
         </View>
         {cameraOff ? <CameraOff /> : null}
         {error ? <Body style={{ color: color.danger, marginTop: 12, textAlign: "center" }}>{error}</Body> : null}
+        {pro ? <EliteDrills /> : null}
         <Press onPress={stop} disabled={busy} style={[styles.link, { alignSelf: "center", marginTop: 14 }]} accessibilityLabel={CLOCK_WORDS.cancel}>
           <Label dim size={14}>
             {CLOCK_WORDS.cancel}
@@ -951,6 +981,8 @@ const styles = StyleSheet.create({
   // every digit the same width, so the clock does not shake as it counts
   face: { marginTop: 4, fontVariant: ["tabular-nums"], textTransform: "none" },
   link: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
+  // the drill bank, one tap from a running clock (Strive Pro)
+  eliteDrills: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 18, paddingHorizontal: 16, paddingVertical: 12, minHeight: 64, borderRadius: 18, backgroundColor: color.fill2 },
   less: { flexDirection: "row", gap: 10, marginTop: 10 },
   lessButton: { flex: 1, minHeight: 48, borderRadius: 16, backgroundColor: color.fill2, borderWidth: 1, borderColor: color.line, alignItems: "center", justifyContent: "center" },
   kinds: { flexDirection: "row", marginTop: 18, padding: 4, borderRadius: 16, backgroundColor: color.fill2, borderWidth: 1, borderColor: color.line },

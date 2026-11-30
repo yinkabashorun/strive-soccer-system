@@ -933,7 +933,8 @@ export function mayViewAvatar(input: Parameters<typeof mayViewProfile>[0]): bool
 // newest first. The feed's rules hold here too: a friend sees the last
 // seven days, a reported or removed post is gone.
 export const GRID_MAX = 30;
-export type GridPost = { id: string; day: string; minutes: number; kind: Kind; photoPath: string };
+// at: when it was posted (Nov 30 2026: "add dates and times to the training photos")
+export type GridPost = { id: string; day: string; at: string; minutes: number; kind: Kind; photoPath: string };
 export type GridPostView = Omit<GridPost, "photoPath"> & { photoUrl: string };
 
 export function profilePosts(rows: PostRow[], ownerId: string, viewer: PhotoViewer, today: string): GridPost[] {
@@ -941,7 +942,7 @@ export function profilePosts(rows: PostRow[], ownerId: string, viewer: PhotoView
     .filter((r) => r.profile_id === ownerId && mayViewPhoto(r, viewer, today))
     .sort((x, y) => y.created_at.localeCompare(x.created_at) || y.id.localeCompare(x.id))
     .slice(0, GRID_MAX)
-    .map((r) => ({ id: r.id, day: r.trained_on, minutes: r.minutes, kind: r.kind, photoPath: r.photo_path as string }));
+    .map((r) => ({ id: r.id, day: r.trained_on, at: r.created_at, minutes: r.minutes, kind: r.kind, photoPath: r.photo_path as string }));
 }
 
 // ---- Club crests ------------------------------------------------------------

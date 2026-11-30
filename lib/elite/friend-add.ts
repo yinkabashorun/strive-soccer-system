@@ -30,6 +30,10 @@
 // So every line names who it means ("your friend") and never says they,
 // them or their; tests/add-friend.test.ts holds it.
 
+// The add-friend button at the top of Friends (Nov 30 2026): its sheet's
+// title and first choice. The second choice is ADD_MY_CODE.
+export const ADD_FRIEND_TITLE = "Add a friend";
+export const ADD_FRIEND_LINK = "Send my link";
 export const ADD_MY_CODE = "Show my QR code";
 export const ADD_MY_CODE_DETAIL = "Standing next to a friend? Share your QR code.";
 // what the old typing route answers every call with (an older build shows it)

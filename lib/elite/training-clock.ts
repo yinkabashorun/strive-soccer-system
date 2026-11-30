@@ -147,6 +147,14 @@ export const CLOCK_WORDS = {
   typedLink: "Trained without the clock?",
   typedHead: "How long did you train?",
   overlap: "You already have training timed for then.",
+  // Strive Pro on the clock (Coach Yinka, Nov 30 2026: "after you hit start
+  // training the paid members should be able to click view strive elite
+  // drills"): the drill bank one tap from the clock, to watch while training
+  drills: "View Strive Elite drills",
+  drillsSmall: "Watch a drill, then go train it.",
+  // a drill opened while the clock runs is trained on the clock's time, so
+  // it is never started as a session of its own too (it would count twice)
+  drillsOnClock: "Your clock keeps running while you do this drill.",
 } as const;
 
 // ---- The clock is still running ------------------------------------------

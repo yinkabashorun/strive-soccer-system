@@ -11,7 +11,7 @@ import { Crest } from "@/Crest";
 import { PhotoViewer, type ViewedPhoto } from "@/PhotoViewer";
 import { Shade } from "@/Shade";
 import { cardFromProfile, openCard } from "@/card-source";
-import { levelPill, postStamp, PROFILE_BEATS } from "@/film-motion";
+import { levelPill, postFullWhen, postStamp, postWhen, PROFILE_BEATS } from "@/film-motion";
 import { useCountUp } from "@/use-count-up";
 import { Body, Eyebrow, Head, Label, MetalFill, Press, Ring } from "@/ui";
 import { color } from "@/theme";
@@ -150,7 +150,8 @@ export function ClubRow({ clubs }: { clubs: AppProfile["clubs"] }) {
   );
 }
 
-// Their training photos, newest first, three across, the time on each. A
+// Their training photos, newest first, three across, each with the day and
+// time it was posted and how long it was ("Mon, 6:42 PM" over "45m"). A
 // tap opens the photo full screen (src/PhotoViewer.tsx).
 // Only the photos the viewer may see are ever sent (today's stay locked
 // until the viewer has posted today), and when there is none to show the
@@ -165,12 +166,13 @@ export function PostGrid({ posts, first, mine, lead = false }: { posts: AppProfi
   if (posts.length === 0) return null;
   const gap = 3;
   const side = Math.floor((width - gap * 2) / 3);
+  const today = nyToday();
   const big = lead ? posts[0] : null;
   const rest = big ? posts.slice(1) : posts;
   const saidOf = (p: AppProfile["posts"][number]) => `${mine ? "Your" : `${first}'s`} ${p.kind === "gym" ? "gym" : "training"} photo, ${fmtDuration(p.minutes)}`;
   return (
     <View style={{ marginTop: 28 }}>
-      {big ? <LatestPost post={big} said={saidOf(big)} onOpen={() => setOpen({ uri: big.photoUrl, said: saidOf(big), time: fmtDuration(big.minutes), kind: big.kind, post: big })} /> : null}
+      {big ? <LatestPost post={big} said={saidOf(big)} onOpen={() => setOpen({ uri: big.photoUrl, said: saidOf(big), time: fmtDuration(big.minutes), kind: big.kind, when: postFullWhen(big.day, big.at), post: big })} /> : null}
       {rest.length ? (
         <Label dim size={12} style={[styles.section, big ? { marginTop: 26 } : null]}>
           {big ? "More training" : mine ? "Your training photos" : "Training photos"}
@@ -179,17 +181,24 @@ export function PostGrid({ posts, first, mine, lead = false }: { posts: AppProfi
       <View style={[styles.grid, { gap }]}>
         {rest.map((p) => {
           const time = fmtDuration(p.minutes);
-          const said = saidOf(p);
+          const when = postWhen(p.day, today, p.at);
+          const said = when ? `${saidOf(p)}, ${when}` : saidOf(p);
           return (
             <Press
               key={p.id}
               style={{ width: side, height: side, backgroundColor: color.fill2 }}
-              onPress={() => setOpen({ uri: p.photoUrl, said, time, kind: p.kind, post: p })}
+              onPress={() => setOpen({ uri: p.photoUrl, said, time, kind: p.kind, when: postFullWhen(p.day, p.at), post: p })}
               accessibilityRole="imagebutton"
               accessibilityLabel={`${said}. Open the photo.`}
             >
               <Image source={{ uri: p.photoUrl }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} cachePolicy="disk" />
+              <View style={styles.tileFade} pointerEvents="none" />
               <View style={styles.time}>
+                {when ? (
+                  <Label size={11} numberOfLines={1} style={styles.when}>
+                    {when}
+                  </Label>
+                ) : null}
                 <Label size={12}>{time}</Label>
               </View>
             </Press>
@@ -224,7 +233,7 @@ function LatestPost({ post, said, onOpen }: { post: AppProfile["posts"][number];
     if (!reduce) up.value = withDelay(450, withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) }));
   }, [reduce, up]);
   const rise = useAnimatedStyle(() => ({ opacity: up.value, transform: [{ translateY: (1 - up.value) * 30 }] }));
-  const stamp = postStamp(post.kind, post.day, nyToday());
+  const stamp = postStamp(post.kind, post.day, nyToday(), post.at);
   return (
     <Animated.View style={rise}>
       <Press style={styles.latest} onPress={onOpen} accessibilityRole="imagebutton" accessibilityLabel={`Latest. ${said}, ${stamp}. Open the photo.`}>
@@ -266,5 +275,8 @@ const styles = StyleSheet.create({
   latestWords: { position: "absolute", left: 16, right: 16, bottom: 12 },
   stamp: { color: color.gold, letterSpacing: 2, textTransform: "uppercase", marginBottom: 2 },
   grid: { flexDirection: "row", flexWrap: "wrap", marginTop: 12 },
-  time: { position: "absolute", left: 6, bottom: 6, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8, backgroundColor: "rgba(0,0,0,0.62)" },
+  // the day and time over how long, on a soft dark fall so both read on any photo
+  tileFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "48%", backgroundColor: "rgba(0,0,0,0.42)" },
+  time: { position: "absolute", left: 7, right: 7, bottom: 6 },
+  when: { color: "rgba(255,255,255,0.86)" },
 });

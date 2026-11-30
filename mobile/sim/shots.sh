@@ -91,6 +91,8 @@ SHOTS='
 14d-course-lessons|ok|course/general-nutrition-guide|12
 15-you|ok|you|11
 16-extra|ok|extra|11
+16b-drill-bank|ok|drills|12
+16c-bank-drill|ok|drills/b-bm4|12
 17-checkin|ok|checkin|10
 18-settings|ok|settings|10
 18b-inbox|ok|inbox|11

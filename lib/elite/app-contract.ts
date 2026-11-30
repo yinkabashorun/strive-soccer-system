@@ -105,6 +105,36 @@ export type AppNoticePrefs = { prefs: NoticePrefs };
 export type AppNoticePrefsSaved = { ok: true; prefs: NoticePrefs } | { ok: false; error: string };
 
 export type AppPickRow = { id: string; title: string; minutes: number; poster: string | null; doneBefore: boolean };
+
+// The drill bank (lib/elite/drill-bank.ts): every filmed drill, grouped by
+// area in the players' own words, warm-ups last. `fits`: the player's setup
+// allows it (a wall, a goal, the room). `trainable`: "Train this drill"
+// builds a session of it (the same rule as picking extra work); when not,
+// `why` says so in one line.
+export type AppBankDrill = {
+  id: string;
+  title: string;
+  area: string;
+  minutes: number;
+  reps: string;
+  how: string;
+  cues: string;
+  harder: string | null;
+  level: 1 | 2 | 3 | null;
+  tags: string[];
+  poster: string | null;
+  video: string | null;
+  fits: boolean;
+  trainable: boolean;
+  why: string | null;
+  doneBefore: boolean;
+};
+export type AppBankGroup = { key: string; label: string; drills: AppBankDrill[] };
+export type AppDrillBank = {
+  groups: AppBankGroup[];
+  // what we add around a drill trained on its own, said under the button
+  bookends: { skill: string; strength: string };
+};
 export type AppExtra = {
   shelves: { key: string; label: string; blurb: string }[];
   groups: { key: string; label: string; drills: AppPickRow[] }[];
@@ -125,6 +155,8 @@ export const APP_API = {
   you: "/api/app/you",
   drill: "/api/app/drill",
   extra: "/api/app/extra",
+  // the drill bank (named apart from `drill`, the one route a tick goes to)
+  bank: "/api/app/drills",
   checkin: "/api/app/checkin",
   onboarding: "/api/app/onboarding",
   firstWeek: "/api/app/first-week",

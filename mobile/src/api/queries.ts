@@ -6,6 +6,7 @@ import {
   type AppBootstrap,
   type AppCourse,
   type AppCourseList,
+  type AppDrillBank,
   type AppExtra,
   type AppFirstWeek,
   type AppInbox,
@@ -26,6 +27,7 @@ export const keys = {
   week: ["week"] as const,
   you: ["you"] as const,
   extra: ["extra"] as const,
+  drills: ["drills"] as const,
   // every Courses query starts with this, so one call refreshes them all
   courses: ["courses"] as const,
   inbox: ["inbox"] as const,
@@ -107,6 +109,19 @@ export function useCourse(slug: string | undefined) {
       const status = (error as { status?: number })?.status ?? 0;
       return status !== 401 && status !== 403 && status !== 404 && count < 2;
     },
+  });
+}
+
+// The drill bank: every filmed drill, grouped by area (lib/elite/drill-bank.ts).
+// Like the Courses library it changes when a coach edits the bank, so it is
+// drawn from the phone's copy and looked up again after five minutes.
+export function useDrillBank() {
+  const inApp = useInApp();
+  return useQuery({
+    queryKey: keys.drills,
+    queryFn: () => api<AppDrillBank>(APP_API.bank),
+    enabled: inApp,
+    staleTime: LIBRARY_STALE_MS,
   });
 }
 

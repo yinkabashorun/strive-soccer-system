@@ -456,8 +456,10 @@ export const BOARD_CAP = 10;
 export const BOARD_TITLE = "This week with your friends";
 // Friends with no friends yet (the voice guide, moment 7): the website's
 // feed and the app's Friends tab say the same two lines.
-export const FRIENDS_EMPTY_TITLE = "It hits different when the whole friend group is locked in";
-export const FRIENDS_EMPTY_LINE = "Send your link to a teammate. Accept your teammate's request, and you see each other's training every day.";
+// A player with no friends yet sees ONE card (Coach Yinka, Nov 30 2026, on
+// four boxes stacked on a new player's Friends tab): bring your teammates in.
+export const FRIENDS_EMPTY_TITLE = "Bring your squad in";
+export const FRIENDS_EMPTY_LINE = "Your feed fills up when your teammates join.";
 export const BOARD_EMPTY_LINE = "Send your link to a teammate and see who trains more this week.";
 
 export function friendsBoard(entries: BoardEntry[], meId: string, cap: number = BOARD_CAP): BoardRow[] {

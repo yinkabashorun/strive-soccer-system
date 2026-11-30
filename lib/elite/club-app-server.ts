@@ -24,7 +24,6 @@ import {
   clubRequestsFor,
   clubStartedAt,
   entriesOf,
-  friendIdsOf,
   membersOf,
   myClubsFor,
   reportedBy,
@@ -116,29 +115,28 @@ export async function appClubsFor(viewer: Viewer, today: string): Promise<AppClu
 }
 
 // This week's training photos from the club's members, by the feed's own
-// rule. Only members the viewer is friends with right now are in it (a
-// block, or a friend taken off, keeps the club and not the photos).
+// rule: the posts that are for clubs (Friends and clubs, or Clubs only).
+// The roster already leaves out anyone a block stands between.
 async function clubPhotosFor(admin: Admin, viewer: Viewer, club: MyClub, today: string): Promise<AppClubTile[]> {
   const me = viewer.profile.id;
   const memberIds = club.members.map((m) => m.id);
   const { monday } = weekOf(today);
-  const [friendIds, rows, reported] = await Promise.all([
-    friendIdsOf(admin, me),
+  const [rows, reported] = await Promise.all([
     entriesOf(admin, [...new Set([me, ...memberIds])], monday, today),
     reportedBy(admin, me),
   ]);
-  const onClub = new Set(memberIds);
   const photoViewer: PhotoViewer = {
     id: me,
     staff: false,
-    friendIds: new Set(friendIds.filter((id) => onClub.has(id))),
+    friendIds: new Set(),
+    clubmateIds: new Set(memberIds.filter((id) => id !== me)),
     // any photo the viewer posted today opens today's, as on Friends
     unlocked: postedPhotoToday(rows, me, today),
     reported,
   };
   const names = new Map(club.members.map((m) => [m.id, m.name]));
   const avatar = new Map(club.members.map((m) => [m.id, m.photo ?? null]));
-  const cards = buildFeed({ rows: rows.filter((r) => r.kind === "training"), viewer: photoViewer, names, today }).slice(0, GRID_MAX);
+  const cards = buildFeed({ rows: rows.filter((r) => r.kind === "training"), viewer: photoViewer, names, today, feed: "clubs" }).slice(0, GRID_MAX);
   const urls = await signPhotos(
     admin,
     cards.filter((c): c is OpenCard => c.state === "open").map((c) => c.photoPath)

@@ -11,7 +11,7 @@
 // With no database configured, club-teams-demo.ts stands in.
 import { createServiceClient } from "./supabase/server";
 import type { Viewer } from "./session";
-import { avatarsOf, blocksWith, clubIdsOf, friendIdsOf, namesOf, type Admin } from "./tracker-server";
+import { avatarsOf, blocksWith, clubIdsOf, namesOf, type Admin } from "./tracker-server";
 import { demoMyClubs, demoMyPhoto, demoPhotoOf } from "./tracker-demo";
 import { DEMO_BIRTHS, DEMO_ENTRY, DEMO_EVENT, DEMO_RECORDS, DEMO_TEAM_CLUBS, demoPlans, demoRecordLabel } from "./club-teams-demo";
 import {
@@ -628,7 +628,8 @@ export async function teamAsksFor(viewer: Viewer, today: string): Promise<TeamAs
 export type Teammate = { id: string; name: string; initials: string; photo: string | null };
 
 // Everyone on the viewer's clubs, never across a block, each once. A photo
-// only where the viewer may see one (friends, the same rule as a club page).
+// for each (clubmates see each other's photo: mayViewAvatar, the same rule
+// as a club page).
 export async function teammatesFor(viewer: Viewer): Promise<Teammate[]> {
   if (viewer.demo || !createServiceClient()) {
     const seen = new Map<string, Teammate>();
@@ -649,9 +650,7 @@ export async function teammatesFor(viewer: Viewer): Promise<Teammate[]> {
   const blocks = await blocksWith(admin, me, ids);
   const blocked = new Set(blocks.flatMap((b) => [b.blocker, b.blocked]));
   const ok = ids.filter((x) => !blocked.has(x));
-  const [names, friends] = await Promise.all([namesOf(admin, ok), friendIdsOf(admin, me)]);
-  const friendSet = new Set(friends);
-  const photos = await avatarsOf(admin, ok.filter((x) => friendSet.has(x)));
+  const [names, photos] = await Promise.all([namesOf(admin, ok), avatarsOf(admin, ok)]);
   return ok
     .map((id) => {
       const name = names.get(id) ?? "A teammate";
@@ -824,9 +823,8 @@ export async function entryFor(viewer: Viewer, eventId: string, clubId: string):
   const blocks = staff ? [] : await blocksWith(admin, me, memberIds.filter((x) => x !== me));
   const hidden = new Set(blocks.flatMap((b) => [b.blocker, b.blocked]).filter((x) => x !== me));
   const visible = memberIds.filter((x) => !hidden.has(x));
-  const [names, friends, births] = await Promise.all([
+  const [names, births] = await Promise.all([
     namesOf(admin, visible),
-    staff ? Promise.resolve([] as string[]) : friendIdsOf(admin, me),
     admin.from("elite_trackers").select("profile_id, birth_month, birth_year").in("profile_id", visible),
   ]);
   const birthOf = new Map(
@@ -835,8 +833,9 @@ export async function entryFor(viewer: Viewer, eventId: string, clubId: string):
       b.birth_month && b.birth_year ? { month: b.birth_month, year: b.birth_year } : null,
     ])
   );
-  const friendSet = new Set(friends);
-  const photos = await avatarsOf(admin, visible.filter((x) => staff || x === me || friendSet.has(x)));
+  // everyone here is a clubmate of the viewer (or the viewer is a coach):
+  // the same rule as a club page (mayViewAvatar)
+  const photos = await avatarsOf(admin, visible);
 
   // who is already on another club's roster for this event
   const { data: elsewhere } = await admin.from("elite_event_roster").select("profile_id, entry_id").eq("event_id", eventId).in("profile_id", visible);

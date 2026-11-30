@@ -10,6 +10,8 @@ import type {
   AppExtra,
   AppFeedCard,
   AppFreeFeed,
+  AppOpenCard,
+  AppFriends,
   AppFreePlan,
   AppFreeWeek,
   AppFreeYou,
@@ -39,7 +41,7 @@ import { clubRequestSentLine } from "@shared/tracker";
 import type { AppDoorAnswer, AppEmailAnswer } from "@shared/app-contract";
 import { CONFIRM_COPY, cleanCode, cleanEmail } from "@shared/email-confirm";
 import { clubAskLine, friendRequestLine, requestSentLine } from "@shared/tracker";
-import { ADD_ALREADY, ADD_NOT_FOUND, ADD_SELF, usernameToFind, type FriendAddAnswer } from "@shared/friend-add";
+
 import { INVITE_NOT_ONE, inviteFromParams, type AppInvite } from "@shared/friend-link";
 
 // The example player the screens are drawn with for review screenshots
@@ -704,6 +706,21 @@ const FRIENDS = [
   { id: "f-nico", name: "Nico A.", first: "Nico", initials: "NA", photo: m("/drills/posters/two-touch-ball-mastery-v1.jpg"), minutes: 150, today: 45 },
   { id: "f-jalen", name: "Jalen T.", first: "Jalen", initials: "JT", photo: m("/drills/posters/speed-kneel-and-drive.jpg"), minutes: 90, today: 0 },
 ] as const;
+// A CLUBMATE WHO IS NOT A FRIEND (joining a club makes no friends, Nov 30
+// 2026): Kai trains with Marcus at Renegados FC, so his posts are in the
+// Clubs feed, and he is never found by the search for friends.
+const KAI = { id: "f-kai", name: "Kai M.", first: "Kai", initials: "KM", photo: m("/drills/posters/plyo-broad-jumps.jpg") } as const;
+// Marcus's clubs in his own order: Renegados FC first (fixtures-clubs.ts)
+const FIRST_CLUB = "Renegados FC";
+
+// Search your friends: Marcus's three friends, and nobody else.
+function fixtureFriends(): AppFriends {
+  const l = now();
+  if (l.alone) return { friends: [] };
+  return {
+    friends: FRIENDS.map((f) => ({ id: f.id, name: f.name, initials: f.initials, username: `${f.first.toLowerCase()}.${f.name.slice(-2, -1).toLowerCase()}`, photo: f.photo })),
+  };
+}
 const MY_WEEK_MINUTES = 120;
 const POST_MINUTES = 45;
 const TARGET = 240;
@@ -728,7 +745,8 @@ export const FIXTURE_OFFER: Omit<AppOffer, "later"> = {
 
 function fixtureFeed(): AppFreeFeed {
   const l = now();
-  const open = (id: string, f: (typeof FRIENDS)[number], day: string, ago: string, minutes: number, file: string, caption: string | null, props: number): AppFeedCard => ({
+  type Who = { id: string; name: string; first: string; initials: string; photo: string };
+  const open = (id: string, f: Who, day: string, ago: string, minutes: number, file: string, caption: string | null, props: number): AppOpenCard => ({
     state: "open",
     id,
     ownerId: f.id,
@@ -755,13 +773,17 @@ function fixtureFeed(): AppFreeFeed {
     timed: true,
     startPhotoUrl: m("/drills/posters/two-touch-ball-mastery-v1.jpg"),
   });
+  // the player's own post: in both feeds (it is for friends and clubs), its
+  // time counted for his first club this week (tracker.ts clubTimeLine)
+  const mine: AppOpenCard = {
+    state: "open", id: "p-me", ownerId: "me", mine: true, name: "You", first: "You", initials: "MB", kind: "training", minutes: POST_MINUTES,
+    caption: "Weak foot only.", day: "2026-11-24", photoUrl: m("/drills/posters/weak-foot-tap-pull-push.jpg"), ago: "Just now", props: 0, propped: false, together: null, starred: false, photo: ME_PHOTO,
+    timed: true, startPhotoUrl: m("/drills/posters/weak-foot-outside-pull-inside-pull.jpg"), audience: "all",
+    ...(l.alone ? {} : { clubLine: `+${POST_MINUTES}m for ${FIRST_CLUB} this week` }),
+  };
   const today: AppFeedCard[] = l.posted
     ? [
-        {
-          state: "open", id: "p-me", ownerId: "me", mine: true, name: "You", first: "You", initials: "MB", kind: "training", minutes: POST_MINUTES,
-          caption: "Weak foot only.", day: "2026-11-24", photoUrl: m("/drills/posters/weak-foot-tap-pull-push.jpg"), ago: "Just now", props: 0, propped: false, together: null, starred: false, photo: ME_PHOTO,
-          timed: true, startPhotoUrl: m("/drills/posters/weak-foot-outside-pull-inside-pull.jpg"),
-        },
+        mine,
         open("p-diego", FRIENDS[0], "2026-11-24", "42 min ago", 75, "wall-pass-touch-stepover", "Wall work before school.", 5),
         open("p-nico", FRIENDS[1], "2026-11-24", "2h ago", 45, "l-turn-roll-touch", null, 1),
       ]
@@ -785,6 +807,9 @@ function fixtureFeed(): AppFreeFeed {
       friendCount: 0,
       friendsToday: 0,
       cards: mineOnly,
+      // no club yet either: the Clubs feed says where clubs are
+      clubCards: [],
+      clubCount: 0,
       requests: [],
       week: { minutes: weekMinutes, target: TARGET, percent: Math.round((weekMinutes / TARGET) * 100) },
       invite: "https://thestriveapp.com/join?ref=EXAMPLE2",
@@ -805,6 +830,15 @@ function fixtureFeed(): AppFreeFeed {
       open("p-jalen-y", FRIENDS[2], "2026-11-23", "Yesterday", 60, "speed-zigzag-sprint", "Sprints at the park.", 3),
       open("p-diego-y", FRIENDS[0], "2026-11-23", "Yesterday", 60, "juggling-thighs-high", null, 1),
     ],
+    // THE CLUBS FEED: clubmates' posts, each saying the club (Kai is not a
+    // friend; Diego is both, and his post is for friends and clubs)
+    clubCards: [
+      ...(l.posted ? [{ ...mine, club: FIRST_CLUB }] : []),
+      { ...open("p-kai", KAI, "2026-11-24", "18 min ago", 50, "speed-the-cross", "Cone work after school.", 2), club: FIRST_CLUB },
+      { ...open("p-diego", FRIENDS[0], "2026-11-24", "42 min ago", 75, "wall-pass-touch-stepover", "Wall work before school.", 5), club: FIRST_CLUB },
+      { ...open("p-kai-y", KAI, "2026-11-23", "Yesterday", 35, "plyo-lateral-hops", null, 0), club: FIRST_CLUB },
+    ],
+    clubCount: 3,
     requests: l.posted ? [] : [{ id: "r-kai", name: "Kai M.", initials: "KM" }],
     week: { minutes, target: TARGET, percent: Math.round((minutes / TARGET) * 100) },
     invite: "https://thestriveapp.com/join?ref=EXAMPLE2",
@@ -1068,16 +1102,9 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
   }
   // THE DOOR: any code of the right shape is taken as a club's, and the
   // example account goes straight to the free app (the quiz waits)
-  // ADD A FRIEND by their exact @username (app/friend/add.tsx): the example
-  // knows three names. Marcus's own, a friend he already has, and one
-  // player who is sent a request; any other is a username nobody has.
-  if (at === "friend/ask") {
-    const name = usernameToFind((body as { username?: unknown } | null)?.username);
-    if (name === "marcus.b") return { ok: false, error: ADD_SELF } satisfies FriendAddAnswer;
-    if (name === "diego.r9") return { ok: false, error: ADD_ALREADY } satisfies FriendAddAnswer;
-    if (name === "kai.m") return { ok: true, result: "sent", line: requestSentLine("Kai M.") } satisfies FriendAddAnswer;
-    return { ok: false, error: ADD_NOT_FOUND } satisfies FriendAddAnswer;
-  }
+  // SEARCH YOUR FRIENDS (app/search.tsx): Marcus's three friends, and
+  // nobody else (Kai is a clubmate, not a friend, so he is never found)
+  if (at === "friends") return fixtureFriends();
   // AN INVITE LINK, before anything is sent (app/friend/link.tsx): who it
   // is from. A club's link is the example club; anything else a teammate.
   if (at.startsWith("code?")) {

@@ -9,6 +9,7 @@ import {
   FREE_WEEK,
   GYM_REFUSED_MESSAGE,
   POST_REFUSED_PHOTO,
+  cleanAudience,
   cleanCaption,
   cleanJpeg,
   cleanKind,
@@ -21,7 +22,7 @@ import { nyDayOf, saveClockPost } from "@/lib/elite/training-clock-server";
 // finish photo, and the phone's own times for both. The server works out
 // how long it counts; no length is ever sent. The account, the day and
 // both paths come from the server, never from the form.
-//   POST multipart { start, finish, started, ended, sent, kind, caption?, less? }
+//   POST multipart { start, finish, started, ended, sent, kind, caption?, less?, audience? }
 //     -> { ok, id, minutes } | { ok: false, error, reason? }
 // Both photos are checked the way a post's photo is: a whole JPEG of a real
 // size, with where and when it was taken removed.
@@ -53,6 +54,9 @@ export const POST = appRoute({ name: "free-clock-finish", access: "free_app", li
   if (!mayLog(kind, tracker.grade)) return no(GYM_REFUSED_MESSAGE, 403);
   if (isOffensive(form.get("caption"))) return no(OFFENSIVE_MESSAGE, 400);
   const caption = cleanCaption(form.get("caption"));
+  // who sees it (096): absent (an older build) is Friends and clubs
+  const audience = cleanAudience(form.get("audience"));
+  if (audience === null) return no("That clock could not be read.", 400);
 
   const [startPhoto, finishPhoto] = await Promise.all([jpegOf(form.get("start")), jpegOf(form.get("finish"))]);
   if (startPhoto === "big" || finishPhoto === "big") return no("That photo is too big. Take another one.", 413);
@@ -62,6 +66,7 @@ export const POST = appRoute({ name: "free-clock-finish", access: "free_app", li
     profileId: viewer.profile.id,
     kind,
     caption,
+    audience,
     startPhoto,
     finishPhoto,
     times,
@@ -83,7 +88,7 @@ export const POST = appRoute({ name: "free-clock-finish", access: "free_app", li
     // a friend this training just put them in front of hears "just passed
     // you", and only that. Training only: gym is on no board.
     const passed = kind === "training" ? await noticeFriendPassed({ posterId: viewer.profile.id, entryId: saved.id, today }).catch(() => []) : [];
-    await noticeFriendPost(viewer.profile.id, today, passed, { kind, minutes: saved.minutes, timed: true }).catch(() => 0);
+    await noticeFriendPost(viewer.profile.id, today, passed, { kind, minutes: saved.minutes, timed: true, audience }).catch(() => 0);
     await countTeammate(viewer.profile.id).catch(() => undefined);
   }
   revalidatePath(FREE_HOME);

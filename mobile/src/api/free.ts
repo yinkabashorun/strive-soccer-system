@@ -9,6 +9,7 @@ import {
   type AppFreePlan,
   type AppFreeWeek,
   type AppFreeYou,
+  type AppFriends,
   type AppJoinOpen,
   type AppOffer,
   type AppProfile,
@@ -18,7 +19,7 @@ import type { FreeAnswers } from "@shared/free-intake";
 import type { Kind } from "@shared/tracker";
 import type { Multipart } from "@shared/upload-body";
 import type { AppWeekCard } from "@shared/app-contract";
-import type { FriendAddAnswer } from "@shared/friend-add";
+
 import { inviteAsTyped, type AppInvite, type AskedInvite } from "@shared/friend-link";
 import { ApiError, api } from "./client";
 import { keys, useMe } from "./queries";
@@ -37,6 +38,7 @@ export const freeKeys = {
   profiles: ["free", "profile"] as const,
   profile: (id: string) => ["free", "profile", id] as const,
   blocked: ["free", "blocked"] as const,
+  friends: ["free", "friends"] as const,
   invite: (code: string, kind: string | null) => ["free", "invite", code, kind] as const,
 };
 
@@ -150,9 +152,13 @@ export const removeFriend = (id: string) => api<Ok>(appProfilePath(id), { method
 export const reportProfile = (id: string, what: "photo" | "line") => api<Ok>(appProfilePath(id), { method: "POST", body: { do: what === "photo" ? "report_photo" : "report_line" } });
 export const unblockPlayer = (id: string) => api<Ok>(APP_API.freeBlocked, { method: "POST", body: { id } });
 export const answerFriend = (id: string, accept: boolean) => api<Ok>(APP_API.freeFriend, { method: "POST", body: { id, accept } });
-// Add a friend by their EXACT @username (app/friend/add.tsx): that one
-// player is sent a request to accept. Never a search.
-export const askFriend = (username: string) => api<FriendAddAnswer>(APP_API.freeFriendAsk, { method: "POST", body: { username } });
+// SEARCH YOUR FRIENDS (app/search.tsx): the player's accepted friends, and
+// nobody else; who matches what was typed is decided on the phone
+// (lib/elite/people-search.ts). New people come in by link only.
+export function useFriends() {
+  const free = useIsFree("ready");
+  return useQuery({ queryKey: freeKeys.friends, queryFn: () => api<AppFriends>(APP_API.freeFriends), enabled: free, staleTime: 30_000 });
+}
 // An invite link a player opened (app/friend/link.tsx): who it is from,
 // read before anything is sent. A link that is no invite is an answer,
 // not a failure to try again.

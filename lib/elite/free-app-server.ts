@@ -30,7 +30,10 @@ import {
 } from "./offer";
 import {
   auraLogsOf,
+  avatarsOf,
   feedFor,
+  friendIdsOf,
+  namesOf,
   firstDaysFacts,
   friendRequestsFor,
   friendsWeekFor,
@@ -53,6 +56,7 @@ import {
   dayLabel,
   firstNameOf,
   friendsBoard,
+  initialsOf,
   gymThisWeekLine,
   joinLink,
   longDayLabel,
@@ -68,7 +72,9 @@ import {
   weekStrip,
   type Season,
 } from "./tracker";
-import type { AppBlocked, AppFeedCard, AppFreeFeed, AppFreePlan, AppFreeWeek, AppFreeYou, AppOffer, AppProfile } from "./app-contract";
+import type { AppBlocked, AppFeedCard, AppFreeFeed, AppFreePlan, AppFreeWeek, AppFreeYou, AppFriends, AppOffer, AppProfile } from "./app-contract";
+import { usernamesOf } from "./account-profile-server";
+import { demoFriends } from "./tracker-demo";
 import { hasWeekToShare, weekCard, type WeekCard } from "./week-card";
 import { shareText } from "./share-link";
 import { shareLinkFor } from "./share-link-server";
@@ -150,6 +156,8 @@ export async function freeFeedFor(viewer: Viewer, tracker: Tracker, today: strin
     friendCount: feed.friendCount,
     friendsToday: feed.friendsToday,
     cards,
+    clubCards: feed.clubCards,
+    clubCount: feed.clubCount,
     requests,
     week: { minutes: week.minutes, target: week.target, percent: week.percent },
     invite: joinLink(APP_URL, tracker.referral_code),
@@ -297,4 +305,29 @@ export async function appProfileFor(viewer: Viewer, target: string, today: strin
 // The players the caller has blocked, so a block can be taken back.
 export async function appBlockedFor(viewer: Viewer): Promise<AppBlocked> {
   return { blocked: await blockedFor(viewer) };
+}
+
+// SEARCH YOUR FRIENDS (people-search.ts): the caller's ACCEPTED friends
+// and nobody else, each with the name everyone sees, @username and photo.
+// A friend is someone the caller already sees (mayViewAvatar), so nothing
+// here reaches past what their profile already shows the caller.
+export async function appFriendsFor(viewer: Viewer): Promise<AppFriends> {
+  if (viewer.demo) {
+    return {
+      friends: demoFriends().map((f) => ({ id: f.id, name: f.name, initials: initialsOf(f.name), username: null, photo: f.photo ?? null })),
+    };
+  }
+  const admin = createServiceClient();
+  if (!admin) return { friends: [] };
+  const ids = await friendIdsOf(admin, viewer.profile.id);
+  if (ids.length === 0) return { friends: [] };
+  const [names, usernames, photos] = await Promise.all([namesOf(admin, ids), usernamesOf(admin, ids), avatarsOf(admin, ids)]);
+  return {
+    friends: ids
+      .map((id) => {
+        const name = names.get(id) ?? "A teammate";
+        return { id, name, initials: initialsOf(name), username: usernames.get(id) ?? null, photo: photos.get(id) ?? null };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  };
 }

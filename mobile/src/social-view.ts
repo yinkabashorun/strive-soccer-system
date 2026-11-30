@@ -1,5 +1,6 @@
 import { SESSION_FALLBACK_MINUTES, landedLines, sessionMinutes, sessionsToBeat } from "@shared/standing";
-import { raceShare } from "@shared/tracker";
+import { raceShare, type Audience, type FeedKind } from "@shared/tracker";
+import type { Squad } from "@shared/squad-pass";
 import { pickLine } from "@shared/voice";
 
 // The small rules behind the social half's pictures (Nov 24 2026: Friends,
@@ -201,9 +202,50 @@ export const DOUBLE_TAP_MS = 300;
 // Under your own post: what your friends gave it.
 // `alone`: no friends yet, so nobody else sees the post; it never says
 // friends can see it (build 13 said so to a player with no friends).
-export function ownPropsLine(count: number, alone = false): string {
-  if (count <= 0) return alone ? "Add a friend to share your training." : "Your friends can see it now.";
-  return count === 1 ? "Props from 1 friend" : `Props from ${count} friends`;
+// Under your own post: who can see it now (by who it is for, and whether
+// you have friends and clubs to see it), then the props once they come.
+export function ownPropsLine(count: number, alone = false, audience: Audience = "all", clubs = false): string {
+  if (count > 0) return count === 1 ? "Props from 1 friend" : `Props from ${count} friends`;
+  const friends = audience !== "clubs" && !alone;
+  const club = audience !== "friends" && clubs;
+  if (friends && club) return "Your friends and your clubs can see it now.";
+  if (friends) return "Your friends can see it now.";
+  if (club) return "Your clubs can see it now.";
+  return audience === "clubs" ? "Join a club to share your training." : "Add a friend to share your training.";
+}
+
+// THE TWO FEEDS (Nov 30 2026): what the phone kept as the last feed chosen,
+// read back strictly; anything else is Friends.
+export function cleanFeedTab(raw: unknown): FeedKind {
+  return raw === "clubs" ? "clubs" : "friends";
+}
+
+// After a post the player lands on the feed it is in: Clubs only lands on
+// Clubs, anything else on Friends.
+export function landingTab(audience: Audience): FeedKind {
+  return audience === "clubs" ? "clubs" : "friends";
+}
+
+// THE QUIETER INVITE (Nov 30 2026: no new screen, nothing pops up).
+//
+// With one or two friends the squad card is one row under the feed, not a
+// card: "Bring 2 more teammates" with Send my link. Null when the full card
+// is the right one (no friends yet, three or more friends, an earned month
+// waiting or running, or nothing left to earn).
+export function squadRow(squad: Squad | null | undefined, friendCount: number): string | null {
+  if (!squad || friendCount < 1 || friendCount > 2) return null;
+  if (squad.ready > 0 || squad.runningUntil || !squad.canEarnMore) return null;
+  const open = squad.slots.filter((s) => s.state !== "trained").length;
+  if (open <= 0) return null;
+  return open === 1 ? "Bring 1 more teammate" : `Bring ${open} more teammates`;
+}
+
+// Right after a player's FIRST post: one quiet line under it, shown once
+// ever on this phone. `ownPosts`: the player's own posts in the feed.
+export const FIRST_POST_INVITE = "Show your squad.";
+export const FIRST_POST_INVITE_LINK = "Send my link.";
+export function firstPostInvite(i: { justPosted: boolean; seen: boolean; ownPosts: number }): boolean {
+  return i.justPosted && !i.seen && i.ownPosts === 1;
 }
 
 // Props on a post as the screen shows them (src/use-props.ts).

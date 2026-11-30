@@ -72,8 +72,8 @@ export function ClubsAdmin({
     <section className="mt-8">
       <h2 className="font-display text-2xl font-black uppercase tracking-tight">Clubs</h2>
       <p className="mt-1 max-w-2xl text-sm text-white/60">
-        Any free player can start a club and join up to three. Joining a club makes a player friends with everyone in
-        it. Make the 5v5 clubs here and hand out each link.
+        Any free player can start a club and join up to three. Joining a club makes no friends: clubmates see each
+        other&apos;s training in the Clubs feed. Make the 5v5 clubs here and hand out each link.
       </p>
 
       {reports.length > 0 && (

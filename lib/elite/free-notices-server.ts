@@ -13,7 +13,7 @@ import { everyRow } from "./supabase/every-row";
 import { champsDue, champsOf, lastMonday, matchupMonday, type MatchupRow } from "./club-matchups";
 import { claimOutcome, maySend } from "./announce";
 import { blocksWith, friendIdsOf, namesOf, type Admin } from "./tracker-server";
-import { weekOf } from "./tracker";
+import { DEFAULT_AUDIENCE, reachesFriends, weekOf, type Audience } from "./tracker";
 import { TYPED } from "./training-clock";
 import { passedBy } from "./standing";
 import { planById, teamRowsOf } from "./club-teams-server";
@@ -72,7 +72,9 @@ async function withDevices(admin: Admin, ids: string[]): Promise<Set<string>> {
 // countsOnBoards).
 // `entryId`: the entry, when its minutes are not at hand (a finished
 // session's photo), read from the row.
-export type PostFacts = { kind: "training" | "gym"; minutes: number; timed: boolean; entryId?: string };
+// `audience`: who the post is for (096). A post for clubs only is not for
+// friends, so no friend hears about it (they could not open it).
+export type PostFacts = { kind: "training" | "gym"; minutes: number; timed: boolean; entryId?: string; audience?: Audience };
 
 // The friends board's own count for TODAY: timed training (never gym, never
 // a typed length), the same rows the board adds up. Empty when it cannot be
@@ -115,6 +117,7 @@ export async function noticeFriendPost(
   skip: readonly string[] = [],
   post: PostFacts = { kind: "training", minutes: 0, timed: false }
 ): Promise<number> {
+  if (!reachesFriends(post.audience ?? DEFAULT_AUDIENCE)) return 0;
   const admin = ready();
   if (!admin) return 0;
   const friends = await friendIdsOf(admin, posterId);

@@ -3,7 +3,7 @@ import { AppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImageManipulator from "expo-image-manipulator";
 import { APP_API } from "@shared/app-contract";
-import { POST_REFUSED_PHOTO, fitWithin, type Kind } from "@shared/tracker";
+import { DEFAULT_AUDIENCE, POST_REFUSED_PHOTO, fitWithin, type Audience, type Kind } from "@shared/tracker";
 import { CLOCK_PHOTO_MAX_BYTES, CLOCK_PHOTO_STEPS, CLOCK_WORDS } from "@shared/training-clock";
 import { base64ToBytes, filesForm } from "@shared/upload-body";
 import { ApiError, api } from "./api/client";
@@ -238,10 +238,10 @@ async function settleSent(startedMs: number, out: ClockSent): Promise<void> {
 // Post it: both photos and the phone's times in one request. The server
 // works out how long it counts. What the player chose is stored FIRST, so
 // with no signal the post is kept exactly as it is and sends itself later.
-export async function sendClock(kind: Kind, caption: string, less: number): Promise<ClockSent> {
+export async function sendClock(kind: Kind, caption: string, less: number, audience: Audience = DEFAULT_AUDIENCE): Promise<ClockSent> {
   if (!clock || !clock.finish) return { ok: false, final: true, reason: null, message: "There is no training to post." };
   if (sending) return { ok: false, final: false, reason: null, message: CLOCK_WORDS.kept };
-  const post: Pending = { kind, caption: caption.trim(), less };
+  const post: Pending = { kind, caption: caption.trim(), less, audience };
   await keep({ ...clock, post });
   const c = clock;
   sending = true;

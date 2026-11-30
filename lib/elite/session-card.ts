@@ -190,10 +190,19 @@ export function cardSaid(f: CardFace): string {
 // A NEW POST (app/post.tsx), his two buttons, in his order:
 //   "Share to feed"                the post goes up, the card is saved to Photos
 //   "Share to feed and Instagram"  the same, then Instagram opens with the card
-// The second shows only when Instagram is on the phone.
+// The second shows only when Instagram is on the phone AND the switch below
+// is on.
+//
+// HELD OFF (Coach Yinka, Nov 30 2026: "hold off on the share to instagram
+// part for now to make room", for the "Who sees it" row): the second button
+// is not shown on a new post. Its path is kept whole (toInstagram,
+// src/card-share.ts); this one switch brings it back. A card made later
+// from a post (app/card.tsx, cardButtons) keeps its own "Share to
+// Instagram": that is a different button, on a different screen.
+export const POST_INSTAGRAM_BUTTON = false;
 export type ShareButton = "feed" | "feedInstagram";
 export function shareButtons(input: { instagram: boolean }): ShareButton[] {
-  return input.instagram ? ["feed", "feedInstagram"] : ["feed"];
+  return input.instagram && POST_INSTAGRAM_BUTTON ? ["feed", "feedInstagram"] : ["feed"];
 }
 
 // Does this button send the card on to Instagram once the post is up and

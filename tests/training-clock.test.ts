@@ -364,7 +364,7 @@ describe("the iPhone app", () => {
     expect(addTyped).toContain("logTraining(minutes, kind)");
     // and the clock's post sends no length at all
     expect(code("mobile/src/clock-core.ts")).toMatch(
-      /return \{\s*started: String\(c\.start\.atMs\),\s*ended: String\(c\.finish\.atMs\),\s*sent: String\(sentMs\),\s*kind: p\.kind,\s*caption: p\.caption\.trim\(\),\s*less: String\(p\.less\),\s*\};/
+      /return \{\s*started: String\(c\.start\.atMs\),\s*ended: String\(c\.finish\.atMs\),\s*sent: String\(sentMs\),\s*kind: p\.kind,\s*caption: p\.caption\.trim\(\),\s*less: String\(p\.less\),\s*audience: p\.audience \?\? DEFAULT_AUDIENCE,\s*\};/
     );
   });
 

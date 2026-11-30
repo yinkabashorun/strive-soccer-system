@@ -13,6 +13,7 @@ import {
   cardButtons,
   instagramWay,
   shareButtons,
+  POST_INSTAGRAM_BUTTON,
   cardCapture,
   cardFace,
   cardKey,
@@ -207,8 +208,15 @@ describe("the buttons", () => {
   const card = code("mobile/app/card.tsx");
 
   it("a new post has his two, in his order: Share to feed, then Share to feed and Instagram when Instagram is on the phone", () => {
-    expect(shareButtons({ instagram: true })).toEqual(["feed", "feedInstagram"]);
+    // HELD OFF (Coach Yinka, Nov 30 2026: "hold off on the share to instagram
+    // part for now to make room"): one switch keeps the second button off a
+    // new post; the path itself is kept whole and comes back with the switch
+    expect(POST_INSTAGRAM_BUTTON).toBe(false);
+    expect(shareButtons({ instagram: true })).toEqual(["feed"]);
     expect(shareButtons({ instagram: false })).toEqual(["feed"]);
+    expect(code("lib/elite/session-card.ts")).toContain('return input.instagram && POST_INSTAGRAM_BUTTON ? ["feed", "feedInstagram"] : ["feed"];');
+    // a card made later from a post keeps its own Share to Instagram
+    expect(cardButtons({ instagram: true })).toContain("instagram");
     expect([CARD_WORDS.shareFeed, CARD_WORDS.shareFeedInstagram]).toEqual(["Share to feed", "Share to feed and Instagram"]);
     // both post screens (the clock's post, a finished session's photo) show them in the footer, which rides on the keyboard
     expect(post.match(/<ShareButtons instagram=\{instagram\} busy=\{busy\} going=\{going\} onShare=/g)?.length).toBe(2);
@@ -221,7 +229,7 @@ describe("the buttons", () => {
     // THE CLOCK'S POST: the post goes up, and only then is the card's picture
     // made, from the card on this screen, with the minutes the server counted
     const clock = post.slice(post.indexOf("async function post(button: ShareButton)"), post.indexOf("async function addTyped()"));
-    const sent = clock.indexOf("await sendClock(kind, caption, less)");
+    const sent = clock.indexOf("await sendClock(kind, caption, less, audience)");
     const shared = clock.indexOf("await shareCard({ view: cardRef, photoKey: `clock:${snap.startedMs}`, quoteId, line: caption, instagram: toInstagram(button) })");
     expect(sent).toBeGreaterThan(-1);
     expect(shared).toBeGreaterThan(sent);
@@ -234,7 +242,7 @@ describe("the buttons", () => {
     expect(clock).toContain("if (snap && res.minutes > 0 && (drawn.current || FIXTURES)) {");
     // A FINISHED SESSION'S PHOTO: the same order, with the session's own minutes read back from the feed
     const session = post.slice(post.indexOf("async function send(button: ShareButton)"));
-    const up = session.indexOf("await postTraining({ photo, session, caption })");
+    const up = session.indexOf("await postTraining({ photo, session, caption, audience })");
     const made = session.indexOf("await shareCard({ view: cardRef, photoKey: `post:${post.id}`, quoteId, line: caption, instagram: toInstagram(button) })");
     expect(up).toBeGreaterThan(-1);
     expect(made).toBeGreaterThan(up);
@@ -255,20 +263,21 @@ describe("the buttons", () => {
     // WHAT GOES ON THE CARD SITS RIGHT UNDER IT, in one card, before anything
     // else on the page: the simulator's first picture of this screen had "Add
     // a quote" below the two buttons, out of sight (run #60, Nov 28 2026)
-    expect(ready).toMatch(/<Card style=\{\{ marginTop: 16, padding: 0 \}\}>\s*<Note value=\{caption\} onChange=\{setCaption\} \/>\s*<Hairline \/>\s*<QuoteRow quoteId=\{quoteId\} onPick=\{setQuoteId\} \/>\s*<\/Card>/);
+    // and who sees it, the last row of the same card (Nov 30 2026), for a player in a club
+    expect(ready).toMatch(/<Card style=\{\{ marginTop: 16, padding: 0 \}\}>\s*<Note value=\{caption\} onChange=\{setCaption\} \/>\s*<Hairline \/>\s*<QuoteRow quoteId=\{quoteId\} onPick=\{setQuoteId\} \/>\s*\{inClub \? \(\s*<>\s*<Hairline \/>\s*<AudienceRow audience=\{audience\} onPick=\{setAudience\} \/>\s*<\/>\s*\) : null\}\s*<\/Card>/);
     const at = (x: string) => ready.indexOf(x);
     expect(at("<ScaledCard")).toBeGreaterThan(-1);
     expect(at("<ScaledCard")).toBeLessThan(at("<Note value="));
-    for (const later of ["{gym ? <Kinds", "{lessOpen ?", "{CLOCK_WORDS.retake}", "<Rules />"]) {
+    for (const later of ["{gym ? <Kinds", "{lessOpen ?", "{CLOCK_WORDS.retake}", "<Rules pick={inClub} />"]) {
       expect(at(later), later).toBeGreaterThan(at("<QuoteRow quoteId="));
     }
     // a finished session's photo is laid out the same way
     const sessionScreen = post.slice(post.lastIndexOf("{made ? ("));
     expect(sessionScreen).toMatch(/<Card style=\{\{ marginTop: 16, padding: 0 \}\}>\s*<Note value=\{caption\} onChange=\{setCaption\} \/>\s*<Hairline \/>\s*<QuoteRow/);
-    expect(sessionScreen.indexOf("<QuoteRow")).toBeLessThan(sessionScreen.indexOf("<Rules />"));
+    expect(sessionScreen.indexOf("<QuoteRow")).toBeLessThan(sessionScreen.indexOf("<Rules pick={inClub} />"));
     // the note is just the box; who sees a post is said last, once per screen
     expect(post).toMatch(/function Note\([\s\S]{0,120}\) \{\s*return \(\s*<TextInput/);
-    expect(post.match(/<Rules \/>/g)?.length).toBe(2);
+    expect(post.match(/<Rules pick=\{inClub\} \/>/g)?.length).toBe(2);
     // the quote list is one piece, shared with the card screen
     expect(card).toContain("<QuoteRow");
     expect(code("mobile/src/QuoteRow.tsx")).toContain("[null, ...QUOTES].map(");

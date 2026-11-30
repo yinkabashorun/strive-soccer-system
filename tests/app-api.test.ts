@@ -270,6 +270,7 @@ vi.mock("@/lib/elite/free-app-server", () => ({
   freeYouFor: call("freeYouFor"),
   appProfileFor: call("appProfileFor"),
   appBlockedFor: call("appBlockedFor"),
+  appFriendsFor: call("appFriendsFor"),
 }));
 vi.mock("@/lib/elite/free-upgrade-server", () => ({
   startProFromFree: call("startProFromFree"),
@@ -320,14 +321,8 @@ vi.mock("@/lib/elite/club-games", async (actual) => ({
 }));
 // the door: its lookups and writes are stood in for (its rules: tests/free-door.test.ts)
 vi.mock("@/lib/elite/free-door-server", () => ({ enterDoorCode: call("enterDoorCode") }));
-// adding a friend in person: its lookups are stood in for (its rules: tests/add-friend.test.ts)
+// who an invite link is from: its lookups are stood in for (its rules: tests/add-friend.test.ts)
 vi.mock("@/lib/elite/friend-add-server", () => ({
-  askFriendByUsername: async (...args: unknown[]) => {
-    s.calls.push({ fn: "askFriendByUsername", args });
-    return args[1] === "kai.m"
-      ? { ok: true, result: "sent", line: "Request sent. You and Kai M. are friends once Kai M. accepts." }
-      : { ok: false, error: "We could not find that @username. Check the spelling." };
-  },
   inviteFor: async (...args: unknown[]) => {
     s.calls.push({ fn: "inviteFor", args });
     return { ok: true, kind: "friend", code: (args[1] as { code: string }).code, first: "Kai", initials: "KM", body: "When Kai accepts, you see each other's training and the photos you post." };
@@ -485,6 +480,7 @@ const ROUTES = {
   freeYou: () => import("@/app/api/app/free/you/route"),
   freeProfile: () => import("@/app/api/app/free/profile/[id]/route"),
   freeBlocked: () => import("@/app/api/app/free/blocked/route"),
+  freeFriends: () => import("@/app/api/app/free/friends/route"),
   courses: () => import("@/app/api/app/courses/route"),
   course: () => import("@/app/api/app/courses/[slug]/route"),
   notices: () => import("@/app/api/app/notices/route"),
@@ -561,6 +557,7 @@ const TABLE: { route: keyof typeof ROUTES; method: "GET" | "POST" | "DELETE"; ac
   { route: "freeProfile", method: "GET", access: "free_app" },
   { route: "freeProfile", method: "POST", access: "free_app" },
   { route: "freeBlocked", method: "GET", access: "free_app" },
+  { route: "freeFriends", method: "GET", access: "free_app" },
   { route: "freeBlocked", method: "POST", access: "free_app" },
   { route: "courses", method: "GET", access: "account" },
   { route: "course", method: "GET", access: "member" },
@@ -1104,59 +1101,28 @@ describe("the free app's bodies are checked first", () => {
     expect(s.calls.filter((c) => c.fn === "enterDoorCode")).toEqual([]);
   });
 
-  // ADD A FRIEND IN PERSON (Nov 26 2026). The route hands over what was
-  // typed and who is asking (from the token), and answers the one line the
-  // server function answers. A few tries a minute, a few more a day.
-  it("add a friend: the typed @username and the caller go to the one function", async () => {
+  // ADD A FRIEND BY A TYPED @USERNAME is retired (Coach Yinka, Nov 30
+  // 2026: "you can only find new people by link"). The old route answers
+  // every call with one plain line and looks nobody up.
+  it("the typed @username route refuses every call and looks nobody up", async () => {
     freeAccount();
     const h = await handler("freeFriendAsk", "POST");
-    const res = await h(req("POST", { body: { username: "kai.m", profileId: "someone-else", id: "x" } }));
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true, result: "sent", line: "Request sent. You and Kai M. are friends once Kai M. accepts." });
-    expect(s.calls[0].fn).toBe("askFriendByUsername");
-    expect((s.calls[0].args[0] as { profile: { id: string } }).profile.id).toBe("u1"); // the account comes from the token
-    expect(s.calls[0].args.slice(1)).toEqual(["kai.m"]);
-    // nobody found is a 400 with the one line the screen shows
-    const none = await h(req("POST", { body: { username: "nobody.here" } }));
-    expect(none.status).toBe(400);
-    expect(await none.json()).toEqual({ ok: false, error: "We could not find that @username. Check the spelling." });
-  });
-
-  it("add a friend: an empty box asks nothing of the server function", async () => {
-    freeAccount();
-    const h = await handler("freeFriendAsk", "POST");
-    for (const body of [{}, null, { username: "" }, { username: "   " }, { username: 12 }, { username: ["kai.m"] }]) {
+    for (const body of [{ username: "kai.m" }, {}, { username: "" }, null]) {
       const res = await h(req("POST", { body }));
-      expect(res.status).toBe(400);
-      expect(await res.json()).toEqual({ ok: false, error: "Type your friend's @username first." });
+      expect(res.status).toBe(410);
+      expect(await res.json()).toEqual({ ok: false, error: "Add a friend with your link. Send it, or show your QR code, from the Friends tab." });
     }
     expect(s.calls).toEqual([]);
   });
 
-  it("add a friend: 10 tries a minute and 30 a day per player, and a try that found nobody counts", async () => {
+  // SEARCH YOUR FRIENDS (Nov 30 2026): the caller's accepted friends only
+  it("search your friends: the caller's own friends, from the token", async () => {
     freeAccount();
-    const h = await handler("freeFriendAsk", "POST");
-    for (let i = 0; i < 10; i++) expect((await h(req("POST", { body: { username: "nobody.here" } }))).status).toBe(400);
-    expect((await h(req("POST", { body: { username: "kai.m" } }))).status).toBe(429);
-    // the next minutes: the day's own count carries on, from any network address
-    const { rateLimit } = await import("@/lib/rate-limit");
-    const realNow = Date.now;
-    try {
-      let minute = 0;
-      for (let sent = 10; sent < 30; sent++) {
-        if (sent % 10 === 0) Date.now = () => realNow() + ++minute * 61_000;
-        expect((await h(req("POST", { body: { username: "nobody.here" } }))).status, String(sent)).toBe(400);
-      }
-      Date.now = () => realNow() + ++minute * 61_000;
-      const over = await h(req("POST", { body: { username: "kai.m" } }));
-      expect(over.status).toBe(400);
-      expect(await over.json()).toEqual({ ok: false, error: "That is a lot of friend requests for one day. Send more tomorrow." });
-      expect(s.calls.filter((c) => c.fn === "askFriendByUsername")).toHaveLength(30);
-      // the day's count is this player's own: another player is not held by it
-      expect(rateLimit("app:free-friend-ask:day:someone-else", 30, 86_400_000)).toBe(true);
-    } finally {
-      Date.now = realNow;
-    }
+    const h = await handler("freeFriends", "GET");
+    const res = await h(req("GET"));
+    expect(res.status).toBe(200);
+    expect(s.calls[0].fn).toBe("appFriendsFor");
+    expect((s.calls[0].args[0] as { profile: { id: string } }).profile.id).toBe("u1");
   });
 
   it("an invite link: who it is from is read for a well-formed code only, and sends nothing", async () => {
@@ -1287,7 +1253,9 @@ describe("the free app's bodies are checked first", () => {
     expect(await ok.json()).toEqual({ ok: true, id: "c1", minutes: 45 });
     const saved = s.calls[0].args[0] as Record<string, unknown>;
     expect(s.calls[0].fn).toBe("saveClockPost");
-    expect(Object.keys(saved).sort()).toEqual(["caption", "finishPhoto", "kind", "less", "profileId", "startPhoto", "times", "weekTarget"]);
+    expect(Object.keys(saved).sort()).toEqual(["audience", "caption", "finishPhoto", "kind", "less", "profileId", "startPhoto", "times", "weekTarget"]);
+    // who sees it (096): absent (an older build) is Friends and clubs
+    expect(saved.audience).toBe("all");
     expect(saved.less).toBe(0);
     expect(saved).toMatchObject({ profileId: "u1", kind: "training", caption: "Weak foot only.", weekTarget: 240, times: { started: 1_700_000_000_000, ended: 1_700_002_700_000, sent: 1_700_002_705_000 } });
     expect(Buffer.from(saved.startPhoto as Uint8Array).includes(Buffer.from("Exif"))).toBe(false);
@@ -1295,13 +1263,18 @@ describe("the free app's bodies are checked first", () => {
     // a friend this training passed hears that, and is left out of "just posted"
     expect(s.calls.slice(1).map((c) => c.fn)).toEqual(["noticeFriendPassed", "noticeFriendPost", "countTeammate"]);
     expect(s.calls[1].args).toEqual([{ posterId: "u1", entryId: "c1", today: "2026-11-25" }]);
-    expect(s.calls[2].args).toEqual(["u1", "2026-11-25", ["u7"], { kind: "training", minutes: 45, timed: true }]);
+    expect(s.calls[2].args).toEqual(["u1", "2026-11-25", ["u7"], { kind: "training", minutes: 45, timed: true, audience: "all" }]);
 
     // "finished before I took this photo": time comes off in whole steps, or not at all
     s.calls.length = 0;
     expect((await send({ ...times, kind: "training", less: "15" }, both)).status).toBe(200);
     expect((s.calls[0].args[0] as { less: number }).less).toBe(15);
     for (const bad of ["7", "-5", "150", "lots"]) expect((await send({ ...times, kind: "training", less: bad }, both)).status, bad).toBe(400);
+    // who sees it: one of the three, or refused
+    s.calls.length = 0;
+    expect((await send({ ...times, kind: "training", audience: "clubs" }, both)).status).toBe(200);
+    expect((s.calls[0].args[0] as { audience: string }).audience).toBe("clubs");
+    expect((await send({ ...times, kind: "training", audience: "everyone" }, both)).status).toBe(400);
 
     // the same finish sent again (a retry on weak signal) says nothing twice
     s.calls.length = 0;

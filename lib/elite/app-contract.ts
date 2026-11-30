@@ -18,6 +18,7 @@ import type { InboxRow } from "./bell";
 import type { NoticePrefs } from "./notice-prefs";
 import type { FirstDays } from "./first-days";
 import type { DoorAnswer } from "./free-door";
+import type { Person } from "./people-search";
 
 export type { AppDrill, AppSession, AppWeek, AppYou, LadderRung, AreaMinutes };
 // The Courses library (lib/elite/app-courses.ts): the shelf, and one course.
@@ -194,13 +195,15 @@ export const APP_API = {
   freeReport: "/api/app/free/report",
   freeBlock: "/api/app/free/block",
   freeFriend: "/api/app/free/friend",
-  // add a friend by their exact @username (friend-add.ts)
+  // retired Nov 30 2026: new friends come in by link only (friend-add.ts)
   freeFriendAsk: "/api/app/free/friend/ask",
   freeWeek: "/api/app/free/week",
   freeWeekCard: "/api/app/free/week/card",
   freeYou: "/api/app/free/you",
   freeProfile: "/api/app/free/profile",
   freeBlocked: "/api/app/free/blocked",
+  // search your friends (people-search.ts): the caller's accepted friends only
+  freeFriends: "/api/app/free/friends",
   // clubs, in the free app
   freeClubs: "/api/app/free/clubs",
   freeClubJoin: "/api/app/free/clubs/join",
@@ -286,8 +289,15 @@ export type AppOpenCard = Omit<OpenCard, "photoPath" | "createdAt" | "startPhoto
   // the viewer's own friends who gave props, newest first, two at most
   propsBy?: PropsGiver[];
   together?: string | null;
+  // the player's own post, when its time counted for their club this week
+  // (tracker.ts clubTimeLine): "+45m for Renegados FC this week"
+  clubLine?: string | null;
 };
 export type AppFeedCard = AppOpenCard | LockedCard;
+
+// Search your friends: the caller's accepted friends, and nobody else
+// (lib/elite/people-search.ts).
+export type AppFriends = { friends: Person[] };
 
 export type AppFreeFeed = {
   date: string;
@@ -296,6 +306,11 @@ export type AppFreeFeed = {
   friendCount: number;
   friendsToday: number;
   cards: AppFeedCard[];
+  // THE CLUBS FEED (Nov 30 2026): clubmates' posts that are for clubs, each
+  // naming the club, and the player's own when it is for clubs. Absent from
+  // a server before it; the phone then shows no Clubs feed.
+  clubCards?: AppFeedCard[];
+  clubCount?: number; // the clubs the player is in
   requests: { id: string; name: string; initials: string }[];
   week: { minutes: number; target: number; percent: number };
   invite: string;

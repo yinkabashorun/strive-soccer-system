@@ -1,5 +1,5 @@
 import * as ImageManipulator from "expo-image-manipulator";
-import { POST_JPEG_QUALITY, POST_MAX_BYTES, POST_MAX_EDGE, POST_REFUSED_PHOTO, fitWithin } from "@shared/tracker";
+import { DEFAULT_AUDIENCE, POST_JPEG_QUALITY, POST_MAX_BYTES, POST_MAX_EDGE, POST_REFUSED_PHOTO, fitWithin, type Audience } from "@shared/tracker";
 import { base64ToBytes, fileForm } from "@shared/upload-body";
 import { ApiError } from "./api/client";
 import { sendPost } from "./api/free";
@@ -27,8 +27,8 @@ export type PickedPhoto = { uri: string; width: number; height: number };
 // clock, src/clock.ts, which sends its own two photos.)
 // It answers the new post's id (the training card reads the post back by
 // it, app/card.tsx), or null when the server sent none.
-export async function postTraining(input: { photo: PickedPhoto; caption: string; session: string }): Promise<string | null> {
-  const fields: Record<string, string> = { session: input.session, caption: input.caption.trim() };
+export async function postTraining(input: { photo: PickedPhoto; caption: string; session: string; audience?: Audience }): Promise<string | null> {
+  const fields: Record<string, string> = { session: input.session, caption: input.caption.trim(), audience: input.audience ?? DEFAULT_AUDIENCE };
   let bytes: Uint8Array | null = null;
   // The example build sends nothing anywhere: the picked photo is not read.
   if (FIXTURES) bytes = new Uint8Array(0);

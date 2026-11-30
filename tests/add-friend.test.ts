@@ -2,33 +2,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {
-  ADD_ALREADY,
-  ADD_BODY,
-  ADD_DAY_FULL,
-  ADD_EMPTY,
-  ADD_FIELD,
+  ADD_BY_LINK,
   ADD_MY_CODE,
-  ADD_ROW_DETAIL,
   SEND_LINK_DETAIL,
   SEND_LINK_ROW,
   ADD_MY_CODE_DETAIL,
-  ADD_NOT_FOUND,
   ADD_OFFLINE,
-  ADD_ROW,
-  ADD_SELF,
-  ADD_SEND,
-  ADD_TRIES_PER_DAY,
-  ADD_TRIES_PER_MINUTE,
-  ADD_WAITING,
   MY_CODE_BODY,
   MY_CODE_SAID,
   MY_CODE_SEND,
   MY_CODE_TITLE,
-  friendAddAnswer,
   myCodeLine,
-  usernameToFind,
-  type FriendAddFacts,
-  type RequestResult,
 } from "@/lib/elite/friend-add";
 import {
   INVITE_NOT_NOW,
@@ -45,16 +29,15 @@ import {
 } from "@/lib/elite/friend-link";
 import { APP_DOMAIN, APP_LINK_PATHS, APP_SCHEME, IOS_APP_ID } from "@/lib/elite/app-identity";
 import { DOOR_OWN_CODE, doorCodeFrom, friendShareText } from "@/lib/elite/free-door";
-import { FRIEND_REQUESTS_FULL_MESSAGE, clubLink, joinLink, requestSentLine } from "@/lib/elite/tracker";
+import { clubLink, joinLink } from "@/lib/elite/tracker";
 
-// ADD A FRIEND IN PERSON (Nov 26 2026), in the iPhone app: by their exact
-// @username, by showing your own QR code, and an invite link that opens
-// the app. What is held here is that none of it loosens who can become a
-// friend:
-//   - a username is looked up EXACTLY, the answer is one line and never a
-//     list, and "nobody has that name" cannot be told from "that player
-//     blocked you" or "that player took you off"
-//   - the request goes through the one function every request goes through
+// ADD A FRIEND (Nov 26 2026), in the iPhone app: by showing your own QR
+// code, and an invite link that opens the app. NEW PEOPLE COME IN BY LINK
+// ONLY (Coach Yinka, Nov 30 2026): the typed @username screen is gone, and
+// the route it called refuses every call and looks nobody up. What is held
+// here is that none of it loosens who can become a friend:
+//   - nobody is looked up by name: no screen to type one, no route that
+//     answers one
 //   - the QR code holds the invite link and nothing else
 //   - the site hands the app the invite page only, to the same app the
 //     phone's build names
@@ -73,28 +56,13 @@ const APP = "https://thestriveapp.com";
 
 // ---- the server, with its lookups stood in for ----------------------------
 
-type Account = { id: string; full_name: string };
 const s = {
-  accounts: {} as Record<string, Account | "offline">,
-  inFreeApp: new Set<string>(),
-  facts: { removed: false, waiting: false } as { removed: boolean; waiting: boolean } | null,
-  result: "sent" as RequestResult,
-  calls: [] as { fn: string; args: unknown[] }[],
   clubs: {} as Record<string, { id: string; name: string; kind: string; archived_at: string | null }>,
   codes: {} as Record<string, { first: string; initials: string }>,
 };
 
 vi.mock("@/lib/elite/supabase/server", () => ({ createServiceClient: () => ({}), isSupabaseConfigured: () => true }));
-vi.mock("@/lib/elite/account-profile-server", () => ({
-  accountByUsername: async (_admin: unknown, name: string) => {
-    s.calls.push({ fn: "accountByUsername", args: [name] });
-    return s.accounts[name] ?? null;
-  },
-}));
 vi.mock("@/lib/elite/tracker-server", () => ({
-  getTracker: async (id: string) => (s.inFreeApp.has(id) ? { profile_id: id } : null),
-  friendAskFacts: async (...args: unknown[]) => (s.calls.push({ fn: "friendAskFacts", args }), s.facts),
-  requestFriend: async (...args: unknown[]) => (s.calls.push({ fn: "requestFriend", args }), s.result),
   clubByCode: async (_admin: unknown, c: string) => s.clubs[c] ?? null,
   inviteLandingFor: async (ref: string | null) => (ref && s.codes[ref] ? { kind: "friend", ...s.codes[ref] } : null),
 }));
@@ -108,209 +76,39 @@ const me = (username: string | null = "marcus.b") =>
     setup: { available: true, username, hasPhoto: true, photoKey: "k" },
   }) as never;
 
-async function ask(raw: unknown, viewer = me()) {
-  const { askFriendByUsername } = await import("@/lib/elite/friend-add-server");
-  return askFriendByUsername(viewer, raw);
-}
-const asked = () => s.calls.filter((c) => c.fn === "requestFriend");
-
 beforeEach(() => {
-  s.accounts = { "kai.m": { id: "kai", full_name: "Kai Morales" } };
-  s.inFreeApp = new Set(["kai"]);
-  s.facts = { removed: false, waiting: false };
-  s.result = "sent";
-  s.calls = [];
   s.clubs = { WXYZ6789: { id: "c1", name: "Sunday Pickup", kind: "player", archived_at: null } };
   s.codes = { ABCD2345: { first: "Kai", initials: "KM" } };
 });
 
-describe("the username that is looked up", () => {
-  it("is exactly what was typed: the @ is optional and capitals do not matter", () => {
-    expect(usernameToFind("kai.m")).toBe("kai.m");
-    expect(usernameToFind("@Kai.M")).toBe("kai.m");
-    expect(usernameToFind("  @kai_m9  ")).toBe("kai_m9");
-  });
-
-  it("is never part of a name and never a pattern", () => {
-    for (const raw of ["", "  ", "@", "ka", "kai%", "kai*", "ka?", "%", "k_", "kai m", "kai,nico", "kai\nnico", "a".repeat(21), null, undefined, 7, {}, ["kai.m"]]) {
-      expect(usernameToFind(raw), String(raw)).toBeNull();
-    }
-  });
-
-  it("the database is asked with an equals, never a like, and for one row's worth", () => {
-    const src = code("lib/elite/account-profile-server.ts");
-    const fn = src.slice(src.indexOf("export async function accountByUsername("), src.indexOf("function escapeLike("));
-    expect(fn).toContain('.eq("username", exact)');
-    expect(fn).not.toMatch(/ilike|\.like\(|textSearch|\.or\(/);
-    // one account or none: two rows would be nobody
-    expect(fn).toContain("rows.length === 1");
-    expect(fn).not.toMatch(/\.map\(|\.filter\(/);
-  });
-});
-
-describe("what a player is told", () => {
-  const found = (over: Partial<Extract<FriendAddFacts, { found: true }>>): FriendAddFacts => ({
-    found: true,
-    self: false,
-    name: "Kai M.",
-    removedBefore: false,
-    waitingBefore: false,
-    result: "sent",
-    ...over,
-  });
-
-  it("a request that went says so, with the name the server chose to show", () => {
-    expect(friendAddAnswer(found({}))).toEqual({ ok: true, result: "sent", line: "Request sent. You and Kai M. are friends once Kai M. accepts." });
-    expect(friendAddAnswer(found({})).ok && requestSentLine("Kai M.")).toBe("Request sent. You and Kai M. are friends once Kai M. accepts.");
-    // each had asked the other: both wanted it
-    expect(friendAddAnswer(found({ result: "friends" }))).toEqual({ ok: true, result: "friends", line: "You and Kai M. are friends." });
-  });
-
-  it("nobody has that name, a block either way and a player who took you off are ONE line", () => {
-    const lines = [
-      friendAddAnswer({ found: false }),
-      friendAddAnswer(found({ result: "blocked" })),
-      friendAddAnswer(found({ removedBefore: true, result: "sent" })),
-      // taken off AND a block: still the same
-      friendAddAnswer(found({ removedBefore: true, result: "blocked" })),
-    ];
-    for (const l of lines) expect(l).toEqual({ ok: false, error: ADD_NOT_FOUND });
-    expect(ADD_NOT_FOUND).toBe("We could not find that @username. Check the spelling.");
-  });
-
-  it("your own, a friend you have, and a request still waiting each have their own line", () => {
-    expect(friendAddAnswer(found({ self: true, result: null }))).toEqual({ ok: false, error: "That is your own @username." });
-    expect(friendAddAnswer(found({ result: "already" }))).toEqual({ ok: false, error: "You are already friends." });
-    expect(friendAddAnswer(found({ waitingBefore: true, result: "sent" }))).toEqual({ ok: false, error: "You already asked. Your friend has not answered yet." });
-    // 30 waiting, and this one is among them
-    expect(friendAddAnswer(found({ waitingBefore: true, result: "too_many" }))).toEqual({ ok: false, error: ADD_WAITING });
-  });
-
-  it("30 requests waiting is the wording every request already uses", () => {
-    expect(friendAddAnswer(found({ result: "too_many" }))).toEqual({ ok: false, error: FRIEND_REQUESTS_FULL_MESSAGE });
-    expect(friendAddAnswer(found({ result: "error" }))).toEqual({ ok: false, error: ADD_OFFLINE });
-    expect(friendAddAnswer(found({ result: null }))).toEqual({ ok: false, error: ADD_OFFLINE });
-  });
-
-  it("the words are short, plain, and say the whole thing", () => {
-    const lines = [
-      ADD_ROW, ADD_BODY, ADD_FIELD, ADD_SEND, ADD_EMPTY, ADD_NOT_FOUND, ADD_SELF, ADD_ALREADY, ADD_WAITING, ADD_DAY_FULL, ADD_OFFLINE, ADD_MY_CODE,
-      ADD_MY_CODE_DETAIL, MY_CODE_TITLE, MY_CODE_BODY, MY_CODE_SEND, MY_CODE_SAID, myCodeLine("ABCD2345"), INVITE_NOT_NOW, INVITE_NOT_ONE,
-      inviteFriendTitle("Kai"), inviteFriendButton("Kai"), inviteClubButton("Sunday Pickup"),
-    ];
-    // his word, Nov 26 2026: name who is meant, never "they", "them" or "their"
-    for (const line of [...lines, ADD_ROW_DETAIL, SEND_LINK_ROW, SEND_LINK_DETAIL]) expect(line, line).not.toMatch(/\b(they|them|their)\b/i);
-    expect(ADD_MY_CODE_DETAIL).toBe("Standing next to a friend? Share your QR code.");
-    for (const line of lines) {
-      expect(line, line).not.toMatch(/[—–]/);
-      expect(line, line).not.toMatch(/\b(AI|automated|algorithm|invalid|error|search|discover|nearby|contacts|location)\b/i);
-      expect(line.length, line).toBeLessThanOrEqual(120);
-    }
-    expect(ADD_FIELD).toBe("Your friend's @username");
-    expect(ADD_SEND).toBe("Send a friend request");
-    expect(inviteFriendButton("Kai")).toBe("Send Kai a friend request");
-    expect(inviteClubButton("Sunday Pickup")).toBe("Ask to join Sunday Pickup");
-  });
-});
-
-describe("the server: one lookup, then the one request function", () => {
-  it("a real username sends that player a request, from the signed-in player", async () => {
-    expect(await ask("@Kai.M")).toEqual({ ok: true, result: "sent", line: requestSentLine("Kai M.") });
-    expect(s.calls.find((c) => c.fn === "accountByUsername")?.args).toEqual(["kai.m"]);
-    expect(asked()).toEqual([{ fn: "requestFriend", args: ["me", "kai"] }]);
-    // what stands between them is read first, for the wording only
-    const order = s.calls.map((c) => c.fn);
-    expect(order.indexOf("friendAskFacts")).toBeLessThan(order.indexOf("requestFriend"));
-  });
-
-  it("a username nobody has, or one that cannot be a username, asks nothing of anyone", async () => {
-    for (const raw of ["nobody.here", "ka", "kai%", "", null, 12]) {
-      expect(await ask(raw), String(raw)).toEqual({ ok: false, error: ADD_NOT_FOUND });
-    }
-    expect(asked()).toEqual([]);
-    // a name that cannot be one never reaches the database
-    expect(s.calls.filter((c) => c.fn === "accountByUsername").map((c) => c.args[0])).toEqual(["nobody.here"]);
-  });
-
-  it("an account that is not in the free app reads as a username nobody has", async () => {
-    s.accounts["coach.only"] = { id: "staff", full_name: "Somebody Else" };
-    expect(await ask("coach.only")).toEqual({ ok: false, error: ADD_NOT_FOUND });
-    expect(asked()).toEqual([]);
-  });
-
-  it("your own username is known without asking the database", async () => {
-    expect(await ask("@MARCUS.B")).toEqual({ ok: false, error: ADD_SELF });
-    expect(s.calls).toEqual([]);
-    // and by the account, when the name on the session is stale
-    s.accounts["marcus.new"] = { id: "me", full_name: "Marcus Bryant" };
-    expect(await ask("marcus.new")).toEqual({ ok: false, error: ADD_SELF });
-    expect(asked()).toEqual([]);
-  });
-
-  it("a block reads as not found, and so does a player who took the caller off", async () => {
-    s.result = "blocked";
-    expect(await ask("kai.m")).toEqual({ ok: false, error: ADD_NOT_FOUND });
-    s.result = "sent"; // what the request function says to a player who was taken off (071)
-    s.facts = { removed: true, waiting: false };
-    expect(await ask("kai.m")).toEqual({ ok: false, error: ADD_NOT_FOUND });
-    // the request function was still the one asked both times: it decides, and it stored nothing
-    expect(asked()).toHaveLength(2);
-  });
-
-  it("already friends, already asked, and 30 waiting are the request function's own answers", async () => {
-    s.result = "already";
-    expect(await ask("kai.m")).toEqual({ ok: false, error: ADD_ALREADY });
-    s.result = "sent";
-    s.facts = { removed: false, waiting: true };
-    expect(await ask("kai.m")).toEqual({ ok: false, error: ADD_WAITING });
-    s.facts = { removed: false, waiting: false };
-    s.result = "too_many";
-    expect(await ask("kai.m")).toEqual({ ok: false, error: FRIEND_REQUESTS_FULL_MESSAGE });
-    s.result = "friends";
-    expect(await ask("kai.m")).toEqual({ ok: true, result: "friends", line: "You and Kai M. are friends." });
-  });
-
-  it("when something cannot be read, nothing is sent and nothing is claimed", async () => {
-    s.accounts["kai.m"] = "offline";
-    expect(await ask("kai.m")).toEqual({ ok: false, error: ADD_OFFLINE });
-    s.accounts["kai.m"] = { id: "kai", full_name: "Kai Morales" };
-    s.facts = null;
-    expect(await ask("kai.m")).toEqual({ ok: false, error: ADD_OFFLINE });
-    expect(asked()).toEqual([]);
-  });
-
-  it("it is not a second way to make a request: no table of its own, no pair, one call", () => {
+describe("new people come in by link only", () => {
+  it("nobody is looked up by a typed @username: no screen, and the old route refuses every call", async () => {
+    expect(existsSync(join(root, "mobile/app/friend/add.tsx"))).toBe(false);
+    const route = code("app/api/app/free/friend/ask/route.ts");
+    expect(route).toContain("appJson({ ok: false, error: ADD_BY_LINK }, 410)");
+    expect(route).not.toMatch(/askFriendByUsername|accountByUsername|requestFriend|createServiceClient|\.from\(|readJson/);
     const server = code("lib/elite/friend-add-server.ts");
-    expect(server.match(/requestFriend\(/g)).toHaveLength(1);
-    expect(server).toContain("await requestFriend(me, other.id)");
-    expect(server).not.toMatch(/\.from\(|makeFriends|\.insert\(|\.upsert\(|\.update\(|\.delete\(|elite_/);
-    // what it reads beforehand writes nothing
-    const tracker = code("lib/elite/tracker-server.ts");
-    const facts = tracker.slice(tracker.indexOf("export async function friendAskFacts("), tracker.indexOf("export type FriendRequestView"));
-    expect(facts).toContain('.from("elite_tracker_unfriends")');
-    expect(facts).toContain('.from("elite_tracker_friend_requests")');
-    expect(facts).not.toMatch(/\.insert\(|\.upsert\(|\.update\(|\.delete\(|makeFriends/);
-    // and the request function itself is untouched by this: tests/friend-requests.test.ts
-    expect(tracker).toContain('export type FriendRequestResult = "sent" | "friends" | "already" | "blocked" | "too_many" | "error";');
+    expect(server).not.toMatch(/askFriendByUsername|accountByUsername|requestFriend/);
+    // an older build's screen shows the line, which says how a friend is added now
+    expect(ADD_BY_LINK).toBe("Add a friend with your link. Send it, or show your QR code, from the Friends tab.");
+    const api = code("mobile/src/api/free.ts");
+    expect(api).not.toMatch(/askFriend|freeFriendAsk/);
   });
 
-  it("only the app's own routes call it, after their gate and their limits", () => {
+  it("the only reader of the invite lookups is the code route", () => {
     const walk = (dir: string): string[] =>
       readdirSync(join(root, dir)).flatMap((n) => {
         const p = `${dir}/${n}`;
         return statSync(join(root, p)).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(n) ? [p] : [];
       });
     const users = ["app", "lib", "components"].flatMap(walk).filter((f) => /from ["'][^"']*friend-add-server["']/.test(read(f)));
-    expect(users.sort()).toEqual(["app/api/app/free/code/route.ts", "app/api/app/free/friend/ask/route.ts"]);
-    const route = code("app/api/app/free/friend/ask/route.ts");
-    expect(route).toMatch(/appRoute\(\{ name: "free-friend-ask", access: "free_app", limit: ADD_TRIES_PER_MINUTE \}/);
-    expect(route).toContain("ADD_TRIES_PER_DAY, DAY_MS)");
-    // the day's count is the caller's own, taken from the token, and a try that matched nobody counts
-    expect(route).toContain("${viewer.profile.id}");
-    expect(route.indexOf("rateLimit(")).toBeLessThan(route.indexOf("askFriendByUsername(viewer"));
-    expect(route).not.toMatch(/createServiceClient|\.from\(/);
-    expect(ADD_TRIES_PER_MINUTE).toBe(10);
-    expect(ADD_TRIES_PER_DAY).toBe(30);
+    expect(users.sort()).toEqual(["app/api/app/free/code/route.ts"]);
+  });
+
+  it("the words are short, plain, and say the whole thing", () => {
+    for (const l of [ADD_BY_LINK, ADD_MY_CODE, ADD_MY_CODE_DETAIL, MY_CODE_BODY, MY_CODE_SEND, MY_CODE_TITLE, SEND_LINK_ROW, SEND_LINK_DETAIL, ADD_OFFLINE]) {
+      expect(l, l).not.toMatch(/—|\bthey\b|\bthem\b|\btheir\b/i);
+    }
   });
 });
 
@@ -503,7 +301,7 @@ describe("who an invite is from, before anything is sent", () => {
       code: "WXYZ6789",
       id: "c1",
       name: "Sunday Pickup",
-      body: "The club's captain lets you in. Then you become friends with everyone in the club, and the club shows on your profile.",
+      body: "The club's captain lets you in. Then you see the club's training in your Clubs feed, and the club shows on your profile.",
     });
     expect((await who({ code: "WXYZ6789", kind: null })).ok && (await who({ code: "WXYZ6789", kind: null }))).toMatchObject({ kind: "club" });
     expect(await who({ code: "ABCD2345", kind: null })).toMatchObject({ ok: true, kind: "friend", first: "Kai" });
@@ -597,57 +395,47 @@ describe("a link never sends a request, and never moves anyone past a gate", () 
 });
 
 describe("in the app", () => {
-  it("Add a friend is one quiet row under the invite on Friends, and My code is beside the invite on You", () => {
+  it("Show my QR code is one quiet row under the invite on Friends, and My code is beside the invite on You", () => {
     const friends = code("mobile/app/(free)/friends.tsx");
-    expect(friends.match(/router\.push\("\/friend\/add"\)/g)).toHaveLength(1);
-    expect(friends).toContain("accessibilityLabel={ADD_ROW}");
+    expect(friends).toContain('const showCode = () => router.push("/friend/code");');
+    expect(friends).toContain("accessibilityLabel={ADD_MY_CODE}");
+    expect(friends).not.toMatch(/friend\/add|addFriend/);
     // under the squad card and the invite, never above the feed; with no
     // friends yet it is the quiet second button in the one card (Nov 30 2026)
-    expect(friends.indexOf("<Press onPress={addFriend}")).toBeGreaterThan(friends.indexOf("<SquadCard"));
-    expect(friends).toContain("label={ADD_ROW} onPress={addFriend} />");
+    expect(friends.indexOf("<Press onPress={showCode}")).toBeGreaterThan(friends.indexOf("<SquadCard"));
+    expect(friends).toContain("label={ADD_MY_CODE} onPress={showCode} />");
     const you = code("mobile/app/(free)/me.tsx");
     expect(you).toContain('<SettingRow label={MY_CODE_TITLE} detail={ADD_MY_CODE_DETAIL} onPress={() => router.push("/friend/code")} />');
+    // nothing in the app opens a screen to type a name into
+    const walk = (dir: string): string[] =>
+      readdirSync(join(root, dir)).flatMap((n) => {
+        const p = `${dir}/${n}`;
+        return statSync(join(root, p)).isDirectory() ? (n === "node_modules" ? [] : walk(p)) : /\.(ts|tsx)$/.test(n) ? [p] : [];
+      });
+    for (const f of [...walk("mobile/app"), ...walk("mobile/src")]) expect(code(f), f).not.toMatch(/["']\/friend\/add["']/);
   });
 
-  it("the typing screen sends one username and shows one line: no list, no suggestions", () => {
-    const add = code("mobile/app/friend/add.tsx");
-    expect(add).toContain("<FormScreen");
-    expect(add).toContain("<LabeledField");
-    expect(add).toContain("label={ADD_FIELD}");
-    expect(add).toContain("const res = await askFriend(name);");
-    expect(add.match(/askFriend\(/g)).toHaveLength(1);
-    // nothing is asked while typing
-    expect(add).not.toMatch(/useEffect|useQuery|onChangeText=\{[^}]*askFriend|FlatList|\.map\(/);
-    // the button rides on the keyboard and is never switched off
-    const typing = add.slice(add.lastIndexOf("<FormScreen"));
-    const footer = typing.slice(typing.indexOf("footer={"), typing.indexOf("{back}"));
-    expect(footer).toContain("label={ADD_SEND}");
-    expect(footer).not.toMatch(/disabled/);
-    expect(add).not.toMatch(/position:\s*"absolute"/);
-    expect(add).not.toMatch(/backgroundColor:\s*color\.gold/);
-    const api = code("mobile/src/api/free.ts");
-    expect(api).toContain('api<FriendAddAnswer>(APP_API.freeFriendAsk, { method: "POST", body: { username } })');
-  });
-
-  it("the example data answers every new call", () => {
+  it("the example data answers every call", () => {
     const fx = code("mobile/src/api/fixtures.ts");
-    expect(fx).toContain('if (at === "friend/ask") {');
+    expect(fx).not.toContain('if (at === "friend/ask") {');
+    expect(fx).toContain('if (at === "friends") return fixtureFriends();');
     expect(fx).toContain('if (at.startsWith("code?")) {');
     // an invite opened by a player already in the free app moves nothing on the example account
     expect(fx).toMatch(/if \(l\.stage === "ready"\) \{\s*return typed\.kind === "club"/);
   });
 
-  it("the simulator pictures the three screens and taps through two of them", () => {
+  it("the simulator pictures the search, the code and the invite, and taps through them", () => {
     const shots = read("mobile/sim/shots.sh");
-    expect(shots).toContain("60-add-friend|locked|friend/add|10");
+    expect(shots).toContain("60-search-friends|locked|search|10");
+    expect(shots).not.toContain("friend/add");
     expect(shots).toContain("61-my-code|locked|friend/code|11");
     expect(shots).toContain("62-invite-link|locked|friend/link?code=EXAMPLE2|11");
-    const flow = read("mobile/sim/flows/17-add-a-friend.yaml");
-    expect(flow).toContain('tapOn: "Your friend\'s @username"');
-    expect(flow).toContain('inputText: "kai.m"');
-    expect(flow).toContain(`visible: "${requestSentLine("Kai M.")}"`);
+    expect(existsSync(join(root, "mobile/sim/flows/17-add-a-friend.yaml"))).toBe(false);
+    const flow = read("mobile/sim/flows/17-find-friends.yaml");
+    expect(flow).toContain('tapOn: "Search your friends"');
+    expect(flow).toContain('visible: "No friend by that name."');
+    expect(flow).toContain('tapOn: "Clubs feed"');
     expect(flow).toContain(`visible: "${MY_CODE_SAID}"`);
-    expect(flow).toContain(`visible: "${ADD_NOT_FOUND}"`);
   });
 
   it("what only two phones can show is on the phone checklist", () => {

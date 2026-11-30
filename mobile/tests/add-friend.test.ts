@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { APP_API } from "@shared/app-contract";
 import { doorCodeFrom } from "@shared/free-door";
-import { ADD_NOT_FOUND, usernameToFind } from "@shared/friend-add";
+import { ADD_BY_LINK } from "@shared/friend-add";
 import { INVITE_ROUTE, inviteFromLink, inviteRoute } from "@shared/friend-link";
 import { joinLink } from "@shared/tracker";
 import { dropInvite, heldInvite, holdInvite, takeInvite } from "@/invite";
@@ -115,7 +115,8 @@ describe("a link the iPhone hands the app", () => {
     expect(INVITE_ROUTE).toBe("/friend/link");
     const seg = ["friend", "link"];
     expect(inArea("free", seg)).toBe(true);
-    expect(inArea("free", ["friend", "add"])).toBe(true);
+    // the search for your friends (Nov 30 2026) is in the free app too
+    expect(inArea("free", ["search"])).toBe(true);
     expect(inArea("free", ["friend", "code"])).toBe(true);
     for (const area of ["sign-in", "agreement", "onboarding", "gate", "profile", "app", "free-quiz", "free-offer"] as const) {
       expect(inArea(area, seg), area).toBe(false);
@@ -124,10 +125,10 @@ describe("a link the iPhone hands the app", () => {
     expect(areaFor(false, null)).toBe("sign-in");
   });
 
-  it("the calls are the free app's own routes", () => {
-    expect(APP_API.freeFriendAsk).toBe("/api/app/free/friend/ask");
+  it("the calls are the free app's own routes, and nobody is found by a typed name", () => {
     expect(APP_API.freeCode).toBe("/api/app/free/code");
-    expect(usernameToFind("@Kai.M")).toBe("kai.m");
-    expect(ADD_NOT_FOUND).toBe("We could not find that @username. Check the spelling.");
+    expect(APP_API.freeFriends).toBe("/api/app/free/friends");
+    // the old typed @username route only answers how a friend is added now
+    expect(ADD_BY_LINK).toContain("link");
   });
 });

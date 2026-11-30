@@ -167,14 +167,14 @@ describe("a finished session counts once on the week", () => {
   it("posting it adds a photo to that same entry: the time is never sent, never counted twice", () => {
     const route = src("app/api/elite/tracker/post/route.ts");
     expect(route).toMatch(/settleSessionLog\(ref\)/);
-    expect(route).toMatch(/attachSessionPhoto\(\{ profileId: viewer\.profile\.id, logId, caption, photo \}\)/);
+    expect(route).toMatch(/attachSessionPhoto\(\{ profileId: viewer\.profile\.id, logId, caption, audience, photo \}\)/);
     const attach = src("lib/elite/tracker-server.ts");
     const fn = attach.slice(attach.indexOf("export async function attachSessionPhoto"), attach.indexOf("// Every photo an account ever posted"));
     expect(fn).not.toMatch(/minutes/);
     expect(fn).toMatch(/\.is\("photo_path", null\)/);
     // the phone's session post carries no length
     const phone = src("mobile/src/post-api.ts");
-    expect(phone).toMatch(/= \{ session: input\.session, caption: input\.caption\.trim\(\) \}/);
+    expect(phone).toMatch(/= \{ session: input\.session, caption: input\.caption\.trim\(\), audience: input\.audience \?\? DEFAULT_AUDIENCE \}/);
     // and the phone has no way left to send a typed length with a photo
     expect(phone).not.toMatch(/minutes/);
   });

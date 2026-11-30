@@ -16,6 +16,8 @@ import {
   type AppYou,
 } from "@shared/app-contract";
 import type { QuizAnswers } from "@shared/quiz";
+import type { MyAnswers } from "@shared/my-answers";
+import type { FreeAnswers } from "@shared/free-intake";
 import { useAuth } from "@/auth/session";
 import { api } from "./client";
 import { queryClient } from "./queryClient";
@@ -28,6 +30,7 @@ export const keys = {
   you: ["you"] as const,
   extra: ["extra"] as const,
   drills: ["drills"] as const,
+  answers: ["answers"] as const,
   // every Courses query starts with this, so one call refreshes them all
   courses: ["courses"] as const,
   inbox: ["inbox"] as const,
@@ -122,6 +125,24 @@ export function useDrillBank() {
     queryFn: () => api<AppDrillBank>(APP_API.bank),
     enabled: inApp,
     staleTime: LIBRARY_STALE_MS,
+  });
+}
+
+// Your goals and answers (app/answers): every quiz answer, read fresh each
+// time the screen opens, and one answer changed at a time.
+export function useMyAnswers() {
+  return useQuery({ queryKey: keys.answers, queryFn: () => api<MyAnswers>(APP_API.answers), staleTime: 0 });
+}
+
+export function useSaveAnswer() {
+  return useMutation({
+    mutationFn: (v: { step: string; answers: FreeAnswers }) => api<MyAnswers>(APP_API.answers, { method: "POST", body: v }),
+    onSuccess: (data) => {
+      queryClient.setQueryData(keys.answers, data);
+      // what the rest of the app reads from the answers follows the change
+      void queryClient.invalidateQueries({ queryKey: keys.me });
+      void queryClient.invalidateQueries({ queryKey: keys.drills });
+    },
   });
 }
 

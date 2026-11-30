@@ -158,6 +158,8 @@ export const APP_API = {
   extra: "/api/app/extra",
   // the drill bank (named apart from `drill`, the one route a tick goes to)
   bank: "/api/app/drills",
+  // your goals and every quiz answer, one changed at a time (lib/elite/my-answers.ts)
+  answers: "/api/app/answers",
   checkin: "/api/app/checkin",
   onboarding: "/api/app/onboarding",
   firstWeek: "/api/app/first-week",

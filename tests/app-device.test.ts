@@ -291,7 +291,8 @@ describe("a box behind the button that rides on the keyboard", () => {
     const field = code(path.join(root, "src/LabeledField.tsx"));
     expect(field).toContain("const reveal = useRevealOnFocus();");
     expect(field).toMatch(/onFocus=\{\(e\) => \{\s*reveal\(\);/);
-    expect(code(path.join(root, "app/onboarding/[step].tsx"))).toContain("onFocus={reveal}");
+    // the quiz's typed boxes, in the quiz and when an answer is changed later
+    expect(code(path.join(root, "src/QuizAnswer.tsx"))).toContain("onFocus={reveal}");
   });
   it("the keyboard's Next key moves to the next box on Join free", () => {
     const join = code(path.join(root, "app/join/[step].tsx"));

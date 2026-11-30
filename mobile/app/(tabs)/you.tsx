@@ -1,12 +1,13 @@
 import { Share, StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
+import { MY_ANSWERS_WORDS } from "@shared/my-answers";
 import { fmtDuration } from "@shared/time-trained";
 import { keys, useMe, useYou } from "@/api/queries";
 import { queryClient } from "@/api/queryClient";
 import { MemberCard } from "@/MemberCard";
 import { useMyPhoto } from "@/usePhoto";
 import { PAGE_TOP, Screen } from "@/Screen";
-import { Body, Button, Card, Head, Label, Ring, SettingRow, Skeleton } from "@/ui";
+import { Body, Button, Card, Hairline, Head, Label, Ring, SettingRow, Skeleton } from "@/ui";
 import { YouEarned } from "@/YouEarned";
 import { color } from "@/theme";
 
@@ -92,6 +93,9 @@ export default function You() {
       )}
 
       <Card style={{ marginHorizontal: 20, marginTop: 26, padding: 0 }}>
+        {/* your goals and every quiz answer, changed any time (app/answers) */}
+        <SettingRow label={MY_ANSWERS_WORDS.row} detail={MY_ANSWERS_WORDS.rowDetail} onPress={() => router.push("/answers" as Href)} />
+        <Hairline />
         <SettingRow label="Settings" detail="Notifications, this phone, your password" onPress={() => router.push("/settings")} />
       </Card>
     </Screen>

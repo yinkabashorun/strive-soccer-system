@@ -452,6 +452,7 @@ const ROUTES = {
   extra: () => import("@/app/api/app/extra/route"),
   checkin: () => import("@/app/api/app/checkin/route"),
   onboarding: () => import("@/app/api/app/onboarding/route"),
+  answers: () => import("@/app/api/app/answers/route"),
   firstWeek: () => import("@/app/api/app/first-week/route"),
   consent: () => import("@/app/api/app/consent/route"),
   pushToken: () => import("@/app/api/app/push-token/route"),
@@ -517,6 +518,9 @@ const TABLE: { route: keyof typeof ROUTES; method: "GET" | "POST" | "DELETE"; ac
   { route: "extra", method: "POST", access: "member" },
   { route: "checkin", method: "POST", access: "member" },
   { route: "onboarding", method: "POST", access: "player" },
+  // your goals and answers: a member or a free account, each their own
+  { route: "answers", method: "GET", access: "person" },
+  { route: "answers", method: "POST", access: "person" },
   { route: "firstWeek", method: "POST", access: "player" },
   { route: "consent", method: "POST", access: "account" },
   { route: "pushToken", method: "POST", access: "person" },

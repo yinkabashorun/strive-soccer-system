@@ -112,7 +112,7 @@ export function attributesIn(group: AttributeGroup) {
   return ATTRIBUTES.filter((x) => x.group === group);
 }
 
-function validRating(v: unknown): v is number {
+export function validRating(v: unknown): v is number {
   return typeof v === "number" && Number.isInteger(v) && v >= RATING_MIN && v <= RATING_MAX;
 }
 

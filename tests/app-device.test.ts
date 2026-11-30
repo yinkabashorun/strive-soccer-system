@@ -922,7 +922,7 @@ describe("the social half is built like the training loop", () => {
   });
 
   it("the first-days list never pushes the photos off the first screen", () => {
-    expect(friends).toContain("const listAfterFirstPost = f.friendCount > 0 && feedCards.length > 0;");
+    expect(friends).toContain("const listAfterFirstPost = feedCards.length > 0;");
     expect(friends).toContain("{i === extrasAfter && listAfterFirstPost ? firstDays : null}");
   });
 
@@ -974,7 +974,7 @@ describe("the social half is built like the training loop", () => {
     // the player's own post says how many friends gave props, never a button
     // to give them, and a double tap on their own photo gives nothing
     // (the words themselves: mobile/tests/logic.test.ts, ownPropsLine)
-    expect(open).toContain("{ownPropsLine(props.count)}");
+    expect(open).toContain("{ownPropsLine(props.count, alone)}");
     expect(open).toContain("onPress={card.mine ? undefined : tapPhoto}");
     const mineRow = open.slice(open.indexOf("{card.mine ? (\n        // your own post: the props"), open.indexOf(") : (", open.indexOf("// your own post: the props")));
     expect(mineRow).not.toMatch(/onPress=\{give\}|tapPhoto/);
@@ -985,6 +985,18 @@ describe("the social half is built like the training loop", () => {
     expect(open).toContain("entering={FadeInDown.delay(120 + reveal * 110).duration(420)}");
     // nothing on a post counts what was missed or says a player has not trained
     expect(open).not.toMatch(/has not|hasn't|missed|late\b/i);
+  });
+
+  // Build 13: a player with no friends yet never saw their own post (the
+  // feed was swapped for the "add friends" card). The feed always shows,
+  // and the invite sits under it.
+  it("a player with no friends yet still sees their own post on Friends", () => {
+    const friends = code(path.join(root, "app/(free)/friends.tsx"));
+    expect(friends).toContain("{feedCards.length > 0 ? (");
+    expect(friends).not.toMatch(/f\.friendCount === 0 \? \(\s*<Card style=\{styles\.empty\}>[\s\S]{0,600}\) : cards\.length === 0/);
+    expect(friends.indexOf("{feedCards.length > 0 ? (")).toBeLessThan(friends.indexOf("{FRIENDS_EMPTY_TITLE}"));
+    expect(friends).toContain("alone={f.friendCount === 0}");
+    expect(friends).toContain("const listAfterFirstPost = feedCards.length > 0;");
   });
 
   it("the friends board shows who is ahead at a glance, and the player's own time is the gold one", () => {

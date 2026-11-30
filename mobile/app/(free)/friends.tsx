@@ -121,7 +121,7 @@ export default function Friends() {
   const firstDays = f.firstDays ? (
     <FirstDaysCard list={f.firstDays} onPost={post} onInvite={invite} onClubs={() => router.navigate("/clubs")} />
   ) : null;
-  const listAfterFirstPost = f.friendCount > 0 && feedCards.length > 0;
+  const listAfterFirstPost = feedCards.length > 0;
 
   // After today's post the feed comes first: the player's own post, then a
   // friend's, with nothing between them. The one quiet button ("Start
@@ -179,9 +179,7 @@ export default function Friends() {
           (src/TodayHero.tsx). After it: the feed, with the quiet button
           under the first post (or here, when there is no post to show). */}
       {f.unlocked ? (
-        feedCards.length === 0 || f.friendCount === 0 ? (
-          <View style={{ marginTop: 16 }}>{again}</View>
-        ) : null
+        feedCards.length === 0 ? <View style={{ marginTop: 16 }}>{again}</View> : null
       ) : (
         <TodayHero
           locked={heroCard}
@@ -232,6 +230,37 @@ export default function Friends() {
           do, so the photos are never pushed off the first screen. */}
       {firstDays && !listAfterFirstPost ? firstDays : null}
 
+      {/* THE FEED, the player's own post included, whether or not they have
+          friends yet (build 13 hid the post of a player with no friends:
+          "after you post youd see your post on the feed like how insta and
+          tiktok works") */}
+      {feedCards.length > 0 ? (
+        <View style={{ gap: 22, marginTop: 16 }}>
+          {feedCards.map((c, i) => (
+            // `fresh` in the key: after a post, the posts are drawn anew so each one rises in
+            <View key={`${c.id}:${fresh}`} style={{ gap: 18 }}>
+              {c.state === "locked" ? (
+                <LockedPost card={c} first={false} friendsToday={f.friendsToday} />
+              ) : (
+                <OpenPost card={c} onGone={() => hide(c.id)} reveal={fresh && i < 4 ? i : rise.get(c.id)} alone={f.friendCount === 0} />
+              )}
+              {i === extrasAfter && f.unlocked ? again : null}
+              {i === extrasAfter && listAfterFirstPost ? firstDays : null}
+            </View>
+          ))}
+        </View>
+      ) : f.friendCount > 0 && cards.length === 0 ? (
+        <Card style={styles.empty}>
+          <Head size={28} style={{ textAlign: "center" }}>
+            Nobody has posted this week
+          </Head>
+          <Body dim style={{ textAlign: "center", marginTop: 10 }}>
+            Be the first. Start the clock and train.
+          </Body>
+        </Card>
+      ) : null}
+
+      {/* no friends yet: the invite, under the player's own post */}
       {f.friendCount === 0 ? (
         <Card style={styles.empty}>
           <Head size={28} style={{ textAlign: "center" }}>
@@ -242,31 +271,7 @@ export default function Friends() {
           </Body>
           {f.squad ? null : <Button quiet style={{ marginTop: 18 }} label="Send my link" onPress={invite} />}
         </Card>
-      ) : cards.length === 0 ? (
-        <Card style={styles.empty}>
-          <Head size={28} style={{ textAlign: "center" }}>
-            Nobody has posted this week
-          </Head>
-          <Body dim style={{ textAlign: "center", marginTop: 10 }}>
-            Be the first. Start the clock and train.
-          </Body>
-        </Card>
-      ) : (
-        <View style={{ gap: 22, marginTop: 16 }}>
-          {feedCards.map((c, i) => (
-            // `fresh` in the key: after a post, the posts are drawn anew so each one rises in
-            <View key={`${c.id}:${fresh}`} style={{ gap: 18 }}>
-              {c.state === "locked" ? (
-                <LockedPost card={c} first={false} friendsToday={f.friendsToday} />
-              ) : (
-                <OpenPost card={c} onGone={() => hide(c.id)} reveal={fresh && i < 4 ? i : rise.get(c.id)} />
-              )}
-              {i === extrasAfter && f.unlocked ? again : null}
-              {i === extrasAfter && listAfterFirstPost ? firstDays : null}
-            </View>
-          ))}
-        </View>
-      )}
+      ) : null}
 
       {/* Bring your squad: one card, where the invite has always been. */}
       {f.squad ? (

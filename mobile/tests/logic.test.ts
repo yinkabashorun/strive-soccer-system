@@ -1213,6 +1213,9 @@ describe("props, and the feed opening", () => {
   });
   it("the player's own post says what friends gave it", () => {
     expect(ownPropsLine(0)).toBe("Your friends can see it now.");
+    // no friends yet: it never says friends can see it
+    expect(ownPropsLine(0, true)).toBe("Add a friend to share your training.");
+    expect(ownPropsLine(2, true)).toBe("Props from 2 friends");
     expect(ownPropsLine(1)).toBe("Props from 1 friend");
     expect(ownPropsLine(4)).toBe("Props from 4 friends");
     expect(DOUBLE_TAP_MS).toBeLessThanOrEqual(350);

@@ -66,7 +66,7 @@ export function LockedPost({ card, first, friendsToday }: { card: LockedCard; fi
   );
 }
 
-export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: () => void; reveal?: number }) {
+export function OpenPost({ card, onGone, reveal, alone = false }: { card: AppOpenCard; onGone: () => void; reveal?: number; alone?: boolean }) {
   const router = useRouter();
   // the button shows at once; the server is told the state asked for (src/use-props.ts)
   const { props, set } = usePropsTap(card.id, { count: card.props, on: card.propped });
@@ -286,7 +286,7 @@ export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: 
           then the faces of the friends who gave props and their names */}
       {card.mine ? (
         // your own post: the props your friends gave you, gold once there are any
-        <View style={styles.actions} accessible accessibilityLabel={ownPropsLine(props.count)}>
+        <View style={styles.actions} accessible accessibilityLabel={ownPropsLine(props.count, alone)}>
           <Icon name="bolt" size={18} stroke={props.count > 0 ? color.gold : color.dim} />
           {givers.length ? (
             <View style={{ flexDirection: "row" }}>
@@ -298,7 +298,7 @@ export function OpenPost({ card, onGone, reveal }: { card: AppOpenCard; onGone: 
             </View>
           ) : null}
           <Label size={13.5} style={{ flex: 1, color: props.count > 0 ? color.gold : color.dim }}>
-            {ownPropsLine(props.count)}
+            {ownPropsLine(props.count, alone)}
           </Label>
         </View>
       ) : (

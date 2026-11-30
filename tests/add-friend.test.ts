@@ -601,8 +601,10 @@ describe("in the app", () => {
     const friends = code("mobile/app/(free)/friends.tsx");
     expect(friends.match(/router\.push\("\/friend\/add"\)/g)).toHaveLength(1);
     expect(friends).toContain("accessibilityLabel={ADD_ROW}");
-    // under the squad card and the invite, never above the feed
-    expect(friends.indexOf('router.push("/friend/add")')).toBeGreaterThan(friends.indexOf("<SquadCard"));
+    // under the squad card and the invite, never above the feed; with no
+    // friends yet it is the quiet second button in the one card (Nov 30 2026)
+    expect(friends.indexOf("<Press onPress={addFriend}")).toBeGreaterThan(friends.indexOf("<SquadCard"));
+    expect(friends).toContain("label={ADD_ROW} onPress={addFriend} />");
     const you = code("mobile/app/(free)/me.tsx");
     expect(you).toContain('<SettingRow label={MY_CODE_TITLE} detail={ADD_MY_CODE_DETAIL} onPress={() => router.push("/friend/code")} />');
   });

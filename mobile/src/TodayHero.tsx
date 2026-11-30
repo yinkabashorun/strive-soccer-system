@@ -18,7 +18,7 @@ export function TodayHero({ label, onPost }: { label: string; onPost: () => void
     <Animated.View entering={FadeIn.duration(300)} style={styles.hero}>
       <Shade id="today-hero" stops={HERO_SHADE} />
       <View style={styles.in} accessible accessibilityLabel={`${TODAY_OPEN_HEAD}. ${TODAY_OPEN_LINE}`}>
-        <Eyebrow style={{ marginTop: 16 }}>Today</Eyebrow>
+        <Eyebrow style={{ marginTop: 24 }}>Today</Eyebrow>
         <Head size={36} style={{ marginTop: 8 }}>
           {TODAY_OPEN_HEAD}
         </Head>
@@ -32,19 +32,17 @@ export function TodayHero({ label, onPost }: { label: string; onPost: () => void
 }
 
 export const TODAY_OPEN_HEAD = "Be the first to post today";
-export const TODAY_OPEN_LINE = "Start the clock with a photo. Your friends see your training when you finish.";
+export const TODAY_OPEN_LINE = "Start the clock with a photo. Take one more when you finish.";
 
 const styles = StyleSheet.create({
   hero: {
     marginHorizontal: 14,
     marginTop: 18,
-    minHeight: 388,
     borderRadius: radius.card,
     overflow: "hidden",
     backgroundColor: "#16140f",
     borderWidth: 1,
     borderColor: color.line,
-    justifyContent: "flex-end",
   },
   in: { paddingHorizontal: 20 },
   cta: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 20 },

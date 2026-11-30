@@ -986,6 +986,17 @@ describe("the social half is built like the training loop", () => {
   // Build 13: a player with no friends yet never saw their own post (the
   // feed was swapped for the "add friends" card). The feed always shows,
   // and the invite sits under it.
+  // Nov 30 2026 (Coach Yinka, on four boxes stacked on a new player's
+  // Friends tab): with no friends yet there is ONE card to bring the squad in.
+  it("a player with no friends yet sees one card, not a stack", () => {
+    const friends = code(path.join(root, "app/(free)/friends.tsx"));
+    expect(friends).toContain("const alone = f.friendCount === 0;");
+    expect(friends).toContain("const firstDays = f.firstDays && !alone ? (");
+    expect(friends).toContain("{f.squad && (!alone || squadReady) ? (");
+    expect(friends).toMatch(/\{!alone \? \(\s*<Press onPress=\{addFriend\}/);
+    expect(friends.match(/\{FRIENDS_EMPTY_TITLE\}/g)?.length).toBe(1);
+  });
+
   it("a player with no friends yet still sees their own post on Friends", () => {
     const friends = code(path.join(root, "app/(free)/friends.tsx"));
     expect(friends).toContain("{feedCards.length > 0 ? (");

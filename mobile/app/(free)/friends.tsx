@@ -84,6 +84,7 @@ export default function Friends() {
   }
 
   const post = () => router.push(OPEN_CLOCK);
+  const addFriend = () => router.push("/friend/add");
   const invite = () => f && void Share.share(inviteShare(f)).catch(() => undefined);
   // opening the app to the feed: posts this phone hasn't shown yet rise in
   // one after the other (src/seen-posts.ts); a locked post never counts
@@ -114,7 +115,12 @@ export default function Friends() {
   const requests = f.requests.filter((r) => !gone.has(`r:${r.id}`));
   const feedCards = cards;
   const me = f.faces.find((x) => x.you);
-  const firstDays = f.firstDays ? (
+  // NO FRIENDS YET: one card, "Bring your teammates in", with the link and
+  // add-by-username in it. The first-days list, the squad card and the add
+  // row stay away until there is a friend (an earned month still shows).
+  const alone = f.friendCount === 0;
+  const squadReady = Boolean(f.squad && f.squad.ready > 0);
+  const firstDays = f.firstDays && !alone ? (
     <FirstDaysCard list={f.firstDays} onPost={post} onInvite={invite} onClubs={() => router.navigate("/clubs")} />
   ) : null;
   const listAfterFirstPost = feedCards.length > 0;
@@ -256,8 +262,8 @@ export default function Friends() {
         </Card>
       ) : null}
 
-      {/* no friends yet: the invite, under the player's own post */}
-      {f.friendCount === 0 ? (
+      {/* no friends yet: ONE card, under the player's own post */}
+      {alone ? (
         <Card style={styles.empty}>
           <Head size={28} style={{ textAlign: "center" }}>
             {FRIENDS_EMPTY_TITLE}
@@ -265,14 +271,20 @@ export default function Friends() {
           <Body dim style={{ textAlign: "center", marginTop: 10 }}>
             {FRIENDS_EMPTY_LINE}
           </Body>
-          {f.squad ? null : <Button quiet style={{ marginTop: 18 }} label="Send my link" onPress={invite} />}
+          {f.squad && f.squad.canEarnMore && !squadReady ? (
+            <Label size={14} style={{ textAlign: "center", marginTop: 10, color: color.gold }}>
+              {f.squad.title}
+            </Label>
+          ) : null}
+          <Button style={{ marginTop: 20 }} label="Send my link" onPress={invite} />
+          <Button quiet style={{ marginTop: 10 }} label={ADD_ROW} onPress={addFriend} />
         </Card>
       ) : null}
 
       {/* Bring your squad: one card, where the invite has always been. */}
-      {f.squad ? (
+      {f.squad && (!alone || squadReady) ? (
         <SquadCard squad={f.squad} onSend={invite} />
-      ) : f.friendCount > 0 ? (
+      ) : !alone ? (
         <Press onPress={invite} style={styles.invite} accessibilityLabel="Send my link to a teammate">
           <Label dim size={14}>
             Send my link to a teammate
@@ -282,11 +294,13 @@ export default function Friends() {
 
       {/* Add a friend in person: their exact @username, or your own code
           for them to scan (app/friend). One quiet row, under the invite. */}
-      <Press onPress={() => router.push("/friend/add")} style={styles.invite} accessibilityLabel={ADD_ROW}>
-        <Label dim size={14}>
-          {ADD_ROW}
-        </Label>
-      </Press>
+      {!alone ? (
+        <Press onPress={addFriend} style={styles.invite} accessibilityLabel={ADD_ROW}>
+          <Label dim size={14}>
+            {ADD_ROW}
+          </Label>
+        </Press>
+      ) : null}
     </Screen>
   );
 }

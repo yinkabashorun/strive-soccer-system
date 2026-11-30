@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter, type Href } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CLOCK_WORDS, clockFace, clockLength } from "@shared/training-clock";
 import { useClockView } from "./clock";
 import { clockButton, shotUri, type ClockView } from "./clock-core";
@@ -59,7 +60,24 @@ export function ClockRow() {
   );
 }
 
+// THE POST IS THE POINT (Coach Yinka, Nov 30 2026: "just let the clock
+// run as they do the drills ... make posting the main concept"). A Strive
+// Pro player who opens the drills from a running clock keeps the clock and
+// "Take my finish photo" pinned under every drill page, one tap from their
+// post. Nothing is shown when there is no clock.
+export function ClockFooter() {
+  const insets = useSafeAreaInsets();
+  const { clock, view } = useClockView();
+  if (!clock || !lines(view)) return null;
+  return (
+    <View style={[styles.footer, { paddingBottom: insets.bottom + 10 }]}>
+      <ClockRow />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  footer: { backgroundColor: color.black, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.1)" },
   row: {
     flexDirection: "row",
     alignItems: "center",

@@ -1001,6 +1001,51 @@ describe("the social half is built like the training loop", () => {
     expect(s).toContain("{finish.added === 0 ? (");
   });
 
+  // Nov 30 2026 (Coach Yinka: "make it a bit more accessible to share to a
+  // friend"): an add-friend button at the top of both feeds, one tap to
+  // the link or the QR code (new people only come in that way).
+  it("adding a friend is one tap from the top of Friends", () => {
+    const friends = code(path.join(root, "app/(free)/friends.tsx"));
+    expect(friends).toContain('<Press onPress={addFriendSheet} accessibilityLabel={ADD_FRIEND_TITLE} style={styles.addFriend}>');
+    expect(friends).toContain("options: [ADD_FRIEND_LINK, ADD_MY_CODE, \"Cancel\"]");
+    expect(friends).toContain("i === 0 ? invite() : i === 1 ? showCode() : undefined");
+    expect(friends.indexOf("addFriendSheet} accessibilityLabel")).toBeLessThan(friends.indexOf("<FeedTabs"));
+  });
+
+  it("every training photo on a profile shows its date and time (Nov 30 2026)", () => {
+    const parts = code(path.join(root, "src/ProfileParts.tsx"));
+    expect(parts).toContain("const when = postWhen(p.day, today, p.at);");
+    expect(parts).toContain("when: postFullWhen(p.day, p.at)");
+    expect(parts).toContain("when: postFullWhen(big.day, big.at)");
+    expect(parts).toContain("postStamp(post.kind, post.day, nyToday(), post.at)");
+    const viewer = code(path.join(root, "src/PhotoViewer.tsx"));
+    expect(viewer).toContain("{photo.when ? (");
+    // the server sends the time it was posted
+    expect(read(path.resolve(__dirname, "../lib/elite/free-app-server.ts"))).toContain("at: g.at,");
+  });
+
+  it("a Strive Pro player can open the drills from a running clock, never a free player", () => {
+    const post = code(path.join(root, "app/post.tsx"));
+    expect(post).toContain("const pro = hasTrain(me.data?.state);");
+    expect(post).toContain("{pro ? <EliteDrills /> : null}");
+    expect(post).toContain('router.push("/drills" as Href);');
+    // the row sits on the running clock, above "Stop without posting"
+    const running = post.slice(post.indexOf('if (clock && (view.at === "running" || view.at === "capped"))'), post.indexOf("{CLOCK_WORDS.startHead}"));
+    expect(running.length).toBeGreaterThan(200);
+    expect(running.indexOf("<EliteDrills />")).toBeGreaterThan(running.indexOf("CLOCK_WORDS.finish"));
+    expect(running.indexOf("<EliteDrills />")).toBeLessThan(running.indexOf("onPress={stop}"));
+    // a drill opened while the clock runs is trained on the clock's time, not
+    // started as a session too (the same time would count twice)
+    const drill = code(path.join(root, "app/drills/[id].tsx"));
+    expect(drill).toContain('const onClock = ["running", "capped"].includes(useClockView().view.at);');
+    expect(drill.indexOf("{onClock ? (")).toBeLessThan(drill.indexOf("drill.trainable ? ("));
+    // the post is the point: the clock and "Take my finish photo" stay one
+    // tap away under every drill page while it runs
+    expect(drill.slice(drill.indexOf("{onClock ? ("), drill.indexOf("drill.trainable ? (")).includes("<ClockRow />")).toBe(true);
+    const bank = code(path.join(root, "app/drills/index.tsx"));
+    expect(bank).toContain("footer={clockOn ? <ClockFooter /> : undefined}");
+  });
+
   it("a player with no friends yet sees one card, not a stack", () => {
     const friends = code(path.join(root, "app/(free)/friends.tsx"));
     expect(friends).toContain("const alone = f.friendCount === 0;");

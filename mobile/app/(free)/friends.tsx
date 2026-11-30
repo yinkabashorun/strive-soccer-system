@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from "rea
 import { ScrollView, Share, StyleSheet, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { fmtDuration } from "@shared/time-trained";
-import { ADD_MY_CODE } from "@shared/friend-add";
+import { ADD_FRIEND_LINK, ADD_FRIEND_TITLE, ADD_MY_CODE } from "@shared/friend-add";
 import { FRIENDS_EMPTY_LINE, FRIENDS_EMPTY_TITLE, perDayMinutes, raceShare } from "@shared/tracker";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { answerFriend, refreshFree, useFeed, useFreeWeek } from "@/api/free";
@@ -13,7 +13,8 @@ import { LockedPost, OpenPost } from "@/FeedCards";
 import { TodayHero } from "@/TodayHero";
 import { ClockRow, OPEN_CLOCK, useClockButton } from "@/ClockRow";
 import { PAGE_TOP, Screen } from "@/Screen";
-import { Body, Button, Card, Eyebrow, Hairline, Head, Label, Press, Ring, Skeleton } from "@/ui";
+import { Body, Button, Card, Eyebrow, Hairline, Head, Icon, Label, Press, Ring, Skeleton } from "@/ui";
+import { sheet } from "@/sheet";
 import { color } from "@/theme";
 import { SquadCard } from "@/SquadCard";
 import { FirstDaysCard } from "@/FirstDaysCard";
@@ -119,6 +120,14 @@ export default function Friends() {
   const post = () => router.push(OPEN_CLOCK);
   // new friends come in by link only: the QR code carries the same link
   const showCode = () => router.push("/friend/code");
+  // ADD A FRIEND, ALWAYS ONE TAP AWAY (Coach Yinka, Nov 30 2026: "make it a
+  // bit more accessible to share to a friend"): the icon at the top of both
+  // feeds, the way Instagram puts it in its header. New people only come in
+  // by the link or the QR code, so those are the two choices.
+  const addFriendSheet = () =>
+    sheet({ title: ADD_FRIEND_TITLE, options: [ADD_FRIEND_LINK, ADD_MY_CODE, "Cancel"], cancelButtonIndex: 2 }, (i) =>
+      i === 0 ? invite() : i === 1 ? showCode() : undefined
+    );
   const invite = () => f && void Share.share(inviteShare(f)).catch(() => undefined);
   // the feed on screen: Friends, or Clubs (a server from before Clubs sends none)
   const clubsFeed = tab === "clubs" && f?.clubCards !== undefined;
@@ -188,6 +197,9 @@ export default function Friends() {
           {/* where you stand this week; it says a session wins it, so a tap starts one */}
           {board ? <StandingLine board={board} perDay={perDay} onPress={post} style={{ marginTop: 2 }} /> : null}
         </View>
+        <Press onPress={addFriendSheet} accessibilityLabel={ADD_FRIEND_TITLE} style={styles.addFriend}>
+          <Icon name="addFriend" size={24} />
+        </Press>
         <Press
           onPress={() => router.navigate("/(free)/my-week")}
           accessibilityLabel={`Your week: ${fmtDuration(f.week.minutes)}`}
@@ -381,7 +393,8 @@ export default function Friends() {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: "row", alignItems: "flex-start", paddingHorizontal: 20, paddingTop: PAGE_TOP },
+  top: { flexDirection: "row", alignItems: "flex-start", gap: 4, paddingHorizontal: 20, paddingTop: PAGE_TOP },
+  addFriend: { width: 52, height: 52, alignItems: "center", justifyContent: "center" },
   faces: { paddingHorizontal: 20, gap: 14, paddingTop: 18 },
   face: { alignItems: "center", width: 60 },
   request: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, minHeight: 64 },

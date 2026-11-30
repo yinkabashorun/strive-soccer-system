@@ -4,9 +4,12 @@ import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { STRENGTH_AREA, findDrill, levelWord } from "@shared/drill-bank-view";
+import { CLOCK_WORDS } from "@shared/training-clock";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { keys, useAddExtra, useDrillBank } from "@/api/queries";
 import { queryClient } from "@/api/queryClient";
+import { useClockView } from "@/clock";
+import { ClockRow } from "@/ClockRow";
 import { DrillVideo } from "@/DrillVideo";
 import { repsTiles } from "@/drill-view";
 import { tick } from "@/feel";
@@ -29,6 +32,9 @@ export default function BankDrill() {
   const belowClock = useBelowClock();
   const bank = useDrillBank();
   const add = useAddExtra();
+  // a clock is running: this drill is trained on the clock's time, never
+  // started as a session of its own as well (the time would count twice)
+  const onClock = ["running", "capped"].includes(useClockView().view.at);
   const [prefs] = usePrefs();
   const [playing, setPlaying] = useState(prefs.autoplay);
   const [error, setError] = useState<string | null>(null);
@@ -101,7 +107,7 @@ export default function BankDrill() {
 
   return (
     <View style={styles.fill}>
-      <ScrollView style={[styles.fill, belowClock]} contentContainerStyle={{ paddingBottom: insets.bottom + 170 }} showsVerticalScrollIndicator={false}>
+      <ScrollView style={[styles.fill, belowClock]} contentContainerStyle={{ paddingBottom: insets.bottom + (onClock ? 230 : 170) }} showsVerticalScrollIndicator={false}>
         {top}
         <Press
           onPress={() => setPlaying((p) => !p)}
@@ -158,7 +164,16 @@ export default function BankDrill() {
         </View>
       </ScrollView>
       <View style={[styles.cta, { paddingBottom: insets.bottom + 16 }]}>
-        {drill.trainable ? (
+        {onClock ? (
+          <>
+            <Body dim size={13} style={{ textAlign: "center" }}>
+              {CLOCK_WORDS.drillsOnClock}
+            </Body>
+            <View style={{ marginHorizontal: -14, marginTop: -6 }}>
+              <ClockRow />
+            </View>
+          </>
+        ) : drill.trainable ? (
           <>
             <Button
               label="Train this drill"

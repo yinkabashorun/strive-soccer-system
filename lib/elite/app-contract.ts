@@ -397,7 +397,8 @@ export type AppProfile = {
   allMinutes: number;
   // mine: the caller is in that club too, so its page opens for them
   clubs: { id: string; name: string; mine: boolean }[];
-  posts: { id: string; day: string; minutes: number; kind: Kind; photoUrl: string }[];
+  // at: when it was posted, so the photo can say its date and time
+  posts: { id: string; day: string; at?: string; minutes: number; kind: Kind; photoUrl: string }[];
   // their latest post the caller may give props on
   propsPost: { id: string; propped: boolean } | null;
 };

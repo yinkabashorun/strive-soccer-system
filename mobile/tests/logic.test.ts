@@ -1514,9 +1514,26 @@ describe("the film's moments", () => {
     expect(dayWord("2026-11-25", "2026-11-29")).toBe("Wed");
     expect(dayWord("2026-11-16", "2026-11-29")).toBe("Nov 16");
     expect(postStamp("training", "not a day", "2026-11-29")).toBe("Training");
+    // the time of day it was posted, New York time, when the server sends it
+    expect(postStamp("training", "2026-11-29", "2026-11-29", "2026-11-29T23:42:00Z")).toBe("Training · Today · 6:42 PM");
     // the star comes after the ring has closed, the pill as it closes
     expect(PROFILE_BEATS.star).toBeGreaterThan(PROFILE_BEATS.ring);
     expect(PROFILE_BEATS.pill).toBeLessThanOrEqual(PROFILE_BEATS.ring);
+  });
+  it("every training photo on a profile says the day and the time it was posted", async () => {
+    const { postClock, postWhen, postFullWhen } = await import("@/film-motion");
+    // New York time, in winter and in summer
+    expect(postClock("2026-11-24T23:42:00Z")).toBe("6:42 PM");
+    expect(postClock("2026-07-04T13:05:00Z")).toBe("9:05 AM");
+    // nothing known, nothing made up
+    expect(postClock(undefined)).toBe("");
+    expect(postClock("not a time")).toBe("");
+    expect(postWhen("2026-11-29", "2026-11-29", "2026-11-29T23:42:00Z")).toBe("Today, 6:42 PM");
+    expect(postWhen("2026-11-24", "2026-11-29", "2026-11-24T23:42:00Z")).toBe("Tue, 6:42 PM");
+    expect(postWhen("2026-11-16", "2026-11-29", "2026-11-16T15:00:00Z")).toBe("Nov 16, 10:00 AM");
+    expect(postWhen("2026-11-16", "2026-11-29")).toBe("Nov 16");
+    expect(postFullWhen("2026-11-24", "2026-11-24T23:42:00Z")).toBe("Tue, Nov 24 at 6:42 PM");
+    expect(postFullWhen("2026-11-24")).toBe("Tue, Nov 24");
   });
   it("the medals catch the card's light after it has crossed, one after another", async () => {
     const { MEDAL_SHINE, medalShineAt } = await import("@/film-motion");

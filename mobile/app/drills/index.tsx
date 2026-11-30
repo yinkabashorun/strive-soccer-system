@@ -7,6 +7,8 @@ import type { AppBankDrill } from "@shared/app-contract";
 import { ALL_AREAS, areaChips, countLine, emptyLine, filterBank, rowLine } from "@shared/drill-bank-view";
 import { OFFLINE_MESSAGE } from "@/api/client";
 import { useDrillBank, useMe } from "@/api/queries";
+import { ClockFooter } from "@/ClockRow";
+import { useClockView } from "@/clock";
 import { FormScreen } from "@/FormScreen";
 import { homeOf } from "@/navigation";
 import { tick } from "@/feel";
@@ -24,6 +26,8 @@ export default function DrillBank() {
   const insets = useSafeAreaInsets();
   const me = useMe();
   const bank = useDrillBank();
+  // a clock is running: it stays pinned under the bank, one tap from the post
+  const clockOn = useClockView().clock !== null;
   const [query, setQuery] = useState("");
   const [area, setArea] = useState(ALL_AREAS);
   const [onlyFits, setOnlyFits] = useState(true);
@@ -86,7 +90,7 @@ export default function DrillBank() {
   );
 
   return (
-    <FormScreen header={header} scrollKey={area} contentStyle={{ paddingBottom: insets.bottom + 40 }}>
+    <FormScreen header={header} footer={clockOn ? <ClockFooter /> : undefined} scrollKey={area} contentStyle={{ paddingBottom: clockOn ? 24 : insets.bottom + 40 }}>
       <View style={styles.fits}>
         <SettingRow label="Only drills I can do" detail="Hides the ones that need a wall, a goal or more room than you have." value={onlyFits} onValue={setOnlyFits} />
       </View>

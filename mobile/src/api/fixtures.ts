@@ -960,9 +960,9 @@ function fixtureProfile(id: string): AppProfile {
       allMinutes: y.allMinutes,
       clubs: PROFILE_CLUBS,
       posts: [
-        ...(l.posted ? [{ id: "e-today", day: "2026-11-24", minutes: POST_MINUTES, kind: "training" as const, photoUrl: still("two-touch-passing") }] : []),
-        { id: "e-mon", day: "2026-11-23", minutes: MY_WEEK_MINUTES, kind: "training" as const, photoUrl: still("juggling-thighs-high") },
-        { id: "e-sat", day: "2026-11-21", minutes: 45, kind: "training" as const, photoUrl: still("weak-foot-tap-pull-push") },
+        ...(l.posted ? [{ id: "e-today", day: "2026-11-24", at: "2026-11-24T22:42:00Z", minutes: POST_MINUTES, kind: "training" as const, photoUrl: still("two-touch-passing") }] : []),
+        { id: "e-mon", day: "2026-11-23", at: "2026-11-23T21:15:00Z", minutes: MY_WEEK_MINUTES, kind: "training" as const, photoUrl: still("juggling-thighs-high") },
+        { id: "e-sat", day: "2026-11-21", at: "2026-11-21T15:05:00Z", minutes: 45, kind: "training" as const, photoUrl: still("weak-foot-tap-pull-push") },
       ],
       propsPost: null,
     };
@@ -987,11 +987,11 @@ function fixtureProfile(id: string): AppProfile {
     clubs: lead ? PROFILE_CLUBS.slice(0, 2) : PROFILE_CLUBS.slice(0, 1),
     // today's photo is theirs to see only once Marcus has posted today
     posts: [
-      ...(l.posted && f.today > 0 ? [{ id: `p-${f.first.toLowerCase()}`, day: "2026-11-24", minutes: f.today, kind: "training" as const, photoUrl: still("wall-pass-touch-stepover") }] : []),
-      { id: `p-${f.first.toLowerCase()}-y`, day: "2026-11-23", minutes: 60, kind: "training" as const, photoUrl: still("juggling-thighs-high") },
-      { id: `p-${f.first.toLowerCase()}-s`, day: "2026-11-21", minutes: 45, kind: "training" as const, photoUrl: still("speed-zigzag-sprint") },
-      { id: `p-${f.first.toLowerCase()}-g`, day: "2026-11-20", minutes: 30, kind: "gym" as const, photoUrl: still("plyo-squat-jumps") },
-      { id: `p-${f.first.toLowerCase()}-w`, day: "2026-11-19", minutes: 60, kind: "training" as const, photoUrl: still("l-turn-roll-touch") },
+      ...(l.posted && f.today > 0 ? [{ id: `p-${f.first.toLowerCase()}`, day: "2026-11-24", at: "2026-11-24T21:30:00Z", minutes: f.today, kind: "training" as const, photoUrl: still("wall-pass-touch-stepover") }] : []),
+      { id: `p-${f.first.toLowerCase()}-y`, day: "2026-11-23", at: "2026-11-23T23:10:00Z", minutes: 60, kind: "training" as const, photoUrl: still("juggling-thighs-high") },
+      { id: `p-${f.first.toLowerCase()}-s`, day: "2026-11-21", at: "2026-11-21T14:20:00Z", minutes: 45, kind: "training" as const, photoUrl: still("speed-zigzag-sprint") },
+      { id: `p-${f.first.toLowerCase()}-g`, day: "2026-11-20", at: "2026-11-20T11:45:00Z", minutes: 30, kind: "gym" as const, photoUrl: still("plyo-squat-jumps") },
+      { id: `p-${f.first.toLowerCase()}-w`, day: "2026-11-19", at: "2026-11-19T21:00:00Z", minutes: 60, kind: "training" as const, photoUrl: still("l-turn-roll-touch") },
     ],
     propsPost: { id: `p-${f.first.toLowerCase()}-y`, propped: false },
   };

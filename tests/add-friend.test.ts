@@ -399,7 +399,11 @@ describe("in the app", () => {
     const friends = code("mobile/app/(free)/friends.tsx");
     expect(friends).toContain('const showCode = () => router.push("/friend/code");');
     expect(friends).toContain("accessibilityLabel={ADD_MY_CODE}");
-    expect(friends).not.toMatch(/friend\/add|addFriend/);
+    // the typed @username screen is gone for good: new friends come by link
+    // or QR code only. The add-friend button at the top (Nov 30 2026) offers
+    // exactly those two.
+    expect(friends).not.toMatch(/friend\/add/);
+    expect(friends).toContain("options: [ADD_FRIEND_LINK, ADD_MY_CODE, \"Cancel\"]");
     // under the squad card and the invite, never above the feed; with no
     // friends yet it is the quiet second button in the one card (Nov 30 2026)
     expect(friends.indexOf("<Press onPress={showCode}")).toBeGreaterThan(friends.indexOf("<SquadCard"));

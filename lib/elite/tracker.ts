@@ -938,9 +938,8 @@ export function mayViewAvatar(input: Parameters<typeof mayViewProfile>[0]): bool
 // ---- The profile's posts ----------------------------------------------------
 
 // The grid on a profile: that player's photo posts the viewer may see,
-// newest first. The feed's rules hold here too: a friend's post from
-// today stays locked until the viewer has posted today, a friend sees the
-// last seven days, a reported or removed post is gone.
+// newest first. The feed's rules hold here too: a friend sees the last
+// seven days, a reported or removed post is gone.
 export const GRID_MAX = 30;
 export type GridPost = { id: string; day: string; minutes: number; kind: Kind; photoPath: string };
 export type GridPostView = Omit<GridPost, "photoPath"> & { photoUrl: string };
@@ -1184,32 +1183,23 @@ export function onBoards(l: { kind: Kind; proof?: Proof | null }): boolean {
 
 const hasPhoto = (p: PostRow) => Boolean(p.photo_path) && !p.removed_at;
 
-// THE RULE OF THE FEED. A friend's post from today stays locked until
-// you have posted a photo of your own training today. Your own posts are
-// always open, and so is every post from an earlier day.
+// THE FEED IS OPEN (Coach Yinka, Nov 30 2026: "make it so you can see
+// friends post even if you haven't posted"). The BeReal lock, a friend's
+// post from today hidden until you posted your own, is gone: a friend's
+// post is open the moment it is up.
 //
 // Has this player posted a photo today? A log without a photo does not
-// count, and neither does a post a coach took down.
+// count, and neither does a post a coach took down. The screens use it to
+// put the Start training button first until today's post is up.
 export function postedPhotoToday(rows: PostRow[], viewerId: string, today: string): boolean {
   return rows.some((r) => r.profile_id === viewerId && r.trained_on === today && hasPhoto(r));
-}
-
-export function postLocked(input: {
-  post: Pick<PostRow, "profile_id" | "trained_on">;
-  viewerId: string;
-  today: string;
-  unlocked: boolean; // postedPhotoToday for the viewer
-}): boolean {
-  if (input.post.profile_id === input.viewerId) return false;
-  if (input.post.trained_on !== input.today) return false;
-  return !input.unlocked;
 }
 
 // WHO MAY BE HANDED A PHOTO. A post a coach took down is gone for
 // everyone. A coach sees every other photo. The player who posted it
 // sees their own. A friend sees it only while it is in the feed (the
-// last seven days), only when they have not reported it, and only when
-// it is not locked. Nobody else, ever.
+// last seven days) and only when they have not reported it. Nobody else,
+// ever.
 export type PhotoViewer = {
   id: string;
   staff: boolean; // a coach or the admin
@@ -1224,8 +1214,7 @@ export function mayViewPhoto(post: PostRow, viewer: PhotoViewer, today: string):
   if (post.profile_id === viewer.id) return true;
   if (!viewer.friendIds.has(post.profile_id)) return false;
   if (viewer.reported.has(post.id)) return false;
-  if (post.trained_on < feedSince(today) || post.trained_on > today) return false;
-  return !postLocked({ post, viewerId: viewer.id, today, unlocked: viewer.unlocked });
+  return post.trained_on >= feedSince(today) && post.trained_on <= today;
 }
 
 // Props: one tap from a friend who can see the post. Never on your own.
@@ -1372,10 +1361,8 @@ export function lockedHeadlineLines(first: string, minutes: number, kind: Kind):
   return [kind === "gym" ? `${first} was in the gym` : `${first} trained`, `${time} today`];
 }
 
-export function lockedLine(friendsToday: number): string {
-  const who =
-    friendsToday === 1 ? "1 of your friends has trained today." : `${friendsToday} of your friends have trained today.`;
-  return `${who} Post yours to see theirs.`;
+export function friendsTrainedLine(friendsToday: number): string {
+  return friendsToday === 1 ? "1 of your friends has trained today." : `${friendsToday} of your friends have trained today.`;
 }
 
 // "42 min ago", "2h ago", "Yesterday", "Mon, Nov 16". Today's posts count

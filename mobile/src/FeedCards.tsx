@@ -5,7 +5,7 @@ import { Image } from "expo-image";
 import { useRouter, type Href } from "expo-router";
 import { CARD_WORDS } from "@shared/session-card";
 import { fmtDuration } from "@shared/time-trained";
-import { REPORT_REASONS, STAR_LABEL, propsWho, lockedHeadline, lockedHeadlineLines, lockedLine, type LockedCard } from "@shared/tracker";
+import { REPORT_REASONS, STAR_LABEL, propsWho, lockedHeadline, lockedHeadlineLines, friendsTrainedLine, type LockedCard } from "@shared/tracker";
 import type { AppOpenCard } from "@shared/app-contract";
 import { NOT_TIMED } from "@shared/training-clock";
 import { ApiError, OFFLINE_MESSAGE } from "./api/client";
@@ -49,7 +49,7 @@ import { ONE_APP_ROUTE } from "./navigation";
 export function LockedPost({ card, first, friendsToday }: { card: LockedCard; first: boolean; friendsToday: number }) {
   const [a, b] = lockedHeadlineLines(card.first, card.minutes, card.kind);
   return (
-    <View style={[styles.locked, { height: first ? 400 : 190 }]} accessible accessibilityLabel={`${lockedHeadline(card.first, card.minutes, card.kind)}. ${first ? lockedLine(friendsToday) : ""}`}>
+    <View style={[styles.locked, { height: first ? 400 : 190 }]} accessible accessibilityLabel={`${lockedHeadline(card.first, card.minutes, card.kind)}. ${first ? friendsTrainedLine(friendsToday) : ""}`}>
       <Avatar uri={card.photo} initials={card.initials} size={64} ring />
       <Head size={first ? 36 : 26} style={{ marginTop: 16, textAlign: "center" }}>
         {a}
@@ -59,7 +59,7 @@ export function LockedPost({ card, first, friendsToday }: { card: LockedCard; fi
       </Head>
       {first ? (
         <Body dim style={{ marginTop: 10, textAlign: "center" }}>
-          {lockedLine(friendsToday)}
+          {friendsTrainedLine(friendsToday)}
         </Body>
       ) : null}
     </View>

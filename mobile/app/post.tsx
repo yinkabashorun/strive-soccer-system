@@ -4,7 +4,7 @@ import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CAPTION_MAX, KINDS, LOG_CHIPS, POST_RULES_LINE, chipLabel, lockedLine, type Kind, initialsOf } from "@shared/tracker";
+import { CAPTION_MAX, KINDS, LOG_CHIPS, POST_RULES_LINE, chipLabel, friendsTrainedLine, type Kind, initialsOf } from "@shared/tracker";
 import { POST_SESSION_DETAIL, POST_SESSION_ROW } from "@shared/one-app";
 import { CARD_WORDS, cardFace, shareButtons, toInstagram, type ShareButton } from "@shared/session-card";
 import { seedDay } from "@shared/voice";
@@ -686,7 +686,7 @@ function ClockPost({ go }: { go: boolean }) {
         {CLOCK_WORDS.startBody}
       </Body>
       {waiting.length && feed ? (
-        <View style={styles.waiting} accessible accessibilityLabel={lockedLine(feed.friendsToday)}>
+        <View style={styles.waiting} accessible accessibilityLabel={friendsTrainedLine(feed.friendsToday)}>
           <View style={{ flexDirection: "row" }}>
             {waiting.slice(0, 4).map((f, i) => (
               <View key={f.id} style={{ marginLeft: i === 0 ? 0 : -12 }}>
@@ -695,7 +695,7 @@ function ClockPost({ go }: { go: boolean }) {
             ))}
           </View>
           <Body size={13.5} style={{ flex: 1 }}>
-            {lockedLine(feed.friendsToday)}
+            {friendsTrainedLine(feed.friendsToday)}
           </Body>
         </View>
       ) : null}

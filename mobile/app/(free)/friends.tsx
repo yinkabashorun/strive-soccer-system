@@ -9,7 +9,6 @@ import { answerFriend, refreshFree, useFeed, useFreeWeek } from "@/api/free";
 import { inviteShare } from "@/social-view";
 import { Avatar, MyAvatar, Star } from "@/Avatar";
 import { PlayerLink } from "@/ProfileParts";
-import type { LockedCard } from "@shared/tracker";
 import { LockedPost, OpenPost } from "@/FeedCards";
 import { TodayHero } from "@/TodayHero";
 import { ClockRow, OPEN_CLOCK, useClockButton } from "@/ClockRow";
@@ -24,10 +23,10 @@ import { useRiseOrder } from "@/seen-posts";
 import { sfx } from "@/feel";
 
 // Friends (the free app's first tab; the website's /log): who trained
-// today, friend requests, and the feed. A friend's post from today stays
-// locked until you have posted a photo today; the server sends nothing of
-// a locked post but whose it is and how long, so posting yours is the only
-// way to see theirs. Earlier days are always open.
+// today, friend requests, and the feed. Every friend's post is open the
+// moment it is up, whether or not you have posted today (Coach Yinka, Nov
+// 30 2026: "make it so you can see friends post even if you haven't
+// posted"). Until your post is up, the Start training button sits first.
 //
 // Training is timed between two photos (app/post.tsx): the one button here
 // opens the clock, and says where the clock stands ("Start training",
@@ -113,10 +112,7 @@ export default function Friends() {
 
   const cards = f.cards.filter((c) => !gone.has(c.id));
   const requests = f.requests.filter((r) => !gone.has(`r:${r.id}`));
-  // the first of today's locked posts is the hero at the top, not a card
-  // further down saying the same thing twice
-  const heroCard = f.unlocked ? null : (cards.find((c): c is LockedCard => c.state === "locked") ?? null);
-  const feedCards = heroCard ? cards.filter((c) => c.id !== heroCard.id) : cards;
+  const feedCards = cards;
   const me = f.faces.find((x) => x.you);
   const firstDays = f.firstDays ? (
     <FirstDaysCard list={f.firstDays} onPost={post} onInvite={invite} onClubs={() => router.navigate("/clubs")} />
@@ -175,19 +171,19 @@ export default function Friends() {
       {/* a clock that is running or ready to post, always in sight */}
       <ClockRow />
 
-      {/* Before today's post: one card, one button, the way Train opens
-          (src/TodayHero.tsx). After it: the feed, with the quiet button
-          under the first post (or here, when there is no post to show). */}
+      {/* Before today's post: the Start training button first (one card when
+          the feed is empty). After it: the feed, with the quiet button under
+          the first post (or here, when there is no post to show). */}
       {f.unlocked ? (
         feedCards.length === 0 ? <View style={{ marginTop: 16 }}>{again}</View> : null
+      ) : feedCards.length > 0 ? (
+        // friends' posts are open whether or not you have posted (Nov 30
+        // 2026); the one button to train sits above them
+        <View style={{ marginHorizontal: 14, marginTop: 16 }}>
+          <Button label={clockLabel} onPress={post} />
+        </View>
       ) : (
-        <TodayHero
-          locked={heroCard}
-          faces={f.faces.filter((x) => !x.you && x.active)}
-          friendsToday={f.friendsToday}
-          label={clockLabel}
-          onPost={post}
-        />
+        <TodayHero label={clockLabel} onPost={post} />
       )}
 
       {requests.length ? (

@@ -39,7 +39,7 @@ Description:
 > Strive Elite is where soccer players train on their own, together.
 >
 > POST YOUR TRAINING
-> Take a photo when you start and a photo when you finish. The time between your two photos is your training. Your friends' training opens when you post yours. Give props. Friends are added by request only.
+> Take a photo when you start and a photo when you finish. The time between your two photos is your training. Your friends' training shows the moment they post. Give props. Friends are added by request only.
 >
 > YOUR TRAINING CARD
 > Every post makes your card: your photo with your session's time on it, what you worked on, and a quote if you want one. Share it to the feed, or to the feed and Instagram. It saves to your photos every time.

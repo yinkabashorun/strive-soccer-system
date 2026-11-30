@@ -901,24 +901,20 @@ describe("the social half is built like the training loop", () => {
   const friends = code(path.join(root, "app/(free)/friends.tsx"));
   const hero = code(path.join(root, "src/TodayHero.tsx"));
 
-  it("Friends opens on one card with one button until today's post is up", () => {
-    // the one button opens the training clock and says where it stands
-    expect(friends).toMatch(/\{f\.unlocked \? \([\s\S]{0,260}\) : \(\s*<TodayHero/);
+  // Nov 30 2026: friends' posts are open whether or not you have posted, so
+  // the hero card only shows on an empty feed; otherwise the Start training
+  // button sits above the posts.
+  it("Friends puts the one button first until today's post is up, and never hides a friend's post", () => {
     expect(friends).toMatch(/const again = \(\s*<View[^>]*>\s*<Button quiet label=\{clockLabel\} onPress=\{post\} \/>/);
     expect(friends.match(/<Button quiet label=\{clockLabel\}/g)?.length).toBe(1);
     expect(friends).toContain("const clockLabel = useClockButton();");
+    expect(friends).toContain("<Button label={clockLabel} onPress={post} />");
+    expect(friends).toContain("<TodayHero label={clockLabel} onPost={post} />");
+    expect(friends).toContain("const feedCards = cards;");
+    expect(friends).not.toMatch(/heroCard/);
     expect(hero).toContain("<Button label={label} onPress={onPost} />");
-    // the card IS the feed's first locked post, so it is not said twice
-    expect(friends).toContain("cards.filter((c) => c.id !== heroCard.id)");
     expect(hero.match(/<Button\b/g)?.length).toBe(1);
-    // its words are the feed's own
-    expect(hero).toContain("lockedHeadlineLines(locked.first, locked.minutes, locked.kind)");
-    // behind them: the friend's profile photo, blurred. Never the post.
-    expect(hero).toMatch(/source=\{\{ uri: locked\.photo \}\}[^>]*blurRadius=/);
-    expect(hero).not.toMatch(/photoUrl/);
-    // nobody is named as not having trained
-    expect(friends).toContain("f.faces.filter((x) => !x.you && x.active)");
-    expect(hero).not.toMatch(/has not|hasn't|missed|behind/i);
+    expect(hero).not.toMatch(/locked|has not|hasn't|missed|behind/i);
   });
 
   it("the first-days list never pushes the photos off the first screen", () => {
@@ -1057,8 +1053,8 @@ describe("the social half is built like the training loop", () => {
     // screen; a session's photo has its own screen and never shows them
     expect(post).toContain("{waiting.length && feed ? (");
     const sessionPost = post.slice(post.indexOf("function SessionPost("));
-    expect(sessionPost).not.toContain("lockedLine");
-    expect(post.match(/lockedLine\(feed\.friendsToday\)/g)?.length).toBe(2);
+    expect(sessionPost).not.toContain("friendsTrainedLine");
+    expect(post.match(/friendsTrainedLine\(feed\.friendsToday\)/g)?.length).toBe(2);
   });
 
   // The simulator's first full walk of the free quiz (Nov 25 2026) stopped on

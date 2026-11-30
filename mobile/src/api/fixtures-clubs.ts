@@ -27,7 +27,7 @@ import { MEDIA_BASE } from "@/config";
 //
 //   Renegados FC    Marcus is a member. A week under way, a matchup that
 //                   is on, a session to say "I'm in" to, this week's
-//                   photos (today's locked until he posts), and a club
+//                   photos, and a club
 //                   photo its captain set (Marcus can report it).
 //   Sunday Pickup   Marcus is the captain. A player asking to join, a game
 //                   another club sent, a score to confirm, no matchup this

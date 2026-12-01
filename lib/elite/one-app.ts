@@ -113,6 +113,19 @@ export function proEnded(i: { tier: string | null | undefined; status: string | 
 export const PRO_ENDED_LINE = "Your Strive Pro ended. Your training, your friends and your clubs are all still here.";
 export const PRO_ENDED_DISMISS = "Got it";
 
+// AN EARNED MONTH RAN OUT (Coach Yinka Dec 1 2026: "a system for reverting
+// them back to free and asking them if theyd like to continue"). The hourly
+// job puts the account back on free and sends one push; Week asks the same
+// once, here, and "Not now" puts it away for good. A cancelled card keeps
+// the one calm line above.
+export const KEEP_PRO_TITLE = "Your free month of Strive Pro ended";
+export function keepProBody(price: string): string {
+  return `Your friends, your clubs and your posts are all still here. Keep your weeks built around you for ${price}?`;
+}
+export const KEEP_PRO_BUTTON = "Keep Strive Pro";
+export const KEEP_PRO_NOT_NOW = "Not now";
+export const KEEP_PRO_SAFARI = "Finish in Safari, then come back here. Strive Pro turns on by itself.";
+
 // The finish screen's one quiet row for a member with friends in the app.
 export const POST_SESSION_ROW = "Post it to your friends";
 export const POST_SESSION_DETAIL = "Add a photo. Your time is already on your week.";

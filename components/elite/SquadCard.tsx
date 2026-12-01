@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
-import { SQUAD_PAID_START, SQUAD_SEND, SQUAD_START, runningLine, type Squad } from "@/lib/elite/squad-pass";
+import { SQUAD_PAID_START, SQUAD_SEND, SQUAD_START, countdownLine, runningLine, type Squad } from "@/lib/elite/squad-pass";
 import { startMyPass } from "@/lib/elite/squad-pass-actions";
 import { sendLink } from "./send-link";
 
@@ -41,14 +41,14 @@ export function SquadCard({ squad, inviteLink }: { squad: Squad; inviteLink: str
 
       {squad.ready === 0 && squad.canEarnMore ? (
         <>
-          <ul className="mt-4 grid grid-cols-3 gap-2">
+          <ul className="mt-4 grid grid-cols-5 gap-1.5">
             {squad.slots.map((s, i) => (
               <li
                 key={i}
                 className={
                   s.state === "trained"
-                    ? "flex h-[68px] flex-col items-center justify-center rounded-2xl border border-[#c8a858]/60 bg-[#c8a858]/10 px-2"
-                    : "flex h-[68px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/20 px-2"
+                    ? "flex h-[68px] min-w-0 flex-col items-center justify-center rounded-2xl border border-[#c8a858]/60 bg-[#c8a858]/10 px-1"
+                    : "flex h-[68px] min-w-0 flex-col items-center justify-center rounded-2xl border border-dashed border-white/20 px-1"
                 }
               >
                 {s.state === "trained" ? <Check className="h-4 w-4 text-[#c8a858]" aria-hidden /> : null}
@@ -63,7 +63,12 @@ export function SquadCard({ squad, inviteLink }: { squad: Squad; inviteLink: str
         </>
       ) : null}
 
-      {squad.runningUntil ? <p className="mt-3 text-[13px] text-white/60">{runningLine(squad.runningUntil)}</p> : null}
+      {squad.runningUntil ? (
+        <p className="mt-3 text-[13px] text-white/60">
+          {squad.daysLeft ? `${countdownLine(squad.daysLeft)}. ` : ""}
+          {runningLine(squad.runningUntil)}
+        </p>
+      ) : null}
       {squad.note ? <p className="mt-3 text-[13px] text-white">{squad.note}</p> : null}
       {error ? <p className="mt-3 text-[13px] text-white">{error}</p> : null}
 

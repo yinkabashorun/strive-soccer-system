@@ -51,14 +51,16 @@ export async function startProFromFree(viewer: Viewer, userAgent: string | null)
   if (!admin) return { ok: false, error: PAYMENTS_OFF_MESSAGE, status: 503 };
   const profileId = viewer.profile.id;
   const [tracker, intake] = await Promise.all([getTracker(profileId), readIntake(profileId)]);
-  if (!tracker || !intake.answers) return { ok: false, error: UPGRADE_NEEDS_QUIZ, status: 409 };
-
   // the account's own member row: the one it has, or a new one
   const ownRow = async () => {
     const { data } = await admin.from("elite_players").select("id, tier").eq("profile_id", profileId).maybeSingle();
     return (data as { id: string; tier: string | null } | null) ?? null;
   };
   let row = await ownRow();
+  // The quiz is asked before the first Strive Pro row is made. An account
+  // that already has its own (an earned month that ended, Dec 1 2026: "Keep
+  // Strive Pro?") answered the member quiz then, and is not asked again.
+  if (!tracker || (!intake.answers && !(row && isPro(row.tier)))) return { ok: false, error: UPGRADE_NEEDS_QUIZ, status: 409 };
   if (row && !isPro(row.tier)) return { ok: false, error: UPGRADE_NOT_FREE, status: 409 };
   if (!row) {
     const made = await createProMember(admin, {

@@ -249,7 +249,9 @@ describe("the door's words", () => {
     const typing = screen.slice(screen.lastIndexOf("<FormScreen"));
     const footer = typing.slice(typing.indexOf("footer={"), typing.indexOf("<Animated.View"));
     expect(footer).toContain("label={DOOR_USE}");
-    expect(footer).toContain("label={DOOR_NO_CODE}");
+    // "I don't have a code" on the way in, "Not now" from Friends (Dec 1 2026)
+    expect(footer).toContain("label={noCodeLabel}");
+    expect(screen).toContain("noCodeLabel = DOOR_NO_CODE");
     expect(screen).not.toMatch(/position:\s*"absolute"/);
     // the button that sends the code is never switched off
     expect(footer).not.toMatch(/disabled/);

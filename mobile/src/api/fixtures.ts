@@ -28,7 +28,7 @@ import { emptyAnswers } from "@shared/quiz";
 import { auraLabel, friendsBoard, type Face } from "@shared/tracker";
 import { MEDIA_BASE } from "@/config";
 import { fixtureClubs } from "./fixtures-clubs";
-import { buildSquad } from "@shared/squad-pass";
+import { buildSquad, countdownLine } from "@shared/squad-pass";
 import { firstDays } from "@shared/first-days";
 import type { AppInbox } from "@shared/app-contract";
 import type { NoticePrefs } from "@shared/notice-prefs";
@@ -829,6 +829,8 @@ function fixtureFeed(): AppFreeFeed {
       inviteText: INVITE_TEXT,
       firstDays: firstDays({ joinedAt: new Date(Date.now() - 86_400_000).toISOString(), posted: l.posted, friends: 0, clubs: 0, gaveProps: false }, Date.now()),
       squad: buildSquad({ trained: [], joined: [], passes: [], runningUntil: null }),
+      // a new account nobody has brought in yet: "Got a code from a friend?"
+      askCode: true,
     };
   }
   const minutes = MY_WEEK_MINUTES + (l.posted ? POST_MINUTES : 0);
@@ -1048,7 +1050,17 @@ export function fixtureBootstrap(): AppBootstrap {
           position: "Attacking midfield",
           knownParentPhone: "",
         },
-    free: l.free || l.train ? { name: "Marcus B.", gym: true, ...(l.ended ? { proEnded: true } : {}) } : null,
+    // "ended": an earned month of Strive Pro ran out, so Week asks "Keep
+    // Strive Pro?"; "social": an earned month running, so Train counts down
+    free:
+      l.free || l.train
+        ? {
+            name: "Marcus B.",
+            gym: true,
+            ...(l.ended ? { proEnded: true, keepPro: { price: "$29 a month" } } : {}),
+            ...(l.train ? { countdown: countdownLine(12) } : {}),
+          }
+        : null,
     quizOwed: null,
     tabs:
       l.free || l.train

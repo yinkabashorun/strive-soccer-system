@@ -4,7 +4,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServiceClient } from "./supabase/server";
 import { notifyProfile } from "./notify";
-import { squadPassNotice } from "./notices";
+import { proMonthEndNotice, squadPassNotice } from "./notices";
 import { recordConsent } from "./legal-server";
 import { createProMember, creditNextMonth, hasRunningSubscription } from "./pro-server";
 import { getTracker, type Tracker } from "./tracker-server";
@@ -21,6 +21,7 @@ import {
   SQUAD_KEPT_UNTIL_END,
   SQUAD_NOT_READY,
   buildSquad,
+  daysLeftOf,
   paidNote,
   squadPrize,
   type SquadPrize,
@@ -125,12 +126,25 @@ export async function squadFor(profileId: string): Promise<Squad> {
     joined: joinedIds.map(person),
     passes: passes.map((p) => ({ started: Boolean(p.started_at), running: isRunning(p, now) })),
     runningUntil: until ? fmtBreakDate(until) : null,
+    daysLeft: last ? daysLeftOf(last.ends_at, now) : null,
     prize,
     note: paidNote(
       passes.map((p) => p.credited_at),
       new Date(now)
     ),
   });
+}
+
+// The countdown: the whole days left of this account's running earned
+// month, or null when none is running (squad-pass.ts daysLeftOf).
+export async function earnedDaysLeft(profileId: string): Promise<number | null> {
+  const admin = createServiceClient();
+  if (!admin) return null;
+  const now = Date.now();
+  const running = (await passesOf(admin, profileId)).filter((p) => isRunning(p, now) && !p.credited_at);
+  if (!running.length) return null;
+  const last = running.map((p) => p.ends_at as string).sort().pop() as string;
+  return daysLeftOf(last, now);
 }
 
 export type PassStart = { ok: true } | { ok: false; error: string; status: number };
@@ -262,6 +276,8 @@ export async function endDuePasses(): Promise<{ ended: number }> {
   const due = (data as (Pass & { profile_id: string })[] | null) ?? [];
   let ended = 0;
   for (const p of due) {
+    // the run that switches the membership off is the one that asks
+    let switchedOff = false;
     const others = (await passesOf(admin, p.profile_id)).filter((o) => o.id !== p.id && isRunning(o, Date.now()));
     if (others.length === 0) {
       const { data: row } = await admin.from("elite_players").select("id, tier, subscription_status").eq("profile_id", p.profile_id).maybeSingle();
@@ -275,13 +291,19 @@ export async function endDuePasses(): Promise<{ ended: number }> {
           .in("status", ["active", "trialing", "past_due"])
           .limit(1);
         if (!paid?.length) {
-          const off = await admin.from("elite_players").update({ subscription_status: "none" }).eq("id", player.id).eq("subscription_status", "trialing");
+          const off = await admin.from("elite_players").update({ subscription_status: "none" }).eq("id", player.id).eq("subscription_status", "trialing").select("id");
           if (off.error) continue; // tried again next hour
+          switchedOff = (off.data?.length ?? 0) > 0;
         }
       }
     }
     const closed = await admin.from("elite_pro_passes").update({ ended_at: nowIso }).eq("id", p.id).is("ended_at", null);
-    if (!closed.error) ended++;
+    if (!closed.error) {
+      ended++;
+      // Back on free: ask once if they want to keep it (Coach Yinka Dec 1
+      // 2026). The notice's key is the month, so a second run sends nothing.
+      if (switchedOff) await notifyProfile(p.profile_id, proMonthEndNotice({ number: p.number })).catch(() => undefined);
+    }
   }
   return { ended };
 }

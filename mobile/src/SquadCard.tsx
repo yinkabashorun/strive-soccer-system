@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { APP_API } from "@shared/app-contract";
-import { SQUAD_FAILED, SQUAD_SEND, SQUAD_START, runningLine, type Squad } from "@shared/squad-pass";
+import { SQUAD_FAILED, SQUAD_SEND, SQUAD_START, countdownLine, runningLine, type Squad } from "@shared/squad-pass";
 import { api } from "@/api/client";
 import { keys } from "@/api/queries";
 import { freeKeys } from "@/api/free";
@@ -76,6 +76,7 @@ export function SquadCard({ squad, onSend }: { squad: Squad; onSend: () => void 
 
       {squad.runningUntil ? (
         <Body dim size={13} style={{ marginTop: 12 }}>
+          {squad.daysLeft ? `${countdownLine(squad.daysLeft)}. ` : ""}
           {runningLine(squad.runningUntil)}
         </Body>
       ) : null}
@@ -101,7 +102,8 @@ export function SquadCard({ squad, onSend }: { squad: Squad; onSend: () => void 
 
 const styles = StyleSheet.create({
   card: { marginHorizontal: 14, marginTop: 18, padding: 20 },
-  slots: { flexDirection: "row", gap: 8, marginTop: 16 },
+  // five places across a phone (Dec 1 2026): a tighter gap so a name fits
+  slots: { flexDirection: "row", gap: 6, marginTop: 16 },
   slot: {
     flex: 1,
     height: 72,

@@ -47,12 +47,12 @@ describe("what three teammates earn, by who the player is", () => {
     expect([paying.title, paying.body, paying.start, paying.ready]).toEqual([SQUAD_PAID_READY_TITLE, SQUAD_PAID_READY_BODY, SQUAD_PAID_START, 1]);
     const payingBefore = buildSquad({ trained: [], joined: [], passes: [], runningUntil: null, prize: "next_month_free" });
     expect([payingBefore.title, payingBefore.body]).toEqual([SQUAD_PAID_TITLE, SQUAD_BODY]);
-    expect(SQUAD_PAID_TITLE).toBe("Bring 3 teammates. Your next month is free.");
+    expect(SQUAD_PAID_TITLE).toBe("Get 5 friends to join. Your next month is free.");
 
     // nothing to give: no button, no promise, the teammates are still shown
     const lifetime = buildSquad({ ...earned, prize: "none" });
     expect([lifetime.title, lifetime.body, lifetime.ready]).toEqual([SQUAD_NO_PRIZE_TITLE, SQUAD_NO_PRIZE_BODY, 0]);
-    expect(lifetime.slots).toHaveLength(3);
+    expect(lifetime.slots).toHaveLength(5);
     expect(SQUAD_TITLE).not.toBe(SQUAD_NO_PRIZE_TITLE);
     for (const line of [SQUAD_NO_PRIZE_TITLE, SQUAD_NO_PRIZE_BODY]) expect(line).not.toMatch(/month|free|Pro/i);
   });

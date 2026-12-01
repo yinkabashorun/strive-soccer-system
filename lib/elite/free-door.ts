@@ -98,3 +98,18 @@ export type DoorAnswer =
 // Nov 18 2026: "in season 4 extra hours a week"). Never a number made up
 // here: the caller reads the table (recommendation(table, DOOR_SEASON)).
 export const DOOR_SEASON = "in_season" as const;
+
+// WHO BROUGHT THEM IN (Coach Yinka Dec 1 2026, "yes do the fix"). An iPhone
+// does not carry a link through an install, so a friend who tapped the
+// invite, installed the app and joined there arrives with nobody named as
+// who sent them, and would never count toward the earned month. For a new
+// account's first days a quiet row on Friends, "Got a code from a
+// friend?", opens the code screen; the code there names who sent them,
+// once. After that window a code only adds a friend.
+export const REFERRAL_WINDOW_DAYS = 7;
+export function referralOpen(createdAt: string | null | undefined, now: number): boolean {
+  const t = createdAt ? new Date(createdAt).getTime() : NaN;
+  return Number.isFinite(t) && now - t < REFERRAL_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+}
+export const CODE_ROW = "Got a code from a friend?";
+export const CODE_ROW_NOT_NOW = "Not now";

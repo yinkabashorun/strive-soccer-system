@@ -862,17 +862,21 @@ describe("the offer", () => {
   // Nov 29 2026, his "have it open in safari": the purchase happens outside
   // the app (Apple 3.1.1(a), United States), and coming back checks it.
   it("opens the checkout in Safari, then asks the server what happened when the player comes back", () => {
-    expect(offer).toContain("await openInSafari(res.url);");
-    expect(offer).not.toMatch(/openLink\(res\.url\)|WebBrowser/);
-    expect(offer).toMatch(/AppState\.addEventListener\("change"[\s\S]{0,80}"active"[\s\S]{0,40}checkBack\(\)/);
-    const back = offer.slice(offer.indexOf("async function checkBack()"));
+    // one piece starts Strive Pro for every button (the offer, and "Keep
+    // Strive Pro" on Week once a free month ends, Dec 1 2026)
+    const startPro = code(path.join(root, "src/use-start-pro.ts"));
+    expect(offer).toContain("useStartPro()");
+    expect(startPro).toContain("await openInSafari(res.url);");
+    expect(startPro).not.toMatch(/openLink\(res\.url\)|WebBrowser/);
+    expect(startPro).toMatch(/AppState\.addEventListener\("change"[\s\S]{0,80}"active"[\s\S]{0,40}back\(\)/);
+    const back = startPro.slice(startPro.indexOf("const back = async"));
     expect(back.indexOf("await confirmUpgrade()")).toBeLessThan(back.indexOf("await rereadMe()"));
     expect(offer).toContain("{SAFARI_LINE}");
     const links = code(path.join(root, "src/links.ts"));
     expect(links).toMatch(/export function openInSafari\(url: string\)[^}]*if \(!isHttps\(url\)\) return Promise\.resolve\(\);[^}]*Linking\.openURL\(url\)/);
     // Safari is for the purchase only: every other page of ours stays in the sheet
     const users = sources.filter((f) => code(f).includes("openInSafari(")).map(rel);
-    expect(users.sort()).toEqual(["app/offer.tsx", "src/links.ts"]);
+    expect(users.sort()).toEqual(["src/links.ts", "src/use-start-pro.ts"]);
   });
 });
 
@@ -1151,8 +1155,8 @@ describe("the social half is built like the training loop", () => {
     const home = code(path.join(root, "src/go-home.ts"));
     expect(home).toContain("if (router.canDismiss()) router.dismissAll();");
     expect(home).toContain("router.replace(homeOf(state) as Href);");
-    const offer = code(path.join(root, "app/offer.tsx"));
-    expect(offer).toMatch(/await rereadMe\(\);\s*if \(hasTrain\([^\n]*\)\) openHome\(router\);/);
+    const startPro = code(path.join(root, "src/use-start-pro.ts"));
+    expect(startPro).toMatch(/await rereadMe\(\);\s*if \(hasTrain\([^\n]*\)\) openHome\(router\);/);
     // the rule, for any screen added later: one that stays allowed in the
     // free app and rereads who this is must leave by itself
     const nav = code(path.join(root, "src/navigation.ts"));

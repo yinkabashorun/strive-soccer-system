@@ -1,18 +1,16 @@
-import { useEffect, useState } from "react";
-import { AppState, ScrollView, Share, StyleSheet, View } from "react-native";
+import { useEffect } from "react";
+import { ScrollView, Share, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { AppBootstrap } from "@shared/app-contract";
-import { keys, useMe } from "@/api/queries";
-import { queryClient } from "@/api/queryClient";
+import { useMe } from "@/api/queries";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
-import { confirmUpgrade, rereadMe, startUpgrade, useOffer } from "@/api/free";
+import { useOffer } from "@/api/free";
+import { useStartPro } from "@/use-start-pro";
 import { openHome } from "@/go-home";
 import { MemberCard } from "@/MemberCard";
-import { hasTrain } from "@/navigation";
-import { openInSafari, openSite } from "@/links";
+import { openSite } from "@/links";
 import { Shade } from "@/Shade";
 import { useMyPhoto } from "@/usePhoto";
 import { Body, Button, Eyebrow, Head, Icon, Label, Press, Skeleton } from "@/ui";
@@ -44,10 +42,8 @@ export default function Offer() {
   const me = useMe();
   const photo = useMyPhoto();
   const offer = useOffer();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  // true once the checkout is open in Safari: coming back to the app checks it
-  const [inSafari, setInSafari] = useState(false);
+  // Start, Safari and the check on coming back: one piece (src/use-start-pro.ts)
+  const { start, busy, error, inSafari } = useStartPro();
   const o = offer.data;
   // Opened from the Train tab's cover (after the quiz the first time), over
   // the free app: the quiet button closes it. `first` is a build still sent
@@ -62,40 +58,6 @@ export default function Offer() {
   useEffect(() => {
     if (quizFirst) router.replace("/onboarding");
   }, [quizFirst, router]);
-
-  async function start() {
-    setError(null);
-    setBusy(true);
-    try {
-      const res = await startUpgrade();
-      if (!res.ok) return setError(res.error);
-      await openInSafari(res.url);
-      setInSafari(true);
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : OFFLINE_MESSAGE);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  // Back from Safari: ask the server, then read this account again.
-  async function checkBack() {
-    await confirmUpgrade().catch(() => null);
-    await rereadMe();
-    // Paid, and Strive Pro is on at once: the offer is done, open Train
-    // (src/go-home.ts). An account that still owes a step is outside this
-    // area and the gatekeeper carries it there; an unpaid one stays here.
-    if (hasTrain(queryClient.getQueryData<AppBootstrap>(keys.me)?.state)) openHome(router);
-  }
-
-  useEffect(() => {
-    if (!inSafari) return;
-    const sub = AppState.addEventListener("change", (s) => {
-      if (s === "active") void checkBack().catch(() => undefined);
-    });
-    return () => sub.remove();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inSafari]);
 
   function later() {
     if (!first && router.canGoBack()) router.back();

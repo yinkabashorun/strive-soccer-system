@@ -82,7 +82,7 @@ import { shareLinkFor } from "./share-link-server";
 import type { Viewer } from "./session";
 import { squadFor } from "./squad-pass-server";
 import { firstDays } from "./first-days";
-import { friendShareText } from "./free-door";
+import { friendShareText, referralOpen } from "./free-door";
 import { parentLinkFor } from "./parent-link-server";
 import { PARENT_SEND, parentShareText } from "./parent-link";
 
@@ -164,6 +164,7 @@ export async function freeFeedFor(viewer: Viewer, tracker: Tracker, today: strin
     invite: joinLink(APP_URL, tracker.referral_code),
     inviteText: inviteTextOf(tracker),
     squad,
+    askCode: !tracker.referred_by && referralOpen(tracker.created_at, Date.now()),
     firstDays: first
       ? firstDays({ joinedAt: tracker.created_at, friends: feed.friendCount, ...first }, Date.now())
       : null,

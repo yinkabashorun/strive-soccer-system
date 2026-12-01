@@ -2,10 +2,16 @@
 // best referral loops we can implement and do exactly that").
 //
 // The players are 13 to 21 and most cannot pay for themselves. So the
-// strongest loop lets a player pay with what they do have, teammates:
+// strongest loop lets a player pay with what they do have, friends:
 //
-//   3 teammates who join with your link and post their first training
+//   5 friends who join with your link and post their first training
 //   = a month of Strive Pro, no card.
+//
+// FIVE, Coach Yinka Dec 1 2026 ("if you get 5 friends to sign up you get a
+// month free of strive pro"; it was three). A friend still counts on their
+// first training post, not on sign-up alone: with email confirmation dark
+// anyone could make five accounts in two minutes, and a month of Strive
+// Pro is worth $29. One constant changes the rule.
 //
 // Why this shape:
 //   - a teammate counts only once they TRAIN (a photo post), not when they
@@ -30,9 +36,9 @@ import { TIER_LABEL } from "./tiers";
 // phone must not load; a test holds the two equal).
 const PRO_PRODUCT_NAME = TIER_LABEL.pro;
 
-export const TEAMMATES_PER_PASS = 3;
+export const TEAMMATES_PER_PASS = 5;
 export const PASS_DAYS = 30;
-// An account can earn this many months in all (18 teammates who train).
+// An account can earn this many months in all (30 friends who train).
 export const PASS_MAX = 6;
 
 // Months earned for a number of teammates who trained.
@@ -70,6 +76,8 @@ export type Squad = {
   ready: number;
   // an earned month that is running: the day it runs to, as words
   runningUntil: string | null;
+  // the whole days left of a running earned month (the countdown), or null
+  daysLeft?: number | null;
   title: string;
   body: string;
   // the line under the places when a teammate joined and has not posted
@@ -83,10 +91,10 @@ export type Squad = {
   note: string | null;
 };
 
-export const SQUAD_TITLE = `Bring ${TEAMMATES_PER_PASS} teammates. Get a month of ${PRO_PRODUCT_NAME}.`;
-export const SQUAD_BODY = "A teammate counts after joining with your link and posting a first training.";
+export const SQUAD_TITLE = `Get ${TEAMMATES_PER_PASS} friends to join. Get a month of ${PRO_PRODUCT_NAME} free.`;
+export const SQUAD_BODY = "A friend counts after joining with your link and posting a first training.";
 export const SQUAD_READY_TITLE = `You earned a month of ${PRO_PRODUCT_NAME}.`;
-export const SQUAD_READY_BODY = `Three teammates trained. Start it when you're ready: your weeks are built around you for ${PASS_DAYS} days. No card.`;
+export const SQUAD_READY_BODY = `${TEAMMATES_PER_PASS} friends joined and trained. Start it when you're ready: your weeks are built around you for ${PASS_DAYS} days. No card.`;
 export const SQUAD_START = "Start my month";
 export const SQUAD_SEND = "Send my link";
 export const SQUAD_NOT_READY = "There is no earned month to start yet.";
@@ -100,9 +108,9 @@ export const SQUAD_FAILED = "We could not start your month. Try again in a minut
 // month's price is put on their account as a credit and their next charge
 // is nothing (lib/elite/pro-server.ts creditNextMonth). Same teammates,
 // same count, same six months at most.
-export const SQUAD_PAID_TITLE = `Bring ${TEAMMATES_PER_PASS} teammates. Your next month is free.`;
+export const SQUAD_PAID_TITLE = `Get ${TEAMMATES_PER_PASS} friends to join. Your next month is free.`;
 export const SQUAD_PAID_READY_TITLE = "You earned a free month.";
-export const SQUAD_PAID_READY_BODY = `Three teammates trained. Tap below and your next month of ${PRO_PRODUCT_NAME} costs nothing.`;
+export const SQUAD_PAID_READY_BODY = `${TEAMMATES_PER_PASS} friends joined and trained. Tap below and your next month of ${PRO_PRODUCT_NAME} costs nothing.`;
 export const SQUAD_PAID_START = "Make my next month free";
 export const SQUAD_PAID_NOTE = `Your next month of ${PRO_PRODUCT_NAME} is free.`;
 // a paid membership that is set to stop: the month waits, and starts the
@@ -127,8 +135,8 @@ export function squadPrize(i: { memberOn: boolean; earnedMonthRunning: boolean; 
   return i.paysByCard ? "next_month_free" : "none";
 }
 
-export const SQUAD_NO_PRIZE_TITLE = "Bring your teammates.";
-export const SQUAD_NO_PRIZE_BODY = "Every teammate who trains makes your friends board and your club stronger.";
+export const SQUAD_NO_PRIZE_TITLE = "Bring your friends.";
+export const SQUAD_NO_PRIZE_BODY = "Every friend who trains makes your friends board and your club stronger.";
 
 export function paidNote(creditedAt: readonly (string | null | undefined)[], now: Date): string | null {
   const recent = creditedAt.some((at) => {
@@ -142,11 +150,25 @@ export function waitingLine(joined: readonly SquadPerson[]): string | null {
   if (joined.length === 0) return null;
   const first = joined[0].name;
   if (joined.length === 1) return `${first} joined. ${first} counts after posting a first training.`;
-  return `${first} and ${joined.length - 1} more joined. Each teammate counts after posting a first training.`;
+  return `${first} and ${joined.length - 1} more joined. Each friend counts after posting a first training.`;
 }
 
 export function runningLine(until: string): string {
   return `Your earned month of ${PRO_PRODUCT_NAME} runs until ${until}.`;
+}
+
+// THE COUNTDOWN on a running earned month (Coach Yinka Dec 1 2026: "maybe a
+// countdown on the month"). Whole days left, rounded up, so the last day
+// reads "1 day left" until the hour the month ends.
+export function daysLeftOf(endsAt: string | null | undefined, now: number): number | null {
+  const t = endsAt ? new Date(endsAt).getTime() : NaN;
+  if (!Number.isFinite(t) || t <= now) return null;
+  return Math.max(1, Math.ceil((t - now) / (24 * 60 * 60 * 1000)));
+}
+
+// "Free month of Strive Pro · 12 days left", on Train and on the squad card
+export function countdownLine(daysLeft: number): string {
+  return `Free month of ${PRO_PRODUCT_NAME} · ${daysLeft === 1 ? "1 day" : `${daysLeft} days`} left`;
 }
 
 export function buildSquad(i: {
@@ -154,6 +176,7 @@ export function buildSquad(i: {
   joined: readonly SquadPerson[];
   passes: readonly { started: boolean; running: boolean }[];
   runningUntil: string | null;
+  daysLeft?: number | null;
   // what three teammates earn this player (squadPrize); a free player's
   // month when left out
   prize?: SquadPrize;
@@ -183,6 +206,7 @@ export function buildSquad(i: {
     slots: squadSlots(i.trained, i.joined, counted),
     ready,
     runningUntil: i.runningUntil,
+    daysLeft: i.runningUntil ? (i.daysLeft ?? null) : null,
     title: paying ? (ready > 0 ? SQUAD_PAID_READY_TITLE : SQUAD_PAID_TITLE) : ready > 0 ? SQUAD_READY_TITLE : SQUAD_TITLE,
     body: ready > 0 ? (paying ? SQUAD_PAID_READY_BODY : SQUAD_READY_BODY) : SQUAD_BODY,
     waiting: waitingLine(i.joined),

@@ -388,9 +388,12 @@ describe("a link never sends a request, and never moves anyone past a gate", () 
     expect(effect).not.toMatch(/enterCode|use\(\)/);
   });
 
-  it("a player already in the free app who opens a teammate's link is adding a friend, not being brought in", () => {
+  it("a player already in the free app who opens a teammate's link is adding a friend, not being brought in (after the first days)", () => {
     const door = code("lib/elite/free-door-server.ts");
-    expect(door).toContain("const fresh = !input.intake?.answers && !input.tracker.quiz_done_at && input.intake?.later !== true;");
+    // after a new account's first days (Dec 1 2026: in those days a friend's
+    // code still names who brought them in, the iPhone having dropped the link)
+    expect(door).toContain("(!input.intake?.answers && !input.tracker.quiz_done_at && input.intake?.later !== true) ||");
+    expect(door).toContain("referralOpen(input.tracker.created_at, Date.now());");
   });
 });
 

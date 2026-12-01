@@ -1573,10 +1573,10 @@ describe("the two feeds and who sees a post", () => {
 describe("the quieter invite", () => {
   const open = buildSquad({ trained: [{ id: "a", name: "Diego R." }], joined: [], passes: [], runningUntil: null });
   it("with one or two friends the squad card is one row: how many teammates are left", () => {
-    expect(squadRow(open, 1)).toBe("Bring 2 more teammates");
-    expect(squadRow(open, 2)).toBe("Bring 2 more teammates");
+    expect(squadRow(open, 1)).toBe("Get 4 more friends to join");
+    expect(squadRow(open, 2)).toBe("Get 4 more friends to join");
     const two = buildSquad({ trained: [{ id: "a", name: "Diego R." }, { id: "b", name: "Nico A." }], joined: [], passes: [], runningUntil: null });
-    expect(squadRow(two, 1)).toBe("Bring 1 more teammate");
+    expect(squadRow(two, 1)).toBe("Get 3 more friends to join");
     // no friends yet, or three or more: the full card, not the row
     expect(squadRow(open, 0)).toBeNull();
     expect(squadRow(open, 3)).toBeNull();

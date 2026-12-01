@@ -68,11 +68,14 @@ describe("joining a club", () => {
 
   it("three clubs a player, twenty players a club, never an ended club, never twice", () => {
     expect(CLUBS_PER_PLAYER).toBe(3);
-    expect(CLUB_CAP).toBe(20);
+    expect(CLUB_CAP).toBe(30);
+    // the database holds the same number (098)
+    expect(readFileSync(join(__dirname, "..", "supabase/migrations/098_club_holds_30.sql"), "utf8")).toContain("where club_id = new.club_id) >= 30");
     const base = { clubId: "c", archived: false, memberCount: 5, myClubIds: ["x", "y"] };
     expect(clubJoinDecision(base)).toBe("ok");
     expect(clubJoinDecision({ ...base, myClubIds: ["x", "y", "w"] })).toBe("too_many");
-    expect(clubJoinDecision({ ...base, memberCount: 20 })).toBe("full");
+    expect(clubJoinDecision({ ...base, memberCount: 29 })).not.toBe("full");
+    expect(clubJoinDecision({ ...base, memberCount: 30 })).toBe("full");
     expect(clubJoinDecision({ ...base, memberCount: 19 })).toBe("ok");
     expect(clubJoinDecision({ ...base, archived: true })).toBe("archived");
     expect(clubJoinDecision({ ...base, myClubIds: ["c"] })).toBe("already");
@@ -195,7 +198,7 @@ describe("leaving keeps friendships", () => {
       const body = fn(acts, `export async function ${name}(`, "export async function");
       expect(body, name).not.toContain("elite_tracker_friends");
     }
-    expect(code("components/elite/ClubScreen.tsx")).toContain("Leaving keeps the friends you made. To cut one off, block them.");
+    expect(code("components/elite/ClubScreen.tsx")).toContain("You can ask to join again with the club's code.");
   });
 });
 

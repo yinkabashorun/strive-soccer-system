@@ -234,7 +234,7 @@ export function ClubScreen({
               : []),
             { label: "Leave the club", icon: <IconExit />, red: true, onClick: () => setSheet("leave") },
           ]}
-          note="Leaving keeps the friends you made. To cut one off, block them."
+          note="To stop seeing a player, block that player."
         />
       )}
 
@@ -324,7 +324,7 @@ export function ClubScreen({
           title={`Leave ${club.name}?`}
           onClose={() => setSheet("menu")}
           rows={[{ label: "Leave the club", icon: <IconExit />, red: true, disabled: busy, onClick: () => act(() => leaveClub(club.id), () => router.push(FREE_WEEK)) }]}
-          note="Leaving keeps the friends you made. To cut one off, block them."
+          note="You can ask to join again with the club's code."
         />
       )}
 

@@ -132,7 +132,7 @@ export default function Club() {
   function more(page: AppClubPage) {
     const others = page.members.filter((m) => !m.you);
     choose({
-      message: "You keep the friends you made here. To cut a friend off, block that friend.",
+      message: "To stop seeing a player, block that player.",
       choices: [
         ...(page.captain
           ? []
@@ -184,7 +184,7 @@ export default function Club() {
           label: "Leave the club",
           destructive: true,
           run: () =>
-            Alert.alert(`Leave ${page.name}?`, "You keep the friends you made here. To cut a friend off, block that friend.", [
+            Alert.alert(`Leave ${page.name}?`, "You can ask to join again with the club's code.", [
               { text: "Cancel", style: "cancel" },
               { text: "Leave the club", style: "destructive", onPress: () => void act(() => leaveClub(page.id), () => router.back()) },
             ]),

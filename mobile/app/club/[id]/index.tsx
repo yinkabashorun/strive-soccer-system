@@ -283,9 +283,9 @@ export default function Club() {
                   <Head size={34} numberOfLines={2}>
                     {c.name}
                   </Head>
-                  {c.countyName || c.ended ? (
+                  {c.ended ? (
                     <Body size={13.5} style={{ marginTop: 2, color: "rgba(242,239,232,0.8)" }}>
-                      {[c.countyName, c.ended ? "Ended" : null].filter(Boolean).join(" · ")}
+                      Ended
                     </Body>
                   ) : null}
                   {c.matchup?.champs ? <Eyebrow style={{ marginTop: 8 }}>{CHAMPS_MARK}</Eyebrow> : null}
@@ -452,7 +452,7 @@ function manageLine(c: AppClubPage): string {
     games ? (games === 1 ? "1 game request" : `${games} game requests`) : null,
     scores ? (scores === 1 ? "1 score to settle" : `${scores} scores to settle`) : null,
   ].filter(Boolean);
-  return parts.length ? parts.join(", ") : "Requests, plans, your county, the club's code";
+  return parts.length ? parts.join(", ") : "Requests, plans, the club's code";
 }
 
 function MemberRow({ m }: { m: ClubMemberRow }) {

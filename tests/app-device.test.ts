@@ -616,7 +616,7 @@ describe("the free app", () => {
 // clubs are made up.
 describe("clubs", () => {
   const clubFiles = sources.filter((f) =>
-    /^(app\/club\/|app\/\(free\)\/clubs\.tsx$|src\/(Crest|MatchupCard|PlanCards|CountyPicker|play-terms|sheet|ClubMotion|ClubParts|club-view)\.tsx?$|src\/api\/clubs\.ts$)/.test(rel(f))
+    /^(app\/club\/|app\/\(free\)\/clubs\.tsx$|src\/(Crest|MatchupCard|PlanCards|play-terms|sheet|ClubMotion|ClubParts|club-view)\.tsx?$|src\/api\/clubs\.ts$)/.test(rel(f))
   );
   const at = (f: string) => code(path.join(root, f));
 
@@ -632,7 +632,6 @@ describe("clubs", () => {
       "app/club/start.tsx",
       "src/ClubMotion.tsx",
       "src/ClubParts.tsx",
-      "src/CountyPicker.tsx",
       "src/Crest.tsx",
       "src/MatchupCard.tsx",
       "src/PlanCards.tsx",

@@ -6,9 +6,8 @@
 //
 //   WHO      clubs that have not ended with at least MATCHUP_MIN_PLAYERS
 //            members (the club ranking's own minimum)
-//   PAIRING  the same county first; a club left over is matched with a
-//            left-over club from another county; one left after that has
-//            no matchup that week. The order is worked out from the week's
+//   PAIRING  any club with any club, from anywhere (no county since Dec 1
+//            2026); one left over has no matchup that week. The order is worked out from the week's
 //            Monday, so running it again pairs the same way, and nobody
 //            plays the same club two weeks running while another choice
 //            exists.
@@ -20,7 +19,7 @@
 //   RESULT   decided once, after Sunday: more time per player wins; equal
 //            to the minute is a draw. Stored, never worked out again.
 //   RECORD   a club's matchup record is its own line. Real games keep
-//            their own record and the county ranking is untouched.
+//            their own record.
 //
 // The words a player reads are in club-matchup-words.ts.
 import { fmtDuration } from "./time-trained";
@@ -39,9 +38,8 @@ import {
 
 export type { MatchupResult };
 
-// The owner may want to change these three.
+// The owner may want to change this.
 export const MATCHUP_MIN_PLAYERS = RANKING_MIN_MEMBERS; // players a club needs to be matched
-export const MATCHUP_CROSS_COUNTY = true; // a left-over club plays a left-over club from another county
 // A draw is two times per player equal to the whole minute.
 export function perPlayerMinutes(totalMinutes: number, players: number): number {
   return players > 0 ? Math.round(Math.max(0, totalMinutes) / players) : 0;
@@ -114,38 +112,14 @@ export type Pairing = { pairs: [string, string][]; alone: string[] };
 
 // This week's matchups. `clubs` are the clubs that can be matched (the
 // caller has already left out ended and small ones); `lastOpponent` is who
-// each club played last week.
-export function pairClubs(input: {
-  clubs: { id: string; county: string | null }[];
-  monday: string;
-  lastOpponent: ReadonlyMap<string, string>;
-  crossCounty?: boolean;
-}): Pairing {
-  const cross = input.crossCounty ?? MATCHUP_CROSS_COUNTY;
-  const countyOf = new Map(input.clubs.map((c) => [c.id, c.county]));
-  const order = weekOrder(input.clubs.map((c) => c.id), input.monday);
-  const groups = new Map<string, string[]>();
-  const pool: string[] = []; // left over, to be matched across counties
-  for (const id of order) {
-    const county = countyOf.get(id) ?? null;
-    if (!county) pool.push(id); // a club with no county has no county to play in
-    else groups.set(county, [...(groups.get(county) ?? []), id]);
-  }
-  const pairs: [string, string][] = [];
-  for (const ids of groups.values()) {
-    const g = pairList(ids, input.lastOpponent);
-    pairs.push(...g.pairs);
-    pool.push(...g.left);
-    // the only two clubs of a county, a week after they played each other:
-    // another choice may exist in another county
-    if (g.forced && cross) pool.push(...g.forced);
-    else if (g.forced) pairs.push(g.forced);
-  }
-  if (!cross) return { pairs: sorted(pairs), alone: weekOrder(pool, input.monday) };
-  const rest = pairList(weekOrder(pool, input.monday), input.lastOpponent);
-  pairs.push(...rest.pairs);
-  if (rest.forced) pairs.push(rest.forced); // no other choice anywhere
-  return { pairs: sorted(pairs), alone: rest.left };
+// each club played last week. ANY CLUB PLAYS ANY CLUB, from anywhere (Coach
+// Yinka, Dec 1 2026: "remove the club teams countys, build it so any friend
+// group from anywhere can make a club"): there is no county to pair in.
+export function pairClubs(input: { clubs: { id: string }[]; monday: string; lastOpponent: ReadonlyMap<string, string> }): Pairing {
+  const all = pairList(weekOrder(input.clubs.map((c) => c.id), input.monday), input.lastOpponent);
+  const pairs = [...all.pairs];
+  if (all.forced) pairs.push(all.forced); // no other choice anywhere
+  return { pairs: sorted(pairs), alone: all.left };
 }
 
 const sorted = (pairs: [string, string][]): [string, string][] =>

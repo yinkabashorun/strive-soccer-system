@@ -34,6 +34,8 @@ import { earnedDaysLeft, hadEarnedMonth, squadFor } from "./squad-pass-server";
 import { oneAppTabs, proEnded } from "./one-app";
 import { memberQuizSteps } from "./quiz";
 import { PRO_PRICE_LINE } from "./pro";
+import { affiliateStatusFor } from "./affiliate-server";
+import { proPriceLineFor } from "./affiliate";
 import { countdownLine } from "./squad-pass";
 import { runningLine } from "./squad-pass";
 import { parentLinkFor } from "./parent-link-server";
@@ -189,7 +191,7 @@ export async function loadBootstrap(
         ? {
             name: shortName(viewer.profile.full_name),
             gym: tracksGym(tracker.grade),
-            ...(await endedFields(state.kind === "free" ? await proEndedFor(viewer, player) : null)),
+            ...(await endedFields(state.kind === "free" ? await proEndedFor(viewer, player) : null, viewer.profile.id)),
             // the countdown on a running earned month, Train's top line
             ...(player && player.tier === "pro" && player.subscription_status === "trialing"
               ? await countdownField(viewer.profile.id)
@@ -221,9 +223,15 @@ async function countdownField(profileId: string): Promise<{ countdown?: string }
 // An earned month that ran out is asked about once on Week, "Keep Strive
 // Pro?" with the price (Coach Yinka Dec 1 2026); a cancelled card keeps the
 // one calm line.
-async function endedFields(ended: "canceled" | "earned" | null): Promise<{ proEnded?: true; keepPro?: { price: string } }> {
+async function endedFields(
+  ended: "canceled" | "earned" | null,
+  profileId: string
+): Promise<{ proEnded?: true; keepPro?: { price: string } }> {
   if (!ended) return {};
-  return ended === "earned" ? { proEnded: true, keepPro: { price: PRO_PRICE_LINE } } : { proEnded: true };
+  if (ended !== "earned") return { proEnded: true };
+  // with an affiliate's code on the account, the price the checkout charges
+  const aff = await affiliateStatusFor(profileId).catch(() => null);
+  return { proEnded: true, keepPro: { price: aff?.affiliate ? proPriceLineFor(true) : PRO_PRICE_LINE } };
 }
 
 // The photo and @username (081) as the phone needs them: what is owed, in

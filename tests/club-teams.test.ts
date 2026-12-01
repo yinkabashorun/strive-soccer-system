@@ -350,7 +350,9 @@ describe("not the organizer", () => {
     expect(terms).toContain("NEEDS A LAWYER'S READ");
     expect(FREE_AGREEMENT_POINTS.join(" ")).toContain("organized by players, not by Strive");
     const privacy = read("app/privacy/page.tsx");
-    expect(privacy).toContain("visible to the captains of other clubs in that county");
+    // clubs have no county since Dec 1 2026: a club is seen by the club it is matched with
+    expect(privacy).toContain("visible to the club it is matched with");
+    expect(privacy).not.toContain("county");
   });
 });
 

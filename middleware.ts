@@ -1,3 +1,4 @@
+import { AFFILIATE_COOKIE, AFFILIATE_COOKIE_DAYS, affiliateCodeInPath } from "@/lib/elite/affiliate-checkout";
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/elite/supabase/middleware";
 import { appScreenRedirect } from "@/lib/elite/app-review";
@@ -54,6 +55,21 @@ export async function middleware(request: NextRequest) {
     to.pathname = elsewhere;
     to.search = "";
     return NextResponse.redirect(to);
+  }
+
+  // An affiliate's link (lib/elite/affiliate.ts): the code is kept in a
+  // cookie so a website sign-up made later in this browser carries it.
+  const aff = affiliateCodeInPath(path, request.nextUrl.searchParams.get("fpr"));
+  if (aff) {
+    const res = NextResponse.next();
+    res.cookies.set(AFFILIATE_COOKIE, aff, {
+      maxAge: AFFILIATE_COOKIE_DAYS * 24 * 60 * 60,
+      sameSite: "lax",
+      secure: true,
+      httpOnly: true,
+      path: "/",
+    });
+    return res;
   }
 
   if (!inSessionArea(path)) return NextResponse.next();

@@ -82,7 +82,9 @@ describe("the next month free is a credit, made once", () => {
 
   it("is the month's own price, off the next charge, with the month's id as the key", () => {
     expect(PRO_MONTHLY_CENTS).toBe(2900);
-    expect(stripe).toContain("{ amount: -PRO_MONTHLY_CENTS, currency: PRO_CURRENCY, description: NEXT_MONTH_FREE_NOTE }");
+    // one month at the price the subscription pays: with an affiliate's code, $26.10
+    expect(stripe).toContain("const month = withCode ? discountedCents() : PRO_MONTHLY_CENTS;");
+    expect(stripe).toContain("{ amount: -month, currency: PRO_CURRENCY, description: NEXT_MONTH_FREE_NOTE }");
     expect(stripe).toContain("{ idempotencyKey: `strive-earned-month-${key}` }");
     expect(PRO_CURRENCY).toBe("usd");
     expect(NEXT_MONTH_FREE_NOTE).not.toMatch(/[—–]/);

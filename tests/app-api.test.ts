@@ -1356,11 +1356,10 @@ describe("clubs: bodies are checked first, and every write is the website's own 
     expect((s.calls[0].args[0] as { profile: { id: string } }).profile.id).toBe("u1");
   });
 
-  it("starting a club: a real name, a county from the list or none, the organizer sheet first", async () => {
+  it("starting a club: a real name, no county, the organizer sheet first", async () => {
     freeAccount();
     expect((await go("freeClubs", "POST", { name: "" })).status).toBe(400);
     expect((await go("freeClubs", "POST", { name: "www.join-us.com" })).status).toBe(400);
-    expect((await go("freeClubs", "POST", { name: "Renegados FC", county: "Gainesville" })).status).toBe(400);
     expect(s.calls).toEqual([]);
     // the sheet has not been accepted: a step to take, not an error
     s.organizerOk = false;
@@ -1371,7 +1370,8 @@ describe("clubs: bodies are checked first, and every write is the website's own 
     const ok = await go("freeClubs", "POST", { name: "  Renegados   FC ", county: "va-prince-william", captain: "someone-else" });
     expect(await ok.json()).toEqual({ ok: true, id: "c1", code: "ABCD2345" });
     const last = s.calls[s.calls.length - 1];
-    expect(last.args.slice(1)).toEqual(["Renegados FC", "va-prince-william"]);
+    // a county an older build still sends is not stored (Dec 1 2026)
+    expect(last.args.slice(1)).toEqual(["Renegados FC"]);
     expect((last.args[0] as { profile: { id: string } }).profile.id).toBe("u1");
   });
 

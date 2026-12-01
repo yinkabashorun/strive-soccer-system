@@ -16,6 +16,7 @@ import { boardMinutes } from "./tracker";
 import { fmtDuration } from "./time-trained";
 import { nyToday } from "./time";
 import { isPro } from "./tiers";
+import { affiliateFor } from "./affiliate-server";
 import { PARENT_ALREADY_ON, PARENT_NEEDS_BOXES, PARENT_NOT_FOUND, cleanParentCode, parentLink, parentPath, parentProofLine } from "./parent-link";
 
 const ALPHABET = "abcdefghijklmnopqrstuvwxyz234567";
@@ -56,7 +57,10 @@ export async function ownerOf(code: string): Promise<Owner | null> {
   return { profileId, fullName: (p as { full_name: string }).full_name, email: (p as { email: string }).email };
 }
 
-export type ParentPage = { first: string; areas: string | null; proof: string | null; price: string; on: boolean };
+// regular: the full price, struck through, when the player's account
+// carries an affiliate's code; price is then the price with it, named with
+// the code ("$26.10 a month with Coach Mike's code")
+export type ParentPage = { first: string; areas: string | null; proof: string | null; price: string; regular: string | null; on: boolean };
 
 // What the parent's page shows: the player's first name, what their first
 // week goes after (from the quiz they took, when they took it), the price.
@@ -66,11 +70,13 @@ export async function parentPageFor(rawCode: unknown): Promise<ParentPage | null
   const owner = await ownerOf(code);
   if (!owner) return null;
   const admin = createServiceClient();
-  const [intake, row, logs] = await Promise.all([
+  const [intake, row, logs, aff] = await Promise.all([
     readIntake(owner.profileId).catch(() => null),
     admin ? admin.from("elite_players").select("subscription_status").eq("profile_id", owner.profileId).maybeSingle() : null,
     getWeekLogs(owner.profileId, nyToday()).catch(() => []),
+    affiliateFor(owner.profileId).catch(() => null),
   ]);
+
   const first = owner.fullName.trim().split(/\s+/)[0] || "Your player";
   // what a parent is shown is timed training only (training-clock.ts)
   const trained = boardMinutes(logs);
@@ -80,7 +86,8 @@ export async function parentPageFor(rawCode: unknown): Promise<ParentPage | null
     first,
     areas: areasPhrase(weakest),
     proof: parentProofLine(first, trained, fmtDuration(trained)),
-    price: PRO_PRICE_LINE,
+    price: aff ? aff.price : PRO_PRICE_LINE,
+    regular: aff ? aff.regular : null,
     on: status === "active",
   };
 }

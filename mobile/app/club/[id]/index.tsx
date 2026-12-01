@@ -132,7 +132,7 @@ export default function Club() {
   function more(page: AppClubPage) {
     const others = page.members.filter((m) => !m.you);
     choose({
-      message: "You keep the friends you made here. To cut a friend off, block that friend.",
+      message: "To stop seeing a player, block that player.",
       choices: [
         ...(page.captain
           ? []
@@ -184,7 +184,7 @@ export default function Club() {
           label: "Leave the club",
           destructive: true,
           run: () =>
-            Alert.alert(`Leave ${page.name}?`, "You keep the friends you made here. To cut a friend off, block that friend.", [
+            Alert.alert(`Leave ${page.name}?`, "You can ask to join again with the club's code.", [
               { text: "Cancel", style: "cancel" },
               { text: "Leave the club", style: "destructive", onPress: () => void act(() => leaveClub(page.id), () => router.back()) },
             ]),
@@ -283,9 +283,9 @@ export default function Club() {
                   <Head size={34} numberOfLines={2}>
                     {c.name}
                   </Head>
-                  {c.countyName || c.ended ? (
+                  {c.ended ? (
                     <Body size={13.5} style={{ marginTop: 2, color: "rgba(242,239,232,0.8)" }}>
-                      {[c.countyName, c.ended ? "Ended" : null].filter(Boolean).join(" · ")}
+                      Ended
                     </Body>
                   ) : null}
                   {c.matchup?.champs ? <Eyebrow style={{ marginTop: 8 }}>{CHAMPS_MARK}</Eyebrow> : null}
@@ -452,7 +452,7 @@ function manageLine(c: AppClubPage): string {
     games ? (games === 1 ? "1 game request" : `${games} game requests`) : null,
     scores ? (scores === 1 ? "1 score to settle" : `${scores} scores to settle`) : null,
   ].filter(Boolean);
-  return parts.length ? parts.join(", ") : "Requests, plans, your county, the club's code";
+  return parts.length ? parts.join(", ") : "Requests, plans, the club's code";
 }
 
 function MemberRow({ m }: { m: ClubMemberRow }) {

@@ -8,6 +8,7 @@ import {
   Clipboard,
   Dumbbell,
   Film,
+  Handshake,
   Home,
   LogOut,
   MessageSquare,
@@ -30,6 +31,7 @@ const ICONS: Record<string, LucideIcon> = {
   BarChart3,
   Dumbbell,
   Film,
+  Handshake,
   Users,
   MessageSquare,
 };

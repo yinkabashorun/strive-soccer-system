@@ -16,6 +16,7 @@ import { useMyPhoto } from "@/usePhoto";
 import { Body, Button, Eyebrow, Head, Icon, Label, Press, Skeleton } from "@/ui";
 import { useBelowClock } from "@/Screen";
 import { color } from "@/theme";
+import { CodeBox } from "@/CodeBox";
 
 // The offer. A free account sees it once, right after the quiz and its
 // photo, and can open it again from the one card on Week or from a locked
@@ -148,9 +149,13 @@ export default function Offer() {
           <View style={styles.fall} pointerEvents="none">
             <Shade id="offer-fall" stops={FALL} />
           </View>
-          <Label size={16} style={{ textAlign: "center" }}>
-            {o.price}
-          </Label>
+          {o.affiliate ? (
+            <CodeBox affiliate={o.affiliate} onAdded={() => offer.refetch()} />
+          ) : (
+            <Label size={16} style={{ textAlign: "center" }}>
+              {o.price}
+            </Label>
+          )}
           {error ? (
             <Body size={13.5} style={{ color: color.danger, textAlign: "center", marginTop: 8 }}>
               {error}
@@ -170,6 +175,7 @@ export default function Offer() {
               onPress={() => void Share.share({ message: o.parent!.text }).catch(() => undefined)}
             />
           ) : null}
+          {o.codeBox ? <CodeBox codeBox onAdded={() => offer.refetch()} /> : null}
           <Press onPress={later} disabled={busy} style={styles.later} accessibilityLabel={o.later}>
             <Label dim size={15}>
               {o.later}

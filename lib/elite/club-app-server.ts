@@ -275,9 +275,9 @@ type Step = { ok: true; id?: string; code?: string; line?: string } | { ok: fals
 
 // Start a club from the app: the captain's one-time organizer acceptance
 // first (recorded exactly as before a first plan, acceptPlayTerms), then
-// the name (the website's own rule and word filter) and its county when
-// one was picked. The website's own actions do each part.
-export async function startClubInApp(viewer: Viewer, name: string, county: string | null): Promise<Step> {
+// the name (the website's own rule and word filter). No county: a club is
+// any group of friends, from anywhere (Dec 1 2026).
+export async function startClubInApp(viewer: Viewer, name: string): Promise<Step> {
   const admin = createServiceClient();
   if (!admin) return { ok: false, error: OFFLINE };
   if (!(await playAcceptancesOf(admin, viewer.profile.id)).organizer) {
@@ -285,8 +285,6 @@ export async function startClubInApp(viewer: Viewer, name: string, county: strin
   }
   const started = await startClub(name);
   if (!started.ok) return started;
-  // the club is started either way; its county can be set again from Manage
-  if (county) await setClubCounty(started.id, county, false).catch(() => undefined);
   return { ok: true, id: started.id, code: started.code };
 }
 

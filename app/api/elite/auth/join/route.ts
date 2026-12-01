@@ -1,5 +1,7 @@
 import { cleanSource } from "@/lib/elite/waitlist";
 import { NextResponse } from "next/server";
+import { cleanAffiliateCode } from "@/lib/elite/affiliate";
+import { affiliateFromCookie, attachAffiliate } from "@/lib/elite/affiliate-server";
 import { createServiceClient } from "@/lib/elite/supabase/server";
 import { establishSession } from "@/lib/elite/session-start";
 import { sendFirstCode } from "@/lib/elite/email-confirm-server";
@@ -68,6 +70,9 @@ export async function POST(req: Request) {
     club?: unknown;
     birth?: { month?: unknown; year?: unknown };
     agreed?: { guardian?: unknown; terms?: unknown };
+    // an affiliate's code from the link that brought them (the app holds
+    // it; the website keeps it in a cookie, lib/elite/affiliate.ts)
+    aff?: unknown;
   };
   try {
     body = await req.json();
@@ -197,6 +202,14 @@ export async function POST(req: Request) {
   const club = cleanClubCode(body.club);
   // a club's link asks to join; the captain or the coaches let them in (073)
   if (club) await requestClubByCode(userId, club).catch(() => "error");
+
+  // an affiliate's link (099): its code goes on the account now, set once
+  // and never changed. A code that matches nobody is ignored. Best effort:
+  // it never stops a sign-up.
+  {
+    const aff = cleanAffiliateCode(body.aff) ?? affiliateFromCookie();
+    if (aff) await attachAffiliate(userId, aff, "link", fields.email).catch(() => undefined);
+  }
 
   // 5) the agreement the person just gave (version, time, where).
   await recordConsent({

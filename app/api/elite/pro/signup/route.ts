@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { cleanAffiliateCode } from "@/lib/elite/affiliate";
+import { affiliateFromCookie, attachAffiliate } from "@/lib/elite/affiliate-server";
 import { createServiceClient } from "@/lib/elite/supabase/server";
 import { establishSession } from "@/lib/elite/session-start";
 import { sendFirstCode } from "@/lib/elite/email-confirm-server";
@@ -55,6 +57,9 @@ export async function POST(req: Request) {
     password?: unknown;
     birth?: { month?: unknown; year?: unknown };
     agreed?: { guardian?: unknown; terms?: unknown };
+    // an affiliate's code from the link that brought them (the app holds
+    // it; the website keeps it in a cookie, lib/elite/affiliate.ts)
+    aff?: unknown;
   };
   try {
     body = await req.json();
@@ -137,6 +142,14 @@ export async function POST(req: Request) {
     // A login with no member row behind it would be stuck for good.
     await admin.auth.admin.deleteUser(userId).catch(() => undefined);
     return NextResponse.json({ error: "We couldn't create your account. Please try again." }, { status: 500 });
+  }
+
+  // an affiliate's link (099): its code goes on the account now, set once
+  // and never changed. A code that matches nobody is ignored. Best effort:
+  // it never stops a sign-up.
+  {
+    const aff = cleanAffiliateCode(body.aff) ?? affiliateFromCookie();
+    if (aff) await attachAffiliate(userId, aff, "link", fields.email).catch(() => undefined);
   }
 
   // 4) the agreement the person just gave (version, time, where)

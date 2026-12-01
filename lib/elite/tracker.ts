@@ -506,7 +506,7 @@ export function initialsOf(name: string): string {
 // 2026): clubmates see each other on the club page and in the Clubs feed,
 // and can still send each other a friend request. Clubs are found by link
 // only: there is no list of clubs and no search.
-export const CLUB_CAP = 20; // members a club
+export const CLUB_CAP = 30; // members a club (20 until Dec 1 2026, Coach Yinka: "let a club have 30"; 098 holds it)
 export const CLUBS_PER_PLAYER = 3; // clubs a player can be on
 export const CLUB_NAME_MAX = 40;
 

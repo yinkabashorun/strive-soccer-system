@@ -110,6 +110,12 @@ export const SCREENS: readonly Screen[] = [
   // them, and pays from. It is never opened inside the iPhone app: the app
   // only shares the link through the phone's share sheet.
   { path: "/pro/for/[code]", since: WEBSITE_ONLY },
+  // An affiliate's link (Dec 1 2026, lib/elite/affiliate.ts): the page a
+  // person opens from a coach's, creator's or parent's link, in their own
+  // browser. Not a universal link, so it never opens inside the app; the
+  // code it shows is typed in the app on the Train tab, beside Join.
+  { path: "/a", since: WEBSITE_ONLY },
+  { path: "/a/[code]", since: WEBSITE_ONLY },
 
   // The free app (photo posts between players, clubs, rankings). In the
   // first build on Coach Yinka's word (Nov 20 2026, "App store asap"):
@@ -143,6 +149,8 @@ export const SCREENS: readonly Screen[] = [
   { path: "/log/settings/profile", since: IN_FIRST_BUILD },
   { path: "/log/settings/blocked", since: IN_FIRST_BUILD },
   { path: "/coach/free", since: IN_FIRST_BUILD },
+  // the affiliate program, the coach's list (Dec 1 2026): the website only
+  { path: "/coach/affiliates", since: WEBSITE_ONLY },
 
   // Public pages: an ad landing page with the Meta pixel, the event page,
   // a shared week preview.

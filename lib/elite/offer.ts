@@ -14,6 +14,7 @@
 import { PRO_PRICE_LINE, PRO_PRODUCT_NAME } from "./pro";
 import { cardTierLabel } from "./experience";
 import { areasPhrase } from "./free-intake";
+import { possessive, proPriceLineFor } from "./affiliate";
 
 export const OFFER_PRODUCT = PRO_PRODUCT_NAME;
 
@@ -55,6 +56,18 @@ export const OFFER_LATER_FIRST = "Not now, start free";
 export const OFFER_LATER = "Not now";
 // The one line under the buttons: what starting means, in plain words.
 export const OFFER_TERMS = `${OFFER_PRODUCT} is ${PRO_PRICE_LINE}, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.`;
+
+// With an affiliate's code on the account (lib/elite/affiliate.ts): the
+// price the player will really pay, named with the code, and the same
+// number in the line under the buttons.
+export function offerPriceWith(aff: { price: string } | null): string {
+  return aff ? `${aff.price}. Cancel anytime.` : OFFER_PRICE;
+}
+export function offerTermsWith(aff: { name: string } | null): string {
+  return aff
+    ? `${OFFER_PRODUCT} is ${proPriceLineFor(true)} with ${possessive(aff.name)} code, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.`
+    : OFFER_TERMS;
+}
 
 // ---- What the server answers when a start cannot go ahead ---------------
 export const UPGRADE_NEEDS_QUIZ = "Answer the quiz first, then start your membership.";

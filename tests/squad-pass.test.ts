@@ -257,7 +257,9 @@ describe("on the server", () => {
     expect(week).toContain('setPref("proEndedSeen", true)');
     // only an earned month is asked about; a cancelled card keeps the calm line
     const data = read("lib/elite/app-data.ts");
-    expect(data).toContain('ended === "earned" ? { proEnded: true, keepPro: { price: PRO_PRICE_LINE } } : { proEnded: true }');
+    expect(data).toContain('if (ended !== "earned") return { proEnded: true };');
+    // the price the checkout charges: with an affiliate's code, the code's price
+    expect(data).toContain("keepPro: { price: aff?.affiliate ? proPriceLineFor(true) : PRO_PRICE_LINE }");
     // nobody is asked the quiz before paying (Dec 1 2026, Join on the Train tab)
     expect(read("lib/elite/free-upgrade-server.ts")).toContain("if (!tracker) return { ok: false, error: UPGRADE_NEEDS_QUIZ, status: 409 };");
   });

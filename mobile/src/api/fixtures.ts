@@ -31,7 +31,7 @@ import { fixtureClubs } from "./fixtures-clubs";
 import { buildSquad, countdownLine } from "@shared/squad-pass";
 import { fmtWhen } from "@shared/film-room";
 import { firstDays } from "@shared/first-days";
-import type { AppInbox } from "@shared/app-contract";
+import type { AppAffiliate, AppInbox } from "@shared/app-contract";
 import type { NoticePrefs } from "@shared/notice-prefs";
 import { buildNoticePrefs, withTopic } from "@shared/notice-prefs";
 import { earnedNotice, newWeekNotice, welcomeNotice, type NoticeTopic } from "@shared/notices";
@@ -920,7 +920,7 @@ function fixtureFreeWeek(): AppFreeWeek {
     // came in by the door: nothing rated yet, so the card asks for the quiz
     upgrade: {
       ...(l.later || l.stage !== "ready" || l.alone ? { area: null, sessions: 0, quiz: true } : { area: "Weak foot", sessions: 4 }),
-      price: "$29 a month",
+      ...(affiliateNow() ? { price: "$26.10 a month", affiliate: affiliateNow()! } : { price: "$29 a month", codeBox: true }),
       parent: { label: "Send to a parent", text: "Can you look at this for me? https://thestriveapp.com/pro/for/EXAMPLE" },
     },
     // the Monday moment ("recap": the free account on a Monday), said by the
@@ -1165,7 +1165,20 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
     l.later = true;
     return { ok: true, kind: "club", line: clubRequestSentLine("Renegados FC", false), skipped: true } satisfies AppDoorAnswer;
   }
-  if (at === "offer") return { ...FIXTURE_OFFER, later: l.stage === "ready" ? "Not now" : "Not now, start free" } satisfies AppOffer;
+  if (at === "offer") {
+    const aff = affiliateNow();
+    return {
+      ...FIXTURE_OFFER,
+      ...(aff
+        ? {
+            price: "$26.10 a month with Coach Mike's code. Cancel anytime.",
+            terms: "Strive Pro is $26.10 a month with Coach Mike's code, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
+            affiliate: aff,
+          }
+        : { codeBox: true }),
+      later: l.stage === "ready" ? "Not now" : "Not now, start free",
+    } satisfies AppOffer;
+  }
   if (at === "plan") {
     if (method === "GET") return l.stage === "ready" ? { ...FIXTURE_PLAN, days: [0, 1, 3, 5] } : FIXTURE_PLAN;
     l.stage = "ready";
@@ -1299,7 +1312,29 @@ function fixtureAnswers(method: string, body?: unknown): MyAnswers | { ok: false
   return { kind, quiz: false, answers: exampleAnswers, load: null, sections: answerSections(kind, exampleAnswers) };
 }
 
+// An affiliate's code on the example account, once typed in the box beside
+// Join ("MIKE" is the example code; any other is not found, as the server).
+let fixtureAffiliate: AppAffiliate | null = null;
+const FIXTURE_AFFILIATE: AppAffiliate = {
+  code: "MIKE",
+  name: "Coach Mike",
+  regular: "$29 a month",
+  price: "$26.10 a month with Coach Mike's code",
+  on: "Coach Mike's code is on. 10% off Strive Pro, every month you stay.",
+  join: "Join for $26.10 a month",
+};
+function affiliateNow(): AppAffiliate | null {
+  return fixtureAffiliate;
+}
+function fixtureAffiliateCode(body: unknown): unknown {
+  const code = typeof (body as { code?: unknown } | undefined)?.code === "string" ? (body as { code: string }).code.trim().toUpperCase() : "";
+  if (code !== FIXTURE_AFFILIATE.code) return { ok: false, error: "We couldn't find that code. Check the spelling and try again." };
+  fixtureAffiliate = FIXTURE_AFFILIATE;
+  return { ok: true, affiliate: FIXTURE_AFFILIATE };
+}
+
 export function fixtureResponse(path: string, method: string, body?: unknown): unknown {
+  if (path.startsWith("/api/app/affiliate")) return fixtureAffiliateCode(body);
   // "update": the server says this build is too old (the example build is
   // build 1), so the run can picture the update screen. Any other example
   // member: every build works.

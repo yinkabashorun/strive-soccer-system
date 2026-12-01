@@ -392,7 +392,8 @@ describe("the app's club routes use the website's rules, never their own", () =>
     const start = server.slice(server.indexOf("export async function startClubInApp"), server.indexOf("export async function askToJoinByCode"));
     expect(start.indexOf("playAcceptancesOf(admin, viewer.profile.id)")).toBeLessThan(start.indexOf("await startClub(name)"));
     expect(start).toContain('needs: "organizer"');
-    expect(start).toContain("setClubCounty(started.id, county, false)");
+    // no county: a club is any group of friends, from anywhere (Dec 1 2026)
+    expect(start).not.toMatch(/county/i);
   });
 
   it("a club's card carries this week's matchup as a score, only while one is on", () => {

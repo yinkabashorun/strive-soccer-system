@@ -19,6 +19,8 @@ import {
 import { APP_URL } from "./app-url";
 import { paymentMayMove } from "./lifetime";
 import { normalizePhone } from "./sms";
+import { affiliateCustomerFor, checkoutCodeFor, ensureAffiliateCoupon, matchSubscriptionToCode } from "./affiliate-server";
+import { discountedCents } from "./affiliate";
 import type { MembershipTier } from "./types";
 
 type Admin = NonNullable<ReturnType<typeof createServiceClient>>;
@@ -94,13 +96,31 @@ export async function openProCheckout(input: {
   if ((player.subscription_status === "active" || player.subscription_status === "trialing") && !earnedOnly) {
     return { ok: false, status: 409, error: PRO_ALREADY_ACTIVE_MESSAGE, reason: "active" };
   }
+  // the account's affiliate code: the checkout carries its 10% or does not
+  // open (a player shown $26.10 is never charged $29)
+  let affiliateCode: string | null;
   try {
+    affiliateCode = await checkoutCodeFor(input.profileId);
+  } catch {
+    return { ok: false, status: 502, error: "We couldn't open the checkout. Please try again in a minute." };
+  }
+  if (affiliateCode && !(await ensureAffiliateCoupon())) {
+    return { ok: false, status: 502, error: "We couldn't open the checkout. Please try again in a minute." };
+  }
+  try {
+    const known = await stripeCustomerFor(input.profileId);
+    // with a code, the Stripe customer carries fp_uid so FirstPromoter can
+    // credit the affiliate whoever's email pays
+    const customerId = affiliateCode
+      ? await affiliateCustomerFor({ profileId: input.profileId, email: input.email, code: affiliateCode, customerId: known })
+      : known;
     const session = await stripe().checkout.sessions.create(
       proCheckoutParams({
+        affiliateCode,
         profileId: input.profileId,
         email: input.email,
         appUrl: APP_URL,
-        customerId: await stripeCustomerFor(input.profileId),
+        customerId,
         returnTo: input.returnTo,
         cancelPath: input.cancelPath,
       })
@@ -169,6 +189,14 @@ export async function activateProCheckout(s: Stripe.Checkout.Session): Promise<b
     .from("elite_players")
     .update({ subscription_status: "active" })
     .eq("id", player.id);
+  // a code put on the account after this checkout opened: the 10% from the
+  // next month, so the price the app shows is the price charged
+  await matchSubscriptionToCode({
+    profileId: hit.profileId,
+    subscriptionId: subscription,
+    customerId: customer,
+    checkoutCode: (s.metadata as Record<string, string> | null)?.affiliate_code ?? null,
+  }).catch(() => undefined);
   return !upErr;
 }
 
@@ -293,10 +321,13 @@ export async function creditNextMonth(profileId: string, key: string): Promise<N
     if (sub.cancel_at_period_end || sub.cancel_at) return { result: "ending" };
     const customer = typeof sub.customer === "string" ? sub.customer : sub.customer?.id;
     if (!customer) return { result: "failed" };
-    // a negative amount is a credit: it comes off the next invoice
+    // a negative amount is a credit: it comes off the next invoice. One
+    // month at the price this subscription pays (with a code, $26.10)
+    const withCode = (sub.metadata as Record<string, string> | null)?.affiliate_code;
+    const month = withCode ? discountedCents() : PRO_MONTHLY_CENTS;
     const credit = await stripe().customers.createBalanceTransaction(
       customer,
-      { amount: -PRO_MONTHLY_CENTS, currency: PRO_CURRENCY, description: NEXT_MONTH_FREE_NOTE },
+      { amount: -month, currency: PRO_CURRENCY, description: NEXT_MONTH_FREE_NOTE },
       { idempotencyKey: `strive-earned-month-${key}` }
     );
     return { result: "credited", id: credit.id };

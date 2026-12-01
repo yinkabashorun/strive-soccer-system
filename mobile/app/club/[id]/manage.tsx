@@ -37,7 +37,6 @@ import {
 import { Avatar } from "@/Avatar";
 import { pickClubPhoto, removeClubPhoto, saveClubPhoto, sayCameraOff } from "@/club-photo";
 import { API_BASE } from "@/config";
-import { CountyPicker } from "@/CountyPicker";
 import { Crest } from "@/Crest";
 import { tick } from "@/feel";
 import { FormScreen } from "@/FormScreen";
@@ -329,9 +328,6 @@ export default function Manage() {
           </Card>
         ) : null}
 
-        <View style={{ marginTop: 12 }}>
-          <CountyPicker value={c.county} onChange={(county) => void act("county", () => setClubCounty(c.id, county, county ? c.open : false))} />
-        </View>
         {/* "Open to games" only while games between clubs are in the app
             (lib/elite/club-games.ts); the server keeps the switch as the
             website left it either way */}

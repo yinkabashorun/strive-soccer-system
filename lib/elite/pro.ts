@@ -7,6 +7,7 @@
 import type Stripe from "stripe";
 import { GUARDIAN_STATEMENT } from "./legal";
 import { FREE_AGE_STATEMENT, FREE_MIN_AGE, ageFromBirth, type Birth } from "./tracker";
+import { affiliateCheckoutParts } from "./affiliate-checkout";
 
 export const PRO_MONTHLY_CENTS = 2900;
 export const PRO_CURRENCY = "usd";
@@ -78,12 +79,17 @@ export const PRO_UNDER_18_LINE = "Under 18? A parent or guardian should review t
 // What the agreement covers, above the two boxes. Written so it reads
 // right to a player or a parent. The second line is the Privacy Policy's
 // own wording (the members' agreement uses it, lib/elite/legal.ts).
-export const PRO_AGREEMENT_POINTS: string[] = [
-  "We store the player's profile, quiz answers and training to build each week.",
-  "Some of that information is handled by the service providers named in the Privacy Policy, including automated tools that help our coaches prepare training plans. Payments are handled by Stripe.",
-  `Strive Pro is ${PRO_PRICE_LINE}, charged every month until you cancel. Cancel anytime from Account.`,
-  "We text the number you give us about training. Message and data rates may apply. Reply STOP to any text to end them.",
-];
+// priceLine: "$26.10 a month" when the sign-up came through an
+// affiliate's link, so what is agreed to is what is charged
+export function proAgreementPoints(priceLine: string = PRO_PRICE_LINE): string[] {
+  return [
+    "We store the player's profile, quiz answers and training to build each week.",
+    "Some of that information is handled by the service providers named in the Privacy Policy, including automated tools that help our coaches prepare training plans. Payments are handled by Stripe.",
+    `Strive Pro is ${priceLine}, charged every month until you cancel. Cancel anytime from Account.`,
+    "We text the number you give us about training. Message and data rates may apply. Reply STOP to any text to end them.",
+  ];
+}
+export const PRO_AGREEMENT_POINTS: string[] = proAgreementPoints();
 
 // ---- Checkout -------------------------------------------------------------
 
@@ -101,15 +107,23 @@ export function proCheckoutParams(input: {
   returnTo?: "site" | "app" | "parent";
   // where a parent who backs out of the checkout lands: their player's page
   cancelPath?: string;
+  // the account's affiliate code (lib/elite/affiliate.ts): the one 10%
+  // coupon, every month, and the code on the session and the subscription
+  affiliateCode?: string | null;
 }): Stripe.Checkout.SessionCreateParams {
   const base = input.appUrl.replace(/\/+$/, "");
   const inApp = input.returnTo === "app";
   const byParent = input.returnTo === "parent";
+  const aff = affiliateCheckoutParts(input.affiliateCode ?? null, input.profileId);
+  const meta = { plan: PRO_PLAN, profile_id: input.profileId, ...(aff?.metadata ?? {}) };
   return {
     mode: "subscription",
     client_reference_id: input.profileId,
-    metadata: { plan: PRO_PLAN, profile_id: input.profileId },
-    subscription_data: { metadata: { plan: PRO_PLAN, profile_id: input.profileId } },
+    metadata: meta,
+    subscription_data: { metadata: meta },
+    // exactly one discount, and never a promo-code box (no
+    // allow_promotion_codes anywhere): codes cannot stack
+    ...(aff ? { discounts: aff.discounts } : {}),
     line_items: [
       {
         quantity: 1,

@@ -83,7 +83,10 @@ export default function Join() {
       return go("name");
     }
     if (id === "agree") return void create();
-    const problem = joinProblem(d, id as JoinStep);
+    const problem =
+      id === "contact"
+        ? (joinProblem(d, "contact", { phone: "optional" }) ?? joinProblem(d, "password"))
+        : joinProblem(d, id as JoinStep);
     if (problem) return setError(problem.message);
     go(JOIN_STEPS[index + 1]);
   }
@@ -100,7 +103,6 @@ export default function Join() {
           firstName: d.firstName,
           lastName: d.lastName,
           email: d.email,
-          phone: d.phone,
           password: d.password,
           birth: { month: d.month, year: d.year },
           agreed: { guardian: d.agreedAge, terms: d.agreedTerms },
@@ -111,9 +113,11 @@ export default function Join() {
       const data = e instanceof ApiError ? e.data : null;
       if (data?.reason === "age") return setJoin({ young: true });
       // a typed detail was turned down: back to the screen it is on
-      if (data?.reason === "field" && isJoinStep(String(data.step))) {
-        setJoin({ problem: { step: String(data.step) as JoinStepId, message: e instanceof ApiError ? e.message : "Check this and try again." } });
-        return router.navigate(`/join/${String(data.step)}`);
+      // (the password sits on the email's screen)
+      const at = String(data?.step) === "password" ? "contact" : String(data?.step);
+      if (data?.reason === "field" && isJoinStep(at)) {
+        setJoin({ problem: { step: at, message: e instanceof ApiError ? e.message : "Check this and try again." } });
+        return router.navigate(`/join/${at}`);
       }
       return setError(e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
     }
@@ -207,17 +211,10 @@ export default function Join() {
           </>
         ) : id === "contact" ? (
           <>
-            <Question title="How do we reach you?" line="Your email signs you in. Your friends never see either." />
+            <Question title="Make your account" line="Your email signs you in. Your friends never see it." />
             <View style={styles.fields}>
               <Field label="Email" value={d.email} onChange={(email) => setJoin({ email })} content="username" keyboard="email-address" onNext={() => second.current?.focus()} />
-              <Field label="Phone, so a coach can reach you" value={d.phone} onChange={(phone) => setJoin({ phone })} content="telephoneNumber" keyboard="phone-pad" inputRef={second} />
-            </View>
-          </>
-        ) : id === "password" ? (
-          <>
-            <Question title="Make a password" line="At least 8 characters." />
-            <View style={styles.fields}>
-              <Field label="Password" value={d.password} onChange={(password) => setJoin({ password })} content="newPassword" secure onNext={next} />
+              <Field label="Password, at least 8 characters" value={d.password} onChange={(password) => setJoin({ password })} content="newPassword" secure inputRef={second} onNext={next} />
             </View>
           </>
         ) : (
@@ -319,7 +316,7 @@ function Field({
   label: string;
   value: string;
   onChange: (v: string) => void;
-  content: "givenName" | "familyName" | "username" | "telephoneNumber" | "newPassword";
+  content: "givenName" | "familyName" | "username" | "newPassword";
   keyboard?: "email-address" | "phone-pad";
   capitalize?: "none" | "words";
   secure?: boolean;

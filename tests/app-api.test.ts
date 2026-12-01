@@ -740,13 +740,12 @@ describe("every route", () => {
       } else expect(res.status).not.toBe(403);
     });
 
-    it(`${label}: the free app itself opens only once the week is set and the photo and username are in`, async () => {
+    it(`${label}: the free app itself opens once the photo and username are in, with no week to set`, async () => {
       const h = await handler(row.route, row.method);
-      // the quiz is answered, the week is not set yet: the offer and the set-up only
+      // no quiz and no week set (Dec 1 2026): the free app opens all the same
       freeAccount({ quiz_done_at: null, plan_days: [] });
       let res = await h(req(row.method, { body: {} }));
-      if (row.access === "free_app") expect((await res.json()).state).toEqual({ kind: "free", stage: "offer" });
-      expect(res.status === 403).toBe(row.access === "free_app" || row.access === "player" || row.access === "member");
+      if (row.access === "free_app") expect(res.status).not.toBe(403);
       // the photo or the username is still owed
       freeAccount();
       s.viewer = { ...s.viewer!, setup: { available: true, username: null, hasPhoto: false, photoKey: null } };

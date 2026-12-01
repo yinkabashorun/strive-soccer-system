@@ -8,7 +8,8 @@ import { rateLimit, clientIp, JOIN_TRIES_PER_ADDRESS, JOIN_WINDOW_MS } from "@/l
 import { AGREEMENT_REQUIRED_MESSAGE, agreementComplete } from "@/lib/elite/legal";
 import { recordConsent } from "@/lib/elite/legal-server";
 import { nyToday } from "@/lib/elite/time";
-import { isFreeSignupOpen, requestClubByCode, requestFriend } from "@/lib/elite/tracker-server";
+import { getTargetTable, isFreeSignupOpen, requestClubByCode, requestFriend } from "@/lib/elite/tracker-server";
+import { DOOR_SEASON } from "@/lib/elite/free-door";
 import {
   BIRTH_REQUIRED_MESSAGE,
   JOIN_AGE_COOKIE,
@@ -23,6 +24,7 @@ import {
   freeLanding,
   newReferralCode,
   oldEnough,
+  recommendation,
 } from "@/lib/elite/tracker";
 
 export const runtime = "nodejs";
@@ -37,7 +39,14 @@ export const dynamic = "force-dynamic";
 // elite_trackers row. Never an elite_players row, so a free account is
 // invisible to the plan builder, the roster and every other member query.
 //
-// POST { birth: { month, year }, firstName, lastName, email, phone, password, ref?, club?, agreed }
+// THE FREE APP OPENS RIGHT AWAY (Coach Yinka, Dec 1 2026: "make account
+// and enjoy the free version"): no quiz, no offer and no "which days do
+// you train" before the free app. The phone is optional (joinProblem,
+// phone "optional"), and the weekly target is the coaches' own in-season
+// row from the start, so the week has one without asking anything. The
+// quiz and the offer wait behind the Train tab, covered by Strive Pro.
+//
+// POST { birth: { month, year }, firstName, lastName, email, phone?, password, ref?, club?, agreed }
 //   -> { ok, signedIn, next } | { error, reason? }
 export async function POST(req: Request) {
   // a whole tournament joins from one Wi-Fi (lib/rate-limit.ts)
@@ -90,8 +99,8 @@ export async function POST(req: Request) {
   }
   // A typed detail the form should have caught: say which one, and which
   // screen it lives on, so the form takes the person straight back to it.
-  const problem = joinProblem(body);
-  const fields = cleanJoin(body);
+  const problem = joinProblem(body, undefined, { phone: "optional" });
+  const fields = cleanJoin(body, { phone: "optional" });
   if (problem || !fields) {
     return NextResponse.json(
       { error: problem?.message ?? JOIN_FIELDS_MESSAGE, reason: "field", step: problem?.step ?? "name" },
@@ -146,11 +155,14 @@ export async function POST(req: Request) {
 
   // 4) the free account itself, with its own link to share. The code is
   // unique in the database; on the rare clash, draw again.
+  // the coaches' own in-season row: the week has a target from the start
+  const target = recommendation(await getTargetTable().catch(() => []), DOOR_SEASON).minutes;
   let made = false;
   for (let attempt = 0; attempt < 4 && !made; attempt++) {
     const { error } = await admin.from("elite_trackers").insert({
       profile_id: userId,
-      phone: normalizePhone(fields.phone) ?? fields.phone,
+      phone: fields.phone ? (normalizePhone(fields.phone) ?? fields.phone) : null,
+      target_minutes: target,
       birth_year: birth.year,
       birth_month: birth.month,
       referral_code: newReferralCode(),

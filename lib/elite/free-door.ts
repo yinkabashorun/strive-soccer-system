@@ -13,11 +13,13 @@
 //   a real code   asks the way the website's link does: a teammate gets a
 //                 friend request to accept (072), a club's captain gets a
 //                 request to let the player in (073). Then the player goes
-//                 STRAIGHT to the free app: no quiz, no offer, no week
-//                 set-up. The quiz and the offer wait behind the one
-//                 upgrade card on Week (lib/elite/upgrade-card.ts).
-//   no code       exactly the path as it always was: the quiz, the offer,
-//                 the week's set-up, the free app.
+//                 STRAIGHT to the free app.
+//   no code       the same, since Dec 1 2026: every free account is in the
+//                 free app the moment it exists (lib/elite/free-intake.ts
+//                 freeStage), and the quiz and the offer wait behind the
+//                 Train tab's Strive Pro cover (lib/elite/upgrade-card.ts).
+//                 The door's screen is no longer on the way in; a code is
+//                 typed from Friends (app/friend/code.tsx) or Clubs.
 //
 // The server decides who skips (migration 090: one mark on the free
 // account's own row, written only in the same call that accepted a real

@@ -16,7 +16,8 @@ import { APP_API, appCoursePath, type AppCourse } from "@shared/app-contract";
 import { isStep, nextStepId, quizStepIds, stepPosition } from "@/quiz-steps";
 import { JOIN_STEPS, isJoinStep } from "@/join-draft";
 import { FREE_STEPS } from "@shared/free-intake";
-import { UPGRADE_CARD_PLACES, UPGRADE_CARD_REST_DAYS, upgradeCard } from "@shared/upgrade-card";
+import { UPGRADE_CARD_PLACES, trainCover } from "@shared/upgrade-card";
+import { FREE_TOUR, tourDue } from "@shared/free-tour";
 import { USERNAME_MESSAGES, normalizeUsername, usernameProblem } from "@shared/username";
 import type { AppDrill, AppSession, AppWeek } from "@shared/app-contract";
 import { NEXT_STILLS, nextCard, nextStills, rowLine, weekMinutesDone, weekRows, weekSummary } from "@/week-view";
@@ -237,13 +238,14 @@ describe("where the app belongs", () => {
     expect(inArea("app", ["player", "f-diego"])).toBe(false);
     expect(inArea("free-quiz", ["player", "f-diego"])).toBe(false);
     expect(inArea("free-quiz", ["(free)"])).toBe(false);
-    // after the quiz: the offer, then the week's set-up, and nothing else
+    // an older server's stage "offer": the offer, and nothing else (the
+    // week's set-up is gone, Dec 1 2026)
     expect(inArea("free-offer", ["offer"])).toBe(true);
-    expect(inArea("free-offer", ["week-plan"])).toBe(true);
+    expect(inArea("free-offer", ["week-plan"])).toBe(false);
     expect(inArea("free-offer", ["(free)"])).toBe(false);
     expect(inArea("free-offer", ["post"])).toBe(false);
     // the free app: its tabs, posting, the offer again, its week, the profile
-    for (const seg of ["(free)", "post", "offer", "week-plan", "profile-setup", "settings", "delete-account", "change-password"]) {
+    for (const seg of ["(free)", "post", "offer", "profile-setup", "settings", "delete-account", "change-password"]) {
       expect(inArea("free", [seg])).toBe(true);
     }
     // a club and everything one tap from it (start, join by code, its page,
@@ -298,25 +300,16 @@ describe("where the app belongs", () => {
     expect(quizWasLater(null)).toBe(false);
   });
 
-  it("the one card on Week asks a player with no answers for the quiz first", () => {
-    const now = Date.UTC(2026, 10, 26);
-    const later = upgradeCard({ place: "week", member: false, area: null, sessions: 0, dismissedAt: null, now, quiz: true });
-    expect(later).toEqual({
-      title: "A week built around your game.",
-      line: "Rate your game in a few taps. Then see what your first week would go after.",
-      action: "See what you get",
-      dismiss: "Not now",
-      opens: "quiz",
-    });
-    // still the one card: one place, never for a member, put away the same way
-    expect(upgradeCard({ place: "friends", member: false, area: null, sessions: 0, dismissedAt: null, now, quiz: true })).toBeNull();
-    expect(upgradeCard({ place: "week", member: true, area: null, sessions: 0, dismissedAt: null, now, quiz: true })).toBeNull();
-    expect(upgradeCard({ place: "week", member: false, area: null, sessions: 0, dismissedAt: now - 1000, now, quiz: true })).toBeNull();
-    // with answers it names their own area and opens the offer, as before
-    expect(upgradeCard({ place: "week", member: false, area: "Weak foot", sessions: 4, dismissedAt: null, now })?.opens).toBe("offer");
-    // and with neither answers nor the quiz flag, nothing is shown
-    expect(upgradeCard({ place: "week", member: false, area: null, sessions: 0, dismissedAt: null, now })).toBeNull();
+  it("the Train tab's cover asks a player with no answers for the quiz first", () => {
+    const cover = trainCover({ member: false, area: null, quiz: true, price: "$29 a month" });
+    expect(cover?.title).toBe("A week built around your game.");
+    expect(cover?.opens).toBe("quiz");
+    expect(cover?.action).toBe("See what you get");
+    // never for a member; with answers it names their own area and opens the offer
+    expect(trainCover({ member: true, area: null, quiz: true })).toBeNull();
+    expect(trainCover({ member: false, area: "Weak foot" })?.opens).toBe("offer");
   });
+
 
   it("Send my link shares the code to type and the link; an older server's link alone still works", () => {
     const link = "https://thestriveapp.com/join?ref=ABCD2345";
@@ -452,11 +445,13 @@ describe("the tabs", () => {
     expect(APP_TABS.map((t) => t.route)).toEqual(["index", "week", "courses", "you"]);
   });
 
-  it("are four for a free player: Friends, Week, Clubs, You", () => {
+  // Dec 1 2026: a free player has Train too, covered by Strive Pro, and the
+  // app still opens on Friends
+  it("are five for a free player: Train, Friends, Week, Clubs, You", () => {
     const free = oneAppTabBar(false);
-    expect(free.map((t) => t.label)).toEqual(["Friends", "Week", "Clubs", "You"]);
-    expect(free.map((t) => t.route)).toEqual(["friends", "my-week", "clubs", "me"]);
-    expect(areaHome("free")).toBe(`/(free)/${free[0].route}`);
+    expect(free.map((t) => t.label)).toEqual(["Train", "Friends", "Week", "Clubs", "You"]);
+    expect(free.map((t) => t.route)).toEqual(["train", "friends", "my-week", "clubs", "me"]);
+    expect(areaHome("free")).toBe("/(free)/friends");
   });
 });
 
@@ -475,11 +470,11 @@ describe("one app: Strive Pro adds a tab and takes nothing away", () => {
     expect(hasTrain({ kind: "free", stage: "ready" })).toBe(false);
   });
 
-  it("their bar is the free bar with Train in front: every free tab, same order, same screen", () => {
+  it("their bar is the free bar: every tab, same order, same screen; Strive Pro opens Train", () => {
     const free = oneAppTabBar(false);
     const withPro = oneAppTabBar(true);
     expect(withPro.map((t) => t.label)).toEqual(["Train", "Friends", "Week", "Clubs", "You"]);
-    expect(withPro.slice(1)).toEqual(free);
+    expect(withPro).toEqual(free);
     // an iPhone tab bar holds five: a sixth would hide a tab under "More"
     expect(withPro.length).toBeLessThanOrEqual(5);
     for (const t of withPro) expect(ONE_APP_ROUTE[t.key]).toBe(`/(free)/${t.route}`);
@@ -512,7 +507,7 @@ describe("one app: Strive Pro adds a tab and takes nothing away", () => {
       expect(inArea("free", [seg], false), seg).toBe(false);
     }
     // everything the free app had is still one tap away
-    for (const seg of ["(free)", "post", "club", "week-plan", "settings"]) expect(inArea("free", [seg], true), seg).toBe(true);
+    for (const seg of ["(free)", "post", "club", "settings"]) expect(inArea("free", [seg], true), seg).toBe(true);
   });
 
   it("their notices open the right tab: the week on Train, a friend on Friends, a medal on You", () => {
@@ -589,26 +584,36 @@ describe("a tapped notification", () => {
   });
 });
 
-describe("the one upgrade card", () => {
-  const base = { place: "week" as const, member: false, area: "Weak foot", sessions: 4, dismissedAt: null, now: Date.parse("2026-11-24T12:00:00Z") };
+describe("the one upgrade prompt: the Train tab's cover", () => {
+  const base = { member: false, area: "Weak foot", price: "$29 a month" };
 
   it("has one place in the whole free app", () => {
-    expect(UPGRADE_CARD_PLACES).toEqual(["week"]);
-    expect(upgradeCard(base)).not.toBeNull();
+    expect(UPGRADE_CARD_PLACES).toEqual(["train"]);
+    expect(trainCover(base)).not.toBeNull();
+    expect(trainCover({ ...base, place: "week" })).toBeNull();
   });
 
-  it("is never shown to a member, and stays away thirty days after Not now", () => {
-    expect(upgradeCard({ ...base, member: true })).toBeNull();
-    expect(UPGRADE_CARD_REST_DAYS).toBe(30);
-    const day = 24 * 60 * 60 * 1000;
-    expect(upgradeCard({ ...base, dismissedAt: base.now - 29 * day })).toBeNull();
-    expect(upgradeCard({ ...base, dismissedAt: base.now - 31 * day })).not.toBeNull();
-  });
-
-  it("says what a week would be, with no price, pressure or invented number", () => {
-    const said = JSON.stringify(upgradeCard(base));
-    expect(said).toMatch(/weak foot/);
+  it("says what a week would be, with the price it was sent and no pressure or invented number", () => {
+    const c = trainCover(base)!;
+    expect(c.title).toMatch(/weak foot/);
+    expect(c.price).toBe("$29 a month. Cancel anytime.");
+    const said = JSON.stringify({ ...c, price: null });
     expect(said).not.toMatch(/\$|%|only|last chance|hurry|limited|guarantee|\bAI\b|automated|algorithm|\u2014/i);
+  });
+});
+
+describe("the first-run tour", () => {
+  it("is three cards: friends, the board, the first post", () => {
+    expect(FREE_TOUR.map((c) => c.key)).toEqual(["friends", "board", "post"]);
+    expect(FREE_TOUR[0].extra).toBe("Send my link");
+  });
+
+  it("shows once per account on this phone, and only to a free player", () => {
+    expect(tourDue({ free: true, email: "a@b.co", seen: "" })).toBe(true);
+    expect(tourDue({ free: true, email: "A@b.co", seen: "a@b.co" })).toBe(false);
+    expect(tourDue({ free: true, email: "c@d.co", seen: "a@b.co" })).toBe(true);
+    expect(tourDue({ free: false, email: "a@b.co", seen: "" })).toBe(false);
+    expect(tourDue({ free: true, email: "", seen: "" })).toBe(false);
   });
 });
 

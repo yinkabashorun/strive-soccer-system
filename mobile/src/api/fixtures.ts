@@ -85,7 +85,7 @@ import { INVITE_NOT_ONE, inviteFromParams, type AppInvite } from "@shared/friend
 // email yet (093): it opens on the confirm-email screen, where 123456 is
 // the right code and anything else is wrong, then goes on to the @username
 // and photo like any new free account.
-export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone"] as const;
+export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour"] as const;
 export const FIXTURE_EMAIL_CODE = "123456";
 
 function chosenState(): string {
@@ -139,6 +139,8 @@ type Live = {
   // "alone": a free account with no friends yet, the way a new player starts
   // (build 13: the real feed hid the player's own post in this state)
   alone?: boolean;
+  // the first-run tour shows (src/FreeTour.tsx)
+  tour?: boolean;
 };
 let live: Live | null = null;
 const watchers = new Set<() => void>();
@@ -146,7 +148,7 @@ const watchers = new Set<() => void>();
 function now(): Live {
   if (!live) {
     const s = chosenState();
-    const free = s === "alone" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm";
+    const free = s === "alone" || s === "tour" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm";
     live = {
       signedIn: s !== "signedout",
       free,
@@ -158,7 +160,8 @@ function now(): Live {
       posted: false,
       later: s === "free_later",
       emailDue: s === "confirm",
-      alone: s === "alone",
+      alone: s === "alone" || s === "tour",
+      tour: s === "tour",
     };
   }
   return live;
@@ -173,14 +176,22 @@ export function onFixtureChange(fn: () => void): () => void {
   return () => void watchers.delete(fn);
 }
 
+// The example build shows the first-run tour only where the run asked for
+// it (?state=tour) or after joining, so every other picture is unchanged.
+export function fixtureTour(): boolean {
+  return now().tour === true;
+}
+
 export function fixtureSignedIn(): boolean {
   return now().signedIn;
 }
 
-// "Create my account" on the join screens: a new free account, at the quiz,
-// that still owes its @username and its photo.
+// "Create my account" on the join screens: a new free account, straight into
+// the free app (Dec 1 2026), that still owes its @username and its photo,
+// with the tour to come (the example friends stay, so the pictures after a
+// first post show a feed).
 export function fixtureJoin(): void {
-  live = { signedIn: true, free: true, train: false, ended: false, stage: "quiz", owed: ["username", "photo"], username: null, posted: false, later: false };
+  live = { signedIn: true, free: true, train: false, ended: false, stage: "ready", owed: ["username", "photo"], username: null, posted: false, later: false, tour: true };
   moved();
 }
 
@@ -898,7 +909,7 @@ function fixtureFreeWeek(): AppFreeWeek {
     invite: "https://thestriveapp.com/join?ref=EXAMPLE2",
     inviteText: INVITE_TEXT,
     // came in by the door: nothing rated yet, so the card asks for the quiz
-    upgrade: l.later ? { area: null, sessions: 0, quiz: true } : { area: "Weak foot", sessions: 4 },
+    upgrade: { ...(l.later || l.stage !== "ready" || l.alone ? { area: null, sessions: 0, quiz: true } : { area: "Weak foot", sessions: 4 }), price: "$29 a month" },
     // the Monday moment ("recap": the free account on a Monday), said by the
     // same rule the server uses; every other example member has no card
     recap: chosenState() !== "recap" ? null : weekRecap({ week: "2026-11-23", lastWeek: 190, earlier: [120, 95, 150], gymLastWeek: 90, friends: [210, 75, 60, 40] }),

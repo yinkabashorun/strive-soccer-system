@@ -8,7 +8,10 @@ import { useSyncExternalStore } from "react";
 // nothing is sent or stored, and it stays ended until the app is closed
 // (the website keeps the same answer for the length of the visit), so the
 // form cannot simply be filled in again with another date.
-export const JOIN_STEPS = ["age", "name", "contact", "password", "agree"] as const;
+// FOUR SCREENS (Coach Yinka, Dec 1 2026: "Drop any other unneeded friction
+// from the sign up"): the birthday, the name, the email and password on one
+// screen, and the agreement. No phone: the free app texts nobody.
+export const JOIN_STEPS = ["age", "name", "contact", "agree"] as const;
 export type JoinStepId = (typeof JOIN_STEPS)[number];
 
 export function isJoinStep(v: string | undefined): v is JoinStepId {
@@ -21,7 +24,6 @@ export type JoinDraft = {
   firstName: string;
   lastName: string;
   email: string;
-  phone: string;
   password: string;
   agreedAge: boolean;
   agreedTerms: boolean;
@@ -36,7 +38,6 @@ const EMPTY: JoinDraft = {
   firstName: "",
   lastName: "",
   email: "",
-  phone: "",
   password: "",
   agreedAge: false,
   agreedTerms: false,

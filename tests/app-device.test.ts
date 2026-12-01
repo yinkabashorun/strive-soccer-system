@@ -244,7 +244,7 @@ describe("the room for the status bar", () => {
     const form = code(path.join(root, "src/FormScreen.tsx"));
     expect(form).toContain("marginTop: safeTop && !header ? insets.top : 0");
     // the pushed pages that scroll on their own
-    for (const f of ["app/club/[id]/index.tsx", "app/club/[id]/near.tsx", "app/settings.tsx", "app/week-plan.tsx", "app/offer.tsx"]) {
+    for (const f of ["app/club/[id]/index.tsx", "app/club/[id]/near.tsx", "app/settings.tsx", "app/offer.tsx"]) {
       // (a club's page scrolls on Reanimated's own scroll view, Nov 29
       // 2026, so its picture can follow the page)
       expect(code(path.join(root, f)), f).toMatch(/<(?:Animated\.)?ScrollView\s+style=\{\[[^\]]*belowClock\]\}/);
@@ -486,9 +486,9 @@ describe("the free app", () => {
   const layout = code(path.join(root, "app/(free)/_layout.tsx"));
   const names = (f: string) => path.basename(f).replace(/\.tsx$/, "");
 
-  // Nov 24 2026, "pro should just add tabs": four tabs for a free player,
-  // and Train is the one screen Strive Pro adds (lib/elite/one-app.ts).
-  it("has four tabs, Friends, Week, Clubs, You, and the one Strive Pro adds, Train", () => {
+  // Dec 1 2026: five tabs for everyone; a free player's Train is covered
+  // by Strive Pro, and Strive Pro opens it (lib/elite/one-app.ts).
+  it("has five tabs, Train, Friends, Week, Clubs, You, the same for a free player and a Pro member", () => {
     expect(pages.map(names).sort()).toEqual(["clubs", "friends", "me", "my-week", "train"]);
     const tabs = code(path.join(root, "src/tabs.ts"));
     for (const p of pages) expect(tabs, names(p)).toContain(`route: "${names(p)}"`);
@@ -518,7 +518,7 @@ describe("the free app", () => {
   });
 
   it("Train is the member's own Home with the Courses shelf under the week, and a free player has no Courses tab", () => {
-    expect(code(path.join(root, "app/(free)/train.tsx"))).toContain("<HomeScreen train />");
+    expect(code(path.join(root, "app/(free)/train.tsx"))).toContain("<HomeScreen train /> : <TrainCover />");
     const home = code(path.join(root, "src/HomeScreen.tsx"));
     expect(home).toMatch(/\{train \? \([\s\S]{0,600}<CoursesList \/>/);
     // the truth about saving is said on Train (the member app says it on Week)
@@ -539,30 +539,31 @@ describe("the free app", () => {
     expect(session.match(/POST_SESSION_ROW\}/g)?.length).toBe(2);
   });
 
-  // "Not too much CTAs": one prompt in the whole free app, on Week.
-  it("has ONE upgrade prompt, on the Week tab, and none anywhere else", () => {
-    const users = sources.filter((f) => /<UpgradeCard\b/.test(code(f))).map(rel);
-    expect(users).toEqual(["app/(free)/my-week.tsx"]);
-    expect(code(path.join(root, "app/(free)/my-week.tsx")).match(/<UpgradeCard\b/g)?.length).toBe(1);
-    // the only ways to the offer: that card, a locked course, and the end
-    // of the quiz for a player who came in by the door (the card on Week
-    // opened the quiz for them first, so it is still the one card's road)
+  // "Not too much CTAs": one prompt in the whole free app, the cover on
+  // Train (Dec 1 2026: "the training tab should be covered with strive pro").
+  it("has ONE upgrade prompt, the cover on the Train tab, and none anywhere else", () => {
+    const users = sources.filter((f) => /<TrainCover\b/.test(code(f))).map(rel);
+    expect(users).toEqual(["app/(free)/train.tsx"]);
+    expect(sources.filter((f) => /UpgradeCard/.test(code(f))).map(rel)).toEqual([]);
+    // the only ways to the offer: that cover, a locked course, and the end
+    // of the quiz (the cover opened the quiz first, so it is still the one
+    // prompt's road)
     const toOffer = sources.filter((f) => /["`]\/offer["`]/.test(code(f))).map(rel).sort();
-    expect(toOffer).toEqual(["app/onboarding/[step].tsx", "src/CoursesList.tsx", "src/UpgradeCard.tsx"]);
+    expect(toOffer).toEqual(["app/onboarding/[step].tsx", "src/CoursesList.tsx", "src/TrainCover.tsx"]);
     const quiz = code(path.join(root, "app/onboarding/[step].tsx"));
     expect(quiz).toMatch(/if \(quizWasLater\([^\n]+\{\s*void refreshFree\(\);[^\n]*\s*if \(router\.canDismiss\(\)\) router\.dismissAll\(\);\s*router\.replace\("\/offer"\);/);
-    // the card's one action opens the quiz only for a player with no answers
-    expect(code(path.join(root, "src/UpgradeCard.tsx"))).toContain('router.push(copy.opens === "quiz" ? "/onboarding" : "/offer")');
-    // nothing on Friends, on You, or after a post
-    for (const f of ["app/(free)/friends.tsx", "app/(free)/me.tsx", "app/post.tsx", "src/FeedCards.tsx"]) {
+    // the cover's one button opens the quiz only for a player with no answers
+    expect(code(path.join(root, "src/TrainCover.tsx"))).toContain('router.push(cover.opens === "quiz" ? "/onboarding" : "/offer")');
+    // nothing on Friends, on Week, on You, in the tour, or after a post
+    for (const f of ["app/(free)/friends.tsx", "app/(free)/my-week.tsx", "app/(free)/me.tsx", "app/post.tsx", "src/FeedCards.tsx", "src/FreeTour.tsx"]) {
       expect(code(path.join(root, f)), f).not.toMatch(/upgrade|Strive Pro|\/offer|a month|membership/i);
     }
   });
 
-  it("the card is a card in the page: whether it shows is the one shared rule", () => {
-    const card = code(path.join(root, "src/UpgradeCard.tsx"));
+  it("the cover is a page on its own tab: what it says is the one shared rule", () => {
+    const card = code(path.join(root, "src/TrainCover.tsx"));
     expect(card).toContain('from "@shared/upgrade-card"');
-    expect(card).toContain("upgradeCard({ place, member, area, sessions, dismissedAt, now: Date.now(), quiz })");
+    expect(card).toContain("trainCover({ member: false, area: up.area, quiz: up.quiz === true, price: up.price ?? null })");
     expect(card).not.toMatch(/<Modal\b|Alert\.alert|presentation/);
     // the price is never written on the phone: the offer's words are the
     // server's (the example data stands in for the server, and says so)
@@ -603,7 +604,7 @@ describe("the free app", () => {
   });
 
   it("never counts what was missed", () => {
-    for (const f of [...free, path.join(root, "app/post.tsx"), path.join(root, "app/week-plan.tsx"), path.join(root, "src/FeedCards.tsx")]) {
+    for (const f of [...free, path.join(root, "app/post.tsx"), path.join(root, "src/FeedCards.tsx"), path.join(root, "src/TrainCover.tsx"), path.join(root, "src/FreeTour.tsx")]) {
       expect(code(f), rel(f)).not.toMatch(/streak|missed|behind|\bpercent\b/i);
     }
   });
@@ -649,7 +650,7 @@ describe("clubs", () => {
     expect(at("src/navigation.ts")).toMatch(/FREE_ROUTES = new Set\(\[[^\]]*"club"/);
   });
 
-  it("sells nothing: the one upgrade prompt stays on Week", () => {
+  it("sells nothing: the one upgrade prompt stays on Train", () => {
     for (const f of clubFiles) {
       expect(code(f), rel(f)).not.toMatch(/upgrade|Strive Pro|\/offer|a month|membership|\bPro\b|unlock/i);
     }
@@ -1150,17 +1151,14 @@ describe("the social half is built like the training loop", () => {
     const home = code(path.join(root, "src/go-home.ts"));
     expect(home).toContain("if (router.canDismiss()) router.dismissAll();");
     expect(home).toContain("router.replace(homeOf(state) as Href);");
-    const plan = code(path.join(root, "app/week-plan.tsx"));
-    // read before the save: after it, this account is no longer "first"
-    expect(plan).toMatch(/const opening = first;[\s\S]*await savePlan\(/);
-    expect(plan).toMatch(/if \(!opening\) return router\.back\(\);[\s\S]*await rereadMe\(\);\s*openHome\(router\);/);
     const offer = code(path.join(root, "app/offer.tsx"));
     expect(offer).toMatch(/await rereadMe\(\);\s*if \(hasTrain\([^\n]*\)\) openHome\(router\);/);
     // the rule, for any screen added later: one that stays allowed in the
     // free app and rereads who this is must leave by itself
     const nav = code(path.join(root, "src/navigation.ts"));
     const free = new Set([...(nav.match(/const FREE_ROUTES = new Set\(\[([^\]]+)\]/)?.[1] ?? "").matchAll(/"([()a-z-]+)"/g)].map((m) => m[1]));
-    expect(free.has("week-plan") && free.has("offer")).toBe(true);
+    expect(free.has("offer")).toBe(true);
+    expect(free.has("week-plan")).toBe(false);
     for (const f of files(path.join(root, "app"))) {
       const top = rel(f).split(path.sep)[1].replace(/\.tsx$/, "");
       if (!free.has(top) || !code(f).includes("rereadMe()")) continue;
@@ -1293,10 +1291,10 @@ describe("the words name the person, and the scores come first", () => {
     }
   });
 
-  it("Week shows the friends board, with where you stand, before the one upgrade card", () => {
+  it("Week shows the friends board, with where you stand, and no upgrade card", () => {
     const week = code(path.join(root, "app/(free)/my-week.tsx"));
     expect(week.indexOf("{BOARD_TITLE}")).toBeGreaterThan(0);
-    expect(week.indexOf("{BOARD_TITLE}")).toBeLessThan(week.indexOf("<UpgradeCard"));
+    expect(week).not.toMatch(/UpgradeCard|week-plan/);
     expect(week.indexOf("<StandingLine board={w.board}")).toBeGreaterThan(week.indexOf("{BOARD_TITLE}"));
     expect(week).toContain("<StandingLine board={w.board} perDay={perDayMinutes(w.target, w.planDays.length)}");
     expect(week.indexOf("{rows.map(")).toBeGreaterThan(-1);

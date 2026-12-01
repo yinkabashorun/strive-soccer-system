@@ -25,6 +25,8 @@ import { useFeedTab } from "@/feed-tab";
 import { claimFirstPostInvite } from "@/first-post-invite";
 import { useRiseOrder } from "@/seen-posts";
 import { sfx } from "@/feel";
+import { useMe } from "@/api/queries";
+import { FreeTour } from "@/FreeTour";
 
 // Friends (the free app's first tab; the website's /log): who trained
 // today, friend requests, and the feed. Every friend's post is open the
@@ -64,6 +66,7 @@ import { sfx } from "@/feel";
 export default function Friends() {
   const router = useRouter();
   const feed = useFeed();
+  const viewer = useMe().data;
   const f = feed.data;
   const [tab, setTab] = useFeedTab();
   // a link may open one of the two feeds (/(free)/friends?feed=clubs)
@@ -188,6 +191,8 @@ export default function Friends() {
 
   return (
     <Screen onRefresh={refreshFree} scrollRef={scroll}>
+      {/* the first-run tour: three cards, once, for a new free player */}
+      <FreeTour free={viewer?.state.kind === "free"} email={viewer?.viewer.email} onInvite={invite} onPost={post} />
       <View style={styles.top}>
         <View style={{ flex: 1 }}>
           <Head size={40}>Today</Head>

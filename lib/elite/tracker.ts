@@ -1612,7 +1612,7 @@ export function joinLink(appUrl: string, code: string): string {
 
 export const JOIN_CLOSED_MESSAGE = "Sign-up is not open yet. If you already have an account, sign in.";
 export const JOIN_FIELDS_MESSAGE =
-  "Enter your first and last name, your email, a phone number, and a password of at least 8 characters.";
+  "Enter your first and last name, your email, and a password of at least 8 characters.";
 
 export type JoinFields = {
   firstName: string;
@@ -1640,7 +1640,14 @@ const joinText = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ")
 // The first thing wrong with the typed details, in screen order, or null.
 // The form runs it on each screen before Next; the server runs it again and
 // sends the same answer back, so the two can never disagree.
-export function joinProblem(input: JoinInput, only?: JoinStep): JoinProblem | null {
+//
+// THE PHONE IS OPTIONAL FOR A FREE ACCOUNT (Coach Yinka, Dec 1 2026: "Drop
+// any other unneeded friction from the sign up ... we want people to get
+// on, add friends enjoy the free"). The free app has no coach and texts
+// nobody, so joining free never asks for a phone; one typed anyway is
+// still checked. Strive Pro's own sign-up (lib/elite/pro.ts) keeps the
+// phone: its training texts go there. `phone: "optional"` is the free one.
+export function joinProblem(input: JoinInput, only?: JoinStep, opts: { phone?: "required" | "optional" } = {}): JoinProblem | null {
   const check = (step: JoinStep) => !only || only === step;
   if (check("name")) {
     const first = joinText(input.firstName);
@@ -1652,7 +1659,9 @@ export function joinProblem(input: JoinInput, only?: JoinStep): JoinProblem | nu
   if (check("contact")) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(joinText(input.email).toLowerCase()))
       return { step: "contact", message: "That email doesn't look right. Check it and try again." };
-    if (joinText(input.phone).replace(/\D/g, "").length < 10)
+    const digits = joinText(input.phone).replace(/\D/g, "").length;
+    const optional = opts.phone === "optional" && digits === 0;
+    if (!optional && digits < 10)
       return { step: "contact", message: "Enter a phone number with the area code, 10 digits." };
   }
   if (check("password")) {
@@ -1662,8 +1671,8 @@ export function joinProblem(input: JoinInput, only?: JoinStep): JoinProblem | nu
   return null;
 }
 
-export function cleanJoin(input: JoinInput): JoinFields | null {
-  if (joinProblem(input)) return null;
+export function cleanJoin(input: JoinInput, opts: { phone?: "required" | "optional" } = {}): JoinFields | null {
+  if (joinProblem(input, undefined, opts)) return null;
   return {
     firstName: joinText(input.firstName),
     lastName: joinText(input.lastName),

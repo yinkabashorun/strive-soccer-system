@@ -685,3 +685,13 @@ friend and in no club. Build 096 must be applied on the server first.
 6. **The post screen.** Only "Share to feed"; "Share to feed and Instagram"
    is held off. The card made later from a post still has "Share to
    Instagram".
+
+## Joining free, the tour and the Train cover (Dec 1 2026, the first build after it)
+
+1. Join free from the sign-in screen: four screens (birthday, name, email and password on one screen, the agreement), no phone asked. The password box takes saved passwords; Next on the email's keyboard moves to the password.
+2. After the username and photo the app opens on Friends with the tour over it: three cards, Next, Next, then "Start training" opens the training clock. Skip on the first two cards and "Not now" on the last put it away for good; opening the app again does not show it.
+3. The tab bar has five tabs for a free player: Train, Friends, Week, Clubs, You, and the app opens on Friends.
+4. Train shows four drill stills under a lock, "A week built around your game.", the four lines, "$29 a month. Cancel anytime." and "See what you get". The button opens the quiz; Finish opens the offer over the free app; "Not now" closes it back to the free app.
+5. Nothing asks which days you train, on the way in or on Week. Week has no upgrade card and no Change link.
+6. Start Strive Pro and pay: Train opens on today's session, the same five tabs, nothing else moves.
+

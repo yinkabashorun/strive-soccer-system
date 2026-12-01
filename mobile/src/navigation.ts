@@ -132,13 +132,15 @@ const APP_ROUTES = new Set(["(tabs)", "session", "course", "drills", "drop", "ex
 // (app/search.tsx), the blocked list, adding a friend (your own QR code,
 // and the screen an invite link opens: app/friend; new friends come in by
 // link only), and the profile screens.
-const FREE_ROUTES = new Set(["(free)", "post", "card", "offer", "week-plan", "club", "player", "search", "friend", "blocked", "answers", "settings", "change-password", "delete-account", "profile-setup"]);
+const FREE_ROUTES = new Set(["(free)", "post", "card", "offer", "club", "player", "search", "friend", "blocked", "answers", "settings", "change-password", "delete-account", "profile-setup"]);
 // What Strive Pro adds to the free tabs, one tap from Train: the session,
 // the Monday drop, extra work, the check-in, a course, the drill bank and
 // the Inbox.
 const TRAIN_ROUTES = new Set(["session", "drop", "extra", "checkin", "course", "drills", "inbox"]);
-// After the quiz and before the free app: the offer, then the week's set-up.
-const FREE_OFFER_ROUTES = new Set(["offer", "week-plan"]);
+// The offer, for a build that is still sent the stage "offer" (the server
+// has not sent it since Dec 1 2026: every free account is in the free app
+// at once, and the days it trains are never asked).
+const FREE_OFFER_ROUTES = new Set(["offer"]);
 // Signed out: the sign-in screen, and joining free one question a screen.
 const SIGNED_OUT_ROUTES = new Set(["sign-in", "join"]);
 // Account pages any signed-in person can reach from a gate or the agreement

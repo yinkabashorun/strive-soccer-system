@@ -80,6 +80,8 @@ vi.mock("@/lib/elite/session-start", () => ({
 }));
 vi.mock("@/lib/elite/tracker-server", () => ({
   isFreeSignupOpen: async () => state.open,
+  // the coaches' own table: in season 4 hours a week
+  getTargetTable: async () => [{ season: "in_season", minutes: 240, max_minutes: null }],
   requestFriend: async (x: string, y: string) => {
     state.friends.push([x, y]);
     return "ok";
@@ -165,12 +167,12 @@ describe("free sign-up", () => {
     expect(state.created).toHaveLength(0);
   });
 
-  it("refuses a short password, a missing name, a bad email or no phone", async () => {
+  it("refuses a short password, a missing name, a bad email or a phone typed short", async () => {
     for (const bad of [
       { password: "short" },
       { lastName: "" },
       { email: "nope" },
-      { phone: "" },
+      { phone: "703" },
     ]) {
       const res = await post({ ...good, ...bad });
       expect(res.status, JSON.stringify(bad)).toBe(400);
@@ -211,10 +213,23 @@ describe("free sign-up", () => {
       profile_id: "user-1",
       phone: "+17035550100",
       referred_by: null,
+      // the week has the coaches' in-season target from the start (Dec 1 2026)
+      target_minutes: 240,
     });
     expect(state.inserts[0].row.referral_code).toMatch(/^[A-HJ-NP-Z2-9]{8}$/);
     expect(state.inserts.some((i) => i.table === "elite_players")).toBe(false);
     expect(state.consents).toEqual([{ profileId: "user-1", source: "signup", userAgent: "test" }]);
+  });
+
+  // Dec 1 2026 (Coach Yinka: "Drop any other unneeded friction from the
+  // sign up"): joining free never asks for a phone.
+  it("needs no phone: the account is made with none", async () => {
+    const res = await post({ ...good, phone: "" });
+    expect(res.status).toBe(200);
+    expect(state.inserts[0].row).toMatchObject({ profile_id: "user-1", phone: null, target_minutes: 240 });
+    const { phone: _phone, ...noPhone } = good;
+    void _phone;
+    expect((await post(noPhone)).status).toBe(200);
   });
 
   it("records who sent them when the link carried a real teammate's code", async () => {

@@ -2,7 +2,7 @@
 # or a club?", an empty box tapped (it says what a code looks like), a code
 # typed with the two buttons riding on the keyboard, the request sent, then
 # STRAIGHT to the free app: Friends, no quiz, no offer, no week set-up. The
-# quiz waits behind the one card on Week: "See what you get" opens it, with
+# quiz waits behind the Train tab's Strive Pro cover: "See what you get" opens it, with
 # a way back.
 #
 # The same door with no code is in 07-free-funnel.yaml ("I do not have a
@@ -59,19 +59,15 @@ appId: com.strivesoccer.elite
 - assertNotVisible: "Not now, start free"
 - assertNotVisible: "Start my week"
 
-# Week: a target is already there (theirs to change), and the ONE card
-# offers the quiz.
-- tapOn: "Week"
+# Train, covered by Strive Pro (Dec 1 2026): the free app's one upgrade
+# prompt offers the quiz first.
+- tapOn: "Train"
 - extendedWaitUntil:
-    visible: "Change your target and days"
+    visible: "See what you get"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
-- scrollUntilVisible:
-    element: "See what you get"
-    direction: DOWN
-    timeout: 15000
-- takeScreenshot: t65-door-week-card
+- takeScreenshot: t65-door-train-cover
 - tapOn: "See what you get"
 
 # The quiz's first screen, opened over the free app, with a way back.

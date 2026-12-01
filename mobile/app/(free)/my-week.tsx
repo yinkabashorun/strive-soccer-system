@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Share, StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeIn, FadeInDown, LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming } from "react-native-reanimated";
-import { useRouter } from "expo-router";
 import { fmtDuration } from "@shared/time-trained";
 import { BOARD_EMPTY_LINE, BOARD_TITLE, STAR_LABEL, firstNameOf, initialsOf, perDayMinutes, raceShare, stripDayLabel, type BoardRow } from "@shared/tracker";
 import { PRO_ENDED_DISMISS, PRO_ENDED_LINE } from "@shared/one-app";
@@ -16,7 +15,6 @@ import { deleteEntry, refreshFree, useFreeWeek } from "@/api/free";
 import { Avatar, MyAvatar, Star } from "@/Avatar";
 import { PlayerLink } from "@/ProfileParts";
 import { PAGE_TOP, Screen } from "@/Screen";
-import { UpgradeCard } from "@/UpgradeCard";
 import { StandingLine } from "@/StandingLine";
 import { MondayCard } from "@/MondayCard";
 import { askForRating } from "@/rating";
@@ -38,17 +36,16 @@ import { color } from "@/theme";
 // timed" in the list: it is on their week and on no board
 // (lib/elite/training-clock.ts).
 //
-// The ONE upgrade prompt of the free app sits on this screen, under the
-// friends board (src/UpgradeCard.tsx; lib/elite/upgrade-card.ts decides whether it
-// shows). There is none anywhere else.
+// No upgrade prompt here (Dec 1 2026): the free app's one prompt is the
+// Strive Pro cover on the Train tab (app/(free)/train.tsx). The days a player
+// trains are never asked; a split set before then is still shown.
 export default function MyWeek() {
-  const router = useRouter();
   const week = useFreeWeek();
   const w = week.data;
   const me = useMe();
   const [prefs] = usePrefs();
-  // Strive Pro is on: this is a member, and the one upgrade card is not
-  // for them. Strive Pro ended: one calm line, put away with a tap.
+  // Strive Pro is on: this is a member. Strive Pro ended: one calm line,
+  // put away with a tap.
   const train = hasTrain(me.data?.state);
   const ended = me.data?.free?.proEnded === true && !prefs.proEndedSeen;
   // Strive Pro is on again: if it ever ends again, the line is said again.
@@ -217,16 +214,13 @@ export default function MyWeek() {
           </View>
         ))}
       </View>
-      <View style={styles.planRow}>
-        <Body dim size={13.5} style={{ flex: 1 }}>
-          {w.splitLine ?? ""}
-        </Body>
-        <Press onPress={() => router.push("/week-plan")} style={{ minHeight: 44, justifyContent: "center" }} accessibilityLabel="Change your target and days">
-          <Label dim size={14}>
-            Change
-          </Label>
-        </Press>
-      </View>
+      {w.splitLine ? (
+        <View style={styles.planRow}>
+          <Body dim size={13.5} style={{ flex: 1 }}>
+            {w.splitLine}
+          </Body>
+        </View>
+      ) : null}
 
       <View style={{ marginHorizontal: 20, marginTop: 26 }}>
         <Label size={17}>{BOARD_TITLE}</Label>
@@ -263,10 +257,6 @@ export default function MyWeek() {
       {/* Share my week: one quiet row, under the board so the board keeps
           the first screen. There once the player has trained this week. */}
       {shareWeekShown(w.minutes) ? <ShareWeekRow /> : null}
-
-      {/* the ONE upgrade prompt: under the board, so the board keeps the
-          first screen and the friends come before the offer */}
-      <UpgradeCard place="week" member={train} area={w.upgrade.area} sessions={w.upgrade.sessions} quiz={w.upgrade.quiz === true} />
 
       {entries.length ? (
         <View style={{ marginHorizontal: 20, marginTop: 26 }}>

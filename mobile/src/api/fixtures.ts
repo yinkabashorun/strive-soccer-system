@@ -29,6 +29,7 @@ import { auraLabel, friendsBoard, type Face } from "@shared/tracker";
 import { MEDIA_BASE } from "@/config";
 import { fixtureClubs } from "./fixtures-clubs";
 import { buildSquad, countdownLine } from "@shared/squad-pass";
+import { fmtWhen } from "@shared/film-room";
 import { firstDays } from "@shared/first-days";
 import type { AppInbox } from "@shared/app-contract";
 import type { NoticePrefs } from "@shared/notice-prefs";
@@ -860,13 +861,19 @@ function fixtureFeed(): AppFreeFeed {
     inviteText: INVITE_TEXT,
     // the first-days list: posted and on a club, friends and props still open
     firstDays: firstDays({ joinedAt: new Date(Date.now() - 2 * 86_400_000).toISOString(), posted: true, friends: 1, clubs: 1, gaveProps: false }, Date.now()),
-    // bring your squad: one teammate trained, one joined and has not posted
-    squad: buildSquad({
-      trained: [{ id: "t1", name: "Diego R." }],
-      joined: [{ id: "t2", name: "Kai M." }],
-      passes: [],
-      runningUntil: null,
-    }),
+    // bring your squad: one friend trained 2 days 20 hours ago, so the
+    // 5 days have 2 days 4 hours left; one joined and has not posted
+    squad: (() => {
+      const endsAt = new Date(Date.now() + (2 * 24 + 4) * 3_600_000 + 60_000).toISOString();
+      return buildSquad({
+        trained: [{ id: "t1", name: "Diego R." }],
+        joined: [{ id: "t2", name: "Kai M." }],
+        passes: [],
+        runningUntil: null,
+        endsAt,
+        endsWords: fmtWhen(endsAt),
+      });
+    })(),
   };
 }
 

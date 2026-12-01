@@ -457,7 +457,7 @@ export function propsNotice(input: { first: string; postId: string }): Notice {
 export function squadPassNotice(input: { number: number }): Notice {
   return make("squad_pass", {
     title: "You earned a month of Strive Pro",
-    body: "Five friends joined and trained. Start it when you're ready.",
+    body: "Five friends trained in 5 days. Start it when you're ready.",
     path: "/log",
     key: `squad_pass:${input.number}`,
   });

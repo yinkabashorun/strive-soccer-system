@@ -1,22 +1,42 @@
-import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useEffect, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { APP_API } from "@shared/app-contract";
-import { SQUAD_FAILED, SQUAD_SEND, SQUAD_START, countdownLine, runningLine, type Squad } from "@shared/squad-pass";
+import { SQUAD_FAILED, SQUAD_SEND, SQUAD_START, countdownLine, runningLine, squadClockLine, type Squad } from "@shared/squad-pass";
 import { api } from "@/api/client";
 import { keys } from "@/api/queries";
 import { freeKeys } from "@/api/free";
 import { queryClient } from "@/api/queryClient";
 import { Body, Button, Card, Disc, Head, Icon, Label } from "@/ui";
-import { color } from "@/theme";
+import { color, font } from "@/theme";
 
 // Bring your squad (lib/elite/squad-pass.ts): the three places toward a
 // month of Strive Pro, where "Send my link" has always been. A place turns
 // gold when that teammate has posted their first training (gold is for
 // what was earned). An earned month is started from here, with no card;
 // the app then reads who this is again and moves to the member's side.
+// The 5 days of a running round, counting down live (Coach Yinka Dec 1
+// 2026: "5 friends in 5 days ... firm deadline"). It ticks every 15
+// seconds; when the time is up the card is read again from the server,
+// which says the round ran out.
+export function useSquadClock(endsAt: string | null | undefined): string | null {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!endsAt) return;
+    const id = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(id);
+  }, [endsAt]);
+  const line = squadClockLine(endsAt, now);
+  const over = Boolean(endsAt) && line === null;
+  useEffect(() => {
+    if (over) void queryClient.invalidateQueries({ queryKey: freeKeys.feed });
+  }, [over]);
+  return line;
+}
+
 export function SquadCard({ squad, onSend }: { squad: Squad; onSend: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const clock = useSquadClock(squad.endsAt);
 
   const start = async () => {
     setBusy(true);
@@ -36,6 +56,14 @@ export function SquadCard({ squad, onSend }: { squad: Squad; onSend: () => void 
   return (
     <Card style={styles.card}>
       <Head size={24}>{squad.title}</Head>
+      {clock ? (
+        <View style={styles.clock} accessible accessibilityLabel={`${clock} to get ${squad.slots.filter((x) => x.state !== "trained").length} more friends`}>
+          <Icon name="timer" size={15} stroke={color.gold} />
+          <Label size={15} style={{ color: color.gold }}>
+            {clock}
+          </Label>
+        </View>
+      ) : null}
       <Body dim size={14} style={{ marginTop: 8 }}>
         {squad.body}
       </Body>
@@ -55,9 +83,15 @@ export function SquadCard({ squad, onSend }: { squad: Squad; onSend: () => void 
                     <Icon name="check" size={11} stroke="#1a1408" />
                   </Disc>
                 ) : null}
-                <Label size={13} numberOfLines={1} style={{ color: s.state === "open" ? color.faint : color.bone, marginTop: s.state === "trained" ? 5 : 0 }}>
+                {/* a name shrinks a little to fit five across a phone, never cut short */}
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.75}
+                  style={{ fontFamily: font.label, fontSize: 13, color: s.state === "open" ? color.faint : color.bone, marginTop: s.state === "trained" ? 5 : 0 }}
+                >
                   {s.state === "open" ? "Open" : s.name}
-                </Label>
+                </Text>
                 {s.state === "joined" ? (
                   <Body dim size={11}>
                     joined
@@ -102,6 +136,19 @@ export function SquadCard({ squad, onSend }: { squad: Squad; onSend: () => void 
 
 const styles = StyleSheet.create({
   card: { marginHorizontal: 14, marginTop: 18, padding: 20 },
+  clock: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    alignSelf: "flex-start",
+    marginTop: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "rgba(200,168,88,0.45)",
+    backgroundColor: "rgba(200,168,88,0.08)",
+  },
   // five places across a phone (Dec 1 2026): a tighter gap so a name fits
   slots: { flexDirection: "row", gap: 6, marginTop: 16 },
   slot: {
@@ -113,7 +160,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(242,239,232,0.22)",
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 6,
+    paddingHorizontal: 3,
   },
   trained: { borderStyle: "solid", borderColor: "rgba(200,168,88,0.6)", backgroundColor: "rgba(200,168,88,0.1)" },
 });

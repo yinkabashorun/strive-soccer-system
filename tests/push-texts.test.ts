@@ -316,7 +316,7 @@ describe("the list: every notice, word for word", () => {
     });
     expect(words(EVERY_NOTICE["squad pass earned"])).toEqual({
       title: "You earned a month of Strive Pro",
-      body: "Five friends joined and trained. Start it when you're ready.",
+      body: "Five friends trained in 5 days. Start it when you're ready.",
       path: "/log",
       key: "squad_pass:1",
     });
@@ -491,7 +491,7 @@ describe("the rule: inform, never order, never sell, never shout", () => {
   });
 
   it("an earned month is not read as a price", () => {
-    expect(pushTextProblems({ title: "You earned a month of Strive Pro", body: "Five friends joined and trained. Start it when you're ready." })).toEqual([]);
+    expect(pushTextProblems({ title: "You earned a month of Strive Pro", body: "Five friends trained in 5 days. Start it when you're ready." })).toEqual([]);
   });
 
   it("a notice with a bad address, an unknown topic or no channel is refused", () => {

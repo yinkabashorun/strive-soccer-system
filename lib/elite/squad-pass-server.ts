@@ -25,11 +25,15 @@ import {
   paidNote,
   squadPrize,
   type SquadPrize,
+  monthsEarned,
   passEndsAt,
-  passesEarned,
+  squadRounds,
+  squadStanding,
   type Squad,
+  type SquadCount,
   type SquadPerson,
 } from "./squad-pass";
+import { fmtWhen } from "./film-room";
 import type { Viewer } from "./session";
 
 type Pass = {
@@ -82,9 +86,20 @@ export async function countTeammate(posterId: string): Promise<void> {
   await grantPasses(admin, broughtBy);
 }
 
+// Every friend this player brought who has counted, with when they counted
+// (the 5-day rounds are worked out from these times, squad-pass.ts).
+async function countsOf(admin: SupabaseClient, profileId: string): Promise<{ teammate: string; counted_at: string }[]> {
+  const { data } = await admin.from("elite_squad_counts").select("teammate, counted_at").eq("profile_id", profileId).order("counted_at");
+  return (data as { teammate: string; counted_at: string }[] | null) ?? [];
+}
+
+const roundsOf = (counts: { teammate: string; counted_at: string }[], person: (id: string) => SquadPerson) =>
+  squadRounds(counts.map((c): SquadCount => ({ person: person(c.teammate), at: c.counted_at })));
+
 async function grantPasses(admin: SupabaseClient, profileId: string): Promise<void> {
-  const { count } = await admin.from("elite_squad_counts").select("teammate", { count: "exact", head: true }).eq("profile_id", profileId);
-  const earned = passesEarned(count ?? 0);
+  // five friends who counted inside one 5-day round is a month; a round that
+  // ran out short earns nothing (Coach Yinka Dec 1 2026: a firm deadline)
+  const earned = monthsEarned(roundsOf(await countsOf(admin, profileId), (id) => ({ id, name: "" })));
   const held = new Set((await passesOf(admin, profileId)).map((p) => p.number));
   let fresh = 0;
   for (let n = 1; n <= earned; n++) {
@@ -101,13 +116,13 @@ export async function squadFor(profileId: string): Promise<Squad> {
   const empty = buildSquad({ trained: [], joined: [], passes: [], runningUntil: null });
   const admin = createServiceClient();
   if (!admin) return empty;
-  const [{ data: brought }, { data: counts }, passes, prize] = await Promise.all([
+  const [{ data: brought }, counts, passes, prize] = await Promise.all([
     admin.from("elite_trackers").select("profile_id, created_at").eq("referred_by", profileId).order("created_at"),
-    admin.from("elite_squad_counts").select("teammate, counted_at").eq("profile_id", profileId).order("counted_at"),
+    countsOf(admin, profileId),
     passesOf(admin, profileId).catch(() => [] as Pass[]),
     prizeFor(admin, profileId).catch((): SquadPrize => "month"),
   ]);
-  const counted = ((counts as { teammate: string }[] | null) ?? []).map((c) => c.teammate);
+  const counted = counts.map((c) => c.teammate);
   const joinedIds = ((brought as { profile_id: string }[] | null) ?? []).map((b) => b.profile_id).filter((id) => !counted.includes(id));
   const ids = [...new Set([...counted, ...joinedIds])];
   const names = new Map<string, string>();
@@ -121,9 +136,15 @@ export async function squadFor(profileId: string): Promise<Squad> {
   const running = passes.filter((p) => isRunning(p, now)).sort((a, b) => (a.ends_at as string).localeCompare(b.ends_at as string));
   const last = running[running.length - 1];
   const until = last ? nyDateOf(last.ends_at as string) : null;
+  const rounds = roundsOf(counts, person);
+  const standing = squadStanding(rounds, now);
   return buildSquad({
-    trained: counted.map(person),
+    trained: standing.kind === "open" ? standing.people : [],
     joined: joinedIds.map(person),
+    endsAt: standing.kind === "open" ? standing.endsAt : null,
+    endsWords: standing.kind === "open" ? fmtWhen(standing.endsAt) : null,
+    missed: standing.kind === "missed" ? standing.got : null,
+    earnedMonths: monthsEarned(rounds),
     passes: passes.map((p) => ({ started: Boolean(p.started_at), running: isRunning(p, now) })),
     runningUntil: until ? fmtBreakDate(until) : null,
     daysLeft: last ? daysLeftOf(last.ends_at, now) : null,

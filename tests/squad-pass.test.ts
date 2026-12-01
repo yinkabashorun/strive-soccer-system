@@ -12,10 +12,16 @@ import {
   buildSquad,
   countdownLine,
   daysLeftOf,
+  SQUAD_DAYS,
+  monthsEarned,
   passEndsAt,
-  passesEarned,
   runningLine,
+  squadClockLine,
+  squadMissedBody,
+  squadOpenBody,
+  squadRounds,
   squadSlots,
+  squadStanding,
   waitingLine,
 } from "@/lib/elite/squad-pass";
 import { PRO_PRODUCT_NAME } from "@/lib/elite/pro";
@@ -29,33 +35,83 @@ import { referralOpen, REFERRAL_WINDOW_DAYS, CODE_ROW } from "@/lib/elite/free-d
 // earn that player a month of Strive Pro.
 const root = path.resolve(__dirname, "..");
 const read = (f: string) => readFileSync(path.join(root, f), "utf8");
+const at = (i: number, t: number) => ({ person: { id: `p${i}`, name: `Player ${i}` }, at: new Date(t).toISOString() });
+// n friends counting one after another, minutes apart
+const counts = (n: number, t0: number, minutesApart: number) => Array.from({ length: n }, (_, i) => at(i, t0 + i * minutesApart * 60_000));
 const people = (n: number, from = 0) => Array.from({ length: n }, (_, i) => ({ id: `p${from + i}`, name: `Player ${from + i}` }));
 
 describe("five friends who train earn a month (Coach Yinka Dec 1 2026; it was three)", () => {
-  it("every five is a month, up to the most an account can earn", () => {
-    expect([TEAMMATES_PER_PASS, PASS_DAYS, PASS_MAX]).toEqual([5, 30, 6]);
-    expect([0, 1, 4, 5, 9, 10, 29, 30, 60].map(passesEarned)).toEqual([0, 0, 0, 1, 1, 2, 5, 6, 6]);
-    expect(passesEarned(-4)).toBe(0);
+  it("five inside one 5-day round is a month, up to the most an account can earn", () => {
+    expect([TEAMMATES_PER_PASS, SQUAD_DAYS, PASS_DAYS, PASS_MAX]).toEqual([5, 5, 30, 6]);
+    expect(monthsEarned(squadRounds(counts(5, 0, 12)))).toBe(1);
+    expect(monthsEarned(squadRounds(counts(10, 0, 12)))).toBe(2);
+    expect(monthsEarned(squadRounds(counts(60, 0, 1)))).toBe(6);
+    expect(monthsEarned(squadRounds([]))).toBe(0);
   });
 
-  it("the five places show who trained, then who joined, then what is open", () => {
-    expect(squadSlots([], [], 0).map((s) => s.state)).toEqual(["open", "open", "open", "open", "open"]);
-    expect(squadSlots(people(1), people(1, 5), 1)).toEqual([
+  it("A FIRM DEADLINE: the 5 days start at the first friend's post and end to the minute (Coach Yinka Dec 1 2026)", () => {
+    const t0 = Date.parse("2026-12-01T12:00:00Z");
+    // the fifth posts one minute before the 5 days end: a month
+    const inTime = [0, 10, 30, 60, 5 * 24 * 60 - 1].map((m, i) => at(i, t0 + m * 60_000));
+    expect(monthsEarned(squadRounds(inTime))).toBe(1);
+    // the fifth posts right as the 5 days end: no month; it opens the next round
+    const late = [0, 10, 30, 60, 5 * 24 * 60].map((m, i) => at(i, t0 + m * 60_000));
+    const rounds = squadRounds(late);
+    expect(monthsEarned(rounds)).toBe(0);
+    expect(rounds.map((r) => r.people.length)).toEqual([4, 1]);
+    // the next round needs five of its own: the first four are used
+    const after = [...late, ...[1, 2, 3, 4].map((h, i) => at(10 + i, t0 + 5 * 24 * 3_600_000 + h * 3_600_000))];
+    expect(monthsEarned(squadRounds(after))).toBe(1);
+    // a round that reaches five closes there: the sixth opens a new round
+    const six = squadRounds(counts(6, t0, 1));
+    expect(six.map((r) => [r.people.length, r.earned])).toEqual([[5, true], [1, false]]);
+  });
+
+  it("where the player stands: a round running, a round that ran out, or nothing running", () => {
+    const t0 = Date.parse("2026-12-01T12:00:00Z");
+    const two = squadRounds(counts(2, t0, 1));
+    expect(squadStanding([], t0)).toEqual({ kind: "idle" });
+    expect(squadStanding(two, t0 + 3_600_000)).toEqual({ kind: "open", people: two[0].people, endsAt: "2026-12-06T12:00:00.000Z" });
+    expect(squadStanding(two, Date.parse("2026-12-06T12:00:00Z"))).toEqual({ kind: "missed", got: 2 });
+    expect(squadStanding(squadRounds(counts(5, t0, 1)), t0 + 99 * 3_600_000)).toEqual({ kind: "idle" });
+  });
+
+  it("the live countdown: days and hours, then hours, then minutes, then nothing", () => {
+    const now = Date.parse("2026-12-01T12:00:00Z");
+    expect(squadClockLine("2026-12-06T12:00:00Z", now)).toBe("5 days left");
+    expect(squadClockLine("2026-12-03T16:00:00Z", now)).toBe("2 days 4 hours left");
+    expect(squadClockLine("2026-12-02T13:00:00Z", now)).toBe("1 day 1 hour left");
+    expect(squadClockLine("2026-12-01T17:30:00Z", now)).toBe("5 hours left");
+    expect(squadClockLine("2026-12-01T12:12:00Z", now)).toBe("12 minutes left");
+    expect(squadClockLine("2026-12-01T12:00:30Z", now)).toBe("1 minute left");
+    expect(squadClockLine("2026-12-01T12:00:00Z", now)).toBeNull();
+    expect(squadClockLine(null, now)).toBeNull();
+  });
+
+  it("the five places show who counted in this round, then who joined, then what is open", () => {
+    expect(squadSlots([], []).map((s) => s.state)).toEqual(["open", "open", "open", "open", "open"]);
+    expect(squadSlots(people(1), people(1, 5))).toEqual([
       { state: "trained", name: "Player 0" },
       { state: "joined", name: "Player 5" },
       { state: "open", name: null },
       { state: "open", name: null },
       { state: "open", name: null },
     ]);
-    // a sixth friend starts the next five: the first five were used
-    expect(squadSlots(people(6), [], 6).map((s) => [s.state, s.name])).toEqual([
-      ["trained", "Player 5"],
-      ["open", null],
-      ["open", null],
-      ["open", null],
-      ["open", null],
-    ]);
-    expect(squadSlots(people(2), people(9, 5), 2)).toHaveLength(5);
+    expect(squadSlots(people(2), people(9, 5))).toHaveLength(5);
+  });
+
+  it("the card says the deadline in words a build without the live clock still shows", () => {
+    const open = buildSquad({ trained: people(2), joined: [], passes: [], runningUntil: null, endsAt: "2026-12-06T12:00:00.000Z", endsWords: "Sunday, Dec 6 at 7:00 AM ET" });
+    expect(open.body).toBe("2 of 5 so far. Your 5 days end Sunday, Dec 6 at 7:00 AM ET.");
+    expect(open.endsAt).toBe("2026-12-06T12:00:00.000Z");
+    expect(open.slots.filter((s) => s.state === "trained")).toHaveLength(2);
+    const missed = buildSquad({ trained: [], joined: [], passes: [], runningUntil: null, missed: 3 });
+    expect(missed.body).toBe("Time ran out at 3 of 5. Your next 5 days start when your next friend posts a training.");
+    expect(missed.slots.every((s) => s.state === "open")).toBe(true);
+    expect(squadOpenBody(4, "x")).toContain("4 of 5");
+    expect(squadMissedBody(1)).toContain("1 of 5");
+    // a month earned: no clock on the card
+    expect(buildSquad({ trained: [], joined: [], passes: [{ started: false, running: false }], runningUntil: null, endsAt: "2026-12-06T12:00:00.000Z" }).endsAt).toBeNull();
   });
 
   it("a month started while one is running carries on from its end", () => {
@@ -73,7 +129,7 @@ describe("five friends who train earn a month (Coach Yinka Dec 1 2026; it was th
     expect(earned).toMatchObject({ ready: 1, title: SQUAD_READY_TITLE, body: SQUAD_READY_BODY });
     const running = buildSquad({ trained: people(5), joined: people(1, 9), passes: [{ started: true, running: true }], runningUntil: "Thu, Dec 24", daysLeft: 12 });
     expect(running).toMatchObject({ ready: 0, runningUntil: "Thu, Dec 24", daysLeft: 12, title: SQUAD_TITLE });
-    expect(buildSquad({ trained: people(30), joined: [], passes: [], runningUntil: null }).canEarnMore).toBe(false);
+    expect(buildSquad({ trained: [], joined: [], passes: [], runningUntil: null, earnedMonths: 6 }).canEarnMore).toBe(false);
   });
 
   it("the countdown: whole days left, rounded up, and nothing once the month is over", () => {
@@ -88,14 +144,14 @@ describe("five friends who train earn a month (Coach Yinka Dec 1 2026; it was th
   });
 
   it("says it in plain words, with the membership's own name and no price", () => {
-    expect(SQUAD_TITLE).toBe("Get 5 friends to join. Get a month of Strive Pro free.");
-    expect(SQUAD_BODY).toBe("A friend counts after joining with your link and posting a first training.");
+    expect(SQUAD_TITLE).toBe("Get 5 friends in 5 days. Get a month of Strive Pro free.");
+    expect(SQUAD_BODY).toBe("A friend counts after joining with your link and posting a first training. Your 5 days start when your first friend posts.");
     expect(waitingLine([])).toBeNull();
     expect(waitingLine(people(1))).toBe("Player 0 joined. Player 0 counts after posting a first training.");
     expect(waitingLine(people(3))).toBe("Player 0 and 2 more joined. Each friend counts after posting a first training.");
     expect(runningLine("Thu, Dec 24")).toBe("Your earned month of Strive Pro runs until Thu, Dec 24.");
     const push = squadPassNotice({ number: 1 });
-    expect(push.body).toBe("Five friends joined and trained. Start it when you're ready.");
+    expect(push.body).toBe("Five friends trained in 5 days. Start it when you're ready.");
     for (const line of [SQUAD_TITLE, SQUAD_BODY, SQUAD_READY_TITLE, SQUAD_READY_BODY, push.title, push.body]) {
       expect(line).not.toMatch(/—|\$|free trial|referral|unlock|AI\b|automated|teammate/i);
     }

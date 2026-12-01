@@ -364,8 +364,9 @@ describe("the one upgrade prompt in the free app", () => {
   it("is never shown to a member, and has no price it was not sent", () => {
     expect(trainCover({ ...base, member: true })).toBeNull();
     expect(trainCover({ ...base, price: null })?.action).toBe("Join Strive Pro");
-    // the price comes from the one constant, on the server
-    expect(read("lib/elite/free-app-server.ts")).toContain("price: PRO_PRICE_LINE");
+    // the price comes from the one constant, on the server: the full price,
+    // or the price with an affiliate's code (lib/elite/affiliate.ts)
+    expect(read("lib/elite/free-app-server.ts")).toContain("price: aff.affiliate ? proPriceLineFor(true) : PRO_PRICE_LINE");
   });
 
   it("says nothing the copy rules forbid", () => {

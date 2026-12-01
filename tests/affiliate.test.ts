@@ -1,0 +1,268 @@
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  AFFILIATE_COMMISSION_CENTS,
+  AFFILIATE_COUPON_ID,
+  AFFILIATE_DISCOUNT_PERCENT,
+  ATTACH_ERRORS,
+  CODE_BOX_ASK,
+  affiliateCheckoutParts,
+  affiliateLanding,
+  affiliateNumbers,
+  affiliateView,
+  attachRefusal,
+  cleanAffiliateCode,
+  cleanAffiliateForm,
+  codeOnLine,
+  commissionFor,
+  discountedCents,
+  paidInvoiceOf,
+  possessive,
+  proPriceLineFor,
+} from "@/lib/elite/affiliate";
+import { affiliateCodeInPath } from "@/lib/elite/affiliate-checkout";
+import { PRO_MONTHLY_CENTS, proCheckoutParams } from "@/lib/elite/pro";
+import { offerPriceWith, offerTermsWith, OFFER_PRICE, OFFER_TERMS } from "@/lib/elite/offer";
+import { firstPromoterOn, signupRequest } from "@/lib/elite/firstpromoter";
+
+// THE AFFILIATE PROGRAM (Coach Yinka, Dec 1 2026): 10% off every month the
+// player stays, one code per account and never stacked, a fixed $7.25 to
+// the affiliate for every month the player pays.
+
+const root = join(__dirname, "..");
+const read = (p: string) => readFileSync(join(root, p), "utf8");
+
+describe("the code", () => {
+  it("forgives case and spaces, refuses anything else", () => {
+    expect(cleanAffiliateCode(" mike ")).toBe("MIKE");
+    expect(cleanAffiliateCode("COACH10")).toBe("COACH10");
+    expect(cleanAffiliateCode("MI")).toBeNull();
+    expect(cleanAffiliateCode("MIKE JONES")).toBeNull();
+    expect(cleanAffiliateCode("MIKE-1")).toBeNull();
+    expect(cleanAffiliateCode("A".repeat(21))).toBeNull();
+    expect(cleanAffiliateCode(42)).toBeNull();
+  });
+  it("is read off /a/CODE and off FirstPromoter's /a?fpr=CODE, and nowhere else", () => {
+    expect(affiliateCodeInPath("/a/mike", null)).toBe("MIKE");
+    expect(affiliateCodeInPath("/a/MIKE/", null)).toBe("MIKE");
+    expect(affiliateCodeInPath("/a", "mike")).toBe("MIKE");
+    expect(affiliateCodeInPath("/a", null)).toBeNull();
+    expect(affiliateCodeInPath("/a/mike/x", null)).toBeNull();
+    expect(affiliateCodeInPath("/about", "MIKE")).toBeNull();
+    expect(affiliateCodeInPath("/join", "MIKE")).toBeNull();
+  });
+});
+
+describe("the price: 10% off, every month", () => {
+  it("is $26.10 against $29, from the one price constant", () => {
+    expect(AFFILIATE_DISCOUNT_PERCENT).toBe(10);
+    expect(discountedCents()).toBe(2610);
+    expect(discountedCents(PRO_MONTHLY_CENTS)).toBe(Math.round(PRO_MONTHLY_CENTS * 0.9));
+    expect(proPriceLineFor(true)).toBe("$26.10 a month");
+    expect(proPriceLineFor(false)).toBe("$29 a month");
+  });
+  it("names the code wherever the price is shown", () => {
+    const v = affiliateView({ code: "MIKE", name: "Coach Mike" });
+    expect(v.regular).toBe("$29 a month");
+    expect(v.price).toBe("$26.10 a month with Coach Mike's code");
+    expect(v.join).toBe("Join for $26.10 a month");
+    expect(v.on).toBe("Coach Mike's code is on. 10% off Strive Pro, every month you stay.");
+    expect(codeOnLine("Coach James")).toBe("Coach James' code is on. 10% off Strive Pro, every month you stay.");
+    expect(possessive("Mike")).toBe("Mike's");
+    expect(possessive("Chris")).toBe("Chris'");
+  });
+  it("the offer's price and the line under its buttons say the same number", () => {
+    const v = affiliateView({ code: "MIKE", name: "Coach Mike" });
+    expect(offerPriceWith(v)).toBe("$26.10 a month with Coach Mike's code. Cancel anytime.");
+    expect(offerTermsWith(v)).toContain("$26.10 a month with Coach Mike's code");
+    expect(offerPriceWith(null)).toBe(OFFER_PRICE);
+    expect(offerTermsWith(null)).toBe(OFFER_TERMS);
+  });
+  it("the box's words carry the same percent", () => {
+    expect(CODE_BOX_ASK).toBe(`Have a code? Get ${AFFILIATE_DISCOUNT_PERCENT}% off`);
+  });
+});
+
+describe("no stacking", () => {
+  const live = { code: "MIKE", active: true, profileId: "aff-1" };
+  const base = { affiliate: live, profileId: "p-1", current: null, hasPaid: false };
+  it("takes a live code on an account with none that has never paid", () => {
+    expect(attachRefusal(base)).toBeNull();
+  });
+  it("never a second code: one code per account, ever", () => {
+    expect(attachRefusal({ ...base, current: "SARA" })).toBe("has_code");
+    // the same code again is not a second code
+    expect(attachRefusal({ ...base, current: "MIKE" })).toBe("same");
+  });
+  it("never after the first payment, never the affiliate's own, never an unknown or switched-off code", () => {
+    expect(attachRefusal({ ...base, hasPaid: true })).toBe("paid");
+    expect(attachRefusal({ ...base, profileId: "aff-1" })).toBe("own");
+    expect(attachRefusal({ ...base, affiliate: null })).toBe("not_found");
+    expect(attachRefusal({ ...base, affiliate: { ...live, active: false } })).toBe("not_found");
+  });
+  it("every refusal has its own plain line", () => {
+    for (const line of Object.values(ATTACH_ERRORS)) {
+      expect(line).toMatch(/\.$/);
+      expect(line).not.toMatch(/—|\bthey\b|\bthem\b|\btheir\b/i);
+    }
+  });
+});
+
+describe("the checkout carries exactly one discount, every month", () => {
+  const args = { profileId: "11111111-1111-1111-1111-111111111111", email: "a@b.co", appUrl: "https://thestriveapp.com" };
+  it("with a code: the one coupon, the code on the session and on the subscription", () => {
+    const p = proCheckoutParams({ ...args, affiliateCode: "MIKE" });
+    expect(p.discounts).toEqual([{ coupon: AFFILIATE_COUPON_ID }]);
+    expect(p.metadata).toMatchObject({ plan: "pro", profile_id: args.profileId, affiliate_code: "MIKE", fp_uid: args.profileId });
+    expect(p.subscription_data?.metadata).toMatchObject({ affiliate_code: "MIKE", profile_id: args.profileId });
+    expect("allow_promotion_codes" in p).toBe(false);
+  });
+  it("without a code: no discount at all, and still no promo-code box", () => {
+    const p = proCheckoutParams(args);
+    expect(p.discounts).toBeUndefined();
+    expect(p.metadata).not.toHaveProperty("affiliate_code");
+    expect("allow_promotion_codes" in p).toBe(false);
+    expect(affiliateCheckoutParts(null, args.profileId)).toBeNull();
+  });
+  it("the coupon lasts forever (made with duration forever)", () => {
+    expect(read("lib/elite/affiliate-server.ts")).toMatch(/duration:\s*"forever"/);
+  });
+  // app/api/elite/stripe/checkout is the old COACHING checkout (Strive
+  // Elite by Price IDs, never Strive Pro), linked from nothing in the app:
+  // left as it is and named here, so any other place that opens a box fails.
+  const OLD_COACHING_CHECKOUT = "app/api/elite/stripe/checkout/route.ts";
+  it("no Strive Pro checkout opens a promo-code box", () => {
+    const hits: string[] = [];
+    const walk = (dir: string) => {
+      for (const f of readdirSync(join(root, dir))) {
+        const p = join(dir, f);
+        if (statSync(join(root, p)).isDirectory()) walk(p);
+        else if (/\.(ts|tsx)$/.test(f) && /allow_promotion_codes\s*:/.test(read(p))) hits.push(p);
+      }
+    };
+    walk("lib");
+    walk("app");
+    expect(hits.filter((h) => h !== OLD_COACHING_CHECKOUT)).toEqual([]);
+    expect(read(OLD_COACHING_CHECKOUT)).not.toMatch(/PRO_PLAN|proCheckoutParams/);
+  });
+  it("every Strive Pro checkout reads the account's code: the one path, openProCheckout", () => {
+    const server = read("lib/elite/pro-server.ts");
+    expect(server).toMatch(/checkoutCodeFor\(input\.profileId\)/);
+    expect(server).toMatch(/affiliateCode,/);
+    // a player shown $26.10 is never charged $29: no coupon, no checkout
+    expect(server).toMatch(/affiliateCode && !\(await ensureAffiliateCoupon\(\)\)/);
+  });
+});
+
+describe("the commission: a fixed $7.25 for every month the player pays", () => {
+  it("is 25% of the full $29, not of the price with the code", () => {
+    expect(AFFILIATE_COMMISSION_CENTS).toBe(725);
+    expect(AFFILIATE_COMMISSION_CENTS).toBe(PRO_MONTHLY_CENTS * 0.25);
+    expect(commissionFor(2610)).toBe(725);
+    expect(commissionFor(2900)).toBe(725);
+  });
+  it("is nothing on a month that cost the player nothing (the 5-friends free month)", () => {
+    expect(commissionFor(0)).toBe(0);
+  });
+  it("reads a paid invoice in the older and the newer Stripe shapes", () => {
+    const meta = { plan: "pro", profile_id: "11111111-1111-1111-1111-111111111111" };
+    expect(paidInvoiceOf({ id: "in_1", amount_paid: 2610, status_transitions: { paid_at: 100 }, subscription_details: { metadata: meta } })).toEqual({
+      id: "in_1",
+      amountPaid: 2610,
+      paidAt: 100,
+      plan: "pro",
+      profileId: meta.profile_id,
+    });
+    expect(paidInvoiceOf({ id: "in_2", amount_paid: 0, parent: { subscription_details: { metadata: meta } } })).toMatchObject({ amountPaid: 0, plan: "pro" });
+    expect(paidInvoiceOf({ id: "in_3", amount_paid: 500 })).toMatchObject({ plan: null, profileId: null });
+  });
+  it("the coach's list counts players, paying players, paid months and what is owed", () => {
+    const n = affiliateNumbers(
+      "MIKE",
+      [
+        { code: "MIKE", paying: true },
+        { code: "MIKE", paying: false },
+        { code: "SARA", paying: true },
+      ],
+      [
+        { code: "MIKE", commission_cents: 725 },
+        { code: "MIKE", commission_cents: 725 },
+        { code: "MIKE", commission_cents: 0 },
+        { code: "SARA", commission_cents: 725 },
+      ]
+    );
+    expect(n).toEqual({ players: 2, paying: 1, paidMonths: 2, owedCents: 1450 });
+  });
+});
+
+describe("the coach's form", () => {
+  it("cleans a new affiliate, or says what is wrong", () => {
+    expect(cleanAffiliateForm({ code: "mike", name: " Coach  Mike ", kind: "coach", email: "MIKE@x.com " })).toEqual({
+      ok: true,
+      code: "MIKE",
+      name: "Coach Mike",
+      kind: "coach",
+      email: "mike@x.com",
+    });
+    expect(cleanAffiliateForm({ code: "m", name: "Coach Mike", kind: "coach" }).ok).toBe(false);
+    expect(cleanAffiliateForm({ code: "MIKE", name: "", kind: "coach" }).ok).toBe(false);
+    expect(cleanAffiliateForm({ code: "MIKE", name: "Coach Mike", kind: "agent" }).ok).toBe(false);
+    expect(cleanAffiliateForm({ code: "MIKE", name: "Coach Mike", kind: "parent", email: "nope" }).ok).toBe(false);
+  });
+});
+
+describe("the affiliate's page", () => {
+  it("says who sent them and the 10% in plain words", () => {
+    const w = affiliateLanding("Coach Mike");
+    expect(w.eyebrow).toBe("Coach Mike sent you");
+    expect(w.title).toBe("10% off Strive Pro, every month you stay.");
+    expect(w.body).toContain("$26.10 instead of $29");
+    for (const line of Object.values(w)) expect(line).not.toMatch(/—/);
+  });
+});
+
+describe("FirstPromoter behind one switch", () => {
+  it("is off until both the key and the account id are set", () => {
+    expect(firstPromoterOn({})).toBe(false);
+    expect(firstPromoterOn({ FIRSTPROMOTER_API_KEY: "k" })).toBe(false);
+    expect(firstPromoterOn({ FIRSTPROMOTER_ACCOUNT_ID: "a" })).toBe(false);
+    expect(firstPromoterOn({ FIRSTPROMOTER_API_KEY: "k", FIRSTPROMOTER_ACCOUNT_ID: "a" })).toBe(true);
+    expect(signupRequest({ email: "a@b.co", uid: "u", code: "MIKE" }, {})).toBeNull();
+  });
+  it("on, tells it who joined with which code", () => {
+    const req = signupRequest({ email: "a@b.co", uid: "u", code: "MIKE" }, { FIRSTPROMOTER_API_KEY: "k", FIRSTPROMOTER_ACCOUNT_ID: "a" });
+    expect(req?.url).toBe("https://api.firstpromoter.com/api/v2/track/signup");
+    expect((req?.init.headers as Record<string, string>).Authorization).toBe("Bearer k");
+    expect(JSON.parse(String(req?.init.body))).toEqual({ email: "a@b.co", uid: "u", ref_id: "MIKE" });
+  });
+  it("no key in the repo", () => {
+    expect(read("lib/elite/firstpromoter.ts")).not.toMatch(/FIRSTPROMOTER_API_KEY\s*=\s*["']/);
+  });
+});
+
+describe("migration 099: the lock lives in the database", () => {
+  const sql = read("supabase/migrations/099_affiliates.sql");
+  it("refuses any change to a code already on an account, from every caller", () => {
+    const fn = sql.slice(sql.indexOf("function public.elite_lock_affiliate_code"), sql.indexOf("create trigger elite_lock_affiliate_code_trg"));
+    expect(fn).toMatch(/OLD\.affiliate_code is not null/);
+    expect(fn).toMatch(/raise exception/);
+    // no exemption, not even the server
+    expect(fn).not.toMatch(/service_role/);
+    expect(sql).toMatch(/before update on public\.elite_profiles/);
+  });
+  it("row security on every new table, coaches read, nothing dropped", () => {
+    expect(sql).toMatch(/alter table public\.elite_affiliates enable row level security/);
+    expect(sql).toMatch(/alter table public\.elite_affiliate_payments enable row level security/);
+    expect(sql).not.toMatch(/\bdrop\b/i);
+    expect(sql).toMatch(/primary key/);
+  });
+});
+
+describe("the webhook records every paid month", () => {
+  it("handles invoice.paid", () => {
+    const route = read("app/api/elite/stripe/webhook/route.ts");
+    expect(route).toMatch(/case "invoice\.paid"/);
+    expect(route).toMatch(/recordAffiliatePayment\(paidInvoiceOf/);
+  });
+});

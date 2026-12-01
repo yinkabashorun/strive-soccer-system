@@ -44,7 +44,14 @@ export default async function ParentPage({ params }: { params: { code: string } 
               </li>
             ))}
           </ul>
-          <p className="mt-7 font-display text-[30px] font-black uppercase leading-none">{page.price}</p>
+          {page.regular ? (
+            <>
+              <p className="mt-7 text-[16px] text-white/50 line-through">{page.regular}</p>
+              <p className="mt-1 font-display text-[30px] font-black uppercase leading-none text-accent">{page.price}</p>
+            </>
+          ) : (
+            <p className="mt-7 font-display text-[30px] font-black uppercase leading-none">{page.price}</p>
+          )}
           {page.on ? (
             <p className="mt-6 text-[15px] leading-relaxed text-white/80">{PARENT_ALREADY_ON}</p>
           ) : (

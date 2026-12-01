@@ -1,0 +1,79 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createServiceClient } from "./supabase/server";
+import { getViewer } from "./session";
+import { cleanAffiliateCode, cleanAffiliateForm, possessive } from "./affiliate";
+import { attachAffiliate } from "./affiliate-server";
+
+// The coach's side of the affiliate program (/coach/affiliates): add an
+// affiliate, switch one off, and put a code on an account by hand for a
+// player who used it but whose code did not stick. Coaches only; writes
+// go through the service client after that check (the tables have no
+// write policy, migration 099).
+async function requireCoach() {
+  const viewer = await getViewer();
+  if (!viewer || viewer.demo || viewer.role === "player") return null;
+  return viewer;
+}
+
+type Result = { ok: true; line?: string } | { ok: false; error: string };
+
+export async function createAffiliate(input: { code: string; name: string; kind: string; email: string }): Promise<Result> {
+  const viewer = await requireCoach();
+  if (!viewer) return { ok: false, error: "unauthorized" };
+  const form = cleanAffiliateForm(input);
+  if (!form.ok) return form;
+  const admin = createServiceClient();
+  if (!admin) return { ok: false, error: "That didn't go through. Try again." };
+  // the affiliate's own account, when the email has one: their own code
+  // never works on it (lib/elite/affiliate.ts attachRefusal)
+  let profileId: string | null = null;
+  if (form.email) {
+    const { data } = await admin.from("elite_profiles").select("id").eq("email", form.email).maybeSingle();
+    profileId = (data as { id: string } | null)?.id ?? null;
+  }
+  const { error } = await admin.from("elite_affiliates").insert({
+    code: form.code,
+    name: form.name,
+    kind: form.kind,
+    email: form.email,
+    profile_id: profileId,
+    created_by: viewer.profile.id,
+  });
+  if (error) {
+    return { ok: false, error: error.code === "23505" ? "That code is taken. Pick another." : "That didn't go through. Try again." };
+  }
+  revalidatePath("/coach/affiliates");
+  return { ok: true };
+}
+
+export async function setAffiliateActive(rawCode: string, active: boolean): Promise<Result> {
+  const viewer = await requireCoach();
+  if (!viewer) return { ok: false, error: "unauthorized" };
+  const code = cleanAffiliateCode(rawCode);
+  const admin = createServiceClient();
+  if (!code || !admin) return { ok: false, error: "That didn't go through. Try again." };
+  const { error } = await admin.from("elite_affiliates").update({ active }).eq("code", code);
+  if (error) return { ok: false, error: "That didn't go through. Try again." };
+  revalidatePath("/coach/affiliates");
+  return { ok: true };
+}
+
+// A player says they used a code that did not stick: the coach puts it on
+// their account by email. The same rules as the box beside Join (one code,
+// before the first payment, never the affiliate's own).
+export async function addCodeToAccount(rawEmail: string, rawCode: string): Promise<Result> {
+  const viewer = await requireCoach();
+  if (!viewer) return { ok: false, error: "unauthorized" };
+  const admin = createServiceClient();
+  if (!admin) return { ok: false, error: "That didn't go through. Try again." };
+  const email = rawEmail.trim().toLowerCase();
+  const { data } = await admin.from("elite_profiles").select("id, email").eq("email", email).maybeSingle();
+  const profile = data as { id: string; email: string } | null;
+  if (!profile) return { ok: false, error: "No account has that email." };
+  const res = await attachAffiliate(profile.id, rawCode, "coach", profile.email);
+  if (!res.ok) return { ok: false, error: res.error };
+  revalidatePath("/coach/affiliates");
+  return { ok: true, line: `${possessive(res.view.name)} code is on ${email}.` };
+}

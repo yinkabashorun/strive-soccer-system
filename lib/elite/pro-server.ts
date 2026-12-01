@@ -19,6 +19,7 @@ import {
 import { APP_URL } from "./app-url";
 import { paymentMayMove } from "./lifetime";
 import { normalizePhone } from "./sms";
+import { checkoutCodeFor, ensureAffiliateCoupon } from "./affiliate-server";
 import type { MembershipTier } from "./types";
 
 type Admin = NonNullable<ReturnType<typeof createServiceClient>>;
@@ -94,9 +95,16 @@ export async function openProCheckout(input: {
   if ((player.subscription_status === "active" || player.subscription_status === "trialing") && !earnedOnly) {
     return { ok: false, status: 409, error: PRO_ALREADY_ACTIVE_MESSAGE, reason: "active" };
   }
+  // the account's affiliate code: the checkout carries its 10% or does not
+  // open (a player shown $26.10 is never charged $29)
+  const affiliateCode = await checkoutCodeFor(input.profileId).catch(() => null);
+  if (affiliateCode && !(await ensureAffiliateCoupon())) {
+    return { ok: false, status: 502, error: "We couldn't open the checkout. Please try again in a minute." };
+  }
   try {
     const session = await stripe().checkout.sessions.create(
       proCheckoutParams({
+        affiliateCode,
         profileId: input.profileId,
         email: input.email,
         appUrl: APP_URL,

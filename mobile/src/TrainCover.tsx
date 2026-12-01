@@ -8,6 +8,7 @@ import { MEDIA_BASE } from "@/config";
 import { PAGE_TOP, Screen } from "@/Screen";
 import { Body, Button, Eyebrow, Head, Icon, Label, Skeleton } from "@/ui";
 import { SAFARI_LINE, useStartPro } from "@/use-start-pro";
+import { CodeBox } from "@/CodeBox";
 import { color } from "@/theme";
 
 // A FREE PLAYER'S TRAIN TAB, LOCKED (Coach Yinka, Dec 1 2026: "it should
@@ -60,9 +61,12 @@ export function TrainCover() {
   const sessions = cover?.week.sessions ?? 4;
   const enter = (i: number) => (reduce ? FadeIn.duration(200) : FadeInDown.delay(80 + i * 70).duration(420));
 
+  // with an affiliate's code on the account the button says the price with
+  // it, and the code box sits under it (lib/elite/affiliate.ts)
+  const joinLabel = up?.affiliate?.join ?? cover?.action ?? "Join Strive Pro";
   const join = (
     <View style={{ marginTop: 18 }}>
-      <Button label={cover?.action ?? "Join Strive Pro"} onPress={() => void pro.start()} busy={pro.busy} />
+      <Button label={joinLabel} onPress={() => void pro.start()} busy={pro.busy} />
       <Body dim size={13} style={{ marginTop: 8, textAlign: "center" }}>
         {pro.inSafari ? SAFARI_LINE : cover?.cancel}
       </Body>
@@ -98,6 +102,7 @@ export function TrainCover() {
             {cover.line}
           </Body>
           {join}
+          <CodeBox affiliate={up?.affiliate} codeBox={up?.codeBox} onAdded={refreshFree} />
         </Animated.View>
 
         {/* YOUR WEEK: a session card the way a member sees it, locked */}

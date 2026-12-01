@@ -193,6 +193,8 @@ export const APP_API = {
   freeUpgrade: "/api/app/free/upgrade",
   freePass: "/api/app/free/pass",
   freeUpgradeConfirm: "/api/app/free/upgrade/confirm",
+  // the box beside Join: an affiliate's code onto this account (099)
+  affiliateCode: "/api/app/affiliate",
   freeFeed: "/api/app/free/feed",
   freePost: "/api/app/free/post",
   freeLog: "/api/app/free/log",
@@ -276,7 +278,18 @@ export type AppOffer = {
   // Send to a parent (parent-link.ts): the button's words and the text it
   // shares, with the player's own link to the page their parent pays from
   parent?: { label: string; text: string };
+  // the account's affiliate code (lib/elite/affiliate.ts), when it has one:
+  // `price` above is already the price with it; this names the code and
+  // carries the full price to strike through. Older builds ignore it.
+  affiliate?: AppAffiliate;
+  // no code yet and never paid: the box beside Start ("Have a code?")
+  codeBox?: boolean;
 };
+
+// An affiliate's code on the account, as the screens show it.
+export type AppAffiliate = { code: string; name: string; regular: string; price: string; on: string; join: string };
+// The box beside Join: POST { code } -> the code on the account, or why not.
+export type AppAffiliateAttach = { ok: true; affiliate: AppAffiliate } | { ok: false; error: string };
 
 export type AppUpgradeStart = { ok: true; url: string } | { ok: false; error: string };
 
@@ -357,7 +370,18 @@ export type AppFreeWeek = {
   // and Strive Pro's price from its one constant.
   // quiz: this player has not rated their game yet, so the cover opens the
   // quiz first and the offer after it.
-  upgrade: { area: string | null; sessions: number; quiz?: boolean; price?: string; parent?: { label: string; text: string } };
+  // price: with an affiliate's code on the account it is already the price
+  // with it ("$26.10 a month"), so every build shows what the player pays;
+  // affiliate names the code, codeBox asks for one (lib/elite/affiliate.ts)
+  upgrade: {
+    area: string | null;
+    sessions: number;
+    quiz?: boolean;
+    price?: string;
+    parent?: { label: string; text: string };
+    affiliate?: AppAffiliate;
+    codeBox?: boolean;
+  };
   // The Monday moment (lib/elite/week-recap.ts): last week in a few lines,
   // shown once a week at the top of Week. Absent or null: no card (a week
   // with nothing in it is never mentioned). Older builds ignore it.

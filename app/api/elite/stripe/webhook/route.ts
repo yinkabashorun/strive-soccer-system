@@ -4,6 +4,8 @@ import { isStripeConfigured, stripe } from "@/lib/stripe";
 import { createServiceClient } from "@/lib/elite/supabase/server";
 import { PRO_PLAN } from "@/lib/elite/pro";
 import { activateProCheckout, syncProAccess } from "@/lib/elite/pro-server";
+import { paidInvoiceOf } from "@/lib/elite/affiliate";
+import { recordAffiliatePayment } from "@/lib/elite/affiliate-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -84,6 +86,13 @@ export async function POST(req: Request) {
             .eq("stripe_subscription_id", sub.id);
           await syncProAccess(sub.id, sub.status, event.type === "customer.subscription.deleted");
         }
+        break;
+      }
+      // THE AFFILIATE RECORD (099): every paid month of an account with a
+      // code, with its $7.25 (or $0 on a month that cost the player
+      // nothing). Needs "invoice.paid" added to the webhook in Stripe.
+      case "invoice.paid": {
+        await recordAffiliatePayment(paidInvoiceOf(event.data.object as unknown as Record<string, unknown>));
         break;
       }
       default:

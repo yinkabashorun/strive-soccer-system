@@ -13,6 +13,7 @@ import {
   type AppOffer,
   type AppProfile,
   type AppUpgradeStart,
+  type AppAffiliateAttach,
 } from "@shared/app-contract";
 import type { FreeAnswers } from "@shared/free-intake";
 import type { Kind } from "@shared/tracker";
@@ -131,6 +132,8 @@ export const saveIntake = (answers: FreeAnswers) => api<Ok>(APP_API.freeIntake, 
 // club's code, typed once by a new free account.
 export const enterCode = (code: string) => api<AppDoorAnswer>(APP_API.freeCode, { method: "POST", body: { code } });
 export const startUpgrade = () => api<AppUpgradeStart>(APP_API.freeUpgrade, { method: "POST", timeoutMs: 30_000 });
+// The box beside Join: an affiliate's code onto this account (099)
+export const sendAffiliateCode = (code: string) => api<AppAffiliateAttach>(APP_API.affiliateCode, { method: "POST", body: { code } });
 export const confirmUpgrade = () => api<{ active: boolean }>(APP_API.freeUpgradeConfirm, { method: "POST", timeoutMs: 30_000 });
 export const sendPost = (upload: Multipart) => api<Ok & { id?: string }>(APP_API.freePost, { method: "POST", upload, timeoutMs: 90_000 });
 export const logTraining = (minutes: number, kind: Kind) => api<Ok>(APP_API.freeLog, { method: "POST", body: { minutes, kind } });

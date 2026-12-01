@@ -7,6 +7,7 @@
 import type Stripe from "stripe";
 import { GUARDIAN_STATEMENT } from "./legal";
 import { FREE_AGE_STATEMENT, FREE_MIN_AGE, ageFromBirth, type Birth } from "./tracker";
+import { affiliateCheckoutParts } from "./affiliate-checkout";
 
 export const PRO_MONTHLY_CENTS = 2900;
 export const PRO_CURRENCY = "usd";
@@ -101,15 +102,23 @@ export function proCheckoutParams(input: {
   returnTo?: "site" | "app" | "parent";
   // where a parent who backs out of the checkout lands: their player's page
   cancelPath?: string;
+  // the account's affiliate code (lib/elite/affiliate.ts): the one 10%
+  // coupon, every month, and the code on the session and the subscription
+  affiliateCode?: string | null;
 }): Stripe.Checkout.SessionCreateParams {
   const base = input.appUrl.replace(/\/+$/, "");
   const inApp = input.returnTo === "app";
   const byParent = input.returnTo === "parent";
+  const aff = affiliateCheckoutParts(input.affiliateCode ?? null, input.profileId);
+  const meta = { plan: PRO_PLAN, profile_id: input.profileId, ...(aff?.metadata ?? {}) };
   return {
     mode: "subscription",
     client_reference_id: input.profileId,
-    metadata: { plan: PRO_PLAN, profile_id: input.profileId },
-    subscription_data: { metadata: { plan: PRO_PLAN, profile_id: input.profileId } },
+    metadata: meta,
+    subscription_data: { metadata: meta },
+    // exactly one discount, and never a promo-code box (no
+    // allow_promotion_codes anywhere): codes cannot stack
+    ...(aff ? { discounts: aff.discounts } : {}),
     line_items: [
       {
         quantity: 1,

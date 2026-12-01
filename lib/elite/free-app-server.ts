@@ -24,11 +24,12 @@ import {
   OFFER_GETS,
   OFFER_LATER,
   OFFER_LATER_FIRST,
-  OFFER_PRICE,
   OFFER_START,
-  OFFER_TERMS,
   offerHeadline,
+  offerPriceWith,
+  offerTermsWith,
 } from "./offer";
+import { proPriceLineFor } from "./affiliate";
 import {
   auraLogsOf,
   avatarsOf,
@@ -85,6 +86,7 @@ import { firstDays } from "./first-days";
 import { friendShareText, referralOpen } from "./free-door";
 import { parentLinkFor } from "./parent-link-server";
 import { PARENT_SEND, parentShareText } from "./parent-link";
+import { affiliateStatusFor } from "./affiliate-server";
 
 // The areas this player's first week would go after and a few of its
 // drills, from their own ratings and the filmed bank (weekPreview).
@@ -102,7 +104,11 @@ function sessionsFrom(answers: FreeAnswers): number {
 }
 
 export async function offerFor(viewer: Viewer, answers: FreeAnswers, stage: FreeStage): Promise<AppOffer> {
-  const [preview, link] = await Promise.all([previewFor(answers), parentLinkFor(viewer.profile.id).catch(() => null)]);
+  const [preview, link, aff] = await Promise.all([
+    previewFor(answers),
+    parentLinkFor(viewer.profile.id).catch(() => null),
+    affiliateStatusFor(viewer.profile.id).catch(() => ({ affiliate: null, codeBox: false })),
+  ]);
   return {
     card: { name: cardName(viewer.profile.full_name), tier: OFFER_CARD_TIER },
     headline: offerHeadline(firstNameOf(viewer.profile.full_name), preview.areas),
@@ -113,12 +119,14 @@ export async function offerFor(viewer: Viewer, answers: FreeAnswers, stage: Free
     }),
     drillLocked: OFFER_DRILL_LOCKED,
     gets: [...OFFER_GETS],
-    price: OFFER_PRICE,
+    price: offerPriceWith(aff.affiliate),
     start: OFFER_START,
     later: stage === "ready" ? OFFER_LATER : OFFER_LATER_FIRST,
-    terms: OFFER_TERMS,
+    terms: offerTermsWith(aff.affiliate),
     // the player is not the one who pays: the same offer, sent to a parent
     ...(link ? { parent: { label: PARENT_SEND, text: parentShareText(link) } } : {}),
+    ...(aff.affiliate ? { affiliate: aff.affiliate } : {}),
+    ...(aff.codeBox ? { codeBox: true } : {}),
   };
 }
 
@@ -190,6 +198,7 @@ export async function freeWeekFor(
     // "Send to a parent" on the Train tab's lock (made once, then kept)
     parentLinkFor(viewer.profile.id).catch(() => null),
   ]);
+  const aff = await affiliateStatusFor(viewer.profile.id).catch(() => ({ affiliate: null, codeBox: false }));
   const week = weekProgress(logs, target, today);
   const gym = tracksGym(tracker.grade);
   const me = {
@@ -224,7 +233,10 @@ export async function freeWeekFor(
       area: preview?.areas[0] ?? null,
       sessions: answers ? sessionsFrom(answers) : 0,
       ...(answers ? {} : { quiz: true }),
-      price: PRO_PRICE_LINE,
+      // with a code on the account, the price with it (affiliate.ts)
+      price: aff.affiliate ? proPriceLineFor(true) : PRO_PRICE_LINE,
+      ...(aff.affiliate ? { affiliate: aff.affiliate } : {}),
+      ...(aff.codeBox ? { codeBox: true } : {}),
       // the player is not the one who pays: the Train tab's lock has "Send
       // to a parent" too (the offer's own words and link)
       ...(parentLink ? { parent: { label: PARENT_SEND, text: parentShareText(parentLink) } } : {}),

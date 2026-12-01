@@ -55,7 +55,8 @@ describe("the parent's page", () => {
     // the price is the one constant, never typed on the page
     expect(page).toContain("{page.price}");
     expect(page + form).not.toMatch(/\$\d/);
-    expect(server).toContain("price: PRO_PRICE_LINE");
+    // the one constant, or the price with the player's affiliate code
+    expect(server).toContain("price: aff ? aff.price : PRO_PRICE_LINE");
   });
 
   it("signs nobody in and shows only a first name", () => {

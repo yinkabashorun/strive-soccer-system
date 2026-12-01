@@ -19,7 +19,7 @@ import {
 import { APP_URL } from "./app-url";
 import { paymentMayMove } from "./lifetime";
 import { normalizePhone } from "./sms";
-import { checkoutCodeFor, ensureAffiliateCoupon } from "./affiliate-server";
+import { affiliateCustomerFor, checkoutCodeFor, ensureAffiliateCoupon } from "./affiliate-server";
 import type { MembershipTier } from "./types";
 
 type Admin = NonNullable<ReturnType<typeof createServiceClient>>;
@@ -102,13 +102,19 @@ export async function openProCheckout(input: {
     return { ok: false, status: 502, error: "We couldn't open the checkout. Please try again in a minute." };
   }
   try {
+    const known = await stripeCustomerFor(input.profileId);
+    // with a code, the Stripe customer carries fp_uid so FirstPromoter can
+    // credit the affiliate whoever's email pays
+    const customerId = affiliateCode
+      ? await affiliateCustomerFor({ profileId: input.profileId, email: input.email, code: affiliateCode, customerId: known })
+      : known;
     const session = await stripe().checkout.sessions.create(
       proCheckoutParams({
         affiliateCode,
         profileId: input.profileId,
         email: input.email,
         appUrl: APP_URL,
-        customerId: await stripeCustomerFor(input.profileId),
+        customerId,
         returnTo: input.returnTo,
         cancelPath: input.cancelPath,
       })

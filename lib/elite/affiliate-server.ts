@@ -179,6 +179,44 @@ export async function ensureAffiliateCoupon(): Promise<boolean> {
   }
 }
 
+// The Stripe customer a checkout with a code is opened for. FirstPromoter's
+// Stripe integration credits a sale to the affiliate when the Stripe
+// CUSTOMER carries fp_uid (the uid we send it at sign-up: the account id)
+// or the same email as the sign-up. Stripe makes no customer we can tag
+// before a checkout, and a parent paying from /pro/for/<code> pays with
+// their own email, so the customer is made (or found, or tagged) here,
+// before the checkout opens. Never fails a checkout: with no customer the
+// checkout opens on the email as before.
+export async function affiliateCustomerFor(i: {
+  profileId: string;
+  email: string;
+  code: string;
+  customerId: string | null;
+}): Promise<string | null> {
+  if (!isStripeConfigured()) return i.customerId;
+  const metadata = { fp_uid: i.profileId, profile_id: i.profileId, affiliate_code: i.code };
+  try {
+    if (i.customerId) {
+      await stripe().customers.update(i.customerId, { metadata });
+      return i.customerId;
+    }
+    // a customer made for this account by an earlier checkout that was
+    // never paid (search can lag a minute; the idempotency key covers that)
+    const found = await stripe()
+      .customers.search({ query: `metadata['fp_uid']:'${i.profileId}'`, limit: 1 })
+      .catch(() => null);
+    const existing = found?.data?.[0]?.id;
+    if (existing) return existing;
+    const made = await stripe().customers.create(
+      { email: i.email, metadata },
+      { idempotencyKey: `strive-affiliate-customer-${i.profileId}` }
+    );
+    return made.id;
+  } catch {
+    return i.customerId;
+  }
+}
+
 // A paid Strive Pro invoice (the webhook, invoice.paid). An account with a
 // code gets one row per invoice, with $7.25 for a month the player paid
 // and $0 for a month that cost them nothing (the 5-friends credit).

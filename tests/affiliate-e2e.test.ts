@@ -76,6 +76,7 @@ const fake = { from: (t: string) => new Query(t) };
 
 const sessions: Row[] = [];
 const coupons: Row[] = [];
+const customers: Row[] = [];
 vi.mock("@/lib/elite/supabase/server", () => ({ createServiceClient: () => fake, createClient: () => fake }));
 vi.mock("next/headers", () => ({ cookies: () => ({ get: () => undefined }) }));
 vi.mock("@/lib/stripe", () => ({
@@ -90,6 +91,23 @@ vi.mock("@/lib/stripe", () => ({
       create: async (c: Row) => {
         coupons.push(c);
         return c;
+      },
+    },
+    customers: {
+      search: async ({ query }: { query: string }) => {
+        const id = /fp_uid'\]:'([^']+)'/.exec(query)?.[1];
+        return { data: customers.filter((c) => (c.metadata as Row).fp_uid === id) };
+      },
+      create: async (c: Row) => {
+        const made = { id: `cus_new_${customers.length + 1}`, ...c };
+        customers.push(made);
+        return made;
+      },
+      update: async (id: string, c: Row) => {
+        let row = customers.find((x) => x.id === id);
+        if (!row) customers.push((row = { id }));
+        Object.assign(row, c);
+        return row;
       },
     },
     checkout: {
@@ -110,6 +128,7 @@ const MIKE_OWN = "33333333-3333-3333-3333-333333333333";
 beforeEach(() => {
   sessions.length = 0;
   coupons.length = 0;
+  customers.length = 0;
   db = {
     elite_affiliates: [
       { code: "MIKE", name: "Coach Mike", kind: "coach", email: "mike@x.com", profile_id: MIKE_OWN, active: true, created_at: "2026-12-01" },
@@ -174,11 +193,34 @@ describe("the checkout", () => {
     }
   });
 
+  it("the Stripe customer carries fp_uid for FirstPromoter: made once, reused, a parent's email credited all the same", async () => {
+    const { attachAffiliate } = await import("@/lib/elite/affiliate-server");
+    const { openProCheckout } = await import("@/lib/elite/pro-server");
+    await attachAffiliate(P1, "MIKE", "typed");
+    await openProCheckout({ profileId: P1, playerId: "player-1", email: "parent@x.com", returnTo: "parent" });
+    await openProCheckout({ profileId: P1, playerId: "player-1", email: "p1@x.com", returnTo: "app" });
+    expect(customers).toHaveLength(1);
+    expect(customers[0].metadata).toEqual({ fp_uid: P1, profile_id: P1, affiliate_code: "MIKE" });
+    for (const s of sessions) {
+      expect(s.customer).toBe(customers[0].id);
+      expect(s).not.toHaveProperty("customer_email");
+    }
+  });
+
+  it("a returning customer with a code is tagged, not duplicated", async () => {
+    const { attachAffiliate } = await import("@/lib/elite/affiliate-server");
+    const { affiliateCustomerFor } = await import("@/lib/elite/affiliate-server");
+    await attachAffiliate(P1, "MIKE", "typed");
+    expect(await affiliateCustomerFor({ profileId: P1, email: "p1@x.com", code: "MIKE", customerId: "cus_old" })).toBe("cus_old");
+    expect(customers).toEqual([{ id: "cus_old", metadata: { fp_uid: P1, profile_id: P1, affiliate_code: "MIKE" } }]);
+  });
+
   it("an account with no code: no discount", async () => {
     const { openProCheckout } = await import("@/lib/elite/pro-server");
     const a = await openProCheckout({ profileId: P1, playerId: "player-1", email: "p1@x.com" });
     expect(a.ok).toBe(true);
     expect(sessions[0].discounts).toBeUndefined();
+    expect(customers).toHaveLength(0);
   });
 
   it("an affiliate switched off: a new checkout carries no code", async () => {

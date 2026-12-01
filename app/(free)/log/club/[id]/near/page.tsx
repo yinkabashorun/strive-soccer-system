@@ -8,7 +8,7 @@ import { FREE_WEEK } from "@/lib/elite/tracker";
 import { Crest } from "@/components/elite/FreeAvatar";
 import { FreeTopBar } from "@/components/elite/FreeTopBar";
 
-export const metadata = { title: "Clubs near you · Strive Elite" };
+export const metadata = { title: "Clubs near you · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // Clubs near you (the mock, screen 16), the captain only: the clubs in the

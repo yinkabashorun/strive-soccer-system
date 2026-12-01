@@ -7,7 +7,7 @@ import { UsernameEditor } from "@/components/elite/UsernameEditor";
 import { photoAddress } from "@/lib/elite/account-profile";
 import { initials } from "@/lib/utils";
 
-export const metadata = { title: "Edit profile · Strive Elite" };
+export const metadata = { title: "Edit profile · Strive Soccer" };
 
 // A member's profile (081): the photo and the @username, both set at
 // onboarding (or once, on the screen that asked members made before),

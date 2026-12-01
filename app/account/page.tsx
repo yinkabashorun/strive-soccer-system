@@ -19,7 +19,7 @@ import { isPro } from "@/lib/elite/tiers";
 import { PRO_PRICE_LINE } from "@/lib/elite/pro";
 import { CancelProForm } from "@/components/elite/CancelProForm";
 
-export const metadata = { title: "Account · Strive Elite" };
+export const metadata = { title: "Account · Strive Soccer" };
 
 // The Account page: who is signed in, this phone's settings, help, the
 // legal pages, sign out and "Delete my account". It sits outside the

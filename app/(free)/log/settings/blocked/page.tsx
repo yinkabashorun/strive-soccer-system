@@ -5,7 +5,7 @@ import { getViewer } from "@/lib/elite/session";
 import { blockedFor, trackerFor } from "@/lib/elite/tracker-server";
 import { FREE_HOME } from "@/lib/elite/tracker";
 
-export const metadata = { title: "Blocked · Strive Elite" };
+export const metadata = { title: "Blocked · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // The players this free account blocked, each with Unblock.

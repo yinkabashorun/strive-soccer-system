@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Wordmark } from "@/components/elite/Wordmark";
 import { SUPPORT_EMAIL, concernMailto } from "@/lib/elite/support";
 
-export const metadata = { title: "Support · Strive Elite" };
+export const metadata = { title: "Support · Strive Soccer" };
 
 // Public support page: how to reach us, how to delete an account (also the
 // web address the app stores ask for), how to report a concern.

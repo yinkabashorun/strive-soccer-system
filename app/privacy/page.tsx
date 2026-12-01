@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Wordmark } from "@/components/elite/Wordmark";
 import { SHEET_PARAM, shownInSheet } from "@/lib/elite/app-links";
 
-export const metadata = { title: "Privacy Policy · Strive Elite" };
+export const metadata = { title: "Privacy Policy · Strive Soccer" };
 
 const UPDATED = "November 28, 2026";
 const CONTACT_EMAIL = SUPPORT_EMAIL;

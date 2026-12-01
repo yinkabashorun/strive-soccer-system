@@ -11,7 +11,7 @@ import { GameSchedule } from "@/components/elite/GameSchedule";
 import { Fold } from "@/components/elite/Fold";
 import { TourGuide } from "@/components/elite/TourGuide";
 
-export const metadata = { title: "Film · Strive Elite" };
+export const metadata = { title: "Film · Strive Soccer" };
 
 // The weekly Film Room (062): when it is, the Zoom link and the place to
 // upload three to five clips. For most members that one card is the whole

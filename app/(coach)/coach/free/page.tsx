@@ -21,7 +21,7 @@ import { fmtDuration } from "@/lib/elite/time-trained";
 import { demoOverview, getFreeOverview } from "@/lib/elite/tracker-coach";
 import { GOALS, GRADES, LEVELS, labelOf } from "@/lib/elite/tracker";
 
-export const metadata = { title: "Free app · Strive Elite" };
+export const metadata = { title: "Free app · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // The coach's view of the free app (migration 069): the launch numbers

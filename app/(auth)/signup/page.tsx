@@ -6,7 +6,7 @@ import { getViewer } from "@/lib/elite/session";
 import { inviteLanding, inviteRoleOf, type InviteRole } from "@/lib/elite/invite-link";
 
 export const metadata: Metadata = {
-  title: "Get started · Strive Elite",
+  title: "Get started · Strive Soccer",
 };
 
 // An invite link gets tapped more than once. A signed-in viewer never

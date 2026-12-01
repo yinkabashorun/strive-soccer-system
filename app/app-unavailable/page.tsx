@@ -3,7 +3,7 @@ import { Wordmark } from "@/components/elite/Wordmark";
 import { signOut } from "@/lib/elite/auth-actions";
 import { getViewer } from "@/lib/elite/session";
 
-export const metadata = { title: "Strive Elite" };
+export const metadata = { title: "Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // Where the App Store app lands on a screen that no reviewed build

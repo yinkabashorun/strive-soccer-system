@@ -8,7 +8,7 @@ import { clubTeamFor } from "@/lib/elite/club-teams-server";
 import { clubMatchupFor } from "@/lib/elite/club-matchups-server";
 import { FREE_WEEK } from "@/lib/elite/tracker";
 
-export const metadata = { title: "Club · Strive Elite" };
+export const metadata = { title: "Club · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // One club's page (the mocks, screens 7 and 13). Only its members and the

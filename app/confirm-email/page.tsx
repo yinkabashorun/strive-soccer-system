@@ -4,7 +4,7 @@ import { signOut } from "@/lib/elite/auth-actions";
 import { ConfirmEmailScreen } from "@/components/elite/ConfirmEmailScreen";
 import { CONFIRM_EMAIL_PATH } from "@/lib/elite/email-confirm";
 
-export const metadata = { title: "Check your email · Strive Elite" };
+export const metadata = { title: "Check your email · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // Email confirmation (093) on the website, outside the member and free

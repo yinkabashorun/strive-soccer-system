@@ -3,7 +3,7 @@ import { ResetForm } from "@/components/elite/ResetForm";
 import { createClient } from "@/lib/elite/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Set a new password · Strive Elite",
+  title: "Set a new password · Strive Soccer",
 };
 
 // Reads the session cookie on every visit; never a cached page.

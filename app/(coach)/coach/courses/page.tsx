@@ -3,7 +3,7 @@ import { coursesForApp, libraryCourses } from "@/lib/elite/courses";
 import { inNativeApp } from "@/lib/elite/native-request";
 import { CourseList } from "@/components/elite/CourseLibrary";
 
-export const metadata = { title: "Courses · Strive Elite" };
+export const metadata = { title: "Courses · Strive Soccer" };
 
 // The Courses library from the coach shell (Oct 29 2026, Coach Yinka:
 // "make it so we can see courses"). Coaches and the admin never enter

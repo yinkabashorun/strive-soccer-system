@@ -7,7 +7,7 @@ import { FREE_WEEK } from "@/lib/elite/tracker";
 import { FreeTopBar } from "@/components/elite/FreeTopBar";
 import { IconCalendar } from "@/components/elite/FreeIcons";
 
-export const metadata = { title: "Strive events · Strive Elite" };
+export const metadata = { title: "Strive events · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // Strive events (the mock, screen 14): the events Strive itself runs, an

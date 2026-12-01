@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { linkMetadata } from "@/lib/elite/link-preview";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { JoinForm } from "@/components/elite/JoinForm";
@@ -38,13 +39,7 @@ export async function generateMetadata({
     landing?.kind === "friend" ? { kind: "friend", first: landing.first } : landing?.kind === "club" ? { kind: "club", name: landing.name } : null,
     club ?? ref
   );
-  const image = { url: invitePreviewImage({ ref, club }), width: 1200, height: 630, alt: p.title };
-  return {
-    title: p.title,
-    description: p.description,
-    openGraph: { title: p.title, description: p.description, type: "website", siteName: "Strive Elite", images: [image] },
-    twitter: { card: "summary_large_image", title: p.title, description: p.description, images: [image.url] },
-  };
+  return linkMetadata(p, invitePreviewImage({ ref, club }));
 }
 
 export const dynamic = "force-dynamic";

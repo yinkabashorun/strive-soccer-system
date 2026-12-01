@@ -1,11 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { inter, oswald } from "./fonts";
+import { SITE_NAME, linkMetadata, linkPreview, linkPreviewImage } from "@/lib/elite/link-preview";
 
+// THE SITE'S OWN LINK (Dec 1 2026, Coach Yinka: "change the link names from
+// strive elite to Strive Soccer"): any page without a card of its own
+// previews as the app (lib/elite/link-preview.ts).
+const SITE = linkPreview("app");
 export const metadata: Metadata = {
-  title: "Strive Elite · Premium Player Development",
-  description:
-    "The complete development system for serious soccer players. Personalized coaching, weekly homework, progress tracking, film analysis, and accountability, from Strive Soccer FC.",
+  ...linkMetadata(SITE, linkPreviewImage("app")),
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_APP_URL || "https://thestriveapp.com"
   ),
@@ -13,14 +16,8 @@ export const metadata: Metadata = {
   // app/manifest.ts). "black" keeps the page below the iPhone status bar.
   appleWebApp: {
     capable: true,
-    title: "Strive Elite",
+    title: SITE_NAME,
     statusBarStyle: "black",
-  },
-  openGraph: {
-    title: "Strive Elite · Premium Player Development",
-    description:
-      "A complete development system, not just private sessions. Coaching, homework, progress, and film, in one premium app.",
-    type: "website",
   },
 };
 

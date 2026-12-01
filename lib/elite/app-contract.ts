@@ -357,7 +357,7 @@ export type AppFreeWeek = {
   // and Strive Pro's price from its one constant.
   // quiz: this player has not rated their game yet, so the cover opens the
   // quiz first and the offer after it.
-  upgrade: { area: string | null; sessions: number; quiz?: boolean; price?: string };
+  upgrade: { area: string | null; sessions: number; quiz?: boolean; price?: string; parent?: { label: string; text: string } };
   // The Monday moment (lib/elite/week-recap.ts): last week in a few lines,
   // shown once a week at the top of Week. Absent or null: no card (a week
   // with nothing in it is never mentioned). Older builds ignore it.

@@ -258,8 +258,8 @@ describe("on the server", () => {
     // only an earned month is asked about; a cancelled card keeps the calm line
     const data = read("lib/elite/app-data.ts");
     expect(data).toContain('ended === "earned" ? { proEnded: true, keepPro: { price: PRO_PRICE_LINE } } : { proEnded: true }');
-    // an account that already holds its own Strive Pro row is not asked the quiz again to pay
-    expect(read("lib/elite/free-upgrade-server.ts")).toContain("(!intake.answers && !(row && isPro(row.tier)))");
+    // nobody is asked the quiz before paying (Dec 1 2026, Join on the Train tab)
+    expect(read("lib/elite/free-upgrade-server.ts")).toContain("if (!tracker) return { ok: false, error: UPGRADE_NEEDS_QUIZ, status: 409 };");
   });
 
   it("a running earned month counts down on Train", () => {

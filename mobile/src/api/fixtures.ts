@@ -918,7 +918,11 @@ function fixtureFreeWeek(): AppFreeWeek {
     invite: "https://thestriveapp.com/join?ref=EXAMPLE2",
     inviteText: INVITE_TEXT,
     // came in by the door: nothing rated yet, so the card asks for the quiz
-    upgrade: { ...(l.later || l.stage !== "ready" || l.alone ? { area: null, sessions: 0, quiz: true } : { area: "Weak foot", sessions: 4 }), price: "$29 a month" },
+    upgrade: {
+      ...(l.later || l.stage !== "ready" || l.alone ? { area: null, sessions: 0, quiz: true } : { area: "Weak foot", sessions: 4 }),
+      price: "$29 a month",
+      parent: { label: "Send to a parent", text: "Can you look at this for me? https://thestriveapp.com/pro/for/EXAMPLE" },
+    },
     // the Monday moment ("recap": the free account on a Monday), said by the
     // same rule the server uses; every other example member has no card
     recap: chosenState() !== "recap" ? null : weekRecap({ week: "2026-11-23", lastWeek: 190, earlier: [120, 95, 150], gymLastWeek: 90, friends: [210, 75, 60, 40] }),

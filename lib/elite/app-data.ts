@@ -32,6 +32,7 @@ import { owedMemberSteps } from "./free-intake";
 import { memberAnswersFor } from "./free-upgrade-server";
 import { earnedDaysLeft, hadEarnedMonth, squadFor } from "./squad-pass-server";
 import { oneAppTabs, proEnded } from "./one-app";
+import { memberQuizSteps } from "./quiz";
 import { PRO_PRICE_LINE } from "./pro";
 import { countdownLine } from "./squad-pass";
 import { runningLine } from "./squad-pass";
@@ -146,7 +147,11 @@ export async function loadBootstrap(
 ): Promise<AppBootstrap> {
   // A member at the quiz whose answers were given while the account was
   // free: only the screens still owed are asked (lib/elite/free-intake.ts).
-  const carried = state.kind === "onboarding" ? await memberAnswersFor(viewer.profile.id).catch(() => null) : null;
+  // Strive Pro is asked the whole player quiz after paying, without the
+  // parent screen (quiz.ts memberQuizSteps, Dec 1 2026), whatever was
+  // answered while free.
+  const proQuiz = state.kind === "onboarding" && player?.tier === "pro";
+  const carried = state.kind === "onboarding" && !proQuiz ? await memberAnswersFor(viewer.profile.id).catch(() => null) : null;
   const unread =
     state.kind === "ok" && player
       ? unreadCount(await getNotifications(player.id).catch(() => []))
@@ -191,7 +196,7 @@ export async function loadBootstrap(
               : {}),
           }
         : null,
-    quizOwed: carried ? owedMemberSteps(carried) : null,
+    quizOwed: proQuiz ? memberQuizSteps("pro").map((s) => s.id) : carried ? owedMemberSteps(carried) : null,
     profileSetup: await profileSetupFor(viewer),
     emailConfirm: viewer.emailDue ? { email: viewer.profile.email } : null,
   };

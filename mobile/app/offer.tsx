@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMe } from "@/api/queries";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { useOffer } from "@/api/free";
-import { useStartPro } from "@/use-start-pro";
+import { SAFARI_LINE, useStartPro } from "@/use-start-pro";
 import { openHome } from "@/go-home";
 import { MemberCard } from "@/MemberCard";
 import { openSite } from "@/links";
@@ -186,7 +186,6 @@ export default function Offer() {
 
 // Under Start once the checkout is open in Safari. The membership turns on
 // when the player comes back to the app, with nothing else to tap.
-export const SAFARI_LINE = "Finish in Safari, then come back here. Strive Pro turns on by itself.";
 
 // clear at the top of the strip, black where it meets the buttons
 const FALL: [number, number][] = [

@@ -545,15 +545,14 @@ describe("the free app", () => {
     const users = sources.filter((f) => /<TrainCover\b/.test(code(f))).map(rel);
     expect(users).toEqual(["app/(free)/train.tsx"]);
     expect(sources.filter((f) => /UpgradeCard/.test(code(f))).map(rel)).toEqual([]);
-    // the only ways to the offer: that cover, a locked course, and the end
-    // of the quiz (the cover opened the quiz first, so it is still the one
-    // prompt's road)
+    // the only ways to the offer: a locked course and the end of a free
+    // quiz; the Train lock joins at once (Dec 1 2026), no offer between
     const toOffer = sources.filter((f) => /["`]\/offer["`]/.test(code(f))).map(rel).sort();
-    expect(toOffer).toEqual(["app/onboarding/[step].tsx", "src/CoursesList.tsx", "src/TrainCover.tsx"]);
+    expect(toOffer).toEqual(["app/onboarding/[step].tsx", "src/CoursesList.tsx"]);
     const quiz = code(path.join(root, "app/onboarding/[step].tsx"));
     expect(quiz).toMatch(/if \(quizWasLater\([^\n]+\{\s*void refreshFree\(\);[^\n]*\s*if \(router\.canDismiss\(\)\) router\.dismissAll\(\);\s*router\.replace\("\/offer"\);/);
-    // the cover's one button opens the quiz only for a player with no answers
-    expect(code(path.join(root, "src/TrainCover.tsx"))).toContain('router.push(cover.opens === "quiz" ? "/onboarding" : "/offer")');
+    // the lock's one button joins at once: the card checkout in Safari
+    expect(code(path.join(root, "src/TrainCover.tsx"))).toContain("onPress={() => void pro.start()}");
     // nothing on Friends, on Week, on You, in the tour, or after a post
     for (const f of ["app/(free)/friends.tsx", "app/(free)/my-week.tsx", "app/(free)/me.tsx", "app/post.tsx", "src/FeedCards.tsx", "src/FreeTour.tsx"]) {
       expect(code(path.join(root, f)), f).not.toMatch(/upgrade|Strive Pro|\/offer|a month|membership/i);
@@ -563,7 +562,7 @@ describe("the free app", () => {
   it("the cover is a page on its own tab: what it says is the one shared rule", () => {
     const card = code(path.join(root, "src/TrainCover.tsx"));
     expect(card).toContain('from "@shared/upgrade-card"');
-    expect(card).toContain("trainCover({ member: false, area: up.area, quiz: up.quiz === true, price: up.price ?? null })");
+    expect(card).toContain("trainCover({ member: false, area: up.area, sessions: up.sessions, price: up.price ?? null })");
     expect(card).not.toMatch(/<Modal\b|Alert\.alert|presentation/);
     // the price is never written on the phone: the offer's words are the
     // server's (the example data stands in for the server, and says so)

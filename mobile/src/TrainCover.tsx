@@ -1,120 +1,226 @@
-import { StyleSheet, View } from "react-native";
+import { ScrollView, Share, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
 import Animated, { FadeIn, FadeInDown, useReducedMotion } from "react-native-reanimated";
-import { trainCover } from "@shared/upgrade-card";
+import { TRAIN_DRILL_TILES, TRAIN_WEEK_STILL, trainCover, type TrainSection } from "@shared/upgrade-card";
 import { refreshFree, useFreeWeek } from "@/api/free";
+import { useCourses } from "@/api/queries";
 import { MEDIA_BASE } from "@/config";
 import { PAGE_TOP, Screen } from "@/Screen";
-import { Body, Button, Card, Eyebrow, Head, Icon, Skeleton } from "@/ui";
+import { Body, Button, Eyebrow, Head, Icon, Label, Skeleton } from "@/ui";
+import { SAFARI_LINE, useStartPro } from "@/use-start-pro";
 import { color } from "@/theme";
 
-// A FREE PLAYER'S TRAIN TAB: covered by Strive Pro (Coach Yinka, Dec 1
-// 2026: "on the app they should have the training tab but the training tab
-// should be covered with strive pro"). The free app's one upgrade prompt
-// (lib/elite/upgrade-card.ts decides every word): what is behind the cover,
-// four real drills from the bank under a lock, what Strive Pro gives, the
-// price from its one constant, and one button. Before the player has rated
-// their game the button opens the quiz, and the offer follows it
-// (app/onboarding/[step].tsx); after, it opens the offer itself.
+// A FREE PLAYER'S TRAIN TAB, LOCKED (Coach Yinka, Dec 1 2026: "it should
+// show the value a bit better like have weekly sessions planned and access
+// to our courses and drill bank ... they shouldn't have to click to see it,
+// the page should just be showing what they are missing but with a locked
+// screen and an option to join for the 29 a month").
 //
-// Nothing here can be dismissed and nothing pops up: the player opened
-// this tab. Strive Pro opens Train (app/(free)/train.tsx).
-const STILLS = [
-  "ronaldinho-drill",
-  "speed-the-cross",
-  "weak-foot-pop-and-juggle",
-  "strength-v-ups",
-].map((f) => `${MEDIA_BASE}/drills/posters/${f}.jpg`);
+// One page, nothing to tap to see it: what Strive Pro opens, laid out the
+// way a member sees it, each part under a lock. The week (a session card
+// and the week's sessions), the courses (the real shelf, locked, from the
+// server), the drill bank (the best-looking stills, no drill named). The
+// words are the one shared rule (lib/elite/upgrade-card.ts). Join opens the
+// card checkout in Safari at once; the quiz comes after paying, as for
+// every Strive Pro member. "Send to a parent" sits under it.
+//
+// Nothing pops up and nothing can be dismissed: the player opened this tab.
+const poster = (f: string) => `${MEDIA_BASE}/drills/posters/${f}.jpg`;
+
+function Lock({ size = 15 }: { size?: number }) {
+  return (
+    <View style={[styles.lockPill, { width: size + 17, height: size + 17, borderRadius: (size + 17) / 2 }]}>
+      <Icon name="lock" size={size} stroke={color.bone} />
+    </View>
+  );
+}
+
+function SectionHead({ s }: { s: TrainSection }) {
+  return (
+    <View style={{ marginTop: 30, marginBottom: 12 }}>
+      <Eyebrow>{s.label}</Eyebrow>
+      <Head size={24} style={{ marginTop: 6 }}>
+        {s.title}
+      </Head>
+      <Body dim size={14} style={{ marginTop: 4 }}>
+        {s.line}
+      </Body>
+    </View>
+  );
+}
 
 export function TrainCover() {
-  const router = useRouter();
   const reduce = useReducedMotion();
   const week = useFreeWeek();
+  const courses = useCourses();
+  const pro = useStartPro();
   const up = week.data?.upgrade;
-  const cover = up ? trainCover({ member: false, area: up.area, quiz: up.quiz === true, price: up.price ?? null }) : null;
+  const cover = up ? trainCover({ member: false, area: up.area, sessions: up.sessions, price: up.price ?? null }) : null;
+  const shelf = (courses.data?.courses ?? []).filter((c) => c.cover).slice(0, 8);
+  const sessions = cover?.week.sessions ?? 4;
+  const enter = (i: number) => (reduce ? FadeIn.duration(200) : FadeInDown.delay(80 + i * 70).duration(420));
+
+  const join = (
+    <View style={{ marginTop: 18 }}>
+      <Button label={cover?.action ?? "Join Strive Pro"} onPress={() => void pro.start()} busy={pro.busy} />
+      <Body dim size={13} style={{ marginTop: 8, textAlign: "center" }}>
+        {pro.inSafari ? SAFARI_LINE : cover?.cancel}
+      </Body>
+      {pro.error ? (
+        <Body size={13} style={{ marginTop: 6, textAlign: "center" }}>
+          {pro.error}
+        </Body>
+      ) : null}
+    </View>
+  );
+
+  if (!cover) {
+    return (
+      <Screen onRefresh={refreshFree}>
+        <View style={{ marginHorizontal: 20, marginTop: PAGE_TOP, gap: 12 }}>
+          <Skeleton height={34} width="70%" />
+          <Skeleton height={220} />
+          <Skeleton height={54} />
+        </View>
+      </Screen>
+    );
+  }
 
   return (
     <Screen onRefresh={refreshFree}>
       <View style={{ marginHorizontal: 20, marginTop: PAGE_TOP }}>
-        <View style={styles.grid} accessible accessibilityLabel="Strive Pro drills, locked">
-          {STILLS.map((uri, i) => (
-            <Animated.View key={uri} entering={reduce ? FadeIn.duration(200) : FadeIn.delay(i * 90).duration(420)} style={styles.tile}>
-              <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
-              <View style={styles.shade} />
-            </Animated.View>
-          ))}
-          <View style={styles.lock} pointerEvents="none">
-            <Icon name="lock" size={26} stroke={color.bone} />
-          </View>
-        </View>
+        <Animated.View entering={enter(0)}>
+          <Eyebrow>{cover.eyebrow}</Eyebrow>
+          <Head size={34} style={{ marginTop: 8 }}>
+            {cover.title}
+          </Head>
+          <Body dim style={{ marginTop: 10 }}>
+            {cover.line}
+          </Body>
+          {join}
+        </Animated.View>
 
-        {cover ? (
-          <Animated.View entering={reduce ? FadeIn.duration(200) : FadeInDown.delay(260).duration(420)}>
-            <Eyebrow style={{ marginTop: 22 }}>{cover.eyebrow}</Eyebrow>
-            <Head size={34} style={{ marginTop: 8 }}>
-              {cover.title}
-            </Head>
-            <Body dim style={{ marginTop: 10 }}>
-              {cover.line}
-            </Body>
-            <Card style={{ marginTop: 18, gap: 12 }}>
-              {cover.points.map((p) => (
-                <View key={p} style={styles.point}>
-                  <Icon name="check" size={18} stroke={color.bone} />
-                  <Body size={14.5} style={{ flex: 1 }}>
-                    {p}
-                  </Body>
-                </View>
-              ))}
-            </Card>
-            {cover.price ? (
-              <Body dim size={14} style={{ marginTop: 16, textAlign: "center" }}>
-                {cover.price}
-              </Body>
-            ) : null}
-            <Button
-              style={{ marginTop: 12 }}
-              label={cover.action}
-              onPress={() => router.push(cover.opens === "quiz" ? "/onboarding" : "/offer")}
-            />
-            {cover.note ? (
-              <Body dim size={13} style={{ marginTop: 10, textAlign: "center" }}>
-                {cover.note}
-              </Body>
-            ) : null}
-          </Animated.View>
-        ) : (
-          <View style={{ marginTop: 22, gap: 10 }}>
-            <Skeleton height={34} width="70%" />
-            <Skeleton height={160} />
-            <Skeleton height={54} />
+        {/* YOUR WEEK: a session card the way a member sees it, locked */}
+        <Animated.View entering={enter(1)}>
+          <SectionHead s={cover.week} />
+          <View style={styles.session} accessible accessibilityLabel={`${cover.week.title}. ${cover.week.line} Locked.`}>
+            <Image source={{ uri: poster(TRAIN_WEEK_STILL) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+            <View style={styles.sessionShade} />
+            <View style={styles.cornerLock}>
+              <Lock />
+            </View>
+            <View style={styles.sessionWords}>
+              <Label size={13} style={{ color: color.gold, letterSpacing: 1.2 }}>
+                {`SESSION 1 OF ${sessions}`}
+              </Label>
+              <Head size={28} style={{ marginTop: 4 }}>
+                Warm-up, drills, a finisher
+              </Head>
+              <View style={styles.dots}>
+                {Array.from({ length: sessions }, (_, i) => (
+                  <View key={i} style={[styles.dot, i === 0 ? styles.dotOn : null]}>
+                    <Icon name="lock" size={11} stroke={i === 0 ? "#1a1408" : color.dim} />
+                  </View>
+                ))}
+              </View>
+            </View>
           </View>
-        )}
+        </Animated.View>
+
+        {/* COURSES: the real shelf, every course locked */}
+        <Animated.View entering={enter(2)}>
+          <SectionHead s={cover.courses} />
+        </Animated.View>
+      </View>
+      {shelf.length ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}>
+          {shelf.map((c) => (
+            <View key={c.slug} style={styles.course} accessible accessibilityLabel={`${c.name}, locked`}>
+              <Image source={{ uri: c.cover as string }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+              <View style={styles.courseShade} />
+              <View style={styles.cornerLock}>
+                <Lock size={12} />
+              </View>
+              <View style={styles.courseWords}>
+                <Head size={17} numberOfLines={3}>
+                  {c.name}
+                </Head>
+              </View>
+            </View>
+          ))}
+        </ScrollView>
+      ) : (
+        <View style={{ marginHorizontal: 20 }}>
+          <Skeleton height={190} />
+        </View>
+      )}
+
+      <View style={{ marginHorizontal: 20 }}>
+        {/* THE DRILL BANK: the best-looking stills, no drill named */}
+        <Animated.View entering={enter(3)}>
+          <SectionHead s={cover.drills} />
+          <View style={styles.grid}>
+            {TRAIN_DRILL_TILES.map((t) => (
+              <View key={t.still} style={styles.tile} accessible accessibilityLabel={`${t.area} drill, locked`}>
+                <Image source={{ uri: poster(t.still) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+                <View style={styles.tileShade} />
+                <View style={styles.cornerLock}>
+                  <Lock size={11} />
+                </View>
+                <Label size={12} style={styles.tileArea}>
+                  {t.area}
+                </Label>
+              </View>
+            ))}
+          </View>
+        </Animated.View>
+
+        <Body dim size={14} style={{ marginTop: 26, textAlign: "center" }}>
+          {cover.keep}
+        </Body>
+        {join}
+        {up?.parent ? (
+          <Button
+            quiet
+            style={{ marginTop: 10 }}
+            label={up.parent.label}
+            onPress={() => void Share.share({ message: up.parent!.text }).catch(() => undefined)}
+          />
+        ) : null}
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 6, borderRadius: 22, overflow: "hidden" },
-  tile: { width: "48.9%", aspectRatio: 0.82, backgroundColor: color.fill2, overflow: "hidden" },
-  shade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.55)" },
-  lock: {
-    position: "absolute",
-    alignSelf: "center",
-    top: "50%",
-    left: "50%",
-    width: 60,
-    height: 60,
-    marginLeft: -30,
-    marginTop: -30,
-    borderRadius: 30,
-    backgroundColor: "rgba(0,0,0,0.75)",
+  lockPill: {
+    backgroundColor: "rgba(0,0,0,0.72)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.25)",
     alignItems: "center",
     justifyContent: "center",
   },
-  point: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
+  cornerLock: { position: "absolute", top: 10, right: 10 },
+  session: { height: 250, borderRadius: 24, overflow: "hidden", backgroundColor: color.fill2 },
+  sessionShade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.42)" },
+  sessionWords: { position: "absolute", left: 18, right: 18, bottom: 18 },
+  dots: { flexDirection: "row", gap: 8, marginTop: 14 },
+  dot: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.28)",
+    backgroundColor: "rgba(0,0,0,0.45)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dotOn: { backgroundColor: color.gold, borderColor: color.gold },
+  course: { width: 148, height: 196, borderRadius: 20, overflow: "hidden", backgroundColor: color.fill2 },
+  courseShade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.38)" },
+  courseWords: { position: "absolute", left: 12, right: 12, bottom: 12 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  tile: { width: "31.8%", aspectRatio: 0.72, borderRadius: 16, overflow: "hidden", backgroundColor: color.fill2 },
+  tileShade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.3)" },
+  tileArea: { position: "absolute", left: 8, bottom: 8, right: 8, color: color.bone },
 });

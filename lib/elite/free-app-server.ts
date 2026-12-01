@@ -178,7 +178,7 @@ export async function freeWeekFor(
   today: string
 ): Promise<AppFreeWeek> {
   const target = tracker.target_minutes ?? 0;
-  const [logs, friends, myPhoto, preview, recap, card] = await Promise.all([
+  const [logs, friends, myPhoto, preview, recap, card, parentLink] = await Promise.all([
     getWeekLogs(viewer.profile.id, today),
     friendsWeekFor(viewer, today),
     myPhotoFor(viewer),
@@ -187,6 +187,8 @@ export async function freeWeekFor(
     weekRecapFor(viewer, tracker, today).catch(() => null),
     // the week's card (Sunday noon and Monday), for newer builds only
     weekCardFor(viewer, tracker).catch(() => null),
+    // "Send to a parent" on the Train tab's lock (made once, then kept)
+    parentLinkFor(viewer.profile.id).catch(() => null),
   ]);
   const week = weekProgress(logs, target, today);
   const gym = tracksGym(tracker.grade);
@@ -218,7 +220,15 @@ export async function freeWeekFor(
     inviteText: inviteTextOf(tracker),
     // no answers: the player came in by the door (free-door.ts), and the
     // one card on Week opens the quiz before the offer
-    upgrade: { area: preview?.areas[0] ?? null, sessions: answers ? sessionsFrom(answers) : 0, ...(answers ? {} : { quiz: true }), price: PRO_PRICE_LINE },
+    upgrade: {
+      area: preview?.areas[0] ?? null,
+      sessions: answers ? sessionsFrom(answers) : 0,
+      ...(answers ? {} : { quiz: true }),
+      price: PRO_PRICE_LINE,
+      // the player is not the one who pays: the Train tab's lock has "Send
+      // to a parent" too (the offer's own words and link)
+      ...(parentLink ? { parent: { label: PARENT_SEND, text: parentShareText(parentLink) } } : {}),
+    },
     recap,
     weekCard: card,
   };

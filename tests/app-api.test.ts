@@ -1308,9 +1308,9 @@ describe("the free app's bodies are checked first", () => {
     expect(s.calls.map((c) => c.fn)).toEqual(["storePost"]);
   });
 
-  it("a member who took the quiz as a free account is asked only what is still owed", async () => {
+  it("a coaching member who took the quiz as a free account is asked only what is still owed", async () => {
     const h = await handler("onboarding", "POST");
-    s.player = player({ subscription_status: "active", onboarded_at: null });
+    s.player = player({ tier: "elite", subscription_status: "active", onboarded_at: null });
     const { cleanFreeAnswers, memberAnswersFrom } = await import("@/lib/elite/free-intake");
     s.carried = memberAnswersFrom(cleanFreeAnswers(ANSWERS), 15);
     // the parent screen is the one a free account was never shown
@@ -1325,6 +1325,18 @@ describe("the free app's bodies are checked first", () => {
     expect(input.weaknesses[0]).toBe("Weak foot");
     expect(input.age).toBe(15);
     expect(input.goals).toEqual(["Make a higher team"]);
+  });
+
+  it("STRIVE PRO answers the whole player quiz after paying, and no parent screen (Dec 1 2026)", async () => {
+    const h = await handler("onboarding", "POST");
+    s.player = player({ tier: "pro", subscription_status: "active", onboarded_at: null });
+    const { cleanFreeAnswers, memberAnswersFrom } = await import("@/lib/elite/free-intake");
+    s.carried = memberAnswersFrom(cleanFreeAnswers(ANSWERS), 15);
+    // answers from the free quiz are not taken: the quiz is asked in full
+    const short = await h(req("POST", { body: { answers: {} } }));
+    expect(short.status).toBe(400);
+    expect((await short.json()).step).toBe(0);
+    expect(s.calls).toEqual([]);
   });
 });
 

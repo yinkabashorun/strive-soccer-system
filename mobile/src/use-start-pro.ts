@@ -18,6 +18,9 @@ import { hasTrain } from "@/navigation";
 // outside the app, Nov 29 2026). Coming back to the app asks the server
 // whether it was paid and reads this account again; a paid one opens
 // Train, an unpaid one stays where it was.
+// under the button once the checkout is open in Safari
+export const SAFARI_LINE = "Finish in Safari, then come back here. Strive Pro turns on by itself.";
+
 export function useStartPro() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);

@@ -368,9 +368,12 @@ commit.
       the first affiliates at /coach/affiliates; the FirstPromoter account
       (Stripe connected, campaign reward a FIXED $7.25 per payment, campaign
       address thestriveapp.com/a, each affiliate's ref id = their code, 18+
-      sign-up, a payout method), then FIRSTPROMOTER_API_KEY (secure form) and
-      FIRSTPROMOTER_ACCOUNT_ID in Vercel to switch it on; build 18 for the
-      code box in the app.
+      sign-up, a payout method); build 18 for the code box in the app.
+      DONE Dec 1: FIRSTPROMOTER_ACCOUNT_ID (x8s45y3d, set by me) and
+      FIRSTPROMOTER_API_KEY (a new v2 key, Full access, Sensitive, set by
+      him) are in Vercel Production and he redeployed. Nothing calls
+      FirstPromoter until the dev branch is merged. STILL MINE: check the
+      track/signup endpoint and headers against his account before the merge.
 ### RECORD (chronological)
 
 - [x] CHECKED Sept 26 2026 via direct DB query: 3 of 4 real players

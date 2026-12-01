@@ -17,7 +17,7 @@ import { gymThisWeekLine, shortName, weekLabel, weekProgress, weekStrip, type Tr
 
 export const WEEK_CARD_WIDTH = 1080;
 export const WEEK_CARD_HEIGHT = 1920;
-export const WEEK_CARD_BRAND = "STRIVE ELITE";
+export const WEEK_CARD_BRAND = "STRIVE SOCCER";
 export const WEEK_CARD_TITLE = "TRAINED THIS WEEK";
 
 // There is a week to share once the player has trained in it. Before

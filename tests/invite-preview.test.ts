@@ -12,12 +12,12 @@ const read = (f: string) => readFileSync(path.join(root, f), "utf8");
 describe("an invite link's preview", () => {
   it("says who sent it, or which club, and the code", () => {
     expect(invitePreview({ kind: "friend", first: "Marcus" }, "NZTSH383")).toEqual({
-      title: "Marcus invited you to Strive Elite",
+      title: "Marcus invited you to Strive Soccer",
       head: "Marcus invited you",
       description: INVITE_LINE,
       code: "NZTSH383",
     });
-    expect(invitePreview({ kind: "club", name: "Renegados FC" }, "CATH2345").title).toBe("Join Renegados FC on Strive Elite");
+    expect(invitePreview({ kind: "club", name: "Renegados FC" }, "CATH2345").title).toBe("Join Renegados FC on Strive Soccer");
     expect(invitePreview({ kind: "club", name: "Renegados FC" }, "CATH2345").description).toBe(CLUB_INVITE_LINE);
     // a code nobody owns says nothing about anyone, and shows no code
     expect(invitePreview(null, "XXXX").code).toBeNull();

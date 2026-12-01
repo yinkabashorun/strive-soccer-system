@@ -126,7 +126,7 @@ export function ShareWeek({
           ))}
         </b>
         <span className="absolute bottom-[5px] left-[5px] origin-bottom-left scale-[.55] whitespace-nowrap text-[11px] font-bold leading-none tracking-[1px] text-accent">
-          STRIVE ELITE
+          STRIVE SOCCER
         </span>
       </div>
       <div className="min-w-0">

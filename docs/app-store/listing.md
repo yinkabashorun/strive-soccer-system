@@ -19,7 +19,7 @@ subtitle or the screenshots either way.
 
 | Field | Limit | Draft |
 |---|---|---|
-| Name | 30 | Strive Soccer (the App Store Connect record; "Strive Elite" was taken). The name under the icon on the phone stays Strive Elite. |
+| Name | 30 | Strive Soccer (the App Store Connect record; "Strive Elite" was taken). The name under the icon on the phone is Strive Soccer too (Dec 1 2026). |
 | Subtitle | 30 | Personalized soccer training |
 | Primary category | | Sports |
 | Secondary category | | Health & Fitness |
@@ -37,7 +37,7 @@ Promotional text (170):
 
 Description:
 
-> Strive Elite is where soccer players train on their own, together.
+> Strive Soccer is where soccer players train on their own, together.
 >
 > POST YOUR TRAINING
 > Take a photo when you start and a photo when you finish. The time between your two photos is your training. Your friends' training shows the moment they post. Give props. Friends are added by request only.
@@ -137,7 +137,7 @@ ask before submitting.
 Written for option 1 above. If he picks another, the second paragraph
 changes.
 
-> Strive Elite is a training app for soccer players 13 and older.
+> Strive Soccer is a training app for soccer players 13 and older.
 >
 > Anyone can join free on the sign-in screen (Join free): birthday, name, email and password, and the agreement. A new player picks a username and a photo and goes straight into the free app, where a three-card tour shows how to add friends and post a first training. The Train tab is covered by Strive Pro for a free player: "See what you get" opens a short quiz about their game, then one offer screen for Strive Pro, a weekly training plan built from their answers, as a monthly subscription. "Start Strive Pro" opens our website's checkout. The app is offered on the United States storefront only. "Not now" closes the offer; the free app stays free.
 >
@@ -174,4 +174,4 @@ that says the coach side is on the website.
 
 ## The text to current families before the agreement screen appears
 
-> Hey [Parent], quick heads up. The next time you open the Strive Elite app it will ask a parent to read and accept our updated terms. It takes a minute and it only asks once. Let's keep [First] rolling.
+> Hey [Parent], quick heads up. The next time you open the Strive Soccer app it will ask a parent to read and accept our updated terms. It takes a minute and it only asks once. Let's keep [First] rolling.

@@ -134,7 +134,7 @@ export const CLOCK_WORDS = {
   kept: "No signal. Your training is saved on this phone.",
   typedButton: "Add it to my week",
   backToClock: "Start the clock instead",
-  cameraOff: "The camera is turned off for Strive Elite. Turn it on in Settings to start the clock.",
+  cameraOff: "The camera is turned off for Strive Soccer. Turn it on in Settings to start the clock.",
   // a finished clock that could not be sent yet: it sends itself
   waiting: "It posts by itself when you're back online.",
   // the clock was left running after training ended

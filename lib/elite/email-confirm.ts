@@ -157,9 +157,9 @@ export const CONFIRM_COPY = {
 
 // The email itself.
 export const CODE_EMAIL = {
-  subject: "Your Strive Elite code",
+  subject: "Your Strive Soccer code",
   body: (code: string) =>
-    `Your Strive Elite code is ${code}. It works for ${CODE_MINUTES} minutes.\n\nIf you did not make a Strive Elite account, ignore this email.`,
+    `Your Strive Soccer code is ${code}. It works for ${CODE_MINUTES} minutes.\n\nIf you did not make a Strive Soccer account, ignore this email.`,
 } as const;
 
 // What the routes and server actions answer.

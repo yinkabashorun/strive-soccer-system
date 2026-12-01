@@ -34,7 +34,7 @@ export function SessionCard({ face, photo, onReady, cardRef }: Props) {
 
       <View style={styles.top}>
         <Text allowFontScaling={false} style={styles.brand}>
-          STRIVE <Text style={{ color: color.gold }}>ELITE</Text>
+          STRIVE <Text style={{ color: color.gold }}>SOCCER</Text>
         </Text>
         <Text allowFontScaling={false} style={styles.date}>
           {face.dateLine}

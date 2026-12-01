@@ -76,9 +76,9 @@ export function doorCodeFrom(raw: unknown): DoorCode | null {
 // the link never change, because the door reads the code out of the pasted
 // text (doorCodeFrom).
 export const FRIEND_SHARE_FIRST_LINES: readonly string[] = [
-  "Bet you can't outwork me this week. Get on Strive Elite.",
-  "Let's grind on Strive Elite.",
-  "I'm locked in on Strive Elite. You in?",
+  "Bet you can't outwork me this week. Get on Strive Soccer.",
+  "Let's grind on Strive Soccer.",
+  "I'm locked in on Strive Soccer. You in?",
 ];
 export function friendShareText(input: { code: string; link: string; day?: string }): string {
   const first = pickLine(FRIEND_SHARE_FIRST_LINES, `invite:${input.code}:${input.day ?? seedDay()}`);

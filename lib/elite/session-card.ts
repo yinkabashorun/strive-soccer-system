@@ -174,7 +174,7 @@ export function cardFace(i: CardInput): CardFace {
 // What a screen reader says for the card: the picture's words, in order.
 export function cardSaid(f: CardFace): string {
   return [
-    "Strive Elite",
+    "Strive Soccer",
     f.dateLine,
     f.quote ? `${f.quote.text} ${f.quote.by}` : null,
     `${f.eyebrow}, ${f.time}`,
@@ -262,7 +262,7 @@ export const CARD_WORDS = {
   save: "Save to Photos",
   shareInstagram: "Share to Instagram",
   saved: "Saved to Photos.",
-  notSaved: "Your card wasn't saved to Photos. To save it, let Strive Elite add photos in Settings.",
+  notSaved: "Your card wasn't saved to Photos. To save it, let Strive Soccer add photos in Settings.",
   notSavedTitle: "Your post is up",
   ok: "OK",
   openSettings: "Open Settings",

@@ -43,10 +43,10 @@ export default function SignIn() {
     <FormScreen safeTop contentStyle={{ paddingHorizontal: 24, paddingTop: 44, paddingBottom: insets.bottom + 24 }}>
       <Image source={require("../assets/splash.png")} style={styles.mark} contentFit="contain" accessibilityLabel="Strive" />
       <Head size={40} style={{ marginTop: 22 }}>
-        Strive <Text style={{ color: color.gold }}>Elite</Text>
+        Strive <Text style={{ color: color.gold }}>Soccer</Text>
       </Head>
       <Body dim style={{ marginTop: 8 }}>
-        Sign in to your Strive Elite account with the email and password you use on thestriveapp.com.
+        Sign in to your Strive Soccer account with the email and password you use on thestriveapp.com.
       </Body>
 
       <View style={{ marginTop: 24, gap: 12 }}>

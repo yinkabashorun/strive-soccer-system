@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 // The picture under an invite link (lib/elite/invite-preview.ts): 1200 x
-// 630, the size iMessage, Instagram and WhatsApp show. Black, STRIVE ELITE
+// 630, the size iMessage, Instagram and WhatsApp show. Black, STRIVE SOCCER
 // in gold, who sent it in the headline face, the line, and the code. Public:
 // it says only a first name or a club's name, as the /join page does.
 
@@ -41,7 +41,7 @@ export async function GET(req: Request) {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: "#000000", color: BONE, padding: "64px 72px" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1 }}>
-          <div style={{ display: "flex", fontFamily: "Inter", fontSize: 28, letterSpacing: 8, color: GOLD }}>STRIVE ELITE</div>
+          <div style={{ display: "flex", fontFamily: "Inter", fontSize: 28, letterSpacing: 8, color: GOLD }}>STRIVE SOCCER</div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontFamily: "Oswald", fontSize: p.head.length > 22 ? 76 : 96, lineHeight: 1.05, textTransform: "uppercase" }}>{p.head}</div>
             <div style={{ display: "flex", fontFamily: "Inter", fontSize: 32, marginTop: 20, color: "rgba(242,239,232,0.8)" }}>{p.description}</div>

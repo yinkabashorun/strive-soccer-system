@@ -67,7 +67,7 @@ export function GetTheApp({
 
       <div className="absolute inset-x-[22px] bottom-[calc(32px+env(safe-area-inset-bottom))] z-[2]">
         <p className="font-display text-[15px] font-black tracking-[3px] text-bone">
-          STRIVE <span className="text-accent">ELITE</span>
+          STRIVE <span className="text-accent">SOCCER</span>
         </p>
         <h1 className="mt-3 font-display text-[40px] font-black uppercase leading-[0.92] tracking-[-0.5px]">{GET_APP_TITLE}</h1>
         <p className="mt-3.5 text-[16px] leading-[1.4] text-white/80">{code ? GET_APP_BODY : GET_APP_BODY_NO_CODE}</p>

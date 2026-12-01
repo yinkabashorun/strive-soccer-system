@@ -50,7 +50,7 @@ export const CLUB_CODE_MESSAGE = "That is not a club code. Ask your captain for 
 // held still by the code and the New York day; the "Club code:" line and
 // the link never change (clubCodeFrom and the door read them).
 export function clubShareFirstLines(name: string): string[] {
-  return [`Join ${name} on Strive Elite. We're getting work in.`, `${name} is on Strive Elite. You in?`, `We need you in ${name}. Get on Strive Elite.`];
+  return [`Join ${name} on Strive Soccer. We're getting work in.`, `${name} is on Strive Soccer. You in?`, `We need you in ${name}. Get on Strive Soccer.`];
 }
 export function clubShareText(input: { name: string; code: string; appUrl: string; day?: string }): string {
   const first = pickLine(clubShareFirstLines(input.name), `club_invite:${input.code}:${input.day ?? seedDay()}`);

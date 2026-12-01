@@ -7,7 +7,7 @@ import Svg, { Defs, LinearGradient, Pattern, Rect, Stop, Text as SvgText } from 
 import { color, font, metal } from "./theme";
 import { Head } from "./ui";
 
-// The member card (the door and the top of You): the Strive Elite wordmark,
+// The member card (the door and the top of You): the Strive Soccer wordmark,
 // their name, member since and the tier. Earned by joining, nothing to pass,
 // no member number (experience.md). "Elite" and the tier are in the metal:
 // membership is the one thing every member has earned. The photo and the
@@ -73,11 +73,11 @@ export function MemberCard({
       style={[styles.card, cardStyle]}
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`Strive Elite member card. ${name}. ${since ?? ""}. ${tier}.`}
+      accessibilityLabel={`Strive Soccer member card. ${name}. ${since ?? ""}. ${tier}.`}
     >
       <CardFace />
       <View style={styles.top}>
-        <Svg width={190} height={30}>
+        <Svg width={206} height={30}>
           <Defs>
             <LinearGradient id="cardMetal" x1="0" y1="0" x2="1" y2="1">
               <Stop offset="0" stopColor={metal.from} />
@@ -89,7 +89,7 @@ export function MemberCard({
             STRIVE
           </SvgText>
           <SvgText x={86} y={24} fontFamily={font.head} fontSize={22} letterSpacing={1.3} fill="url(#cardMetal)">
-            ELITE
+            SOCCER
           </SvgText>
         </Svg>
         {photo ? (

@@ -156,7 +156,7 @@ export function PhotoStep({ seenBy, initialUri, onDone }: { seenBy: string; init
       </View>
       {cameraOff ? (
         <View style={{ marginTop: 12 }}>
-          <Body style={{ color: color.danger }}>The camera is turned off for Strive Elite. Turn it on in Settings, or choose from your photos.</Body>
+          <Body style={{ color: color.danger }}>The camera is turned off for Strive Soccer. Turn it on in Settings, or choose from your photos.</Body>
           <Press onPress={() => void Linking.openSettings()} style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start" }} accessibilityRole="link">
             <Label size={14}>Open Settings</Label>
           </Press>

@@ -423,8 +423,8 @@ describe("the offer's drills", () => {
 describe("the sign-in screen", () => {
   const src = read(path.join(root, "app/sign-in.tsx"));
   it("says whose app it is", () => {
-    expect(src).toMatch(/Strive <Text[^>]*>Elite<\/Text>/);
-    expect(src).toContain("Sign in to your Strive Elite account");
+    expect(src).toMatch(/Strive <Text[^>]*>Soccer<\/Text>/);
+    expect(src).toContain("Sign in to your Strive Soccer account");
   });
   it("Next on the email moves to the password", () => {
     expect(src).toContain("passwordField.current?.focus()");

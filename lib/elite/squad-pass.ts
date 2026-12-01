@@ -175,7 +175,7 @@ export type Squad = {
 };
 
 export const SQUAD_TITLE = `Get ${TEAMMATES_PER_PASS} friends in ${SQUAD_DAYS} days. Get a month of ${PRO_PRODUCT_NAME} free.`;
-export const SQUAD_BODY = `A friend counts after joining with your link and posting a first training. Your ${SQUAD_DAYS} days start when your first friend posts.`;
+export const SQUAD_BODY = `A friend counts after joining with your link and posting a first timed training. Your ${SQUAD_DAYS} days start when your first friend posts.`;
 // a round is running: where it stands and when it ends, in words a build
 // without the live countdown still shows
 export function squadOpenBody(got: number, endsWords: string): string {
@@ -183,7 +183,7 @@ export function squadOpenBody(got: number, endsWords: string): string {
 }
 // the last round ran out short
 export function squadMissedBody(got: number): string {
-  return `Time ran out at ${got} of ${TEAMMATES_PER_PASS}. Your next ${SQUAD_DAYS} days start when your next friend posts a training.`;
+  return `Time ran out at ${got} of ${TEAMMATES_PER_PASS}. Your next ${SQUAD_DAYS} days start when your next friend posts a timed training.`;
 }
 export const SQUAD_READY_TITLE = `You earned a month of ${PRO_PRODUCT_NAME}.`;
 export const SQUAD_READY_BODY = `${TEAMMATES_PER_PASS} friends trained in ${SQUAD_DAYS} days. Start it when you're ready: your weeks are built around you for ${PASS_DAYS} days. No card.`;
@@ -241,8 +241,8 @@ export function paidNote(creditedAt: readonly (string | null | undefined)[], now
 export function waitingLine(joined: readonly SquadPerson[]): string | null {
   if (joined.length === 0) return null;
   const first = joined[0].name;
-  if (joined.length === 1) return `${first} joined. ${first} counts after posting a first training.`;
-  return `${first} and ${joined.length - 1} more joined. Each friend counts after posting a first training.`;
+  if (joined.length === 1) return `${first} joined. ${first} counts after posting a first timed training.`;
+  return `${first} and ${joined.length - 1} more joined. Each friend counts after posting a first timed training.`;
 }
 
 export function runningLine(until: string): string {

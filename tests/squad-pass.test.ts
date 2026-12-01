@@ -134,7 +134,7 @@ describe("five friends who train earn a month (Coach Yinka Dec 1 2026; it was th
     expect(open.endsAt).toBe("2026-12-06T12:00:00.000Z");
     expect(open.slots.filter((s) => s.state === "trained")).toHaveLength(2);
     const missed = buildSquad({ trained: [], joined: [], passes: [], runningUntil: null, missed: 3 });
-    expect(missed.body).toBe("Time ran out at 3 of 5. Your next 5 days start when your next friend posts a training.");
+    expect(missed.body).toBe("Time ran out at 3 of 5. Your next 5 days start when your next friend posts a timed training.");
     expect(missed.slots.every((s) => s.state === "open")).toBe(true);
     expect(squadOpenBody(4, "x")).toContain("4 of 5");
     expect(squadMissedBody(1)).toContain("1 of 5");
@@ -173,10 +173,10 @@ describe("five friends who train earn a month (Coach Yinka Dec 1 2026; it was th
 
   it("says it in plain words, with the membership's own name and no price", () => {
     expect(SQUAD_TITLE).toBe("Get 5 friends in 5 days. Get a month of Strive Pro free.");
-    expect(SQUAD_BODY).toBe("A friend counts after joining with your link and posting a first training. Your 5 days start when your first friend posts.");
+    expect(SQUAD_BODY).toBe("A friend counts after joining with your link and posting a first timed training. Your 5 days start when your first friend posts.");
     expect(waitingLine([])).toBeNull();
-    expect(waitingLine(people(1))).toBe("Player 0 joined. Player 0 counts after posting a first training.");
-    expect(waitingLine(people(3))).toBe("Player 0 and 2 more joined. Each friend counts after posting a first training.");
+    expect(waitingLine(people(1))).toBe("Player 0 joined. Player 0 counts after posting a first timed training.");
+    expect(waitingLine(people(3))).toBe("Player 0 and 2 more joined. Each friend counts after posting a first timed training.");
     expect(runningLine("Thu, Dec 24")).toBe("Your earned month of Strive Pro runs until Thu, Dec 24.");
     const push = squadPassNotice({ number: 1 });
     expect(push.body).toBe("Five friends trained in 5 days. Start it when you're ready.");

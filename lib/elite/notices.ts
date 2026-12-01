@@ -480,7 +480,7 @@ export function squadClockNotice(input: {
   stage: "day" | "last";
 }): Notice {
   const one = input.need === 1;
-  const more = one ? "1 more friend who posts a training" : `${input.need} more friends who post a training`;
+  const more = one ? "1 more friend who posts a timed training" : `${input.need} more friends who post a timed training`;
   const verb = input.paying
     ? `${one ? "makes" : "make"} your next month free`
     : `${one ? "earns" : "earn"} you a month of Strive Pro`;
@@ -489,6 +489,22 @@ export function squadClockNotice(input: {
     body: `You're at ${input.got} of 5. ${more.charAt(0).toUpperCase()}${more.slice(1)} ${verb}.`,
     path: "/log",
     key: `squad_clock:${input.roundStart}:${input.stage}`,
+    collapse: "squad_clock",
+  });
+}
+
+// THE 5 DAYS STARTED (Dec 1 2026, Coach Yinka: "the last thing we want is
+// people saying we scammed them"): the first friend of a round to post a
+// timed training starts the clock, so the player is told the moment it
+// starts, with the deadline in words. Once per round (the friend's count is
+// written once, ever). Filed with the other two 5-day pushes.
+export function squadStartNotice(input: { first: string; endsWords: string; paying: boolean; roundStart: string }): Notice {
+  const prize = input.paying ? "make your next month free" : "earn you a month of Strive Pro";
+  return make("squad_clock", {
+    title: "Your 5 days started",
+    body: `${input.first} posted a timed training. That's 1 of 5. 4 more friends by ${input.endsWords} ${prize}.`,
+    path: "/log",
+    key: `squad_clock:${input.roundStart}:start`,
     collapse: "squad_clock",
   });
 }

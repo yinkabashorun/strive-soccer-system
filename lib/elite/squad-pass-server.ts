@@ -4,7 +4,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServiceClient } from "./supabase/server";
 import { notifyProfile } from "./notify";
-import { proMonthEndNotice, squadClockNotice, squadPassNotice } from "./notices";
+import { proMonthEndNotice, squadClockNotice, squadPassNotice, squadStartNotice } from "./notices";
 import { isQuietTime, nyClock } from "./free-notices";
 import { recordConsent } from "./legal-server";
 import { createProMember, creditNextMonth, hasRunningSubscription } from "./pro-server";
@@ -90,6 +90,29 @@ export async function countTeammate(posterId: string): Promise<void> {
   const { error } = await admin.from("elite_squad_counts").insert({ teammate: posterId, profile_id: broughtBy });
   if (error) return; // already counted (the key), or the table is not there yet
   await grantPasses(admin, broughtBy);
+  await tellRoundStarted(admin, broughtBy, posterId).catch(() => undefined);
+}
+
+// This friend opened a new round: the player who brought them is told
+// their 5 days started, and when they end (Dec 1 2026). Runs only for the
+// write that counted the friend, which happens once, ever, so the push is
+// sent once per round. Dropped at night like every free-app push.
+async function tellRoundStarted(admin: SupabaseClient, profileId: string, friendId: string): Promise<void> {
+  if (isQuietTime(nyClock(new Date()))) return;
+  const counts = await countsOf(admin, profileId);
+  const rounds = roundsOf(counts, (id) => ({ id, name: "" }));
+  const last = rounds[rounds.length - 1];
+  if (!last || last.earned || last.people.length !== 1 || last.people[0].id !== friendId) return;
+  if (monthsEarned(rounds) >= PASS_MAX) return;
+  const prize = await prizeFor(admin, profileId).catch((): SquadPrize => "month");
+  if (prize === "none") return;
+  const { data } = await admin.from("elite_profiles").select("full_name").eq("id", friendId).maybeSingle();
+  const first = ((data as { full_name: string | null } | null)?.full_name ?? "").trim().split(/\s+/)[0] || "A friend";
+  const endsAt = new Date(last.end).toISOString();
+  await notifyProfile(
+    profileId,
+    squadStartNotice({ first, endsWords: fmtWhen(endsAt), paying: prize === "next_month_free", roundStart: new Date(last.start).toISOString() })
+  );
 }
 
 // Every friend this player brought who has counted, with when they counted

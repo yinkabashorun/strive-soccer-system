@@ -4,7 +4,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServiceClient } from "./supabase/server";
 import { notifyProfile } from "./notify";
-import { proMonthEndNotice, squadPassNotice } from "./notices";
+import { proMonthEndNotice, squadClockNotice, squadPassNotice } from "./notices";
+import { isQuietTime, nyClock } from "./free-notices";
 import { recordConsent } from "./legal-server";
 import { createProMember, creditNextMonth, hasRunningSubscription } from "./pro-server";
 import { getTracker, type Tracker } from "./tracker-server";
@@ -25,8 +26,13 @@ import {
   paidNote,
   squadPrize,
   type SquadPrize,
+  PASS_MAX,
+  SQUAD_DAYS,
+  TEAMMATES_PER_PASS,
   monthsEarned,
   passEndsAt,
+  squadClockLine,
+  squadReminderStage,
   squadRounds,
   squadStanding,
   type Squad,
@@ -327,4 +333,46 @@ export async function endDuePasses(): Promise<{ ended: number }> {
     }
   }
   return { ended };
+}
+
+// THE 5-DAY REMINDERS, from the hourly job (Coach Yinka Dec 1 2026: "yes
+// add those notifications"). A player whose 5 days are running and who is
+// still short of five hears at most two pushes per round: once a day or
+// less is left, and once 3 hours or less are left (squadReminderStage).
+// Each is CLAIMED first in elite_squad_reminders (097), one row per player,
+// round and stage, so a second run, a retry or two instances send nothing.
+// Nothing between 9:30 PM and 7:00 AM New York: a reminder due then waits
+// for the next run in the day, or is not sent at all if the 5 days end
+// first. A player with nothing to win (lifetime access) hears nothing.
+// Until 097 is applied the claim is refused and nothing is sent.
+export async function remindSquadRounds(at: Date = new Date()): Promise<{ sent: number }> {
+  const admin = createServiceClient();
+  if (!admin) return { sent: 0 };
+  if (isQuietTime(nyClock(at))) return { sent: 0 };
+  const now = at.getTime();
+  const since = new Date(now - SQUAD_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const { data } = await admin.from("elite_squad_counts").select("profile_id").gte("counted_at", since);
+  const ids = [...new Set(((data as { profile_id: string }[] | null) ?? []).map((r) => r.profile_id))];
+  let sent = 0;
+  for (const profileId of ids) {
+    const rounds = roundsOf(await countsOf(admin, profileId), (id) => ({ id, name: "" }));
+    if (monthsEarned(rounds) >= PASS_MAX) continue;
+    const standing = squadStanding(rounds, now);
+    if (standing.kind !== "open") continue;
+    const stage = squadReminderStage(standing.endsAt, now);
+    const clock = squadClockLine(standing.endsAt, now);
+    if (!stage || !clock) continue;
+    const prize = await prizeFor(admin, profileId).catch((): SquadPrize => "month");
+    if (prize === "none") continue;
+    const roundStart = new Date(rounds[rounds.length - 1].start).toISOString();
+    const claim = await admin.from("elite_squad_reminders").insert({ profile_id: profileId, round_start: roundStart, stage });
+    if (claim.error) continue; // already sent, or 097 is not applied yet
+    const got = standing.people.length;
+    const result = await notifyProfile(
+      profileId,
+      squadClockNotice({ clock, got, need: TEAMMATES_PER_PASS - got, paying: prize === "next_month_free", roundStart, stage })
+    ).catch(() => null);
+    if (result && result.pushed > 0) sent++;
+  }
+  return { sent };
 }

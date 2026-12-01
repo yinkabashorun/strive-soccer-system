@@ -17,6 +17,7 @@ import {
   passEndsAt,
   runningLine,
   squadClockLine,
+  squadReminderStage,
   squadMissedBody,
   squadOpenBody,
   squadRounds,
@@ -86,6 +87,33 @@ describe("five friends who train earn a month (Coach Yinka Dec 1 2026; it was th
     expect(squadClockLine("2026-12-01T12:00:30Z", now)).toBe("1 minute left");
     expect(squadClockLine("2026-12-01T12:00:00Z", now)).toBeNull();
     expect(squadClockLine(null, now)).toBeNull();
+  });
+
+  it("the reminders: one once a day or less is left, one more at 3 hours, none before or after", () => {
+    const end = "2026-12-06T12:00:00.000Z";
+    const t = (h: number) => Date.parse(end) - h * 3_600_000;
+    expect(squadReminderStage(end, t(30))).toBeNull();
+    expect(squadReminderStage(end, t(24))).toBe("day");
+    expect(squadReminderStage(end, t(4))).toBe("day");
+    expect(squadReminderStage(end, t(3))).toBe("last");
+    expect(squadReminderStage(end, t(0.1))).toBe("last");
+    expect(squadReminderStage(end, t(0))).toBeNull();
+  });
+
+  it("each reminder is claimed before it is sent, never at night, and only to a player still short", () => {
+    const server = read("lib/elite/squad-pass-server.ts");
+    const fn = server.slice(server.indexOf("export async function remindSquadRounds"));
+    expect(fn).toContain("if (isQuietTime(nyClock(at))) return { sent: 0 };");
+    expect(fn).toContain('if (standing.kind !== "open") continue;');
+    expect(fn).toContain('if (prize === "none") continue;');
+    expect(fn.indexOf('.from("elite_squad_reminders").insert')).toBeLessThan(fn.indexOf("squadClockNotice("));
+    expect(fn).toContain("if (claim.error) continue;");
+    expect(read("app/api/elite/cron/weekly-plans/route.ts")).toContain("await remindSquadRounds()");
+    const sql = read("supabase/migrations/097_squad_reminders.sql");
+    expect(sql).toContain("primary key (profile_id, round_start, stage)");
+    expect(sql).toContain("check (stage in ('day', 'last'))");
+    expect(sql).toContain("enable row level security");
+    expect(sql).not.toMatch(/for (insert|update|delete|all)|drop /i);
   });
 
   it("the five places show who counted in this round, then who joined, then what is open", () => {

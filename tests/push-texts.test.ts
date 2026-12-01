@@ -26,6 +26,7 @@ import {
   remindersPausedNotice,
   squadPassNotice,
   proMonthEndNotice,
+  squadClockNotice,
   welcomeNotice,
   type Notice,
 } from "../lib/elite/notices";
@@ -123,6 +124,9 @@ const EVERY_NOTICE: Record<string, Notice> = {
   props: propsNotice({ first: "Kai", postId: POST }),
   "squad pass earned": squadPassNotice({ number: 1 }),
   "free month ended": proMonthEndNotice({ number: 1 }),
+  "five days, a day left": squadClockNotice({ clock: "23 hours left", got: 3, need: 2, paying: false, roundStart: "2026-12-01T12:00:00.000Z", stage: "day" }),
+  "five days, three hours left, one to go": squadClockNotice({ clock: "3 hours left", got: 4, need: 1, paying: false, roundStart: "2026-12-01T12:00:00.000Z", stage: "last" }),
+  "five days, a player who pays": squadClockNotice({ clock: "2 hours left", got: 3, need: 2, paying: true, roundStart: "2026-12-01T12:00:00.000Z", stage: "last" }),
   "club session planned": clubPlanNotice({ planId: PLAN, club: "Sunday Pickup", clubId: CLUB, what: "Club training", when: "Thu, Nov 26 at 6:00 PM" }),
   "club game on": clubPlanNotice({ planId: PLAN, club: "Sunday Pickup", clubId: CLUB, what: "Game against Renegados FC", when: "Sat, Nov 28 at 10:00 AM" }),
   "champs of the week": clubChampsNotice({ club: "Renegados FC", clubId: CLUB, other: "Sunday Pickup", gap: 12, weekMonday: "2026-11-23" }),
@@ -320,6 +324,16 @@ describe("the list: every notice, word for word", () => {
       path: "/log",
       key: "squad_pass:1",
     });
+    // the 5 days running out (Coach Yinka Dec 1 2026: "yes add those
+    // notifications"): where they stand and what is left, never what was missed
+    expect(words(EVERY_NOTICE["five days, a day left"])).toEqual({
+      title: "23 hours left on your 5 days",
+      body: "You're at 3 of 5. 2 more friends who post a training earn you a month of Strive Pro.",
+      path: "/log",
+      key: "squad_clock:2026-12-01T12:00:00.000Z:day",
+    });
+    expect(EVERY_NOTICE["five days, three hours left, one to go"].body).toBe("You're at 4 of 5. 1 more friend who posts a training earns you a month of Strive Pro.");
+    expect(EVERY_NOTICE["five days, a player who pays"].body).toBe("You're at 3 of 5. 2 more friends who post a training make your next month free.");
     expect(words(EVERY_NOTICE["club session planned"])).toEqual({
       title: "Sunday Pickup",
       body: "Club training Thu, Nov 26 at 6:00 PM.",
@@ -390,6 +404,7 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       props: "push",
       squad_pass: "push",
       pro_month_end: "push",
+      squad_clock: "push",
       club_plan: "push",
       club_champs: "push",
     });
@@ -418,6 +433,7 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       props: "friends",
       squad_pass: "friends",
       pro_month_end: "week",
+      squad_clock: "friends",
       club_plan: "clubs",
       club_champs: "clubs",
     });

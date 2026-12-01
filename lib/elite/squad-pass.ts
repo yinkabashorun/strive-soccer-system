@@ -99,6 +99,19 @@ export function squadStanding(rounds: readonly SquadRound[], now: number): Squad
   return { kind: "missed", got: last.people.length };
 }
 
+// THE REMINDERS (Coach Yinka Dec 1 2026: "yes add those notifications"):
+// while a round runs short of five, one push once a day or less is left,
+// one more once 3 hours or less are left. Which one is due now, or none.
+export const SQUAD_REMIND_DAY_HOURS = 24;
+export const SQUAD_REMIND_LAST_HOURS = 3;
+export function squadReminderStage(endsAt: string, now: number): "day" | "last" | null {
+  const left = new Date(endsAt).getTime() - now;
+  if (!Number.isFinite(left) || left <= 0) return null;
+  if (left <= SQUAD_REMIND_LAST_HOURS * 3_600_000) return "last";
+  if (left <= SQUAD_REMIND_DAY_HOURS * 3_600_000) return "day";
+  return null;
+}
+
 // The live countdown on a running round: "2 days 4 hours left", then
 // "5 hours left", then "12 minutes left". Null once the time is up.
 export function squadClockLine(endsAt: string | null | undefined, now: number): string | null {

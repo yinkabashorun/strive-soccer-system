@@ -34,7 +34,7 @@ export function WaitlistStatus({
   async function share() {
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
-        await navigator.share({ title: "Strive Elite", text: shareText, url: link });
+        await navigator.share({ title: "Strive Soccer", text: shareText, url: link });
         return;
       } catch {
         /* closed the sheet: fall through to copy */
@@ -52,7 +52,7 @@ export function WaitlistStatus({
   return (
     <div className="mx-auto flex min-h-[100svh] w-full max-w-md flex-col px-[22px] pb-[calc(32px+env(safe-area-inset-bottom))] pt-[calc(80px+env(safe-area-inset-top))]">
       <p className="font-display text-[15px] font-black tracking-[3px] text-bone">
-        STRIVE <span className="text-accent">ELITE</span>
+        STRIVE <span className="text-accent">SOCCER</span>
       </p>
       <h1 className="mt-4 font-display text-[52px] font-black uppercase leading-[0.88]">
         {WAITLIST_HEADLINE}, {first}.

@@ -178,23 +178,24 @@ export function mergeOwed(stored: QuizAnswers, typed: QuizAnswers): QuizAnswers 
 //   web     the quiz cannot be stored yet (migration 082 is not applied,
 //           or the row could not be read): the free app is the website's,
 //           exactly as before the app had one
-//   quiz    the quiz has not been answered
-//   offer   answered; the week (a target and the days) is not set yet, so
-//           the offer is the next screen and the week's set-up follows it
 //   ready   in the free app
 //
-// THE DOOR (lib/elite/free-door.ts, migration 090): a player who came in
-// with a teammate's or a club's code is in the free app at once (`later`).
-// The quiz and the offer wait behind the one upgrade card on Week, and
-// answering the quiz then never puts the offer and the week's set-up back
-// in their way as a gate: `later` is "ready" whatever else is true.
+// EVERY FREE ACCOUNT IS IN THE FREE APP THE MOMENT IT EXISTS (Coach Yinka,
+// Dec 1 2026: "The funnel needs to be make account and enjoy the free
+// version ... The current funnel for the free app where to ask how many
+// days they train needs to be dropped completely ... we want people to
+// get on, add friends enjoy the free. Then eventually buy training"). The
+// quiz and the offer are no longer screens on the way in: they wait
+// behind the Train tab, which a free player sees covered by Strive Pro
+// (lib/elite/one-app.ts). The days a player trains are never asked.
+//
+// "quiz" and "offer" stay in the type so an older build that still knows
+// them reads a server that never sends them (TestFlight builds through 16
+// open the free app on "ready" exactly like this one).
 export type FreeStage = "web" | "quiz" | "offer" | "ready";
 
-export function freeStage(i: { available: boolean; hasIntake: boolean; planned: boolean; later?: boolean }): FreeStage {
-  if (!i.available) return "web";
-  if (i.later) return "ready";
-  if (!i.hasIntake) return "quiz";
-  return i.planned ? "ready" : "offer";
+export function freeStage(i: { available: boolean; hasIntake?: boolean; planned?: boolean; later?: boolean }): FreeStage {
+  return i.available ? "ready" : "web";
 }
 
 // ---- Naming their weakest areas ----------------------------------------

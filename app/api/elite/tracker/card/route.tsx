@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 // The weekly card: a story-size picture (1080 x 1920) of the signed-in
 // player's own week. On it: the time trained this week, the dates, the
-// first name, STRIVE ELITE and the handle, and one small gym line when
+// first name, STRIVE SOCCER and the handle, and one small gym line when
 // gym work was logged this week. Nothing else. Only the player can ask
 // for their card; it is never stored or cached.
 
@@ -70,7 +70,7 @@ export async function GET() {
           }}
         >
           <span>STRIVE</span>
-          <span style={{ color: GOLD, marginLeft: 22 }}>ELITE</span>
+          <span style={{ color: GOLD, marginLeft: 22 }}>SOCCER</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>

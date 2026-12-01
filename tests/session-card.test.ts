@@ -88,7 +88,7 @@ describe("what is on the card", () => {
   it("just the session's time and what they worked on: no week total, no all-time total, no level", () => {
     const f = cardFace(base);
     expect(Object.keys(f).sort()).toEqual(["badge", "dateLine", "eyebrow", "link", "note", "quote", "time"]);
-    expect(cardSaid(f)).toBe("Strive Elite. Sat, Nov 28 · Marcus B.. Trained today, 1h 15m. Weak foot only.. Strive Soccer on the App Store");
+    expect(cardSaid(f)).toBe("Strive Soccer. Sat, Nov 28 · Marcus B.. Trained today, 1h 15m. Weak foot only.. Strive Soccer on the App Store");
     expect(cardSaid(f)).not.toMatch(/this week|all time|level|lvl/i);
     const drawn = code("mobile/src/SessionCard.tsx");
     expect(drawn).not.toMatch(/stats|weekMinutes|allMinutes|aura/);

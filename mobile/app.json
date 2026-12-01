@@ -17,9 +17,9 @@
       "config": { "usesNonExemptEncryption": false },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "CFBundleDisplayName": "Strive Elite",
+        "CFBundleDisplayName": "Strive Soccer",
         "UISupportedInterfaceOrientations": ["UIInterfaceOrientationPortrait"],
-        "NSPhotoLibraryAddUsageDescription": "Strive Elite saves your training card and the picture of your week to your photo library when you share or save them.",
+        "NSPhotoLibraryAddUsageDescription": "Strive Soccer saves your training card and the picture of your week to your photo library when you share or save them.",
         "LSApplicationQueriesSchemes": ["instagram-stories"]
       },
       "associatedDomains": ["webcredentials:thestriveapp.com", "applinks:thestriveapp.com"],
@@ -49,15 +49,15 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Strive Elite opens your photo library so you can choose your profile photo or your club photo.",
-          "cameraPermission": "Strive Elite uses the camera for your start photo and your finish photo when you train, for your profile photo, and for your club photo.",
-          "microphonePermission": "Strive Elite uses the microphone to record sound with the clips you film."
+          "photosPermission": "Strive Soccer opens your photo library so you can choose your profile photo or your club photo.",
+          "cameraPermission": "Strive Soccer uses the camera for your start photo and your finish photo when you train, for your profile photo, and for your club photo.",
+          "microphonePermission": "Strive Soccer uses the microphone to record sound with the clips you film."
         }
       ],
       [
         "expo-audio",
         {
-          "microphonePermission": "Strive Elite uses the microphone to record sound with the clips you film.",
+          "microphonePermission": "Strive Soccer uses the microphone to record sound with the clips you film.",
           "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false
         }
@@ -66,8 +66,8 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "Strive Elite opens your photo library so you can choose your profile photo or your club photo.",
-          "savePhotosPermission": "Strive Elite saves your training card and the picture of your week to your photo library when you share or save them.",
+          "photosPermission": "Strive Soccer opens your photo library so you can choose your profile photo or your club photo.",
+          "savePhotosPermission": "Strive Soccer saves your training card and the picture of your week to your photo library when you share or save them.",
           "isAccessMediaLocationEnabled": false
         }
       ],

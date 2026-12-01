@@ -109,13 +109,15 @@ SHOTS='
 20-delete-account|ok|delete-account|10
 22-join-age|signedout|join/age|9
 23-join-name|signedout|join/name|9
+23b-join-contact|signedout|join/contact|9
 24-join-agree|signedout|join/agree|9
 25-door|free_quiz|-|11|film
 26-free-quiz-grade|free_quiz|onboarding/grade|10
 27-free-quiz-on-ball|free_quiz|onboarding/onBall|10
 28-free-quiz-aim|free_quiz|onboarding/aim|10
 29-offer|free_offer|-|13|film
-30-week-plan|free_offer|week-plan|10
+30-tour|tour|-|12
+30b-train-cover|alone|train|11
 31-friends|locked|-|12|film
 31b-friends-alone|alone|-|12
 31c-friends-clubs-feed|locked|friends?feed=clubs|12

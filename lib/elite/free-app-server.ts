@@ -7,6 +7,7 @@
 //
 // Runs inside an app request (lib/elite/app-api.ts), after its gate has
 // established that the caller is a free account.
+import { PRO_PRICE_LINE } from "./pro";
 import { APP_URL } from "./app-url";
 import { createServiceClient } from "./supabase/server";
 import { getDrillBank } from "./data";
@@ -216,7 +217,7 @@ export async function freeWeekFor(
     inviteText: inviteTextOf(tracker),
     // no answers: the player came in by the door (free-door.ts), and the
     // one card on Week opens the quiz before the offer
-    upgrade: { area: preview?.areas[0] ?? null, sessions: answers ? sessionsFrom(answers) : 0, ...(answers ? {} : { quiz: true }) },
+    upgrade: { area: preview?.areas[0] ?? null, sessions: answers ? sessionsFrom(answers) : 0, ...(answers ? {} : { quiz: true }), price: PRO_PRICE_LINE },
     recap,
     weekCard: card,
   };

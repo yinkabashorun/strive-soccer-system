@@ -49,8 +49,10 @@ export default function Offer() {
   // true once the checkout is open in Safari: coming back to the app checks it
   const [inSafari, setInSafari] = useState(false);
   const o = offer.data;
-  // After the quiz there is nowhere to go back to: the quiet button goes on
-  // to the week's set-up. Opened later from the free app, it closes.
+  // Opened from the Train tab's cover (after the quiz the first time), over
+  // the free app: the quiet button closes it. `first` is a build still sent
+  // the stage "offer" by an older server; the days a player trains are never
+  // asked since Dec 1 2026, so it goes to the free app all the same.
   const first = me.data?.state.kind === "free" && me.data.state.stage === "offer";
 
   // A player who came in by the door (lib/elite/free-door.ts) has not rated
@@ -96,8 +98,8 @@ export default function Offer() {
   }, [inSafari]);
 
   function later() {
-    if (first) router.push("/week-plan");
-    else router.back();
+    if (!first && router.canGoBack()) router.back();
+    else openHome(router);
   }
 
   return (

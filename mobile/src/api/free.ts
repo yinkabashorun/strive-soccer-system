@@ -6,7 +6,6 @@ import {
   type AppBlocked,
   type AppDoorAnswer,
   type AppFreeFeed,
-  type AppFreePlan,
   type AppFreeWeek,
   type AppFreeYou,
   type AppFriends,
@@ -31,7 +30,6 @@ import { queryClient } from "./queryClient";
 export const freeKeys = {
   open: ["free", "open"] as const,
   offer: ["free", "offer"] as const,
-  plan: ["free", "plan"] as const,
   feed: ["free", "feed"] as const,
   week: ["free", "week"] as const,
   you: ["free", "you"] as const,
@@ -67,11 +65,6 @@ export function useOffer() {
     // failure to try again: the offer screen opens the quiz at once
     retry: (count, error) => !(error instanceof ApiError && error.status === 409) && count < 2,
   });
-}
-
-export function usePlan() {
-  const free = useIsFree();
-  return useQuery({ queryKey: freeKeys.plan, queryFn: () => api<AppFreePlan>(APP_API.freePlan), enabled: free, staleTime: 0 });
 }
 
 export function useFeed() {
@@ -137,7 +130,6 @@ export const saveIntake = (answers: FreeAnswers) => api<Ok>(APP_API.freeIntake, 
 // The door (app/onboarding/index.tsx, src/CodeDoor.tsx): a teammate's or a
 // club's code, typed once by a new free account.
 export const enterCode = (code: string) => api<AppDoorAnswer>(APP_API.freeCode, { method: "POST", body: { code } });
-export const savePlan = (target: number, days: number[]) => api<Ok>(APP_API.freePlan, { method: "POST", body: { target, days } });
 export const startUpgrade = () => api<AppUpgradeStart>(APP_API.freeUpgrade, { method: "POST", timeoutMs: 30_000 });
 export const confirmUpgrade = () => api<{ active: boolean }>(APP_API.freeUpgradeConfirm, { method: "POST", timeoutMs: 30_000 });
 export const sendPost = (upload: Multipart) => api<Ok & { id?: string }>(APP_API.freePost, { method: "POST", upload, timeoutMs: 90_000 });

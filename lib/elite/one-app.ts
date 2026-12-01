@@ -4,13 +4,17 @@
 // joined, see getsFreeApp below).
 //
 // The whole rule, in one place, shared with the phone ("@shared/one-app"):
-//   - A free player has four tabs: Friends, Week, Clubs, You.
-//   - Strive Pro ADDS ONE TAB, Train, in front. It takes nothing away and
-//     moves nothing else: the same Friends, the same Week, the same Clubs,
-//     the same You, with the same friends, posts and clubs in them.
-//   - When Strive Pro ends, Train goes and everything else stays.
-// Pure. tests/one-app.test.ts holds it: Pro's tabs are always the free
-// tabs plus Train, in the free order, and never one fewer.
+//   - Everyone has the same five tabs: Train, Friends, Week, Clubs, You.
+//   - A free player's Train is COVERED BY STRIVE PRO (Coach Yinka, Dec 1
+//     2026: "on the app they should have the training tab but the training
+//     tab should be covered with strive pro"): the tab is there, and
+//     opening it shows what Strive Pro is and the way in. It is the free
+//     app's one upgrade prompt.
+//   - Strive Pro OPENS Train. It takes nothing away and moves nothing
+//     else: the same Friends, the same Week, the same Clubs, the same You.
+//   - When Strive Pro ends, Train is covered again and everything stays.
+// Pure. tests/one-app.test.ts holds it: the bar is the same five tabs for
+// a free player and a Pro member, never one fewer.
 import { isPro } from "./tiers";
 import { FREE_MIN_AGE } from "./tracker";
 
@@ -26,9 +30,15 @@ export const FREE_APP_TABS: readonly OneAppTab[] = [
 
 export const TRAIN_TAB: OneAppTab = { key: "train", label: "Train" };
 
-// `pro`: Strive Pro is on for this player right now.
-export function oneAppTabs(pro: boolean): OneAppTab[] {
-  return pro ? [TRAIN_TAB, ...FREE_APP_TABS] : [...FREE_APP_TABS];
+// The same bar for everyone. `pro` (Strive Pro is on) decides what is
+// inside Train, never whether it is there.
+export function oneAppTabs(_pro?: boolean): OneAppTab[] {
+  return [TRAIN_TAB, ...FREE_APP_TABS];
+}
+
+// Is a free player's Train covered by Strive Pro?
+export function trainCovered(pro: boolean): boolean {
+  return !pro;
 }
 
 // The tab the app opens on: a Pro member opens to train, a free player to

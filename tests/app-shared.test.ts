@@ -164,13 +164,13 @@ describe("the phone's build", () => {
   it("says why it asks for the camera and photos, and only what this app does with them", () => {
     const picker = app.plugins.find((p: unknown) => Array.isArray(p) && p[0] === "expo-image-picker")[1];
     expect(picker.cameraPermission).toBe(
-      "Strive Elite uses the camera for your start photo and your finish photo when you train, for your profile photo, and for your club photo.",
+      "Strive Soccer uses the camera for your start photo and your finish photo when you train, for your profile photo, and for your club photo.",
     );
-    expect(picker.photosPermission).toBe("Strive Elite opens your photo library so you can choose your profile photo or your club photo.");
+    expect(picker.photosPermission).toBe("Strive Soccer opens your photo library so you can choose your profile photo or your club photo.");
     // add-only: the training card (app/card.tsx, saved on every share) and
     // the picture of your week; the Photos plugin is handed the same words
     // so its own default can never take their place
-    const SAVE = "Strive Elite saves your training card and the picture of your week to your photo library when you share or save them.";
+    const SAVE = "Strive Soccer saves your training card and the picture of your week to your photo library when you share or save them.";
     expect(app.ios.infoPlist.NSPhotoLibraryAddUsageDescription).toBe(SAVE);
     const library = app.plugins.find((p: unknown) => Array.isArray(p) && p[0] === "expo-media-library")[1];
     expect(library.savePhotosPermission).toBe(SAVE);
@@ -179,8 +179,9 @@ describe("the phone's build", () => {
       expect(said).not.toMatch(/coach|clip|film|video|\u2014/i);
     }
     // the microphone sentence has to exist (the audio library is linked),
-    // and it is the first shell's own; this app never asks for it
-    expect(picker.microphonePermission).toBe(plistString("NSMicrophoneUsageDescription"));
+    // and it is the first shell's own sentence under the app's new name
+    // (Strive Soccer, Dec 1 2026); this app never asks for it
+    expect(picker.microphonePermission).toBe(plistString("NSMicrophoneUsageDescription")?.replace("Strive Elite", "Strive Soccer"));
   });
 
   it("never asks for the microphone, and only ever picks a still photo", () => {

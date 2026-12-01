@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {
   CARD_HANDLE,
@@ -1105,11 +1105,17 @@ describe("the week ring races the board, never the target", () => {
     expect(raceShare(5, null)).toBe(1);
     expect(raceShare(-3, b(10))).toBe(0);
   });
-  it("the set-up never asks for a target, in the app or on the website", () => {
-    const plan = code("mobile/app/week-plan.tsx");
-    expect(plan).not.toMatch(/How much will you train|stepTarget|TARGET_MIN|TARGET_MAX/);
-    expect(plan).toContain("Which days do you train?");
+  // Dec 1 2026 (Coach Yinka: "where to ask how many days they train needs
+  // to be dropped completely"): the app has no set-up screen at all, and a
+  // new free account gets the coaches' in-season target from the start.
+  it("the app never asks for a target or the days; a new account has the coaches' target", () => {
+    expect(existsSync("mobile/app/week-plan.tsx")).toBe(false);
+    expect(code("mobile/src/navigation.ts")).not.toContain('"week-plan"');
+    expect(code("mobile/app/(free)/my-week.tsx")).not.toContain("week-plan");
     expect(code("components/elite/TrackerQuiz.tsx")).not.toMatch(/stepTarget|TARGET_MIN|TARGET_MAX/);
+    const join = code("app/api/elite/auth/join/route.ts");
+    expect(join).toContain("recommendation(await getTargetTable().catch(() => []), DOOR_SEASON).minutes");
+    expect(join).toContain("target_minutes: target,");
   });
   it("no screen of the free app says the target as an amount still owed", () => {
     for (const f of ["mobile/app/(free)/my-week.tsx", "mobile/app/(free)/friends.tsx", "components/elite/MyWeek.tsx", "components/elite/FriendsFeed.tsx"]) {

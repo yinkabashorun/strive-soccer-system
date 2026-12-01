@@ -28,12 +28,12 @@ export const CLUB_INVITE_LINE = "Your club trains together here.";
 
 export function invitePreview(who: InvitePreviewFor, code: string | null): InvitePreview {
   if (who?.kind === "friend") {
-    return { title: `${who.first} invited you to Strive Elite`, head: `${who.first} invited you`, description: INVITE_LINE, code };
+    return { title: `${who.first} invited you to Strive Soccer`, head: `${who.first} invited you`, description: INVITE_LINE, code };
   }
   if (who?.kind === "club") {
-    return { title: `Join ${who.name} on Strive Elite`, head: `Join ${who.name}`, description: CLUB_INVITE_LINE, code };
+    return { title: `Join ${who.name} on Strive Soccer`, head: `Join ${who.name}`, description: CLUB_INVITE_LINE, code };
   }
-  return { title: "Join your friends on Strive Elite", head: "Join your friends", description: INVITE_LINE, code: null };
+  return { title: "Join your friends on Strive Soccer", head: "Join your friends", description: INVITE_LINE, code: null };
 }
 
 // The picture's address: the same code the link carries, nothing else.

@@ -78,9 +78,9 @@ describe("joining by code", () => {
   });
   it("the share sheet sends the link AND the code", () => {
     expect(clubShareFirstLines("Renegados FC")).toEqual([
-      "Join Renegados FC on Strive Elite. We're getting work in.",
-      "Renegados FC is on Strive Elite. You in?",
-      "We need you in Renegados FC. Get on Strive Elite.",
+      "Join Renegados FC on Strive Soccer. We're getting work in.",
+      "Renegados FC is on Strive Soccer. You in?",
+      "We need you in Renegados FC. Get on Strive Soccer.",
     ]);
     const text = clubShareText({ name: "Renegados FC", code: "ABCD2345", appUrl: "https://thestriveapp.com", day: "2026-11-28" });
     expect(clubShareFirstLines("Renegados FC").map((l) => `${l}\nClub code: ABCD2345\nhttps://thestriveapp.com/join?club=ABCD2345`)).toContain(text);

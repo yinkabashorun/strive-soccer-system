@@ -67,14 +67,14 @@ export function mustUpdate(build: unknown, version: AppVersion | null | undefine
 }
 
 // The update screen's words (mobile/src/UpdateGate.tsx).
-export const UPDATE_TITLE = "A new Strive Elite is ready";
+export const UPDATE_TITLE = "A new Strive Soccer is ready";
 export const UPDATE_BODY = "This version of the app is too old to work. Get the new one. Your training, your friends and your clubs are all still there.";
 export const UPDATE_BUTTON = "Get the new version";
-export const UPDATE_NO_LINK = "Open TestFlight or the App Store on this phone and update Strive Elite.";
+export const UPDATE_NO_LINK = "Open TestFlight or the App Store on this phone and update Strive Soccer.";
 
 // /join, for a teammate who taps an invite on an iPhone
 // (components/elite/GetTheApp.tsx).
-export const GET_APP_TITLE = "Strive Elite is an iPhone app";
+export const GET_APP_TITLE = "Strive Soccer is an iPhone app";
 export const GET_APP_BODY = "Get the app, tap Join free, and type this code when it asks. You go straight to your friends.";
 export const GET_APP_BODY_NO_CODE = "Get the app and tap Join free. Your training is timed in the app, and only timed training counts on the board.";
 export const GET_APP_BUTTON = "Get the app";

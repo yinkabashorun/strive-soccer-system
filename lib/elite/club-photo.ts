@@ -118,7 +118,7 @@ export const CLUB_PHOTO_WORDS = {
   reportSend: "Send it to the coaches",
   reportSent: "Sent to the coaches. Thank you.",
   // when something is in the way
-  cameraOff: "The camera is turned off for Strive Elite. Turn it on in Settings, or choose from your photos.",
+  cameraOff: "The camera is turned off for Strive Soccer. Turn it on in Settings, or choose from your photos.",
   cameraFailed: "The camera didn't open. Choose from your photos instead.",
   libraryFailed: "Your photos didn't open. Try again.",
   refused: AVATAR_MESSAGE,

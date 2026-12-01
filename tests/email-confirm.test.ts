@@ -228,7 +228,7 @@ describe("the words", () => {
     const body = CODE_EMAIL.body("123456");
     expect(body).toContain("123456");
     expect(body).toContain("It works for 15 minutes.");
-    expect(body).toContain("If you did not make a Strive Elite account, ignore this email.");
+    expect(body).toContain("If you did not make a Strive Soccer account, ignore this email.");
   });
 
   it("says when the next code can be sent", () => {

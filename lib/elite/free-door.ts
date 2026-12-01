@@ -13,11 +13,13 @@
 //   a real code   asks the way the website's link does: a teammate gets a
 //                 friend request to accept (072), a club's captain gets a
 //                 request to let the player in (073). Then the player goes
-//                 STRAIGHT to the free app: no quiz, no offer, no week
-//                 set-up. The quiz and the offer wait behind the one
-//                 upgrade card on Week (lib/elite/upgrade-card.ts).
-//   no code       exactly the path as it always was: the quiz, the offer,
-//                 the week's set-up, the free app.
+//                 STRAIGHT to the free app.
+//   no code       the same, since Dec 1 2026: every free account is in the
+//                 free app the moment it exists (lib/elite/free-intake.ts
+//                 freeStage), and the quiz and the offer wait behind the
+//                 Train tab's Strive Pro cover (lib/elite/upgrade-card.ts).
+//                 The door's screen is no longer on the way in; a code is
+//                 typed from Friends (app/friend/code.tsx) or Clubs.
 //
 // The server decides who skips (migration 090: one mark on the free
 // account's own row, written only in the same call that accepted a real
@@ -74,9 +76,9 @@ export function doorCodeFrom(raw: unknown): DoorCode | null {
 // the link never change, because the door reads the code out of the pasted
 // text (doorCodeFrom).
 export const FRIEND_SHARE_FIRST_LINES: readonly string[] = [
-  "Bet you can't outwork me this week. Get on Strive Elite.",
-  "Let's grind on Strive Elite.",
-  "I'm locked in on Strive Elite. You in?",
+  "Bet you can't outwork me this week. Get on Strive Soccer.",
+  "Let's grind on Strive Soccer.",
+  "I'm locked in on Strive Soccer. You in?",
 ];
 export function friendShareText(input: { code: string; link: string; day?: string }): string {
   const first = pickLine(FRIEND_SHARE_FIRST_LINES, `invite:${input.code}:${input.day ?? seedDay()}`);

@@ -342,12 +342,13 @@ export type AppFreeWeek = {
   board: BoardRow[];
   invite: string;
   inviteText?: string;
-  // What the one upgrade card on this screen is built from
-  // (lib/elite/upgrade-card.ts): the weakest area the drill bank trains,
-  // and the sessions a week the player's own answers give.
-  // quiz: this player came in by the door and has not rated their game
-  // yet, so the card opens the quiz first and the offer after it.
-  upgrade: { area: string | null; sessions: number; quiz?: boolean };
+  // What the cover on the Train tab is built from (lib/elite/upgrade-card.ts,
+  // the free app's one upgrade prompt, Dec 1 2026): the weakest area the
+  // drill bank trains, the sessions a week the player's own answers give,
+  // and Strive Pro's price from its one constant.
+  // quiz: this player has not rated their game yet, so the cover opens the
+  // quiz first and the offer after it.
+  upgrade: { area: string | null; sessions: number; quiz?: boolean; price?: string };
   // The Monday moment (lib/elite/week-recap.ts): last week in a few lines,
   // shown once a week at the top of Week. Absent or null: no card (a week
   // with nothing in it is never mentioned). Older builds ignore it.

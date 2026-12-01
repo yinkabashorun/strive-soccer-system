@@ -210,7 +210,6 @@ export default function RootLayout() {
               <Stack.Screen name="sign-in" options={{ animation: "fade" }} />
               <Stack.Screen name="join/[step]" />
               <Stack.Screen name="offer" options={{ animation: "fade" }} />
-              <Stack.Screen name="week-plan" />
               <Stack.Screen name="post" options={{ presentation: "fullScreenModal" }} />
               <Stack.Screen name="club/[id]/index" />
               <Stack.Screen name="club/[id]/manage" />

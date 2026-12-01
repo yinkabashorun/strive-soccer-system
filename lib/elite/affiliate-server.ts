@@ -90,9 +90,19 @@ export async function affiliateStatusFor(profileId: string): Promise<{ affiliate
 }
 
 // The code a checkout for this account carries: the account's own, when
-// its affiliate is still on.
+// its affiliate is still on. STRICT: a read that fails THROWS, so the
+// checkout refuses to open instead of quietly charging $29 to an account
+// the app just showed $26.10 (openProCheckout turns it into "try again").
 export async function checkoutCodeFor(profileId: string): Promise<string | null> {
-  return (await affiliateFor(profileId))?.code ?? null;
+  const admin = createServiceClient();
+  if (!admin) throw new Error("no database");
+  const { data, error } = await admin.from("elite_profiles").select("affiliate_code").eq("id", profileId).maybeSingle();
+  if (error) throw new Error(error.message);
+  const code = ((data as { affiliate_code: string | null } | null)?.affiliate_code as string | null) ?? null;
+  if (!code) return null;
+  const a = await admin.from("elite_affiliates").select("code, active").eq("code", code).maybeSingle();
+  if (a.error) throw new Error(a.error.message);
+  return (a.data as { active: boolean } | null)?.active ? code : null;
 }
 
 // Put a code on an account: the box beside Join, an affiliate's link at
@@ -110,8 +120,11 @@ export async function attachAffiliate(
   const affiliate = code ? await affiliateByCode(admin, code) : null;
   const [current, hasPaid] = await Promise.all([codeOnAccount(admin, profileId), hasPaidPro(admin, profileId)]);
   const refusal = attachRefusal({
-    affiliate: affiliate ? { code: affiliate.code, active: affiliate.active, profileId: affiliate.profile_id } : null,
+    affiliate: affiliate
+      ? { code: affiliate.code, active: affiliate.active, profileId: affiliate.profile_id, email: affiliate.email }
+      : null,
     profileId,
+    email,
     current,
     hasPaid,
   });
@@ -209,11 +222,52 @@ export async function affiliateCustomerFor(i: {
     if (existing) return existing;
     const made = await stripe().customers.create(
       { email: i.email, metadata },
-      { idempotencyKey: `strive-affiliate-customer-${i.profileId}` }
+      { idempotencyKey: `strive-affiliate-customer-${i.profileId}-${i.email.trim().toLowerCase()}` }
     );
     return made.id;
   } catch {
     return i.customerId;
+  }
+}
+
+// A subscription paid in a checkout opened BEFORE the account's code went
+// on (an old Safari tab, a parent's earlier link): the app now shows the
+// price with the code, so the subscription is given the same 10% coupon
+// and the code from its next month, and its customer the fp_uid tag.
+// Nothing changes on a subscription that already carries the code. Called
+// every time a Pro checkout is switched on (idempotent); never fails one.
+export async function matchSubscriptionToCode(i: {
+  profileId: string;
+  subscriptionId: string | null;
+  customerId: string | null;
+  checkoutCode: string | null;
+}): Promise<"matched" | "already" | "none" | "failed"> {
+  if (!i.subscriptionId || !isStripeConfigured()) return "none";
+  let code: string | null;
+  try {
+    code = await checkoutCodeFor(i.profileId);
+  } catch {
+    return "failed";
+  }
+  if (!code) return "none";
+  if (i.checkoutCode === code) return "already";
+  if (!(await ensureAffiliateCoupon())) return "failed";
+  try {
+    const sub = await stripe().subscriptions.retrieve(i.subscriptionId);
+    const meta = (sub.metadata ?? {}) as Record<string, string>;
+    if (meta.affiliate_code === code) return "already";
+    await stripe().subscriptions.update(i.subscriptionId, {
+      discounts: [{ coupon: AFFILIATE_COUPON_ID }],
+      metadata: { ...meta, affiliate_code: code, fp_uid: i.profileId },
+    });
+    if (i.customerId) {
+      await stripe()
+        .customers.update(i.customerId, { metadata: { fp_uid: i.profileId, profile_id: i.profileId, affiliate_code: code } })
+        .catch(() => undefined);
+    }
+    return "matched";
+  } catch {
+    return "failed";
   }
 }
 
@@ -222,10 +276,12 @@ export async function affiliateCustomerFor(i: {
 // and $0 for a month that cost them nothing (the 5-friends credit).
 export async function recordAffiliatePayment(inv: PaidInvoice): Promise<"recorded" | "skipped" | "failed"> {
   if (inv.plan !== PRO_PLAN || !inv.profileId || !/^[0-9a-f-]{36}$/i.test(inv.profileId)) return "skipped";
+  // only a month the subscription was charged WITH the code earns a
+  // commission: a $29 month paid before the code was matched earns nothing
+  const code = inv.code;
+  if (!code) return "skipped";
   const admin = createServiceClient();
   if (!admin) return "failed";
-  const code = await codeOnAccount(admin, inv.profileId);
-  if (!code) return "skipped";
   const { error } = await admin.from("elite_affiliate_payments").upsert(
     {
       invoice_id: inv.id,

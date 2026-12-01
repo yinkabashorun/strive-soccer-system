@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { MONTH_NAMES, cleanBirth, joinProblem, type JoinStep } from "@/lib/elite/tracker";
 import {
   PAYMENTS_OFF_MESSAGE,
-  PRO_AGREEMENT_POINTS,
+  proAgreementPoints,
   PRO_PAGE,
   PRO_PRICE_LINE,
   PRO_UNDER_13_LINE,
@@ -38,9 +38,12 @@ export function ProJoinForm({
   payments,
   today,
   years,
+  priceLine = PRO_PRICE_LINE,
 }: {
   configured: boolean;
   payments: boolean;
+  // the price with the code when the visit came through an affiliate's link
+  priceLine?: string;
   today: string; // NY date, YYYY-MM-DD
   years: number[];
 }) {
@@ -126,7 +129,7 @@ export function ProJoinForm({
   if (step === "age") {
     return (
       <Screen step="age" steps={STEPS} onBack={() => router.push(PRO_PAGE)} onSubmit={(e) => (e.preventDefault(), go("name"))}>
-        <p className="px-[22px] pt-[26px] text-[11px] font-semibold uppercase tracking-[0.24em] text-white/60">Strive Pro · {PRO_PRICE_LINE}</p>
+        <p className="px-[22px] pt-[26px] text-[11px] font-semibold uppercase tracking-[0.24em] text-white/60">Strive Pro · {priceLine}</p>
         <Question title="When was the player born?" line="Your first week is built around the answers you give after this." />
         {closed}
         <Wheel>
@@ -206,7 +209,7 @@ export function ProJoinForm({
       {closed}
       <div className="mt-6 space-y-3 px-[22px]">
         <ul className="space-y-2">
-          {PRO_AGREEMENT_POINTS.map((point) => (
+          {proAgreementPoints(priceLine).map((point) => (
             <li key={point} className="flex gap-2.5 text-[14px] leading-relaxed text-white/70">
               <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-bone" />
               {point}

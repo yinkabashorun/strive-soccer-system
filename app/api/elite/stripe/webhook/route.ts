@@ -92,7 +92,10 @@ export async function POST(req: Request) {
       // code, with its $7.25 (or $0 on a month that cost the player
       // nothing). Needs "invoice.paid" added to the webhook in Stripe.
       case "invoice.paid": {
-        await recordAffiliatePayment(paidInvoiceOf(event.data.object as unknown as Record<string, unknown>));
+        // a row that could not be written answers 500, so Stripe sends the
+        // event again (the row is keyed by invoice: never written twice)
+        const recorded = await recordAffiliatePayment(paidInvoiceOf(event.data.object as unknown as Record<string, unknown>));
+        if (recorded === "failed") throw new Error("affiliate payment not recorded");
         break;
       }
       default:

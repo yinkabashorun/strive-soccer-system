@@ -371,9 +371,10 @@ commit.
       sign-up, a payout method); build 18 for the code box in the app.
       DONE Dec 1: FIRSTPROMOTER_ACCOUNT_ID (x8s45y3d, set by me) and
       FIRSTPROMOTER_API_KEY (a new v2 key, Full access, Sensitive, set by
-      him) are in Vercel Production and he redeployed. Nothing calls
-      FirstPromoter until the dev branch is merged. STILL MINE: check the
-      track/signup endpoint and headers against his account before the merge.
+      him) are in Vercel Production and he redeployed. The request shape
+      was checked against FirstPromoter's v2 docs (through search). STILL
+      MINE: read the server log after the first real sign-up with a code
+      (a refused call logs "[firstpromoter] track/signup <status>").
 ### RECORD (chronological)
 
 - [x] CHECKED Sept 26 2026 via direct DB query: 3 of 4 real players
@@ -4569,6 +4570,41 @@ commit.
 - [x] DECIDED Dec 1 2026, THE AFFILIATE PROGRAM (Coach Yinka: "all 3, give them 25% of every payment month by month. ready made tool"; then on the two open calls: "1. it should be every month they stay but systemized so they are unable to stack codes 2. they get 25% of the full 29"). WHO: coaches, creators and parents, 18 and older (a minor is never paid cash). THE TOOL: FirstPromoter (server-side tracking, a Stripe integration, payouts), my recommendation; his account. THE PLAYER: 10% off Strive Pro EVERY MONTH THEY STAY ($26.10 at today's price), from one 10% Stripe coupon that lasts forever, added by our server at checkout; no promo-code box on Stripe's page. NO STACKING, HOW IT IS HELD (my design, his to change): one affiliate code per account, set once and never changed after the first payment (held by the database once the migration is applied); the checkout carries exactly one discount; an affiliate's own code never works on their own account; a second code typed later says the account already has one. NOT A CODE, so it still applies: the free month earned by 5 friends (a credit). THE AFFILIATE: 25% OF THE FULL $29 = $7.25 for every month the player pays, not 25% of the $26.10 actually paid; set in FirstPromoter as a fixed $7.25 per payment (a percentage there would be read off the discounted amount). TO CHECK ON HIS ACCOUNT before launch: whether FirstPromoter pays a fixed commission on a month that cost the player $0 (the 5-friends free month); my default, his to change, is no commission on a month nobody paid. A player who leaves and comes back keeps the code on the account, so the 10% and the affiliate's $7.25 resume (my default). HOW THE CODE GETS ON THE ACCOUNT: the link on the website and the link that opens the app both carry it; an install from the App Store loses it, so the affiliate's page shows the code big with Copy, and the Train tab carries "Have a code? Get 10% off" next to Join until the first payment; a coach can add one by hand. KEPT IN MIND: "Coach Mike's code is on. 10% off Strive Pro." when entered, "$29" struck and "$26.10 a month with Coach Mike's code" on the Train tab, the offer and the parent page, "Join for $26.10 a month"; no notification (notices never sell; volume is his word). NOTHING BUILT; no migration written or applied; no player data touched.
 
 - [x] BUILT Dec 1 2026, ON THE DEV BRANCH, NOT ON MAIN, THE AFFILIATE PROGRAM (Coach Yinka: "Database change approved: store the affiliate code on each account and lock it so codes can't stack. Build the affiliate system now ... leave the FirstPromoter calls behind a clean switch ... Commission is a fixed $7.25 per payment. Don't merge to main without my OK."). MIGRATION 099 APPLIED TO PROD on his approval, in three calls, verified: elite_affiliates and elite_affiliate_payments (row security on, one coach-read policy each), elite_profiles.affiliate_code / affiliate_at / affiliate_via with shape checks and an index, and THE LOCK, a trigger that refuses any change to a code already on an account from ANY caller, the server included (proven live in a transaction rolled back on purpose: a second code refused; 0 profiles carry a code, 13 profiles, 0 affiliates). THE RULES, lib/elite/affiliate.ts (+ affiliate-checkout.ts, no imports, for pro.ts, the middleware and the app): 10% off = $26.10 from the one price constant; one code per account, only before the account's first Strive Pro payment, never the affiliate's own, never an unknown or switched-off code; commission a fixed $7.25 (AFFILIATE_COMMISSION_CENTS 725) on a paid month, $0 on a month that cost the player nothing. THE CHECKOUT: openProCheckout (the one path for the app, the website and the parent's page) reads the account's code and adds exactly one discount, the Stripe coupon "strive-affiliate-10" (10% off, duration forever, made on first use), plus affiliate_code and fp_uid on the session and the subscription; no allow_promotion_codes anywhere in Strive Pro; a code whose coupon cannot be made stops the checkout (nobody shown $26.10 is charged $29). THE RECORD: the webhook's invoice.paid writes one elite_affiliate_payments row per invoice of an account with a code (needs invoice.paid added to the webhook in Stripe, his). SCREENS: the iPhone Train tab's lock and the offer carry "Have a code? Get 10% off" (the phone's own text box, so the keyboard never covers a button; POST /api/app/affiliate), and once a code is on: $29 a month struck, "$26.10 a month with Coach Mike's code", "Coach Mike's code is on. 10% off Strive Pro, every month you stay.", "Join for $26.10 a month"; the offer's small print says the same number; the parent's page shows the struck price and the price with the code; the free week sends the discounted price so builds through 17 show $26.10 on their Join button too (the box itself needs build 18). THE AFFILIATE'S PAGE /a/CODE and /a?fpr=CODE (FirstPromoter's link shape): "<Name> sent you", "10% off Strive Pro, every month you stay.", the code big with Copy, "In the app, type it on the Train tab, next to Join.", Get the app, Join free on the web; the middleware keeps the code in a cookie (60 days) and the website's free and Strive Pro sign-ups put it on the new account. NOT a universal link, ON PURPOSE: builds through 17 would open the app and lose the code. /coach/affiliates (nav "Affiliates"): add an affiliate (code, name players see, coach / creator / parent, optional email which blocks their own use), switch off, add a code to an account by email, players, paying now, paid months, earned at $7.25, and whether FirstPromoter is on. FIRSTPROMOTER, lib/elite/firstpromoter.ts: OFF until FIRSTPROMOTER_API_KEY and FIRSTPROMOTER_ACCOUNT_ID are both set; on, it is told each signup with a code (POST /api/v2/track/signup, ref_id = the code); its endpoint and headers are FROM MEMORY and must be checked against his account's API page before switching on. CHECKS: tests/affiliate.test.ts (27) and tests/affiliate-e2e.test.ts (7, the real server code against an in-memory database that plays the 099 lock); 2,723 site tests, 166 app tests, both builds green (verify-as-ci); the Train tab, a wrong code and the offer seen in the phone-size preview. FLAGGED, not changed: app/api/elite/stripe/checkout (the old COACHING checkout by Price IDs, linked from nothing) still sets allow_promotion_codes: true; it is not Strive Pro and carries no affiliate code. The friend-code row on Friends does not take affiliate codes (the box beside Join does). No player data touched.
+
+- [x] CHECKED + FIXED Dec 1 2026, THE AFFILIATE PROGRAM BEFORE THE MERGE (Coach
+      Yinka: "do your checks, and before you merge make sure all the
+      adjustments we made in the app and websites are complete and will fit
+      in beautifully"). FIRSTPROMOTER: its v2 docs (read through search;
+      docs.firstpromoter.com is blocked here) match what was built:
+      POST https://api.firstpromoter.com/api/v2/track/signup, "Authorization:
+      Bearer <key>" and "Account-ID", body email, uid, ref_id; the new v2 key
+      was the right pick (legacy is v1, X-API-KEY). The one-time form to test
+      his key live failed (this session is too long to save a key), so the
+      live check is the first real sign-up with a code; a refused call now
+      logs its status (never the key). FOUND AND FIXED, from the docs and an
+      independent review of everything going to main: (1) FirstPromoter
+      credits a Stripe payment by the CUSTOMER's fp_uid or email, and the
+      checkout tagged only the session, so a parent paying from the parent
+      link would never have been credited: every checkout with a code now
+      makes, finds or tags the Stripe customer (affiliateCustomerFor); (2) a
+      $29 checkout opened before the code went on (an old Safari tab) and
+      paid after: the subscription now gets the 10% coupon and the code from
+      its next month (matchSubscriptionToCode, on every Pro activation), and
+      a commission is booked only on a month the subscription was charged
+      WITH the code (the code is read off the invoice, not the account); (3)
+      a failed database read opened a $29 checkout for an account with a
+      code: it now refuses with "try again"; (4) the "Keep Strive Pro" card,
+      the Account page, and /pro/join plus its agreement line showed $29 to a
+      player with a code: they show $26.10 now; (5) an affiliate added before
+      having an account could use their own code: refused by email too; (6)
+      /a/%E0 crashed the middleware: a malformed address is no code; (7) the
+      5-friends free month credited $29 on a $26.10 subscription: one month
+      at the price paid; (8) a commission row that fails to write answers
+      Stripe 500 so it is sent again; (9) the Privacy Policy still said a
+      club's county is visible: now the club it is matched with sees its name
+      and time per player. KNOWN, not changed: with a code the parent's
+      checkout uses the account's Stripe customer, so receipts go to that
+      customer's email. 2,731 site and 166 app tests, both builds green.
 
 ## Skills (use them without being asked)
 

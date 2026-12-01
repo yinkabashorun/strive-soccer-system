@@ -119,14 +119,19 @@ export const ATTACH_ERRORS: Record<AttachRefusal, string> = {
 // the code the account already carries (the database is the lock; this is
 // the answer the person reads). The same code again is not a second code.
 export function attachRefusal(i: {
-  affiliate: { code: string; active: boolean; profileId: string | null } | null;
+  affiliate: { code: string; active: boolean; profileId: string | null; email?: string | null } | null;
   profileId: string;
+  // the account's own email: an affiliate added before they had an account
+  // is still recognised as themselves
+  email?: string | null;
   current: string | null;
   hasPaid: boolean;
 }): AttachRefusal | "same" | null {
   if (!i.affiliate || !i.affiliate.active) return "not_found";
   if (i.current) return i.current === i.affiliate.code ? "same" : "has_code";
   if (i.affiliate.profileId && i.affiliate.profileId === i.profileId) return "own";
+  const mine = i.email?.trim().toLowerCase();
+  if (mine && i.affiliate.email && i.affiliate.email.trim().toLowerCase() === mine) return "own";
   if (i.hasPaid) return "paid";
   return null;
 }
@@ -155,6 +160,10 @@ export type PaidInvoice = {
   paidAt: number | null;
   plan: string | null;
   profileId: string | null;
+  // the code the subscription itself carries (its metadata, put there by
+  // the checkout or by matchSubscriptionToCode): a commission is only ever
+  // booked on a month that was really charged with the code's 10%
+  code: string | null;
 };
 
 // What an invoice.paid event carries, across Stripe API versions: the
@@ -171,6 +180,7 @@ export function paidInvoiceOf(inv: Record<string, unknown>): PaidInvoice {
     paidAt: transitions?.paid_at ?? null,
     plan: meta.plan ?? null,
     profileId: meta.profile_id ?? null,
+    code: cleanAffiliateCode(meta.affiliate_code),
   };
 }
 

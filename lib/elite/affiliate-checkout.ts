@@ -22,7 +22,16 @@ export const AFFILIATE_COOKIE_DAYS = 60;
 export function affiliateCodeInPath(path: string, fpr: string | null): string | null {
   if (path === "/a") return cleanAffiliateCode(fpr);
   const m = /^\/a\/([^/]+)\/?$/.exec(path);
-  return m ? cleanAffiliateCode(decodeURIComponent(m[1])) : null;
+  return m ? cleanAffiliateCode(safeDecode(m[1])) : null;
+}
+
+// a malformed address (/a/%E0) is no code, never an error
+export function safeDecode(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return "";
+  }
 }
 
 // the one Stripe coupon every code uses (10% off, forever; made once, on

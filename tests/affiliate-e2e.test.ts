@@ -58,6 +58,9 @@ class Query {
       rows.push({ ...this.payload });
       return { data: [this.payload], error: null };
     }
+    if (failProfileRead && this.table === "elite_profiles" && this.op === "select") {
+      return { data: null, error: { message: "connection reset" } };
+    }
     const hit = rows.filter((r) => this.filters.every((f) => f(r)));
     if (this.op === "update") {
       for (const r of hit) {
@@ -77,6 +80,8 @@ const fake = { from: (t: string) => new Query(t) };
 const sessions: Row[] = [];
 const coupons: Row[] = [];
 const customers: Row[] = [];
+const subs: Record<string, Row> = {};
+let failProfileRead = false;
 vi.mock("@/lib/elite/supabase/server", () => ({ createServiceClient: () => fake, createClient: () => fake }));
 vi.mock("next/headers", () => ({ cookies: () => ({ get: () => undefined }) }));
 vi.mock("@/lib/stripe", () => ({
@@ -92,6 +97,10 @@ vi.mock("@/lib/stripe", () => ({
         coupons.push(c);
         return c;
       },
+    },
+    subscriptions: {
+      retrieve: async (id: string) => subs[id],
+      update: async (id: string, c: Row) => Object.assign(subs[id], c),
     },
     customers: {
       search: async ({ query }: { query: string }) => {
@@ -129,6 +138,8 @@ beforeEach(() => {
   sessions.length = 0;
   coupons.length = 0;
   customers.length = 0;
+  failProfileRead = false;
+  for (const k of Object.keys(subs)) delete subs[k];
   db = {
     elite_affiliates: [
       { code: "MIKE", name: "Coach Mike", kind: "coach", email: "mike@x.com", profile_id: MIKE_OWN, active: true, created_at: "2026-12-01" },
@@ -235,13 +246,15 @@ describe("every paid month is recorded once, with $7.25 or $0", () => {
   it("records each invoice once; a free month earns nothing; an account with no code is skipped", async () => {
     const { attachAffiliate, recordAffiliatePayment } = await import("@/lib/elite/affiliate-server");
     await attachAffiliate(P1, "MIKE", "typed");
-    const paid = { id: "in_1", amountPaid: 2610, paidAt: 1_800_000_000, plan: "pro", profileId: P1 };
+    const paid = { id: "in_1", amountPaid: 2610, paidAt: 1_800_000_000, plan: "pro", profileId: P1, code: "MIKE" as string | null };
     expect(await recordAffiliatePayment(paid)).toBe("recorded");
     expect(await recordAffiliatePayment(paid)).toBe("recorded");
     expect(await recordAffiliatePayment({ ...paid, id: "in_2", amountPaid: 0 })).toBe("recorded");
     expect(db.elite_affiliate_payments).toHaveLength(2);
     expect(db.elite_affiliate_payments.map((r) => r.commission_cents)).toEqual([725, 0]);
-    expect(await recordAffiliatePayment({ ...paid, id: "in_3", profileId: P2 })).toBe("skipped");
+    // a month the subscription was charged WITHOUT the code earns nothing,
+    // whatever the account carries now
+    expect(await recordAffiliatePayment({ ...paid, id: "in_3", code: null })).toBe("skipped");
     expect(await recordAffiliatePayment({ ...paid, id: "in_4", plan: "elite" })).toBe("skipped");
   });
 });
@@ -255,5 +268,39 @@ describe("what the screens are told", () => {
     expect(on.codeBox).toBe(false);
     expect(on.affiliate?.price).toBe("$26.10 a month with Coach Mike's code");
     expect(await affiliateStatusFor(P2)).toEqual({ affiliate: null, codeBox: false });
+  });
+});
+
+describe("the review's fixes", () => {
+  it("a read that fails never opens a $29 checkout for an account with a code", async () => {
+    const { attachAffiliate } = await import("@/lib/elite/affiliate-server");
+    const { openProCheckout } = await import("@/lib/elite/pro-server");
+    await attachAffiliate(P1, "MIKE", "typed");
+    failProfileRead = true;
+    const res = await openProCheckout({ profileId: P1, playerId: "player-1", email: "p1@x.com" });
+    expect(res).toMatchObject({ ok: false, status: 502 });
+    expect(sessions).toHaveLength(0);
+  });
+
+  it("a $29 checkout paid after the code went on gets the 10% and the code from its next month", async () => {
+    const { attachAffiliate, matchSubscriptionToCode } = await import("@/lib/elite/affiliate-server");
+    subs.sub_1 = { id: "sub_1", metadata: { plan: "pro", profile_id: P1 } };
+    await attachAffiliate(P1, "MIKE", "typed");
+    expect(await matchSubscriptionToCode({ profileId: P1, subscriptionId: "sub_1", customerId: null, checkoutCode: null })).toBe("matched");
+    expect(subs.sub_1.discounts).toEqual([{ coupon: "strive-affiliate-10" }]);
+    expect(subs.sub_1.metadata).toMatchObject({ plan: "pro", affiliate_code: "MIKE", fp_uid: P1 });
+    // switched on again (webhook and the return page): nothing more happens
+    expect(await matchSubscriptionToCode({ profileId: P1, subscriptionId: "sub_1", customerId: null, checkoutCode: null })).toBe("already");
+    expect(await matchSubscriptionToCode({ profileId: P1, subscriptionId: "sub_1", customerId: null, checkoutCode: "MIKE" })).toBe("already");
+    // no code on the account: nothing touched
+    subs.sub_2 = { id: "sub_2", metadata: {} };
+    expect(await matchSubscriptionToCode({ profileId: P2, subscriptionId: "sub_2", customerId: null, checkoutCode: null })).toBe("none");
+    expect(subs.sub_2.discounts).toBeUndefined();
+  });
+
+  it("an affiliate added before having an account is still refused their own code, by email", async () => {
+    const { attachAffiliate } = await import("@/lib/elite/affiliate-server");
+    db.elite_affiliates[0].profile_id = null;
+    expect(await attachAffiliate(MIKE_OWN, "MIKE", "typed", "Mike@X.com")).toMatchObject({ ok: false, reason: "own" });
   });
 });

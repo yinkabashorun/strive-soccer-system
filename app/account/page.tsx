@@ -17,6 +17,7 @@ import { FREE_SETTINGS, FREE_WEEK } from "@/lib/elite/tracker";
 import { hasRunningSubscription, memberTier } from "@/lib/elite/pro-server";
 import { isPro } from "@/lib/elite/tiers";
 import { PRO_PRICE_LINE } from "@/lib/elite/pro";
+import { affiliateFor } from "@/lib/elite/affiliate-server";
 import { CancelProForm } from "@/components/elite/CancelProForm";
 
 export const metadata = { title: "Account · Strive Soccer" };
@@ -45,6 +46,8 @@ export default async function AccountPage() {
   // cancelled here too.
   const pro = isMember && !viewer.demo && viewer.playerId ? isPro(await memberTier(viewer.playerId)) : false;
   const canCancelPro = pro && (await hasRunningSubscription(viewer.profile.id));
+  // with an affiliate's code the membership is $26.10 a month
+  const proPrice = pro ? ((await affiliateFor(viewer.profile.id).catch(() => null))?.price ?? PRO_PRICE_LINE) : PRO_PRICE_LINE;
   // What we may tell this member about, and when the one reminder comes
   // (088). Nothing to show before the migration is applied.
   const notices = isMember && !viewer.demo ? await loadNoticePrefs(viewer).catch(() => NO_NOTICE_PREFS) : NO_NOTICE_PREFS;
@@ -80,7 +83,7 @@ export default async function AccountPage() {
         {pro && (
           <Group title="Strive Pro">
             <div className="p-4">
-              <span className="block text-[15px] font-semibold text-bone">{PRO_PRICE_LINE}</span>
+              <span className="block text-[15px] font-semibold text-bone">{proPrice}</span>
               <span className="mt-0.5 block text-sm text-white/60">
                 {canCancelPro ? "Your membership is on." : "No membership running."}
               </span>

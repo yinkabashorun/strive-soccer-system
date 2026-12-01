@@ -173,6 +173,7 @@ describe("the commission: a fixed $7.25 for every month the player pays", () => 
       paidAt: 100,
       plan: "pro",
       profileId: meta.profile_id,
+      code: null,
     });
     expect(paidInvoiceOf({ id: "in_2", amount_paid: 0, parent: { subscription_details: { metadata: meta } } })).toMatchObject({ amountPaid: 0, plan: "pro" });
     expect(paidInvoiceOf({ id: "in_3", amount_paid: 500 })).toMatchObject({ plan: null, profileId: null });
@@ -264,5 +265,28 @@ describe("the webhook records every paid month", () => {
     const route = read("app/api/elite/stripe/webhook/route.ts");
     expect(route).toMatch(/case "invoice\.paid"/);
     expect(route).toMatch(/recordAffiliatePayment\(paidInvoiceOf/);
+  });
+});
+
+describe("the review's fixes, pure", () => {
+  it("a malformed /a/ address is no code, never an error", async () => {
+    const { affiliateCodeInPath, safeDecode } = await import("@/lib/elite/affiliate-checkout");
+    expect(() => affiliateCodeInPath("/a/%E0", null)).not.toThrow();
+    expect(affiliateCodeInPath("/a/%E0", null)).toBeNull();
+    expect(safeDecode("%E0")).toBe("");
+    expect(affiliateCodeInPath("/a/mike", null)).toBe("MIKE");
+  });
+
+  it("a paid invoice carries the subscription's own code", async () => {
+    const { paidInvoiceOf } = await import("@/lib/elite/affiliate");
+    const inv = paidInvoiceOf({ id: "in_1", amount_paid: 2610, parent: { subscription_details: { metadata: { plan: "pro", profile_id: "x", affiliate_code: "mike" } } } });
+    expect(inv.code).toBe("MIKE");
+    expect(paidInvoiceOf({ id: "in_2", amount_paid: 2900, subscription_details: { metadata: { plan: "pro" } } }).code).toBeNull();
+  });
+
+  it("the agreement states the price with the code when there is one", async () => {
+    const { proAgreementPoints, PRO_AGREEMENT_POINTS } = await import("@/lib/elite/pro");
+    expect(proAgreementPoints("$26.10 a month").join(" ")).toContain("Strive Pro is $26.10 a month, charged every month");
+    expect(PRO_AGREEMENT_POINTS.join(" ")).toContain("$29 a month");
   });
 });

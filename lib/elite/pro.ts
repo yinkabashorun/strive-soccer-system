@@ -79,12 +79,17 @@ export const PRO_UNDER_18_LINE = "Under 18? A parent or guardian should review t
 // What the agreement covers, above the two boxes. Written so it reads
 // right to a player or a parent. The second line is the Privacy Policy's
 // own wording (the members' agreement uses it, lib/elite/legal.ts).
-export const PRO_AGREEMENT_POINTS: string[] = [
-  "We store the player's profile, quiz answers and training to build each week.",
-  "Some of that information is handled by the service providers named in the Privacy Policy, including automated tools that help our coaches prepare training plans. Payments are handled by Stripe.",
-  `Strive Pro is ${PRO_PRICE_LINE}, charged every month until you cancel. Cancel anytime from Account.`,
-  "We text the number you give us about training. Message and data rates may apply. Reply STOP to any text to end them.",
-];
+// priceLine: "$26.10 a month" when the sign-up came through an
+// affiliate's link, so what is agreed to is what is charged
+export function proAgreementPoints(priceLine: string = PRO_PRICE_LINE): string[] {
+  return [
+    "We store the player's profile, quiz answers and training to build each week.",
+    "Some of that information is handled by the service providers named in the Privacy Policy, including automated tools that help our coaches prepare training plans. Payments are handled by Stripe.",
+    `Strive Pro is ${priceLine}, charged every month until you cancel. Cancel anytime from Account.`,
+    "We text the number you give us about training. Message and data rates may apply. Reply STOP to any text to end them.",
+  ];
+}
+export const PRO_AGREEMENT_POINTS: string[] = proAgreementPoints();
 
 // ---- Checkout -------------------------------------------------------------
 

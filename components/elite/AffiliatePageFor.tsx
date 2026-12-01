@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { AffiliateLanding } from "./AffiliateLanding";
 import { AFFILIATE_LANDING_MISSING, affiliateLanding, cleanAffiliateCode } from "@/lib/elite/affiliate";
+import { safeDecode } from "@/lib/elite/affiliate-checkout";
 import { affiliateLive } from "@/lib/elite/affiliate-server";
 import { getAppVersion } from "@/lib/elite/tracker-server";
 
 // The page behind an affiliate's link, /a/CODE and /a?fpr=CODE (server).
 export async function AffiliatePageFor({ raw }: { raw: unknown }) {
-  const code = cleanAffiliateCode(typeof raw === "string" ? decodeURIComponent(raw) : raw);
+  const code = cleanAffiliateCode(typeof raw === "string" ? safeDecode(raw) : raw);
   const affiliate = code ? await affiliateLive(code).catch(() => null) : null;
   if (!affiliate) {
     return (

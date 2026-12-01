@@ -1,18 +1,18 @@
-# Submitting Strive Elite to the App Store: the sheet
+# Submitting Strive Soccer to the App Store: the sheet
 
-Written Nov 29 2026 for build 12 (Coach Yinka: "after this lets submit to
-the app store"). App Store Connect is his (or his Chrome assistant's): this
+Written Nov 29 2026 for build 12; UPDATED Dec 1 2026 for BUILD 18 (main
+98bdb5f, Coach Yinka: "I'm ready to submit it"). App Store Connect is his (or his Chrome assistant's): this
 session cannot open it. Every field is pasted from `listing.md`; this sheet
 gives the ORDER and says what is his.
 
 ## Before submitting (in this order)
 
-1. Build 12 shows in App Store Connect, TestFlight tab (Apple emails when it
+1. Build 18 shows in App Store Connect, TestFlight tab (Apple emails when it
    has processed, usually 5 to 30 minutes after the upload).
-2. Install build 12 and do the short check: post a training (start photo,
+2. Install build 18 and do the short check: post a training (start photo,
    wait a minute, finish photo, Share to feed), the moment after the post,
-   the feed opening, a club photo. Anything wrong: stop, tell me, build 13.
-3. Two reviewer logins, made in build 12 with two spare emails (never a
+   the feed opening, a club photo. Anything wrong: stop, tell me, build 19.
+3. Two reviewer logins, made in build 18 with two spare emails (never a
    family's):
    - a FREE player (Join free), with a photo and a username set;
    - a STRIVE PRO player, with a photo, a username and a live week. On his
@@ -46,20 +46,22 @@ App record "STRIVE SOCCER", bundle ID com.strivesoccer.elite.
 - The data types from `listing.md`, "App privacy answers". Tracking: No.
 
 **Version 1.0, iOS App** (the version page)
-- Screenshots, 6.9-inch display, in this order (files from the simulator run
-  on the merged commit 15d384b, 1320 x 2868):
-  1. 47-train.png (Train, today's session)
-  2. 13-session-drill.png (a drill in the session)
-  3. 48-train-friends.png (Friends)
-  4. session-card.png (the training card)
-  5. 38-club.png (a club and its matchup)
-  6. 52-player.png (a friend's profile)
-  7. 49-train-week.png (Your week, the friends board)
-  8. 14b-courses.png (Courses)
-  9. 14-week.png (the week's sessions)
+- Screenshots, 6.9-inch display, in this order (the `store/` folder on the
+  `app-screens` branch, simulator run on 856cf8d, whose app code is the same
+  as build 18's; 1320 x 2868):
+  1. 48-train-friends.png (Friends)
+  2. session-card.png (the training card)
+  3. 47-train.png (Train, today's session)
+  4. 13-session-drill.png (a drill in the session)
+  5. 49-train-week.png (Your week, the friends board)
+  6. 38-club.png (a club and its matchup)
+  7. 52-player.png (a friend's profile)
+  Left out on purpose: 14b-courses.png and 14-week.png show the coaching
+  members' four-tab bar (Home, Week, Courses, You), not the five tabs every
+  new player sees.
   Smaller iPhone sizes are made by Apple from these.
 - Promotional text, description, keywords, support URL: `listing.md`.
-- Build: select build 12.
+- Build: select build 18.
 - Copyright: "2026 " and the legal name on the Apple account.
 - App Review Information:
   - Sign-in required: Yes. The two logins from step 3.
@@ -72,11 +74,10 @@ Then "Add for Review", then "Submit for Review".
 
 ## What can come back, and the answer ready for each
 
-- 3.1.1, the web checkout: "Start Strive Pro" opens our website's checkout
-  in Safari's sheet inside the app. Apple's current 3.1.1(a) lets an app on
+- 3.1.1, the web checkout: "Join" on the Train tab and "Start Strive Pro"
+  open our website's checkout in Safari. Apple's current 3.1.1(a) lets an app on
   the United States storefront show buttons and links to an outside
-  purchase. If review objects to the sheet, the fix is one line (open it in
-  Safari instead, build 13). If review objects to the offer itself, the
+  purchase.  If review objects to the offer itself, the
   fallback decided Nov 25 is to take the offer out of the iPhone app.
 - 3.2, "an app for one business": the free app works for any player with no
   membership; the reply says so.

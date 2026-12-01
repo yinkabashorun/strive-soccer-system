@@ -25,7 +25,7 @@ import { confirmFriend } from "./tracker-actions";
 import { askToJoinByCode } from "./club-app-server";
 import { markQuizLater, type StoredIntake } from "./free-intake-server";
 import { requestSentLine } from "./tracker";
-import { DOOR_NOT_A_CODE, DOOR_NO_MATCH, DOOR_OWN_CODE, doorCodeFrom, type DoorAnswer } from "./free-door";
+import { DOOR_NOT_A_CODE, DOOR_NO_MATCH, DOOR_OWN_CODE, doorCodeFrom, referralOpen, type DoorAnswer } from "./free-door";
 
 const OFFLINE = "We could not reach the server. Try again in a minute.";
 
@@ -78,7 +78,12 @@ export async function enterDoorCode(input: {
   // already let in by an earlier code): this code is how they came in. A
   // player who is in the free app and opens a teammate's invite link
   // (lib/elite/friend-link.ts) is adding a friend, not being brought in.
-  const fresh = !input.intake?.answers && !input.tracker.quiz_done_at && input.intake?.later !== true;
+  // Or still in their first days (referralOpen): a player who joined in
+  // the app after installing it from a friend's link types that friend's
+  // code from Friends, and the friend counts.
+  const fresh =
+    (!input.intake?.answers && !input.tracker.quiz_done_at && input.intake?.later !== true) ||
+    referralOpen(input.tracker.created_at, Date.now());
   if (fresh && answer.friendId && !input.tracker.referred_by) {
     await admin
       .from("elite_trackers")

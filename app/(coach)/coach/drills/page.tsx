@@ -4,7 +4,7 @@ import { SessionTemplates } from "@/components/elite/SessionTemplates";
 import { CourseEditor } from "@/components/elite/CourseEditor";
 import { sessionsFor } from "@/lib/elite/training";
 
-export const metadata = { title: "Drill bank · Strive Elite" };
+export const metadata = { title: "Drill bank · Strive Soccer" };
 
 // The coach's drill bank: the complete set of drills the AI may prescribe,
 // the courses built from it (041), plus the hand-built few-yards

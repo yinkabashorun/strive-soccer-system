@@ -8,7 +8,7 @@ import { FREE_WEEK, RANKING_MIN_MEMBERS, type RankingRow } from "@/lib/elite/tra
 import { Crest } from "@/components/elite/FreeAvatar";
 import { FreeTopBar } from "@/components/elite/FreeTopBar";
 
-export const metadata = { title: "Top clubs · Strive Elite" };
+export const metadata = { title: "Top clubs · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // Top clubs (the mock, screen 8): every club of three or more across the

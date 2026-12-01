@@ -47,6 +47,8 @@ export const NOTICE_KINDS = [
   "friend_passed",
   "props",
   "squad_pass",
+  "pro_month_end",
+  "squad_clock",
   "club_plan",
   "club_champs",
 ] as const;
@@ -71,6 +73,8 @@ export const KIND_TOPIC: Record<NoticeKind, NoticeTopic> = {
   friend_passed: "friends",
   props: "friends",
   squad_pass: "friends",
+  pro_month_end: "week",
+  squad_clock: "friends",
   club_plan: "clubs",
   club_champs: "clubs",
 };
@@ -99,6 +103,10 @@ const CHANNELS: Record<NoticeKind, { push: boolean; bell: boolean }> = {
   friend_passed: { push: true, bell: false },
   props: { push: true, bell: false },
   squad_pass: { push: true, bell: false },
+  // Coach Yinka Dec 1 2026: when the free month ends, ask once if they want
+  // to keep it. One push per earned month, never more.
+  pro_month_end: { push: true, bell: false },
+  squad_clock: { push: true, bell: false },
   club_plan: { push: true, bell: false },
   club_champs: { push: true, bell: false },
 };
@@ -452,9 +460,67 @@ export function propsNotice(input: { first: string; postId: string }): Notice {
 export function squadPassNotice(input: { number: number }): Notice {
   return make("squad_pass", {
     title: "You earned a month of Strive Pro",
-    body: "Three teammates trained. Start it when you're ready.",
+    body: "Five friends trained in 5 days. Start it when you're ready.",
     path: "/log",
     key: `squad_pass:${input.number}`,
+  });
+}
+
+// THE 5 DAYS ARE RUNNING OUT (Coach Yinka Dec 1 2026: "yes add those
+// notifications"). At most two per round, a day out and three hours out,
+// only while the player is still short of five (squad-pass-server.ts
+// remindSquadRounds). It says where they stand and what is left to get,
+// never what they missed. A player who pays hears "your next month free".
+export function squadClockNotice(input: {
+  clock: string; // "23 hours left", from squadClockLine
+  got: number;
+  need: number;
+  paying: boolean;
+  roundStart: string;
+  stage: "day" | "last";
+}): Notice {
+  const one = input.need === 1;
+  const more = one ? "1 more friend who posts a timed training" : `${input.need} more friends who post a timed training`;
+  const verb = input.paying
+    ? `${one ? "makes" : "make"} your next month free`
+    : `${one ? "earns" : "earn"} you a month of Strive Pro`;
+  return make("squad_clock", {
+    title: `${input.clock.charAt(0).toUpperCase()}${input.clock.slice(1)} on your 5 days`,
+    body: `You're at ${input.got} of 5. ${more.charAt(0).toUpperCase()}${more.slice(1)} ${verb}.`,
+    path: "/log",
+    key: `squad_clock:${input.roundStart}:${input.stage}`,
+    collapse: "squad_clock",
+  });
+}
+
+// THE 5 DAYS STARTED (Dec 1 2026, Coach Yinka: "the last thing we want is
+// people saying we scammed them"): the first friend of a round to post a
+// timed training starts the clock, so the player is told the moment it
+// starts, with the deadline in words. Once per round (the friend's count is
+// written once, ever). Filed with the other two 5-day pushes.
+export function squadStartNotice(input: { first: string; endsWords: string; paying: boolean; roundStart: string }): Notice {
+  const prize = input.paying ? "make your next month free" : "earn you a month of Strive Pro";
+  return make("squad_clock", {
+    title: "Your 5 days started",
+    body: `${input.first} posted a timed training. That's 1 of 5. 4 more friends by ${input.endsWords} ${prize}.`,
+    path: "/log",
+    key: `squad_clock:${input.roundStart}:start`,
+    collapse: "squad_clock",
+  });
+}
+
+// An earned month of Strive Pro ended and the account is free again
+// (squad-pass-server.ts endDuePasses). Sent once per month, by the run that
+// switched it off. It asks once; the card on Week asks the same, and both
+// are put away for good with "Not now".
+// The price is never on a lock screen (pushTextProblems): it is on the
+// card the push opens, on Week.
+export function proMonthEndNotice(input: { number: number }): Notice {
+  return make("pro_month_end", {
+    title: "Your free month of Strive Pro ended",
+    body: "Your friends and clubs are all still here. Want to keep your weeks built around you?",
+    path: "/log/week",
+    key: `pro_month_end:${input.number}`,
   });
 }
 

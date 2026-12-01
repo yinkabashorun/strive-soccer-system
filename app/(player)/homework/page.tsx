@@ -7,7 +7,7 @@ import { WeekList } from "@/components/elite/WeekList";
 import { TourGuide } from "@/components/elite/TourGuide";
 import { featureOn } from "@/lib/elite/tiers";
 
-export const metadata = { title: "Week · Strive Elite" };
+export const metadata = { title: "Week · Strive Soccer" };
 
 // The Week tab (approved mock v4): the week's number and dates, what this
 // week goes after in the plan's own words, then the sessions as photo

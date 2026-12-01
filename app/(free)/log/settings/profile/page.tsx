@@ -7,7 +7,7 @@ import { getViewer } from "@/lib/elite/session";
 import { myPhotoFor, trackerFor } from "@/lib/elite/tracker-server";
 import { FREE_HOME, initialsOf, shortName } from "@/lib/elite/tracker";
 
-export const metadata = { title: "Edit profile · Strive Elite" };
+export const metadata = { title: "Edit profile · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // Edit profile: the photo, the @username and the Playing for line. Name

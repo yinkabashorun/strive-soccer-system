@@ -4,7 +4,7 @@ import { getViewer } from "@/lib/elite/session";
 import { quizDone, trackerFor } from "@/lib/elite/tracker-server";
 import { FREE_HOME, FREE_QUIZ } from "@/lib/elite/tracker";
 
-export const metadata = { title: "Your training days · Strive Elite" };
+export const metadata = { title: "Your training days · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // Change the days of the week you train. Reached from Account; the first

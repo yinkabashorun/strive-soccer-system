@@ -8,7 +8,7 @@ import Link from "next/link";
 import { ChevronRight, Clapperboard } from "lucide-react";
 import { TourGuide } from "@/components/elite/TourGuide";
 
-export const metadata = { title: "Your coach · Strive Elite" };
+export const metadata = { title: "Your coach · Strive Soccer" };
 
 export default async function MessagesPage() {
   const viewer = await getViewer();

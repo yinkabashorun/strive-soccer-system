@@ -66,6 +66,12 @@ export type AppBootstrap = {
     // Strive Pro was on for this player and has ended: said once, calmly,
     // at the top of Week (lib/elite/one-app.ts)
     proEnded?: boolean;
+    // the month that ended was an earned one: Week asks once, "Keep Strive
+    // Pro?" at this price (Dec 1 2026). Absent for a cancelled card.
+    keepPro?: { price: string };
+    // an earned month of Strive Pro is running: "Free month of Strive Pro ·
+    // 12 days left", the top line of Train (squad-pass.ts countdownLine)
+    countdown?: string;
   };
   // A member whose quiz was answered while the account was free
   // (lib/elite/free-intake.ts): only the screens still owed are shown, in
@@ -319,8 +325,11 @@ export type AppFreeFeed = {
   // what "Send my link" shares: the code to type in the app, and the link
   // (free-door.ts friendShareText). A link alone opens the website.
   inviteText?: string;
-  // Bring your squad: three teammates who train earn a month (squad-pass.ts)
+  // Bring your squad: five friends who train earn a month (squad-pass.ts)
   squad?: Squad;
+  // "Got a code from a friend?" on Friends: a new account in its first
+  // days that nobody has brought in yet (free-door.ts referralOpen)
+  askCode?: boolean;
   // The first-days list (first-days.ts), or null once it is done or over
   firstDays?: FirstDays | null;
 };
@@ -348,7 +357,7 @@ export type AppFreeWeek = {
   // and Strive Pro's price from its one constant.
   // quiz: this player has not rated their game yet, so the cover opens the
   // quiz first and the offer after it.
-  upgrade: { area: string | null; sessions: number; quiz?: boolean; price?: string };
+  upgrade: { area: string | null; sessions: number; quiz?: boolean; price?: string; parent?: { label: string; text: string } };
   // The Monday moment (lib/elite/week-recap.ts): last week in a few lines,
   // shown once a week at the top of Week. Absent or null: no card (a week
   // with nothing in it is never mentioned). Older builds ignore it.

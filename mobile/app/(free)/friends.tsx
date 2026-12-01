@@ -16,6 +16,7 @@ import { PAGE_TOP, Screen } from "@/Screen";
 import { Body, Button, Card, Eyebrow, Hairline, Head, Icon, Label, Press, Ring, Skeleton } from "@/ui";
 import { sheet } from "@/sheet";
 import { color } from "@/theme";
+import { CODE_ROW } from "@shared/free-door";
 import { SquadCard } from "@/SquadCard";
 import { FirstDaysCard } from "@/FirstDaysCard";
 import { StandingLine } from "@/StandingLine";
@@ -127,6 +128,7 @@ export default function Friends() {
   // bit more accessible to share to a friend"): the icon at the top of both
   // feeds, the way Instagram puts it in its header. New people only come in
   // by the link or the QR code, so those are the two choices.
+  const enterCode = () => router.push("/friend/enter-code");
   const addFriendSheet = () =>
     sheet({ title: ADD_FRIEND_TITLE, options: [ADD_FRIEND_LINK, ADD_MY_CODE, "Cancel"], cancelButtonIndex: 2 }, (i) =>
       i === 0 ? invite() : i === 1 ? showCode() : undefined
@@ -361,6 +363,9 @@ export default function Friends() {
           ) : null}
           <Button style={{ marginTop: 20 }} label="Send my link" onPress={invite} />
           <Button quiet style={{ marginTop: 10 }} label={ADD_MY_CODE} onPress={showCode} />
+          {/* a new account nobody has brought in yet: the friend who sent
+              the invite still counts (app/friend/enter-code.tsx) */}
+          {f.askCode ? <Button quiet style={{ marginTop: 10 }} label={CODE_ROW} onPress={enterCode} /> : null}
         </Card>
       ) : null}
 
@@ -390,6 +395,15 @@ export default function Friends() {
         <Press onPress={showCode} style={styles.invite} accessibilityLabel={ADD_MY_CODE}>
           <Label dim size={14}>
             {ADD_MY_CODE}
+          </Label>
+        </Press>
+      ) : null}
+
+      {/* the first days, with friends already: the same quiet row */}
+      {!alone && !clubsFeed && f.askCode ? (
+        <Press onPress={enterCode} style={styles.invite} accessibilityLabel={CODE_ROW}>
+          <Label dim size={14}>
+            {CODE_ROW}
           </Label>
         </Press>
       ) : null}

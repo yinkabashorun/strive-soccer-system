@@ -36,8 +36,10 @@ describe("the app's name", () => {
 
   it("is on every card and invite that leaves the app", () => {
     expect(readFileSync("lib/elite/week-card.ts", "utf8")).toContain('WEEK_CARD_BRAND = "STRIVE SOCCER"');
-    expect(readFileSync("app/api/og/invite/route.tsx", "utf8")).toContain("STRIVE SOCCER</div>");
-    for (const f of ["lib/elite/free-door.ts", "lib/elite/club-app.ts", "lib/elite/invite-preview.ts", "lib/elite/app-version.ts", "lib/elite/email-confirm.ts"]) {
+    expect(readFileSync("app/api/og/invite/route.tsx", "utf8")).toContain('eyebrow: "STRIVE SOCCER"');
+    // every shared link's preview carries the app's name (Dec 1 2026)
+    expect(readFileSync("lib/elite/link-preview.ts", "utf8")).toContain('SITE_NAME = "Strive Soccer"');
+    for (const f of ["lib/elite/link-preview.ts", "lib/elite/og-picture.tsx", "lib/elite/free-door.ts", "lib/elite/club-app.ts", "lib/elite/invite-preview.ts", "lib/elite/app-version.ts", "lib/elite/email-confirm.ts"]) {
       expect(withoutComments(readFileSync(f, "utf8")), f).not.toMatch(/Strive Elite/);
     }
   });

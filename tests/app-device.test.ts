@@ -545,15 +545,14 @@ describe("the free app", () => {
     const users = sources.filter((f) => /<TrainCover\b/.test(code(f))).map(rel);
     expect(users).toEqual(["app/(free)/train.tsx"]);
     expect(sources.filter((f) => /UpgradeCard/.test(code(f))).map(rel)).toEqual([]);
-    // the only ways to the offer: that cover, a locked course, and the end
-    // of the quiz (the cover opened the quiz first, so it is still the one
-    // prompt's road)
+    // the only ways to the offer: a locked course and the end of a free
+    // quiz; the Train lock joins at once (Dec 1 2026), no offer between
     const toOffer = sources.filter((f) => /["`]\/offer["`]/.test(code(f))).map(rel).sort();
-    expect(toOffer).toEqual(["app/onboarding/[step].tsx", "src/CoursesList.tsx", "src/TrainCover.tsx"]);
+    expect(toOffer).toEqual(["app/onboarding/[step].tsx", "src/CoursesList.tsx"]);
     const quiz = code(path.join(root, "app/onboarding/[step].tsx"));
     expect(quiz).toMatch(/if \(quizWasLater\([^\n]+\{\s*void refreshFree\(\);[^\n]*\s*if \(router\.canDismiss\(\)\) router\.dismissAll\(\);\s*router\.replace\("\/offer"\);/);
-    // the cover's one button opens the quiz only for a player with no answers
-    expect(code(path.join(root, "src/TrainCover.tsx"))).toContain('router.push(cover.opens === "quiz" ? "/onboarding" : "/offer")');
+    // the lock's one button joins at once: the card checkout in Safari
+    expect(code(path.join(root, "src/TrainCover.tsx"))).toContain("onPress={() => void pro.start()}");
     // nothing on Friends, on Week, on You, in the tour, or after a post
     for (const f of ["app/(free)/friends.tsx", "app/(free)/my-week.tsx", "app/(free)/me.tsx", "app/post.tsx", "src/FeedCards.tsx", "src/FreeTour.tsx"]) {
       expect(code(path.join(root, f)), f).not.toMatch(/upgrade|Strive Pro|\/offer|a month|membership/i);
@@ -563,7 +562,7 @@ describe("the free app", () => {
   it("the cover is a page on its own tab: what it says is the one shared rule", () => {
     const card = code(path.join(root, "src/TrainCover.tsx"));
     expect(card).toContain('from "@shared/upgrade-card"');
-    expect(card).toContain("trainCover({ member: false, area: up.area, quiz: up.quiz === true, price: up.price ?? null })");
+    expect(card).toContain("trainCover({ member: false, area: up.area, sessions: up.sessions, price: up.price ?? null })");
     expect(card).not.toMatch(/<Modal\b|Alert\.alert|presentation/);
     // the price is never written on the phone: the offer's words are the
     // server's (the example data stands in for the server, and says so)
@@ -862,17 +861,21 @@ describe("the offer", () => {
   // Nov 29 2026, his "have it open in safari": the purchase happens outside
   // the app (Apple 3.1.1(a), United States), and coming back checks it.
   it("opens the checkout in Safari, then asks the server what happened when the player comes back", () => {
-    expect(offer).toContain("await openInSafari(res.url);");
-    expect(offer).not.toMatch(/openLink\(res\.url\)|WebBrowser/);
-    expect(offer).toMatch(/AppState\.addEventListener\("change"[\s\S]{0,80}"active"[\s\S]{0,40}checkBack\(\)/);
-    const back = offer.slice(offer.indexOf("async function checkBack()"));
+    // one piece starts Strive Pro for every button (the offer, and "Keep
+    // Strive Pro" on Week once a free month ends, Dec 1 2026)
+    const startPro = code(path.join(root, "src/use-start-pro.ts"));
+    expect(offer).toContain("useStartPro()");
+    expect(startPro).toContain("await openInSafari(res.url);");
+    expect(startPro).not.toMatch(/openLink\(res\.url\)|WebBrowser/);
+    expect(startPro).toMatch(/AppState\.addEventListener\("change"[\s\S]{0,80}"active"[\s\S]{0,40}back\(\)/);
+    const back = startPro.slice(startPro.indexOf("const back = async"));
     expect(back.indexOf("await confirmUpgrade()")).toBeLessThan(back.indexOf("await rereadMe()"));
     expect(offer).toContain("{SAFARI_LINE}");
     const links = code(path.join(root, "src/links.ts"));
     expect(links).toMatch(/export function openInSafari\(url: string\)[^}]*if \(!isHttps\(url\)\) return Promise\.resolve\(\);[^}]*Linking\.openURL\(url\)/);
     // Safari is for the purchase only: every other page of ours stays in the sheet
     const users = sources.filter((f) => code(f).includes("openInSafari(")).map(rel);
-    expect(users.sort()).toEqual(["app/offer.tsx", "src/links.ts"]);
+    expect(users.sort()).toEqual(["src/links.ts", "src/use-start-pro.ts"]);
   });
 });
 
@@ -1151,8 +1154,8 @@ describe("the social half is built like the training loop", () => {
     const home = code(path.join(root, "src/go-home.ts"));
     expect(home).toContain("if (router.canDismiss()) router.dismissAll();");
     expect(home).toContain("router.replace(homeOf(state) as Href);");
-    const offer = code(path.join(root, "app/offer.tsx"));
-    expect(offer).toMatch(/await rereadMe\(\);\s*if \(hasTrain\([^\n]*\)\) openHome\(router\);/);
+    const startPro = code(path.join(root, "src/use-start-pro.ts"));
+    expect(startPro).toMatch(/await rereadMe\(\);\s*if \(hasTrain\([^\n]*\)\) openHome\(router\);/);
     // the rule, for any screen added later: one that stays allowed in the
     // free app and rereads who this is must leave by itself
     const nav = code(path.join(root, "src/navigation.ts"));

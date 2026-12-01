@@ -10,7 +10,7 @@ import { FREE_HOME, joinLink, planDaysLabel, seasonWord } from "@/lib/elite/trac
 import { loadNoticePrefs } from "@/lib/elite/notice-prefs-server";
 import { NO_NOTICE_PREFS } from "@/lib/elite/notice-prefs";
 
-export const metadata = { title: "Settings · Strive Elite" };
+export const metadata = { title: "Settings · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // Settings for a free account (the mock, screen 11). A member's Account

@@ -33,9 +33,9 @@ describe("an invite link's preview", () => {
   it("the join page and the picture use the same words, and only a first name", () => {
     const page = read("app/(join)/join/page.tsx");
     expect(page).toContain("export async function generateMetadata(");
-    expect(page).toContain("images: [image]");
-    expect(page).toContain('twitter: { card: "summary_large_image"');
-    const route = read("app/api/og/invite/route.tsx");
+    expect(page).toContain("return linkMetadata(p, invitePreviewImage({ ref, club }));");
+    expect(read("lib/elite/link-preview.ts")).toContain('twitter: { card: "summary_large_image" as const');
+    const route = read("app/api/og/invite/route.tsx") + read("lib/elite/og-picture.tsx");
     expect(route).toContain("invitePreview(");
     expect(route).toContain("cleanReferralCode(") ;
     expect(route).toContain("cleanClubCode(");

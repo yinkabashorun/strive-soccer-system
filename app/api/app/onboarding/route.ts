@@ -1,6 +1,6 @@
 import { appJson, appRoute, readJson } from "@/lib/elite/app-api";
 import { completeOnboarding } from "@/lib/elite/player-actions";
-import { cleanAnswers, firstUnanswered, quizInput } from "@/lib/elite/quiz";
+import { cleanAnswers, firstUnanswered, memberQuizSteps, quizInput } from "@/lib/elite/quiz";
 import { mergeOwed } from "@/lib/elite/free-intake";
 import { memberAnswersFor } from "@/lib/elite/free-upgrade-server";
 
@@ -14,13 +14,17 @@ import { memberAnswersFor } from "@/lib/elite/free-upgrade-server";
 // only what is still owed (lib/elite/free-intake.ts mergeOwed).
 export const dynamic = "force-dynamic";
 
-export const POST = appRoute({ name: "onboarding", access: "player", limit: 10 }, async ({ req, state, viewer }) => {
+export const POST = appRoute({ name: "onboarding", access: "player", limit: 10 }, async ({ req, state, viewer, player }) => {
   if (state.kind !== "onboarding") return appJson({ ok: false, error: "already_done" }, 409);
   const body = await readJson(req);
   const typed = cleanAnswers(body?.answers);
-  const carried = await memberAnswersFor(viewer.profile.id).catch(() => null);
+  // Strive Pro answers the whole player quiz after paying, with no parent
+  // screen (quiz.ts memberQuizSteps, Dec 1 2026): its own answers are taken
+  // as given. Anyone else keeps the answers carried from the free quiz.
+  const tier = player?.tier ?? null;
+  const carried = tier === "pro" ? null : await memberAnswersFor(viewer.profile.id).catch(() => null);
   const answers = carried ? mergeOwed(carried, typed) : typed;
-  const missing = firstUnanswered(answers);
+  const missing = firstUnanswered(answers, memberQuizSteps(tier));
   if (missing !== -1) return appJson({ ok: false, error: "unanswered", step: missing }, 400);
   const res = await completeOnboarding(quizInput(answers));
   if (res.ok) return { ok: true };

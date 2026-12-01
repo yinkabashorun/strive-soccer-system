@@ -300,14 +300,17 @@ describe("where the app belongs", () => {
     expect(quizWasLater(null)).toBe(false);
   });
 
-  it("the Train tab's cover asks a player with no answers for the quiz first", () => {
-    const cover = trainCover({ member: false, area: null, quiz: true, price: "$29 a month" });
+  it("the Train tab's lock joins straight away, for $29 a month (Dec 1 2026)", () => {
+    const cover = trainCover({ member: false, area: null, price: "$29 a month" });
     expect(cover?.title).toBe("A week built around your game.");
-    expect(cover?.opens).toBe("quiz");
-    expect(cover?.action).toBe("See what you get");
-    // never for a member; with answers it names their own area and opens the offer
-    expect(trainCover({ member: true, area: null, quiz: true })).toBeNull();
-    expect(trainCover({ member: false, area: "Weak foot" })?.opens).toBe("offer");
+    expect(cover?.action).toBe("Join for $29 a month");
+    expect(cover?.week.line).toBe("4 to 6 sessions planned around what holds you back.");
+    // never for a member; with answers it names their own area and sessions
+    expect(trainCover({ member: true, area: null })).toBeNull();
+    const rated = trainCover({ member: false, area: "Weak foot", sessions: 6 });
+    expect(rated?.title).toBe("A week built around your weak foot.");
+    expect(rated?.week.line).toBe("6 sessions planned around what holds you back.");
+    expect(rated?.action).toBe("Join Strive Pro");
   });
 
 
@@ -447,10 +450,10 @@ describe("the tabs", () => {
 
   // Dec 1 2026: a free player has Train too, covered by Strive Pro, and the
   // app still opens on Friends
-  it("are five for a free player: Train, Friends, Week, Clubs, You", () => {
+  it("are five for a free player: Friends, Train, Week, Clubs, You (Friends first, Dec 1 2026)", () => {
     const free = oneAppTabBar(false);
-    expect(free.map((t) => t.label)).toEqual(["Train", "Friends", "Week", "Clubs", "You"]);
-    expect(free.map((t) => t.route)).toEqual(["train", "friends", "my-week", "clubs", "me"]);
+    expect(free.map((t) => t.label)).toEqual(["Friends", "Train", "Week", "Clubs", "You"]);
+    expect(free.map((t) => t.route)).toEqual(["friends", "train", "my-week", "clubs", "me"]);
     expect(areaHome("free")).toBe("/(free)/friends");
   });
 });
@@ -473,7 +476,7 @@ describe("one app: Strive Pro adds a tab and takes nothing away", () => {
   it("their bar is the free bar: every tab, same order, same screen; Strive Pro opens Train", () => {
     const free = oneAppTabBar(false);
     const withPro = oneAppTabBar(true);
-    expect(withPro.map((t) => t.label)).toEqual(["Train", "Friends", "Week", "Clubs", "You"]);
+    expect(withPro.map((t) => t.label)).toEqual(["Friends", "Train", "Week", "Clubs", "You"]);
     expect(withPro).toEqual(free);
     // an iPhone tab bar holds five: a sixth would hide a tab under "More"
     expect(withPro.length).toBeLessThanOrEqual(5);
@@ -596,8 +599,9 @@ describe("the one upgrade prompt: the Train tab's cover", () => {
   it("says what a week would be, with the price it was sent and no pressure or invented number", () => {
     const c = trainCover(base)!;
     expect(c.title).toMatch(/weak foot/);
-    expect(c.price).toBe("$29 a month. Cancel anytime.");
-    const said = JSON.stringify({ ...c, price: null });
+    expect(c.action).toBe("Join for $29 a month");
+    expect(c.cancel).toBe("Cancel anytime.");
+    const said = JSON.stringify({ ...c, action: null });
     expect(said).not.toMatch(/\$|%|only|last chance|hurry|limited|guarantee|\bAI\b|automated|algorithm|\u2014/i);
   });
 });
@@ -1573,10 +1577,14 @@ describe("the two feeds and who sees a post", () => {
 describe("the quieter invite", () => {
   const open = buildSquad({ trained: [{ id: "a", name: "Diego R." }], joined: [], passes: [], runningUntil: null });
   it("with one or two friends the squad card is one row: how many teammates are left", () => {
-    expect(squadRow(open, 1)).toBe("Bring 2 more teammates");
-    expect(squadRow(open, 2)).toBe("Bring 2 more teammates");
+    expect(squadRow(open, 1)).toBe("Get 4 more friends in 5 days");
+    expect(squadRow(open, 2)).toBe("Get 4 more friends in 5 days");
     const two = buildSquad({ trained: [{ id: "a", name: "Diego R." }, { id: "b", name: "Nico A." }], joined: [], passes: [], runningUntil: null });
-    expect(squadRow(two, 1)).toBe("Bring 1 more teammate");
+    expect(squadRow(two, 1)).toBe("Get 3 more friends in 5 days");
+    // a round is running: the deadline rides in the row (Dec 1 2026)
+    const now = new Date("2026-12-01T12:00:00Z").getTime();
+    const clocked = buildSquad({ trained: [{ id: "a", name: "Diego R." }], joined: [], passes: [], runningUntil: null, endsAt: "2026-12-03T16:00:00Z", endsWords: "x" });
+    expect(squadRow(clocked, 1, now)).toBe("Get 4 more friends · 2 days 4 hours left");
     // no friends yet, or three or more: the full card, not the row
     expect(squadRow(open, 0)).toBeNull();
     expect(squadRow(open, 3)).toBeNull();

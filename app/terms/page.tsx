@@ -1,11 +1,12 @@
+import { SUPPORT_EMAIL } from "@/lib/elite/support";
 import Link from "next/link";
 import { Wordmark } from "@/components/elite/Wordmark";
 import { SHEET_PARAM, shownInSheet } from "@/lib/elite/app-links";
 
-export const metadata = { title: "Terms of Service · Strive Elite" };
+export const metadata = { title: "Terms of Service · Strive Soccer" };
 
 const UPDATED = "November 22, 2026";
-const CONTACT_EMAIL = "coach@strivesoccer100x.com";
+const CONTACT_EMAIL = SUPPORT_EMAIL;
 
 export default function TermsPage({
   searchParams,

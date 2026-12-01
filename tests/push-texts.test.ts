@@ -25,6 +25,9 @@ import {
   reminderNotice,
   remindersPausedNotice,
   squadPassNotice,
+  proMonthEndNotice,
+  squadClockNotice,
+  squadStartNotice,
   welcomeNotice,
   type Notice,
 } from "../lib/elite/notices";
@@ -121,6 +124,11 @@ const EVERY_NOTICE: Record<string, Notice> = {
   "friend passed you, a long one": friendPassedNotice({ first: "Kai", minutes: 90, nyDate: "2026-11-24", to: passedTo(0) }),
   props: propsNotice({ first: "Kai", postId: POST }),
   "squad pass earned": squadPassNotice({ number: 1 }),
+  "free month ended": proMonthEndNotice({ number: 1 }),
+  "five days started": squadStartNotice({ first: "Diego", endsWords: "Friday, Dec 4 at 4:32 PM ET", paying: false, roundStart: "2026-11-29T21:32:00.000Z" }),
+  "five days, a day left": squadClockNotice({ clock: "23 hours left", got: 3, need: 2, paying: false, roundStart: "2026-12-01T12:00:00.000Z", stage: "day" }),
+  "five days, three hours left, one to go": squadClockNotice({ clock: "3 hours left", got: 4, need: 1, paying: false, roundStart: "2026-12-01T12:00:00.000Z", stage: "last" }),
+  "five days, a player who pays": squadClockNotice({ clock: "2 hours left", got: 3, need: 2, paying: true, roundStart: "2026-12-01T12:00:00.000Z", stage: "last" }),
   "club session planned": clubPlanNotice({ planId: PLAN, club: "Sunday Pickup", clubId: CLUB, what: "Club training", when: "Thu, Nov 26 at 6:00 PM" }),
   "club game on": clubPlanNotice({ planId: PLAN, club: "Sunday Pickup", clubId: CLUB, what: "Game against Renegados FC", when: "Sat, Nov 28 at 10:00 AM" }),
   "champs of the week": clubChampsNotice({ club: "Renegados FC", clubId: CLUB, other: "Sunday Pickup", gap: 12, weekMonday: "2026-11-23" }),
@@ -314,10 +322,26 @@ describe("the list: every notice, word for word", () => {
     });
     expect(words(EVERY_NOTICE["squad pass earned"])).toEqual({
       title: "You earned a month of Strive Pro",
-      body: "Three teammates trained. Start it when you're ready.",
+      body: "Five friends trained in 5 days. Start it when you're ready.",
       path: "/log",
       key: "squad_pass:1",
     });
+    // the 5 days running out (Coach Yinka Dec 1 2026: "yes add those
+    // notifications"): where they stand and what is left, never what was missed
+    expect(words(EVERY_NOTICE["five days, a day left"])).toEqual({
+      title: "23 hours left on your 5 days",
+      body: "You're at 3 of 5. 2 more friends who post a timed training earn you a month of Strive Pro.",
+      path: "/log",
+      key: "squad_clock:2026-12-01T12:00:00.000Z:day",
+    });
+    expect(words(EVERY_NOTICE["five days started"])).toEqual({
+      title: "Your 5 days started",
+      body: "Diego posted a timed training. That's 1 of 5. 4 more friends by Friday, Dec 4 at 4:32 PM ET earn you a month of Strive Pro.",
+      path: "/log",
+      key: "squad_clock:2026-11-29T21:32:00.000Z:start",
+    });
+    expect(EVERY_NOTICE["five days, three hours left, one to go"].body).toBe("You're at 4 of 5. 1 more friend who posts a timed training earns you a month of Strive Pro.");
+    expect(EVERY_NOTICE["five days, a player who pays"].body).toBe("You're at 3 of 5. 2 more friends who post a timed training make your next month free.");
     expect(words(EVERY_NOTICE["club session planned"])).toEqual({
       title: "Sunday Pickup",
       body: "Club training Thu, Nov 26 at 6:00 PM.",
@@ -387,6 +411,8 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       friend_passed: "push",
       props: "push",
       squad_pass: "push",
+      pro_month_end: "push",
+      squad_clock: "push",
       club_plan: "push",
       club_champs: "push",
     });
@@ -414,6 +440,8 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       friend_passed: "friends",
       props: "friends",
       squad_pass: "friends",
+      pro_month_end: "week",
+      squad_clock: "friends",
       club_plan: "clubs",
       club_champs: "clubs",
     });
@@ -447,7 +475,7 @@ describe("the rule: inform, never order, never sell, never shout", () => {
 
   it("a tap on any of them opens a page of our own", () => {
     for (const [name, n] of Object.entries(EVERY_NOTICE)) {
-      expect(n.path, name).toMatch(/^\/($|dashboard$|messages$|film$|you$|log$|log\/club\/[0-9a-f-]{36}$)/);
+      expect(n.path, name).toMatch(/^\/($|dashboard$|messages$|film$|you$|log$|log\/week$|log\/club\/[0-9a-f-]{36}$)/);
     }
   });
 
@@ -487,7 +515,7 @@ describe("the rule: inform, never order, never sell, never shout", () => {
   });
 
   it("an earned month is not read as a price", () => {
-    expect(pushTextProblems({ title: "You earned a month of Strive Pro", body: "Three teammates trained. Start it when you're ready." })).toEqual([]);
+    expect(pushTextProblems({ title: "You earned a month of Strive Pro", body: "Five friends trained in 5 days. Start it when you're ready." })).toEqual([]);
   });
 
   it("a notice with a bad address, an unknown topic or no channel is refused", () => {

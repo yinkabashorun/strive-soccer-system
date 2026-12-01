@@ -6,7 +6,7 @@ import { inNativeApp } from "@/lib/elite/native-request";
 import { isFreeSignupOpen } from "@/lib/elite/tracker-server";
 
 export const metadata: Metadata = {
-  title: "Sign in · Strive Elite",
+  title: "Sign in · Strive Soccer",
 };
 
 export default async function LoginPage() {

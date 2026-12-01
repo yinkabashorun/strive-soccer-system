@@ -98,6 +98,12 @@ export function HomeScreen({ train = false }: { train?: boolean }) {
             {w && w.week > 0 ? `Week ${w.week} · ` : ""}
             {shortDate()}
           </Body>
+          {/* the countdown on an earned month of Strive Pro (Dec 1 2026) */}
+          {me.data?.free?.countdown ? (
+            <Label size={13} style={{ marginTop: 6, color: color.gold }}>
+              {me.data.free.countdown}
+            </Label>
+          ) : null}
         </View>
         {/* The Inbox: a small bell, and a quiet gold dot while a note has
             not been read. Never a red number. */}

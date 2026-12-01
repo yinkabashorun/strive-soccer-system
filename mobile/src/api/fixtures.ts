@@ -28,7 +28,8 @@ import { emptyAnswers } from "@shared/quiz";
 import { auraLabel, friendsBoard, type Face } from "@shared/tracker";
 import { MEDIA_BASE } from "@/config";
 import { fixtureClubs } from "./fixtures-clubs";
-import { buildSquad } from "@shared/squad-pass";
+import { buildSquad, countdownLine } from "@shared/squad-pass";
+import { fmtWhen } from "@shared/film-room";
 import { firstDays } from "@shared/first-days";
 import type { AppInbox } from "@shared/app-contract";
 import type { NoticePrefs } from "@shared/notice-prefs";
@@ -829,6 +830,8 @@ function fixtureFeed(): AppFreeFeed {
       inviteText: INVITE_TEXT,
       firstDays: firstDays({ joinedAt: new Date(Date.now() - 86_400_000).toISOString(), posted: l.posted, friends: 0, clubs: 0, gaveProps: false }, Date.now()),
       squad: buildSquad({ trained: [], joined: [], passes: [], runningUntil: null }),
+      // a new account nobody has brought in yet: "Got a code from a friend?"
+      askCode: true,
     };
   }
   const minutes = MY_WEEK_MINUTES + (l.posted ? POST_MINUTES : 0);
@@ -858,13 +861,19 @@ function fixtureFeed(): AppFreeFeed {
     inviteText: INVITE_TEXT,
     // the first-days list: posted and on a club, friends and props still open
     firstDays: firstDays({ joinedAt: new Date(Date.now() - 2 * 86_400_000).toISOString(), posted: true, friends: 1, clubs: 1, gaveProps: false }, Date.now()),
-    // bring your squad: one teammate trained, one joined and has not posted
-    squad: buildSquad({
-      trained: [{ id: "t1", name: "Diego R." }],
-      joined: [{ id: "t2", name: "Kai M." }],
-      passes: [],
-      runningUntil: null,
-    }),
+    // bring your squad: one friend trained 2 days 20 hours ago, so the
+    // 5 days have 2 days 4 hours left; one joined and has not posted
+    squad: (() => {
+      const endsAt = new Date(Date.now() + (2 * 24 + 4) * 3_600_000 + 60_000).toISOString();
+      return buildSquad({
+        trained: [{ id: "t1", name: "Diego R." }],
+        joined: [{ id: "t2", name: "Kai M." }],
+        passes: [],
+        runningUntil: null,
+        endsAt,
+        endsWords: fmtWhen(endsAt),
+      });
+    })(),
   };
 }
 
@@ -909,7 +918,11 @@ function fixtureFreeWeek(): AppFreeWeek {
     invite: "https://thestriveapp.com/join?ref=EXAMPLE2",
     inviteText: INVITE_TEXT,
     // came in by the door: nothing rated yet, so the card asks for the quiz
-    upgrade: { ...(l.later || l.stage !== "ready" || l.alone ? { area: null, sessions: 0, quiz: true } : { area: "Weak foot", sessions: 4 }), price: "$29 a month" },
+    upgrade: {
+      ...(l.later || l.stage !== "ready" || l.alone ? { area: null, sessions: 0, quiz: true } : { area: "Weak foot", sessions: 4 }),
+      price: "$29 a month",
+      parent: { label: "Send to a parent", text: "Can you look at this for me? https://thestriveapp.com/pro/for/EXAMPLE" },
+    },
     // the Monday moment ("recap": the free account on a Monday), said by the
     // same rule the server uses; every other example member has no card
     recap: chosenState() !== "recap" ? null : weekRecap({ week: "2026-11-23", lastWeek: 190, earlier: [120, 95, 150], gymLastWeek: 90, friends: [210, 75, 60, 40] }),
@@ -1048,7 +1061,17 @@ export function fixtureBootstrap(): AppBootstrap {
           position: "Attacking midfield",
           knownParentPhone: "",
         },
-    free: l.free || l.train ? { name: "Marcus B.", gym: true, ...(l.ended ? { proEnded: true } : {}) } : null,
+    // "ended": an earned month of Strive Pro ran out, so Week asks "Keep
+    // Strive Pro?"; "social": an earned month running, so Train counts down
+    free:
+      l.free || l.train
+        ? {
+            name: "Marcus B.",
+            gym: true,
+            ...(l.ended ? { proEnded: true, keepPro: { price: "$29 a month" } } : {}),
+            ...(l.train ? { countdown: countdownLine(12) } : {}),
+          }
+        : null,
     quizOwed: null,
     tabs:
       l.free || l.train

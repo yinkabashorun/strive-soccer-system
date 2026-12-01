@@ -50,15 +50,20 @@ export async function startProFromFree(viewer: Viewer, userAgent: string | null)
   const admin = createServiceClient();
   if (!admin) return { ok: false, error: PAYMENTS_OFF_MESSAGE, status: 503 };
   const profileId = viewer.profile.id;
-  const [tracker, intake] = await Promise.all([getTracker(profileId), readIntake(profileId)]);
-  if (!tracker || !intake.answers) return { ok: false, error: UPGRADE_NEEDS_QUIZ, status: 409 };
-
+  const tracker = await getTracker(profileId);
   // the account's own member row: the one it has, or a new one
   const ownRow = async () => {
     const { data } = await admin.from("elite_players").select("id, tier").eq("profile_id", profileId).maybeSingle();
     return (data as { id: string; tier: string | null } | null) ?? null;
   };
   let row = await ownRow();
+  // JOIN STRAIGHT FROM THE TRAIN TAB (Coach Yinka, Dec 1 2026: "an option
+  // to join for the 29 a month"): no quiz before paying. A player who
+  // answered it as a free account keeps those answers (memberAnswersFor);
+  // one who did not is asked the member quiz after paying, exactly as
+  // every Strive Pro member who joins on the website is, and as an earned
+  // month is started.
+  if (!tracker) return { ok: false, error: UPGRADE_NEEDS_QUIZ, status: 409 };
   if (row && !isPro(row.tier)) return { ok: false, error: UPGRADE_NOT_FREE, status: 409 };
   if (!row) {
     const made = await createProMember(admin, {

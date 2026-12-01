@@ -10,7 +10,7 @@ import {
   FEET,
   LEVELS,
   POSITIONS,
-  QUIZ_STEPS,
+  memberQuizSteps,
   SPACES,
   RATING_MAX,
   RATING_MIN,
@@ -82,8 +82,10 @@ export function QuizFlow({
     if (advance.current) clearTimeout(advance.current);
   }, []);
 
-  const total = QUIZ_STEPS.length;
-  const current = QUIZ_STEPS[step];
+  // Strive Pro: the whole player quiz, no parent screen (Dec 1 2026)
+  const steps = memberQuizSteps(tier);
+  const total = steps.length;
+  const current = steps[step];
   // the progress line runs through the photo and username screens too
   const overall = total + setup.steps.length;
 
@@ -110,10 +112,10 @@ export function QuizFlow({
   }
 
   async function finish() {
-    const missing = firstUnanswered(a);
+    const missing = firstUnanswered(a, steps);
     if (missing !== -1) {
       setStep(missing);
-      setError(missing === total - 1 ? "Enter a parent or guardian name so we know who to text." : "Answer this one first.");
+      setError(steps[missing]?.id === "parent" ? "Enter a parent or guardian name so we know who to text." : "Answer this one first.");
       return;
     }
     setError(null);

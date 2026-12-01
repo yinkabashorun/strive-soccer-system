@@ -30,8 +30,11 @@ import type { Tracker } from "./tracker-server";
 import { shortName, tracksGym } from "./tracker";
 import { owedMemberSteps } from "./free-intake";
 import { memberAnswersFor } from "./free-upgrade-server";
-import { hadEarnedMonth, squadFor } from "./squad-pass-server";
+import { earnedDaysLeft, hadEarnedMonth, squadFor } from "./squad-pass-server";
 import { oneAppTabs, proEnded } from "./one-app";
+import { memberQuizSteps } from "./quiz";
+import { PRO_PRICE_LINE } from "./pro";
+import { countdownLine } from "./squad-pass";
 import { runningLine } from "./squad-pass";
 import { parentLinkFor } from "./parent-link-server";
 import { inboxRows, unreadCount } from "./bell";
@@ -144,7 +147,11 @@ export async function loadBootstrap(
 ): Promise<AppBootstrap> {
   // A member at the quiz whose answers were given while the account was
   // free: only the screens still owed are asked (lib/elite/free-intake.ts).
-  const carried = state.kind === "onboarding" ? await memberAnswersFor(viewer.profile.id).catch(() => null) : null;
+  // Strive Pro is asked the whole player quiz after paying, without the
+  // parent screen (quiz.ts memberQuizSteps, Dec 1 2026), whatever was
+  // answered while free.
+  const proQuiz = state.kind === "onboarding" && player?.tier === "pro";
+  const carried = state.kind === "onboarding" && !proQuiz ? await memberAnswersFor(viewer.profile.id).catch(() => null) : null;
   const unread =
     state.kind === "ok" && player
       ? unreadCount(await getNotifications(player.id).catch(() => []))
@@ -182,23 +189,41 @@ export async function loadBootstrap(
         ? {
             name: shortName(viewer.profile.full_name),
             gym: tracksGym(tracker.grade),
-            ...(state.kind === "free" && (await proEndedFor(viewer, player)) ? { proEnded: true } : {}),
+            ...(await endedFields(state.kind === "free" ? await proEndedFor(viewer, player) : null)),
+            // the countdown on a running earned month, Train's top line
+            ...(player && player.tier === "pro" && player.subscription_status === "trialing"
+              ? await countdownField(viewer.profile.id)
+              : {}),
           }
         : null,
-    quizOwed: carried ? owedMemberSteps(carried) : null,
+    quizOwed: proQuiz ? memberQuizSteps("pro").map((s) => s.id) : carried ? owedMemberSteps(carried) : null,
     profileSetup: await profileSetupFor(viewer),
     emailConfirm: viewer.emailDue ? { email: viewer.profile.email } : null,
   };
 }
 
-// Strive Pro was on for this free player and has ended (one-app.ts). A
-// read that fails says nothing.
-async function proEndedFor(viewer: Viewer, player: Player | null): Promise<boolean> {
-  if (!player) return false;
+// Strive Pro was on for this free player and has ended (one-app.ts): a
+// card that was cancelled, or an earned month that ran out. A read that
+// fails says nothing.
+async function proEndedFor(viewer: Viewer, player: Player | null): Promise<"canceled" | "earned" | null> {
+  if (!player) return null;
   const maybe = proEnded({ tier: player.tier, status: player.subscription_status, hadEarnedMonth: true });
-  if (!maybe) return false;
-  if (player.subscription_status === "canceled") return true;
-  return hadEarnedMonth(viewer.profile.id).catch(() => false);
+  if (!maybe) return null;
+  if (player.subscription_status === "canceled") return "canceled";
+  return (await hadEarnedMonth(viewer.profile.id).catch(() => false)) ? "earned" : null;
+}
+
+async function countdownField(profileId: string): Promise<{ countdown?: string }> {
+  const days = await earnedDaysLeft(profileId).catch(() => null);
+  return days ? { countdown: countdownLine(days) } : {};
+}
+
+// An earned month that ran out is asked about once on Week, "Keep Strive
+// Pro?" with the price (Coach Yinka Dec 1 2026); a cancelled card keeps the
+// one calm line.
+async function endedFields(ended: "canceled" | "earned" | null): Promise<{ proEnded?: true; keepPro?: { price: string } }> {
+  if (!ended) return {};
+  return ended === "earned" ? { proEnded: true, keepPro: { price: PRO_PRICE_LINE } } : { proEnded: true };
 }
 
 // The photo and @username (081) as the phone needs them: what is owed, in

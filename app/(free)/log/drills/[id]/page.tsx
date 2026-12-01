@@ -7,7 +7,7 @@ import { DrillScreen } from "@/components/elite/MyDrills";
 import { shareLinkFor } from "@/lib/elite/share-link-server";
 import { FreeTopBar } from "@/components/elite/FreeTopBar";
 
-export const metadata = { title: "My drill · Strive Elite" };
+export const metadata = { title: "My drill · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // One of the player's own drills: Film a new take, Then and now, the

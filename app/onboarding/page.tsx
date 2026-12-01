@@ -12,7 +12,7 @@ import { usernameIdeas } from "@/lib/elite/username";
 import { initials } from "@/lib/utils";
 import { CONFIRM_EMAIL_PATH } from "@/lib/elite/email-confirm";
 
-export const metadata = { title: "Welcome · Strive Elite" };
+export const metadata = { title: "Welcome · Strive Soccer" };
 
 // The building screen waits on the member's first week being built here
 // (lib/elite/first-week-actions.ts), which can take a while; the screen

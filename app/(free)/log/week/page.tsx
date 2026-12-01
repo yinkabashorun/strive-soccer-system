@@ -27,7 +27,7 @@ import {
   weekLabel,
 } from "@/lib/elite/tracker";
 
-export const metadata = { title: "My week · Strive Elite" };
+export const metadata = { title: "My week · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // The My week tab: the accountability piece of the free app.

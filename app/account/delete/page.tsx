@@ -6,7 +6,7 @@ import { getViewer } from "@/lib/elite/session";
 import { DELETE_BLOCKED_MESSAGE, deleteGate } from "@/lib/elite/account";
 import { freeAccountFor } from "@/lib/elite/tracker-server";
 
-export const metadata = { title: "Delete my account · Strive Elite" };
+export const metadata = { title: "Delete my account · Strive Soccer" };
 
 // "Delete my account": what goes, what does not, the password, one button.
 // Self-serve and immediate, with nobody to email or call (App Review

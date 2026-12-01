@@ -94,10 +94,9 @@ describe("who goes straight to the free app", () => {
     expect(freeStage({ available: false, hasIntake: false, planned: false, later: true })).toBe("web");
   });
 
-  it("the quiz and the offer wait behind the Train tab's Strive Pro cover", () => {
-    const cover = trainCover({ member: false, area: null, quiz: true, price: "$29 a month" });
-    expect(cover?.opens).toBe("quiz");
-    expect(cover?.action).toBe("See what you get");
+  it("the Train tab's Strive Pro lock is the one way in; the quiz comes after paying", () => {
+    const cover = trainCover({ member: false, area: null, price: "$29 a month" });
+    expect(cover?.action).toBe("Join for $29 a month");
     expect(pushTextProblems({ title: cover!.title, body: cover!.line })).toEqual([]);
     // the free app's readers say when: no answers stored
     const server = code("lib/elite/free-app-server.ts");
@@ -249,7 +248,9 @@ describe("the door's words", () => {
     const typing = screen.slice(screen.lastIndexOf("<FormScreen"));
     const footer = typing.slice(typing.indexOf("footer={"), typing.indexOf("<Animated.View"));
     expect(footer).toContain("label={DOOR_USE}");
-    expect(footer).toContain("label={DOOR_NO_CODE}");
+    // "I don't have a code" on the way in, "Not now" from Friends (Dec 1 2026)
+    expect(footer).toContain("label={noCodeLabel}");
+    expect(screen).toContain("noCodeLabel = DOOR_NO_CODE");
     expect(screen).not.toMatch(/position:\s*"absolute"/);
     // the button that sends the code is never switched off
     expect(footer).not.toMatch(/disabled/);

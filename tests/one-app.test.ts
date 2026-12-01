@@ -20,10 +20,10 @@ const proOff = { tier: "pro", subscription_status: "none", onboarded_at: null };
 describe("the tabs", () => {
   // Dec 1 2026 (Coach Yinka: "the training tab should be covered with
   // strive pro"): a free player has Train too, covered by Strive Pro.
-  it("a free player and a Pro member have the same five tabs, Train first", () => {
-    expect(oneAppTabs(false).map((t) => t.label)).toEqual(["Train", "Friends", "Week", "Clubs", "You"]);
+  it("a free player and a Pro member have the same five tabs, Friends first, Train second (Dec 1 2026)", () => {
+    expect(oneAppTabs(false).map((t) => t.label)).toEqual(["Friends", "Train", "Week", "Clubs", "You"]);
     expect(oneAppTabs(true)).toEqual(oneAppTabs(false));
-    expect(oneAppTabs(true)).toEqual([TRAIN_TAB, ...FREE_APP_TABS]);
+    expect(oneAppTabs(true)).toEqual([FREE_APP_TABS[0], TRAIN_TAB, ...FREE_APP_TABS.slice(1)]);
     // an iPhone tab bar shows five; a sixth would be hidden under "More"
     expect(oneAppTabs(true).length).toBeLessThanOrEqual(5);
   });
@@ -313,6 +313,6 @@ describe("every member has the whole app", () => {
 
   it("once made, they are a free player who upgraded: in, and social, with Train in front", () => {
     expect(memberState({ role: "player", playerId: "p", isFree: true, hasFreeApp: true, consentDue: false, player: proOn })).toEqual({ kind: "ok", social: true });
-    expect(oneAppTabs(true).map((t) => t.label)).toEqual(["Train", "Friends", "Week", "Clubs", "You"]);
+    expect(oneAppTabs(true).map((t) => t.label)).toEqual(["Friends", "Train", "Week", "Clubs", "You"]);
   });
 });

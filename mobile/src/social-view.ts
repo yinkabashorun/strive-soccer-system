@@ -1,6 +1,6 @@
 import { SESSION_FALLBACK_MINUTES, landedLines, sessionMinutes, sessionsToBeat } from "@shared/standing";
 import { raceShare, type Audience, type FeedKind } from "@shared/tracker";
-import type { Squad } from "@shared/squad-pass";
+import { squadClockLine, type Squad } from "@shared/squad-pass";
 import { pickLine } from "@shared/voice";
 
 // The small rules behind the social half's pictures (Nov 24 2026: Friends,
@@ -229,15 +229,19 @@ export function landingTab(audience: Audience): FeedKind {
 // THE QUIETER INVITE (Nov 30 2026: no new screen, nothing pops up).
 //
 // With one or two friends the squad card is one row under the feed, not a
-// card: "Bring 2 more teammates" with Send my link. Null when the full card
+// card: "Get 4 more friends to join" with Send my link. Null when the full card
 // is the right one (no friends yet, three or more friends, an earned month
-// waiting or running, or nothing left to earn).
-export function squadRow(squad: Squad | null | undefined, friendCount: number): string | null {
+// waiting or running, or nothing left to earn). With five places now (Dec 1
+// 2026) a player with one or two friends still has places open.
+export function squadRow(squad: Squad | null | undefined, friendCount: number, now: number = Date.now()): string | null {
   if (!squad || friendCount < 1 || friendCount > 2) return null;
   if (squad.ready > 0 || squad.runningUntil || !squad.canEarnMore) return null;
   const open = squad.slots.filter((s) => s.state !== "trained").length;
   if (open <= 0) return null;
-  return open === 1 ? "Bring 1 more teammate" : `Bring ${open} more teammates`;
+  const more = open === 1 ? "1 more friend" : `${open} more friends`;
+  // a round is running: the deadline is in the row too (Dec 1 2026)
+  const clock = squadClockLine(squad.endsAt, now);
+  return clock ? `Get ${more} · ${clock}` : `Get ${more} in 5 days`;
 }
 
 // Right after a player's FIRST post: one quiet line under it, shown once

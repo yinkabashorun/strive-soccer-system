@@ -3,7 +3,7 @@ import { Alert, Share, StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeIn, FadeInDown, LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming } from "react-native-reanimated";
 import { fmtDuration } from "@shared/time-trained";
 import { BOARD_EMPTY_LINE, BOARD_TITLE, STAR_LABEL, firstNameOf, initialsOf, perDayMinutes, raceShare, stripDayLabel, type BoardRow } from "@shared/tracker";
-import { PRO_ENDED_DISMISS, PRO_ENDED_LINE } from "@shared/one-app";
+import { KEEP_PRO_BUTTON, KEEP_PRO_NOT_NOW, KEEP_PRO_SAFARI, KEEP_PRO_TITLE, PRO_ENDED_DISMISS, PRO_ENDED_LINE, keepProBody } from "@shared/one-app";
 import { NOT_TIMED } from "@shared/training-clock";
 import { ClockRow } from "@/ClockRow";
 import { OFFLINE_MESSAGE } from "@/api/client";
@@ -23,6 +23,7 @@ import { useCountTo, useWhenSeen } from "@/use-when-seen";
 import { BOARD_MOTION, boardCountDelay, boardRowDelay, placeRose } from "@/count-up";
 import { weekAtTarget } from "@/rating-ask";
 import { ShareWeekRow } from "@/ShareWeekRow";
+import { useStartPro } from "@/use-start-pro";
 import { shareWeekShown } from "@/share-week";
 import { Body, Button, Card, Hairline, Head, Label, Press, Ring, Skeleton } from "@/ui";
 import { color } from "@/theme";
@@ -48,6 +49,9 @@ export default function MyWeek() {
   // put away with a tap.
   const train = hasTrain(me.data?.state);
   const ended = me.data?.free?.proEnded === true && !prefs.proEndedSeen;
+  // the month that ended was an earned one: "Keep Strive Pro?" (one-app.ts)
+  const keep = me.data?.free?.keepPro ?? null;
+  const startPro = useStartPro();
   // Strive Pro is on again: if it ever ends again, the line is said again.
   useEffect(() => {
     if (train && prefs.proEndedSeen) void setPref("proEndedSeen", false);
@@ -164,7 +168,32 @@ export default function MyWeek() {
       {/* the week's card: Sunday noon and Monday, then gone */}
       <MondayCard card={w.weekCard} recap={w.recap} onDismiss={(best) => (best ? void askForRating("best_week") : undefined)} />
 
-      {ended ? (
+      {ended && keep ? (
+        // An earned month of Strive Pro ran out (Coach Yinka Dec 1 2026):
+        // asked once, "Keep Strive Pro?", and put away for good with "Not now".
+        <Card style={styles.ended}>
+          <Head size={24}>{KEEP_PRO_TITLE}</Head>
+          <Body dim size={14.5} style={{ marginTop: 8 }}>
+            {keepProBody(keep.price)}
+          </Body>
+          {startPro.error ? (
+            <Body size={13.5} style={{ marginTop: 10, color: color.danger }}>
+              {startPro.error}
+            </Body>
+          ) : null}
+          {startPro.inSafari ? (
+            <Body dim size={13.5} style={{ marginTop: 10 }}>
+              {KEEP_PRO_SAFARI}
+            </Body>
+          ) : null}
+          <Button style={{ marginTop: 16 }} label={KEEP_PRO_BUTTON} busy={startPro.busy} onPress={() => void startPro.start()} />
+          <Press onPress={() => void setPref("proEndedSeen", true)} style={styles.endedGot} accessibilityLabel={KEEP_PRO_NOT_NOW}>
+            <Label dim size={14}>
+              {KEEP_PRO_NOT_NOW}
+            </Label>
+          </Press>
+        </Card>
+      ) : ended ? (
         <Card style={styles.ended}>
           <Body size={14.5}>{PRO_ENDED_LINE}</Body>
           <Press onPress={() => void setPref("proEndedSeen", true)} style={styles.endedGot} accessibilityLabel={PRO_ENDED_DISMISS}>

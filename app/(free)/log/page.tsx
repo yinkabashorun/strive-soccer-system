@@ -19,7 +19,7 @@ import {
 } from "@/lib/elite/tracker";
 import { squadFor } from "@/lib/elite/squad-pass-server";
 
-export const metadata = { title: "Today · Strive Elite" };
+export const metadata = { title: "Today · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // The Friends tab (mock screens 1 and 3): who trained today, and the last

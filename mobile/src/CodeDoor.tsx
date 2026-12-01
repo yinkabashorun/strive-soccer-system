@@ -46,7 +46,9 @@ import { color, font } from "@/theme";
 // an account (lib/elite/friend-link.ts) finds that code already typed here:
 // the app kept it (src/invite.ts). It is still theirs to send or to clear;
 // nothing is sent until "Use my code" is tapped.
-export function CodeDoor({ onNoCode }: { onNoCode: () => void }) {
+// `noCodeLabel`: the quiet button's words. "I don't have a code" on the way
+// in; "Not now" when it is opened from Friends (app/friend/enter-code.tsx).
+export function CodeDoor({ onNoCode, noCodeLabel = DOOR_NO_CODE }: { onNoCode: () => void; noCodeLabel?: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const held = useHeldInvite();
@@ -143,7 +145,7 @@ export function CodeDoor({ onNoCode }: { onNoCode: () => void }) {
             </View>
           ) : null}
           <Button label={DOOR_USE} busy={busy} onPress={() => void use()} />
-          <Button quiet style={{ marginTop: 10 }} label={DOOR_NO_CODE} onPress={noCode} />
+          <Button quiet style={{ marginTop: 10 }} label={noCodeLabel} onPress={noCode} />
         </View>
       }
     >

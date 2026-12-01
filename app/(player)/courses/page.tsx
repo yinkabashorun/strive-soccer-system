@@ -4,7 +4,7 @@ import { coursesForApp, libraryCourses } from "@/lib/elite/courses";
 import { inNativeApp } from "@/lib/elite/native-request";
 import { CourseList } from "@/components/elite/CourseLibrary";
 
-export const metadata = { title: "Courses · Strive Elite" };
+export const metadata = { title: "Courses · Strive Soccer" };
 
 // The Courses tab (041): a library every member sees. Nothing is ticked
 // or tracked here; the week is where training is counted. The rendering

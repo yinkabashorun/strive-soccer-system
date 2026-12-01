@@ -28,6 +28,7 @@ import { LabeledField } from "@/LabeledField";
 import { tick } from "@/feel";
 import { JOIN_STEPS, clearJoin, isJoinStep, setJoin, useJoin, type JoinStepId } from "@/join-draft";
 import { openSite } from "@/links";
+import { dropInvite, heldInvite } from "@/invite";
 import { Body, Button, Head, Icon, Label, Press } from "@/ui";
 import { color, font } from "@/theme";
 
@@ -94,6 +95,13 @@ export default function Join() {
   async function create() {
     if (!d.agreedAge || !d.agreedTerms) return setError(TICK_BOTH);
     setBusy(true);
+    // AN INVITE LINK THAT OPENED THE APP (Dec 1 2026): its code rides with
+    // the sign-up exactly as it does on the website's /join, so the friend
+    // who sent it counts toward their 5 friends from the moment this
+    // account exists, and the friend request (or the club's) is sent by
+    // the sign-up itself. The website ignores a code that matches nobody.
+    const invite = heldInvite();
+    const carried = invite?.kind === "friend" ? { ref: invite.code } : invite?.kind === "club" ? { club: invite.code } : {};
     try {
       await api(APP_API.freeJoin, {
         method: "POST",
@@ -106,8 +114,11 @@ export default function Join() {
           password: d.password,
           birth: { month: d.month, year: d.year },
           agreed: { guardian: d.agreedAge, terms: d.agreedTerms },
+          ...carried,
         },
       });
+      // the sign-up sent the request: the invite screen is not shown again
+      if (invite) dropInvite();
     } catch (e) {
       setBusy(false);
       const data = e instanceof ApiError ? e.data : null;

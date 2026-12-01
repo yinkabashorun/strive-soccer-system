@@ -5,7 +5,7 @@ import { trackerFor } from "@/lib/elite/tracker-server";
 import { planPageFor } from "@/lib/elite/club-teams-server";
 import { FREE_WEEK } from "@/lib/elite/tracker";
 
-export const metadata = { title: "Club game · Strive Elite" };
+export const metadata = { title: "Club game · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // One session or game (the mock, screen 18). Only the members of the clubs

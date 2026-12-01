@@ -45,7 +45,7 @@ export async function parentLinkFor(profileId: string): Promise<string | null> {
 
 type Owner = { profileId: string; fullName: string; email: string };
 
-async function ownerOf(code: string): Promise<Owner | null> {
+export async function ownerOf(code: string): Promise<Owner | null> {
   const admin = createServiceClient();
   if (!admin) return null;
   const { data: t } = await admin.from("elite_trackers").select("profile_id").eq("parent_code", code).maybeSingle();

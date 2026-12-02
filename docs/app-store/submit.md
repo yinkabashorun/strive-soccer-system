@@ -46,19 +46,18 @@ App record "STRIVE SOCCER", bundle ID com.strivesoccer.elite.
 - The data types from `listing.md`, "App privacy answers". Tracking: No.
 
 **Version 1.0, iOS App** (the version page)
-- Screenshots, 6.9-inch display, in this order (the `store/` folder on the
-  `app-screens` branch, simulator run on 856cf8d, whose app code is the same
-  as build 18's; 1320 x 2868):
-  1. 48-train-friends.png (Friends)
-  2. session-card.png (the training card)
-  3. 47-train.png (Train, today's session)
-  4. 13-session-drill.png (a drill in the session)
-  5. 49-train-week.png (Your week, the friends board)
-  6. 38-club.png (a club and its matchup)
-  7. 52-player.png (a friend's profile)
-  Left out on purpose: 14b-courses.png and 14-week.png show the coaching
-  members' four-tab bar (Home, Week, Courses, You), not the five tabs every
-  new player sees.
+- Screenshots, 6.9-inch display: the seven designed images in
+  `marketing/app-store-art/out/` (01.png to 07.png, 1320 x 2868), uploaded
+  in that order. Each is a headline over a real screen of the app (the
+  simulator's example data). Rebuild with `python3 build.py && node
+  render.cjs` in that folder.
+  1. Post your training. (Friends)
+  2. Put together your squad. (a club)
+  3. Race your friends every week. (Week and the friends board)
+  4. Every session makes a card. (the training card)
+  5. Level up. Get noticed. (a profile)
+  6. A week built around your game. (Train, Strive Pro)
+  7. One drill at a time. (a drill in the session)
   Smaller iPhone sizes are made by Apple from these.
 - Promotional text, description, keywords, support URL: `listing.md`.
 - Build: select build 18.

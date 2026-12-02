@@ -7,10 +7,10 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Strive Elite 5v5 · $3,000 cash prize",
-  description: "Mon, Dec 21 at SoFive Columbia, MD. Maryland vs Virginia. Early bird $450 a team through Dec 4, $550 on Dec 5. Registration closes when every spot is locked in.",
+  description: "Sat, Dec 19, 3 to 8 PM at SoFive Rockville, MD. Maryland vs Virginia. Early bird $450 a team through Dec 4 at 11:59 PM, $550 on Dec 5. Registration closes when every spot is locked in.",
   openGraph: {
     title: "Strive Elite 5v5 · $3,000 cash prize",
-    description: "Mon, Dec 21 at SoFive Columbia, MD. Last year's champs are back. Who knocks them off?",
+    description: "Sat, Dec 19 at SoFive Rockville, MD. Last year's champs are back. Who knocks them off?",
     type: "website",
   },
 };

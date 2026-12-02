@@ -362,7 +362,10 @@ function ClockPost({ go }: { go: boolean }) {
   // that goes up clears the clock and its photos from the phone, and the
   // picture is made AFTER it, with the minutes the server counted; `held`
   // is what the card is drawn from meanwhile.
-  const [held, setHeld] = useState<{ photo: string; startedMs: number; finishedMs: number; minutes: number | null } | null>(null);
+  const [held, setHeld] = useState<{ photo: string; startPhoto: string | null; startedMs: number; finishedMs: number; minutes: number | null } | null>(null);
+  // the card leads with the start photo instead of the finish photo: a tap
+  // on the small photo swaps the two, the way a post does on the feed
+  const [startBig, setStartBig] = useState(false);
   // the post is up: the moment that says so, before the feed
   const [landed, setLanded] = useState<PostedView | null>(null);
   const cardRef = useRef<CardView>(null);
@@ -456,7 +459,8 @@ function ClockPost({ go }: { go: boolean }) {
     // What the card is drawn from, read now: a post that goes up clears the
     // clock and its photos from the phone.
     const photo = clock?.finish ? shotUri(clock.finish) : null;
-    const snap = clock?.finish && photo ? { photo, startedMs: clock.start.atMs, finishedMs: clock.finish.atMs, minutes: null } : null;
+    const startPhoto = clock ? shotUri(clock.start) : null;
+    const snap = clock?.finish && photo ? { photo, startPhoto, startedMs: clock.start.atMs, finishedMs: clock.finish.atMs, minutes: null } : null;
     setHeld(snap);
     // the friends board as it stands before this post, so a friend this
     // post passes can be named in the moment that follows
@@ -576,6 +580,10 @@ function ClockPost({ go }: { go: boolean }) {
   if (held || (clock && clock.finish && view.at === "ready")) {
     const finish = clock?.finish ?? null;
     const finishUri = held?.photo ?? (finish ? shotUri(finish) : null);
+    const startUri = held ? held.startPhoto : clock ? shotUri(clock.start) : null;
+    // both photos are on the card; the one the player picked is big
+    const bigUri = startBig && startUri ? startUri : finishUri;
+    const smallUri = startBig && startUri ? finishUri : startUri;
     // the time between the photos, and what it counts with time taken off
     const measured = clock && finish ? readyMinutes(clock) : 0;
     const counted = lessApplied(measured, less);
@@ -612,11 +620,22 @@ function ClockPost({ go }: { go: boolean }) {
             before you took this photo?" sitting here: "this is unclear".) */}
         {finishUri ? (
           <ScaledCard
+            key={startBig ? "start-big" : "finish-big"}
             height={height * 0.31}
             maxWidth={width - 40}
             cardRef={cardRef}
             face={face}
-            photo={finishUri}
+            photo={bigUri ?? finishUri}
+            inset={smallUri}
+            onSwap={
+              busy || !startUri
+                ? undefined
+                : () => {
+                    tick();
+                    drawn.current = false;
+                    setStartBig((v) => !v);
+                  }
+            }
             onReady={(ok) => {
               drawn.current = ok;
             }}

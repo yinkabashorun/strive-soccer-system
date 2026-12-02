@@ -110,7 +110,7 @@ describe("what is on the card", () => {
     expect(card).toContain("maxLength={CAPTION_MAX}");
     expect(card).toContain("note: line, quoteId });");
     // the line is part of which version of the card this is
-    expect(card).toContain("shareCard({ view: cardRef, photoKey: src.key, quoteId, line, instagram: which === \"instagram\" })");
+    expect(card).toContain("shareCard({ view: cardRef, photoKey: startBig ? `${src.key}:start` : src.key, quoteId, line, instagram: which === \"instagram\" })");
     expect(code("mobile/src/card-share.ts")).toContain("const key = cardKey(o.photoKey, o.quoteId, o.line);");
     // the shared typing page, with the room for the clock left outside what scrolls
     expect(card).toMatch(/<FormScreen safeTop\b/);
@@ -190,10 +190,10 @@ describe("the picture", () => {
   it("the card leaves room on the screen for the line's box, the quote row and the buttons", () => {
     const card = code("mobile/app/card.tsx");
     // a card made later has the box, the quote row and the buttons under it
-    expect(card).toContain("<ScaledCard height={height * 0.42} maxWidth={width - 40}");
+    expect(card).toMatch(/<ScaledCard\s+key=\{startBig \? "start-big" : "finish-big"\}\s+height=\{height \* 0\.42\}\s+maxWidth=\{width - 40\}/);
     // and on the post screen (the clock's post, a finished session's photo) it
     // sits over the line, the quote row and the two buttons
-    expect(code("mobile/app/post.tsx").match(/<ScaledCard\s+height=\{height \* 0\.31\}\s+maxWidth=\{width - 40\}\s+cardRef=\{cardRef\}/g)?.length).toBe(2);
+    expect(code("mobile/app/post.tsx").match(/<ScaledCard\s+(?:key=\{[^}]*\}\s+)?height=\{height \* 0\.31\}\s+maxWidth=\{width - 40\}\s+cardRef=\{cardRef\}/g)?.length).toBe(2);
     // one scaled card for both screens
     expect(code("mobile/src/SessionCard.tsx")).toContain("const scale = Math.min(maxWidth / CARD_POINTS.width, height / CARD_POINTS.height);");
   });
@@ -458,5 +458,24 @@ describe("the screen's words", () => {
     expect(cardTitle("me:post:1")).toBe(cardTitle("me:post:1"));
     const seen = new Set(Array.from({ length: 60 }, (_, i) => cardTitle(`me:post:${i}`)));
     expect([...seen].sort()).toEqual([...CARD_WORDS.titles].sort());
+  });
+});
+
+describe("both photos on the training card, swapped with a tap", () => {
+  const read = (f: string) => readFileSync(path.join(process.cwd(), f), "utf8");
+  it("the card draws the other photo small in the corner and a tap on it swaps", () => {
+    const card = read("mobile/src/SessionCard.tsx");
+    expect(card).toMatch(/inset\?: string \| null/);
+    expect(card).toMatch(/onPress=\{onSwap\}/);
+    expect(card).toMatch(/Swap the two photos on your card/);
+  });
+  it("the post screen and a card made later both pass the start photo and swap it", () => {
+    for (const f of ["mobile/app/post.tsx", "mobile/app/card.tsx"]) {
+      const src = read(f);
+      expect(src).toMatch(/inset=\{/);
+      expect(src).toMatch(/setStartBig\(\(v\) => !v\)/);
+      expect(src).toMatch(/key=\{startBig \? "start-big" : "finish-big"\}/);
+    }
+    expect(read("mobile/src/card-source.ts")).toMatch(/startPhoto: card\.startPhotoUrl/);
   });
 });

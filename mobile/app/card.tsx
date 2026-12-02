@@ -63,6 +63,8 @@ export default function CardScreen() {
   const [busy, setBusy] = useState<CardButton | null>(null);
   const [note, setNote] = useState<{ text: string; settings?: boolean } | null>(null);
   const cardRef = useRef<CardView>(null);
+  // the start photo leads instead of the finish photo (a tap on the small one)
+  const [startBig, setStartBig] = useState(false);
 
   const leave = () => {
     forgetCardSource();
@@ -90,7 +92,7 @@ export default function CardScreen() {
     // a card is never made without its photo on it (the example build makes none)
     if (!FIXTURES && drawn !== true) return setNote({ text: CARD_WORDS.failed });
     setBusy(which);
-    const kept = await shareCard({ view: cardRef, photoKey: src.key, quoteId, line, instagram: which === "instagram" });
+    const kept = await shareCard({ view: cardRef, photoKey: startBig ? `${src.key}:start` : src.key, quoteId, line, instagram: which === "instagram" });
     setBusy(null);
     if (kept === "refused") return setNote({ text: CARD_WORDS.notSaved, settings: true });
     if (kept === "failed") return setNote({ text: CARD_WORDS.failed });
@@ -117,7 +119,25 @@ export default function CardScreen() {
 
         {/* under half the screen's height, so the box, the quote row, both
             buttons and the line a save answers with fit without a scroll */}
-        <ScaledCard height={height * 0.42} maxWidth={width - 40} cardRef={cardRef} face={face} photo={src.photo} onReady={setDrawn} />
+        <ScaledCard
+          key={startBig ? "start-big" : "finish-big"}
+          height={height * 0.42}
+          maxWidth={width - 40}
+          cardRef={cardRef}
+          face={face}
+          photo={startBig && src.startPhoto ? src.startPhoto : src.photo}
+          inset={src.startPhoto ? (startBig ? src.photo : src.startPhoto) : null}
+          onSwap={
+            busy || !src.startPhoto
+              ? undefined
+              : () => {
+                  tick();
+                  setDrawn(null);
+                  setStartBig((v) => !v);
+                }
+          }
+          onReady={setDrawn}
+        />
 
         <Card style={{ marginHorizontal: 20, marginTop: 18, padding: 0 }}>
           <TextInput

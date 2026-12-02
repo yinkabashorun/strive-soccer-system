@@ -59,25 +59,14 @@ appId: com.strivesoccer.elite
 - assertNotVisible: "Not now, start free"
 - assertNotVisible: "Start my week"
 
-# Train, covered by Strive Pro (Dec 1 2026): the free app's one upgrade
-# prompt offers the quiz first.
+# Train, covered by Strive Pro (Dec 1 2026, later the same day): the page
+# shows what Strive Pro has and its one button goes straight to the card
+# checkout; the player quiz comes after paying, so nothing opens from here
+# in the example build.
 - tapOn: "Train"
 - extendedWaitUntil:
-    visible: "See what you get"
+    visible: "Join for .*"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: t65-door-train-cover
-- tapOn: "See what you get"
-
-# The quiz's first screen, opened over the free app, with a way back.
-- extendedWaitUntil:
-    visible: "Start"
-    timeout: 15000
-- assertVisible: "Close"
-- takeScreenshot: t66-door-quiz-later
-- tapOn: "Start"
-- extendedWaitUntil:
-    visible: "Boy"
-    timeout: 15000
-- takeScreenshot: t67-door-quiz-first-question

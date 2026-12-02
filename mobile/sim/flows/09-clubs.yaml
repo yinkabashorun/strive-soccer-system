@@ -91,10 +91,13 @@ appId: com.strivesoccer.elite
 - tapOn: "Back"
 # The film's club cards (Nov 29) are taller, so "Have a club code?" sits
 # below the first screen; a player scrolls to it, and so does this.
+# centred, so the tap is not on the tab bar that floats over the bottom
+# (Dec 2 2026: the tap landed on Week)
 - scrollUntilVisible:
     element: "Have a club code?"
     direction: DOWN
     visibilityPercentage: 100
+    centerElement: true
     timeout: 15000
 - tapOn: "Have a club code?"
 - extendedWaitUntil:

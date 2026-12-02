@@ -35,7 +35,12 @@ appId: com.strivesoccer.elite
 - extendedWaitUntil:
     visible: "Take your props back"
     timeout: 8000
-# the one menu: the iPhone's own sheet, closed again without choosing
+# the one menu: the iPhone's own sheet, closed again without choosing.
+# The menu is at the top of the profile, above the props button.
+- scrollUntilVisible:
+    element: "More for Diego"
+    direction: UP
+    timeout: 15000
 - tapOn: "More for Diego"
 - extendedWaitUntil:
     visible: "Block Diego"

@@ -31,6 +31,13 @@ import { openSite } from "@/links";
 import { dropInvite, heldInvite } from "@/invite";
 import { Body, Button, Head, Icon, Label, Press } from "@/ui";
 import { color, font } from "@/theme";
+import { FIXTURES } from "@/config";
+
+// The password box asks the iPhone for a strong password (newPassword). In
+// the simulator that suggestion takes the box over and nothing typed reaches
+// it, so the example build (never TestFlight) asks for a plain password and
+// the tapping check can walk sign-up to the photo step (Dec 2 2026).
+const NEW_PASSWORD = FIXTURES ? "password" : "newPassword";
 
 // Join free, one question a screen: the same rules as the website's free
 // sign-up (lib/elite/tracker.ts joinProblem, the website's own route). The
@@ -225,7 +232,7 @@ export default function Join() {
             <Question title="Make your account" line="Your email signs you in. Your friends never see it." />
             <View style={styles.fields}>
               <Field label="Email" value={d.email} onChange={(email) => setJoin({ email })} content="username" keyboard="email-address" onNext={() => second.current?.focus()} />
-              <Field label="Password, at least 8 characters" value={d.password} onChange={(password) => setJoin({ password })} content="newPassword" secure inputRef={second} onNext={next} />
+              <Field label="Password, at least 8 characters" value={d.password} onChange={(password) => setJoin({ password })} content={NEW_PASSWORD} secure inputRef={second} onNext={next} />
             </View>
           </>
         ) : (
@@ -327,7 +334,7 @@ function Field({
   label: string;
   value: string;
   onChange: (v: string) => void;
-  content: "givenName" | "familyName" | "username" | "newPassword";
+  content: "givenName" | "familyName" | "username" | "newPassword" | "password";
   keyboard?: "email-address" | "phone-pad";
   capitalize?: "none" | "words";
   secure?: boolean;

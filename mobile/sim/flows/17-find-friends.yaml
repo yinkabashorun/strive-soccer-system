@@ -55,7 +55,11 @@ appId: com.strivesoccer.elite
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: t98-search-opened-profile
-- back
+# "back" is Android only; on an iPhone it does nothing, so the profile's own Back
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Cancel"
+    timeout: 10000
 - tapOn: "Cancel"
 
 # THE CLUBS FEED

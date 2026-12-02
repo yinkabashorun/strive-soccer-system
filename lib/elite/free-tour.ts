@@ -40,14 +40,14 @@ export const FREE_TOUR: readonly TourCard[] = [
 // optimized? its extremley important"; "none of those have actual profile
 // pics"; "the start and finish should be the same as the vid"). Every card
 // plays a small piece of the app itself with real photos: your own photo
-// (set a moment before), Coach Yinka and Coach Gary as the friends (their
+// (set a moment before), Yinka and Gary as the friends (the coaches; their
 // own photos, bundled in mobile/assets/tour; never a player's photo, the
 // repository is public), and the start and finish photos from the app
 // walkthrough video. The numbers are minutes on this week's board.
 export type TourFriend = { key: "yinka" | "gary"; name: string; initials: string };
 export const TOUR_FRIENDS: readonly TourFriend[] = [
-  { key: "yinka", name: "Coach Yinka", initials: "CY" },
-  { key: "gary", name: "Coach Gary", initials: "CG" },
+  { key: "yinka", name: "Yinka", initials: "Y" },
+  { key: "gary", name: "Gary", initials: "G" },
 ];
 // the friend whose "accepted" line closes the first card
 export const TOUR_ACCEPTED = TOUR_FRIENDS[1];
@@ -55,10 +55,10 @@ export const TOUR_ACCEPTED = TOUR_FRIENDS[1];
 export type TourRow = { key: string; name: string; initials: string; mins: number; you: boolean };
 export const TOUR_BOARD = {
   friends: [
-    { key: "gary", name: "Coach Gary", initials: "CG", mins: 190 },
-    { key: "yinka", name: "Coach Yinka", initials: "CY", mins: 125 },
+    { key: "gary", name: "Gary", initials: "G", mins: 190 },
+    { key: "yinka", name: "Yinka", initials: "Y", mins: 125 },
   ],
-  // your week before and after one session: you pass Coach Yinka
+  // your week before and after one session: you pass Yinka
   youFrom: 70,
   youTo: 150,
 } as const;

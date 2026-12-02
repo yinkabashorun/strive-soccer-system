@@ -613,15 +613,15 @@ describe("the first-run tour", () => {
   });
 
   it("the friends are the coaches, with their own photos (never a player's)", () => {
-    expect(TOUR_FRIENDS.map((f) => f.name)).toEqual(["Coach Yinka", "Coach Gary"]);
-    expect(TOUR_ACCEPTED.name).toBe("Coach Gary");
+    expect(TOUR_FRIENDS.map((f) => f.name)).toEqual(["Yinka", "Gary"]);
+    expect(TOUR_ACCEPTED.name).toBe("Gary");
     expect(TOUR_BOARD.friends.map((f) => f.key).sort()).toEqual(["gary", "yinka"]);
   });
 
-  it("one session moves you up the board past exactly one coach", () => {
+  it("one session moves you up the board past exactly one friend", () => {
     expect(tourBoard(TOUR_BOARD.youFrom).findIndex((r) => r.you)).toBe(2);
     expect(tourBoard(TOUR_BOARD.youTo).findIndex((r) => r.you)).toBe(1);
-    expect(tourPassed(TOUR_BOARD.youFrom, TOUR_BOARD.youTo)).toEqual(["Coach Yinka"]);
+    expect(tourPassed(TOUR_BOARD.youFrom, TOUR_BOARD.youTo)).toEqual(["Yinka"]);
     // a tie keeps the friend in front: passing means getting ahead
     expect(tourBoard(125).findIndex((r) => r.you)).toBe(2);
   });

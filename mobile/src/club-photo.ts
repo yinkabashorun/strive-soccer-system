@@ -2,6 +2,7 @@ import { Alert, Linking } from "react-native";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { asSeen } from "@/selfie";
+import { openCamera } from "@/in-app-camera";
 import { appClubPath, appClubPhotoPath, type AppClubAnswer } from "@shared/app-contract";
 import { CLUB_PHOTO_MAX_BYTES, CLUB_PHOTO_SHRINK, CLUB_PHOTO_WORDS } from "@shared/club-photo";
 import { fitWithin } from "@shared/tracker";
@@ -30,7 +31,9 @@ export async function pickClubPhoto(camera: boolean): Promise<ClubPhotoPick> {
     } else {
       const asked = await ImagePicker.requestCameraPermissionsAsync();
       if (!asked.granted) return { off: true };
-      res = await ImagePicker.launchCameraAsync({ quality: 0.9, exif: true });
+      // the app's own camera (src/in-app-camera.ts)
+      const got = await openCamera({ facing: "back" });
+      return got ? { photo: got.shot } : null;
     }
     const a = res.canceled ? null : res.assets[0];
     return a ? { photo: await asSeen(a) } : null;

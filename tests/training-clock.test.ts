@@ -350,7 +350,7 @@ describe("the iPhone app", () => {
     // the one use of the library is the example build, which has no camera
     expect(post.match(/launchImageLibraryAsync/g)?.length).toBe(1);
     expect(post).toMatch(/if \(FIXTURES\) \{\s*res = await ImagePicker\.launchImageLibraryAsync\(/);
-    expect(post).toMatch(/\} else \{\s*const asked = await ImagePicker\.requestCameraPermissionsAsync\(\);\s*if \(!asked\.granted\) return \{ off: true \};\s*res = await ImagePicker\.launchCameraAsync\(/);
+    expect(post).toMatch(/\} else \{\s*const asked = await ImagePicker\.requestCameraPermissionsAsync\(\);\s*if \(!asked\.granted\) return \{ off: true \};[\s\S]{0,200}?const got = await openCamera\(\{ facing: "back" \}\);/);
     expect(post).not.toMatch(/Choose from photos|allowsEditing/);
   });
 

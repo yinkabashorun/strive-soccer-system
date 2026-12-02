@@ -706,7 +706,7 @@ describe("the two native screens", () => {
     expect(phone).toContain('oneFileForm("photo", "club.jpg", "image/jpeg", bytes)');
     expect(phone).toContain("base64: true");
     expect(phone).not.toMatch(/new FormData\b/);
-    expect(phone.indexOf("requestCameraPermissionsAsync")).toBeLessThan(phone.indexOf("launchCameraAsync("));
+    expect(phone.indexOf("requestCameraPermissionsAsync")).toBeLessThan(phone.indexOf("openCamera({"));
     expect(phone).toContain("if (!asked.granted) return { off: true };");
     expect(phone).toContain("Linking.openSettings()");
     for (const m of phone.matchAll(/mediaTypes:\s*\[([^\]]*)\]/g)) expect(m[1]).toBe('"images"');

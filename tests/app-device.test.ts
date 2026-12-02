@@ -75,14 +75,16 @@ describe("the camera", () => {
   it("is asked for before it is opened, and a no is said plainly", () => {
     for (const f of sources) {
       const src = code(f);
-      if (!src.includes("launchCameraAsync")) continue;
+      // the iPhone's camera, or the app's own (src/in-app-camera.ts)
+      const open = src.search(/launchCameraAsync\(|openCamera\(\{/);
+      if (open < 0 || rel(f).endsWith("in-app-camera.ts")) continue;
       expect(src.indexOf("requestCameraPermissionsAsync"), rel(f)).toBeGreaterThan(-1);
-      expect(src.indexOf("requestCameraPermissionsAsync"), rel(f)).toBeLessThan(src.indexOf("launchCameraAsync("));
+      expect(src.indexOf("requestCameraPermissionsAsync"), rel(f)).toBeLessThan(open);
       expect(src, rel(f)).toContain("Linking.openSettings()");
     }
-    expect(code(path.join(root, "src/ProfileSteps.tsx"))).toContain("launchCameraAsync");
+    expect(code(path.join(root, "src/ProfileSteps.tsx"))).toContain("openCamera({");
     // posting a training photo opens the camera too
-    expect(code(path.join(root, "app/post.tsx"))).toContain("launchCameraAsync");
+    expect(code(path.join(root, "app/post.tsx"))).toContain("openCamera({");
   });
 });
 
@@ -1375,14 +1377,24 @@ describe("the headline face is never cut off", () => {
 
 
 describe("front camera photos come out the way the player saw them", () => {
-  it("every camera in the app asks for the photo's details and goes through the flip", () => {
+  // Build 20 (Coach Yinka, Dec 2 2026): the iPhone's own camera showed its
+  // review screen the un-mirrored way. Every camera in the app is now the
+  // app's own, whose front picture is a mirror and whose photo is flipped
+  // the same way, with no review screen in between.
+  it("every camera in the app is the app's own, with no review screen", () => {
     for (const f of ["mobile/app/post.tsx", "mobile/src/club-photo.ts", "mobile/src/ProfileSteps.tsx"]) {
       const src = readFileSync(path.join(process.cwd(), f), "utf8");
-      const calls = src.match(/launchCameraAsync\([^)]*\)/g) ?? [];
-      expect(calls.length).toBeGreaterThan(0);
-      for (const call of calls) expect(call).toMatch(/exif: true/);
-      expect(src).toMatch(/asSeen\(/);
+      expect(src, f).not.toMatch(/launchCameraAsync\(/);
+      expect(src, f).toMatch(/openCamera\(\{ facing: "(front|back)"/);
     }
+    const bridge = readFileSync(path.join(process.cwd(), "mobile/src/in-app-camera.ts"), "utf8");
+    expect(bridge).toMatch(/if \(facing === "front"\) actions\.push\(\{ flip: ImageManipulator\.FlipType\.Horizontal \}\)/);
+    const screen = readFileSync(path.join(process.cwd(), "mobile/app/camera.tsx"), "utf8");
+    expect(screen).toContain("takePictureAsync");
+    expect(screen).toMatch(/asPreviewed\([^)]*facing, square\)/);
+    // closed any way at all, the caller is told there is no photo
+    expect(screen).toContain("useEffect(() => () => settleCamera(null), [])");
+    // library photos still go through the details check
     const flip = readFileSync(path.join(process.cwd(), "mobile/src/selfie.ts"), "utf8");
     expect(flip).toMatch(/FlipType\.Horizontal/);
   });

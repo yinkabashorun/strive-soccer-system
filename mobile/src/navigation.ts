@@ -144,8 +144,10 @@ const FREE_OFFER_ROUTES = new Set(["offer"]);
 // Signed out: the sign-in screen, and joining free one question a screen.
 const SIGNED_OUT_ROUTES = new Set(["sign-in", "join"]);
 // Account pages any signed-in person can reach from a gate or the agreement
-// (App Review 5.1.1(v): deleting the account is never behind the gate).
-const ALWAYS = new Set(["settings", "change-password", "delete-account"]);
+// (App Review 5.1.1(v): deleting the account is never behind the gate),
+// and the app's own camera, opened from any screen that takes a photo
+// (app/camera.tsx).
+const ALWAYS = new Set(["settings", "change-password", "delete-account", "camera"]);
 
 export function inArea(area: Area, segments: readonly string[], train = false): boolean {
   const seg = segments[0] ?? "";

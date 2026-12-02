@@ -52,6 +52,13 @@ appId: com.strivesoccer.elite
 - extendedWaitUntil:
     visible: "Create my account"
     timeout: 15000
+# the iPhone offers to save the password it just saw typed (Dec 2 2026); a
+# player taps Not Now or Save, and so does this
+- runFlow:
+    when:
+      visible: "Not Now"
+    commands:
+      - tapOn: "Not Now"
 - tapOn: "I am 13 or older."
 - tapOn: "I agree to the Terms of Service and the Privacy Policy."
 - takeScreenshot: t25-join-agree

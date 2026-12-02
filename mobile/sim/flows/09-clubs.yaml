@@ -97,8 +97,14 @@ appId: com.strivesoccer.elite
     element: "Have a club code?"
     direction: DOWN
     visibilityPercentage: 100
-    centerElement: true
     timeout: 15000
+# one more push up, so the row is clear of the tab bar that floats over the
+# bottom (Dec 2 2026: a tap landed on Week; centring fails at the list's end)
+- swipe:
+    start: "50%,70%"
+    end: "50%,40%"
+- waitForAnimationToEnd:
+    timeout: 2000
 - tapOn: "Have a club code?"
 - extendedWaitUntil:
     visible: "Ask to join"

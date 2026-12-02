@@ -49,7 +49,9 @@ describe("5v5 pricing", () => {
 describe("the 5v5 page facts (Coach Yinka, Nov 28)", () => {
   it("carries the venue, the per-player price and last year's champions", async () => {
     const { FIVE_V_FIVE, money } = await import("@/lib/events/five-v-five");
-    expect(FIVE_V_FIVE.venue).toBe("SoFive Columbia, MD");
+    expect(FIVE_V_FIVE.venue).toBe("SoFive Rockville, MD");
+    expect(FIVE_V_FIVE.shortDate).toBe("Sat, Dec 19");
+    expect(FIVE_V_FIVE.time).toBe("3 to 8 PM");
     expect(money(FIVE_V_FIVE.earlyBird / FIVE_V_FIVE.rosterMax)).toBe("$45");
     expect(FIVE_V_FIVE.lastChampions).toBe("Broke Ballers FC");
     expect(money(FIVE_V_FIVE.lastPrize)).toBe("$700");

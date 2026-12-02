@@ -17,7 +17,7 @@ import { isStep, nextStepId, quizStepIds, stepPosition } from "@/quiz-steps";
 import { JOIN_STEPS, isJoinStep } from "@/join-draft";
 import { FREE_STEPS } from "@shared/free-intake";
 import { UPGRADE_CARD_PLACES, trainCover } from "@shared/upgrade-card";
-import { FREE_TOUR, tourDue } from "@shared/free-tour";
+import { clockFace, FREE_TOUR, TOUR_ACCEPTED, TOUR_BOARD, TOUR_FRIENDS, tourBoard, tourDue, tourPassed } from "@shared/free-tour";
 import { USERNAME_MESSAGES, normalizeUsername, usernameProblem } from "@shared/username";
 import type { AppDrill, AppSession, AppWeek } from "@shared/app-contract";
 import { NEXT_STILLS, nextCard, nextStills, rowLine, weekMinutesDone, weekRows, weekSummary } from "@/week-view";
@@ -610,6 +610,27 @@ describe("the first-run tour", () => {
   it("is three cards: friends, the board, the first post", () => {
     expect(FREE_TOUR.map((c) => c.key)).toEqual(["friends", "board", "post"]);
     expect(FREE_TOUR[0].extra).toBe("Send my link");
+  });
+
+  it("the friends are the coaches, with their own photos (never a player's)", () => {
+    expect(TOUR_FRIENDS.map((f) => f.name)).toEqual(["Coach Yinka", "Coach Gary"]);
+    expect(TOUR_ACCEPTED.name).toBe("Coach Gary");
+    expect(TOUR_BOARD.friends.map((f) => f.key).sort()).toEqual(["gary", "yinka"]);
+  });
+
+  it("one session moves you up the board past exactly one coach", () => {
+    expect(tourBoard(TOUR_BOARD.youFrom).findIndex((r) => r.you)).toBe(2);
+    expect(tourBoard(TOUR_BOARD.youTo).findIndex((r) => r.you)).toBe(1);
+    expect(tourPassed(TOUR_BOARD.youFrom, TOUR_BOARD.youTo)).toEqual(["Coach Yinka"]);
+    // a tie keeps the friend in front: passing means getting ahead
+    expect(tourBoard(125).findIndex((r) => r.you)).toBe(2);
+  });
+
+  it("the clock reads the way the clock reads", () => {
+    expect(clockFace(0)).toBe("0:00");
+    expect(clockFace(45 * 60)).toBe("45:00");
+    expect(clockFace(3 * 60 + 7)).toBe("3:07");
+    expect(clockFace(3600 + 65)).toBe("1:01:05");
   });
 
   it("shows once per account on this phone, and only to a free player", () => {

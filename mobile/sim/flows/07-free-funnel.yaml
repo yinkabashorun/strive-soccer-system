@@ -102,15 +102,22 @@ appId: com.strivesoccer.elite
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: t26-tour-friends
-- tapOn: "Next"
+# a swipe moves between the cards, like the Next button
+- swipe:
+    direction: LEFT
+    duration: 400
 - extendedWaitUntil:
-    visible: "Then race your friends."
+    visible: "Race your friends."
     timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 4000
 - takeScreenshot: t27-tour-board
 - tapOn: "Next"
 - extendedWaitUntil:
     visible: "Post your first training."
     timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 4000
 - takeScreenshot: t28-tour-post
 # its last button starts the training clock
 - tapOn: "Start training"

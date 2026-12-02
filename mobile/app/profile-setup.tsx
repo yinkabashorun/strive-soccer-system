@@ -8,6 +8,7 @@ import { keys, useMe } from "@/api/queries";
 import { queryClient } from "@/api/queryClient";
 import { signOutEverywhere } from "@/account";
 import { PhotoStep, UsernameStep } from "@/ProfileSteps";
+import { openArea } from "@/go-home";
 import { FormScreen } from "@/FormScreen";
 import { Body, Eyebrow, Icon, Label, Press } from "@/ui";
 import { color } from "@/theme";
@@ -41,6 +42,8 @@ export default function ProfileSetup() {
     if (at < steps.length - 1) return setAt(at + 1);
     await queryClient.invalidateQueries({ queryKey: keys.me });
     if (editing) router.back();
+    // the last step is saved: leave by itself (src/go-home.ts openArea)
+    else openArea(router);
   }
 
   return (

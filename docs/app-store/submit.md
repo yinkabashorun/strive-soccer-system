@@ -46,18 +46,21 @@ App record "STRIVE SOCCER", bundle ID com.strivesoccer.elite.
 - The data types from `listing.md`, "App privacy answers". Tracking: No.
 
 **Version 1.0, iOS App** (the version page)
-- Screenshots, 6.9-inch display: the seven designed images in
-  `marketing/app-store-art/out/` (01.png to 07.png, 1320 x 2868), uploaded
-  in that order. Each is a headline over a real screen of the app (the
-  simulator's example data). Rebuild with `python3 build.py && node
-  render.cjs` in that folder.
+- Screenshots, 6.9-inch display: the eight designed images in
+  `marketing/app-store-art/out/` (01.png to 08.png, 1320 x 2868), uploaded
+  in that order. Screens 1 to 6 are the app with Coach Yinka's own group
+  photos and the clubs named Dynamite FC, Volt FC and Golden Hour FC (made
+  up); 7 and 8 are the simulator's Train and session. Rebuild with
+  `python3 build.py && node render.cjs` in that folder (the photo screens
+  and out/ stay out of git).
   1. Post your training. (Friends)
-  2. Put together your squad. (a club)
-  3. Race your friends every week. (Week and the friends board)
-  4. Every session makes a card. (the training card)
-  5. Level up. Get noticed. (a profile)
-  6. A week built around your game. (Train, Strive Pro)
-  7. One drill at a time. (a drill in the session)
+  2. Put together your squad. (Dynamite FC)
+  3. Your club vs theirs. (Clubs and the weekly matchup)
+  4. Race your friends every week. (Week and the friends board)
+  5. Every session makes a card. (the training card)
+  6. Level up. Get noticed. (a profile)
+  7. A week built around your game. (Train, Strive Pro)
+  8. One drill at a time. (a drill in the session)
   Smaller iPhone sizes are made by Apple from these.
 - Promotional text, description, keywords, support URL: `listing.md`.
 - Build: select build 18.

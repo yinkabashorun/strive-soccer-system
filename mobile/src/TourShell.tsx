@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
 import { TOUR_LATER, TOUR_NEXT, TOUR_SKIP, type TourFriend } from "@shared/free-tour";
 import { tick } from "@/feel";
+import { tourStage } from "@/layout-rules";
 import { Body, Button, Head, Label, Press } from "@/ui";
 import { color, font } from "@/theme";
 
@@ -44,7 +45,14 @@ export function TourShell({
   const [i, setI] = useState(0);
   const last = i === cards.length - 1;
   // the scene takes the top of the card, the words sit under it
-  const stage = Math.round(Math.max(200, Math.min(360, height * 0.42 - (height < 740 ? 70 : 0))));
+  // (Coach Yinka, Dec 2 2026, on the Clubs tour: "the next button covers
+  // what's showing"): the scene's size comes from the room really there,
+  // the pager's height less the tallest card's words, so the words always
+  // end above the buttons. Before the first measure, a guess from the screen.
+  const [pagerH, setPagerH] = useState(0);
+  const [wordsH, setWordsH] = useState(0);
+  const guess = Math.max(200, Math.min(360, height * 0.42 - (height < 740 ? 70 : 0)));
+  const stage = Math.round(pagerH && wordsH ? tourStage(pagerH, wordsH) : guess);
 
   function go(n: number) {
     if (n === i) return;
@@ -94,6 +102,7 @@ export function TourShell({
           showsHorizontalScrollIndicator={false}
           onMomentumScrollEnd={settled}
           scrollEventThrottle={16}
+          onLayout={(e) => setPagerH(e.nativeEvent.layout.height)}
           style={{ flex: 1 }}
         >
           {cards.map((card, n) => (
@@ -103,7 +112,13 @@ export function TourShell({
               </View>
               <Replay play={n === i}>
                 {(round) => (
-                  <Animated.View key={`${card.key}-${round}`} entering={reduce ? FadeIn.duration(200) : FadeInDown.duration(420).delay(120)} style={styles.words}>
+                  <Animated.View key={`${card.key}-${round}`} entering={reduce ? FadeIn.duration(200) : FadeInDown.duration(420).delay(120)}
+                    onLayout={(e) => {
+                      const h = Math.ceil(e.nativeEvent.layout.height);
+                      setWordsH((w) => Math.max(w, h));
+                    }}
+                    style={styles.words}
+                  >
                     <Head size={36}>{card.title}</Head>
                     <Body dim style={{ marginTop: 10 }}>
                       {card.line}

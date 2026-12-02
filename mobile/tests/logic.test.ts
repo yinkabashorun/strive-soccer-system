@@ -1665,3 +1665,26 @@ describe("front camera photos come out as you saw them", () => {
     expect(tookWithFrontCamera(undefined)).toBe(false);
   });
 });
+
+import { courseNameSize, drillTileSize, tourStage } from "@/layout-rules";
+
+describe("layout rules from build 20 (Dec 2 2026)", () => {
+  it("drill tiles are sized in points, three across", () => {
+    const t = drillTileSize(393);
+    expect(t.width).toBe(112);
+    expect(t.height).toBeGreaterThan(t.width);
+    expect(3 * t.width + 16).toBeLessThanOrEqual(393 - 40);
+  });
+  it("a long course name is set smaller so no word breaks", () => {
+    expect(courseNameSize("Dribbling Transformation")).toBe(14);
+    expect(courseNameSize("Keep It Up")).toBe(17);
+  });
+  it("the tour scene leaves room for the words above the buttons", () => {
+    const pager = 521;
+    const words = 125;
+    const stage = tourStage(pager, words);
+    expect(18 + stage + 28 + words).toBeLessThanOrEqual(pager);
+    expect(tourStage(300, 200)).toBe(180);
+    expect(tourStage(2000, 100)).toBe(360);
+  });
+});

@@ -1,4 +1,4 @@
-import { ScrollView, Share, StyleSheet, View } from "react-native";
+import { ScrollView, Share, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import Animated, { FadeIn, FadeInDown, useReducedMotion } from "react-native-reanimated";
 import { TRAIN_DRILL_TILES, TRAIN_WEEK_STILL, trainCover, type TrainSection } from "@shared/upgrade-card";
@@ -9,6 +9,7 @@ import { PAGE_TOP, Screen } from "@/Screen";
 import { Body, Button, Eyebrow, Head, Icon, Label, Skeleton } from "@/ui";
 import { SAFARI_LINE, useStartPro } from "@/use-start-pro";
 import { CodeBox } from "@/CodeBox";
+import { courseNameSize, drillTileSize } from "@/layout-rules";
 import { color } from "@/theme";
 
 // A FREE PLAYER'S TRAIN TAB, LOCKED (Coach Yinka, Dec 1 2026: "it should
@@ -52,6 +53,8 @@ function SectionHead({ s }: { s: TrainSection }) {
 
 export function TrainCover() {
   const reduce = useReducedMotion();
+  const { width } = useWindowDimensions();
+  const tile = drillTileSize(width);
   const week = useFreeWeek();
   const courses = useCourses();
   const pro = useStartPro();
@@ -119,7 +122,7 @@ export function TrainCover() {
                 {`SESSION 1 OF ${sessions}`}
               </Label>
               <Head size={28} style={{ marginTop: 4 }}>
-                Warm-up, drills, a finisher
+                Speed work, 1v1 skills, strength
               </Head>
               <View style={styles.dots}>
                 {Array.from({ length: sessions }, (_, i) => (
@@ -147,7 +150,7 @@ export function TrainCover() {
                 <Lock size={12} />
               </View>
               <View style={styles.courseWords}>
-                <Head size={17} numberOfLines={3}>
+                <Head size={courseNameSize(c.name)} numberOfLines={3}>
                   {c.name}
                 </Head>
               </View>
@@ -166,7 +169,7 @@ export function TrainCover() {
           <SectionHead s={cover.drills} />
           <View style={styles.grid}>
             {TRAIN_DRILL_TILES.map((t) => (
-              <View key={t.still} style={styles.tile} accessible accessibilityLabel={`${t.area} drill, locked`}>
+              <View key={t.still} style={[styles.tile, tile]} accessible accessibilityLabel={`${t.area} drill, locked`}>
                 <Image source={{ uri: poster(t.still) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
                 <View style={styles.tileShade} />
                 <View style={styles.cornerLock}>
@@ -225,7 +228,7 @@ const styles = StyleSheet.create({
   courseShade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.38)" },
   courseWords: { position: "absolute", left: 12, right: 12, bottom: 12 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  tile: { width: "31.8%", aspectRatio: 0.72, borderRadius: 16, overflow: "hidden", backgroundColor: color.fill2 },
+  tile: { borderRadius: 16, overflow: "hidden", backgroundColor: color.fill2 },
   tileShade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.3)" },
   tileArea: { position: "absolute", left: 8, bottom: 8, right: 8, color: color.bone },
 });

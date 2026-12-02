@@ -14,30 +14,24 @@ html,body{width:1080px;height:1350px;background:#050505;overflow:hidden}
 .sub{position:absolute;top:404px;width:100%;text-align:center;font:500 28px InterM;color:#cfcfcf}
 .phones{position:absolute;top:478px;left:0;width:1080px;height:620px}
 .ph{position:absolute;width:290px;height:560px;border-radius:42px;border:6px solid #1c1c1c;overflow:hidden;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.8),0 0 0 1px rgba(200,168,88,.35)}
-.ph .gp{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;filter:brightness(.8)}
-.ph .shade{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.ph .ui{position:absolute;left:0;top:-70px;width:100%;filter:blur(2.5px) brightness(.62);transform:scale(1.04)}
+.ph .gp{position:absolute;left:0;top:0;width:100%;height:300px;object-fit:cover;-webkit-mask-image:linear-gradient(#000 80%,transparent)}
 .p1{left:150px;top:40px;transform:rotate(-9deg)}
 .p2{left:640px;top:40px;transform:rotate(9deg)}
 .p3{left:385px;top:0;width:310px;height:620px;z-index:2}
-.p3 .gp{height:320px;filter:none;-webkit-mask-image:linear-gradient(#000 80%,transparent)}
-.club{position:absolute;z-index:2;display:flex;align-items:center;gap:10px}
+.p3 .gp{height:330px}
+.club{position:absolute;z-index:2;display:flex;align-items:center;gap:10px;top:246px}
 .crest{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 17px Oswald;border:2px solid rgba(255,255,255,.85)}
 .cname{font:700 24px/1.02 Oswald;text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.8)}
 .cline{display:block;font:600 11px InterS;letter-spacing:.18em;color:#c8a858;margin-top:5px}
-.p1 .club{left:18px;right:96px;bottom:40px}.p2 .club{left:100px;right:14px;bottom:40px}
-.p3 .club{left:16px;top:262px}
-.lab{position:absolute;left:18px;top:332px;font:600 12px InterS;letter-spacing:.2em;color:#c8a858}
-.row{position:absolute;left:14px;right:14px;top:354px;display:flex;justify-content:space-between}
-.av{width:52px;text-align:center;font:600 12.5px InterS;color:#fff}
-.av img{width:52px;height:52px;border-radius:50%;display:block;border:2.5px solid #c8a858;margin-bottom:6px;object-fit:cover;filter:brightness(1.08) contrast(1.05)}
-.av.me img{border-color:#fff}
-.line{position:absolute;left:18px;right:16px;top:442px;font:600 17px/1.3 InterS}
-.line b{color:#c8a858}
-.btn{position:absolute;left:18px;right:18px;top:494px;height:46px;border-radius:23px;background:#f4f0e6;color:#050505;display:flex;align-items:center;justify-content:center;font:700 17px Oswald;letter-spacing:.08em}
-.tabs{position:absolute;left:8px;right:8px;bottom:8px;height:56px;border-radius:28px;background:#151515;display:flex;justify-content:space-around;align-items:center;font:600 10px InterS;color:#8a8a8a}
-.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 8px;border-radius:20px}
-.tab.on{color:#fff;background:#2a2a2a}
-.tab svg{width:20px;height:20px}
+.p1 .club{left:18px;right:96px;top:228px}.p2 .club{left:100px;right:14px}.p3 .club{left:16px;top:270px}
+.band{position:absolute;left:0;right:0;top:240px;height:160px;z-index:1;background:linear-gradient(transparent,#000 35%,#000 72%,transparent)}
+.p3 .band{top:270px}
+.faces{position:absolute;z-index:2;top:312px;display:flex;align-items:center}
+.p1 .faces{left:18px;top:322px}.p2 .faces{left:100px}.p3 .faces{left:16px;top:344px}
+.faces img,.faces .more{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #050505;margin-right:-9px;box-shadow:0 0 0 1.5px #c8a858}
+.p3 .faces img,.p3 .faces .more{width:46px;height:46px;margin-right:-10px}
+.faces .more{display:flex;align-items:center;justify-content:center;background:#1d1d1d;font:600 13px InterS;color:#c8a858}
 .brand{position:absolute;top:1146px;width:100%;text-align:center;font:700 92px/1 Oswald}
 .brand b{color:#c8a858;font-weight:700}
 .when{position:absolute;top:1258px;width:100%;text-align:center;font:600 28px InterS;letter-spacing:.2em;text-transform:uppercase}
@@ -48,28 +42,9 @@ html,body{width:1080px;height:1350px;background:#050505;overflow:hidden}
 <div class="head">Put together<br>your <b>pickup team.</b></div>
 <div class="sub">Add your friends. Start your club. See who's putting in work.</div>
 <div class="phones">
-<div class="ph p1"><img class="gp" src="c-g-indoor.jpg"><div class="shade"></div><div class="club"><div class="crest" style="background:#1f4fb3">NS</div><div class="cname">Night Shift FC<span class="cline">CLUB</span></div></div></div>
-<div class="ph p2"><img class="gp" src="c-g-bibs.jpg"><div class="shade"></div><div class="club"><div class="crest" style="background:#4f8a1c">VO</div><div class="cname">Volt FC<span class="cline">CLUB</span></div></div></div>
-<div class="ph p3"><img class="gp" src="c-g-flag.jpg">
-<div class="club"><div class="crest" style="background:#c0392b">DF</div><div class="cname">Dynamite FC<span class="cline">YOUR CLUB</span></div></div>
-<div class="lab">FRIENDS</div>
-<div class="row">
-<div class="av me"><img src="av-f3.jpg">You</div>
-<div class="av"><img src="av-f0.jpg">Mateo</div>
-<div class="av"><img src="av-f1.jpg">Diego</div>
-<div class="av"><img src="av-b1.jpg">Kai</div>
-<div class="av"><img src="av-f5.jpg">Nico</div>
-</div>
-<div class="line">5 friends trained today.<br><b>You're up.</b></div>
-<div class="btn">START TRAINING</div>
-<div class="tabs">
-<div class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 13.6c2.9.2 5 2.2 5 5.4"/></svg>Friends</div>
-<div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 3v4M6 12l4-4 4 2 3 3"/></svg>Train</div>
-<div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Week</div>
-<div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 5-3.2 8-7 10-3.8-2-7-5-7-10V6z"/></svg>Clubs</div>
-<div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>You</div>
-</div>
-</div>
+<div class="ph p1"><img class="ui" src="club.png"><img class="gp" src="c-g-indoor.jpg"><div class="club"><div class="crest" style="background:#1f4fb3">NS</div><div class="cname">Night Shift FC<span class="cline">CLUB</span></div></div><div class="band"></div><div class="faces"><img src="av-i1.jpg"><img src="av-i2.jpg"><img src="av-i4.jpg"><div class="more">+6</div></div></div>
+<div class="ph p2"><img class="ui" src="club.png"><img class="gp" src="c-g-bibs.jpg"><div class="club"><div class="crest" style="background:#4f8a1c">VO</div><div class="cname">Volt FC<span class="cline">CLUB</span></div></div><div class="band"></div><div class="faces"><img src="av-b0.jpg"><img src="av-b1.jpg"><img src="av-b2.jpg"><img src="av-b5.jpg"><div class="more">+3</div></div></div>
+<div class="ph p3"><img class="ui" src="club.png"><img class="gp" src="c-g-flag.jpg"><div class="club"><div class="crest" style="background:#c0392b">DF</div><div class="cname">Dynamite FC<span class="cline">YOUR CLUB</span></div></div><div class="band"></div><div class="faces"><img src="av-f3.jpg"><img src="av-f0.jpg"><img src="av-f1.jpg"><img src="av-f2.jpg"><img src="av-f5.jpg"><div class="more">+4</div></div></div>
 </div>
 <div class="brand">STRIVE <b>SOCCER</b></div>
 <div class="when">Coming to the <b>App Store</b> this week</div>

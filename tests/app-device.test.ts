@@ -1166,6 +1166,18 @@ describe("the social half is built like the training loop", () => {
       if (!free.has(top) || !code(f).includes("rereadMe()")) continue;
       expect(code(f), `${rel(f)} rereads who this is and stays put`).toContain("openHome(router)");
     }
+    // the photo and @username screen (build 18, Dec 2 2026: the photo step
+    // froze at sign-up): allowed in both areas, so it leaves by itself too
+    expect(free.has("profile-setup")).toBe(true);
+    const setup = code(path.join(root, "app/profile-setup.tsx"));
+    expect(setup).toMatch(/invalidateQueries\(\{ queryKey: keys\.me \}\);\s*if \(editing\) router\.back\(\);\s*else openArea\(router\);/);
+    for (const f of files(path.join(root, "app"))) {
+      const top = rel(f).split(path.sep)[1].replace(/\.tsx$/, "");
+      if (!free.has(top) || !code(f).includes("invalidateQueries({ queryKey: keys.me })")) continue;
+      expect(code(f), `${rel(f)} rereads who this is and stays put`).toMatch(/openHome\(router\)|openArea\(router\)|router\.back\(\)/);
+    }
+    const home2 = code(path.join(root, "src/go-home.ts"));
+    expect(home2).toContain('if (!area || area === "profile") return;');
   });
 
   // The simulator's first walk of a first post (Nov 25 2026): with the

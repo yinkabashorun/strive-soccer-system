@@ -25,3 +25,21 @@ appId: com.strivesoccer.elite
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: t16-quiz-second-question
+
+# The picture question, "What is near where you train?", tapped as photo
+# tiles. Since Dec 1 2026 the quiz is asked after paying, so it is opened
+# here as a member, straight on that question.
+- launchApp:
+    clearState: true
+    arguments:
+      fixtureState: onboarding
+      fixtureRoute: onboarding/space
+- extendedWaitUntil:
+    visible: "Room to run"
+    timeout: 30000
+- tapOn: "Room to run"
+- extendedWaitUntil:
+    visible: "A wall"
+    timeout: 10000
+- tapOn: "A wall"
+- takeScreenshot: t16b-quiz-space-picked

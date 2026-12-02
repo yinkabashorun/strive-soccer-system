@@ -194,7 +194,7 @@ export default function Friends() {
   return (
     <Screen onRefresh={refreshFree} scrollRef={scroll}>
       {/* the first-run tour: three cards, once, for a new free player */}
-      <FreeTour free={viewer?.state.kind === "free"} email={viewer?.viewer.email} onInvite={invite} onPost={post} />
+      <FreeTour free={viewer?.state.kind === "free"} email={viewer?.viewer.email} me={me ? { photo: me.photo, initials: me.initials } : null} onInvite={invite} onPost={post} />
       <View style={styles.top}>
         <View style={{ flex: 1 }}>
           <Head size={40}>Today</Head>

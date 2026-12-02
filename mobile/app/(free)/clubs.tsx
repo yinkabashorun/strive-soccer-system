@@ -9,6 +9,8 @@ import { clubPicture } from "@shared/club-photo";
 import { fmtDuration } from "@shared/time-trained";
 import { OFFLINE_MESSAGE } from "@/api/client";
 import { refreshClubs, useClubs } from "@/api/clubs";
+import { useMe } from "@/api/queries";
+import { ClubsTour } from "@/ClubsTour";
 import { Avatar, MyAvatar } from "@/Avatar";
 import { CrestGlow, Crest } from "@/Crest";
 import { PopIn, SplitBar, useCountIn } from "@/ClubMotion";
@@ -46,9 +48,12 @@ export default function Clubs() {
   const c = clubs.data;
   const start = () => router.push("/club/start" as Href);
   const join = () => router.push("/club/join" as Href);
+  const email = useMe().data?.viewer.email;
 
   return (
     <Screen onRefresh={refreshClubs}>
+      {/* the first look at Clubs: three cards, once, the first time here */}
+      <ClubsTour email={email} onStart={start} onCode={join} />
       <View style={{ paddingHorizontal: 20, paddingTop: PAGE_TOP }}>
         <Head size={46}>Clubs</Head>
         <Body dim size={13.5}>

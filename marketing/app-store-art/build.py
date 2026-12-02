@@ -13,7 +13,7 @@ SLIDES = [
   ("05", "his-card.png", "Every session", "makes a <b>card.</b>", "Your photo, your time, what you worked on. Share it to your story.", "web"),
   ("06", "his-player.png", "Level up.", "Get <b>noticed.</b>", "Every minute you train adds up on your profile, with your clubs and your training photos.", "web"),
   ("07", "47-train.png", "A week built", "around <b>your game.</b>", "Strive Pro: new sessions every Monday, built around what you need to work on.", "sim"),
-  ("08", "13-session-drill.png", "One drill", "at a <b>time.</b>", "Every drill on video, with a timer that counts your sets and your rest.", "sim"),
+  ("08", "13-session-drill.png", "One drill", "at a <b>time.</b>", "Every drill on video, with a timer that counts your sets and your rest.", "sim+drill"),
 ]
 ICONS = {
  "Friends": '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 13.6c2.9.2 5 2.2 5 5.4"/>',
@@ -53,9 +53,33 @@ html,body{width:1320px;height:2868px;overflow:hidden;background:#050505}
 .tab svg{width:52px;height:52px}
 .fade{position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,#050505)}
 """
+# Slide 8: Coach Yinka's own photo of Coach Gary doing two touch wall work, laid
+# over the simulator's session screen (same layout: photo, eyebrow, name, the two tiles).
+DRILL = """<div class="dr"><div class="dph"></div>
+<div class="dsb"><span>9:41</span><span class="ic">""" + STATUS.split('<span class="ic">')[1].split('</span></div>')[0] + """</span></div>
+<div class="isl"></div><div class="dx">&#x2715;</div>
+<div class="bars"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+<div class="dey">DRILL 1 OF 3</div><div class="dtt">Two touch<br>wall work</div>
+<div class="tl" style="left:36px"><b>3 x 90 sec</b><span>what to do</span></div>
+<div class="tl" style="left:480px"><b>6 min</b><span>about this long</span></div></div>"""
+CSS += """
+.dr{position:absolute;left:0;top:0;width:936px;height:1620px;background:#000;z-index:4}
+.dph{position:absolute;left:0;top:0;width:936px;height:1330px;background:url(shots/his-wall-drill.png) no-repeat;background-size:936px auto;background-position:0 -330px}
+.dph::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.35) 0,transparent 14%,transparent 62%,#000 100%)}
+.dsb{position:absolute;left:0;right:0;top:0;height:122px;display:flex;justify-content:space-between;align-items:center;padding:20px 78px 0 120px;font:600 40px InterS;color:#fff}
+.dsb .ic{display:flex;gap:12px;align-items:center}
+.isl{position:absolute;left:316px;top:32px;width:304px;height:88px;border-radius:44px;background:#000}
+.dx{position:absolute;left:22px;top:160px;width:96px;height:96px;border-radius:48px;background:rgba(20,20,20,.55);color:#fff;font:400 44px InterM;display:flex;align-items:center;justify-content:center}
+.bars{position:absolute;left:156px;right:36px;top:204px;display:flex;gap:12px}
+.bars i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.3)}.bars i.on{background:#fff}
+.dey{position:absolute;left:36px;top:1062px;font:600 26px InterS;letter-spacing:.2em;color:#c8a858}
+.dtt{position:absolute;left:36px;top:1100px;font:700 94px/1.0 Oswald;text-transform:uppercase;color:#f2efe8}
+.tl{position:absolute;top:1333px;width:418px;height:239px;border-radius:44px;border:2px solid #1e1e1e;background:#0b0b0b;padding:30px 34px}
+.tl b{display:block;font:700 62px/1.1 Oswald;text-transform:uppercase;color:#f2efe8}.tl span{display:block;margin-top:10px;font:500 28px InterM;color:#9a9a9a}
+"""
 for n, shot, l1, l2, sub, frame in SLIDES:
-    if frame == "sim":
-        screen = f'<img class="full" src="shots/{shot}">'
+    if frame.startswith("sim"):
+        screen = f'<img class="full" src="shots/{shot}">' + (DRILL if frame == "sim+drill" else "")
     else:
         screen = STATUS + f'<img class="web" src="shots/{shot}">' + (tabs(frame.split(":")[1]) if frame.startswith("tabs") else "")
     html = f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body><div class="s">

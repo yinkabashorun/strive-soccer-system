@@ -90,7 +90,7 @@ describe("the quiz's picture question, as the film draws it", () => {
     expect(tiles).toContain("<Body size={12.5} style={styles.line}>");
     // the simulator taps a tile by its words
     expect(tiles).toContain("accessibilityLabel={choice.label}");
-    expect(read("mobile/sim/flows/07-free-funnel.yaml")).toContain('- tapOn: "Room to run"');
+    expect(read("mobile/sim/flows/05-quiz.yaml")).toContain('- tapOn: "Room to run"');
   });
   it("the others step back once one is picked, and the tick springs in", () => {
     expect(tiles).toContain("const look = tileLook(on, anyOn);");

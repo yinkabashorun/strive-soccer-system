@@ -82,7 +82,6 @@ appId: com.strivesoccer.elite
 - scrollUntilVisible:
     element: "Show my QR code"
     direction: DOWN
-    centerElement: true
     timeout: 40000
 - tapOn: "Show my QR code"
 - extendedWaitUntil:

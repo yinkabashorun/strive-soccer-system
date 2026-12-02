@@ -1653,3 +1653,15 @@ describe("the quieter invite", () => {
     expect(firstPostInvite({ justPosted: true, seen: false, ownPosts: 2 })).toBe(false);
   });
 });
+
+import { tookWithFrontCamera } from "@/selfie-core";
+
+describe("front camera photos come out as you saw them", () => {
+  it("knows the front camera from the lens name", () => {
+    expect(tookWithFrontCamera({ LensModel: "iPhone 15 front camera 2.69mm f/1.9" })).toBe(true);
+    expect(tookWithFrontCamera({ LensModel: "iPhone 15 back dual wide camera 6.86mm f/1.6" })).toBe(false);
+    expect(tookWithFrontCamera({})).toBe(false);
+    expect(tookWithFrontCamera(null)).toBe(false);
+    expect(tookWithFrontCamera(undefined)).toBe(false);
+  });
+});

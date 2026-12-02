@@ -1,6 +1,7 @@
 import { Alert, Linking } from "react-native";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
+import { asSeen } from "@/selfie";
 import { appClubPath, appClubPhotoPath, type AppClubAnswer } from "@shared/app-contract";
 import { CLUB_PHOTO_MAX_BYTES, CLUB_PHOTO_SHRINK, CLUB_PHOTO_WORDS } from "@shared/club-photo";
 import { fitWithin } from "@shared/tracker";
@@ -29,10 +30,10 @@ export async function pickClubPhoto(camera: boolean): Promise<ClubPhotoPick> {
     } else {
       const asked = await ImagePicker.requestCameraPermissionsAsync();
       if (!asked.granted) return { off: true };
-      res = await ImagePicker.launchCameraAsync({ quality: 0.9 });
+      res = await ImagePicker.launchCameraAsync({ quality: 0.9, exif: true });
     }
     const a = res.canceled ? null : res.assets[0];
-    return a ? { photo: { uri: a.uri, width: a.width, height: a.height } } : null;
+    return a ? { photo: await asSeen(a) } : null;
   } catch {
     return { failed: camera ? CLUB_PHOTO_WORDS.cameraFailed : CLUB_PHOTO_WORDS.libraryFailed };
   }

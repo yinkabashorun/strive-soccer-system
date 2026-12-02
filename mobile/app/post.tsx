@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, Linking, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
+import { asSeen } from "@/selfie";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AUDIENCES, AUDIENCE_ROW, CAPTION_MAX, DEFAULT_AUDIENCE, KINDS, LOG_CHIPS, POST_RULES_LINE, POST_RULES_PICK, audienceLabel, chipLabel, friendsTrainedLine, type Audience, type Kind, initialsOf } from "@shared/tracker";
@@ -108,10 +109,10 @@ async function takePhoto(): Promise<Shoot> {
     } else {
       const asked = await ImagePicker.requestCameraPermissionsAsync();
       if (!asked.granted) return { off: true };
-      res = await ImagePicker.launchCameraAsync({ quality: 0.9 });
+      res = await ImagePicker.launchCameraAsync({ quality: 0.9, exif: true });
     }
     const a = res.canceled ? null : res.assets[0];
-    return a ? { photo: { uri: a.uri, width: a.width, height: a.height } } : null;
+    return a ? { photo: await asSeen(a) } : null;
   } catch {
     return { failed: "The camera didn't open. Try again." };
   }

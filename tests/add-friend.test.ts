@@ -143,10 +143,13 @@ describe("my code", () => {
     expect(maker).toContain("export const QUIET_ZONE = 4;");
     // made on the phone: no picture is fetched and the link is sent nowhere
     for (const f of ["mobile/src/qr.ts", "mobile/src/QrCode.tsx"]) expect(code(f), f).not.toMatch(/fetch\(|@\/api\/|https?:\/\//);
-    // one plain-JavaScript package, pinned, and the app has no scanner (no camera library was added)
+    // one plain-JavaScript package, pinned, and the app has no scanner. The
+    // one camera library (expo-camera, the app's own camera for photos,
+    // Dec 2 2026) never reads a code: no barcode prop anywhere in the app
     const pkg = JSON.parse(read("mobile/package.json")) as { dependencies: Record<string, string> };
     expect(pkg.dependencies["qrcode-generator"]).toBe("2.0.4");
-    expect(Object.keys(pkg.dependencies).filter((n) => /camera|barcode|scanner|contacts|location/i.test(n))).toEqual([]);
+    expect(Object.keys(pkg.dependencies).filter((n) => /camera|barcode|scanner|contacts|location/i.test(n))).toEqual(["expo-camera"]);
+    expect(code("mobile/app/camera.tsx")).not.toMatch(/barcode|onBarcodeScanned/i);
   });
 
   it("shows whose it is and has the one button, with no way to look anyone up", () => {

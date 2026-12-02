@@ -3,6 +3,7 @@ import { Alert, Linking, StyleSheet, TextInput, View, useWindowDimensions } from
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { asSeen } from "@/selfie";
+import { openCamera } from "@/in-app-camera";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AUDIENCES, AUDIENCE_ROW, CAPTION_MAX, DEFAULT_AUDIENCE, KINDS, LOG_CHIPS, POST_RULES_LINE, POST_RULES_PICK, audienceLabel, chipLabel, friendsTrainedLine, type Audience, type Kind, initialsOf } from "@shared/tracker";
@@ -109,7 +110,10 @@ async function takePhoto(): Promise<Shoot> {
     } else {
       const asked = await ImagePicker.requestCameraPermissionsAsync();
       if (!asked.granted) return { off: true };
-      res = await ImagePicker.launchCameraAsync({ quality: 0.9, exif: true });
+      // the app's own camera (src/in-app-camera.ts): a selfie stays the
+      // mirror the player saw, from the shutter on
+      const got = await openCamera({ facing: "back" });
+      return got ? { photo: got.shot } : null;
     }
     const a = res.canceled ? null : res.assets[0];
     return a ? { photo: await asSeen(a) } : null;

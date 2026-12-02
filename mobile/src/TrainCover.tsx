@@ -122,7 +122,7 @@ export function TrainCover() {
                 {`SESSION 1 OF ${sessions}`}
               </Label>
               <Head size={28} style={{ marginTop: 4 }}>
-                Warm-up, drills, a finisher
+                Speed work, 1v1 skills, strength
               </Head>
               <View style={styles.dots}>
                 {Array.from({ length: sessions }, (_, i) => (

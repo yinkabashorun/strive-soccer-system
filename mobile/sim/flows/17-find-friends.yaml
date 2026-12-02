@@ -1,0 +1,94 @@
+# FRIENDS AND CLUBS, by taps (Coach Yinka, Nov 30 2026). New friends come
+# in by link only: there is no screen to type an @username any more. Once a
+# friend is added, the search bar on Friends finds them (accepted friends
+# only, lib/elite/people-search.ts), and a tap opens the friend's profile.
+# Then the Clubs feed: clubmates' posts, each saying its club (Kai is a
+# clubmate, not a friend; the search never finds him). Then "Show my QR
+# code", the quiet row under the invite: the player's own QR code, which
+# carries the same link.
+#
+# Not here, because only two real phones can show it: another iPhone's
+# camera reading the code and opening the app on "Kai invited you"
+# (docs/app-store/native-device-checklist.md). That screen is pictured by
+# launch argument (sim/shots.sh, 62-invite-link).
+#
+# Example data only (src/api/fixtures.ts): every name is made up, and
+# nothing is sent anywhere.
+appId: com.strivesoccer.elite
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixtureState: locked
+- extendedWaitUntil:
+    visible: "Start training"
+    timeout: 30000
+
+# SEARCH YOUR FRIENDS
+- tapOn: "Search your friends"
+- extendedWaitUntil:
+    visible: "Diego R.*"
+    timeout: 15000
+- takeScreenshot: t95-search-all-friends
+- inputText: "ni"
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible: "Nico A.*"
+- assertNotVisible: "Diego R.*"
+- takeScreenshot: t96-search-typed
+# a clubmate who is not a friend is never found
+- eraseText: 5
+- inputText: "kai"
+- extendedWaitUntil:
+    visible: "No friend by that name."
+    timeout: 10000
+- takeScreenshot: t97-search-not-a-friend
+- eraseText: 5
+- inputText: "@nico"
+- extendedWaitUntil:
+    visible: "Nico A.*"
+    timeout: 10000
+- tapOn: "Nico A.*"
+- extendedWaitUntil:
+    visible: ".*Nico.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: t98-search-opened-profile
+# "back" is Android only; on an iPhone it does nothing, so the profile's own Back
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Cancel"
+    timeout: 10000
+- tapOn: "Cancel"
+
+# THE CLUBS FEED
+- extendedWaitUntil:
+    visible: "Clubs feed"
+    timeout: 10000
+- tapOn: "Clubs feed"
+- extendedWaitUntil:
+    visible: ".*Renegados FC · 18 min ago.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: t99-clubs-feed
+- tapOn: "Friends feed"
+- extendedWaitUntil:
+    visible: "Search your friends"
+    timeout: 10000
+
+# My code: the QR code, whose it is, and the code in letters.
+- scrollUntilVisible:
+    element: "Show my QR code"
+    direction: DOWN
+    timeout: 40000
+- tapOn: "Show my QR code"
+- extendedWaitUntil:
+    visible: "Your QR code. A teammate scans it to send you a friend request."
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: "My code: EXAMPLE2"
+- assertVisible: "Send my link"
+- takeScreenshot: t99b-my-code

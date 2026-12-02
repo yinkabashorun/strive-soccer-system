@@ -4,18 +4,17 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { DAY_NAMES, DAY_SHORT, splitLine } from "@/lib/elite/tracker";
 
-// "Which days will you train?" Seven big buttons, pick any, and the
-// weekly target is spread over the days picked as a guide for each one.
+// "Which days will you train?" Seven big buttons, pick any. The line under
+// them says how many days, never an amount per day (Nov 29 2026).
 // Used at the end of the set-up and again from Account to change the days.
 export function DaysPicker({
-  target,
   initial,
   submitLabel,
   saving,
   error,
   onSubmit,
 }: {
-  target: number; // the weekly target, in minutes
+  target: number; // the weekly target, in minutes (not shown)
   initial: number[];
   submitLabel: string;
   saving: boolean;
@@ -53,7 +52,7 @@ export function DaysPicker({
         })}
       </div>
       <p className="mt-5 min-h-[28px] text-[17px] leading-relaxed text-bone" aria-live="polite">
-        {splitLine(target, days.length) ?? <span className="text-white/60">Pick at least one day.</span>}
+        {splitLine(days.length) ?? <span className="text-white/60">Pick at least one day.</span>}
       </p>
       {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
       <div className="mt-auto pt-8">

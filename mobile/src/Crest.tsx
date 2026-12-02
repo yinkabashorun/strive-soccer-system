@@ -1,17 +1,41 @@
+import { useId } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { crestIndex, crestOf } from "@shared/tracker";
-import { font } from "./theme";
+import type { CrestRing } from "./club-view";
+import { color, font } from "./theme";
 
 // A club's crest: a shield with two characters in one of six colour pairs,
 // worked out from the club's id and name by the website's own rule
 // (lib/elite/tracker.ts crestOf), so a club looks the same here, on the
 // website and after it is renamed. Never a real club's logo.
-export function Crest({ club, size }: { club: { id: string; name: string }; size: number }) {
+//
+// `ring` (the film's crest, film.html .kcrest): a black gap and a ring
+// around it, gold for a club a coach made (src/club-view.ts crestRing), a
+// quiet dark ring for any other. The ring adds RING_ROOM to each side.
+export const RING_ROOM = 4;
+const RING_PLAIN = "#2c2c2c";
+export function Crest({ club, size, ring }: { club: { id: string; name: string }; size: number; ring?: CrestRing }) {
+  const crest = <Shield club={club} size={size} />;
+  if (!ring) return crest;
+  const outer = size + RING_ROOM * 2;
+  return (
+    <View
+      style={[styles.ring, { width: outer, height: outer, borderRadius: outer / 2, borderColor: ring === "gold" ? color.gold : RING_PLAIN, borderWidth: ring === "gold" ? 2.5 : 2 }]}
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
+    >
+      {crest}
+    </View>
+  );
+}
+
+function Shield({ club, size }: { club: { id: string; name: string }; size: number }) {
   const c = crestOf(club);
-  // named by its colour pair, so two crests drawn on one screen never take
-  // each other's colours
-  const fill = `crest-${crestIndex(club.id)}`;
+  // named by its colour pair and its own place on screen, so two crests
+  // never take each other's colours, and a crest is never painted from one
+  // on a screen out of sight (a tab kept alive behind the one shown)
+  const fill = `crest-${crestIndex(club.id)}-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
     <View style={{ width: size, height: size }} accessible={false} importantForAccessibility="no-hide-descendants">
       <Svg width={size} height={size} viewBox="0 0 48 48">
@@ -38,7 +62,7 @@ export function Crest({ club, size }: { club: { id: string; name: string }; size
 // own from its first minute, never a plain grey box.
 export function CrestGlow({ club }: { club: { id: string; name: string } }) {
   const c = crestOf(club);
-  const fill = `glow-${crestIndex(club.id)}`;
+  const fill = `glow-${crestIndex(club.id)}-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants">
       <Svg width="100%" height="100%" preserveAspectRatio="none">
@@ -57,4 +81,5 @@ export function CrestGlow({ club }: { club: { id: string; name: string } }) {
 
 const styles = StyleSheet.create({
   letters: { alignItems: "center", justifyContent: "center", paddingBottom: 1 },
+  ring: { alignItems: "center", justifyContent: "center", backgroundColor: "#000" },
 });

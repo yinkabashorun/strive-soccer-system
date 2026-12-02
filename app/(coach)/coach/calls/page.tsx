@@ -7,7 +7,7 @@ import { AlertPhoneCard } from "@/components/elite/AlertPhoneCard";
 import { FilmRoomAdmin } from "@/components/elite/FilmRoomAdmin";
 import { CheckinDaysAdmin } from "@/components/elite/CheckinDaysAdmin";
 
-export const metadata = { title: "Calls · Strive Elite" };
+export const metadata = { title: "Calls · Strive Soccer" };
 
 // The Zoom side of Strive Elite (062, Coach Yinka Nov 5 2026): the weekly
 // Film Room with Coach Gary and the monthly 1:1 check-in calls. Dates and

@@ -4,7 +4,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServiceClient } from "./supabase/server";
 import { notifyProfile } from "./notify";
-import { squadPassNotice } from "./notices";
+import { proMonthEndNotice, squadClockNotice, squadPassNotice, squadStartNotice } from "./notices";
+import { isQuietTime, nyClock } from "./free-notices";
 import { recordConsent } from "./legal-server";
 import { createProMember, creditNextMonth, hasRunningSubscription } from "./pro-server";
 import { getTracker, type Tracker } from "./tracker-server";
@@ -21,14 +22,24 @@ import {
   SQUAD_KEPT_UNTIL_END,
   SQUAD_NOT_READY,
   buildSquad,
+  daysLeftOf,
   paidNote,
   squadPrize,
   type SquadPrize,
+  PASS_MAX,
+  SQUAD_DAYS,
+  TEAMMATES_PER_PASS,
+  monthsEarned,
   passEndsAt,
-  passesEarned,
+  squadClockLine,
+  squadReminderStage,
+  squadRounds,
+  squadStanding,
   type Squad,
+  type SquadCount,
   type SquadPerson,
 } from "./squad-pass";
+import { fmtWhen } from "./film-room";
 import type { Viewer } from "./session";
 
 type Pass = {
@@ -79,11 +90,45 @@ export async function countTeammate(posterId: string): Promise<void> {
   const { error } = await admin.from("elite_squad_counts").insert({ teammate: posterId, profile_id: broughtBy });
   if (error) return; // already counted (the key), or the table is not there yet
   await grantPasses(admin, broughtBy);
+  await tellRoundStarted(admin, broughtBy, posterId).catch(() => undefined);
 }
 
+// This friend opened a new round: the player who brought them is told
+// their 5 days started, and when they end (Dec 1 2026). Runs only for the
+// write that counted the friend, which happens once, ever, so the push is
+// sent once per round. Dropped at night like every free-app push.
+async function tellRoundStarted(admin: SupabaseClient, profileId: string, friendId: string): Promise<void> {
+  if (isQuietTime(nyClock(new Date()))) return;
+  const counts = await countsOf(admin, profileId);
+  const rounds = roundsOf(counts, (id) => ({ id, name: "" }));
+  const last = rounds[rounds.length - 1];
+  if (!last || last.earned || last.people.length !== 1 || last.people[0].id !== friendId) return;
+  if (monthsEarned(rounds) >= PASS_MAX) return;
+  const prize = await prizeFor(admin, profileId).catch((): SquadPrize => "month");
+  if (prize === "none") return;
+  const { data } = await admin.from("elite_profiles").select("full_name").eq("id", friendId).maybeSingle();
+  const first = ((data as { full_name: string | null } | null)?.full_name ?? "").trim().split(/\s+/)[0] || "A friend";
+  const endsAt = new Date(last.end).toISOString();
+  await notifyProfile(
+    profileId,
+    squadStartNotice({ first, endsWords: fmtWhen(endsAt), paying: prize === "next_month_free", roundStart: new Date(last.start).toISOString() })
+  );
+}
+
+// Every friend this player brought who has counted, with when they counted
+// (the 5-day rounds are worked out from these times, squad-pass.ts).
+async function countsOf(admin: SupabaseClient, profileId: string): Promise<{ teammate: string; counted_at: string }[]> {
+  const { data } = await admin.from("elite_squad_counts").select("teammate, counted_at").eq("profile_id", profileId).order("counted_at");
+  return (data as { teammate: string; counted_at: string }[] | null) ?? [];
+}
+
+const roundsOf = (counts: { teammate: string; counted_at: string }[], person: (id: string) => SquadPerson) =>
+  squadRounds(counts.map((c): SquadCount => ({ person: person(c.teammate), at: c.counted_at })));
+
 async function grantPasses(admin: SupabaseClient, profileId: string): Promise<void> {
-  const { count } = await admin.from("elite_squad_counts").select("teammate", { count: "exact", head: true }).eq("profile_id", profileId);
-  const earned = passesEarned(count ?? 0);
+  // five friends who counted inside one 5-day round is a month; a round that
+  // ran out short earns nothing (Coach Yinka Dec 1 2026: a firm deadline)
+  const earned = monthsEarned(roundsOf(await countsOf(admin, profileId), (id) => ({ id, name: "" })));
   const held = new Set((await passesOf(admin, profileId)).map((p) => p.number));
   let fresh = 0;
   for (let n = 1; n <= earned; n++) {
@@ -100,13 +145,13 @@ export async function squadFor(profileId: string): Promise<Squad> {
   const empty = buildSquad({ trained: [], joined: [], passes: [], runningUntil: null });
   const admin = createServiceClient();
   if (!admin) return empty;
-  const [{ data: brought }, { data: counts }, passes, prize] = await Promise.all([
+  const [{ data: brought }, counts, passes, prize] = await Promise.all([
     admin.from("elite_trackers").select("profile_id, created_at").eq("referred_by", profileId).order("created_at"),
-    admin.from("elite_squad_counts").select("teammate, counted_at").eq("profile_id", profileId).order("counted_at"),
+    countsOf(admin, profileId),
     passesOf(admin, profileId).catch(() => [] as Pass[]),
     prizeFor(admin, profileId).catch((): SquadPrize => "month"),
   ]);
-  const counted = ((counts as { teammate: string }[] | null) ?? []).map((c) => c.teammate);
+  const counted = counts.map((c) => c.teammate);
   const joinedIds = ((brought as { profile_id: string }[] | null) ?? []).map((b) => b.profile_id).filter((id) => !counted.includes(id));
   const ids = [...new Set([...counted, ...joinedIds])];
   const names = new Map<string, string>();
@@ -120,17 +165,36 @@ export async function squadFor(profileId: string): Promise<Squad> {
   const running = passes.filter((p) => isRunning(p, now)).sort((a, b) => (a.ends_at as string).localeCompare(b.ends_at as string));
   const last = running[running.length - 1];
   const until = last ? nyDateOf(last.ends_at as string) : null;
+  const rounds = roundsOf(counts, person);
+  const standing = squadStanding(rounds, now);
   return buildSquad({
-    trained: counted.map(person),
+    trained: standing.kind === "open" ? standing.people : [],
     joined: joinedIds.map(person),
+    endsAt: standing.kind === "open" ? standing.endsAt : null,
+    endsWords: standing.kind === "open" ? fmtWhen(standing.endsAt) : null,
+    missed: standing.kind === "missed" ? standing.got : null,
+    earnedMonths: monthsEarned(rounds),
     passes: passes.map((p) => ({ started: Boolean(p.started_at), running: isRunning(p, now) })),
     runningUntil: until ? fmtBreakDate(until) : null,
+    daysLeft: last ? daysLeftOf(last.ends_at, now) : null,
     prize,
     note: paidNote(
       passes.map((p) => p.credited_at),
       new Date(now)
     ),
   });
+}
+
+// The countdown: the whole days left of this account's running earned
+// month, or null when none is running (squad-pass.ts daysLeftOf).
+export async function earnedDaysLeft(profileId: string): Promise<number | null> {
+  const admin = createServiceClient();
+  if (!admin) return null;
+  const now = Date.now();
+  const running = (await passesOf(admin, profileId)).filter((p) => isRunning(p, now) && !p.credited_at);
+  if (!running.length) return null;
+  const last = running.map((p) => p.ends_at as string).sort().pop() as string;
+  return daysLeftOf(last, now);
 }
 
 export type PassStart = { ok: true } | { ok: false; error: string; status: number };
@@ -262,6 +326,8 @@ export async function endDuePasses(): Promise<{ ended: number }> {
   const due = (data as (Pass & { profile_id: string })[] | null) ?? [];
   let ended = 0;
   for (const p of due) {
+    // the run that switches the membership off is the one that asks
+    let switchedOff = false;
     const others = (await passesOf(admin, p.profile_id)).filter((o) => o.id !== p.id && isRunning(o, Date.now()));
     if (others.length === 0) {
       const { data: row } = await admin.from("elite_players").select("id, tier, subscription_status").eq("profile_id", p.profile_id).maybeSingle();
@@ -275,13 +341,61 @@ export async function endDuePasses(): Promise<{ ended: number }> {
           .in("status", ["active", "trialing", "past_due"])
           .limit(1);
         if (!paid?.length) {
-          const off = await admin.from("elite_players").update({ subscription_status: "none" }).eq("id", player.id).eq("subscription_status", "trialing");
+          const off = await admin.from("elite_players").update({ subscription_status: "none" }).eq("id", player.id).eq("subscription_status", "trialing").select("id");
           if (off.error) continue; // tried again next hour
+          switchedOff = (off.data?.length ?? 0) > 0;
         }
       }
     }
     const closed = await admin.from("elite_pro_passes").update({ ended_at: nowIso }).eq("id", p.id).is("ended_at", null);
-    if (!closed.error) ended++;
+    if (!closed.error) {
+      ended++;
+      // Back on free: ask once if they want to keep it (Coach Yinka Dec 1
+      // 2026). The notice's key is the month, so a second run sends nothing.
+      if (switchedOff) await notifyProfile(p.profile_id, proMonthEndNotice({ number: p.number })).catch(() => undefined);
+    }
   }
   return { ended };
+}
+
+// THE 5-DAY REMINDERS, from the hourly job (Coach Yinka Dec 1 2026: "yes
+// add those notifications"). A player whose 5 days are running and who is
+// still short of five hears at most two pushes per round: once a day or
+// less is left, and once 3 hours or less are left (squadReminderStage).
+// Each is CLAIMED first in elite_squad_reminders (097), one row per player,
+// round and stage, so a second run, a retry or two instances send nothing.
+// Nothing between 9:30 PM and 7:00 AM New York: a reminder due then waits
+// for the next run in the day, or is not sent at all if the 5 days end
+// first. A player with nothing to win (lifetime access) hears nothing.
+// Until 097 is applied the claim is refused and nothing is sent.
+export async function remindSquadRounds(at: Date = new Date()): Promise<{ sent: number }> {
+  const admin = createServiceClient();
+  if (!admin) return { sent: 0 };
+  if (isQuietTime(nyClock(at))) return { sent: 0 };
+  const now = at.getTime();
+  const since = new Date(now - SQUAD_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const { data } = await admin.from("elite_squad_counts").select("profile_id").gte("counted_at", since);
+  const ids = [...new Set(((data as { profile_id: string }[] | null) ?? []).map((r) => r.profile_id))];
+  let sent = 0;
+  for (const profileId of ids) {
+    const rounds = roundsOf(await countsOf(admin, profileId), (id) => ({ id, name: "" }));
+    if (monthsEarned(rounds) >= PASS_MAX) continue;
+    const standing = squadStanding(rounds, now);
+    if (standing.kind !== "open") continue;
+    const stage = squadReminderStage(standing.endsAt, now);
+    const clock = squadClockLine(standing.endsAt, now);
+    if (!stage || !clock) continue;
+    const prize = await prizeFor(admin, profileId).catch((): SquadPrize => "month");
+    if (prize === "none") continue;
+    const roundStart = new Date(rounds[rounds.length - 1].start).toISOString();
+    const claim = await admin.from("elite_squad_reminders").insert({ profile_id: profileId, round_start: roundStart, stage });
+    if (claim.error) continue; // already sent, or 097 is not applied yet
+    const got = standing.people.length;
+    const result = await notifyProfile(
+      profileId,
+      squadClockNotice({ clock, got, need: TEAMMATES_PER_PASS - got, paying: prize === "next_month_free", roundStart, stage })
+    ).catch(() => null);
+    if (result && result.pushed > 0) sent++;
+  }
+  return { sent };
 }

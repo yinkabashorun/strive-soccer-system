@@ -6,7 +6,7 @@ import { clubPageFor, trackerFor } from "@/lib/elite/tracker-server";
 import { opponentsFor } from "@/lib/elite/club-teams-server";
 import { FREE_WEEK, DAY_SHORT, dayIndexOf, shortDate } from "@/lib/elite/tracker";
 
-export const metadata = { title: "Plan · Strive Elite" };
+export const metadata = { title: "Plan · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 const DAYS_SHOWN = 14;

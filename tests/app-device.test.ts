@@ -244,8 +244,10 @@ describe("the room for the status bar", () => {
     const form = code(path.join(root, "src/FormScreen.tsx"));
     expect(form).toContain("marginTop: safeTop && !header ? insets.top : 0");
     // the pushed pages that scroll on their own
-    for (const f of ["app/club/[id]/index.tsx", "app/club/[id]/near.tsx", "app/settings.tsx", "app/week-plan.tsx", "app/offer.tsx"]) {
-      expect(code(path.join(root, f)), f).toMatch(/<ScrollView\s+style=\{\[[^\]]*belowClock\]\}/);
+    for (const f of ["app/club/[id]/index.tsx", "app/club/[id]/near.tsx", "app/settings.tsx", "app/offer.tsx"]) {
+      // (a club's page scrolls on Reanimated's own scroll view, Nov 29
+      // 2026, so its picture can follow the page)
+      expect(code(path.join(root, f)), f).toMatch(/<(?:Animated\.)?ScrollView\s+style=\{\[[^\]]*belowClock\]\}/);
     }
     // a form with no fixed header of its own asks for the room
     for (const f of sources.filter((x) => /<FormScreen\b/.test(code(x)) && !x.endsWith("FormScreen.tsx"))) {
@@ -289,7 +291,8 @@ describe("a box behind the button that rides on the keyboard", () => {
     const field = code(path.join(root, "src/LabeledField.tsx"));
     expect(field).toContain("const reveal = useRevealOnFocus();");
     expect(field).toMatch(/onFocus=\{\(e\) => \{\s*reveal\(\);/);
-    expect(code(path.join(root, "app/onboarding/[step].tsx"))).toContain("onFocus={reveal}");
+    // the quiz's typed boxes, in the quiz and when an answer is changed later
+    expect(code(path.join(root, "src/QuizAnswer.tsx"))).toContain("onFocus={reveal}");
   });
   it("the keyboard's Next key moves to the next box on Join free", () => {
     const join = code(path.join(root, "app/join/[step].tsx"));
@@ -420,8 +423,8 @@ describe("the offer's drills", () => {
 describe("the sign-in screen", () => {
   const src = read(path.join(root, "app/sign-in.tsx"));
   it("says whose app it is", () => {
-    expect(src).toMatch(/Strive <Text[^>]*>Elite<\/Text>/);
-    expect(src).toContain("Sign in to your Strive Elite account");
+    expect(src).toMatch(/Strive <Text[^>]*>Soccer<\/Text>/);
+    expect(src).toContain("Sign in to your Strive Soccer account");
   });
   it("Next on the email moves to the password", () => {
     expect(src).toContain("passwordField.current?.focus()");
@@ -483,9 +486,9 @@ describe("the free app", () => {
   const layout = code(path.join(root, "app/(free)/_layout.tsx"));
   const names = (f: string) => path.basename(f).replace(/\.tsx$/, "");
 
-  // Nov 24 2026, "pro should just add tabs": four tabs for a free player,
-  // and Train is the one screen Strive Pro adds (lib/elite/one-app.ts).
-  it("has four tabs, Friends, Week, Clubs, You, and the one Strive Pro adds, Train", () => {
+  // Dec 1 2026: five tabs for everyone; a free player's Train is covered
+  // by Strive Pro, and Strive Pro opens it (lib/elite/one-app.ts).
+  it("has five tabs, Train, Friends, Week, Clubs, You, the same for a free player and a Pro member", () => {
     expect(pages.map(names).sort()).toEqual(["clubs", "friends", "me", "my-week", "train"]);
     const tabs = code(path.join(root, "src/tabs.ts"));
     for (const p of pages) expect(tabs, names(p)).toContain(`route: "${names(p)}"`);
@@ -515,7 +518,7 @@ describe("the free app", () => {
   });
 
   it("Train is the member's own Home with the Courses shelf under the week, and a free player has no Courses tab", () => {
-    expect(code(path.join(root, "app/(free)/train.tsx"))).toContain("<HomeScreen train />");
+    expect(code(path.join(root, "app/(free)/train.tsx"))).toContain("<HomeScreen train /> : <TrainCover />");
     const home = code(path.join(root, "src/HomeScreen.tsx"));
     expect(home).toMatch(/\{train \? \([\s\S]{0,600}<CoursesList \/>/);
     // the truth about saving is said on Train (the member app says it on Week)
@@ -536,30 +539,30 @@ describe("the free app", () => {
     expect(session.match(/POST_SESSION_ROW\}/g)?.length).toBe(2);
   });
 
-  // "Not too much CTAs": one prompt in the whole free app, on Week.
-  it("has ONE upgrade prompt, on the Week tab, and none anywhere else", () => {
-    const users = sources.filter((f) => /<UpgradeCard\b/.test(code(f))).map(rel);
-    expect(users).toEqual(["app/(free)/my-week.tsx"]);
-    expect(code(path.join(root, "app/(free)/my-week.tsx")).match(/<UpgradeCard\b/g)?.length).toBe(1);
-    // the only ways to the offer: that card, a locked course, and the end
-    // of the quiz for a player who came in by the door (the card on Week
-    // opened the quiz for them first, so it is still the one card's road)
+  // "Not too much CTAs": one prompt in the whole free app, the cover on
+  // Train (Dec 1 2026: "the training tab should be covered with strive pro").
+  it("has ONE upgrade prompt, the cover on the Train tab, and none anywhere else", () => {
+    const users = sources.filter((f) => /<TrainCover\b/.test(code(f))).map(rel);
+    expect(users).toEqual(["app/(free)/train.tsx"]);
+    expect(sources.filter((f) => /UpgradeCard/.test(code(f))).map(rel)).toEqual([]);
+    // the only ways to the offer: a locked course and the end of a free
+    // quiz; the Train lock joins at once (Dec 1 2026), no offer between
     const toOffer = sources.filter((f) => /["`]\/offer["`]/.test(code(f))).map(rel).sort();
-    expect(toOffer).toEqual(["app/onboarding/[step].tsx", "src/CoursesList.tsx", "src/UpgradeCard.tsx"]);
+    expect(toOffer).toEqual(["app/onboarding/[step].tsx", "src/CoursesList.tsx"]);
     const quiz = code(path.join(root, "app/onboarding/[step].tsx"));
     expect(quiz).toMatch(/if \(quizWasLater\([^\n]+\{\s*void refreshFree\(\);[^\n]*\s*if \(router\.canDismiss\(\)\) router\.dismissAll\(\);\s*router\.replace\("\/offer"\);/);
-    // the card's one action opens the quiz only for a player with no answers
-    expect(code(path.join(root, "src/UpgradeCard.tsx"))).toContain('router.push(copy.opens === "quiz" ? "/onboarding" : "/offer")');
-    // nothing on Friends, on You, or after a post
-    for (const f of ["app/(free)/friends.tsx", "app/(free)/me.tsx", "app/post.tsx", "src/FeedCards.tsx"]) {
+    // the lock's one button joins at once: the card checkout in Safari
+    expect(code(path.join(root, "src/TrainCover.tsx"))).toContain("onPress={() => void pro.start()}");
+    // nothing on Friends, on Week, on You, in the tour, or after a post
+    for (const f of ["app/(free)/friends.tsx", "app/(free)/my-week.tsx", "app/(free)/me.tsx", "app/post.tsx", "src/FeedCards.tsx", "src/FreeTour.tsx"]) {
       expect(code(path.join(root, f)), f).not.toMatch(/upgrade|Strive Pro|\/offer|a month|membership/i);
     }
   });
 
-  it("the card is a card in the page: whether it shows is the one shared rule", () => {
-    const card = code(path.join(root, "src/UpgradeCard.tsx"));
+  it("the cover is a page on its own tab: what it says is the one shared rule", () => {
+    const card = code(path.join(root, "src/TrainCover.tsx"));
     expect(card).toContain('from "@shared/upgrade-card"');
-    expect(card).toContain("upgradeCard({ place, member, area, sessions, dismissedAt, now: Date.now(), quiz })");
+    expect(card).toContain("trainCover({ member: false, area: up.area, sessions: up.sessions, price: up.price ?? null })");
     expect(card).not.toMatch(/<Modal\b|Alert\.alert|presentation/);
     // the price is never written on the phone: the offer's words are the
     // server's (the example data stands in for the server, and says so)
@@ -584,22 +587,23 @@ describe("the free app", () => {
     const post = code(path.join(root, "app/post.tsx"));
     // after a post that went up (the clock's, or a session's photo): never
     // after training added without the clock, which posts nothing
-    expect(post.match(/if \(!prefs\.pushAsked\) \{/g)?.length).toBe(2);
+    expect(post.match(/prefs\.pushAsked \? toFeed\(\) : setAsking\(true\)/g)?.length).toBe(2);
     const typedAdd = post.slice(post.indexOf("async function addTyped()"), post.indexOf("if (asking)"));
     expect(typedAdd).not.toContain("pushAsked");
-    // the ask itself is one shared screen: after the training card when a
-    // post opens one (app/card.tsx), on the post screen when it does not
+    // the ask itself is one shared screen, on the post screen once the post
+    // is up and its moment has played (the reward first, the question
+    // after); whatever the answer, the Friends feed opens after it
     const ask = code(path.join(root, "src/AskNotifications.tsx"));
     expect(ask).toContain("Know the moment your friends post?");
     expect(ask).toContain("turnOnNotifications()");
-    expect(post).toContain("<AskNotifications onDone={() => void leave()} />");
-    expect(code(path.join(root, "app/card.tsx"))).toContain("<AskNotifications onDone={() => void leave()} />");
+    expect(post.match(/<AskNotifications onDone=\{toFeed\} \/>/g)?.length).toBe(2);
+    expect(code(path.join(root, "app/card.tsx"))).not.toContain("AskNotifications");
     // and never from the tabs themselves
     for (const f of pages) expect(code(f), rel(f)).not.toMatch(/turnOnNotifications|requestPermissionsAsync/);
   });
 
   it("never counts what was missed", () => {
-    for (const f of [...free, path.join(root, "app/post.tsx"), path.join(root, "app/week-plan.tsx"), path.join(root, "src/FeedCards.tsx")]) {
+    for (const f of [...free, path.join(root, "app/post.tsx"), path.join(root, "src/FeedCards.tsx"), path.join(root, "src/TrainCover.tsx"), path.join(root, "src/FreeTour.tsx")]) {
       expect(code(f), rel(f)).not.toMatch(/streak|missed|behind|\bpercent\b/i);
     }
   });
@@ -612,7 +616,7 @@ describe("the free app", () => {
 // clubs are made up.
 describe("clubs", () => {
   const clubFiles = sources.filter((f) =>
-    /^(app\/club\/|app\/\(free\)\/clubs\.tsx$|src\/(Crest|MatchupCard|PlanCards|CountyPicker|play-terms|sheet)\.tsx?$|src\/api\/clubs\.ts$)/.test(rel(f))
+    /^(app\/club\/|app\/\(free\)\/clubs\.tsx$|src\/(Crest|MatchupCard|PlanCards|play-terms|sheet|ClubMotion|ClubParts|club-view)\.tsx?$|src\/api\/clubs\.ts$)/.test(rel(f))
   );
   const at = (f: string) => code(path.join(root, f));
 
@@ -626,11 +630,13 @@ describe("clubs", () => {
       "app/club/how.tsx",
       "app/club/join.tsx",
       "app/club/start.tsx",
-      "src/CountyPicker.tsx",
+      "src/ClubMotion.tsx",
+      "src/ClubParts.tsx",
       "src/Crest.tsx",
       "src/MatchupCard.tsx",
       "src/PlanCards.tsx",
       "src/api/clubs.ts",
+      "src/club-view.ts",
       "src/play-terms.ts",
       "src/sheet.ts",
     ]);
@@ -642,7 +648,7 @@ describe("clubs", () => {
     expect(at("src/navigation.ts")).toMatch(/FREE_ROUTES = new Set\(\[[^\]]*"club"/);
   });
 
-  it("sells nothing: the one upgrade prompt stays on Week", () => {
+  it("sells nothing: the one upgrade prompt stays on Train", () => {
     for (const f of clubFiles) {
       expect(code(f), rel(f)).not.toMatch(/upgrade|Strive Pro|\/offer|a month|membership|\bPro\b|unlock/i);
     }
@@ -740,7 +746,9 @@ describe("clubs", () => {
   it("a captain's tools sit behind one row, and a member is shown none of them", () => {
     const page = at("app/club/[id]/index.tsx");
     expect(page.match(/label="Manage"/g)?.length).toBe(1);
-    expect(page).toMatch(/\{c\.captain \? \(\s*<>\s*\{c\.share \? <Hairline \/> : null\}\s*<SettingRow\s+label="Manage"/);
+    // (Nov 29 2026: Invite to the club is a button high on the page, as in
+    // the walkthrough film, so Manage is the only row left at the bottom)
+    expect(page).toMatch(/\{c\.captain \? \(\s*<Card style=\{styles\.rows\}>\s*<SettingRow label="Manage"/);
     // nothing planned: the captain is offered to plan, everyone else nothing
     expect(page).toContain(") : c.captain && !c.ended ? (");
     // a game is only ever sent to a club from the list of clubs near you
@@ -849,11 +857,24 @@ describe("the offer", () => {
     expect(buttons.filter((b) => /\bquiet\b/.test(b)).map((b) => /label=\{(o\.[\w.]+)\}/.exec(b)?.[1])).toEqual(["o.parent.label"]);
     expect(offer).not.toMatch(/countdown|left today|spots|guarantee|\d+% off|testimonial/i);
   });
-  it("opens the checkout in the sheet over the app, then asks the server what happened", () => {
-    expect(offer).toContain("await openLink(res.url);");
-    expect(offer.indexOf("await openLink(res.url);")).toBeLessThan(offer.indexOf("await confirmUpgrade()"));
-    expect(offer.indexOf("await confirmUpgrade()")).toBeLessThan(offer.indexOf("await rereadMe();"));
-    expect(offer).not.toMatch(/Linking\.openURL/);
+  // Nov 29 2026, his "have it open in safari": the purchase happens outside
+  // the app (Apple 3.1.1(a), United States), and coming back checks it.
+  it("opens the checkout in Safari, then asks the server what happened when the player comes back", () => {
+    // one piece starts Strive Pro for every button (the offer, and "Keep
+    // Strive Pro" on Week once a free month ends, Dec 1 2026)
+    const startPro = code(path.join(root, "src/use-start-pro.ts"));
+    expect(offer).toContain("useStartPro()");
+    expect(startPro).toContain("await openInSafari(res.url);");
+    expect(startPro).not.toMatch(/openLink\(res\.url\)|WebBrowser/);
+    expect(startPro).toMatch(/AppState\.addEventListener\("change"[\s\S]{0,80}"active"[\s\S]{0,40}back\(\)/);
+    const back = startPro.slice(startPro.indexOf("const back = async"));
+    expect(back.indexOf("await confirmUpgrade()")).toBeLessThan(back.indexOf("await rereadMe()"));
+    expect(offer).toContain("{SAFARI_LINE}");
+    const links = code(path.join(root, "src/links.ts"));
+    expect(links).toMatch(/export function openInSafari\(url: string\)[^}]*if \(!isHttps\(url\)\) return Promise\.resolve\(\);[^}]*Linking\.openURL\(url\)/);
+    // Safari is for the purchase only: every other page of ours stays in the sheet
+    const users = sources.filter((f) => code(f).includes("openInSafari(")).map(rel);
+    expect(users.sort()).toEqual(["src/links.ts", "src/use-start-pro.ts"]);
   });
 });
 
@@ -884,33 +905,174 @@ describe("the social half is built like the training loop", () => {
   const friends = code(path.join(root, "app/(free)/friends.tsx"));
   const hero = code(path.join(root, "src/TodayHero.tsx"));
 
-  it("Friends opens on one card with one button until today's post is up", () => {
-    // the one button opens the training clock and says where it stands
-    expect(friends).toMatch(/\{f\.unlocked \? \([\s\S]{0,260}<Button quiet label=\{clockLabel\}[\s\S]{0,120}\) : \(\s*<TodayHero/);
+  // Nov 30 2026: friends' posts are open whether or not you have posted, so
+  // the hero card only shows on an empty feed; otherwise the Start training
+  // button sits above the posts.
+  it("Friends puts the one button first until today's post is up, and never hides a friend's post", () => {
+    expect(friends).toMatch(/const again = \(\s*<View[^>]*>\s*<Button quiet label=\{clockLabel\} onPress=\{post\} \/>/);
+    expect(friends.match(/<Button quiet label=\{clockLabel\}/g)?.length).toBe(1);
     expect(friends).toContain("const clockLabel = useClockButton();");
+    expect(friends).toContain("<Button label={clockLabel} onPress={post} />");
+    expect(friends).toContain("<TodayHero label={clockLabel} onPost={post} />");
+    expect(friends).toContain("const feedCards = cards;");
+    expect(friends).not.toMatch(/heroCard/);
     expect(hero).toContain("<Button label={label} onPress={onPost} />");
-    // the card IS the feed's first locked post, so it is not said twice
-    expect(friends).toContain("cards.filter((c) => c.id !== heroCard.id)");
     expect(hero.match(/<Button\b/g)?.length).toBe(1);
-    // its words are the feed's own
-    expect(hero).toContain("lockedHeadlineLines(locked.first, locked.minutes, locked.kind)");
-    // behind them: the friend's profile photo, blurred. Never the post.
-    expect(hero).toMatch(/source=\{\{ uri: locked\.photo \}\}[^>]*blurRadius=/);
-    expect(hero).not.toMatch(/photoUrl/);
-    // nobody is named as not having trained
-    expect(friends).toContain("f.faces.filter((x) => !x.you && x.active)");
-    expect(hero).not.toMatch(/has not|hasn't|missed|behind/i);
+    expect(hero).not.toMatch(/locked|has not|hasn't|missed|behind/i);
   });
 
   it("the first-days list never pushes the photos off the first screen", () => {
-    expect(friends).toContain("const listAfterFirstPost = f.friendCount > 0 && feedCards.length > 0;");
-    expect(friends).toContain("{i === 0 && listAfterFirstPost ? firstDays : null}");
+    expect(friends).toContain("const listAfterFirstPost = feedCards.length > 0;");
+    expect(friends).toContain("{i === extrasAfter && listAfterFirstPost ? firstDays : null}");
+  });
+
+  // Coach Yinka, Nov 28 2026, from build 11: "When I post it should take me
+  // directly to the friends feed where I see my post."
+  it("a post that went up lands on Friends, at the top, on the player's own post", () => {
+    const post = code(path.join(root, "app/post.tsx"));
+    // both posts (the clock's, a finished session's photo) leave the same way
+    expect(post.match(/const toFeed = \(\) => \{\s*markPosted\(\);\s*openFeed\(router\);\s*\};/g)?.length).toBe(2);
+    expect(post.match(/openFeed\(router\);/g)?.length).toBe(2);
+    // the post screen (and a finished session under it) comes off the stack, whichever tab it was opened from
+    const home = code(path.join(root, "src/go-home.ts"));
+    expect(home).toContain('export const FEED = "/(free)/friends" as Href;');
+    expect(home).toMatch(/export function openFeed\([^)]*\): void \{\s*if \(router\.canDismiss\(\)\) router\.dismissAll\(\);\s*router\.navigate\(FEED\);\s*\}/);
+    // Friends takes the note once when it comes into view: the top of the page, and the posts rise in
+    expect(friends).toMatch(/useFocusEffect\(\s*useCallback\(\(\) => \{\s*if \(!takePosted\(\)\) return;\s*scroll\.current\?\.scrollTo\(\{ y: 0, animated: false \}\);\s*setFresh\(Date\.now\(\)\);/);
+    expect(friends).toContain("<Screen onRefresh={refreshFree} scrollRef={scroll}>");
+    // after a post every post rises in; opening the app, the ones not seen yet do (src/seen-posts.ts)
+    expect(friends).toContain("reveal={fresh && i < 4 ? i : rise.get(c.id)}");
+    expect(friends).toContain('const rise = useRiseOrder(shown.filter((c) => c.state === "open").map((c) => c.id));');
+    expect(code(path.join(root, "src/Screen.tsx"))).toContain("ref={scrollRef}");
+    // nothing stands between the player's own post and the first friend's
+    expect(friends).toContain('const extrasAfter = feedCards.length > 1 && feedCards[0].state === "open" && feedCards[0].mine ? 1 : 0;');
+    expect(friends).toContain("{i === extrasAfter && f.unlocked ? again : null}");
+  });
+
+  // "Also, replicate how the be real feed works." Then, Nov 29 2026, after
+  // build 13: "after you post youd see your post on the feed like how insta
+  // and tiktok works": the player's own post is a full post at the top, the
+  // same layout as a friend's, and its face and name open the You tab.
+  it("every post reads the way an Instagram post does, the player's own included", () => {
+    const cards = code(path.join(root, "src/FeedCards.tsx"));
+    const open = cards.slice(cards.indexOf("export function OpenPost"));
+    // no separate small card for the player's own post
+    expect(cards).not.toMatch(/mineThumb|photoMine/);
+    expect(open.indexOf("if (card.mine) {\n    if (reduce) return post;")).toBeGreaterThan(open.indexOf("const post = ("));
+    // who and when first, then the photo, which is not inside a box
+    expect(open.indexOf("<PlayerLink")).toBeLessThan(open.indexOf("<Pressable"));
+    expect(cards).toMatch(/open: \{ marginHorizontal: 10 \}/);
+    // the player's own face and name open their profile, the You tab
+    expect(open).toContain("router.navigate(ONE_APP_ROUTE.you as Href)");
+    expect(open).toContain("Open your profile.");
+    // the start photo sits small in the corner, and a tap swaps the two
+    expect(open).toContain("const big = swapped && card.startPhotoUrl ? card.startPhotoUrl : card.photoUrl;");
+    expect(open).toContain("const small = swapped ? card.photoUrl : card.startPhotoUrl;");
+    expect(open).toMatch(/setSwapped\(\(v\) => !v\);/);
+    expect(open).toContain('"The start photo. Swap the two photos"');
+    expect(open).toContain("{small ? (");
+    // the player's own post says how many friends gave props, never a button
+    // to give them, and a double tap on their own photo gives nothing
+    // (the words themselves: mobile/tests/logic.test.ts, ownPropsLine)
+    expect(open).toContain('const seenBy = ownPropsLine(props.count, alone, card.audience ?? "all", clubs);');
+    expect(open).toContain("{seenBy}");
+    expect(open).toContain("onPress={card.mine ? undefined : tapPhoto}");
+    const mineRow = open.slice(open.indexOf("{card.mine ? (\n        // your own post: the props"), open.indexOf(") : (", open.indexOf("// your own post: the props")));
+    expect(mineRow).not.toMatch(/onPress=\{give\}|tapPhoto/);
+    // just posted: the player's own post lands with the gold glow; the
+    // friends' posts rise in after it; the rest stand still
+    expect(open).toContain("if (reveal === undefined) return post;");
+    expect(open).toContain("<PostedGlow />");
+    expect(open).toContain("entering={FadeInDown.delay(120 + reveal * 110).duration(420)}");
+    // nothing on a post counts what was missed or says a player has not trained
+    expect(open).not.toMatch(/has not|hasn't|missed|late\b/i);
+  });
+
+  // Build 13: a player with no friends yet never saw their own post (the
+  // feed was swapped for the "add friends" card). The feed always shows,
+  // and the invite sits under it.
+  // Nov 30 2026 (Coach Yinka, on four boxes stacked on a new player's
+  // Friends tab): with no friends yet there is ONE card to bring the squad in.
+  // Nov 30 2026 (Coach Yinka, on a "+0 MINUTES" finish screen: "fake stats
+  // / placeholders ... make people feel proud of their progress"): a session
+  // that added no time never shows "+0"; it shows the drills done and says
+  // how time counts.
+  it("a session that added no time shows the drills done, never +0", () => {
+    const s = code(path.join(root, "app/session/[n].tsx"));
+    expect(s).toContain("{finish.added > 0 ? (");
+    expect(s).toContain("text={`${drillIds.length}`}");
+    expect(s).toContain('export const TIME_COUNTS_LINE = "Your time counts from when a drill opens to when you tap Done.";');
+    expect(s).toContain("{finish.added === 0 ? (");
+  });
+
+  // Nov 30 2026 (Coach Yinka: "make it a bit more accessible to share to a
+  // friend"): an add-friend button at the top of both feeds, one tap to
+  // the link or the QR code (new people only come in that way).
+  it("adding a friend is one tap from the top of Friends", () => {
+    const friends = code(path.join(root, "app/(free)/friends.tsx"));
+    expect(friends).toContain('<Press onPress={addFriendSheet} accessibilityLabel={ADD_FRIEND_TITLE} style={styles.addFriend}>');
+    expect(friends).toContain("options: [ADD_FRIEND_LINK, ADD_MY_CODE, \"Cancel\"]");
+    expect(friends).toContain("i === 0 ? invite() : i === 1 ? showCode() : undefined");
+    expect(friends.indexOf("addFriendSheet} accessibilityLabel")).toBeLessThan(friends.indexOf("<FeedTabs"));
+  });
+
+  it("every training photo on a profile shows its date and time (Nov 30 2026)", () => {
+    const parts = code(path.join(root, "src/ProfileParts.tsx"));
+    expect(parts).toContain("const when = postWhen(p.day, today, p.at);");
+    expect(parts).toContain("when: postFullWhen(p.day, p.at)");
+    expect(parts).toContain("when: postFullWhen(big.day, big.at)");
+    expect(parts).toContain("postStamp(post.kind, post.day, nyToday(), post.at)");
+    const viewer = code(path.join(root, "src/PhotoViewer.tsx"));
+    expect(viewer).toContain("{photo.when ? (");
+    // the server sends the time it was posted
+    expect(read(path.resolve(__dirname, "../lib/elite/free-app-server.ts"))).toContain("at: g.at,");
+  });
+
+  it("a Strive Pro player can open the drills from a running clock, never a free player", () => {
+    const post = code(path.join(root, "app/post.tsx"));
+    expect(post).toContain("const pro = hasTrain(me.data?.state);");
+    expect(post).toContain("{pro ? <EliteDrills /> : null}");
+    expect(post).toContain('router.push("/drills" as Href);');
+    // the row sits on the running clock, above "Stop without posting"
+    const running = post.slice(post.indexOf('if (clock && (view.at === "running" || view.at === "capped"))'), post.indexOf("{CLOCK_WORDS.startHead}"));
+    expect(running.length).toBeGreaterThan(200);
+    expect(running.indexOf("<EliteDrills />")).toBeGreaterThan(running.indexOf("CLOCK_WORDS.finish"));
+    expect(running.indexOf("<EliteDrills />")).toBeLessThan(running.indexOf("onPress={stop}"));
+    // a drill opened while the clock runs is trained on the clock's time, not
+    // started as a session too (the same time would count twice)
+    const drill = code(path.join(root, "app/drills/[id].tsx"));
+    expect(drill).toContain('const onClock = ["running", "capped"].includes(useClockView().view.at);');
+    expect(drill.indexOf("{onClock ? (")).toBeLessThan(drill.indexOf("drill.trainable ? ("));
+    // the post is the point: the clock and "Take my finish photo" stay one
+    // tap away under every drill page while it runs
+    expect(drill.slice(drill.indexOf("{onClock ? ("), drill.indexOf("drill.trainable ? (")).includes("<ClockRow />")).toBe(true);
+    const bank = code(path.join(root, "app/drills/index.tsx"));
+    expect(bank).toContain("footer={clockOn ? <ClockFooter /> : undefined}");
+  });
+
+  it("a player with no friends yet sees one card, not a stack", () => {
+    const friends = code(path.join(root, "app/(free)/friends.tsx"));
+    expect(friends).toContain("const alone = f.friendCount === 0;");
+    expect(friends).toContain("const firstDays = f.firstDays && !alone && !clubsFeed ? (");
+    expect(friends).toContain(") : f.squad && (!alone || squadReady) ? (");
+    expect(friends).toMatch(/\{!alone && !clubsFeed \? \(\s*<Press onPress=\{showCode\}/);
+    expect(friends.match(/\{FRIENDS_EMPTY_TITLE\}/g)?.length).toBe(1);
+  });
+
+  it("a player with no friends yet still sees their own post on Friends", () => {
+    const friends = code(path.join(root, "app/(free)/friends.tsx"));
+    expect(friends).toContain("{feedCards.length > 0 ? (");
+    expect(friends).not.toMatch(/f\.friendCount === 0 \? \(\s*<Card style=\{styles\.empty\}>[\s\S]{0,600}\) : cards\.length === 0/);
+    expect(friends.indexOf("{feedCards.length > 0 ? (")).toBeLessThan(friends.indexOf("{FRIENDS_EMPTY_TITLE}"));
+    expect(friends).toContain("alone={f.friendCount === 0}");
+    expect(friends).toContain("const listAfterFirstPost = feedCards.length > 0;");
   });
 
   it("the friends board shows who is ahead at a glance, and the player's own time is the gold one", () => {
     const week = code(path.join(root, "app/(free)/my-week.tsx"));
-    expect(week).toContain("barShare(r.minutes, boardTop)");
-    expect(week).toMatch(/r\.me \? styles\.barMe : null/);
+    // each bar grows a beat after its row rises, and again on pull to refresh
+    expect(week).toContain("<Bar share={barShare(r.minutes, boardTop)} me={r.me} still={reduce} delay={boardCountDelay(i)} replay={replay} />");
+    expect(week).toMatch(/me \? styles\.barMe : null/);
     expect(week).toMatch(/barMe: \{ backgroundColor: color\.gold \}/);
   });
 
@@ -964,8 +1126,8 @@ describe("the social half is built like the training loop", () => {
     // screen; a session's photo has its own screen and never shows them
     expect(post).toContain("{waiting.length && feed ? (");
     const sessionPost = post.slice(post.indexOf("function SessionPost("));
-    expect(sessionPost).not.toContain("lockedLine");
-    expect(post.match(/lockedLine\(feed\.friendsToday\)/g)?.length).toBe(2);
+    expect(sessionPost).not.toContain("friendsTrainedLine");
+    expect(post.match(/friendsTrainedLine\(feed\.friendsToday\)/g)?.length).toBe(2);
   });
 
   // The simulator's first full walk of the free quiz (Nov 25 2026) stopped on
@@ -991,22 +1153,31 @@ describe("the social half is built like the training loop", () => {
     const home = code(path.join(root, "src/go-home.ts"));
     expect(home).toContain("if (router.canDismiss()) router.dismissAll();");
     expect(home).toContain("router.replace(homeOf(state) as Href);");
-    const plan = code(path.join(root, "app/week-plan.tsx"));
-    // read before the save: after it, this account is no longer "first"
-    expect(plan).toMatch(/const opening = first;[\s\S]*await savePlan\(/);
-    expect(plan).toMatch(/if \(!opening\) return router\.back\(\);[\s\S]*await rereadMe\(\);\s*openHome\(router\);/);
-    const offer = code(path.join(root, "app/offer.tsx"));
-    expect(offer).toMatch(/await rereadMe\(\);\s*if \(hasTrain\([^\n]*\)\) openHome\(router\);/);
+    const startPro = code(path.join(root, "src/use-start-pro.ts"));
+    expect(startPro).toMatch(/await rereadMe\(\);\s*if \(hasTrain\([^\n]*\)\) openHome\(router\);/);
     // the rule, for any screen added later: one that stays allowed in the
     // free app and rereads who this is must leave by itself
     const nav = code(path.join(root, "src/navigation.ts"));
     const free = new Set([...(nav.match(/const FREE_ROUTES = new Set\(\[([^\]]+)\]/)?.[1] ?? "").matchAll(/"([()a-z-]+)"/g)].map((m) => m[1]));
-    expect(free.has("week-plan") && free.has("offer")).toBe(true);
+    expect(free.has("offer")).toBe(true);
+    expect(free.has("week-plan")).toBe(false);
     for (const f of files(path.join(root, "app"))) {
       const top = rel(f).split(path.sep)[1].replace(/\.tsx$/, "");
       if (!free.has(top) || !code(f).includes("rereadMe()")) continue;
       expect(code(f), `${rel(f)} rereads who this is and stays put`).toContain("openHome(router)");
     }
+    // the photo and @username screen (build 18, Dec 2 2026: the photo step
+    // froze at sign-up): allowed in both areas, so it leaves by itself too
+    expect(free.has("profile-setup")).toBe(true);
+    const setup = code(path.join(root, "app/profile-setup.tsx"));
+    expect(setup).toMatch(/invalidateQueries\(\{ queryKey: keys\.me \}\);\s*if \(editing\) router\.back\(\);\s*else openArea\(router\);/);
+    for (const f of files(path.join(root, "app"))) {
+      const top = rel(f).split(path.sep)[1].replace(/\.tsx$/, "");
+      if (!free.has(top) || !code(f).includes("invalidateQueries({ queryKey: keys.me })")) continue;
+      expect(code(f), `${rel(f)} rereads who this is and stays put`).toMatch(/openHome\(router\)|openArea\(router\)|router\.back\(\)/);
+    }
+    const home2 = code(path.join(root, "src/go-home.ts"));
+    expect(home2).toContain('if (!area || area === "profile") return;');
   });
 
   // The simulator's first walk of a first post (Nov 25 2026): with the
@@ -1070,7 +1241,8 @@ describe("the social half is built like the training loop", () => {
     // words are the server's, and it sends them to nobody else
     expect(parts).toContain("{aura.next ? (");
     expect(page).toContain("<LevelBar aura={p.aura} />");
-    expect(page).toContain("<TwoNumbers weekMinutes={p.weekMinutes} allMinutes={p.allMinutes} mine={p.you} />");
+    // the two numbers count up to their real values (the film's profile)
+    expect(page).toContain("<TwoNumbers weekMinutes={p.weekMinutes} allMinutes={p.allMinutes} mine={p.you} count />");
     // one menu, the iPhone's own sheet; the player is never told
     expect(page).toContain("is never told about a report, a removal or a block.");
     for (const label of ['"Report the profile photo"', '"Report the Playing for line"', '"Remove from my friends"', "`Block ${first}`"]) {
@@ -1133,13 +1305,14 @@ describe("the words name the person, and the scores come first", () => {
     }
   });
 
-  it("Week shows the friends board, with where you stand, before the one upgrade card", () => {
+  it("Week shows the friends board, with where you stand, and no upgrade card", () => {
     const week = code(path.join(root, "app/(free)/my-week.tsx"));
     expect(week.indexOf("{BOARD_TITLE}")).toBeGreaterThan(0);
-    expect(week.indexOf("{BOARD_TITLE}")).toBeLessThan(week.indexOf("<UpgradeCard"));
+    expect(week).not.toMatch(/UpgradeCard|week-plan/);
     expect(week.indexOf("<StandingLine board={w.board}")).toBeGreaterThan(week.indexOf("{BOARD_TITLE}"));
     expect(week).toContain("<StandingLine board={w.board} perDay={perDayMinutes(w.target, w.planDays.length)}");
-    expect(week.indexOf("<StandingLine board={w.board}")).toBeLessThan(week.indexOf("{w.board.map("));
+    expect(week.indexOf("{rows.map(")).toBeGreaterThan(-1);
+    expect(week.indexOf("<StandingLine board={w.board}")).toBeLessThan(week.indexOf("{rows.map("));
   });
 
   it("Friends says where you stand this week under the date, and a tap starts training", () => {
@@ -1175,3 +1348,42 @@ describe("the words name the person, and the scores come first", () => {
   });
 });
 
+// Nov 29 2026, Coach Yinka, on the Week tab: "I don't like how the numbers
+// are cut off". Oswald's "2" stands 0.821 of its size above the baseline
+// and the face's descent is 0.289, so a line under 1.11 of the size cuts
+// the tops off on an iPhone. Every Oswald line keeps at least 1.12.
+describe("the headline face is never cut off", () => {
+  const theme = code(path.join(root, "src/theme.ts"));
+  const ui = code(path.join(root, "src/ui.tsx"));
+  const card = code(path.join(root, "src/SessionCard.tsx"));
+  it("one line-height rule, at least 1.12 of the size, used by Head and the training card", () => {
+    const n = Number(/export const HEAD_LINE = ([\d.]+);/.exec(theme)?.[1]);
+    expect(n).toBeGreaterThanOrEqual(1.12);
+    expect(ui).toMatch(/fontFamily: font\.head, fontSize: size, lineHeight: Math\.ceil\(size \* HEAD_LINE\)/);
+    expect(card).toContain("lineHeight: px(quoteSize(q.text) * HEAD_LINE)");
+  });
+  it("every Oswald style with its own line height keeps the same room", () => {
+    for (const f of sources) {
+      for (const m of code(f).matchAll(/fontFamily: font\.head[^}]*?fontSize: px\((\d+)\)[^}]*?lineHeight: px\((\d+)\)/g)) {
+        expect(Number(m[2]) / Number(m[1]), `${rel(f)}: ${m[0]}`).toBeGreaterThanOrEqual(1.12);
+      }
+      // a Head never takes a tighter line height through its style
+      expect(code(f), rel(f)).not.toMatch(/<Head[^>]*lineHeight/);
+    }
+  });
+});
+
+
+describe("front camera photos come out the way the player saw them", () => {
+  it("every camera in the app asks for the photo's details and goes through the flip", () => {
+    for (const f of ["mobile/app/post.tsx", "mobile/src/club-photo.ts", "mobile/src/ProfileSteps.tsx"]) {
+      const src = readFileSync(path.join(process.cwd(), f), "utf8");
+      const calls = src.match(/launchCameraAsync\([^)]*\)/g) ?? [];
+      expect(calls.length).toBeGreaterThan(0);
+      for (const call of calls) expect(call).toMatch(/exif: true/);
+      expect(src).toMatch(/asSeen\(/);
+    }
+    const flip = readFileSync(path.join(process.cwd(), "mobile/src/selfie.ts"), "utf8");
+    expect(flip).toMatch(/FlipType\.Horizontal/);
+  });
+});

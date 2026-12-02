@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Linking, StyleSheet, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
+import { asSeen } from "@/selfie";
 import { SETUP_COPY } from "@shared/account-profile";
 import { USERNAME_MESSAGES, normalizeUsername, usernameProblem } from "@shared/username";
 import { AVATAR_MESSAGE } from "@shared/tracker";
@@ -124,17 +125,18 @@ export function PhotoStep({ seenBy, initialUri, onDone }: { seenBy: string; init
         if (!asked.granted) return setCameraOff(true);
       }
       res = camera
-        ? await ImagePicker.launchCameraAsync({ allowsEditing: true, aspect: [1, 1], quality: 0.9, cameraType: ImagePicker.CameraType.front })
+        ? await ImagePicker.launchCameraAsync({ allowsEditing: true, aspect: [1, 1], quality: 0.9, exif: true, cameraType: ImagePicker.CameraType.front })
         : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.9 });
     } catch {
       return setError(camera ? "The camera didn't open. Choose from your photos instead." : "Your photos didn't open. Try again.");
     }
     if (res.canceled || !res.assets[0]) return;
-    setUri(res.assets[0].uri);
+    const shot = await asSeen(res.assets[0]);
+    setUri(shot.uri);
     setSaved(false);
     setBusy(true);
     try {
-      await savePhoto(res.assets[0].uri);
+      await savePhoto(shot.uri);
       setSaved(true);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : AVATAR_MESSAGE);
@@ -156,7 +158,7 @@ export function PhotoStep({ seenBy, initialUri, onDone }: { seenBy: string; init
       </View>
       {cameraOff ? (
         <View style={{ marginTop: 12 }}>
-          <Body style={{ color: color.danger }}>The camera is turned off for Strive Elite. Turn it on in Settings, or choose from your photos.</Body>
+          <Body style={{ color: color.danger }}>The camera is turned off for Strive Soccer. Turn it on in Settings, or choose from your photos.</Body>
           <Press onPress={() => void Linking.openSettings()} style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start" }} accessibilityRole="link">
             <Label size={14}>Open Settings</Label>
           </Press>

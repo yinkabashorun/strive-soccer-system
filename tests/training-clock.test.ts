@@ -82,16 +82,15 @@ describe("the one rule: which time counts beyond the player's own week", () => {
     expect(boardMinutes([log(45, { timed: true }), log(60, { timed: false }), log(30, { kind: "gym", timed: true }), log(20)])).toBe(65);
   });
 
-  it("a feed card says whether its time was timed, and carries the start photo only when open", () => {
+  it("a feed card says whether its time was timed, and carries the start photo", () => {
     const row = (over: Partial<PostRow>): PostRow =>
       ({ id: "p1", profile_id: "gary", trained_on: "2026-11-25", minutes: 45, kind: "training", photo_path: "gary/p1.jpg", caption: null, created_at: "2026-11-25T20:00:00Z", removed_at: null, ...over }) as PostRow;
     const names = new Map([["gary", "Gary G."], ["me", "Marcus B."]]);
     const viewer = (unlocked: boolean) => ({ id: "me", staff: false, friendIds: new Set(["gary"]), unlocked, reported: new Set<string>() });
     const timed = row({ proof: "clock", start_photo_path: "gary/start-p1.jpg" });
-    const [locked] = buildFeed({ rows: [timed], viewer: viewer(false), names, today: "2026-11-25" });
-    expect(locked).toMatchObject({ state: "locked", timed: true });
-    // nothing of a locked post's photos is ever sent, the start photo included
-    expect(JSON.stringify(locked)).not.toContain(".jpg");
+    // open before the viewer has posted (the lock came off Nov 30 2026)
+    const [before] = buildFeed({ rows: [timed], viewer: viewer(false), names, today: "2026-11-25" });
+    expect(before).toMatchObject({ state: "open", timed: true, startPhotoPath: "gary/start-p1.jpg" });
     const [open] = buildFeed({ rows: [timed], viewer: viewer(true), names, today: "2026-11-25" });
     expect(open).toMatchObject({ state: "open", timed: true, startPhotoPath: "gary/start-p1.jpg" });
     const [typed] = buildFeed({ rows: [row({ proof: "typed" })], viewer: viewer(true), names, today: "2026-11-25" });
@@ -365,7 +364,7 @@ describe("the iPhone app", () => {
     expect(addTyped).toContain("logTraining(minutes, kind)");
     // and the clock's post sends no length at all
     expect(code("mobile/src/clock-core.ts")).toMatch(
-      /return \{\s*started: String\(c\.start\.atMs\),\s*ended: String\(c\.finish\.atMs\),\s*sent: String\(sentMs\),\s*kind: p\.kind,\s*caption: p\.caption\.trim\(\),\s*less: String\(p\.less\),\s*\};/
+      /return \{\s*started: String\(c\.start\.atMs\),\s*ended: String\(c\.finish\.atMs\),\s*sent: String\(sentMs\),\s*kind: p\.kind,\s*caption: p\.caption\.trim\(\),\s*less: String\(p\.less\),\s*audience: p\.audience \?\? DEFAULT_AUDIENCE,\s*\};/
     );
   });
 
@@ -385,7 +384,13 @@ describe("the iPhone app", () => {
     expect(sent.match(/await clearClockStore\(\)/g)?.length).toBe(1);
     expect(sent).toContain("if (out.ok || out.final) await clearClockStore();");
     expect(sent).toContain('e.status === 0 && e.code === "offline" ? CLOCK_WORDS.kept : e.message');
-    expect(CLOCK_WORDS.kept).toBe("Your training is saved on this phone. Post it when you are back online.");
+    // his screenshot from build 11, Nov 28 2026: the old line sat under the
+    // spinner of a post that went up ("makes no sense")
+    expect(CLOCK_WORDS.kept).toBe("No signal. Your training is saved on this phone.");
+    expect(CLOCK_WORDS.waiting).toBe("It posts by itself when you're back online.");
+    // it is said only once a try has really failed, never while the post is being sent
+    expect(post).toContain("error ?? (view.at === \"ready\" && view.waiting && !busy ? `${CLOCK_WORDS.kept} ${CLOCK_WORDS.waiting}` : null)");
+    expect(post).toContain("return setError(!res.final && res.message === CLOCK_WORDS.kept ? null : res.message);");
     // what the player chose is stored BEFORE the first try
     const send = store.slice(store.indexOf("export async function sendClock("), store.indexOf("export async function resendClock("));
     expect(send.indexOf("await keep({ ...clock, post });")).toBeGreaterThan(-1);

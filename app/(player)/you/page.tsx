@@ -14,7 +14,7 @@ import { drillMinutes } from "@/lib/elite/session-flow";
 import { photoAddress } from "@/lib/elite/account-profile";
 import { atName } from "@/lib/elite/username";
 
-export const metadata = { title: "You · Strive Elite" };
+export const metadata = { title: "You · Strive Soccer" };
 
 // You (approved mock v4, Nov 20 2026): the member card, this week's time
 // in a gold ring, all-time minutes ("it only ever goes up"), the last weeks

@@ -1,11 +1,12 @@
+import { SUPPORT_EMAIL } from "@/lib/elite/support";
 import Link from "next/link";
 import { Wordmark } from "@/components/elite/Wordmark";
 import { SHEET_PARAM, shownInSheet } from "@/lib/elite/app-links";
 
-export const metadata = { title: "Privacy Policy · Strive Elite" };
+export const metadata = { title: "Privacy Policy · Strive Soccer" };
 
-const UPDATED = "November 23, 2026";
-const CONTACT_EMAIL = "coach@strivesoccer100x.com";
+const UPDATED = "November 28, 2026";
+const CONTACT_EMAIL = SUPPORT_EMAIL;
 
 export default function PrivacyPage({
   searchParams,
@@ -102,15 +103,17 @@ export default function PrivacyPage({
               </li>
               <li>
                 <strong className="text-bone">Clubs, sessions and games:</strong>{" "}
-                a club&apos;s county, its record and how many players it has
-                are visible to the captains of other clubs in that county
-                when the club is open to games, and to nobody else. A club
+                a club&apos;s name and its training time per player are
+                visible to the club it is matched with in a week&apos;s
+                matchup, and to nobody else outside the club. A club
                 session or game (its day, time, place and who is in) is seen
                 only by the members of the clubs involved. We keep when you
                 accepted that games and sessions are organized by players,
                 the teammates you tag as having trained with you, and, for a
                 Strive event, when you said you were in and the waiver you
-                accepted.
+                accepted. A club&apos;s captain can add one photo of the
+                whole club. Only that club&apos;s members and our coaches
+                see it, a member can report it, and a coach can remove it.
               </li>
               <li>
                 <strong className="text-bone">The waitlist:</strong> while

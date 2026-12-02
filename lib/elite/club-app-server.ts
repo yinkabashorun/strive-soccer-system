@@ -6,9 +6,10 @@
 // games, record and county: clubTeamFor, nearYouFor, teamAsksFor
 // (club-teams-server.ts), each of which checks every plan again with
 // mayViewPlan. A training photo: the feed's own rule (buildFeed,
-// mayViewPhoto), so a teammate's post from today is locked until the
-// viewer has posted a photo today, and a locked post is sent with no
-// photo of it at all. The weekly matchup: club-matchups-server.ts.
+// mayViewPhoto), so a teammate's post is open the moment it is up (the
+// lock came off Nov 30 2026). The weekly matchup: club-matchups-server.ts. The
+// club's own photo (094): club-photo-server.ts clubOwnPhotosFor, which reads
+// the viewer's membership again before it signs anything.
 //
 // Runs inside an app request (lib/elite/app-api.ts), after its gate has
 // established that the caller is a free account in the free app. A club
@@ -23,7 +24,6 @@ import {
   clubRequestsFor,
   clubStartedAt,
   entriesOf,
-  friendIdsOf,
   membersOf,
   myClubsFor,
   reportedBy,
@@ -50,6 +50,7 @@ import {
 } from "./tracker";
 import type { AppClubNear, AppClubPage, AppClubTile, AppClubs } from "./app-contract";
 import { clubGamesInApp, clubPageForApp, planInApp, waitingForApp } from "./club-games";
+import { clubOwnPhotosFor } from "./club-photo-server";
 
 // What waits on a captain for one club: players asking to join, a game
 // another club sent, and a score to enter or confirm.
@@ -72,9 +73,11 @@ export async function appClubsFor(viewer: Viewer, today: string): Promise<AppClu
   const admin = createServiceClient();
   const clubs = await myClubsFor(viewer, today);
   const captains = clubs.some((c) => c.captain);
-  const [requests, asks] = await Promise.all([
+  const [requests, asks, own] = await Promise.all([
     captains ? clubRequestsFor(viewer) : Promise.resolve([]),
     captains ? teamAsksFor(viewer, today) : Promise.resolve(null),
+    // each club's own photo, for this member only (094)
+    admin && clubs.length ? clubOwnPhotosFor(admin, viewer.profile.id, clubs.map((c) => c.id)) : Promise.resolve(null),
   ]);
   const cards = await Promise.all(
     clubs.map(async (c) => {
@@ -93,7 +96,10 @@ export async function appClubsFor(viewer: Viewer, today: string): Promise<AppClu
         ended: c.ended,
         members: c.members.length,
         weekTime: fmtDuration(weekMinutesOf(c)),
+        weekMinutes: weekMinutesOf(c),
+        ...(c.kind === "coach" ? { byCoach: true } : {}),
         photo: newest?.state === "open" ? newest.photoUrl : null,
+        ...(own?.urls.get(c.id) ? { clubPhoto: own.urls.get(c.id)! } : {}),
         today: trainedToday(c.members, today),
         next: next ? nextLine(next, c.id) : null,
         matchup: matchup?.cardLine ?? null,
@@ -109,29 +115,28 @@ export async function appClubsFor(viewer: Viewer, today: string): Promise<AppClu
 }
 
 // This week's training photos from the club's members, by the feed's own
-// rule. Only members the viewer is friends with right now are in it (a
-// block, or a friend taken off, keeps the club and not the photos).
+// rule: the posts that are for clubs (Friends and clubs, or Clubs only).
+// The roster already leaves out anyone a block stands between.
 async function clubPhotosFor(admin: Admin, viewer: Viewer, club: MyClub, today: string): Promise<AppClubTile[]> {
   const me = viewer.profile.id;
   const memberIds = club.members.map((m) => m.id);
   const { monday } = weekOf(today);
-  const [friendIds, rows, reported] = await Promise.all([
-    friendIdsOf(admin, me),
+  const [rows, reported] = await Promise.all([
     entriesOf(admin, [...new Set([me, ...memberIds])], monday, today),
     reportedBy(admin, me),
   ]);
-  const onClub = new Set(memberIds);
   const photoViewer: PhotoViewer = {
     id: me,
     staff: false,
-    friendIds: new Set(friendIds.filter((id) => onClub.has(id))),
+    friendIds: new Set(),
+    clubmateIds: new Set(memberIds.filter((id) => id !== me)),
     // any photo the viewer posted today opens today's, as on Friends
     unlocked: postedPhotoToday(rows, me, today),
     reported,
   };
   const names = new Map(club.members.map((m) => [m.id, m.name]));
   const avatar = new Map(club.members.map((m) => [m.id, m.photo ?? null]));
-  const cards = buildFeed({ rows: rows.filter((r) => r.kind === "training"), viewer: photoViewer, names, today }).slice(0, GRID_MAX);
+  const cards = buildFeed({ rows: rows.filter((r) => r.kind === "training"), viewer: photoViewer, names, today, feed: "clubs" }).slice(0, GRID_MAX);
   const urls = await signPhotos(
     admin,
     cards.filter((c): c is OpenCard => c.state === "open").map((c) => c.photoPath)
@@ -153,7 +158,7 @@ export async function appClubPageFor(viewer: Viewer, clubId: string, today: stri
   const club = (await myClubsFor(viewer, today)).find((c) => c.id === clubId);
   if (!club) return null;
   const visible = new Set(club.members.map((m) => m.id));
-  const [team, joined, startedAt, requests, asks, matchup, photos] = await Promise.all([
+  const [team, joined, startedAt, requests, asks, matchup, photos, own] = await Promise.all([
     clubTeamFor(viewer, clubId, club.captain),
     membersOf(admin, clubId),
     clubStartedAt(admin, clubId),
@@ -161,6 +166,8 @@ export async function appClubPageFor(viewer: Viewer, clubId: string, today: stri
     club.captain ? teamAsksFor(viewer, today) : Promise.resolve(null),
     club.ended ? Promise.resolve(null) : matchupFor(admin, { id: club.id, name: club.name, members: club.members.length }, today),
     clubPhotosFor(admin, viewer, club, today),
+    // the club's own photo, for this member only (094)
+    clubOwnPhotosFor(admin, viewer.profile.id, [clubId]),
   ]);
   // the club's weeks, from its start: this week next to its best
   const since = clubWeeksSince(startedAt ? eventDay(startedAt) : today);
@@ -193,6 +200,8 @@ export async function appClubPageFor(viewer: Viewer, clubId: string, today: stri
     results: plans.results,
     accepted: team.accepted,
     photos,
+    // not sent at all until the server can keep one (094 applied)
+    ...(own.available ? { clubPhoto: own.urls.get(clubId) ?? null } : {}),
     share: club.ended
       ? null
       : { code: club.code, link: clubLink(APP_URL, club.code), text: clubShareText({ name: club.name, code: club.code, appUrl: APP_URL }) },
@@ -266,9 +275,9 @@ type Step = { ok: true; id?: string; code?: string; line?: string } | { ok: fals
 
 // Start a club from the app: the captain's one-time organizer acceptance
 // first (recorded exactly as before a first plan, acceptPlayTerms), then
-// the name (the website's own rule and word filter) and its county when
-// one was picked. The website's own actions do each part.
-export async function startClubInApp(viewer: Viewer, name: string, county: string | null): Promise<Step> {
+// the name (the website's own rule and word filter). No county: a club is
+// any group of friends, from anywhere (Dec 1 2026).
+export async function startClubInApp(viewer: Viewer, name: string): Promise<Step> {
   const admin = createServiceClient();
   if (!admin) return { ok: false, error: OFFLINE };
   if (!(await playAcceptancesOf(admin, viewer.profile.id)).organizer) {
@@ -276,8 +285,6 @@ export async function startClubInApp(viewer: Viewer, name: string, county: strin
   }
   const started = await startClub(name);
   if (!started.ok) return started;
-  // the club is started either way; its county can be set again from Manage
-  if (county) await setClubCounty(started.id, county, false).catch(() => undefined);
   return { ok: true, id: started.id, code: started.code };
 }
 

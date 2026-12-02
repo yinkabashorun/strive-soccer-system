@@ -8,9 +8,10 @@ app that goes to review. The first draft described the earlier shell (the
 website inside an app) and said three things that are no longer true of
 the app a reviewer opens: that it has a coach side, that it has an example
 tour on the sign-in screen, and that nothing in it has a price. The native
-app is for players only, has no example tour, and offers Strive Pro after
-the free quiz (the price is on that one screen, and Start Strive Pro opens
-a web checkout). THAT LAST ONE IS THE DECISION THAT DECIDES REVIEW, and it
+app is for players only, has no example tour, and offers Strive Pro on one
+tab, Train, which a free player sees covered by Strive Pro (Dec 1 2026; the
+price is on that cover and on the offer after the quiz it opens, and Start
+Strive Pro opens a web checkout). THAT LAST ONE IS THE DECISION THAT DECIDES REVIEW, and it
 is his: see "The payment decision" below. No price goes in the name, the
 subtitle or the screenshots either way.
 
@@ -18,7 +19,7 @@ subtitle or the screenshots either way.
 
 | Field | Limit | Draft |
 |---|---|---|
-| Name | 30 | Strive Soccer (the App Store Connect record; "Strive Elite" was taken). The name under the icon on the phone stays Strive Elite. |
+| Name | 30 | Strive Soccer (the App Store Connect record; "Strive Elite" was taken). The name under the icon on the phone is Strive Soccer too (Dec 1 2026). |
 | Subtitle | 30 | Personalized soccer training |
 | Primary category | | Sports |
 | Secondary category | | Health & Fitness |
@@ -36,13 +37,16 @@ Promotional text (170):
 
 Description:
 
-> Strive Elite is where soccer players train on their own, together.
+> Strive Soccer is where soccer players train on their own, together.
 >
 > POST YOUR TRAINING
-> Take a photo when you start and a photo when you finish. The time between your two photos is your training. Your friends' training opens when you post yours. Give props. Friends are added by request only.
+> Take a photo when you start and a photo when you finish. The time between your two photos is your training. Your friends' training shows the moment they post. Give props. Friends are added by request only.
 >
-> YOUR WEEK, YOUR TARGET
-> Set how much you want to train each week and watch the ring close. See how your week stacks up against your friends.
+> YOUR TRAINING CARD
+> Every post makes your card: your photo with your session's time on it, what you worked on, and a quote if you want one. Share it to the feed, or to the feed and Instagram. It saves to your photos every time.
+>
+> YOUR WEEK
+> Watch your week fill up and see how it stacks up against your friends.
 >
 > CLUBS
 > Start a club with your team or your pickup crew. Every week your club is matched with another club: the club that trains more per player wins the week. Plan a training session with your club.
@@ -68,9 +72,9 @@ Free sign-up must be switched on at /coach/free for review.
 
 Made by the simulator run from the real app with example data (one made-up
 player, "Marcus B."; every picture in them is a still of our own drill
-clips): the `store/` folder on the `app-screens` branch, eight PNGs at
-1320 x 2868. Suggested order: Train (home), a drill in the session, Week,
-Friends, a club, a player's profile, the friends board, Courses. HIS to
+clips): the `store/` folder on the `app-screens` branch, nine PNGs at
+1320 x 2868 (the App Store takes up to ten). The order and file names
+for build 12 are in `submit.md` (Nov 29 2026). HIS to
 check: who appears in the drill stills, and whether he wants a headline
 over each one (plain screenshots are allowed). The five older pictures in
 `docs/app-store/screenshots/` are of the website and are not used.
@@ -106,8 +110,9 @@ for the 13-and-older check). Tracking: No.
 
 ## The payment decision (DECIDED Nov 25 2026, his "Keep it": United States only, the web checkout stays)
 
-After the free quiz the app shows one offer screen for Strive Pro with its
-monthly price, and "Start Strive Pro" opens a web checkout (Stripe) in a
+A free player's Train tab is covered by Strive Pro with its monthly price
+(Dec 1 2026); its one button opens the quiz, then one offer screen with the
+same price, and "Start Strive Pro" opens a web checkout (Stripe) in a
 sheet inside the app. From memory of Apple's rules, to verify against the
 current guideline 3.1.1 before submitting: a subscription to digital
 content normally has to be sold through Apple's in-app purchase; since
@@ -132,11 +137,11 @@ ask before submitting.
 Written for option 1 above. If he picks another, the second paragraph
 changes.
 
-> Strive Elite is a training app for soccer players 13 and older.
+> Strive Soccer is a training app for soccer players 13 and older.
 >
-> Anyone can join free on the sign-in screen (Join free). A new player picks a username and a photo, then is asked once, "Have a code from a teammate or a club?". A code sends that teammate a friend request, or asks that club's captain to let the player in, and the player goes straight into the free app. With "I do not have a code" the player takes a short quiz about their game, then is shown Strive Pro once: a weekly training plan built from their answers, as a monthly subscription. "Start Strive Pro" opens our website's checkout. The app is offered on the United States storefront only. "Not now, start free" continues into the free app, which stays free. A player who came in with a code can take the same quiz later from the one card on the Week tab ("See what you get").
+> Anyone can join free on the sign-in screen (Join free): birthday, name, email and password, and the agreement. A new player picks a username and a photo and goes straight into the free app, where a three-card tour shows how to add friends and post a first training. The Train tab is covered by Strive Pro for a free player: it shows what Strive Pro includes (a weekly training plan built around the player, the courses, the drill bank) and its monthly price, and "Join for $29 a month" opens our website's checkout in Safari. After paying, the player answers a short quiz about their game and their first week is built from it. The app is offered on the United States storefront only. A free player who never joins keeps the whole free app.
 >
-> The free app: a player times their own training between two photos taken in the app's camera ("Start training", then "Finish my training" at least one minute later) and posts it for the friends they accepted. The time between the two photos is what counts toward their weekly target, the friends board and their club. "Trained without the clock?" adds a length by hand, which shows on the player's own week only. A player can start or join a club. There is no public feed and no search: friends are added only by a request the other player accepts, and a club is joined by a code and its captain's approval. Every post, profile photo, Playing for line and club can be reported; any friend or club mate can be blocked (and unblocked under Settings > Blocked players); typed text passes a word filter; every report texts our coaches, who review it within 24 hours and remove the content and the account where needed. Our Terms have zero tolerance for objectionable content.
+> The free app: a player times their own training between two photos taken in the app's camera ("Start training", then "Finish my training" at least one minute later) and posts it for the friends they accepted. The time between the two photos is what counts on their week, the friends board and their club. "Trained without the clock?" adds a length by hand, which shows on the player's own week only. A player can start or join a club. There is no public feed and no search: friends are added only by a request the other player accepts, and a club is joined by a code and its captain's approval. A club's captain can add one photo of the whole club, seen only by that club's members. Every post, profile photo, club photo, Playing for line and club can be reported; any friend or club mate can be blocked (and unblocked under Settings > Blocked players); typed text passes a word filter; every report texts our coaches, who review it within 24 hours and remove the content and the account where needed. Our Terms have zero tolerance for objectionable content.
 >
 > Clubs: a captain can plan a club training session, seen only by that club's own members. Every session shows which club organized it; Strive does not run or supervise them, a captain accepts that before planning and a player before saying they are in. A place is the name of a public field or park: the app refuses street addresses, links and phone numbers. Clubs do not meet each other through the app: the weekly matchup compares training time only, there is no list of other clubs to browse, no messaging between clubs and no direct messages between players.
 >
@@ -150,7 +155,16 @@ changes.
 >
 > Account deletion: You > Settings > Delete my account.
 > Notifications: optional, asked once, each kind on or off under Settings.
-> Camera: used only when the player takes their start photo and finish photo for a training post, or a profile photo. Photos: used only when the player chooses a profile photo. To see a friend's training from today, post your own first: Start training, take a photo, wait one minute, Finish my training, take a photo, Post to my friends.
+> Camera: used only when the player takes their start photo and finish photo for a training post, or a profile photo. Photos: read only when the player chooses a profile photo; the app asks for add-only access the first time it saves a picture the player made (their training card when they share a post, or the picture of their week). To post a training: Start training, take a photo, wait one minute, Finish my training, take a photo, Share to feed. Friends' posts show whether or not the player has posted.
+>
+> The training card: after the finish photo the app shows a picture made from that photo with the session's time, the player's one line and an optional quote. "Share to feed" posts the training to the player's accepted friends and saves the picture to Photos. "Share to feed and Instagram" does the same and then hands the picture to Instagram (shown only when Instagram is installed). Nothing is posted outside the app without that tap.
+
+TO KNOW, his call (flagged Nov 28 2026): the quote list on the training
+card carries the names of well-known athletes and coaches beside their
+words (lib/elite/quotes.ts, 26 quotes, wording spot-checked). A quote with
+its speaker's name is ordinary attribution and none of them is used to
+promote the app, but if App Review ever questions it, the list is one file
+and the feature works with "No quote".
 
 The two logins are made on the day of submission. Each needs a profile
 photo and a username already set, so the reviewer does not open on the
@@ -160,4 +174,4 @@ that says the coach side is on the website.
 
 ## The text to current families before the agreement screen appears
 
-> Hey [Parent], quick heads up. The next time you open the Strive Elite app it will ask a parent to read and accept our updated terms. It takes a minute and it only asks once. Let's keep [First] rolling.
+> Hey [Parent], quick heads up. The next time you open the Strive Soccer app it will ask a parent to read and accept our updated terms. It takes a minute and it only asks once. Let's keep [First] rolling.

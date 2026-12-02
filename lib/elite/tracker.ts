@@ -334,11 +334,27 @@ export function perDayMinutes(target: number, dayCount: number): number {
   return Math.max(5, Math.round(target / dayCount / 5) * 5);
 }
 
-// "4 days. About 1h a day."
-export function splitLine(target: number, dayCount: number): string | null {
+// NOTHING IS SHOWN AS OWED (Coach Yinka, Nov 29 2026: "just show how many
+// hours they've trained and let them compete but you don't have to show
+// how many they need to train. No need to demotivate"). The target stays
+// behind the scenes (it sizes one session for "1 session away from beating
+// Nico"); no line or ring tells a player how much is left.
+
+// "4 days a week." The days a player picked, never an amount per day.
+export function splitLine(dayCount: number): string | null {
   if (dayCount <= 0) return null;
-  const days = dayCount === 1 ? "1 day" : `${dayCount} days`;
-  return `${days}. About ${fmtDuration(perDayMinutes(target, dayCount))} a day.`;
+  return dayCount === 1 ? "1 day a week." : `${dayCount} days a week.`;
+}
+
+// How much of a ring is gold in the free app: your training this week
+// against the most anyone on your friends board trained. On top of the
+// board (or alone on it) with any training, the ring is full. Nothing
+// trained, nothing gold. The target never fills a ring.
+export function raceShare(mine: number, board: readonly { minutes: number }[] | null | undefined): number {
+  const me = Math.max(0, Number(mine) || 0);
+  if (me <= 0) return 0;
+  const top = Math.max(me, ...(board ?? []).map((r) => Math.max(0, Number(r.minutes) || 0)));
+  return Math.min(1, me / top);
 }
 
 // "Mon, Wed, Fri"
@@ -391,24 +407,18 @@ export function stripDayLabel(d: StripDay): string {
 }
 
 // The one line under the strip, in two parts so the first can be set
-// heavier: "Trained today." then "Next up: Friday, about 1h." It only
+// heavier: "Trained today." then "Next up: Friday." It only
 // ever looks at today and forward: what was done today, or the next day
 // that is planned this week. With neither to say, there is no line.
 export type TodayLine = { strong: string; rest: string };
 
-export function todayLine(
-  logs: TrainingLog[],
-  planDays: number[],
-  target: number,
-  today: string
-): TodayLine | null {
-  const share = fmtDuration(perDayMinutes(target, planDays.length));
+export function todayLine(logs: TrainingLog[], planDays: number[], today: string): TodayLine | null {
   const at = dayIndexOf(today);
   const trained = logs.some((l) => l.trained_on === today && l.kind === "training");
   const next = planDays.find((d) => d > at);
-  const nextUp = next === undefined ? "" : `Next up: ${DAY_NAMES[next]}, about ${share}.`;
+  const nextUp = next === undefined ? "" : `Next up: ${DAY_NAMES[next]}.`;
   if (trained) return { strong: "Trained today.", rest: nextUp };
-  if (planDays.includes(at)) return { strong: "Today is a training day.", rest: `About ${share}.` };
+  if (planDays.includes(at)) return { strong: "Today is a training day.", rest: "" };
   return nextUp ? { strong: "", rest: nextUp } : null;
 }
 
@@ -446,8 +456,10 @@ export const BOARD_CAP = 10;
 export const BOARD_TITLE = "This week with your friends";
 // Friends with no friends yet (the voice guide, moment 7): the website's
 // feed and the app's Friends tab say the same two lines.
-export const FRIENDS_EMPTY_TITLE = "It hits different when the whole friend group is locked in";
-export const FRIENDS_EMPTY_LINE = "Send your link to a teammate. Accept your teammate's request, and you see each other's training every day.";
+// A player with no friends yet sees ONE card (Coach Yinka, Nov 30 2026, on
+// four boxes stacked on a new player's Friends tab): bring your teammates in.
+export const FRIENDS_EMPTY_TITLE = "Bring your squad in";
+export const FRIENDS_EMPTY_LINE = "Your feed fills up when your teammates join.";
 export const BOARD_EMPTY_LINE = "Send your link to a teammate and see who trains more this week.";
 
 export function friendsBoard(entries: BoardEntry[], meId: string, cap: number = BOARD_CAP): BoardRow[] {
@@ -490,11 +502,11 @@ export function initialsOf(name: string): string {
 // A club is a roster with its own link. Any free player can start one
 // (their club teammates, a new tournament team) and is its captain; a
 // coach makes the Dec 19 5v5 ones. A player's clubs show on their
-// profile. It is nothing new in the app: joining a club makes the player
-// friends with every member already on it, so the feed and the week board
-// just work. Clubs are found by link only: there is no list of
-// clubs, no search and no ranking between clubs.
-export const CLUB_CAP = 20; // members a club
+// profile. JOINING A CLUB DOES NOT MAKE FRIENDS (Coach Yinka, Nov 30
+// 2026): clubmates see each other on the club page and in the Clubs feed,
+// and can still send each other a friend request. Clubs are found by link
+// only: there is no list of clubs and no search.
+export const CLUB_CAP = 30; // members a club (20 until Dec 1 2026, Coach Yinka: "let a club have 30"; 098 holds it)
 export const CLUBS_PER_PLAYER = 3; // clubs a player can be on
 export const CLUB_NAME_MAX = 40;
 
@@ -533,7 +545,7 @@ export function clubAskQuestion(name: string): string {
 // Since 073 a club's link sends a request; the captain (or the coaches, for
 // a club a coach made) lets the player in.
 export function clubAskLine(byCoach: boolean): string {
-  return `${byCoach ? "The coaches let you in" : "The club's captain lets you in"}. Then you become friends with everyone in the club, and the club shows on your profile.`;
+  return `${byCoach ? "The coaches let you in" : "The club's captain lets you in"}. Then you see the club's training in your Clubs feed, and the club shows on your profile.`;
 }
 export function clubRequestSentLine(name: string, byCoach: boolean): string {
   return `Request sent. You're in ${name} once ${byCoach ? "the coaches let" : "the captain lets"} you in.`;
@@ -573,18 +585,6 @@ export const CLUB_REFUSED: Record<Exclude<ClubJoin, "ok" | "already">, string> =
   removed: "The captain took you off this club, so its link no longer works for you.",
 };
 
-// The pairs that joining makes: the new player and every member already on
-// the club, one stored pair each, skipping anyone a block stands between.
-export function clubPairs(newId: string, memberIds: string[], blocks: Block[]): { a: string; b: string }[] {
-  const out: { a: string; b: string }[] = [];
-  const seen = new Set<string>();
-  for (const id of memberIds) {
-    if (seen.has(id) || !canBefriend(newId, id, blocks)) continue;
-    seen.add(id);
-    out.push(friendPair(newId, id)!);
-  }
-  return out;
-}
 
 // What the captain may do: rename, remove a member, end the club. Only on
 // a club that has not ended, and only the captain (a coach's club has
@@ -671,19 +671,21 @@ export type Profile = {
   username?: string | null;
 };
 
-// Who may open a profile: the player, their friends, and coaches. A block
-// either way closes it, whatever else is true.
+// Who may open a profile: the player, their friends, their clubmates (who
+// already see each other on the club page and in the Clubs feed), and
+// coaches. A block either way closes it, whatever else is true.
 export function mayViewProfile(input: {
   viewerId: string;
   staff: boolean;
   targetId: string;
   friendIds: ReadonlySet<string>;
+  clubmateIds?: ReadonlySet<string>;
   blocks: Block[];
 }): boolean {
   if (input.staff) return true;
   if (input.viewerId === input.targetId) return true;
   if (blockedEitherWay(input.blocks, input.viewerId, input.targetId)) return false;
-  return input.friendIds.has(input.targetId);
+  return input.friendIds.has(input.targetId) || Boolean(input.clubmateIds?.has(input.targetId));
 }
 
 // One reported club, waiting for a coach.
@@ -928,11 +930,11 @@ export function mayViewAvatar(input: Parameters<typeof mayViewProfile>[0]): bool
 // ---- The profile's posts ----------------------------------------------------
 
 // The grid on a profile: that player's photo posts the viewer may see,
-// newest first. The feed's rules hold here too: a friend's post from
-// today stays locked until the viewer has posted today, a friend sees the
-// last seven days, a reported or removed post is gone.
+// newest first. The feed's rules hold here too: a friend sees the last
+// seven days, a reported or removed post is gone.
 export const GRID_MAX = 30;
-export type GridPost = { id: string; day: string; minutes: number; kind: Kind; photoPath: string };
+// at: when it was posted (Nov 30 2026: "add dates and times to the training photos")
+export type GridPost = { id: string; day: string; at: string; minutes: number; kind: Kind; photoPath: string };
 export type GridPostView = Omit<GridPost, "photoPath"> & { photoUrl: string };
 
 export function profilePosts(rows: PostRow[], ownerId: string, viewer: PhotoViewer, today: string): GridPost[] {
@@ -940,7 +942,7 @@ export function profilePosts(rows: PostRow[], ownerId: string, viewer: PhotoView
     .filter((r) => r.profile_id === ownerId && mayViewPhoto(r, viewer, today))
     .sort((x, y) => y.created_at.localeCompare(x.created_at) || y.id.localeCompare(x.id))
     .slice(0, GRID_MAX)
-    .map((r) => ({ id: r.id, day: r.trained_on, minutes: r.minutes, kind: r.kind, photoPath: r.photo_path as string }));
+    .map((r) => ({ id: r.id, day: r.trained_on, at: r.created_at, minutes: r.minutes, kind: r.kind, photoPath: r.photo_path as string }));
 }
 
 // ---- Club crests ------------------------------------------------------------
@@ -1154,6 +1156,7 @@ export function feedSince(today: string): string {
 export type PostRow = {
   id: string;
   profile_id: string;
+  audience?: Audience | null; // who sees it (096); absent reads as "all"
   trained_on: string; // the New York day it was logged
   minutes: number;
   kind: Kind;
@@ -1174,48 +1177,83 @@ export function onBoards(l: { kind: Kind; proof?: Proof | null }): boolean {
 
 const hasPhoto = (p: PostRow) => Boolean(p.photo_path) && !p.removed_at;
 
-// THE RULE OF THE FEED. A friend's post from today stays locked until
-// you have posted a photo of your own training today. Your own posts are
-// always open, and so is every post from an earlier day.
+// THE FEED IS OPEN (Coach Yinka, Nov 30 2026: "make it so you can see
+// friends post even if you haven't posted"). The BeReal lock, a friend's
+// post from today hidden until you posted your own, is gone: a friend's
+// post is open the moment it is up.
 //
 // Has this player posted a photo today? A log without a photo does not
-// count, and neither does a post a coach took down.
+// count, and neither does a post a coach took down. The screens use it to
+// put the Start training button first until today's post is up.
 export function postedPhotoToday(rows: PostRow[], viewerId: string, today: string): boolean {
   return rows.some((r) => r.profile_id === viewerId && r.trained_on === today && hasPhoto(r));
 }
 
-export function postLocked(input: {
-  post: Pick<PostRow, "profile_id" | "trained_on">;
-  viewerId: string;
-  today: string;
-  unlocked: boolean; // postedPhotoToday for the viewer
-}): boolean {
-  if (input.post.profile_id === input.viewerId) return false;
-  if (input.post.trained_on !== input.today) return false;
-  return !input.unlocked;
+// WHO SEES A POST (Coach Yinka, Nov 30 2026): the player picks it on the
+// post screen, one row, "Who sees it". Friends and clubs is the default.
+// Stored on the post (096); a post from before it reads as "all". Only the
+// photo's reach changes: the time still counts on the boards, a club's
+// week and the matchup exactly as before.
+export const AUDIENCES = [
+  { id: "all", label: "Friends and clubs" },
+  { id: "friends", label: "Friends only" },
+  { id: "clubs", label: "Clubs only" },
+] as const;
+export type Audience = (typeof AUDIENCES)[number]["id"];
+export const DEFAULT_AUDIENCE: Audience = "all";
+export const AUDIENCE_ROW = "Who sees it";
+
+// What the phone or the website sent: absent is the default, anything
+// that is not one of the three is refused (null).
+export function cleanAudience(raw: unknown): Audience | null {
+  if (raw === undefined || raw === null || raw === "") return DEFAULT_AUDIENCE;
+  return AUDIENCES.some((a) => a.id === raw) ? (raw as Audience) : null;
 }
+export function audienceOf(post: { audience?: string | null }): Audience {
+  return post.audience === "friends" || post.audience === "clubs" ? post.audience : "all";
+}
+export function audienceLabel(a: Audience): string {
+  return AUDIENCES.find((x) => x.id === a)?.label ?? AUDIENCES[0].label;
+}
+export const reachesFriends = (a: Audience): boolean => a !== "clubs";
+export const reachesClubs = (a: Audience): boolean => a !== "friends";
 
 // WHO MAY BE HANDED A PHOTO. A post a coach took down is gone for
 // everyone. A coach sees every other photo. The player who posted it
-// sees their own. A friend sees it only while it is in the feed (the
-// last seven days), only when they have not reported it, and only when
-// it is not locked. Nobody else, ever.
+// sees their own. A friend sees it when it is for friends (Friends and
+// clubs, or Friends only); a clubmate (a current member of a club the
+// poster is in, with no block between the two) sees it when it is for
+// clubs (Friends and clubs, or Clubs only). Either one only while it is
+// in the feed (the last seven days) and only when they have not reported
+// it. Nobody else, ever. Props, a profile's photos and a club's photos
+// all ask this.
 export type PhotoViewer = {
   id: string;
   staff: boolean; // a coach or the admin
   friendIds: ReadonlySet<string>;
+  // the viewer's clubmates, blocks already taken out (tracker-server.ts
+  // clubmatesOf); absent reads as none
+  clubmateIds?: ReadonlySet<string>;
   unlocked: boolean;
   reported: ReadonlySet<string>; // post ids this viewer reported
 };
+
+// Does this post reach this viewer as a friend, or as a clubmate? (The
+// owner and coaches are asked about before this.)
+export function reachesAsFriend(post: PostRow, viewer: PhotoViewer): boolean {
+  return viewer.friendIds.has(post.profile_id) && reachesFriends(audienceOf(post));
+}
+export function reachesAsClubmate(post: PostRow, viewer: PhotoViewer): boolean {
+  return Boolean(viewer.clubmateIds?.has(post.profile_id)) && reachesClubs(audienceOf(post));
+}
 
 export function mayViewPhoto(post: PostRow, viewer: PhotoViewer, today: string): boolean {
   if (!hasPhoto(post)) return false;
   if (viewer.staff) return true;
   if (post.profile_id === viewer.id) return true;
-  if (!viewer.friendIds.has(post.profile_id)) return false;
+  if (!reachesAsFriend(post, viewer) && !reachesAsClubmate(post, viewer)) return false;
   if (viewer.reported.has(post.id)) return false;
-  if (post.trained_on < feedSince(today) || post.trained_on > today) return false;
-  return !postLocked({ post, viewerId: viewer.id, today, unlocked: viewer.unlocked });
+  return post.trained_on >= feedSince(today) && post.trained_on <= today;
 }
 
 // Props: one tap from a friend who can see the post. Never on your own.
@@ -1243,6 +1281,11 @@ export type OpenCard = {
   startPhotoPath?: string | null; // the photo that started the clock
   starred?: boolean;
   photo?: string | null; // the poster's profile photo
+  // the Clubs feed: the club the poster shares with the viewer (the first
+  // in the viewer's own club order), said in the post's header
+  club?: string | null;
+  // who the poster picked to see it (the player's own post only)
+  audience?: Audience;
 };
 // A locked card says whose it is (a friend the viewer already has) and
 // nothing about the post: no photo of it, no note.
@@ -1259,19 +1302,41 @@ export type LockedCard = {
 };
 export type FeedCard = OpenCard | LockedCard;
 
-// The feed: the last seven days, newest first, your friends' posts and
-// your own. Only entries with a photo are cards.
+// TWO FEEDS on the Friends tab, like TikTok's Following and For You (Coach
+// Yinka, Nov 30 2026). "friends": your friends' posts that are for
+// friends, and your own when it is for friends. "clubs": your clubmates'
+// posts that are for clubs, each saying the club, and your own when it is
+// for clubs. A friend who is also a clubmate is in both, by what their
+// post is for.
+export type FeedKind = "friends" | "clubs";
+export const FEED_TABS: { id: FeedKind; label: string }[] = [
+  { id: "friends", label: "Friends" },
+  { id: "clubs", label: "Clubs" },
+];
+
+export function inFeed(r: PostRow, viewer: PhotoViewer, feed: FeedKind): boolean {
+  const a = audienceOf(r);
+  if (r.profile_id === viewer.id) return feed === "friends" ? reachesFriends(a) : reachesClubs(a);
+  return feed === "friends" ? reachesAsFriend(r, viewer) : reachesAsClubmate(r, viewer);
+}
+
+// The feed: the last seven days, newest first. Only entries with a photo
+// are cards. `clubOf`: the club named on a clubmate's post (and on your
+// own) in the Clubs feed.
 export function buildFeed(input: {
   rows: PostRow[];
   viewer: PhotoViewer;
   names: ReadonlyMap<string, string>; // profile id -> "Gary G."
   today: string;
+  feed?: FeedKind;
+  clubOf?: ReadonlyMap<string, string>; // profile id -> the club's name
 }): FeedCard[] {
   const { rows, viewer, names, today } = input;
+  const feed = input.feed ?? "friends";
   const since = feedSince(today);
   return rows
     .filter((r) => hasPhoto(r) && r.trained_on >= since && r.trained_on <= today)
-    .filter((r) => r.profile_id === viewer.id || viewer.friendIds.has(r.profile_id))
+    .filter((r) => inFeed(r, viewer, feed))
     .filter((r) => !viewer.reported.has(r.id))
     .sort((x, y) => y.created_at.localeCompare(x.created_at) || y.id.localeCompare(x.id))
     .map((r): FeedCard => {
@@ -1306,8 +1371,26 @@ export function buildFeed(input: {
         createdAt: r.created_at,
         photoPath: r.photo_path as string,
         startPhotoPath: r.start_photo_path ?? null,
+        ...(feed === "clubs" ? { club: input.clubOf?.get(r.profile_id) ?? null } : {}),
+        ...(mine ? { audience: audienceOf(r) } : {}),
       };
     });
+}
+
+// CLUB TIME ON YOUR OWN POST (Nov 30 2026): a small gold line under the
+// player's own post when its time counted for a club this week, "+45m for
+// Renegados FC this week". Only timed training counts for a club (the
+// clock's rule, onBoards: never gym, never a typed length), and only a
+// post from this week (Monday to Sunday). The club is the player's first.
+export function clubTimeLine(
+  post: { mine: boolean; kind: Kind; timed: boolean; minutes: number; day: string },
+  club: string | null | undefined,
+  today: string
+): string | null {
+  if (!post.mine || !club || post.kind !== "training" || !post.timed || !(post.minutes > 0)) return null;
+  const { monday, sunday } = weekOf(today);
+  if (post.day < monday || post.day > sunday) return null;
+  return `+${fmtDuration(post.minutes)} for ${club} this week`;
 }
 
 // The row of faces: you, then the friends who trained today, then the
@@ -1362,10 +1445,8 @@ export function lockedHeadlineLines(first: string, minutes: number, kind: Kind):
   return [kind === "gym" ? `${first} was in the gym` : `${first} trained`, `${time} today`];
 }
 
-export function lockedLine(friendsToday: number): string {
-  const who =
-    friendsToday === 1 ? "1 of your friends has trained today." : `${friendsToday} of your friends have trained today.`;
-  return `${who} Post yours to see theirs.`;
+export function friendsTrainedLine(friendsToday: number): string {
+  return friendsToday === 1 ? "1 of your friends has trained today." : `${friendsToday} of your friends have trained today.`;
 }
 
 // "42 min ago", "2h ago", "Yesterday", "Mon, Nov 16". Today's posts count
@@ -1383,6 +1464,11 @@ export function timeSince(post: { day: string; createdAt: string }, nowMs: numbe
 // What the posting screen says before anything is sent, and the plain
 // link under the button.
 export const POST_RULES_LINE = "Photos of your training only. Your friends see them. Coaches can remove a post.";
+// Who sees it (Nov 30 2026): a post is for friends and clubs unless the
+// player picks otherwise. The website posts for both; the phone, for a
+// player in a club, has the row to pick.
+export const POST_RULES_ALL = "Photos of your training only. Your friends and your clubs see them. Coaches can remove a post.";
+export const POST_RULES_PICK = "Photos of your training only. You pick who sees them, above. Coaches can remove a post.";
 export const NO_PHOTO_LINK = "Log it without a photo";
 export const POST_REFUSED_PHOTO = "We could not read that photo. Take another one.";
 
@@ -1526,7 +1612,7 @@ export function joinLink(appUrl: string, code: string): string {
 
 export const JOIN_CLOSED_MESSAGE = "Sign-up is not open yet. If you already have an account, sign in.";
 export const JOIN_FIELDS_MESSAGE =
-  "Enter your first and last name, your email, a phone number, and a password of at least 8 characters.";
+  "Enter your first and last name, your email, and a password of at least 8 characters.";
 
 export type JoinFields = {
   firstName: string;
@@ -1554,7 +1640,14 @@ const joinText = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ")
 // The first thing wrong with the typed details, in screen order, or null.
 // The form runs it on each screen before Next; the server runs it again and
 // sends the same answer back, so the two can never disagree.
-export function joinProblem(input: JoinInput, only?: JoinStep): JoinProblem | null {
+//
+// THE PHONE IS OPTIONAL FOR A FREE ACCOUNT (Coach Yinka, Dec 1 2026: "Drop
+// any other unneeded friction from the sign up ... we want people to get
+// on, add friends enjoy the free"). The free app has no coach and texts
+// nobody, so joining free never asks for a phone; one typed anyway is
+// still checked. Strive Pro's own sign-up (lib/elite/pro.ts) keeps the
+// phone: its training texts go there. `phone: "optional"` is the free one.
+export function joinProblem(input: JoinInput, only?: JoinStep, opts: { phone?: "required" | "optional" } = {}): JoinProblem | null {
   const check = (step: JoinStep) => !only || only === step;
   if (check("name")) {
     const first = joinText(input.firstName);
@@ -1566,7 +1659,9 @@ export function joinProblem(input: JoinInput, only?: JoinStep): JoinProblem | nu
   if (check("contact")) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(joinText(input.email).toLowerCase()))
       return { step: "contact", message: "That email doesn't look right. Check it and try again." };
-    if (joinText(input.phone).replace(/\D/g, "").length < 10)
+    const digits = joinText(input.phone).replace(/\D/g, "").length;
+    const optional = opts.phone === "optional" && digits === 0;
+    if (!optional && digits < 10)
       return { step: "contact", message: "Enter a phone number with the area code, 10 digits." };
   }
   if (check("password")) {
@@ -1576,8 +1671,8 @@ export function joinProblem(input: JoinInput, only?: JoinStep): JoinProblem | nu
   return null;
 }
 
-export function cleanJoin(input: JoinInput): JoinFields | null {
-  if (joinProblem(input)) return null;
+export function cleanJoin(input: JoinInput, opts: { phone?: "required" | "optional" } = {}): JoinFields | null {
+  if (joinProblem(input, undefined, opts)) return null;
   return {
     firstName: joinText(input.firstName),
     lastName: joinText(input.lastName),
@@ -1671,3 +1766,25 @@ export const FREE_AGREEMENT_POINTS: string[] = [
   "Some of that information is handled by the service providers named in the Privacy Policy.",
   "A coach may text or call the number you give us. Message and data rates may apply. Reply STOP to any text to end them.",
 ];
+
+// ---- Props on a post: who gave them (the film, Nov 21 2026; built Nov 29) --
+
+// "You, Diego and 4 others" beside the Props button. `by` is the first names
+// of the viewer's own friends who gave props, newest first (the server
+// never names anyone else); `on` is whether the viewer gave props; `count`
+// is everyone. Two names at most, then the rest as a number. Nothing given
+// yet: no line.
+export function propsWho(o: { on: boolean; count: number; by: readonly string[] }): string | null {
+  const count = Math.max(0, Math.round(o.count));
+  if (count === 0) return null;
+  const names = [...(o.on ? ["You"] : []), ...o.by].slice(0, 2);
+  if (names.length === 0) return count === 1 ? "1 prop" : `${count} props`;
+  const others = Math.max(0, count - names.length);
+  if (others === 0) return names.length === 2 ? `${names[0]} and ${names[1]}` : names[0];
+  return `${names.join(", ")} and ${others} ${others === 1 ? "other" : "others"}`;
+}
+
+// A friend who gave props, as the row of faces shows them.
+export type PropsGiver = { id: string; first: string; photo: string | null };
+export const PROPS_FACES = 2;
+

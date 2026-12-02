@@ -9,7 +9,7 @@ import { IconBlock, IconBolt, IconFlag, IconPerson, IconTrash } from "./FreeIcon
 import { blockPlayer, deleteLog, reportPost, toggleProps } from "@/lib/elite/tracker-actions";
 import { fmtDuration } from "@/lib/elite/time-trained";
 import { feel } from "@/lib/elite/native";
-import { FRIENDS_EMPTY_LINE, FRIENDS_EMPTY_TITLE, REPORT_REASONS, lockedHeadline, lockedHeadlineLines, lockedLine } from "@/lib/elite/tracker";
+import { FRIENDS_EMPTY_LINE, FRIENDS_EMPTY_TITLE, REPORT_REASONS, lockedHeadline, lockedHeadlineLines, friendsTrainedLine } from "@/lib/elite/tracker";
 import type { ClubRequestView, FeedView, FriendRequestView, OpenCardView } from "@/lib/elite/tracker-server";
 import type { LockedCard } from "@/lib/elite/tracker";
 import { NOT_TIMED } from "@/lib/elite/training-clock";
@@ -28,9 +28,8 @@ import { SquadCard } from "./SquadCard";
 
 // The Friends tab, as the approved mock draws it: TODAY and the date, the
 // week ring in the corner, the row of faces (lit when that friend trained
-// today), then the posts. Friends' posts from today are locked until you
-// post a photo of your own today: the card says who trained and for how
-// long, and the button under it opens the camera.
+// today), then the posts, every friend's open the moment it is up (the
+// lock came off Nov 30 2026).
 export function FriendsFeed({
   date,
   feed,
@@ -182,7 +181,7 @@ function WeekRing({
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Your profile. This week: ${fmtDuration(minutes)} of ${fmtDuration(target)}`}
+      aria-label={`Your profile. This week: ${fmtDuration(minutes)}`}
       className="relative grid h-[46px] w-[46px] place-items-center"
     >
       <svg viewBox="0 0 46 46" className="absolute inset-0" aria-hidden>
@@ -250,7 +249,7 @@ function LockedPost({ card, first, friendsToday }: { card: LockedCard; first: bo
             </span>
           ))}
         </p>
-        {first && <p className="mt-2.5 text-[15px] leading-[1.35] text-white/80">{lockedLine(friendsToday)}</p>}
+        {first && <p className="mt-2.5 text-[15px] leading-[1.35] text-white/80">{friendsTrainedLine(friendsToday)}</p>}
       </div>
     </div>
   );

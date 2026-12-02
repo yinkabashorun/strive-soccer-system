@@ -16,11 +16,13 @@
 // joins came from a share (the waitlist's source, the free account's
 // source, 078).
 //
-// The picture or video itself shows only SHARE_LINE: the address, never
-// the code. The full link goes in the share text.
+// The picture or video itself shows only SHARE_LINE, where to get the app
+// (Coach Yinka, Nov 30 2026: "I want them to say strive soccer on the App
+// Store"; the App Store record is named STRIVE SOCCER), never the code. The
+// full link goes in the share text.
 
 export const SHARE_SOURCE = "share";
-export const SHARE_LINE = "thestriveapp.com/join";
+export const SHARE_LINE = "Strive Soccer on the App Store";
 
 export function shareJoinLink(input: {
   appUrl: string;

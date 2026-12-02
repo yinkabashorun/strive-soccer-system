@@ -25,6 +25,9 @@ import {
   reminderNotice,
   remindersPausedNotice,
   squadPassNotice,
+  proMonthEndNotice,
+  squadClockNotice,
+  squadStartNotice,
   welcomeNotice,
   type Notice,
 } from "../lib/elite/notices";
@@ -111,9 +114,8 @@ const EVERY_NOTICE: Record<string, Notice> = {
   "reminder, one drill to go": reminderNotice({ ...facts, drillsLeft: 1 }),
   "reminder, last session of the week": reminderNotice({ ...facts, session: 4, lastOpen: true }),
   "reminders paused": remindersPausedNotice({ nyDate: "2026-11-24" }),
-  "friend posted": friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "training", minutes: 75, mine: 20, to: postTo(3, 0) }),
-  "friend posted, on the come up": friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "training", minutes: 75, mine: 20, to: postTo(3, 1) }),
-  "friend posted, outworking you": friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "training", minutes: 75, mine: 20, to: postTo(3, 2) }),
+  "friend posted": friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "training", minutes: 75, mine: 20, to: postTo(2, 0) }),
+  "friend posted, on the come up": friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "training", minutes: 75, mine: 20, to: postTo(2, 1) }),
   "friend posted, gym": friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "gym", minutes: 45, to: postTo(1, 0) }),
   "friend posted, no length read": friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "training", minutes: 0, to: postTo(1, 0) }),
   "friend passed you": friendPassedNotice({ first: "Kai", minutes: 45, nyDate: "2026-11-24", to: passedTo(0) }),
@@ -122,6 +124,11 @@ const EVERY_NOTICE: Record<string, Notice> = {
   "friend passed you, a long one": friendPassedNotice({ first: "Kai", minutes: 90, nyDate: "2026-11-24", to: passedTo(0) }),
   props: propsNotice({ first: "Kai", postId: POST }),
   "squad pass earned": squadPassNotice({ number: 1 }),
+  "free month ended": proMonthEndNotice({ number: 1 }),
+  "five days started": squadStartNotice({ first: "Diego", endsWords: "Friday, Dec 4 at 4:32 PM ET", paying: false, roundStart: "2026-11-29T21:32:00.000Z" }),
+  "five days, a day left": squadClockNotice({ clock: "23 hours left", got: 3, need: 2, paying: false, roundStart: "2026-12-01T12:00:00.000Z", stage: "day" }),
+  "five days, three hours left, one to go": squadClockNotice({ clock: "3 hours left", got: 4, need: 1, paying: false, roundStart: "2026-12-01T12:00:00.000Z", stage: "last" }),
+  "five days, a player who pays": squadClockNotice({ clock: "2 hours left", got: 3, need: 2, paying: true, roundStart: "2026-12-01T12:00:00.000Z", stage: "last" }),
   "club session planned": clubPlanNotice({ planId: PLAN, club: "Sunday Pickup", clubId: CLUB, what: "Club training", when: "Thu, Nov 26 at 6:00 PM" }),
   "club game on": clubPlanNotice({ planId: PLAN, club: "Sunday Pickup", clubId: CLUB, what: "Game against Renegados FC", when: "Sat, Nov 28 at 10:00 AM" }),
   "champs of the week": clubChampsNotice({ club: "Renegados FC", clubId: CLUB, other: "Sunday Pickup", gap: 12, weekMonday: "2026-11-23" }),
@@ -279,33 +286,34 @@ describe("the list: every notice, word for word", () => {
     // the number is the hook (voice guide, moment 5)
     expect(words(EVERY_NOTICE["friend posted"])).toEqual({
       title: "Kai's getting work in",
-      body: "1h 15m today. You training today?",
+      body: "1h 15m today. Let's work.",
       path: "/log",
       key: "friend_post:2026-11-24",
     });
-    expect(words(EVERY_NOTICE["friend posted, on the come up"])).toMatchObject({ title: "Kai is on the come up", body: "1h 15m today. Let's work." });
-    expect(words(EVERY_NOTICE["friend posted, outworking you"])).toMatchObject({ title: "Kai is outworking you today", body: "1h 15m. Let's go." });
-    expect(words(EVERY_NOTICE["friend posted, gym"])).toMatchObject({ title: "Kai's getting work in", body: "45m in the gym today. You training today?" });
-    expect(words(EVERY_NOTICE["friend posted, no length read"])).toMatchObject({ title: "Kai's getting work in", body: "You training today?" });
-    // "outworking you" only to a receiver who has done less today
-    for (const mine of [75, 90, null, undefined]) {
+    expect(words(EVERY_NOTICE["friend posted, on the come up"])).toMatchObject({ title: "Kai is on the come up", body: "1h 15m today. Let's go." });
+    expect(words(EVERY_NOTICE["friend posted, gym"])).toMatchObject({ title: "Kai's getting work in", body: "45m in the gym today. Let's work." });
+    expect(words(EVERY_NOTICE["friend posted, no length read"])).toMatchObject({ title: "Kai's getting work in", body: "Let's work." });
+    // Nov 29 2026, Coach Yinka: a friend training is never a jab at you.
+    // No question, no "outworking you", whatever the receiver did today.
+    for (const mine of [0, 20, 75, 90, null, undefined]) {
       for (let k = 0; k < 60; k++) {
-        expect(friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "training", minutes: 75, mine, to: `p${k}` }).title).not.toMatch(/outworking/);
+        const n = friendPostNotice({ first: "Kai", nyDate: "2026-11-24", kind: "training", minutes: 75, mine, to: `p${k}` });
+        expect(`${n.title} ${n.body}`).not.toMatch(/outworking|\?/);
       }
     }
     for (const n of Object.values(EVERY_NOTICE)) expect(n.body).not.toMatch(/opens when you post/);
     // a friend's own timed training put them in front on the friends board
-    // (Coach Yinka's yes, Nov 27 2026), in the words he picked in the copy
-    // quiz: the fact, then the teammate's jab
+    // (Coach Yinka's yes, Nov 27 2026); the words say the pass, never ask
+    // the reader anything (his Nov 29 2026 correction)
     expect(words(EVERY_NOTICE["friend passed you"])).toEqual({
       title: "Kai just passed you",
-      body: "Trained 45m just now. You good with that?",
+      body: "45m today put Kai ahead of you this week.",
       path: "/log",
       key: "friend_passed:2026-11-24",
     });
-    expect(EVERY_NOTICE["friend passed you, letting it stand"].body).toBe("45m just now. You letting that stand?");
-    expect(EVERY_NOTICE["friend passed you, put in"].body).toBe("Put in 45m just now. Let's go.");
-    expect(EVERY_NOTICE["friend passed you, a long one"].body).toBe("Trained 1h 30m just now. You good with that?");
+    expect(EVERY_NOTICE["friend passed you, letting it stand"].body).toBe("Kai is in front of you on this week's board now.");
+    expect(EVERY_NOTICE["friend passed you, put in"].body).toBe("Kai moved past you this week with 45m today.");
+    expect(EVERY_NOTICE["friend passed you, a long one"].body).toBe("1h 30m today put Kai ahead of you this week.");
     expect(words(EVERY_NOTICE.props)).toEqual({
       title: "Kai gave you props",
       body: "On your training post.",
@@ -314,10 +322,26 @@ describe("the list: every notice, word for word", () => {
     });
     expect(words(EVERY_NOTICE["squad pass earned"])).toEqual({
       title: "You earned a month of Strive Pro",
-      body: "Three teammates trained. Start it when you're ready.",
+      body: "Five friends trained in 5 days. Start it when you're ready.",
       path: "/log",
       key: "squad_pass:1",
     });
+    // the 5 days running out (Coach Yinka Dec 1 2026: "yes add those
+    // notifications"): where they stand and what is left, never what was missed
+    expect(words(EVERY_NOTICE["five days, a day left"])).toEqual({
+      title: "23 hours left on your 5 days",
+      body: "You're at 3 of 5. 2 more friends who post a timed training earn you a month of Strive Pro.",
+      path: "/log",
+      key: "squad_clock:2026-12-01T12:00:00.000Z:day",
+    });
+    expect(words(EVERY_NOTICE["five days started"])).toEqual({
+      title: "Your 5 days started",
+      body: "Diego posted a timed training. That's 1 of 5. 4 more friends by Friday, Dec 4 at 4:32 PM ET earn you a month of Strive Pro.",
+      path: "/log",
+      key: "squad_clock:2026-11-29T21:32:00.000Z:start",
+    });
+    expect(EVERY_NOTICE["five days, three hours left, one to go"].body).toBe("You're at 4 of 5. 1 more friend who posts a timed training earns you a month of Strive Pro.");
+    expect(EVERY_NOTICE["five days, a player who pays"].body).toBe("You're at 3 of 5. 2 more friends who post a timed training make your next month free.");
     expect(words(EVERY_NOTICE["club session planned"])).toEqual({
       title: "Sunday Pickup",
       body: "Club training Thu, Nov 26 at 6:00 PM.",
@@ -387,6 +411,8 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       friend_passed: "push",
       props: "push",
       squad_pass: "push",
+      pro_month_end: "push",
+      squad_clock: "push",
       club_plan: "push",
       club_champs: "push",
     });
@@ -414,6 +440,8 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       friend_passed: "friends",
       props: "friends",
       squad_pass: "friends",
+      pro_month_end: "week",
+      squad_clock: "friends",
       club_plan: "clubs",
       club_champs: "clubs",
     });
@@ -447,7 +475,7 @@ describe("the rule: inform, never order, never sell, never shout", () => {
 
   it("a tap on any of them opens a page of our own", () => {
     for (const [name, n] of Object.entries(EVERY_NOTICE)) {
-      expect(n.path, name).toMatch(/^\/($|dashboard$|messages$|film$|you$|log$|log\/club\/[0-9a-f-]{36}$)/);
+      expect(n.path, name).toMatch(/^\/($|dashboard$|messages$|film$|you$|log$|log\/week$|log\/club\/[0-9a-f-]{36}$)/);
     }
   });
 
@@ -487,7 +515,7 @@ describe("the rule: inform, never order, never sell, never shout", () => {
   });
 
   it("an earned month is not read as a price", () => {
-    expect(pushTextProblems({ title: "You earned a month of Strive Pro", body: "Three teammates trained. Start it when you're ready." })).toEqual([]);
+    expect(pushTextProblems({ title: "You earned a month of Strive Pro", body: "Five friends trained in 5 days. Start it when you're ready." })).toEqual([]);
   });
 
   it("a notice with a bad address, an unknown topic or no channel is refused", () => {

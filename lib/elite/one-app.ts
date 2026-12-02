@@ -4,13 +4,18 @@
 // joined, see getsFreeApp below).
 //
 // The whole rule, in one place, shared with the phone ("@shared/one-app"):
-//   - A free player has four tabs: Friends, Week, Clubs, You.
-//   - Strive Pro ADDS ONE TAB, Train, in front. It takes nothing away and
-//     moves nothing else: the same Friends, the same Week, the same Clubs,
-//     the same You, with the same friends, posts and clubs in them.
-//   - When Strive Pro ends, Train goes and everything else stays.
-// Pure. tests/one-app.test.ts holds it: Pro's tabs are always the free
-// tabs plus Train, in the free order, and never one fewer.
+//   - Everyone has the same five tabs: Friends, Train, Week, Clubs, You
+//     (Friends first since Dec 1 2026).
+//   - A free player's Train is COVERED BY STRIVE PRO (Coach Yinka, Dec 1
+//     2026: "on the app they should have the training tab but the training
+//     tab should be covered with strive pro"): the tab is there, and
+//     opening it shows what Strive Pro is and the way in. It is the free
+//     app's one upgrade prompt.
+//   - Strive Pro OPENS Train. It takes nothing away and moves nothing
+//     else: the same Friends, the same Week, the same Clubs, the same You.
+//   - When Strive Pro ends, Train is covered again and everything stays.
+// Pure. tests/one-app.test.ts holds it: the bar is the same five tabs for
+// a free player and a Pro member, never one fewer.
 import { isPro } from "./tiers";
 import { FREE_MIN_AGE } from "./tracker";
 
@@ -26,13 +31,24 @@ export const FREE_APP_TABS: readonly OneAppTab[] = [
 
 export const TRAIN_TAB: OneAppTab = { key: "train", label: "Train" };
 
-// `pro`: Strive Pro is on for this player right now.
-export function oneAppTabs(pro: boolean): OneAppTab[] {
-  return pro ? [TRAIN_TAB, ...FREE_APP_TABS] : [...FREE_APP_TABS];
+// The same bar for everyone. `pro` (Strive Pro is on) decides what is
+// inside Train, never whether it is there.
+export function oneAppTabs(_pro?: boolean): OneAppTab[] {
+  // FRIENDS FIRST, TRAIN SECOND (Coach Yinka, Dec 1 2026: "put friends
+  // first tab, then training second")
+  const [friends, ...rest] = FREE_APP_TABS;
+  return [friends, TRAIN_TAB, ...rest];
 }
 
-// The tab the app opens on: a Pro member opens to train, a free player to
-// their friends.
+// Is a free player's Train covered by Strive Pro?
+export function trainCovered(pro: boolean): boolean {
+  return !pro;
+}
+
+// The tab the app opens on: a Pro member opens to train (their week, and
+// where the app lands after paying and after the first week is built), a
+// free player to their friends. The ORDER of the bar is Friends first,
+// Train second for everyone (oneAppTabs).
 export function firstTab(pro: boolean): OneAppTabKey {
   return pro ? "train" : "friends";
 }
@@ -102,6 +118,19 @@ export function proEnded(i: { tier: string | null | undefined; status: string | 
 // sells nothing: the one upgrade card on Week is the only prompt.
 export const PRO_ENDED_LINE = "Your Strive Pro ended. Your training, your friends and your clubs are all still here.";
 export const PRO_ENDED_DISMISS = "Got it";
+
+// AN EARNED MONTH RAN OUT (Coach Yinka Dec 1 2026: "a system for reverting
+// them back to free and asking them if theyd like to continue"). The hourly
+// job puts the account back on free and sends one push; Week asks the same
+// once, here, and "Not now" puts it away for good. A cancelled card keeps
+// the one calm line above.
+export const KEEP_PRO_TITLE = "Your free month of Strive Pro ended";
+export function keepProBody(price: string): string {
+  return `Your friends, your clubs and your posts are all still here. Keep your weeks built around you for ${price}?`;
+}
+export const KEEP_PRO_BUTTON = "Keep Strive Pro";
+export const KEEP_PRO_NOT_NOW = "Not now";
+export const KEEP_PRO_SAFARI = "Finish in Safari, then come back here. Strive Pro turns on by itself.";
 
 // The finish screen's one quiet row for a member with friends in the app.
 export const POST_SESSION_ROW = "Post it to your friends";

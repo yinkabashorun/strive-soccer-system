@@ -1,23 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { ScrollView, Share, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { AppBootstrap } from "@shared/app-contract";
-import { keys, useMe } from "@/api/queries";
-import { queryClient } from "@/api/queryClient";
+import { useMe } from "@/api/queries";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
-import { confirmUpgrade, rereadMe, startUpgrade, useOffer } from "@/api/free";
+import { useOffer } from "@/api/free";
+import { SAFARI_LINE, useStartPro } from "@/use-start-pro";
 import { openHome } from "@/go-home";
 import { MemberCard } from "@/MemberCard";
-import { hasTrain } from "@/navigation";
-import { openLink, openSite } from "@/links";
+import { openSite } from "@/links";
 import { Shade } from "@/Shade";
 import { useMyPhoto } from "@/usePhoto";
 import { Body, Button, Eyebrow, Head, Icon, Label, Press, Skeleton } from "@/ui";
 import { useBelowClock } from "@/Screen";
 import { color } from "@/theme";
+import { CodeBox } from "@/CodeBox";
 
 // The offer. A free account sees it once, right after the quiz and its
 // photo, and can open it again from the one card on Week or from a locked
@@ -31,10 +30,12 @@ import { color } from "@/theme";
 // nothing is promised.
 //
 // Start: the server makes this account's member row (once) and answers
-// with the card checkout's address, which opens in a sheet over the app.
-// When the sheet closes the server is asked whether it was paid and this
-// account is read again; a paid one is carried on by the gatekeeper, an
-// unpaid one stays right here on the free side.
+// with the card checkout's address, which opens in Safari (src/links.ts
+// openInSafari: a purchase outside the app, Nov 29 2026). When the player
+// comes back to the app the server is asked whether it was paid and this
+// account is read again; a paid one goes on to Train, an unpaid one stays
+// right here on the free side. The page Stripe returns to
+// (/pro/done) has already switched a paid membership on by then.
 export default function Offer() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -42,11 +43,13 @@ export default function Offer() {
   const me = useMe();
   const photo = useMyPhoto();
   const offer = useOffer();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // Start, Safari and the check on coming back: one piece (src/use-start-pro.ts)
+  const { start, busy, error, inSafari } = useStartPro();
   const o = offer.data;
-  // After the quiz there is nowhere to go back to: the quiet button goes on
-  // to the week's set-up. Opened later from the free app, it closes.
+  // Opened from the Train tab's cover (after the quiz the first time), over
+  // the free app: the quiet button closes it. `first` is a build still sent
+  // the stage "offer" by an older server; the days a player trains are never
+  // asked since Dec 1 2026, so it goes to the free app all the same.
   const first = me.data?.state.kind === "free" && me.data.state.stage === "offer";
 
   // A player who came in by the door (lib/elite/free-door.ts) has not rated
@@ -57,29 +60,9 @@ export default function Offer() {
     if (quizFirst) router.replace("/onboarding");
   }, [quizFirst, router]);
 
-  async function start() {
-    setError(null);
-    setBusy(true);
-    try {
-      const res = await startUpgrade();
-      if (!res.ok) return setError(res.error);
-      await openLink(res.url);
-      await confirmUpgrade().catch(() => null);
-      await rereadMe();
-      // Paid, and Strive Pro is on at once: the offer is done, open Train
-      // (src/go-home.ts). An account that still owes a step is outside this
-      // area and the gatekeeper carries it there; an unpaid one stays here.
-      if (hasTrain(queryClient.getQueryData<AppBootstrap>(keys.me)?.state)) openHome(router);
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : OFFLINE_MESSAGE);
-    } finally {
-      setBusy(false);
-    }
-  }
-
   function later() {
-    if (first) router.push("/week-plan");
-    else router.back();
+    if (!first && router.canGoBack()) router.back();
+    else openHome(router);
   }
 
   return (
@@ -166,15 +149,24 @@ export default function Offer() {
           <View style={styles.fall} pointerEvents="none">
             <Shade id="offer-fall" stops={FALL} />
           </View>
-          <Label size={16} style={{ textAlign: "center" }}>
-            {o.price}
-          </Label>
+          {o.affiliate ? (
+            <CodeBox affiliate={o.affiliate} onAdded={() => offer.refetch()} />
+          ) : (
+            <Label size={16} style={{ textAlign: "center" }}>
+              {o.price}
+            </Label>
+          )}
           {error ? (
             <Body size={13.5} style={{ color: color.danger, textAlign: "center", marginTop: 8 }}>
               {error}
             </Body>
           ) : null}
           <Button style={{ marginTop: 12 }} label={o.start} busy={busy} onPress={() => void start()} />
+          {inSafari ? (
+            <Body dim size={13.5} style={{ textAlign: "center", marginTop: 8 }}>
+              {SAFARI_LINE}
+            </Body>
+          ) : null}
           {o.parent ? (
             <Button
               quiet
@@ -183,6 +175,7 @@ export default function Offer() {
               onPress={() => void Share.share({ message: o.parent!.text }).catch(() => undefined)}
             />
           ) : null}
+          {o.codeBox ? <CodeBox codeBox onAdded={() => offer.refetch()} /> : null}
           <Press onPress={later} disabled={busy} style={styles.later} accessibilityLabel={o.later}>
             <Label dim size={15}>
               {o.later}
@@ -196,6 +189,9 @@ export default function Offer() {
     </View>
   );
 }
+
+// Under Start once the checkout is open in Safari. The membership turns on
+// when the player comes back to the app, with nothing else to tap.
 
 // clear at the top of the strip, black where it meets the buttons
 const FALL: [number, number][] = [

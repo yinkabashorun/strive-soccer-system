@@ -7,7 +7,7 @@ import { myDrillsFor } from "@/lib/elite/my-drills-server";
 import { MyDrillsList } from "@/components/elite/MyDrills";
 import { FreeTopBar } from "@/components/elite/FreeTopBar";
 
-export const metadata = { title: "My drills · Strive Elite" };
+export const metadata = { title: "My drills · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // My drills (078): the drills this player named, each a folder of takes.

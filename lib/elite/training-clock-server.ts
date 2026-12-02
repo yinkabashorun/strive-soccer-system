@@ -15,7 +15,7 @@
 // account's id and photos the route already checked.
 import { createHash } from "node:crypto";
 import { createServiceClient } from "./supabase/server";
-import { POST_BUCKET, limitHit, postPath, startPhotoPath, type Kind } from "./tracker";
+import { DEFAULT_AUDIENCE, POST_BUCKET, limitHit, postPath, startPhotoPath, type Audience, type Kind } from "./tracker";
 import { lessApplied, settleClock, type ClockRefusal } from "./training-clock";
 
 type Admin = NonNullable<ReturnType<typeof createServiceClient>>;
@@ -80,6 +80,7 @@ export async function saveClockPost(input: {
   profileId: string;
   kind: Kind;
   caption: string | null;
+  audience?: Audience; // who sees it (096); the column's default is "all"
   startPhoto: Uint8Array;
   finishPhoto: Uint8Array;
   times: { started: number; ended: number; sent: number }; // the phone's own clock, in ms
@@ -142,6 +143,7 @@ export async function saveClockPost(input: {
     photo_path: finishPath,
     start_photo_path: startPath,
     caption: input.caption,
+    audience: input.audience ?? DEFAULT_AUDIENCE,
     proof: "clock",
     started_at: startedAt,
     ended_at: endedAt,

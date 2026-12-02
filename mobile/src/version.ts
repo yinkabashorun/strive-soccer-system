@@ -5,5 +5,5 @@
 export function versionLine(version?: string | null, build?: string | null): string {
   const v = version?.trim();
   const b = build?.trim();
-  return ["Strive Elite", v || null, b ? `(${b})` : null].filter(Boolean).join(" ");
+  return ["Strive Soccer", v || null, b ? `(${b})` : null].filter(Boolean).join(" ");
 }

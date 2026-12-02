@@ -93,7 +93,7 @@ function MemberDoor() {
           You're in.
         </Head>
         <Body dim style={{ marginTop: 10 }}>
-          Welcome to Strive Elite, {me.data?.viewer.firstName ?? ""}.
+          Welcome to Strive Soccer, {me.data?.viewer.firstName ?? ""}.
         </Body>
       </Animated.View>
       <View style={{ alignSelf: "stretch", marginTop: 40 }}>

@@ -10,6 +10,7 @@ import {
   renameMyClub,
   reportClub,
 } from "@/lib/elite/tracker-actions";
+import { reportClubPhoto } from "@/lib/elite/club-photo-actions";
 import { nyToday } from "@/lib/elite/time";
 import { CAPTAIN_ONLY_MEMBER } from "@/lib/elite/tracker";
 
@@ -19,6 +20,8 @@ import { CAPTAIN_ONLY_MEMBER } from "@/lib/elite/tracker";
 //         own action for it (each checks who is asking for itself):
 //     { do: "leave" }                      leave the club
 //     { do: "report" }                     report the club's name (a member, not its captain)
+//     { do: "report_photo" }               report the club's photo (a member, not its captain);
+//                                          setting it and taking it off are the photo route's
 //     { do: "rename", name }               the captain
 //     { do: "remove", member }             the captain takes a player off, for good
 //     { do: "link" }                       the captain makes a new link: the old code stops working
@@ -54,6 +57,8 @@ export function POST(req: Request, ctx?: Ctx): Promise<Response> {
         return answer(await leaveClub(id));
       case "report":
         return answer(await reportClub(id));
+      case "report_photo":
+        return answer(await reportClubPhoto(id));
       case "rename":
         if (typeof body.name !== "string") return bad("Give the club a name.");
         return answer(await renameMyClub(id, body.name));

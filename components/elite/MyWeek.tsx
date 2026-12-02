@@ -11,6 +11,7 @@ import { fmtDuration } from "@/lib/elite/time-trained";
 import {
   dayLabel,
   gymThisWeekLine,
+  raceShare,
   stripDayLabel,
   todayLine,
   weekStrip,
@@ -29,13 +30,12 @@ import { MondayCard } from "./MondayCard";
 import type { WeekCard } from "@/lib/elite/week-recap";
 
 // My week (mock screen 4), the accountability piece: the week's training
-// against the target, the seven days (planned outlined, trained filled,
+// on its own (no target shown), the seven days (planned outlined, trained filled,
 // today ringed), one line about today and what is next, gym on its own
 // line, the week next to your friends, then share it. A day opens its
 // entries, each with a delete.
 export function MyWeek({
   logs: serverLogs,
-  target,
   planDays,
   today,
   gym,
@@ -52,7 +52,8 @@ export function MyWeek({
   card = null,
 }: {
   logs: TrainingLog[]; // this week's, newest first
-  target: number; // training minutes a week
+  // the weekly target: still passed in, never shown (Nov 29 2026)
+  target: number;
   planDays: number[]; // 0 = Monday
   today: string;
   gym: boolean;
@@ -80,9 +81,10 @@ export function MyWeek({
 
   const minutes = logs.reduce((s, l) => (l.kind === "training" ? s + l.minutes : s), 0);
   const gymLine = gym ? gymThisWeekLine(logs.reduce((s, l) => (l.kind === "gym" ? s + l.minutes : s), 0)) : null;
-  const percent = target > 0 ? Math.min(100, (minutes / target) * 100) : 0;
+  // gold against the friend with the most time this week, never the target
+  const percent = raceShare(minutes, friends) * 100;
   const strip = weekStrip(logs, planDays, today);
-  const guide = todayLine(logs, planDays, target, today);
+  const guide = todayLine(logs, planDays, today);
   const dayEntries = openDay ? logs.filter((l) => l.trained_on === openDay) : [];
 
   async function remove(entry: TrainingLog) {
@@ -141,7 +143,7 @@ export function MyWeek({
           >
             {fmtDuration(minutes)}
           </b>
-          <span className="mt-2 text-[14px] text-white/60">of {fmtDuration(target)} this week</span>
+          <span className="mt-2 text-[14px] text-white/60">this week</span>
         </div>
       </div>
 

@@ -6,19 +6,20 @@ import {
   type AppBlocked,
   type AppDoorAnswer,
   type AppFreeFeed,
-  type AppFreePlan,
   type AppFreeWeek,
   type AppFreeYou,
+  type AppFriends,
   type AppJoinOpen,
   type AppOffer,
   type AppProfile,
   type AppUpgradeStart,
+  type AppAffiliateAttach,
 } from "@shared/app-contract";
 import type { FreeAnswers } from "@shared/free-intake";
 import type { Kind } from "@shared/tracker";
 import type { Multipart } from "@shared/upload-body";
 import type { AppWeekCard } from "@shared/app-contract";
-import type { FriendAddAnswer } from "@shared/friend-add";
+
 import { inviteAsTyped, type AppInvite, type AskedInvite } from "@shared/friend-link";
 import { ApiError, api } from "./client";
 import { keys, useMe } from "./queries";
@@ -30,13 +31,13 @@ import { queryClient } from "./queryClient";
 export const freeKeys = {
   open: ["free", "open"] as const,
   offer: ["free", "offer"] as const,
-  plan: ["free", "plan"] as const,
   feed: ["free", "feed"] as const,
   week: ["free", "week"] as const,
   you: ["free", "you"] as const,
   profiles: ["free", "profile"] as const,
   profile: (id: string) => ["free", "profile", id] as const,
   blocked: ["free", "blocked"] as const,
+  friends: ["free", "friends"] as const,
   invite: (code: string, kind: string | null) => ["free", "invite", code, kind] as const,
 };
 
@@ -67,11 +68,6 @@ export function useOffer() {
   });
 }
 
-export function usePlan() {
-  const free = useIsFree();
-  return useQuery({ queryKey: freeKeys.plan, queryFn: () => api<AppFreePlan>(APP_API.freePlan), enabled: free, staleTime: 0 });
-}
-
 export function useFeed() {
   const free = useIsFree("ready");
   return useQuery({ queryKey: freeKeys.feed, queryFn: () => api<AppFreeFeed>(APP_API.freeFeed), enabled: free });
@@ -86,6 +82,13 @@ export function fetchFeedNow(): Promise<AppFreeFeed> {
 export function useFreeWeek() {
   const free = useIsFree("ready");
   return useQuery({ queryKey: freeKeys.week, queryFn: () => api<AppFreeWeek>(APP_API.freeWeek), enabled: free });
+}
+
+// The week (and its friends board) read again now, whatever is on screen:
+// the moment after a post shows the ring and the friend passed from it
+// (src/posted-now.ts).
+export function fetchWeekNow(): Promise<AppFreeWeek> {
+  return queryClient.fetchQuery({ queryKey: freeKeys.week, queryFn: () => api<AppFreeWeek>(APP_API.freeWeek), staleTime: 0 });
 }
 
 export function useFreeYou() {
@@ -128,22 +131,29 @@ export const saveIntake = (answers: FreeAnswers) => api<Ok>(APP_API.freeIntake, 
 // The door (app/onboarding/index.tsx, src/CodeDoor.tsx): a teammate's or a
 // club's code, typed once by a new free account.
 export const enterCode = (code: string) => api<AppDoorAnswer>(APP_API.freeCode, { method: "POST", body: { code } });
-export const savePlan = (target: number, days: number[]) => api<Ok>(APP_API.freePlan, { method: "POST", body: { target, days } });
 export const startUpgrade = () => api<AppUpgradeStart>(APP_API.freeUpgrade, { method: "POST", timeoutMs: 30_000 });
+// The box beside Join: an affiliate's code onto this account (099)
+export const sendAffiliateCode = (code: string) => api<AppAffiliateAttach>(APP_API.affiliateCode, { method: "POST", body: { code } });
 export const confirmUpgrade = () => api<{ active: boolean }>(APP_API.freeUpgradeConfirm, { method: "POST", timeoutMs: 30_000 });
 export const sendPost = (upload: Multipart) => api<Ok & { id?: string }>(APP_API.freePost, { method: "POST", upload, timeoutMs: 90_000 });
 export const logTraining = (minutes: number, kind: Kind) => api<Ok>(APP_API.freeLog, { method: "POST", body: { minutes, kind } });
 export const deleteEntry = (id: string) => api<Ok>(APP_API.freeLog, { method: "DELETE", body: { id } });
-export const toggleProps = (id: string) => api<Ok & { propped?: boolean }>(APP_API.freeProps, { method: "POST", body: { id } });
+// `on`: the state the player's tap asked for (a set, never a blind flip)
+export const toggleProps = (id: string, on?: boolean) =>
+  api<Ok & { propped?: boolean }>(APP_API.freeProps, { method: "POST", body: on === undefined ? { id } : { id, on } });
 export const reportPost = (id: string, reason: string) => api<Ok>(APP_API.freeReport, { method: "POST", body: { id, reason } });
 export const blockPlayer = (id: string) => api<Ok>(APP_API.freeBlock, { method: "POST", body: { id } });
 export const removeFriend = (id: string) => api<Ok>(appProfilePath(id), { method: "POST", body: { do: "remove" } });
 export const reportProfile = (id: string, what: "photo" | "line") => api<Ok>(appProfilePath(id), { method: "POST", body: { do: what === "photo" ? "report_photo" : "report_line" } });
 export const unblockPlayer = (id: string) => api<Ok>(APP_API.freeBlocked, { method: "POST", body: { id } });
 export const answerFriend = (id: string, accept: boolean) => api<Ok>(APP_API.freeFriend, { method: "POST", body: { id, accept } });
-// Add a friend by their EXACT @username (app/friend/add.tsx): that one
-// player is sent a request to accept. Never a search.
-export const askFriend = (username: string) => api<FriendAddAnswer>(APP_API.freeFriendAsk, { method: "POST", body: { username } });
+// SEARCH YOUR FRIENDS (app/search.tsx): the player's accepted friends, and
+// nobody else; who matches what was typed is decided on the phone
+// (lib/elite/people-search.ts). New people come in by link only.
+export function useFriends() {
+  const free = useIsFree("ready");
+  return useQuery({ queryKey: freeKeys.friends, queryFn: () => api<AppFriends>(APP_API.freeFriends), enabled: free, staleTime: 30_000 });
+}
 // An invite link a player opened (app/friend/link.tsx): who it is from,
 // read before anything is sent. A link that is no invite is an answer,
 // not a failure to try again.

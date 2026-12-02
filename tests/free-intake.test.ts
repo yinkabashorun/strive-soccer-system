@@ -21,7 +21,8 @@ import {
 } from "@/lib/elite/free-intake";
 import { ATTRIBUTES, QUIZ_STEPS, attributesWeakestFirst, firstUnanswered, lowestAttributes, quizInput } from "@/lib/elite/quiz";
 import { weekPreview } from "@/lib/elite/bank-conform";
-import { UPGRADE_CARD_LINE, UPGRADE_CARD_PLACES, UPGRADE_CARD_REST_DAYS, parseDismissedAt, upgradeCard } from "@/lib/elite/upgrade-card";
+import { TRAIN_COVER_KEEP, TRAIN_DRILL_TILES, TRAIN_WEEK_STILL, UPGRADE_CARD_LINE, UPGRADE_CARD_PLACES, trainCover } from "@/lib/elite/upgrade-card";
+import { existsSync } from "node:fs";
 import { OFFER_GETS, OFFER_LATER, OFFER_LATER_FIRST, OFFER_PRICE, OFFER_PRODUCT, OFFER_START, OFFER_TERMS, offerHeadline } from "@/lib/elite/offer";
 import { PRO_APP_RETURN, PRO_PRICE_LINE, PRO_PRODUCT_NAME, proCheckoutParams } from "@/lib/elite/pro";
 import { sessionsFor } from "@/lib/elite/training";
@@ -128,9 +129,10 @@ describe("the quiz a free account takes", () => {
 
   it("where a free account is", () => {
     expect(freeStage({ available: false, hasIntake: true, planned: true })).toBe("web");
-    expect(freeStage({ available: true, hasIntake: false, planned: true })).toBe("quiz");
-    expect(freeStage({ available: true, hasIntake: true, planned: false })).toBe("offer");
-    expect(freeStage({ available: true, hasIntake: true, planned: true })).toBe("ready");
+    // Dec 1 2026: in the free app at once, whatever is answered or set
+    expect(freeStage({ available: true, hasIntake: false, planned: true })).toBe("ready");
+    expect(freeStage({ available: true, hasIntake: true, planned: false })).toBe("ready");
+    expect(freeStage({ available: true, hasIntake: false, planned: false })).toBe("ready");
   });
 });
 
@@ -319,50 +321,57 @@ describe("what the offer says their first week goes after", () => {
   });
 });
 
-// ---- The one upgrade card ------------------------------------------------------
+// ---- The one upgrade prompt: the Train tab's cover ---------------------------
 
 describe("the one upgrade prompt in the free app", () => {
-  const DAY = 24 * 60 * 60 * 1000;
-  const now = Date.UTC(2026, 10, 24);
-  const base = { place: "week", member: false, area: "Weak foot", sessions: sessionsFor("in_season"), dismissedAt: null, now };
+  const base = { member: false, area: "Weak foot", price: "$29 a month" };
 
-  it("has one place, and it is the Week tab", () => {
-    expect(UPGRADE_CARD_PLACES).toEqual(["week"]);
-    expect(upgradeCard(base)).not.toBeNull();
-    for (const place of ["friends", "you", "post", "offer", ""]) expect(upgradeCard({ ...base, place }), place).toBeNull();
+  it("has one place, and it is the Train tab", () => {
+    expect(UPGRADE_CARD_PLACES).toEqual(["train"]);
+    expect(trainCover(base)).not.toBeNull();
+    for (const place of ["week", "friends", "you", "post", "offer"]) expect(trainCover({ ...base, place }), place).toBeNull();
   });
 
-  it("names their own weakest area, in the app's voice", () => {
-    expect(upgradeCard(base)).toEqual({
-      title: "A week built around your weak foot.",
-      line: "You put in the work. Make sure it's on what you need, not what's comfortable.",
-      action: "See what you get",
-      dismiss: "Not now",
-      opens: "offer",
-    });
-    expect(upgradeCard({ ...base, sessions: sessionsFor("off_season") })?.line).toBe(UPGRADE_CARD_LINE);
-    // nothing to name, nothing shown
-    expect(upgradeCard({ ...base, area: null })).toBeNull();
-    expect(upgradeCard({ ...base, area: "  " })).toBeNull();
-    expect(upgradeCard({ ...base, sessions: 0 })).toBeNull();
+  it("names their own weakest area once they have rated their game, in the app's voice", () => {
+    const c = trainCover({ ...base, sessions: 4 })!;
+    expect(c.title).toBe("A week built around your weak foot.");
+    expect(c.line).toBe(UPGRADE_CARD_LINE);
+    expect(c.action).toBe("Join for $29 a month");
+    expect(c.cancel).toBe("Cancel anytime.");
+    expect(c.keep).toBe(TRAIN_COVER_KEEP);
   });
 
-  it("is never shown to a member", () => {
-    expect(upgradeCard({ ...base, member: true })).toBeNull();
+  it("SHOWS what is behind the lock: the week, the courses and the drill bank (Coach Yinka Dec 1 2026)", () => {
+    const c = trainCover(base)!;
+    expect([c.week.label, c.courses.label, c.drills.label]).toEqual(["Your week", "Courses", "Drill bank"]);
+    expect(c.week.title).toBe("A new week every Monday");
+    expect(c.week.line).toBe("4 to 6 sessions planned around what holds you back.");
+    expect(trainCover({ ...base, sessions: 6 })!.week.line).toBe("6 sessions planned around what holds you back.");
+    expect(c.drills.line).toBe("Drills you can do at home.");
+    // the stills are real files, six of them, each with the area it trains and no drill named
+    expect(TRAIN_DRILL_TILES).toHaveLength(6);
+    for (const f of [...TRAIN_DRILL_TILES.map((t) => t.still), TRAIN_WEEK_STILL]) {
+      expect(existsSync(resolve(__dirname, "..", "public/drills/posters", `${f}.jpg`)), f).toBe(true);
+    }
+    // join goes straight to the checkout: no quiz before paying
+    expect(read("mobile/src/TrainCover.tsx")).toContain("onPress={() => void pro.start()}");
+    expect(read("lib/elite/free-upgrade-server.ts")).toContain("if (!tracker) return { ok: false, error: UPGRADE_NEEDS_QUIZ, status: 409 };");
+    // the courses are the real shelf, locked, from the server; and a parent can be sent it
+    expect(read("mobile/src/TrainCover.tsx")).toContain("useCourses()");
+    expect(read("lib/elite/free-app-server.ts")).toContain("parent: { label: PARENT_SEND, text: parentShareText(parentLink) }");
   });
 
-  it("stays away for thirty days after Not now", () => {
-    expect(UPGRADE_CARD_REST_DAYS).toBe(30);
-    expect(upgradeCard({ ...base, dismissedAt: now - 1 })).toBeNull();
-    expect(upgradeCard({ ...base, dismissedAt: now - 29 * DAY })).toBeNull();
-    expect(upgradeCard({ ...base, dismissedAt: now - 30 * DAY })).not.toBeNull();
-    expect(parseDismissedAt(String(now))).toBe(now);
-    expect(parseDismissedAt("nonsense")).toBeNull();
-    expect(parseDismissedAt(null)).toBeNull();
+  it("is never shown to a member, and has no price it was not sent", () => {
+    expect(trainCover({ ...base, member: true })).toBeNull();
+    expect(trainCover({ ...base, price: null })?.action).toBe("Join Strive Pro");
+    // the price comes from the one constant, on the server: the full price,
+    // or the price with an affiliate's code (lib/elite/affiliate.ts)
+    expect(read("lib/elite/free-app-server.ts")).toContain("price: aff.affiliate ? proPriceLineFor(true) : PRO_PRICE_LINE");
   });
 
   it("says nothing the copy rules forbid", () => {
-    const c = upgradeCard(base)!;
-    expect(Object.values(c).join(" ")).not.toMatch(/—|\bAI\b|automated|algorithm|guarantee|\$\d|streak|missed|ready/i);
+    const c = trainCover(base)!;
+    const words = [c.eyebrow, c.title, c.line, c.action, c.cancel, c.keep, ...[c.week, c.courses, c.drills].flatMap((x) => [x.label, x.title, x.line])].join(" ");
+    expect(words).not.toMatch(/—|\bAI\b|automated|algorithm|guarantee|streak|missed|\bthey\b|\bthem\b|\btheir\b|!/i);
   });
 });

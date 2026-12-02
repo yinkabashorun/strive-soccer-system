@@ -35,7 +35,7 @@ import {
   POST_JPEG_QUALITY,
   POST_REFUSED_PHOTO,
   POST_BUCKET,
-  POST_RULES_LINE,
+  POST_RULES_ALL,
   chipLabel,
   fitWithin,
   type Kind,
@@ -454,7 +454,7 @@ export function PostComposer({
                   it is on the player's own week and on no board. Said before
                   they post, never found out after (training-clock.ts). */}
               <p className="mt-3 text-[13px] leading-snug text-white/75">{WEB_TYPED_LINE}</p>
-              <p className="mt-2 text-[12px] leading-snug text-white/60">{POST_RULES_LINE}</p>
+              <p className="mt-2 text-[12px] leading-snug text-white/60">{POST_RULES_ALL}</p>
               <button
                 type="button"
                 disabled={minutes === null || busy !== null}

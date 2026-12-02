@@ -6,6 +6,7 @@ import {
   type AppBootstrap,
   type AppCourse,
   type AppCourseList,
+  type AppDrillBank,
   type AppExtra,
   type AppFirstWeek,
   type AppInbox,
@@ -15,6 +16,8 @@ import {
   type AppYou,
 } from "@shared/app-contract";
 import type { QuizAnswers } from "@shared/quiz";
+import type { MyAnswers } from "@shared/my-answers";
+import type { FreeAnswers } from "@shared/free-intake";
 import { useAuth } from "@/auth/session";
 import { api } from "./client";
 import { queryClient } from "./queryClient";
@@ -26,6 +29,8 @@ export const keys = {
   week: ["week"] as const,
   you: ["you"] as const,
   extra: ["extra"] as const,
+  drills: ["drills"] as const,
+  answers: ["answers"] as const,
   // every Courses query starts with this, so one call refreshes them all
   courses: ["courses"] as const,
   inbox: ["inbox"] as const,
@@ -106,6 +111,37 @@ export function useCourse(slug: string | undefined) {
     retry: (count, error) => {
       const status = (error as { status?: number })?.status ?? 0;
       return status !== 401 && status !== 403 && status !== 404 && count < 2;
+    },
+  });
+}
+
+// The drill bank: every filmed drill, grouped by area (lib/elite/drill-bank.ts).
+// Like the Courses library it changes when a coach edits the bank, so it is
+// drawn from the phone's copy and looked up again after five minutes.
+export function useDrillBank() {
+  const inApp = useInApp();
+  return useQuery({
+    queryKey: keys.drills,
+    queryFn: () => api<AppDrillBank>(APP_API.bank),
+    enabled: inApp,
+    staleTime: LIBRARY_STALE_MS,
+  });
+}
+
+// Your goals and answers (app/answers): every quiz answer, read fresh each
+// time the screen opens, and one answer changed at a time.
+export function useMyAnswers() {
+  return useQuery({ queryKey: keys.answers, queryFn: () => api<MyAnswers>(APP_API.answers), staleTime: 0 });
+}
+
+export function useSaveAnswer() {
+  return useMutation({
+    mutationFn: (v: { step: string; answers: FreeAnswers }) => api<MyAnswers>(APP_API.answers, { method: "POST", body: v }),
+    onSuccess: (data) => {
+      queryClient.setQueryData(keys.answers, data);
+      // what the rest of the app reads from the answers follows the change
+      void queryClient.invalidateQueries({ queryKey: keys.me });
+      void queryClient.invalidateQueries({ queryKey: keys.drills });
     },
   });
 }

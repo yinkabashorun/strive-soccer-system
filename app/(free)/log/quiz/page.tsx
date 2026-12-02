@@ -4,7 +4,7 @@ import { getViewer } from "@/lib/elite/session";
 import { getTargetTable, trackerFor } from "@/lib/elite/tracker-server";
 import { FREE_HOME } from "@/lib/elite/tracker";
 
-export const metadata = { title: "Your weekly target · Strive Elite" };
+export const metadata = { title: "Your weekly target · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // Four questions, the weekly target, then the days to train. First run lands here; after

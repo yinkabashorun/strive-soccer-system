@@ -32,7 +32,8 @@ describe("the old $97 sales page stays retired", () => {
     const layout = read("app/(public)/layout.tsx");
     expect(layout).not.toMatch(/\$\d/);
     expect(layout).not.toContain("Dribbling System");
-    expect(layout).toContain('title: "Strive Elite"');
+    // the app's own card (lib/elite/link-preview.ts), named Strive Soccer
+    expect(layout).toContain('linkMetadata(linkPreview("app"), linkPreviewImage("app"))');
   });
 
   it("nothing in the app links to it any more", () => {

@@ -112,7 +112,7 @@ export function attributesIn(group: AttributeGroup) {
   return ATTRIBUTES.filter((x) => x.group === group);
 }
 
-function validRating(v: unknown): v is number {
+export function validRating(v: unknown): v is number {
   return typeof v === "number" && Number.isInteger(v) && v >= RATING_MIN && v <= RATING_MAX;
 }
 
@@ -238,6 +238,15 @@ export const QUIZ_STEPS: readonly QuizStep[] = [
   { id: "parent", fields: ["parent_name", "parent_email", "parent_phone"], autoAdvance: false, section: "Your parent" },
 ];
 
+// THE QUIZ A MEMBER IS ASKED, by membership (Coach Yinka, Dec 1 2026:
+// "for now we dont need to reach out to the parents about their training
+// so leave that part out of after they buy ... save the long player quiz
+// for after they buy strive pro"). Strive Pro is asked the whole player
+// quiz after paying and no parent screen; a coaching family keeps it.
+export function memberQuizSteps(tier: string | null | undefined): readonly QuizStep[] {
+  return tier === "pro" ? QUIZ_STEPS.filter((s) => s.id !== "parent") : QUIZ_STEPS;
+}
+
 // The words of each question, shared by the website quiz and the iPhone
 // app. The team question carries the approved
 // video's own wording.
@@ -297,8 +306,8 @@ export function stepReady(id: QuizStepId, a: QuizAnswers): boolean {
 // The first screen still waiting for an answer, or -1 when every one is
 // answered. The finish button checks this, so a skipped answer is asked
 // for again rather than saved blank.
-export function firstUnanswered(a: QuizAnswers): number {
-  return QUIZ_STEPS.findIndex((s) => !stepReady(s.id, a));
+export function firstUnanswered(a: QuizAnswers, steps: readonly QuizStep[] = QUIZ_STEPS): number {
+  return steps.findIndex((s) => !stepReady(s.id, a));
 }
 
 function splitLines(s: string): string[] {

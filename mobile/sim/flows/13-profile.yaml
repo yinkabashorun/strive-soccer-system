@@ -21,12 +21,26 @@ appId: com.strivesoccer.elite
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: t80-player
-- assertVisible: "Training photos"
+# Since the film pass (Nov 29) a friend's newest photo leads the profile,
+# big, and the grid under it is "More training"; the lead photo is the check.
+- scrollUntilVisible:
+    element: "Latest. Diego's training photo.*"
+    direction: DOWN
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Give Diego props on Diego's latest training"
+    direction: UP
+    timeout: 15000
 - tapOn: "Give Diego props on Diego's latest training"
 - extendedWaitUntil:
     visible: "Take your props back"
     timeout: 8000
-# the one menu: the iPhone's own sheet, closed again without choosing
+# the one menu: the iPhone's own sheet, closed again without choosing.
+# The menu is at the top of the profile, above the props button.
+- scrollUntilVisible:
+    element: "More for Diego"
+    direction: UP
+    timeout: 15000
 - tapOn: "More for Diego"
 - extendedWaitUntil:
     visible: "Block Diego"

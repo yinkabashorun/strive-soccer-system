@@ -17,6 +17,7 @@ import {
   GYM_REFUSED_MESSAGE,
   POST_MAX_BYTES,
   POST_REFUSED_PHOTO,
+  cleanAudience,
   cleanCaption,
   cleanKind,
   cleanJpeg,
@@ -73,6 +74,9 @@ export async function POST(req: Request) {
   // the word filter on what friends will read (text-filter.ts)
   if (isOffensive(form.get("caption"))) return no(OFFENSIVE_MESSAGE, 400);
   const caption = cleanCaption(form.get("caption"));
+  // who sees it (096): absent is Friends and clubs (the website's form)
+  const audience = cleanAudience(form.get("audience"));
+  if (audience === null) return no("Pick who sees it.", 400);
 
   const file = form.get("photo");
   if (!(file instanceof Blob) || file.size === 0) return no(POST_REFUSED_PHOTO, 400);
@@ -100,11 +104,11 @@ export async function POST(req: Request) {
     // again here in case its last tick's own write did not land)
     if (!(await settleSessionLog(ref))) return no(POST_SESSION_NOT_READY, 409);
     const logId = sessionLogId(ref.playerId, ref.week, ref.session);
-    const put = await attachSessionPhoto({ profileId: viewer.profile.id, logId, caption, photo });
+    const put = await attachSessionPhoto({ profileId: viewer.profile.id, logId, caption, audience, photo });
     if (put === "missing") return no(POST_SESSION_NOT_READY, 409);
     if (put === "posted") return no("You already posted this session.", 409);
     if (put === "error") return no("Your post wasn't saved. Check your connection and try again.", 502);
-    await noticeFriendPost(viewer.profile.id, today, [], { kind: "training", minutes: 0, timed: true, entryId: logId }).catch(() => 0);
+    await noticeFriendPost(viewer.profile.id, today, [], { kind: "training", minutes: 0, timed: true, entryId: logId, audience }).catch(() => 0);
     await countTeammate(viewer.profile.id).catch(() => undefined);
     revalidatePath(FREE_HOME);
     revalidatePath(FREE_WEEK);
@@ -117,6 +121,7 @@ export async function POST(req: Request) {
     minutes,
     kind,
     caption,
+    audience,
     photo,
     weekTarget: tracker.target_minutes,
   });
@@ -129,7 +134,7 @@ export async function POST(req: Request) {
   // Friends who have not posted today hear about it (078): one a day at
   // most, accepted friends only, never across a block, never at night.
   // the website has no clock: every length posted here is typed
-  await noticeFriendPost(viewer.profile.id, today, [], { kind, minutes, timed: false }).catch(() => 0);
+  await noticeFriendPost(viewer.profile.id, today, [], { kind, minutes, timed: false, audience }).catch(() => 0);
   // Bring your squad (086) counts a teammate on their first TIMED training
   // only (the clock, or a finished session above): a photo with a typed
   // length proves nothing, so it counts nobody (training-clock.ts).

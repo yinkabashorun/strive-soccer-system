@@ -215,8 +215,11 @@ clock is on main, and migration 089 applied.
    camera does not open.
 7. **NO SIGNAL (the one that matters at a field).** Turn on airplane mode.
    Start a clock, wait two minutes, take the finish photo, tap "Share to
-   feed". It says "Your training is saved on this phone. Post it when
-   you are back online." Close the app. Turn airplane mode off, open the
+   feed". The button spins, then it says "No signal. Your training is
+   saved on this phone. It posts by itself when you're back online." (With
+   signal that line never shows, not even while the button spins: build 11
+   showed it under the spinner on a post that went up.) Close the app. Turn
+   airplane mode off, open the
    app: the row on Friends says "Ready to post"; tap it, post. The time on
    the post is the two minutes between the photos, not the time it waited.
 8. **Posting twice does nothing twice.** On weak signal tap Post, and tap
@@ -394,11 +397,13 @@ camera, notifications, sound or vibration: lines 4 and 10 stay his phone's.
 
 ## Adding a friend in person, on two phones only (Nov 26 2026)
 
-Add a friend by exact @username, My code (a QR code), and an invite link
-that opens the app (`lib/elite/friend-add.ts`, `lib/elite/friend-link.ts`).
-The simulator pictures the three screens with example data
-(`sim/shots.sh` 60 to 62, `sim/flows/17-add-a-friend.yaml`). What it
-cannot show is below: the QR code being read, and a link opening the app.
+New friends come in by link only (Nov 30 2026): My code (a QR code) and an
+invite link that opens the app (`lib/elite/friend-add.ts`,
+`lib/elite/friend-link.ts`). The typed @username screen is gone; an older
+build that still has it gets one line back saying to use the link. The
+simulator pictures the screens with example data (`sim/shots.sh` 60 to 62,
+`sim/flows/17-find-friends.yaml`). What it cannot show is below: the QR
+code being read, and a link opening the app.
 
 **A link opening the app works only in a signed build with the new
 entitlement** (`applinks:thestriveapp.com` in `mobile/app.json`), made
@@ -412,20 +417,18 @@ and try once more before calling it broken.
 Two phones, each signed in to its own free account (A and B), neither a
 friend of the other.
 
-1. **By @username.** On A: Friends, scroll to the bottom, "Add a friend".
-   Type B's @username with the @ and in capitals: "Request sent. You and
-   <B> are friends once <B> accepts." The button stays above the keyboard
-   the whole time. The request arrives on the other phone: B's Friends
-   shows it, Accept, and both see each other.
-2. **The refusals.** On A type a username nobody has: "We could not find
-   that @username. Check the spelling." Type A's own: "That is your own
-   @username." Type B's again once you are friends: "You are already
-   friends." Tap the button with the box empty: "Type their @username
-   first."
-3. **A block reads as not found.** On B block A. On A type B's @username:
-   the same "We could not find that @username" line as for a name nobody
-   has. Unblock afterwards.
-4. **My code.** On A: "Add a friend", "Show my QR code" (and You, "My QR code").
+1. **No typing a name.** On A: Friends, scroll to the bottom. The quiet
+   row reads "Show my QR code"; nothing on the phone asks for a friend's
+   @username.
+2. **Search finds friends only.** Once A and B are friends, A's Friends has
+   "Search your friends" under the two feeds. Type the start of B's first
+   name, last initial or @username: B shows; a tap opens B's profile. Type a
+   clubmate of A who is not A's friend: "No friend by that name."
+3. **An older build.** On a build that still has the "Add a friend" typing
+   screen (15 or older), type any @username: the one line "Add a friend with
+   your link. Send it, or show your QR code, from the Friends tab." and
+   nothing is sent to anyone.
+4. **My code.** On A: "Show my QR code" on Friends (and You, "My QR code").
    A white card with the QR code, A's name, @username and "My code:
    XXXXXXXX" under it. Turn the phone's brightness down: the code is still
    black on white.
@@ -434,8 +437,8 @@ friend of the other.
    Tap it: the app opens (not Safari) on one screen, "<A's first
    name> invited you", with A's initials and no photo, and "Send <A> a
    friend request". Nothing has been sent yet: A's Friends shows no
-   request until B taps the button. Tap it: the request arrives on the
-   other phone (A's Friends).
+   request until B taps the button. Tap it:
+   the request arrives on the other phone (A's Friends).
 6. **Not now.** Scan again on B and tap "Not now": the screen closes to
    where B was, and A gets nothing.
 7. **A link in Messages opens the app.** A taps "Send my link" and texts
@@ -475,28 +478,34 @@ friend of the other.
 
 ## The training card, on a phone only (Nov 28 2026, the first build after it)
 
-The card is made on the phone (app/card.tsx, lib/elite/session-card.ts).
+The card is made on the phone (a new post's on the post screen itself,
+app/post.tsx with src/card-share.ts; one made later on app/card.tsx; the
+rules in lib/elite/session-card.ts).
 The simulator's example build shows the screen but never captures, saves or
 shares (mobile/sim/flows/18-session-card.yaml), so each of these is a real
 phone's to prove.
 
-1. **Share to feed.** Train on the clock, take the finish photo. The
-   screen shows your card before anything is posted: your finish photo,
-   STRIVE ELITE with today's date and your name, "Trained today" and the
-   session's time. No totals, no level. Type what you worked on: it lands
-   on the card as you type. Tap "Share to feed". The post goes up, then
-   "Your card" opens and, by itself, makes the picture and saves it: you
-   see the card, "Saved to Photos." and Done. Done: you are back where you
-   started posting, the post is on Friends with the same line. The first
-   time ever, "Know the moment your friends post?" comes after Done.
+1. **Share to feed lands on Friends.** Train on the clock, take the finish
+   photo. The screen shows your card before anything is posted: your finish
+   photo, STRIVE ELITE with today's date and your name, "Trained today" and
+   the session's time. No totals, no level. Type what you worked on: it
+   lands on the card as you type. Tap "Share to feed". The button spins
+   (nothing else is said), the card is saved to Photos by itself, and YOU
+   ARE ON FRIENDS, at the top, with your own post first, whichever tab you
+   started from. There is no card screen and no Done in between: only the
+   three-second moment (see "The moment after a post"). The first time
+   ever, "Know the moment your friends post?" comes after the moment;
+   either answer opens Friends.
 2. **Share to feed and Instagram.** The same, with the second button: the
-   post goes up, the card is saved to Photos, and then the phone goes to
-   Instagram with the card (see 8). Come back to Strive Elite: the card,
-   "Saved to Photos." and Done are there. On a phone without Instagram the
-   second button is not shown.
+   post goes up, the card is saved to Photos, and the phone goes to
+   Instagram with the card (see 8). Come back to Strive Elite: you are on
+   Friends with your post. On a phone without Instagram the second button
+   is not shown.
 3. **After a session's photo** (Strive Pro): finish a session, "Post it to
    your friends", take the photo. The same two buttons and the quote row
-   are there; the card opens after the post with the session's own time.
+   are there. On the tap the photo turns into the card with the session's
+   own time for a moment, it is saved, and you land on Friends (the finish
+   screen is gone from under it).
 4. **The quote.** On the post screen "Add a quote" opens the list; one tap
    puts the quote on the card at once, with who said it in small gold
    letters. "No quote" takes it off. The longest one (Clear, "You do not
@@ -517,10 +526,11 @@ phone's to prove.
    copy in Photos. Change the quote or the line and save: one more copy.
    The post on Friends keeps the line it was posted with.
 7. **The "no" path.** On another phone (or after Settings, Strive Elite,
-   Photos, None), tap "Share to feed": the post still goes up, and the
-   card screen says the card was not saved, with Open Settings (which
-   opens the app's own settings page) and a "Save to Photos" button to
-   try again. With the second button, Instagram still opens with the card.
+   Photos, None), tap "Share to feed": the post still goes up and Friends
+   still opens, with one box from the phone over it, "Your post is up",
+   saying the card was not saved, with Open Settings (which opens the
+   app's own settings page) and OK. With the second button, Instagram
+   still opens with the card. "Make my card" on that post saves it later.
 8. **Instagram.** With a Meta app ID in the build (EXPO_PUBLIC_META_APP_ID):
    Instagram opens on a new story with the card filling it, no purple
    around it. With no app ID in the build: the phone's own share sheet
@@ -528,3 +538,160 @@ phone's to prove.
 9. **No signal.** Airplane mode, then Make my card on a post you have
    opened before: the card is made and saved with the photo already on the
    phone.
+
+## The moment after a post, and the sounds (Nov 28 2026; the first build after it)
+
+None of this can be judged in a picture: it is motion, sound and what the
+phone does in your hand. Phone only.
+
+1. **The moment.** Train on the clock, take the finish photo, "Share to
+   feed". The button spins, then the screen goes black with a soft flash and
+   a rush of air: "Posted", your week ring filling from where it stood, your
+   minutes counting up in gold ("+45"), gold flecks around the ring. Then the
+   line lands with a tap you can feel and a short run of notes ("You just
+   passed Nico." with the brighter notes, or "45m locked in. Excellent
+   work."), then how many friends trained today. After about three seconds
+   you are on Friends. A tap anywhere moves on at once. The number is the
+   same one the post shows.
+2. **The very first post.** The moment plays first; "Know the moment your
+   friends post?" comes after it, then Friends.
+3. **A session's photo** (Strive Pro): the ring holds your photo, no "+0",
+   and the line is "Posted. Keep outworking the competition."
+4. **The feed opens.** On Friends a light sweep of air plays once as the
+   posts rise, and each friend's photo comes out of the dark.
+5. **Props.** Tap Props on a friend's photo: a wooden pop, the button
+   jumps, six gold flecks fly out. Tap again to take it back: silent.
+6. **Week moves while you watch.** After a post, open Week: the time in the
+   ring counts up, the ring fills, the bars grow, and if you passed a friend
+   your row slides up over that friend's with a tap you can feel. Scroll,
+   pull to refresh, start a clock: no row ever slides for those.
+7. **A session** (Strive Pro): every Done has the wooden pop; the finish
+   ring has the notes (the brighter ones when it is the week's last session).
+8. **The silent switch.** Flip the phone to silent: the pop, the notes, the
+   rush of air and the sweep all go quiet. The set timer's tones still play,
+   as before. Music playing in another app keeps playing under all of them.
+9. **Settings, Sounds off:** nothing of ours makes a sound, the timer
+   included. Vibration off: no taps. Both are still seen.
+10. **Reduce Motion on** (iPhone Settings, Accessibility, Motion): the moment
+    shows its final state with nothing counting or flying and moves on a
+    little sooner; posts do not rise; rows do not slide; bars are just drawn.
+12. **The star.** Open the profile of a player a coach gave a star (or your
+    own You tab if you have one): the gold star springs in beside the name a
+    beat after the card. In lists and on posts the star is just there.
+13. **The light on your card.** Open the You tab: one soft band of light
+    crosses your member card. Leave the tab and come back: it crosses again.
+11. **Are the sounds right?** They were made by a script and measured, never
+    heard: say which are too loud, too long, too bright or not the vibe.
+
+## The feed after a post (Nov 28 2026, his build 11 notes; the first build after it)
+
+1. **Your own post is the small one.** On Friends your post is narrow and
+   centred with your name and "Just now" over it; a friend's post is the
+   big photo, edge to edge, with the name and the time over it and nothing
+   boxed around it.
+2. **The two photos swap.** On a post made with the clock the start photo
+   sits small in the corner of the finish photo. Tap the small one: the two
+   trade places, with a light tap you can feel. Tap again: back.
+3. **Props pop.** "Props" sits on the corner of a friend's photo. Tap it:
+   the button jumps and turns white, with a tap you can feel. Your own post
+   has no button; it says "Props from 2 friends" under it once friends give
+   them.
+4. **The feed comes alive after a post.** Arriving from a post, the posts
+   rise into place one after another (under half a second), and the gold
+   line over the feed says who you just passed or what you just locked in.
+   Opening Friends any other way, nothing moves. With Reduce Motion on in
+   the phone's settings, nothing rises.
+5. **"Start training" is under the first friend's post** once today's post
+   is up (or under your own post when it is the only one), never between
+   your post and a friend's.
+
+## The club photo, on two phones only (Nov 29 2026, migration 094; the first build after it)
+
+Needs migration 094 applied. Until it is, Manage shows no "Club photo" row
+and every club looks as it did. Two free accounts in one club: the captain
+on the first phone, a member on the second.
+
+1. **The captain adds it.** The club's page, Manage, "Club photo": the
+   phone's own sheet reads "A photo of the whole club" with Take a photo and
+   Choose from photos. Pick each once. The camera box is asked the first
+   time and names the club photo; a no shows the line with Open Settings,
+   and Choose from photos still works. The camera or the photos come up
+   about half a second after the sheet closes, never under it.
+2. **It shows at once, then stays.** The photo appears above the row while
+   it is sent ("Saving the club photo."), and is still there after leaving
+   Manage and coming back. A wide team photo is cut to fit in Manage, on
+   the club's page and on its card, never stretched.
+3. **Where it leads.** The club's card on Clubs and the top of the club's
+   page show the club photo, on both phones. A club with no photo looks as
+   before (this week's newest training photo, or its colour).
+4. **Change and remove.** "Club photo" again: a new photo replaces the old
+   one everywhere. "Remove the club photo" asks once, then the club goes
+   back to its crest on both phones.
+5. **The member reports it.** On the second phone, the club's page, the
+   three dots, "Report the club photo", "Send it to the coaches". That
+   phone stops showing the club photo; the captain's phone still shows it
+   and nothing on it says who reported. The coaches get one text, and
+   /coach/free shows the club, the photo, "Remove the photo" and "No
+   action". The captain's menu has no "Report the club photo".
+6. **Nobody outside the club.** A third account that is not in the club
+   sees the club's crest on a friend's profile, never the photo.
+7. **With no signal** the photo is not saved and the line under Manage says
+   so; nothing is left half done.
+
+## The feed after a post, props, and no target (build 13, Nov 29 2026)
+
+1. Post a training. After the moment, Friends opens at the top: your own
+   post is a small card (photo on the left, your time, "Your friends can
+   see it now."), and your friends' posts start right under it, on the
+   first screen, each coming out of the dark as it rises.
+2. Double tap a friend's photo: PROPS lands on it in gold with the flecks
+   and a pop, and the button reads "Props N". A second double tap never
+   takes props back.
+3. Tap the Props button fast five times, with the signal weak: it ends on
+   what you tapped last, and the count is right after a pull to refresh.
+4. Close the app, open it again on Friends: the posts rise in one after
+   the other; switch tabs and come back: they stand still.
+5. Week: the ring says your time and "this week", no "of 4h"; it is full
+   when you lead your friends. No line says how much you have left.
+6. Week, Change: the screen asks only for your days.
+7. Start Strive Pro (a free account): the checkout opens in Safari. Pay
+   with a test card, go back to the app: Train opens by itself.
+8. Headlines and big numbers (the Week ring, the board, the training
+   card's time) are never cut off at the top.
+
+
+## The two feeds, who sees a post, and the quieter invite (Nov 30 2026)
+
+Two phones, A and B, in the same club and NOT friends; a third, C, A's
+friend and in no club. Build 096 must be applied on the server first.
+
+1. **Friends · Clubs.** On A's Friends tab, two words at the top. Tap Clubs:
+   B's posts, each saying "<club> · 42 min ago". Close the app fully and
+   open it: it opens on Clubs (the last one chosen).
+2. **Joining makes no friends.** B joined the club after A: A's friends
+   board and Friends feed do not have B; the Clubs feed does; B's face in
+   the Clubs feed opens B's profile, which can send a friend request.
+3. **Who sees it.** On A post with "Who sees it: Clubs only": B sees it on
+   Clubs, C never sees it, A lands on the Clubs feed. Post again with
+   "Friends only": C sees it, B never does, A lands on Friends. A third post
+   left at "Friends and clubs": both see it. C gets no "just posted"
+   notification for the Clubs only post.
+4. **Club time.** Under A's own timed post: "+45m for <club> this week" in
+   gold. Not on a gym post, not on a post with a typed length.
+5. **The quieter invite.** A brand-new account's first post: one line under
+   it, "Show your squad. Send my link.", which opens the share sheet. Post
+   again: the line never comes back. With one or two friends, the bottom of
+   Friends is one row, "Bring 2 more teammates. Send my link", not the card.
+6. **The post screen.** Only "Share to feed"; "Share to feed and Instagram"
+   is held off. The card made later from a post still has "Share to
+   Instagram".
+
+## Joining free, the tour and the Train cover (Dec 1 2026, the first build after it)
+
+1. Join free from the sign-in screen: four screens (birthday, name, email and password on one screen, the agreement), no phone asked. The password box takes saved passwords; Next on the email's keyboard moves to the password.
+2. After the username and photo the app opens on Friends with the tour over it: three cards, Next, Next, then "Start training" opens the training clock. Skip on the first two cards and "Not now" on the last put it away for good; opening the app again does not show it.
+3. The tab bar has five tabs for a free player: Train, Friends, Week, Clubs, You, and the app opens on Friends.
+4. Train shows four drill stills under a lock, "A week built around your game.", the four lines, "$29 a month. Cancel anytime." and "See what you get". The button opens the quiz; Finish opens the offer over the free app; "Not now" closes it back to the free app.
+5. Nothing asks which days you train, on the way in or on Week. Week has no upgrade card and no Change link.
+6. Start Strive Pro and pay: Train opens on today's session, the same five tabs, nothing else moves.
+

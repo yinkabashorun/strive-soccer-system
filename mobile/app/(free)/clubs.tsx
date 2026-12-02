@@ -1,13 +1,20 @@
 import { StyleSheet, View } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { CHAMPS_MARK } from "@shared/club-matchup-words";
 import { Image } from "expo-image";
 import { useRouter, type Href } from "expo-router";
 import type { AppClubCard } from "@shared/app-contract";
 import { CLUB_CAP_MESSAGE, CLUBS_PER_PLAYER } from "@shared/tracker";
+import { clubPicture } from "@shared/club-photo";
+import { fmtDuration } from "@shared/time-trained";
 import { OFFLINE_MESSAGE } from "@/api/client";
 import { refreshClubs, useClubs } from "@/api/clubs";
+import { useMe } from "@/api/queries";
+import { ClubsTour } from "@/ClubsTour";
 import { Avatar, MyAvatar } from "@/Avatar";
 import { CrestGlow, Crest } from "@/Crest";
+import { PopIn, SplitBar, useCountIn } from "@/ClubMotion";
+import { CLUB_MOTION, crestRing, staggerMs } from "@/club-view";
 import { PAGE_TOP, Screen } from "@/Screen";
 import { Shade } from "@/Shade";
 import { matchupSplit } from "@/social-view";
@@ -19,6 +26,18 @@ import { color, radius } from "@/theme";
 // this week, the faces of the members who trained today, what is next and
 // this week's matchup. Then Start a club, and Have a club code.
 //
+// Behind each card is the club's picture: the club photo its captain set
+// (a photo of the whole club, lib/elite/club-photo.ts), else this week's
+// newest training photo, else the club's own colour.
+//
+// Arriving (the walkthrough film's Clubs screen, film.src.js clubs()): the
+// title, then each card pops in from 0.82 with a small overshoot, 80 ms
+// after the one before it; then each club's week counts up and its matchup
+// bar fills. Once, when the tab first draws. With Reduce Motion the cards
+// fade in and every number is simply its number. A club a coach made wears
+// the gold ring around its crest, the way the coaches' club does in the
+// film; every other crest has the quiet dark one.
+//
 // Positive only: a member who has not trained today is simply not in the
 // row of faces, and nothing here says who did not.
 //
@@ -29,11 +48,17 @@ export default function Clubs() {
   const c = clubs.data;
   const start = () => router.push("/club/start" as Href);
   const join = () => router.push("/club/join" as Href);
+  const email = useMe().data?.viewer.email;
 
   return (
     <Screen onRefresh={refreshClubs}>
+      {/* the first look at Clubs: three cards, once, the first time here */}
+      <ClubsTour email={email} onStart={start} onCode={join} />
       <View style={{ paddingHorizontal: 20, paddingTop: PAGE_TOP }}>
-        <Head size={40}>Clubs</Head>
+        <Head size={46}>Clubs</Head>
+        <Body dim size={13.5}>
+          Every team you play for, in one place.
+        </Body>
       </View>
 
       {!c ? (
@@ -49,21 +74,25 @@ export default function Clubs() {
           </View>
         )
       ) : c.clubs.length === 0 ? (
-        <Card style={styles.empty}>
-          <Head size={28} style={{ textAlign: "center" }}>
-            Your club lives here
-          </Head>
-          <Body dim style={{ textAlign: "center", marginTop: 10 }}>
-            {`Your team. Your pickup crew. The players you train with. Start a club, or join one with your captain's code. You can be in ${CLUBS_PER_PLAYER} clubs.`}
-          </Body>
-          <Button style={{ marginTop: 20 }} label="Start a club" onPress={start} />
-          <Button quiet style={{ marginTop: 10 }} label="Have a club code?" onPress={join} />
-        </Card>
+        <PopIn>
+          <Card style={styles.empty}>
+            <Head size={28} style={{ textAlign: "center" }}>
+              Your club lives here
+            </Head>
+            <Body dim style={{ textAlign: "center", marginTop: 10 }}>
+              {`Your team. Your pickup crew. The players you train with. Start a club, or join one with your captain's code. You can be in ${CLUBS_PER_PLAYER} clubs.`}
+            </Body>
+            <Button style={{ marginTop: 20 }} label="Start a club" onPress={start} />
+            <Button quiet style={{ marginTop: 10 }} label="Have a club code?" onPress={join} />
+          </Card>
+        </PopIn>
       ) : (
         <>
           <View style={{ gap: 14, marginTop: 16 }}>
-            {c.clubs.map((club) => (
-              <ClubCard key={club.id} club={club} onPress={() => router.push(`/club/${club.id}` as Href)} />
+            {c.clubs.map((club, i) => (
+              <PopIn key={club.id} delay={staggerMs(i, CLUB_MOTION.cardStaggerMs)}>
+                <ClubCard club={club} order={i} onPress={() => router.push(`/club/${club.id}` as Href)} />
+              </PopIn>
             ))}
           </View>
           <View style={{ marginHorizontal: 14, marginTop: 20, gap: 10 }}>
@@ -93,24 +122,32 @@ const CLUB_SHADE: [number, number][] = [
   [1, 0.9],
 ];
 
-function ClubCard({ club, onPress }: { club: AppClubCard; onPress: () => void }) {
+function ClubCard({ club, order, onPress }: { club: AppClubCard; order: number; onPress: () => void }) {
+  const reduce = useReducedMotion();
+  // the week counts up a beat after the card lands; a server from before
+  // weekMinutes sends only the words, and they are shown as they are
+  const after = staggerMs(order, CLUB_MOTION.cardStaggerMs) + 220;
+  const minutes = club.weekMinutes;
+  const counted = useCountIn(minutes ?? 0, { go: minutes !== undefined, still: reduce || minutes === undefined, delay: after });
+  const week = minutes === undefined || counted === minutes ? club.weekTime : fmtDuration(counted);
   const who = club.today.map((f) => f.first).join(", ");
+  const picture = clubPicture(club.clubPhoto, club.photo);
   return (
     <Press
       onPress={onPress}
       style={styles.card}
       accessibilityLabel={`${club.name}.${club.champs ? ` ${CHAMPS_MARK}.` : ""} ${club.weekTime} trained this week.${who ? ` Trained today: ${who}.` : ""}${club.race ? ` This week against ${club.race.other}. ${club.race.line}` : club.matchup ? ` ${club.matchup}` : ""}`}
     >
-      {club.photo ? (
+      {picture ? (
         <>
-          <Image source={{ uri: club.photo }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} cachePolicy="disk" />
+          <Image source={{ uri: picture }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} cachePolicy="disk" />
           <Shade id={`club-${club.id}`} stops={CLUB_SHADE} />
         </>
       ) : (
         <CrestGlow club={club} />
       )}
       <View style={styles.head}>
-        <Crest club={club} size={52} />
+        <Crest club={club} size={52} ring={crestRing(club.byCoach)} />
         <View style={{ flex: 1 }}>
           <Head size={24} numberOfLines={2}>
             {club.name}
@@ -122,7 +159,7 @@ function ClubCard({ club, onPress }: { club: AppClubCard; onPress: () => void })
           {club.champs ? <Eyebrow style={{ marginTop: 6 }}>{CHAMPS_MARK}</Eyebrow> : null}
         </View>
         <View style={{ alignItems: "flex-end" }}>
-          <Head size={30}>{club.weekTime}</Head>
+          <Head size={30}>{week}</Head>
           <Body dim size={12.5}>
             this week
           </Body>
@@ -148,16 +185,14 @@ function ClubCard({ club, onPress }: { club: AppClubCard; onPress: () => void })
       {club.next || club.matchup || club.race || club.waiting ? (
         <View style={styles.lines}>
           {/* this week's matchup as a score: each club's time per player,
-              this club's share of the two as one bar, and who is ahead */}
+              this club's share of the two as one bar that fills, and who
+              is ahead */}
           {club.race ? (
             <View>
               <Eyebrow gold={false}>{`This week vs ${club.race.other}`}</Eyebrow>
               <View style={styles.race}>
                 <Head size={22}>{club.race.mineTime}</Head>
-                <View style={styles.split}>
-                  <View style={[styles.mine, { flex: matchupSplit(club.race.mine, club.race.theirs) }]} />
-                  <View style={[styles.theirs, { flex: 1 - matchupSplit(club.race.mine, club.race.theirs) }]} />
-                </View>
+                <SplitBar share={matchupSplit(club.race.mine, club.race.theirs)} delay={after + 120} style={{ flex: 1 }} />
                 <Head size={22} style={{ color: color.dim }}>
                   {club.race.theirsTime}
                 </Head>
@@ -186,9 +221,6 @@ const styles = StyleSheet.create({
   faces: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
   lines: { marginTop: 16, gap: 4 },
   race: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 6, marginBottom: 4 },
-  split: { flex: 1, flexDirection: "row", gap: 3, height: 8 },
-  mine: { height: 8, borderRadius: 4, backgroundColor: color.bone },
-  theirs: { height: 8, borderRadius: 4, backgroundColor: "rgba(242,239,232,0.22)" },
   empty: { marginHorizontal: 14, marginTop: 16, paddingVertical: 30, paddingHorizontal: 22 },
   code: { minHeight: 44, alignSelf: "center", justifyContent: "center" },
 });

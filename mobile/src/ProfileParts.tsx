@@ -1,13 +1,19 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ScrollView, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 import { Image } from "expo-image";
 import { useRouter, type Href } from "expo-router";
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { fmtDuration } from "@shared/time-trained";
+import { nyToday } from "@shared/time";
 import type { AppProfile } from "@shared/app-contract";
+import { Avatar } from "@/Avatar";
 import { Crest } from "@/Crest";
 import { PhotoViewer, type ViewedPhoto } from "@/PhotoViewer";
+import { Shade } from "@/Shade";
 import { cardFromProfile, openCard } from "@/card-source";
-import { Body, Eyebrow, Head, Label, Press } from "@/ui";
+import { levelPill, postFullWhen, postStamp, postWhen, PROFILE_BEATS } from "@/film-motion";
+import { useCountUp } from "@/use-count-up";
+import { Body, Eyebrow, Head, Label, MetalFill, Press, Ring } from "@/ui";
 import { color } from "@/theme";
 
 // The pieces a profile is made of, shared by the You tab (your own) and a
@@ -51,19 +57,56 @@ export function LevelBar({ aura }: { aura: AppProfile["aura"] }) {
   );
 }
 
-// Training this week, and all time.
-export function TwoNumbers({ weekMinutes, allMinutes, mine }: { weekMinutes: number; allMinutes: number; mine: boolean }) {
+// The photo in the level ring, with the level their training has earned
+// on a metal pill across the ring's foot (the film's "LVL"). The ring
+// closes first; the pill pops in as it lands, a little big and settling.
+// With Reduce Motion the pill is simply there.
+export function LevelRing({ aura, photo, initials }: { aura: AppProfile["aura"]; photo: string | null; initials: string }) {
+  const reduce = useReducedMotion();
+  const pop = useSharedValue(reduce ? 1 : 0);
+  useEffect(() => {
+    if (reduce) {
+      pop.value = 1;
+      return;
+    }
+    pop.value = 0;
+    pop.value = withDelay(PROFILE_BEATS.pill, withTiming(1, { duration: 400, easing: Easing.out(Easing.back(1.8)) }));
+  }, [aura.level, reduce, pop]);
+  const pill = useAnimatedStyle(() => ({ opacity: Math.min(1, pop.value * 2.5), transform: [{ scale: 0.5 + 0.5 * pop.value }] }));
+  return (
+    <View style={styles.ringBox}>
+      <Ring size={104} stroke={5} value={aura.progress} duration={PROFILE_BEATS.ring}>
+        <Avatar uri={photo} initials={initials} size={88} />
+      </Ring>
+      <View style={styles.pillRow} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Animated.View style={[styles.pill, pill]}>
+          <MetalFill radius={10} />
+          <Head size={14} style={styles.pillText}>
+            {levelPill(aura.level)}
+          </Head>
+        </Animated.View>
+      </View>
+    </View>
+  );
+}
+
+// Training this week, and all time. On a friend's profile (`count`) the two
+// numbers count up to their real values over a second as the ring closes.
+export function TwoNumbers({ weekMinutes, allMinutes, mine, count = false }: { weekMinutes: number; allMinutes: number; mine: boolean; count?: boolean }) {
+  const opts = { run: count, delay: PROFILE_BEATS.countFrom, duration: PROFILE_BEATS.countFor };
+  const week = useCountUp(weekMinutes, opts);
+  const all = useCountUp(allMinutes, opts);
   return (
     <View style={styles.numbers}>
-      <View style={styles.number}>
-        <Head size={36}>{fmtDuration(weekMinutes)}</Head>
+      <View style={styles.number} accessible accessibilityLabel={`${fmtDuration(weekMinutes)} this week`}>
+        <Head size={36}>{fmtDuration(week)}</Head>
         <Body dim size={13}>
           this week
         </Body>
       </View>
       <View style={styles.divider} />
-      <View style={styles.number}>
-        <Head size={36}>{fmtDuration(allMinutes)}</Head>
+      <View style={styles.number} accessible accessibilityLabel={`${fmtDuration(allMinutes)} all time`}>
+        <Head size={36}>{fmtDuration(all)}</Head>
         <Body dim size={13}>
           {mine ? "all time. It only ever goes up." : "all time"}
         </Body>
@@ -86,7 +129,7 @@ export function ClubRow({ clubs }: { clubs: AppProfile["clubs"] }) {
         {clubs.map((c) => {
           const inside = (
             <>
-              <Crest club={c} size={58} />
+              <Crest club={c} size={64} />
               <Label size={12.5} numberOfLines={2} style={{ textAlign: "center", marginTop: 8 }}>
                 {c.name}
               </Label>
@@ -107,37 +150,55 @@ export function ClubRow({ clubs }: { clubs: AppProfile["clubs"] }) {
   );
 }
 
-// Their training photos, newest first, three across, the time on each. A
+// Their training photos, newest first, three across, each with the day and
+// time it was posted and how long it was ("Mon, 6:42 PM" over "45m"). A
 // tap opens the photo full screen (src/PhotoViewer.tsx).
 // Only the photos the viewer may see are ever sent (today's stay locked
 // until the viewer has posted today), and when there is none to show the
 // grid is simply not there: nobody is ever shown as not having trained.
-export function PostGrid({ posts, first, mine }: { posts: AppProfile["posts"]; first: string; mine: boolean }) {
+//
+// `lead` (a friend's profile): the newest photo comes first, big, with its
+// kind and day in gold and its time over it, and the rest sit in the grid.
+export function PostGrid({ posts, first, mine, lead = false }: { posts: AppProfile["posts"]; first: string; mine: boolean; lead?: boolean }) {
   const { width } = useWindowDimensions();
   const router = useRouter();
   const [open, setOpen] = useState<(ViewedPhoto & { post: AppProfile["posts"][number] }) | null>(null);
   if (posts.length === 0) return null;
   const gap = 3;
   const side = Math.floor((width - gap * 2) / 3);
+  const today = nyToday();
+  const big = lead ? posts[0] : null;
+  const rest = big ? posts.slice(1) : posts;
+  const saidOf = (p: AppProfile["posts"][number]) => `${mine ? "Your" : `${first}'s`} ${p.kind === "gym" ? "gym" : "training"} photo, ${fmtDuration(p.minutes)}`;
   return (
     <View style={{ marginTop: 28 }}>
-      <Label dim size={12} style={styles.section}>
-        {mine ? "Your training photos" : "Training photos"}
-      </Label>
+      {big ? <LatestPost post={big} said={saidOf(big)} onOpen={() => setOpen({ uri: big.photoUrl, said: saidOf(big), time: fmtDuration(big.minutes), kind: big.kind, when: postFullWhen(big.day, big.at), post: big })} /> : null}
+      {rest.length ? (
+        <Label dim size={12} style={[styles.section, big ? { marginTop: 26 } : null]}>
+          {big ? "More training" : mine ? "Your training photos" : "Training photos"}
+        </Label>
+      ) : null}
       <View style={[styles.grid, { gap }]}>
-        {posts.map((p) => {
+        {rest.map((p) => {
           const time = fmtDuration(p.minutes);
-          const said = `${mine ? "Your" : `${first}'s`} ${p.kind === "gym" ? "gym" : "training"} photo, ${time}`;
+          const when = postWhen(p.day, today, p.at);
+          const said = when ? `${saidOf(p)}, ${when}` : saidOf(p);
           return (
             <Press
               key={p.id}
               style={{ width: side, height: side, backgroundColor: color.fill2 }}
-              onPress={() => setOpen({ uri: p.photoUrl, said, time, kind: p.kind, post: p })}
+              onPress={() => setOpen({ uri: p.photoUrl, said, time, kind: p.kind, when: postFullWhen(p.day, p.at), post: p })}
               accessibilityRole="imagebutton"
               accessibilityLabel={`${said}. Open the photo.`}
             >
               <Image source={{ uri: p.photoUrl }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} cachePolicy="disk" />
+              <View style={styles.tileFade} pointerEvents="none" />
               <View style={styles.time}>
+                {when ? (
+                  <Label size={11} numberOfLines={1} style={styles.when}>
+                    {when}
+                  </Label>
+                ) : null}
                 <Label size={12}>{time}</Label>
               </View>
             </Press>
@@ -162,6 +223,39 @@ export function PostGrid({ posts, first, mine }: { posts: AppProfile["posts"]; f
   );
 }
 
+// The newest photo, big (the film's 330 tall): the photo's kind and day in
+// small gold letters ("TRAINING · TODAY") over its time. The photo rises in
+// a beat after the profile card. A tap opens it full screen.
+function LatestPost({ post, said, onOpen }: { post: AppProfile["posts"][number]; said: string; onOpen: () => void }) {
+  const reduce = useReducedMotion();
+  const up = useSharedValue(reduce ? 1 : 0);
+  useEffect(() => {
+    if (!reduce) up.value = withDelay(450, withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) }));
+  }, [reduce, up]);
+  const rise = useAnimatedStyle(() => ({ opacity: up.value, transform: [{ translateY: (1 - up.value) * 30 }] }));
+  const stamp = postStamp(post.kind, post.day, nyToday(), post.at);
+  return (
+    <Animated.View style={rise}>
+      <Press style={styles.latest} onPress={onOpen} accessibilityRole="imagebutton" accessibilityLabel={`Latest. ${said}, ${stamp}. Open the photo.`}>
+        <Image source={{ uri: post.photoUrl }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} cachePolicy="disk" />
+        <Shade id="latest" stops={LATEST_SHADE} />
+        <View style={styles.latestWords}>
+          <Label size={12} style={styles.stamp}>
+            {stamp}
+          </Label>
+          <Head size={40}>{fmtDuration(post.minutes)}</Head>
+        </View>
+      </Press>
+    </Animated.View>
+  );
+}
+
+const LATEST_SHADE: [number, number][] = [
+  [0.45, 0],
+  [0.8, 0.6],
+  [1, 0.85],
+];
+
 const styles = StyleSheet.create({
   level: { marginTop: 20 },
   track: { height: 6, borderRadius: 3, backgroundColor: color.fill2, marginTop: 9, overflow: "hidden" },
@@ -171,7 +265,18 @@ const styles = StyleSheet.create({
   number: { flex: 1 },
   divider: { width: StyleSheet.hairlineWidth, backgroundColor: color.line, marginHorizontal: 16 },
   section: { letterSpacing: 1.6, textTransform: "uppercase", marginHorizontal: 20 },
-  club: { width: 76, minHeight: 44, alignItems: "center" },
+  club: { width: 84, minHeight: 44, alignItems: "center" },
+  ringBox: { width: 104, height: 104 },
+  pillRow: { position: "absolute", left: -20, right: -20, bottom: -10, alignItems: "center" },
+  // the metal pill across the ring's foot, a black edge cutting it from the ring
+  pill: { paddingHorizontal: 9, borderRadius: 10, borderWidth: 2.5, borderColor: color.black, overflow: "hidden" },
+  pillText: { color: color.black, letterSpacing: 0.6 },
+  latest: { marginHorizontal: 10, height: 330, borderRadius: 22, overflow: "hidden", backgroundColor: color.fill2 },
+  latestWords: { position: "absolute", left: 16, right: 16, bottom: 12 },
+  stamp: { color: color.gold, letterSpacing: 2, textTransform: "uppercase", marginBottom: 2 },
   grid: { flexDirection: "row", flexWrap: "wrap", marginTop: 12 },
-  time: { position: "absolute", left: 6, bottom: 6, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8, backgroundColor: "rgba(0,0,0,0.62)" },
+  // the day and time over how long, on a soft dark fall so both read on any photo
+  tileFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "48%", backgroundColor: "rgba(0,0,0,0.42)" },
+  time: { position: "absolute", left: 7, right: 7, bottom: 6 },
+  when: { color: "rgba(255,255,255,0.86)" },
 });

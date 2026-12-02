@@ -2,14 +2,16 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, Linking, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { asSeen } from "@/selfie";
+import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CAPTION_MAX, KINDS, LOG_CHIPS, POST_RULES_LINE, chipLabel, lockedLine, type Kind } from "@shared/tracker";
+import { AUDIENCES, AUDIENCE_ROW, CAPTION_MAX, DEFAULT_AUDIENCE, KINDS, LOG_CHIPS, POST_RULES_LINE, POST_RULES_PICK, audienceLabel, chipLabel, friendsTrainedLine, type Audience, type Kind, initialsOf } from "@shared/tracker";
 import { POST_SESSION_DETAIL, POST_SESSION_ROW } from "@shared/one-app";
-import { CARD_WORDS, autoFor, cardFace, shareButtons, type ShareButton } from "@shared/session-card";
+import { CARD_WORDS, cardFace, shareButtons, toInstagram, type ShareButton } from "@shared/session-card";
 import { seedDay } from "@shared/voice";
 import { CLOCK_MIN_SECONDS, CLOCK_WORDS, TYPED_LINE, clockFace, lessApplied, lessMax } from "@shared/training-clock";
 import { useMe } from "@/api/queries";
+import { hasTrain } from "@/navigation";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { fetchFeedNow, logTraining, refreshFree, useFeed, useFreeYou } from "@/api/free";
 import { Avatar } from "@/Avatar";
@@ -21,11 +23,20 @@ import { FormScreen } from "@/FormScreen";
 import { postTraining, type PickedPhoto } from "@/post-api";
 import { loadPrefs, usePrefs } from "@/prefs";
 import { AskNotifications } from "@/AskNotifications";
-import { openCard, sessionCardFrom } from "@/card-source";
+import { sessionPostFrom } from "@/card-source";
+import { shareCard } from "@/card-share";
+import { openFeed } from "@/go-home";
+import { markPosted } from "@/just-posted";
+import { setFeedTab } from "@/feed-tab";
+import { landingTab } from "@/social-view";
+import { choose } from "@/sheet";
+import { PostedMoment } from "@/PostedMoment";
+import { boardNow, postedNow } from "@/posted-now";
+import type { PostedView } from "@/social-view";
 import { QuoteRow } from "@/QuoteRow";
-import { ScaledCard } from "@/SessionCard";
+import { ScaledCard, type CardView } from "@/SessionCard";
 import { useInstagram } from "@/use-instagram";
-import { Body, Button, Card, Eyebrow, Head, Icon, Label, Press } from "@/ui";
+import { Body, Button, Card, Eyebrow, Hairline, Head, Icon, Label, Press } from "@/ui";
 import { color, font } from "@/theme";
 
 // TRAINING, TIMED BETWEEN TWO PHOTOS (Coach Yinka, Nov 25 2026: "a pic
@@ -45,9 +56,13 @@ import { color, font } from "@/theme";
 //              2026): "Share to feed" (the post goes up and the card is
 //              saved to Photos) and, under it, "Share to feed and
 //              Instagram" (the same, then Instagram opens with the card).
-//              The picture itself is made and saved on the card screen
-//              (app/card.tsx), with the minutes the server counted. With no
-//              signal the post stays ready on the phone and sends itself
+//              The moment the post is up, the picture is made right here
+//              with the minutes the server counted and saved to Photos
+//              (src/card-share.ts), and the player lands on the Friends
+//              feed with their post at the top (his words, from build 11:
+//              "When I post it should take me directly to the friends feed
+//              where I see my post"). There is no screen in between. With
+//              no signal the post stays ready on the phone and sends itself
 //              later; no card is saved at that moment.
 //
 // BOTH PHOTOS COME FROM THE CAMERA, never from the photo library: a photo
@@ -94,10 +109,10 @@ async function takePhoto(): Promise<Shoot> {
     } else {
       const asked = await ImagePicker.requestCameraPermissionsAsync();
       if (!asked.granted) return { off: true };
-      res = await ImagePicker.launchCameraAsync({ quality: 0.9 });
+      res = await ImagePicker.launchCameraAsync({ quality: 0.9, exif: true });
     }
     const a = res.canceled ? null : res.assets[0];
-    return a ? { photo: { uri: a.uri, width: a.width, height: a.height } } : null;
+    return a ? { photo: await asSeen(a) } : null;
   } catch {
     return { failed: "The camera didn't open. Try again." };
   }
@@ -160,23 +175,66 @@ function Kinds({ kind, onPick }: { kind: Kind; onPick: (k: Kind) => void }) {
   );
 }
 
+// WHAT GOES ON THE CARD, right under it: what they worked on, and a quote
+// one tap away, in one card. Both are on the first screen, above the two
+// buttons, on every iPhone: the simulator's first picture of this screen
+// (Nov 28 2026) had "Add a quote" below the buttons, where nobody would
+// find it. Everything else on the page comes after these two.
 function Note({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <>
-      <TextInput
-        style={styles.note}
-        value={value}
-        onChangeText={(v) => onChange(v.replace(/[\r\n]+/g, " "))}
-        placeholder="What did you work on?"
-        placeholderTextColor={color.faint}
-        maxLength={CAPTION_MAX}
-        returnKeyType="done"
-        accessibilityLabel="One line about your training"
-      />
-      <Body dim size={12} style={{ marginTop: 10 }}>
-        {POST_RULES_LINE}
-      </Body>
-    </>
+    <TextInput
+      style={styles.note}
+      value={value}
+      onChangeText={(v) => onChange(v.replace(/[\r\n]+/g, " "))}
+      placeholder="What did you work on?"
+      placeholderTextColor={color.faint}
+      maxLength={CAPTION_MAX}
+      returnKeyType="done"
+      accessibilityLabel="One line about your training"
+    />
+  );
+}
+
+// WHO SEES IT (Coach Yinka, Nov 30 2026): one row, "Who sees it: Friends
+// and clubs", a tap opens the iPhone's own sheet with the three choices
+// (lib/elite/tracker.ts AUDIENCES). Friends and clubs is the default. Shown
+// to a player who is in a club; with no club there is nothing to choose
+// (Friends only and Friends and clubs reach the same people).
+function AudienceRow({ audience, onPick }: { audience: Audience; onPick: (a: Audience) => void }) {
+  const open = () =>
+    choose({
+      title: AUDIENCE_ROW,
+      message: `Now: ${audienceLabel(audience)}`,
+      choices: AUDIENCES.map((a) => ({
+        label: a.label,
+        run: () => {
+          tick();
+          onPick(a.id);
+        },
+      })),
+    });
+  return (
+    <Press onPress={open} style={styles.audience} accessibilityRole="button" accessibilityLabel={`${AUDIENCE_ROW}: ${audienceLabel(audience)}. Change`}>
+      <Label dim size={14}>
+        {AUDIENCE_ROW}
+      </Label>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+        <Label size={14}>{audienceLabel(audience)}</Label>
+        <View style={{ transform: [{ rotate: "90deg" }] }}>
+          <Icon name="chevron" size={14} stroke={color.dim} />
+        </View>
+      </View>
+    </Press>
+  );
+}
+
+// What a post is and who sees it: the last thing on the page. A player in
+// a club picked who sees it in the row above.
+function Rules({ pick = false }: { pick?: boolean }) {
+  return (
+    <Body dim size={12} style={{ marginTop: 6 }}>
+      {pick ? POST_RULES_PICK : POST_RULES_LINE}
+    </Body>
   );
 }
 
@@ -210,6 +268,21 @@ function ShareButtons({ instagram, busy, going, onShare }: { instagram: boolean;
   );
 }
 
+// Two frames: time for a change of what is on the card to be drawn before
+// its picture is taken.
+function drawnNow(): Promise<void> {
+  return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+}
+
+// The phone said no to Photos: the post is up all the same. Said once, in
+// the phone's own box, over the feed.
+function tellNotSaved() {
+  Alert.alert(CARD_WORDS.notSavedTitle, CARD_WORDS.notSaved, [
+    { text: CARD_WORDS.openSettings, onPress: () => void Linking.openSettings() },
+    { text: CARD_WORDS.ok, style: "cancel" },
+  ]);
+}
+
 function useLeave() {
   const router = useRouter();
   return async () => {
@@ -219,6 +292,32 @@ function useLeave() {
 }
 
 // ---- the clock -------------------------------------------------------------
+
+// Strive Pro on the clock: the drill bank, one tap away, to watch a drill
+// while the clock runs. Back returns here and the clock never stops.
+function EliteDrills() {
+  const router = useRouter();
+  return (
+    <Press
+      onPress={() => {
+        tick();
+        router.push("/drills" as Href);
+      }}
+      style={styles.eliteDrills}
+      accessibilityRole="button"
+      accessibilityLabel={`${CLOCK_WORDS.drills}. ${CLOCK_WORDS.drillsSmall}`}
+    >
+      <Icon name="grid" size={20} />
+      <View style={{ flex: 1 }}>
+        <Label>{CLOCK_WORDS.drills}</Label>
+        <Body dim size={13}>
+          {CLOCK_WORDS.drillsSmall}
+        </Body>
+      </View>
+      <Icon name="chevron" size={16} stroke={color.faint} />
+    </Press>
+  );
+}
 
 function ClockPost({ go }: { go: boolean }) {
   const insets = useSafeAreaInsets();
@@ -231,6 +330,8 @@ function ClockPost({ go }: { go: boolean }) {
   const [prefs] = usePrefs();
   const owner = me.data?.viewer.email ?? "";
   const gym = me.data?.free?.gym === true;
+  // Strive Pro: the drill bank is one tap from the clock
+  const pro = hasTrain(me.data?.state);
   const { clock, view } = useClockView();
   // The friends whose training today opens the moment this is posted:
   // their faces, and the one line the feed's own locked card says. Shown
@@ -244,6 +345,9 @@ function ClockPost({ go }: { go: boolean }) {
   // a post that is waiting to be sent opens with what was chosen for it
   const [kind, setKind] = useState<Kind>(clock?.post?.kind ?? "training");
   const [caption, setCaption] = useState(clock?.post?.caption ?? "");
+  // who sees it (the row shows to a player in a club)
+  const [audience, setAudience] = useState<Audience>(clock?.post?.audience ?? DEFAULT_AUDIENCE);
+  const inClub = (feed?.clubCount ?? 0) > 0;
   // minutes taken off, when the clock ran on after training ended
   const [less, setLess] = useState(clock?.post?.less ?? 0);
   const [lessOpen, setLessOpen] = useState((clock?.post?.less ?? 0) > 0);
@@ -254,6 +358,19 @@ function ClockPost({ go }: { go: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [cameraOff, setCameraOff] = useState(false);
   const [asking, setAsking] = useState(false);
+  // THE CARD STAYS ON SCREEN from the tap until the player leaves. A post
+  // that goes up clears the clock and its photos from the phone, and the
+  // picture is made AFTER it, with the minutes the server counted; `held`
+  // is what the card is drawn from meanwhile.
+  const [held, setHeld] = useState<{ photo: string; startPhoto: string | null; startedMs: number; finishedMs: number; minutes: number | null } | null>(null);
+  // the card leads with the start photo instead of the finish photo: a tap
+  // on the small photo swaps the two, the way a post does on the feed
+  const [startBig, setStartBig] = useState(false);
+  // the post is up: the moment that says so, before the feed
+  const [landed, setLanded] = useState<PostedView | null>(null);
+  const cardRef = useRef<CardView>(null);
+  // the photo is on the card: a picture is never taken before it is
+  const drawn = useRef(false);
 
   // One photo from the camera, then what to do with it.
   async function shoot(then: (photo: PickedPhoto) => Promise<void>) {
@@ -314,6 +431,7 @@ function ClockPost({ go }: { go: boolean }) {
     if (!p) return;
     setKind(p.kind);
     setCaption(p.caption);
+    setAudience(p.audience ?? DEFAULT_AUDIENCE);
     setLess(p.less);
     setLessOpen(p.less > 0);
     // only when a waiting post appears, not on every keystroke
@@ -333,49 +451,54 @@ function ClockPost({ go }: { go: boolean }) {
   }
 
   async function post(button: ShareButton) {
+    if (busy) return;
+    tick();
     setError(null);
     setGoing(button);
     setBusy(true);
-    // What the training card is made from, read now: a post that goes up
-    // clears the clock and its photos from the phone.
-    const made = clock?.finish ? { photo: shotUri(clock.finish), startedMs: clock.start.atMs, finishedMs: clock.finish.atMs } : null;
-    const res = await sendClock(kind, caption, less);
+    // What the card is drawn from, read now: a post that goes up clears the
+    // clock and its photos from the phone.
+    const photo = clock?.finish ? shotUri(clock.finish) : null;
+    const startPhoto = clock ? shotUri(clock.start) : null;
+    const snap = clock?.finish && photo ? { photo, startPhoto, startedMs: clock.start.atMs, finishedMs: clock.finish.atMs, minutes: null } : null;
+    setHeld(snap);
+    // the friends board as it stands before this post, so a friend this
+    // post passes can be named in the moment that follows
+    const before = boardNow();
+    const res = await sendClock(kind, caption, less, audience);
+    if (!res.ok) {
+      setHeld(null);
+      setBusy(false);
+      // A refusal that is final cleared the clock: the start screen says
+      // why. A post kept for later says so calmly, over the buttons (the
+      // footer reads it off the clock itself, once the try is over).
+      return setError(!res.final && res.message === CLOCK_WORDS.kept ? null : res.message);
+    }
+    // THE CARD, with the minutes the server counted: its picture is made
+    // from the card on this screen and saved to Photos, and for "Share to
+    // feed and Instagram" it is sent on to Instagram (src/card-share.ts).
+    if (snap && res.minutes > 0 && (drawn.current || FIXTURES)) {
+      setHeld({ ...snap, minutes: res.minutes });
+      await drawnNow();
+      const kept = await shareCard({ view: cardRef, photoKey: `clock:${snap.startedMs}`, quoteId, line: caption, instagram: toInstagram(button) });
+      if (kept === "refused") tellNotSaved();
+    }
+    // THE MOMENT (src/PostedMoment.tsx): the ring fills, the minutes count
+    // up, the line lands. Then the Friends tab, on the feed the post is in.
+    setFeedTab(landingTab(audience));
+    await refreshFree().catch(() => undefined);
+    const moment = await postedNow({ minutes: res.minutes, counted: true, before });
     setBusy(false);
-    // A refusal that is final cleared the clock: the start screen says why.
-    // A post kept for later says so calmly, over the buttons (the footer
-    // reads it off the clock itself).
-    if (!res.ok) return setError(!res.final && res.message === CLOCK_WORDS.kept ? null : res.message);
-    feel("drill");
-    // THE CARD (lib/elite/session-card.ts), with the minutes the server
-    // counted: the card screen makes the picture and saves it to Photos by
-    // itself, and for "Share to feed and Instagram" hands it to Instagram
-    // (app/card.tsx, auto). The notifications ask follows it, once. Done
-    // goes back to where posting started.
-    if (made?.photo && res.minutes > 0) {
-      void refreshFree();
-      return openCard(
-        router,
-        {
-          key: `clock:${made.startedMs}`,
-          photo: made.photo,
-          day: seedDay(new Date(made.finishedMs)),
-          minutes: res.minutes,
-          kind,
-          note: caption.trim() || null,
-          quoteId,
-          auto: autoFor(button),
-          askAfter: !prefs.pushAsked,
-        },
-        "replace"
-      );
-    }
-    // asked once, after the first post that went up
-    if (!prefs.pushAsked) {
-      void refreshFree();
-      return setAsking(true);
-    }
-    await leave();
+    setLanded(moment);
   }
+
+  // After the moment: asked once, after the first post that went up, whether
+  // to say when a friend posts; then STRAIGHT TO THE FRIENDS FEED.
+  const toFeed = () => {
+    markPosted();
+    openFeed(router);
+  };
+  const afterMoment = () => (prefs.pushAsked ? toFeed() : setAsking(true));
 
   async function addTyped() {
     if (minutes === null) return;
@@ -393,7 +516,8 @@ function ClockPost({ go }: { go: boolean }) {
     }
   }
 
-  if (asking) return <AskNotifications onDone={() => void leave()} />;
+  if (asking) return <AskNotifications onDone={toFeed} />;
+  if (landed) return <PostedMoment view={landed} initials={initialsOf(you?.name ?? me.data?.free?.name ?? "")} onDone={afterMoment} />;
 
   // ---- said how long, without the clock ----
   if (typed) {
@@ -452,19 +576,25 @@ function ClockPost({ go }: { go: boolean }) {
     );
   }
 
-  // ---- both photos taken: ready to post ----
-  if (clock && clock.finish && view.at === "ready") {
-    const finishUri = shotUri(clock.finish);
+  // ---- both photos taken: ready to post (and, from the tap on, posting) ----
+  if (held || (clock && clock.finish && view.at === "ready")) {
+    const finish = clock?.finish ?? null;
+    const finishUri = held?.photo ?? (finish ? shotUri(finish) : null);
+    const startUri = held ? held.startPhoto : clock ? shotUri(clock.start) : null;
+    // both photos are on the card; the one the player picked is big
+    const bigUri = startBig && startUri ? startUri : finishUri;
+    const smallUri = startBig && startUri ? finishUri : startUri;
     // the time between the photos, and what it counts with time taken off
-    const measured = readyMinutes(clock);
+    const measured = clock && finish ? readyMinutes(clock) : 0;
     const counted = lessApplied(measured, less);
     // the card as it will be shared: the finish photo with the session's
-    // time, what they worked on and the quote over it
+    // time, what they worked on and the quote over it. Once the post is up
+    // the time is the one the server counted.
     const face = cardFace({
-      day: seedDay(new Date(clock.finish.atMs)),
+      day: seedDay(new Date(held?.finishedMs ?? finish?.atMs ?? Date.now())),
       today: seedDay(),
       name: you?.name ?? me.data?.free?.name ?? "",
-      minutes: counted,
+      minutes: held?.minutes ?? counted,
       kind,
       note: caption,
       quoteId,
@@ -476,7 +606,10 @@ function ClockPost({ go }: { go: boolean }) {
         // the note comes to rest with the time still in view above it
         revealTop={NOTE_REVEAL_TOP}
         footer={
-          <Footer error={error ?? (view.waiting ? `${CLOCK_WORDS.kept} ${CLOCK_WORDS.waiting}` : null)} calm={!error || error === CLOCK_WORDS.kept}>
+          // "No signal ..." is said only once a try has really failed: while
+          // the post is being sent the button spins and nothing else is said
+          // (build 11 said it under the spinner, on a post that went up)
+          <Footer error={error ?? (view.at === "ready" && view.waiting && !busy ? `${CLOCK_WORDS.kept} ${CLOCK_WORDS.waiting}` : null)} calm={!error || error === CLOCK_WORDS.kept}>
             <ShareButtons instagram={instagram} busy={busy} going={going} onShare={(b) => void post(b)} />
           </Footer>
         }
@@ -485,7 +618,41 @@ function ClockPost({ go }: { go: boolean }) {
             nothing under the card repeats it. (Coach Yinka, Nov 28 2026, on
             "Ready to post / The time between your two photos. / Finished
             before you took this photo?" sitting here: "this is unclear".) */}
-        {finishUri ? <ScaledCard height={height * 0.33} maxWidth={width - 40} face={face} photo={finishUri} /> : null}
+        {finishUri ? (
+          <ScaledCard
+            key={startBig ? "start-big" : "finish-big"}
+            height={height * 0.31}
+            maxWidth={width - 40}
+            cardRef={cardRef}
+            face={face}
+            photo={bigUri ?? finishUri}
+            inset={smallUri}
+            onSwap={
+              busy || !startUri
+                ? undefined
+                : () => {
+                    tick();
+                    drawn.current = false;
+                    setStartBig((v) => !v);
+                  }
+            }
+            onReady={(ok) => {
+              drawn.current = ok;
+            }}
+          />
+        ) : null}
+        <Card style={{ marginTop: 16, padding: 0 }}>
+          <Note value={caption} onChange={setCaption} />
+          <Hairline />
+          <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
+          {inClub ? (
+            <>
+              <Hairline />
+              <AudienceRow audience={audience} onPick={setAudience} />
+            </>
+          ) : null}
+        </Card>
+        {gym ? <Kinds kind={kind} onPick={setKind} /> : null}
         {/* Forgot to stop the clock: time comes OFF, five minutes a tap. */}
         {lessOpen ? (
           <Body dim size={13.5} style={{ marginTop: 14 }}>
@@ -524,11 +691,6 @@ function ClockPost({ go }: { go: boolean }) {
             </Label>
           </Press>
         ) : null}
-        {gym ? <Kinds kind={kind} onPick={setKind} /> : null}
-        <Note value={caption} onChange={setCaption} />
-        <Card style={{ marginTop: 14, padding: 0 }}>
-          <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
-        </Card>
         <Press
           onPress={() => {
             setError(null);
@@ -543,6 +705,7 @@ function ClockPost({ go }: { go: boolean }) {
             {CLOCK_WORDS.retake}
           </Label>
         </Press>
+        <Rules pick={inClub} />
       </FormScreen>
     );
   }
@@ -601,6 +764,7 @@ function ClockPost({ go }: { go: boolean }) {
         </View>
         {cameraOff ? <CameraOff /> : null}
         {error ? <Body style={{ color: color.danger, marginTop: 12, textAlign: "center" }}>{error}</Body> : null}
+        {pro ? <EliteDrills /> : null}
         <Press onPress={stop} disabled={busy} style={[styles.link, { alignSelf: "center", marginTop: 14 }]} accessibilityLabel={CLOCK_WORDS.cancel}>
           <Label dim size={14}>
             {CLOCK_WORDS.cancel}
@@ -620,7 +784,7 @@ function ClockPost({ go }: { go: boolean }) {
         {CLOCK_WORDS.startBody}
       </Body>
       {waiting.length && feed ? (
-        <View style={styles.waiting} accessible accessibilityLabel={lockedLine(feed.friendsToday)}>
+        <View style={styles.waiting} accessible accessibilityLabel={friendsTrainedLine(feed.friendsToday)}>
           <View style={{ flexDirection: "row" }}>
             {waiting.slice(0, 4).map((f, i) => (
               <View key={f.id} style={{ marginLeft: i === 0 ? 0 : -12 }}>
@@ -629,7 +793,7 @@ function ClockPost({ go }: { go: boolean }) {
             ))}
           </View>
           <Body size={13.5} style={{ flex: 1 }}>
-            {lockedLine(feed.friendsToday)}
+            {friendsTrainedLine(feed.friendsToday)}
           </Body>
         </View>
       ) : null}
@@ -660,18 +824,30 @@ function ClockPost({ go }: { go: boolean }) {
 
 function SessionPost({ session }: { session: string }) {
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   const router = useRouter();
-  const leave = useLeave();
+  const me = useMe();
+  const you = useFreeYou().data;
   const instagram = useInstagram();
   const [prefs] = usePrefs();
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
   const [caption, setCaption] = useState("");
+  // who sees it (the row shows to a player in a club)
+  const [audience, setAudience] = useState<Audience>(DEFAULT_AUDIENCE);
+  const inClub = (useFeed().data?.clubCount ?? 0) > 0;
   const [quoteId, setQuoteId] = useState<string | null>(null);
   const [going, setGoing] = useState<ShareButton | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cameraOff, setCameraOff] = useState(false);
   const [asking, setAsking] = useState(false);
+  // The session's own time is the server's, known once the post is up: the
+  // photo on screen then becomes the card, and its picture is taken.
+  const [made, setMade] = useState<{ id: string; day: string; minutes: number; kind: Kind } | null>(null);
+  // the post is up: the moment that says so, before the feed
+  const [landed, setLanded] = useState<PostedView | null>(null);
+  const cardRef = useRef<CardView>(null);
+  const cardDrawn = useRef<((ok: boolean) => void) | null>(null);
 
   async function shoot() {
     setError(null);
@@ -683,28 +859,48 @@ function SessionPost({ session }: { session: string }) {
     setPhoto(shot.photo);
   }
 
+  // The card's photo is on it (true), or could not be (false, also after a
+  // few seconds of waiting): a picture is never taken before it is drawn.
+  function whenDrawn(): Promise<boolean> {
+    if (FIXTURES) return Promise.resolve(true);
+    return new Promise((done) => {
+      const giveUp = setTimeout(() => done(false), 4000);
+      cardDrawn.current = (ok) => {
+        clearTimeout(giveUp);
+        done(ok);
+      };
+    });
+  }
+
   async function send(button: ShareButton) {
-    if (!photo) return;
+    if (!photo || busy) return;
+    tick();
     setError(null);
     setGoing(button);
     setBusy(true);
     try {
-      const id = await postTraining({ photo, session, caption });
-      feel("drill");
-      // the card, with the session's own minutes read back from the feed:
-      // the card screen makes the picture and saves it by itself, and hands
-      // it to Instagram for the second button; when the post cannot be read
-      // back, no card and nothing else changes
-      const card = sessionCardFrom(await fetchFeedNow().catch(() => undefined), id, photo.uri, { quoteId, auto: autoFor(button) });
-      if (card) {
-        void refreshFree();
-        return openCard(router, { ...card, askAfter: !prefs.pushAsked }, "replace");
+      const id = await postTraining({ photo, session, caption, audience });
+      // THE CARD, with the session's own minutes read back from the feed:
+      // the photo on screen becomes the card, its picture is made and saved
+      // to Photos, and the second button sends it on to Instagram
+      // (src/card-share.ts). When the post cannot be read back there is no
+      // card, and nothing else about the post changes.
+      const post = sessionPostFrom(await fetchFeedNow().catch(() => undefined), id);
+      if (post) {
+        const drawn = whenDrawn();
+        setMade(post);
+        if (await drawn) {
+          await drawnNow();
+          const kept = await shareCard({ view: cardRef, photoKey: `post:${post.id}`, quoteId, line: caption, instagram: toInstagram(button) });
+          if (kept === "refused") tellNotSaved();
+        }
       }
-      if (!prefs.pushAsked) {
-        void refreshFree();
-        return setAsking(true);
-      }
-      await leave();
+      // THE MOMENT (src/PostedMoment.tsx), then the Friends feed. The
+      // session's time was on the week when the session ended, so this
+      // photo adds no minutes and the moment claims none.
+      setFeedTab(landingTab(audience));
+      await refreshFree().catch(() => undefined);
+      setLanded(await postedNow({ minutes: post?.minutes ?? 0, counted: false, before: null }));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : OFFLINE_MESSAGE);
     } finally {
@@ -712,7 +908,16 @@ function SessionPost({ session }: { session: string }) {
     }
   }
 
-  if (asking) return <AskNotifications onDone={() => void leave()} />;
+  // After the moment: asked once, after the first post that went up, whether
+  // to say when a friend posts; then STRAIGHT TO THE FRIENDS FEED.
+  const toFeed = () => {
+    markPosted();
+    openFeed(router);
+  };
+  if (asking) return <AskNotifications onDone={toFeed} />;
+  if (landed) {
+    return <PostedMoment view={landed} initials={initialsOf(you?.name ?? me.data?.free?.name ?? "")} onDone={() => (prefs.pushAsked ? toFeed() : setAsking(true))} />;
+  }
 
   if (!photo) {
     return (
@@ -743,19 +948,34 @@ function SessionPost({ session }: { session: string }) {
         </Footer>
       }
     >
-      <View style={styles.preview}>
-        <Image source={{ uri: photo.uri }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="Your training photo" />
-      </View>
-      <Head size={36} style={{ marginTop: 18 }}>
-        Your session, your photo
-      </Head>
-      <Body dim style={{ marginTop: 10 }}>
+      {made ? (
+        <ScaledCard
+          height={height * 0.31}
+          maxWidth={width - 40}
+          cardRef={cardRef}
+          face={cardFace({ day: made.day, today: seedDay(), name: you?.name ?? me.data?.free?.name ?? "", minutes: made.minutes, kind: made.kind, note: caption, quoteId })}
+          photo={photo.uri}
+          onReady={(ok) => cardDrawn.current?.(ok)}
+        />
+      ) : (
+        <View style={styles.preview}>
+          <Image source={{ uri: photo.uri }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="Your training photo" />
+        </View>
+      )}
+      <Card style={{ marginTop: 16, padding: 0 }}>
+        <Note value={caption} onChange={setCaption} />
+        <Hairline />
+        <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
+        {inClub ? (
+          <>
+            <Hairline />
+            <AudienceRow audience={audience} onPick={setAudience} />
+          </>
+        ) : null}
+      </Card>
+      <Body dim size={13.5} style={{ marginTop: 12, textAlign: "center" }}>
         Your time is already on your week.
       </Body>
-      <Note value={caption} onChange={setCaption} />
-      <Card style={{ marginTop: 14, padding: 0 }}>
-        <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
-      </Card>
       <Press
         onPress={() => {
           setPhoto(null);
@@ -768,6 +988,7 @@ function SessionPost({ session }: { session: string }) {
           Take another photo
         </Label>
       </Press>
+      <Rules pick={inClub} />
     </FormScreen>
   );
 }
@@ -780,13 +1001,16 @@ const styles = StyleSheet.create({
   // every digit the same width, so the clock does not shake as it counts
   face: { marginTop: 4, fontVariant: ["tabular-nums"], textTransform: "none" },
   link: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
+  // the drill bank, one tap from a running clock (Strive Pro)
+  eliteDrills: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 18, paddingHorizontal: 16, paddingVertical: 12, minHeight: 64, borderRadius: 18, backgroundColor: color.fill2 },
   less: { flexDirection: "row", gap: 10, marginTop: 10 },
   lessButton: { flex: 1, minHeight: 48, borderRadius: 16, backgroundColor: color.fill2, borderWidth: 1, borderColor: color.line, alignItems: "center", justifyContent: "center" },
   kinds: { flexDirection: "row", marginTop: 18, padding: 4, borderRadius: 16, backgroundColor: color.fill2, borderWidth: 1, borderColor: color.line },
   kind: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  audience: { minHeight: 48, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   kindOn: { backgroundColor: "#2b2b2b" },
   chips: { flexDirection: "row", gap: 8, marginTop: 18 },
   chip: { flex: 1, minHeight: 64, borderRadius: 18, backgroundColor: color.fill2, borderWidth: 1, borderColor: color.line, alignItems: "center", justifyContent: "center" },
   chipOn: { backgroundColor: color.bone, borderColor: color.bone },
-  note: { marginTop: 14, minHeight: 54, borderRadius: 16, backgroundColor: color.fill2, borderWidth: 1, borderColor: color.line, paddingHorizontal: 16, color: color.bone, fontFamily: font.body, fontSize: 16 },
+  note: { minHeight: 56, paddingHorizontal: 18, color: color.bone, fontFamily: font.body, fontSize: 16 },
 });

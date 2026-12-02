@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {
   CARD_HANDLE,
@@ -32,6 +32,8 @@ import {
   friendPair,
   friendsBoard,
   perDayMinutes,
+  propsWho,
+  raceShare,
   planDaysLabel,
   shortName,
   splitLine,
@@ -89,8 +91,10 @@ describe("the four questions", () => {
     expect(GOALS.map((g) => g.id)).toEqual(["start", "higher_team", "college", "pro"]);
     const quiz = code("components/elite/TrackerQuiz.tsx");
     expect(quiz).toContain('useState<Step>("grade")');
-    // then the target, then the days; nothing is saved before the last screen
-    expect(quiz).toContain('const ORDER: Step[] = [...QUIZ_QUESTIONS, "target", "days"];');
+    // then the days, never a target (Nov 29 2026: "No need to demotivate");
+    // nothing is saved before the last screen
+    expect(quiz).toContain('const ORDER: Step[] = [...QUIZ_QUESTIONS, "days"];');
+    expect(quiz).not.toMatch(/Your weekly target|Set your own target|Make that my target/);
     expect((quiz.match(/saveQuiz\(/g) ?? []).length).toBe(1);
     expect(quiz).toContain("saveQuiz({ grade, level, season, goal, target, days })");
     expect(quiz).toContain("What grade are you in?");
@@ -719,6 +723,10 @@ describe("free accounts are invisible to everything a member query reads", () =>
     // the launch numbers (coach's free page): every free account, club and
     // timed entry, read only; what leaves it is counts and club names
     "lib/elite/launch-numbers-server.ts",
+    // the club photo (094): one file in the club's own folder of the
+    // private bucket and its pointer on the club's row; a link is signed
+    // only for a member of that club (read again there) or a coach
+    "lib/elite/club-photo-server.ts",
   ]);
   // (the post route stores nothing itself: it hands a checked photo to
   // savePost in tracker-server.ts)
@@ -791,10 +799,10 @@ describe("planning the week", () => {
     expect(perDayMinutes(360, 5)).toBe(70); // 72
     expect(perDayMinutes(30, 7)).toBe(5); // never less than five
     expect(perDayMinutes(240, 0)).toBe(0);
-    expect(splitLine(240, 4)).toBe("4 days. About 1h a day.");
-    expect(splitLine(240, 1)).toBe("1 day. About 4h a day.");
-    expect(splitLine(360, 5)).toBe("5 days. About 1h 10m a day.");
-    expect(splitLine(240, 0)).toBeNull();
+    // the days only, never an amount per day (Nov 29 2026: "No need to demotivate")
+    expect(splitLine(4)).toBe("4 days a week.");
+    expect(splitLine(1)).toBe("1 day a week.");
+    expect(splitLine(0)).toBeNull();
     expect(planDaysLabel([0, 2, 4])).toBe("Mon, Wed, Fri");
   });
 
@@ -828,25 +836,29 @@ describe("planning the week", () => {
 
   it("the line under the days looks at today and forward, never back", () => {
     // a planned day, nothing logged yet
-    expect(todayLine([], [0, 2, 4, 5], 240, today)).toEqual({ strong: "Today is a training day.", rest: "About 1h." });
+    expect(todayLine([], [0, 2, 4, 5], today)).toEqual({ strong: "Today is a training day.", rest: "" });
     // trained today: the next planned day this week
-    expect(todayLine([log(today, 45)], [0, 2, 4, 5], 240, today)).toEqual({
+    expect(todayLine([log(today, 45)], [0, 2, 4, 5], today)).toEqual({
       strong: "Trained today.",
-      rest: "Next up: Friday, about 1h.",
+      rest: "Next up: Friday.",
     });
     // trained today and nothing else planned this week
-    expect(todayLine([log(today, 45)], [0, 2], 240, today)).toEqual({ strong: "Trained today.", rest: "" });
+    expect(todayLine([log(today, 45)], [0, 2], today)).toEqual({ strong: "Trained today.", rest: "" });
     // gym alone is not training
-    expect(todayLine([log(today, 45, "gym")], [0, 4], 240, today)).toEqual({
+    expect(todayLine([log(today, 45, "gym")], [0, 4], today)).toEqual({
       strong: "",
-      rest: "Next up: Friday, about 2h.",
+      rest: "Next up: Friday.",
     });
     // not a planned day, nothing ahead this week, nothing logged: no line at all
-    expect(todayLine([], [0, 1], 240, today)).toBeNull();
-    expect(todayLine([], [], 240, today)).toBeNull();
+    expect(todayLine([], [0, 1], today)).toBeNull();
+    expect(todayLine([], [], today)).toBeNull();
     // Monday and Tuesday were planned and are past: the line never says so
-    const line = todayLine([], [0, 1, 4], 240, today);
+    const line = todayLine([], [0, 1, 4], today);
     expect(`${line?.strong} ${line?.rest}`).not.toMatch(/Monday|Tuesday|missed|skipped|behind/i);
+    // nothing is shown as owed: no amount for a day (Nov 29 2026)
+    for (const l of [todayLine([], [0, 2, 4, 5], today), todayLine([log(today, 45)], [0, 2, 4, 5], today)]) {
+      expect(`${l?.strong} ${l?.rest}`).not.toMatch(/about|\d+[hm]\b/i);
+    }
     expect(longDayLabel(today)).toBe("Wednesday, Nov 18");
   });
 
@@ -1077,3 +1089,61 @@ describe("friends", () => {
     }
   });
 });
+
+// Nov 29 2026, Coach Yinka: "just show how many hours they've trained and
+// let them compete but you don't have to show how many they need to train.
+// No need to demotivate." A ring is gold against the friend with the most
+// time this week, never against the target.
+describe("the week ring races the board, never the target", () => {
+  const b = (...m: number[]) => m.map((minutes) => ({ minutes }));
+  it("is full on top of the board, a share behind it, empty with nothing trained", () => {
+    expect(raceShare(120, b(60, 120))).toBe(1);
+    expect(raceShare(60, b(60, 120))).toBe(0.5);
+    expect(raceShare(0, b(60, 120))).toBe(0);
+    // alone on the board, or no board read: any training is a full ring
+    expect(raceShare(5, [])).toBe(1);
+    expect(raceShare(5, null)).toBe(1);
+    expect(raceShare(-3, b(10))).toBe(0);
+  });
+  // Dec 1 2026 (Coach Yinka: "where to ask how many days they train needs
+  // to be dropped completely"): the app has no set-up screen at all, and a
+  // new free account gets the coaches' in-season target from the start.
+  it("the app never asks for a target or the days; a new account has the coaches' target", () => {
+    expect(existsSync("mobile/app/week-plan.tsx")).toBe(false);
+    expect(code("mobile/src/navigation.ts")).not.toContain('"week-plan"');
+    expect(code("mobile/app/(free)/my-week.tsx")).not.toContain("week-plan");
+    expect(code("components/elite/TrackerQuiz.tsx")).not.toMatch(/stepTarget|TARGET_MIN|TARGET_MAX/);
+    const join = code("app/api/elite/auth/join/route.ts");
+    expect(join).toContain("recommendation(await getTargetTable().catch(() => []), DOOR_SEASON).minutes");
+    expect(join).toContain("target_minutes: target,");
+  });
+  it("no screen of the free app says the target as an amount still owed", () => {
+    for (const f of ["mobile/app/(free)/my-week.tsx", "mobile/app/(free)/friends.tsx", "components/elite/MyWeek.tsx", "components/elite/FriendsFeed.tsx"]) {
+      expect(code(f), f).not.toMatch(/of \$\{fmtDuration\([^)]*target|of \{fmtDuration\(target|\.target > 0 \?/);
+    }
+  });
+});
+
+// Nov 29 2026, the film's props row: "You, Coach Gary and 4 others". Only
+// the viewer's own friends are ever named; the rest are a number.
+describe("who gave props", () => {
+  it("names two at most, the viewer first, then the rest as a number", () => {
+    expect(propsWho({ on: false, count: 0, by: [] })).toBeNull();
+    expect(propsWho({ on: true, count: 1, by: [] })).toBe("You");
+    expect(propsWho({ on: false, count: 1, by: ["Diego"] })).toBe("Diego");
+    expect(propsWho({ on: true, count: 2, by: ["Diego"] })).toBe("You and Diego");
+    expect(propsWho({ on: true, count: 6, by: ["Nico", "Jalen"] })).toBe("You, Nico and 4 others");
+    expect(propsWho({ on: false, count: 6, by: ["Nico", "Jalen"] })).toBe("Nico, Jalen and 4 others");
+    expect(propsWho({ on: false, count: 3, by: ["Nico"] })).toBe("Nico and 2 others");
+    expect(propsWho({ on: false, count: 2, by: ["Nico"] })).toBe("Nico and 1 other");
+    // givers who are not the viewer's friends are never named
+    expect(propsWho({ on: false, count: 3, by: [] })).toBe("3 props");
+  });
+  it("the server names only the viewer's own friends and clubmates, never the viewer, two at most", () => {
+    const srv = code("lib/elite/tracker-server.ts");
+    expect(srv).toContain(".filter((x) => x !== me.id && (friendIds.has(x) || mates.ids.has(x)))");
+    expect(srv).toContain(".slice(0, PROPS_FACES)");
+    expect(srv).toMatch(/\.order\("created_at", \{ ascending: false \}\)/);
+  });
+});
+

@@ -170,7 +170,8 @@ describe("every reader goes through the switch", () => {
     expect((manage.match(/\{CLUB_GAMES_IN_APP \? \(/g) ?? []).length).toBe(2);
     expect(code("mobile/app/club/[id]/plan.tsx")).toContain("const game = CLUB_GAMES_IN_APP && Boolean(vs);");
     expect(code("mobile/app/club/[id]/near.tsx")).toContain("if (!CLUB_GAMES_IN_APP) return <Redirect href={`/club/${clubId}` as Href} />;");
-    expect(code("mobile/app/club/start.tsx")).toContain("{CLUB_GAMES_IN_APP");
+    // starting a club says nothing of games or counties (Dec 1 2026)
+    expect(code("mobile/app/club/start.tsx").replace(/\/\/.*$/gm, "")).not.toMatch(/game|county/i);
     // what Notifications says it is for names no game while games are out
     const settings = code("mobile/app/settings.tsx");
     expect(settings).toContain('"A friend posts or gives you props, your club plans a session, or your club wins the week. Nothing else."');

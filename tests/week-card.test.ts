@@ -34,12 +34,14 @@ describe("what is on the week card", () => {
     expect(JSON.stringify(card())).not.toContain("Bryant");
   });
 
-  it("is this week's training against the target the player set", () => {
+  // Nov 29 2026, Coach Yinka: "No need to demotivate": the card shows the
+  // time trained, never the target, and a trained week is a full gold ring
+  it("is this week's training on its own: no target, a full ring", () => {
     const c = card();
     expect(c.week).toBe("Nov 23 to Nov 29");
     expect(c.time).toBe("2h 40m");
-    expect(c.of).toBe("of 4h");
-    expect(c.share).toBeCloseTo(160 / 240, 5);
+    expect(c.of).toBeNull();
+    expect(c.share).toBe(1);
   });
 
   it("gym never fills the ring: it is said on its own line", () => {
@@ -53,18 +55,19 @@ describe("what is on the week card", () => {
     expect(card({ gym: false }).gym).toBeNull();
   });
 
-  it("the ring is full at the target and never more than full", () => {
+  it("the ring is never more than full", () => {
     expect(card({ logs: [log("2026-11-23", 240)] }).share).toBe(1);
     const over = card({ logs: [log("2026-11-23", 300), log("2026-11-24", 60)] });
     expect(over.share).toBe(1);
     expect(over.time).toBe("6h"); // the time itself is never capped
   });
 
-  it("a player with no target has a time and an empty ring, and no made-up target", () => {
+  it("a player with no target has the same card: a time, a full ring, no target", () => {
     const c = card({ target: 0 });
     expect(c.of).toBeNull();
-    expect(c.share).toBe(0);
+    expect(c.share).toBe(1);
     expect(c.time).toBe("2h 40m");
+    expect(card({ logs: [] }).share).toBe(0);
   });
 
   it("marks the days trained, Monday to Sunday, and only those", () => {
@@ -225,7 +228,7 @@ describe("the card's own rules", () => {
 
   it("shows the address only, never the player's code: the full link rides in the words", () => {
     expect(image).toContain("SHARE_LINE");
-    expect(SHARE_LINE).toBe("thestriveapp.com/join");
+    expect(SHARE_LINE).toBe("Strive Soccer on the App Store");
     for (const src of [image, facts, route]) expect(strip(src)).not.toMatch(/referral_code|shareJoinLink|\?ref=|\?w=/);
     const server = read("lib/elite/free-app-server.ts");
     expect(server).toContain('text: shareText("week", link)');

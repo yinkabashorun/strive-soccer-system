@@ -4,6 +4,7 @@
 import { APP_URL } from "./app-url";
 import {
   getAchievements,
+  getDrillBank,
   getHomework,
   getNotifications,
   getProgram,
@@ -18,17 +19,24 @@ import { profileSetupDue, setupSteps } from "./account-profile";
 import { suggestUsernames } from "./account-profile-server";
 import { cardName, cardTierLabel, memberSinceLabel, memberTabs } from "./experience";
 import { AGREEMENT_POINTS, GUARDIAN_STATEMENT, LEGAL_VERSION, TERMS_STATEMENT } from "./legal";
-import { weekPayload, youPayload, type AppWeek, type AppYou } from "./app-payload";
+import { absoluteMedia, weekPayload, youPayload, type AppWeek, type AppYou } from "./app-payload";
+import { drillBankPayload } from "./drill-bank";
+import { extraFinisher, strengthRequired } from "./bank-conform";
 import type { MemberState } from "./member-gate";
-import type { AppBootstrap } from "./app-contract";
+import type { AppBootstrap, AppDrillBank } from "./app-contract";
 import type { Viewer } from "./session";
 import type { Player } from "./types";
 import type { Tracker } from "./tracker-server";
 import { shortName, tracksGym } from "./tracker";
 import { owedMemberSteps } from "./free-intake";
 import { memberAnswersFor } from "./free-upgrade-server";
-import { hadEarnedMonth, squadFor } from "./squad-pass-server";
+import { earnedDaysLeft, hadEarnedMonth, squadFor } from "./squad-pass-server";
 import { oneAppTabs, proEnded } from "./one-app";
+import { memberQuizSteps } from "./quiz";
+import { PRO_PRICE_LINE } from "./pro";
+import { affiliateStatusFor } from "./affiliate-server";
+import { proPriceLineFor } from "./affiliate";
+import { countdownLine } from "./squad-pass";
 import { runningLine } from "./squad-pass";
 import { parentLinkFor } from "./parent-link-server";
 import { inboxRows, unreadCount } from "./bell";
@@ -88,6 +96,30 @@ export async function loadYou(player: Player): Promise<AppYou> {
   };
 }
 
+// The drill bank (lib/elite/drill-bank.ts): every filmed drill, shaped for
+// this member's setup, with what they have done before. Read only; the
+// bank is read with the service client (players cannot read elite_drills
+// under row security), the member's own homework as the member.
+export async function loadDrillBank(player: Player): Promise<AppDrillBank> {
+  const [{ drills: bank }, homework] = await Promise.all([getDrillBank({ onlyWithVideo: true }), getHomework(player.id)]);
+  const env = {
+    has_wall: player.has_wall ?? null,
+    has_goal: player.has_goal ?? null,
+    space: player.space ?? null,
+    offer_opt_in: player.offer_opt_in ?? null,
+    opt_in_drill_ids: player.opt_in_drill_ids ?? null,
+  };
+  const done = new Set(homework.filter((h) => h.completed && h.drill_id).map((h) => h.drill_id as string));
+  return drillBankPayload({
+    bank,
+    env,
+    doneDrillIds: done,
+    // the picker adds a finisher only when the plan calls for strength and one fits
+    finisherAdded: strengthRequired(player.coach_memory) && extraFinisher(bank, env, [], []) !== null,
+    media: (src) => absoluteMedia(src, APP_URL),
+  });
+}
+
 // A member on an EARNED month (no card behind it) is told when it runs to
 // and handed the link to send a parent, so the weeks do not just stop.
 async function earnedMonthFor(player: Player): Promise<AppYou["earned"]> {
@@ -117,7 +149,11 @@ export async function loadBootstrap(
 ): Promise<AppBootstrap> {
   // A member at the quiz whose answers were given while the account was
   // free: only the screens still owed are asked (lib/elite/free-intake.ts).
-  const carried = state.kind === "onboarding" ? await memberAnswersFor(viewer.profile.id).catch(() => null) : null;
+  // Strive Pro is asked the whole player quiz after paying, without the
+  // parent screen (quiz.ts memberQuizSteps, Dec 1 2026), whatever was
+  // answered while free.
+  const proQuiz = state.kind === "onboarding" && player?.tier === "pro";
+  const carried = state.kind === "onboarding" && !proQuiz ? await memberAnswersFor(viewer.profile.id).catch(() => null) : null;
   const unread =
     state.kind === "ok" && player
       ? unreadCount(await getNotifications(player.id).catch(() => []))
@@ -155,23 +191,47 @@ export async function loadBootstrap(
         ? {
             name: shortName(viewer.profile.full_name),
             gym: tracksGym(tracker.grade),
-            ...(state.kind === "free" && (await proEndedFor(viewer, player)) ? { proEnded: true } : {}),
+            ...(await endedFields(state.kind === "free" ? await proEndedFor(viewer, player) : null, viewer.profile.id)),
+            // the countdown on a running earned month, Train's top line
+            ...(player && player.tier === "pro" && player.subscription_status === "trialing"
+              ? await countdownField(viewer.profile.id)
+              : {}),
           }
         : null,
-    quizOwed: carried ? owedMemberSteps(carried) : null,
+    quizOwed: proQuiz ? memberQuizSteps("pro").map((s) => s.id) : carried ? owedMemberSteps(carried) : null,
     profileSetup: await profileSetupFor(viewer),
     emailConfirm: viewer.emailDue ? { email: viewer.profile.email } : null,
   };
 }
 
-// Strive Pro was on for this free player and has ended (one-app.ts). A
-// read that fails says nothing.
-async function proEndedFor(viewer: Viewer, player: Player | null): Promise<boolean> {
-  if (!player) return false;
+// Strive Pro was on for this free player and has ended (one-app.ts): a
+// card that was cancelled, or an earned month that ran out. A read that
+// fails says nothing.
+async function proEndedFor(viewer: Viewer, player: Player | null): Promise<"canceled" | "earned" | null> {
+  if (!player) return null;
   const maybe = proEnded({ tier: player.tier, status: player.subscription_status, hadEarnedMonth: true });
-  if (!maybe) return false;
-  if (player.subscription_status === "canceled") return true;
-  return hadEarnedMonth(viewer.profile.id).catch(() => false);
+  if (!maybe) return null;
+  if (player.subscription_status === "canceled") return "canceled";
+  return (await hadEarnedMonth(viewer.profile.id).catch(() => false)) ? "earned" : null;
+}
+
+async function countdownField(profileId: string): Promise<{ countdown?: string }> {
+  const days = await earnedDaysLeft(profileId).catch(() => null);
+  return days ? { countdown: countdownLine(days) } : {};
+}
+
+// An earned month that ran out is asked about once on Week, "Keep Strive
+// Pro?" with the price (Coach Yinka Dec 1 2026); a cancelled card keeps the
+// one calm line.
+async function endedFields(
+  ended: "canceled" | "earned" | null,
+  profileId: string
+): Promise<{ proEnded?: true; keepPro?: { price: string } }> {
+  if (!ended) return {};
+  if (ended !== "earned") return { proEnded: true };
+  // with an affiliate's code on the account, the price the checkout charges
+  const aff = await affiliateStatusFor(profileId).catch(() => null);
+  return { proEnded: true, keepPro: { price: aff?.affiliate ? proPriceLineFor(true) : PRO_PRICE_LINE } };
 }
 
 // The photo and @username (081) as the phone needs them: what is owed, in

@@ -51,7 +51,7 @@ const code = (p: string) =>
     .join("\n");
 
 const MON = "2026-11-23"; // a Monday
-const club = (id: string, county: string | null = "va-prince-william") => ({ id, county });
+const club = (id: string) => ({ id });
 const none = new Map<string, string>();
 const flat = (pairs: [string, string][]) => pairs.flat().sort();
 
@@ -73,28 +73,9 @@ describe("who is matched with whom", () => {
     expect(orders.size).toBeGreaterThan(1);
   });
 
-  it("keeps a county's clubs together before it looks anywhere else", () => {
-    const clubs = [club("a", "va-loudoun"), club("b", "va-loudoun"), club("c", "md-howard"), club("d", "md-howard")];
-    const p = pairClubs({ clubs, monday: MON, lastOpponent: none });
-    expect(p.pairs).toEqual([
-      ["a", "b"],
-      ["c", "d"],
-    ]);
-  });
-
-  it("matches a club left over with a left-over club from another county", () => {
-    const clubs = [club("a", "va-loudoun"), club("b", "va-loudoun"), club("c", "va-loudoun"), club("d", "md-howard")];
-    const p = pairClubs({ clubs, monday: MON, lastOpponent: none });
-    expect(p.pairs).toHaveLength(2);
-    expect(p.alone).toEqual([]);
-    // d is the only club of its county: it plays whichever Loudoun club was left
-    const withD = p.pairs.find((x) => x.includes("d"))!;
-    expect(["a", "b", "c"]).toContain(withD.find((x) => x !== "d"));
-  });
-
-  it("a club with no county is matched with the left-over clubs", () => {
-    const p = pairClubs({ clubs: [club("a", null), club("b", "md-howard")], monday: MON, lastOpponent: none });
-    expect(p.pairs).toEqual([["a", "b"]]);
+  it("ANY CLUB PLAYS ANY CLUB, from anywhere: there is no county (Coach Yinka Dec 1 2026)", () => {
+    expect(code("lib/elite/club-matchups.ts")).not.toMatch(/county/i);
+    expect(code("lib/elite/club-matchups-server.ts")).toContain('.select("id").is("archived_at", null)');
   });
 
   it("with nobody left, a club has no matchup that week", () => {
@@ -118,30 +99,12 @@ describe("who is matched with whom", () => {
     }
   });
 
-  it("the only two clubs of a county look to another county the week after they played", () => {
-    const clubs = [club("a", "va-loudoun"), club("b", "va-loudoun"), club("c", "md-howard"), club("d", "md-howard")];
-    const last = new Map([
-      ["a", "b"],
-      ["b", "a"],
-      ["c", "d"],
-      ["d", "c"],
-    ]);
-    const p = pairClubs({ clubs, monday: MON, lastOpponent: last });
-    expect(p.pairs).toHaveLength(2);
-    for (const [x, y] of p.pairs) expect(last.get(x)).not.toBe(y);
-  });
-
   it("two clubs with nobody else to play do play each other again", () => {
     const last = new Map([
       ["a", "b"],
       ["b", "a"],
     ]);
     expect(pairClubs({ clubs: [club("a"), club("b")], monday: MON, lastOpponent: last })).toEqual({ pairs: [["a", "b"]], alone: [] });
-  });
-
-  it("stays inside the county when the cross-county fallback is switched off", () => {
-    const clubs = [club("a", "va-loudoun"), club("b", "md-howard")];
-    expect(pairClubs({ clubs, monday: MON, lastOpponent: none, crossCounty: false })).toEqual({ pairs: [], alone: weekOrder(["a", "b"], MON) });
   });
 
   it("needs the club ranking's own minimum of players", () => {
@@ -457,5 +420,23 @@ describe("where it runs and what it writes to", () => {
     const notices = code("lib/elite/notices.ts");
     expect(notices.match(/make\("club_[a-z]+"/g)).toEqual(['make("club_plan"', 'make("club_champs"']);
     expect(notices).not.toMatch(/matchupAheadLine|matchupResultLine|lost the week|is ahead/);
+  });
+});
+
+describe("a club is any group of friends, from anywhere (Coach Yinka, Dec 1 2026)", () => {
+  it("starting a club asks for a name only, and a county an older build sends is not stored", () => {
+    const start = code("mobile/app/club/start.tsx");
+    expect(start).not.toMatch(/county|County/);
+    expect(start).toContain("startClub(name)");
+    expect(code("mobile/src/api/clubs.ts")).toContain("post(APP_API.freeClubs, { name })");
+    const route = code("app/api/app/free/clubs/route.ts");
+    expect(route).not.toMatch(/cleanCounty|body\?\.county/);
+    expect(route).toContain("startClubInApp(viewer, name)");
+  });
+
+  it("no club screen in the app or on the website shows or sets a county", () => {
+    for (const f of ["mobile/app/club/[id]/index.tsx", "mobile/app/club/[id]/manage.tsx", "components/elite/ClubScreen.tsx"]) {
+      expect(code(f), f).not.toMatch(/CountyPicker|CountySheet|countyName|County and games|Clubs near you/);
+    }
   });
 });

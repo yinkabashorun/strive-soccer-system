@@ -5,7 +5,8 @@
 // owner-read RLS as a second lock.
 //
 // Nothing in this file reads across all players. The only other people a
-// player is ever shown are their own friends (friendsWeekFor, feedFor).
+// player is ever shown are their own friends (friendsWeekFor, feedFor) and
+// their own clubmates (clubmatesOf: the Clubs feed, a club's page).
 // The coach's list of every free account lives apart, in tracker-coach.ts.
 //
 // PHOTOS: the bucket is private and no browser can read it. A photo
@@ -55,7 +56,10 @@ import {
   auraLevel,
   auraPoints,
   clubJoinDecision,
-  clubPairs,
+  clubTimeLine,
+  DEFAULT_AUDIENCE,
+  inFeed,
+  type Audience,
   labelOf,
   initialsOf,
   mayViewProfile,
@@ -88,8 +92,11 @@ import {
   setUpDone,
   CLUB_REQUESTS_PENDING_MAX,
   nextCaptain,
+  PROPS_FACES,
+  type PropsGiver,
 } from "./tracker";
 import { TYPED, countsOnBoards, type Proof } from "./training-clock";
+import { clubOwnPhotosFor, clubPhotosForCoach, endClubPhoto } from "./club-photo-server";
 import {
   demoBlocked,
   DEMO_CLUB_ASK,
@@ -767,7 +774,9 @@ export async function blocksWith(admin: Admin, profileId: string, ids: string[])
 
 // ---- Posts and the feed -----------------------------------------------
 
-const POST_COLUMNS = "id, profile_id, trained_on, minutes, kind, created_at, photo_path, caption, removed_at, proof, start_photo_path";
+// audience (096): who the post is for; the app is deployed only once 096
+// is applied, so the column is always there to read
+const POST_COLUMNS = "id, profile_id, trained_on, minutes, kind, created_at, photo_path, caption, removed_at, proof, start_photo_path, audience";
 
 // First name and last initial for a list of accounts.
 export async function namesOf(admin: Admin, ids: string[]): Promise<Map<string, string>> {
@@ -825,7 +834,14 @@ export type OpenCardView = Omit<OpenCard, "photoPath" | "createdAt" | "startPhot
   ago: string;
   props: number;
   propped: boolean;
+  // the viewer's own friends and clubmates who gave props, newest first,
+  // two at most (the faces and names beside the Props button); never
+  // anyone else
+  propsBy?: PropsGiver[];
   together?: string | null; // "with Diego, Nico": teammates who added it (077)
+  // the viewer's own post, when its time counted for their club this week
+  // (tracker.ts clubTimeLine): "+45m for Renegados FC this week"
+  clubLine?: string | null;
 };
 export type FeedCardView = OpenCardView | LockedCard;
 export type FeedView = {
@@ -833,19 +849,89 @@ export type FeedView = {
   faces: Face[];
   friendCount: number;
   friendsToday: number; // friends with anything logged today
-  cards: FeedCardView[];
+  cards: FeedCardView[]; // the Friends feed
+  // the Clubs feed (Nov 30 2026): clubmates' posts that are for clubs,
+  // each naming the club, and the viewer's own when it is for clubs
+  clubCards: FeedCardView[];
+  clubCount: number; // the clubs the viewer is in (not ended)
 };
 
-// The Friends tab: who trained today, and the last seven days of posts
-// from this player's friends and from the player. Only ever the viewer's
-// own friends: the ids come from their own pairs.
+// The viewer's clubmates: every current member of a club the viewer is in
+// (an ended club counts for nobody), never across a block either way. Each
+// is named with ONE club, the first in the viewer's own club order (the
+// order they joined). `clubs` is that order.
+export type Clubmates = {
+  ids: Set<string>;
+  clubOf: Map<string, string>; // profile id -> the club's name
+  clubs: { id: string; name: string }[];
+};
+
+export async function clubmatesOf(admin: Admin, profileId: string): Promise<Clubmates> {
+  const out: Clubmates = { ids: new Set(), clubOf: new Map(), clubs: [] };
+  const { data: mine } = await admin
+    .from("elite_tracker_club_members")
+    .select("club_id, joined_at")
+    .eq("profile_id", profileId)
+    .order("joined_at")
+    .order("club_id");
+  const order = ((mine as { club_id: string }[] | null) ?? []).map((r) => r.club_id);
+  if (order.length === 0) return out;
+  const [{ data: clubs }, { data: members }] = await Promise.all([
+    admin.from("elite_tracker_clubs").select("id, name, archived_at").in("id", order),
+    admin.from("elite_tracker_club_members").select("club_id, profile_id").in("club_id", order),
+  ]);
+  const live = new Map(
+    ((clubs as { id: string; name: string; archived_at: string | null }[] | null) ?? [])
+      .filter((c) => !c.archived_at)
+      .map((c) => [c.id, c.name] as const)
+  );
+  out.clubs = order.flatMap((id) => (live.has(id) ? [{ id, name: live.get(id)! }] : []));
+  const rank = new Map(out.clubs.map((c, i) => [c.id, i] as const));
+  const byPerson = new Map<string, string>(); // person -> their first shared club's id
+  for (const m of (members as { club_id: string; profile_id: string }[] | null) ?? []) {
+    if (m.profile_id === profileId || !rank.has(m.club_id)) continue;
+    const had = byPerson.get(m.profile_id);
+    if (had === undefined || rank.get(m.club_id)! < rank.get(had)!) byPerson.set(m.profile_id, m.club_id);
+  }
+  const blocks = await blocksWith(admin, profileId, [...byPerson.keys()]);
+  for (const [id, clubId] of byPerson) {
+    if (blockedEitherWay(blocks, profileId, id)) continue;
+    out.ids.add(id);
+    out.clubOf.set(id, live.get(clubId)!);
+  }
+  return out;
+}
+
+// The example account's clubmates, from its example clubs.
+function demoClubmates(me: { id: string; name: string }): Clubmates {
+  const out: Clubmates = { ids: new Set(), clubOf: new Map(), clubs: [] };
+  for (const c of demoMyClubs(me)) {
+    if (c.ended) continue;
+    out.clubs.push({ id: c.id, name: c.name });
+    for (const m of c.members) {
+      if (m.you || out.ids.has(m.id)) continue;
+      out.ids.add(m.id);
+      out.clubOf.set(m.id, c.name);
+    }
+  }
+  return out;
+}
+
+// The Friends tab: who trained today, and the last seven days of posts,
+// in two feeds: Friends (this player's friends, and the player) and Clubs
+// (this player's clubmates, and the player). Only ever the viewer's own
+// friends and clubmates: the ids come from their own pairs and their own
+// clubs, and what each post is for (its audience) decides which feed it
+// is in (tracker.ts inFeed, mayViewPhoto).
 export async function feedFor(viewer: Viewer, today: string): Promise<FeedView> {
   const me = { id: viewer.profile.id, name: shortName(viewer.profile.full_name) };
   const nowMs = Date.now();
   let friends: { id: string; name: string }[];
+  let mates: Clubmates;
+  let mateNames = new Map<string, string>();
   let rows: PostRow[];
   let reported: Set<string>;
-  let propsOf: (ids: string[]) => Promise<Map<string, { count: number; mine: boolean }>>;
+  let propsOf: (ids: string[]) => Promise<Map<string, { count: number; mine: boolean; by: string[] }>>;
   let sign: (paths: string[]) => Promise<Map<string, string>>;
   let starred = new Set<string>();
   let photos = new Map<string, string>();
@@ -856,52 +942,67 @@ export async function feedFor(viewer: Viewer, today: string): Promise<FeedView> 
     // plain files of the example
     const example = demoFriends();
     friends = example;
+    mates = demoClubmates(me);
     starred = new Set(example.filter((f) => f.starred).map((f) => f.id));
     for (const f of example) if (f.photo) photos.set(f.id, f.photo);
     const minePhoto = demoMyPhoto();
     if (minePhoto) photos.set(me.id, minePhoto);
-    const mine = new Set(friends.map((f) => f.id));
-    rows = demoPostRows(me.id, today, nowMs).filter((r) => r.profile_id === me.id || mine.has(r.profile_id));
+    const among = new Set([...friends.map((f) => f.id), ...mates.ids]);
+    rows = demoPostRows(me.id, today, nowMs).filter((r) => r.profile_id === me.id || among.has(r.profile_id));
     reported = new Set(readDemoState().reported ?? []);
-    propsOf = async () => demoProps();
+    propsOf = async () => demoProps(example.map((f) => f.id));
     sign = async (paths) => new Map(paths.map((p) => [p, p]));
   } else {
-    const ids = await friendIdsOf(admin, me.id);
-    const names = await namesOf(admin, ids);
+    const [ids, clubmates] = await Promise.all([friendIdsOf(admin, me.id), clubmatesOf(admin, me.id)]);
+    mates = clubmates;
+    const others = [...new Set([...ids, ...mates.ids])];
+    const names = await namesOf(admin, others);
     friends = ids.map((id) => ({ id, name: names.get(id) ?? "A teammate" }));
+    mateNames = names;
     [rows, reported] = await Promise.all([
-      entriesOf(admin, [me.id, ...ids], feedSince(today), today),
+      entriesOf(admin, [me.id, ...others], feedSince(today), today),
       reportedBy(admin, me.id),
     ]);
     propsOf = async (logIds) => {
-      const out = new Map<string, { count: number; mine: boolean }>();
+      const out = new Map<string, { count: number; mine: boolean; by: string[] }>();
       for (let i = 0; i < logIds.length; i += 200) {
         const { data } = await admin
           .from("elite_log_props")
-          .select("log_id, profile_id")
-          .in("log_id", logIds.slice(i, i + 200));
+          .select("log_id, profile_id, created_at")
+          .in("log_id", logIds.slice(i, i + 200))
+          .order("created_at", { ascending: false });
         for (const r of (data as { log_id: string; profile_id: string }[] | null) ?? []) {
-          const cur = out.get(r.log_id) ?? { count: 0, mine: false };
-          out.set(r.log_id, { count: cur.count + 1, mine: cur.mine || r.profile_id === me.id });
+          const cur = out.get(r.log_id) ?? { count: 0, mine: false, by: [] };
+          out.set(r.log_id, { count: cur.count + 1, mine: cur.mine || r.profile_id === me.id, by: [...cur.by, r.profile_id] });
         }
       }
       return out;
     };
     sign = (paths) => signPhotos(admin, paths);
-    [starred, photos] = await Promise.all([starredAmong(admin, [me.id, ...ids]), avatarsOf(admin, [me.id, ...ids])]);
+    [starred, photos] = await Promise.all([starredAmong(admin, [me.id, ...others]), avatarsOf(admin, [me.id, ...others])]);
   }
 
   const friendIds = new Set(friends.map((f) => f.id));
   const unlocked = postedPhotoToday(rows, me.id, today);
-  const photoViewer: PhotoViewer = { id: me.id, staff: false, friendIds, unlocked, reported };
-  const names = new Map<string, string>([[me.id, me.name], ...friends.map((f) => [f.id, f.name] as const)]);
+  const photoViewer: PhotoViewer = { id: me.id, staff: false, friendIds, clubmateIds: mates.ids, unlocked, reported };
+  const names = new Map<string, string>([
+    ...[...mateNames].filter(([id]) => mates.ids.has(id)),
+    [me.id, me.name],
+    ...friends.map((f) => [f.id, f.name] as const),
+  ]);
+  // the viewer's own posts in the Clubs feed name the viewer's first club
+  const firstClub = mates.clubs[0]?.name ?? null;
+  const clubOf = new Map(mates.clubOf);
+  if (firstClub) clubOf.set(me.id, firstClub);
   const cards = buildFeed({ rows, viewer: photoViewer, names, today });
+  const clubCards = buildFeed({ rows, viewer: photoViewer, names, today, feed: "clubs", clubOf });
 
-  const open = cards.filter((c): c is OpenCard => c.state === "open");
+  const open = [...cards, ...clubCards].filter((c): c is OpenCard => c.state === "open");
+  const openIds = [...new Set(open.map((c) => c.id))];
   const [urls, props, together] = await Promise.all([
-    sign(open.flatMap((c) => (c.startPhotoPath ? [c.photoPath, c.startPhotoPath] : [c.photoPath]))),
-    propsOf(open.map((c) => c.id)),
-    admin ? togetherOf(admin, open.map((c) => c.id)) : Promise.resolve(new Map<string, string[]>()),
+    sign([...new Set(open.flatMap((c) => (c.startPhotoPath ? [c.photoPath, c.startPhotoPath] : [c.photoPath])))]),
+    propsOf(openIds),
+    admin ? togetherOf(admin, openIds) : Promise.resolve(new Map<string, string[]>()),
   ]);
   // "with Diego, Nico": the teammates who added a post's time to their own
   // week. Named only when the viewer may see them (the viewer, their
@@ -914,6 +1015,32 @@ export async function feedFor(viewer: Viewer, today: string): Promise<FeedView> 
       ids.length - shown.length
     );
   };
+  const view = (c: (typeof cards)[number]): FeedCardView[] => {
+    if (c.state === "locked") return [{ ...c, photo: photos.get(c.ownerId) ?? null }];
+    const photoUrl = urls.get(c.photoPath);
+    if (!photoUrl) return []; // the photo could not be reached: no card
+    const { photoPath: _path, createdAt, startPhotoPath: start, ...rest } = c;
+    void _path;
+    const clubLine = clubTimeLine(c, firstClub, today);
+    return [
+      {
+        ...rest,
+        photoUrl,
+        startPhotoUrl: start ? urls.get(start) ?? null : null,
+        ago: timeSince({ day: c.day, createdAt }, nowMs, today),
+        props: props.get(c.id)?.count ?? 0,
+        propped: props.get(c.id)?.mine ?? false,
+        propsBy: (props.get(c.id)?.by ?? [])
+          .filter((x) => x !== me.id && (friendIds.has(x) || mates.ids.has(x)))
+          .slice(0, PROPS_FACES)
+          .map((x) => ({ id: x, first: firstNameOf(names.get(x) ?? "A teammate"), photo: photos.get(x) ?? null })),
+        together: withFor(c.id),
+        starred: starred.has(c.ownerId),
+        photo: photos.get(c.ownerId) ?? null,
+        ...(clubLine ? { clubLine } : {}),
+      },
+    ];
+  };
 
   const activeToday = new Set(rows.filter((r) => r.trained_on === today).map((r) => r.profile_id));
   return {
@@ -925,26 +1052,9 @@ export async function feedFor(viewer: Viewer, today: string): Promise<FeedView> 
     })),
     friendCount: friends.length,
     friendsToday: friends.filter((f) => activeToday.has(f.id)).length,
-    cards: cards.flatMap((c): FeedCardView[] => {
-      if (c.state === "locked") return [{ ...c, photo: photos.get(c.ownerId) ?? null }];
-      const photoUrl = urls.get(c.photoPath);
-      if (!photoUrl) return []; // the photo could not be reached: no card
-      const { photoPath: _path, createdAt, startPhotoPath: start, ...rest } = c;
-      void _path;
-      return [
-        {
-          ...rest,
-          photoUrl,
-          startPhotoUrl: start ? urls.get(start) ?? null : null,
-          ago: timeSince({ day: c.day, createdAt }, nowMs, today),
-          props: props.get(c.id)?.count ?? 0,
-          propped: props.get(c.id)?.mine ?? false,
-          together: withFor(c.id),
-          starred: starred.has(c.ownerId),
-          photo: photos.get(c.ownerId) ?? null,
-        },
-      ];
-    }),
+    cards: cards.flatMap(view),
+    clubCards: clubCards.flatMap(view),
+    clubCount: mates.clubs.length,
   };
 }
 
@@ -965,15 +1075,15 @@ async function togetherOf(admin: Admin, logIds: string[]): Promise<Map<string, s
 
 // One post, with what this viewer is to it, for the actions that act on
 // a single post (props, report). The post is only ever looked for among
-// the viewer's own entries and their friends'.
+// the viewer's own entries, their friends' and their clubmates'.
 export async function postForViewer(
   admin: Admin,
   profileId: string,
   logId: string,
   today: string
 ): Promise<{ post: PostRow; viewer: PhotoViewer } | null> {
-  const friendIds = await friendIdsOf(admin, profileId);
-  const among = [profileId, ...friendIds];
+  const [friendIds, mates] = await Promise.all([friendIdsOf(admin, profileId), clubmatesOf(admin, profileId)]);
+  const among = [...new Set([profileId, ...friendIds, ...mates.ids])];
   let post: PostRow | null = null;
   for (let i = 0; i < among.length && !post; i += 200) {
     const { data } = await admin
@@ -995,6 +1105,7 @@ export async function postForViewer(
       id: profileId,
       staff: false,
       friendIds: new Set(friendIds),
+      clubmateIds: mates.ids,
       unlocked: postedPhotoToday((mine.data as PostRow[] | null) ?? [], profileId, today),
       reported,
     },
@@ -1037,6 +1148,7 @@ export async function savePost(input: {
   minutes: number;
   kind: Kind;
   caption: string | null;
+  audience?: Audience; // who sees it (096); the column's default is "all"
   photo: Uint8Array;
   weekTarget: number | null; // the player's target right now, kept on the entry
 }): Promise<{ ok: true; id: string } | { ok: false; dayCap?: boolean }> {
@@ -1056,6 +1168,7 @@ export async function savePost(input: {
     kind: input.kind,
     photo_path: path,
     caption: input.caption,
+    audience: input.audience ?? DEFAULT_AUDIENCE,
     proof: TYPED, // a photo with a typed length: friends see it, no board counts it
     week_target: input.weekTarget || null,
   });
@@ -1076,6 +1189,7 @@ export async function attachSessionPhoto(input: {
   profileId: string;
   logId: string;
   caption: string | null;
+  audience?: Audience;
   photo: Uint8Array;
 }): Promise<"ok" | "missing" | "posted" | "error"> {
   const admin = createServiceClient();
@@ -1094,7 +1208,7 @@ export async function attachSessionPhoto(input: {
   if (up.error) return "error";
   const { data: changed, error } = await admin
     .from("elite_training_logs")
-    .update({ photo_path: path, caption: input.caption })
+    .update({ photo_path: path, caption: input.caption, audience: input.audience ?? DEFAULT_AUDIENCE })
     .eq("id", input.logId)
     .eq("profile_id", input.profileId)
     .is("photo_path", null)
@@ -1187,6 +1301,8 @@ export async function handOverClubsOf(admin: Admin, profileId: string): Promise<
       .update(next ? { captain_id: next } : { captain_id: null, archived_at: new Date().toISOString() })
       .eq("id", club.id)
       .eq("captain_id", profileId);
+    // nobody left: the club has ended, and its photo goes with it (094)
+    if (!next) await endClubPhoto(admin, club.id);
   }
 }
 
@@ -1217,12 +1333,13 @@ export async function newClub(input: {
   return null;
 }
 
-// Put a free account on a club and make it friends with every member
-// already on it (both ways, one stored pair each), skipping anyone a
-// block stands between. Never past either cap, never an ended club. NOT a
-// server action: called only by the sign-up route (the account it just
-// made), the confirm action and Start a club (the signed-in viewer), each
-// with an id it established for itself.
+// Put a free account on a club. JOINING MAKES NO FRIENDS (Coach Yinka,
+// Nov 30 2026): the new member sees the club's training in the Clubs feed
+// and can send any clubmate a friend request; no friendship is written
+// here, and none that exists is touched. Never past either cap, never an
+// ended club. NOT a server action: called only by the sign-up route (the
+// account it just made), the confirm action and Start a club (the
+// signed-in viewer), each with an id it established for itself.
 export async function joinClub(profileId: string, club: ClubRow): Promise<ClubJoin | "error"> {
   const admin = createServiceClient();
   if (!admin) return "error";
@@ -1250,21 +1367,6 @@ export async function joinClub(profileId: string, club: ClubRow): Promise<ClubJo
   if (after.length > CLUB_CAP && !after.slice(0, CLUB_CAP).some((m) => m.profile_id === profileId)) {
     await admin.from("elite_tracker_club_members").delete().eq("club_id", club.id).eq("profile_id", profileId);
     return "full";
-  }
-
-  const others = after.map((m) => m.profile_id).filter((id) => id !== profileId);
-  const blocks: Block[] = [];
-  for (let i = 0; i < others.length; i += 200) {
-    const some = others.slice(i, i + 200);
-    const [mine, theirs] = await Promise.all([
-      admin.from("elite_tracker_blocks").select("blocker, blocked").eq("blocker", profileId).in("blocked", some),
-      admin.from("elite_tracker_blocks").select("blocker, blocked").eq("blocked", profileId).in("blocker", some),
-    ]);
-    blocks.push(...((mine.data as Block[] | null) ?? []), ...((theirs.data as Block[] | null) ?? []));
-  }
-  const pairs = clubPairs(profileId, others, blocks);
-  if (pairs.length > 0) {
-    await admin.from("elite_tracker_friends").upsert(pairs, { onConflict: "a,b", ignoreDuplicates: true });
   }
   return "ok";
 }
@@ -1448,10 +1550,9 @@ export async function myClubsFor(viewer: Viewer, today: string): Promise<MyClub[
       entriesOf(admin, memberIds, shiftDay(today, -60), today),
     ]);
     const blockedIds = new Set(blocks.flatMap((b) => [b.blocker, b.blocked]).filter((x) => x !== me.id));
-    // a photo only for the viewer and for members who are friends right
-    // now (a friend taken off keeps the club, not the photo)
-    const friendNow = new Set(await friendIdsOf(admin, me.id));
-    const photos = await avatarsOf(admin, memberIds.filter((x) => x === me.id || (friendNow.has(x) && !blockedIds.has(x))));
+    // a photo for the viewer and every clubmate (mayViewAvatar: clubmates
+    // see each other's photo), never across a block
+    const photos = await avatarsOf(admin, memberIds.filter((x) => !blockedIds.has(x)));
     const minutes = new Map<string, number>();
     const lastDay = new Map<string, string>();
     for (const r of recent) {
@@ -1482,8 +1583,10 @@ export async function myClubsFor(viewer: Viewer, today: string): Promise<MyClub[
 }
 
 // One club's page: only for its members and coaches. The header photo is
-// the newest post from a member that the viewer may see (the feed's own
-// rules), else none; the rest is the roster and this week's numbers.
+// the club's own photo when its captain set one (094: a member of the club
+// or a coach, nobody else); otherwise the newest post from a member that
+// the viewer may see (the feed's own rules), else none. The rest is the
+// roster and this week's numbers.
 export type ClubPage = {
   club: MyClub;
   startedBy: string | null;
@@ -1547,24 +1650,32 @@ export async function clubPageFor(viewer: Viewer, clubId: string, today: string)
       }
     }
     if (!staff) {
+      // the newest post for clubs (Friends and clubs, or Clubs only) from
+      // a member; the roster already leaves out a blocked member
       const memberIds = club.members.map((m) => m.id);
-      const [friendIds, posts, reported] = await Promise.all([
-        friendIdsOf(admin, viewer.profile.id),
+      const [posts, reported] = await Promise.all([
         entriesOf(admin, [...new Set([viewer.profile.id, ...memberIds])], feedSince(today), today),
         reportedBy(admin, viewer.profile.id),
       ]);
       const photoViewer: PhotoViewer = {
         id: viewer.profile.id,
         staff: false,
-        friendIds: new Set(friendIds),
+        friendIds: new Set(),
+        clubmateIds: new Set(memberIds.filter((x) => x !== viewer.profile.id)),
         unlocked: postedPhotoToday(posts, viewer.profile.id, today),
         reported,
       };
       const latest = posts
-        .filter((p) => memberIds.includes(p.profile_id) && mayViewPhoto(p, photoViewer, today))
+        .filter((p) => memberIds.includes(p.profile_id) && inFeed(p, photoViewer, "clubs") && mayViewPhoto(p, photoViewer, today))
         .sort((x: PostRow, y: PostRow) => y.created_at.localeCompare(x.created_at))[0];
       if (latest?.photo_path) heroUrl = (await signPhotos(admin, [latest.photo_path])).get(latest.photo_path) ?? null;
     }
+    // the club's own photo leads when there is one: for a member (the
+    // membership is read again inside clubOwnPhotosFor), or for a coach
+    const own = staff
+      ? (await clubPhotosForCoach(admin, [clubId])).get(clubId)
+      : (await clubOwnPhotosFor(admin, viewer.profile.id, [clubId])).urls.get(clubId);
+    if (own) heroUrl = own;
   }
 
   const weekTotal = club.members.reduce((s, m) => s + (m.minutes ?? 0), 0);
@@ -1637,10 +1748,13 @@ export async function profileFor(viewer: Viewer, targetId: string, today: string
 
   const admin = createServiceClient();
   if (!admin) return null;
-  const friendIdList = staff ? [] : await friendIdsOf(admin, meId);
+  const [friendIdList, mates] = staff
+    ? [[] as string[], null]
+    : await Promise.all([friendIdsOf(admin, meId), clubmatesOf(admin, meId)]);
   const friendIds = new Set(friendIdList);
+  const clubmateIds = mates?.ids ?? new Set<string>();
   const blocks = you || staff ? [] : await blocksBetween(admin, meId, targetId);
-  if (!mayViewProfile({ viewerId: meId, staff, targetId, friendIds: you ? new Set() : friendIds, blocks })) return null;
+  if (!mayViewProfile({ viewerId: meId, staff, targetId, friendIds: you ? new Set() : friendIds, clubmateIds, blocks })) return null;
   const tracker = await getTracker(targetId);
   if (!tracker) return null;
 
@@ -1671,6 +1785,7 @@ export async function profileFor(viewer: Viewer, targetId: string, today: string
     id: meId,
     staff,
     friendIds,
+    clubmateIds,
     unlocked: postedPhotoToday((mineToday.data as PostRow[] | null) ?? [], meId, today),
     reported,
   };

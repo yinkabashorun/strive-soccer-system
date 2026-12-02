@@ -5,7 +5,7 @@ import { unlockDueWeeks } from "@/lib/elite/unlock";
 import { sendTrainingReminders } from "@/lib/elite/reminders-server";
 import { runClubMatchups } from "@/lib/elite/club-matchups-server";
 import { noticeClubChamps } from "@/lib/elite/free-notices-server";
-import { endDuePasses } from "@/lib/elite/squad-pass-server";
+import { endDuePasses, remindSquadRounds } from "@/lib/elite/squad-pass-server";
 import { isSundayEveNY, nyHour, nyToday } from "@/lib/elite/time";
 
 export const runtime = "nodejs";
@@ -71,6 +71,9 @@ export async function GET(req: Request) {
   // Earned months of Strive Pro whose time is up are closed (086): the
   // account is a free account again, nothing of its own is lost.
   await endDuePasses().catch(() => ({ ended: 0 }));
+  // A player whose 5 days are running short of five friends hears it, at
+  // most twice a round (097; nothing is sent until that is applied).
+  await remindSquadRounds().catch(() => ({ sent: 0 }));
 
   // The weekly club matchup: its own step, run last, never throwing. Then
   // CHAMPS OF THE WEEK: on Monday evening (5 to 9 PM New York) the players

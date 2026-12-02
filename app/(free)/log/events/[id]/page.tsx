@@ -5,7 +5,7 @@ import { trackerFor } from "@/lib/elite/tracker-server";
 import { entryFor } from "@/lib/elite/club-teams-server";
 import { FREE_WEEK } from "@/lib/elite/tracker";
 
-export const metadata = { title: "Enter the event · Strive Elite" };
+export const metadata = { title: "Enter the event · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // One club's entry in one Strive event (the mock, screen 15): who's

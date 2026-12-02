@@ -4,10 +4,14 @@ import type {
   AppCourse,
   AppCourseList,
   AppCourseStep,
+  AppBankDrill,
   AppDrill,
+  AppDrillBank,
   AppExtra,
   AppFeedCard,
   AppFreeFeed,
+  AppOpenCard,
+  AppFriends,
   AppFreePlan,
   AppFreeWeek,
   AppFreeYou,
@@ -18,13 +22,16 @@ import type {
   AppYou,
 } from "@shared/app-contract";
 import { lessonBlocks } from "@shared/app-courses";
-import type { FreeStage } from "@shared/free-intake";
+import type { FreeAnswers, FreeStage } from "@shared/free-intake";
+import { answerSections, isAnswerStep, stepSavable, withStep, type MyAnswers } from "@shared/my-answers";
+import { emptyAnswers } from "@shared/quiz";
 import { auraLabel, friendsBoard, type Face } from "@shared/tracker";
 import { MEDIA_BASE } from "@/config";
 import { fixtureClubs } from "./fixtures-clubs";
-import { buildSquad } from "@shared/squad-pass";
+import { buildSquad, countdownLine } from "@shared/squad-pass";
+import { fmtWhen } from "@shared/film-room";
 import { firstDays } from "@shared/first-days";
-import type { AppInbox } from "@shared/app-contract";
+import type { AppAffiliate, AppInbox } from "@shared/app-contract";
 import type { NoticePrefs } from "@shared/notice-prefs";
 import { buildNoticePrefs, withTopic } from "@shared/notice-prefs";
 import { earnedNotice, newWeekNotice, welcomeNotice, type NoticeTopic } from "@shared/notices";
@@ -37,7 +44,7 @@ import { clubRequestSentLine } from "@shared/tracker";
 import type { AppDoorAnswer, AppEmailAnswer } from "@shared/app-contract";
 import { CONFIRM_COPY, cleanCode, cleanEmail } from "@shared/email-confirm";
 import { clubAskLine, friendRequestLine, requestSentLine } from "@shared/tracker";
-import { ADD_ALREADY, ADD_NOT_FOUND, ADD_SELF, usernameToFind, type FriendAddAnswer } from "@shared/friend-add";
+
 import { INVITE_NOT_ONE, inviteFromParams, type AppInvite } from "@shared/friend-link";
 
 // The example player the screens are drawn with for review screenshots
@@ -79,7 +86,7 @@ import { INVITE_NOT_ONE, inviteFromParams, type AppInvite } from "@shared/friend
 // email yet (093): it opens on the confirm-email screen, where 123456 is
 // the right code and anything else is wrong, then goes on to the @username
 // and photo like any new free account.
-export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm"] as const;
+export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour"] as const;
 export const FIXTURE_EMAIL_CODE = "123456";
 
 function chosenState(): string {
@@ -130,6 +137,11 @@ type Live = {
   // the code from the email is still owed (093), and where it was sent
   emailDue?: boolean;
   email?: string;
+  // "alone": a free account with no friends yet, the way a new player starts
+  // (build 13: the real feed hid the player's own post in this state)
+  alone?: boolean;
+  // the first-run tour shows (src/FreeTour.tsx)
+  tour?: boolean;
 };
 let live: Live | null = null;
 const watchers = new Set<() => void>();
@@ -137,7 +149,7 @@ const watchers = new Set<() => void>();
 function now(): Live {
   if (!live) {
     const s = chosenState();
-    const free = s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm";
+    const free = s === "alone" || s === "tour" || s === "clubstour" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm";
     live = {
       signedIn: s !== "signedout",
       free,
@@ -149,6 +161,8 @@ function now(): Live {
       posted: false,
       later: s === "free_later",
       emailDue: s === "confirm",
+      alone: s === "alone" || s === "tour",
+      tour: s === "tour",
     };
   }
   return live;
@@ -163,14 +177,28 @@ export function onFixtureChange(fn: () => void): () => void {
   return () => void watchers.delete(fn);
 }
 
+// The example build shows the first-run tour only where the run asked for
+// it (?state=tour) or after joining, so every other picture is unchanged.
+export function fixtureTour(): boolean {
+  return now().tour === true;
+}
+
+// The first look at Clubs shows only where the run asked for it
+// (?state=clubstour), a free player with friends and clubs.
+export function fixtureClubsTour(): boolean {
+  return chosenState() === "clubstour";
+}
+
 export function fixtureSignedIn(): boolean {
   return now().signedIn;
 }
 
-// "Create my account" on the join screens: a new free account, at the quiz,
-// that still owes its @username and its photo.
+// "Create my account" on the join screens: a new free account, straight into
+// the free app (Dec 1 2026), that still owes its @username and its photo,
+// with the tour to come (the example friends stay, so the pictures after a
+// first post show a feed).
 export function fixtureJoin(): void {
-  live = { signedIn: true, free: true, train: false, ended: false, stage: "quiz", owed: ["username", "photo"], username: null, posted: false, later: false };
+  live = { signedIn: true, free: true, train: false, ended: false, stage: "ready", owed: ["username", "photo"], username: null, posted: false, later: false, tour: true };
   moved();
 }
 
@@ -355,6 +383,131 @@ export const FIXTURE_EXTRA: AppExtra = {
   warmUpMinutes: 4,
   finisherMinutes: 0,
   error: null,
+};
+
+// The drill bank: part of the real bank, its names, sets, words and clips
+// as the coach wrote them, a few cut short (elite_drills, read Nov 30
+// 2026). The example
+// member trains with a wall in open space, so every drill fits them; the
+// course drills and the warm-ups are not trained on their own, and say so.
+function bankRow(
+  id: string,
+  area: string,
+  title: string,
+  file: string,
+  minutes: number,
+  reps: string,
+  how: string,
+  cues: string,
+  level: AppBankDrill["level"],
+  tags: string[],
+  more: Partial<AppBankDrill> = {}
+): AppBankDrill {
+  return {
+    id,
+    title,
+    area,
+    minutes,
+    reps,
+    how,
+    cues,
+    harder: null,
+    level,
+    tags,
+    poster: m(`/drills/posters/${file}.jpg`),
+    video: m(`/drills/${file}.mp4`),
+    fits: true,
+    trainable: true,
+    why: null,
+    doneBefore: false,
+    ...more,
+  };
+}
+
+const COURSE_WHY = "This one belongs to a course. Work through it there, in Courses.";
+const WARMUP_WHY = "Every session starts with a warm-up like this one.";
+const FEW = ["Few yards"];
+
+export const FIXTURE_DRILL_BANK: AppDrillBank = {
+  groups: [
+    {
+      key: "ball_mastery",
+      label: "Ball mastery",
+      drills: [
+        bankRow("b-bm1", "ball_mastery", "2 touch ball mastery variation 1", "two-touch-ball-mastery-v1", 5, "3 x 1 min, rest 30 sec", "Two cones a foot apart, ball between them. Two touches with the inside of one foot, then the other foot takes over, two touches back. Stay on your toes and keep the ball inside the cones the whole time.", "Light on your toes, soft touches, eyes up once the rhythm is there", 1, FEW, { doneBefore: true }),
+        bankRow("b-bm2", "ball_mastery", "Figure-8 dribble", "figure-8-dribble", 9, "6 x 45 sec on, 45 sec off", "Two cones two yards apart. Tight figure-8 through them, close touches both feet.", "Ball glued to the foot, head up on the straights", 1, FEW),
+        bankRow("b-bm3", "ball_mastery", "2 touch ball mastery variation 2", "two-touch-ball-mastery-v2", 5, "3 x 1 min, rest 30 sec", "Same two cones a foot apart, ball between them. Two touches then a step across the ball, switch feet and repeat the other way. Faster rhythm than variation 1.", "Quick feet, the ball never leaves the gate, head up", 2, FEW),
+        bankRow("b-bm4", "ball_mastery", "L turn, roll, touch", "l-turn-roll-touch", 5, "3 x 1 min, rest 30 sec", "Ball at your feet, no cones. Pull the ball back and push it out to the side for the L turn, sole roll it across to the other foot, one touch to set it, then repeat the other way. Both feet, same speed.", "Sharp L, smooth roll, one clean touch to reset", 2, FEW, { doneBefore: true }),
+        bankRow("b-bm5", "ball_mastery", "Push pull, fake roll, roll across", "push-pull-fake-roll", 5, "3 x 1 min, rest 30 sec", "Two cones two feet apart. Push pull at the first cone, sell the fake roll, then roll the ball across to the other cone and repeat the sequence the other way.", "Sell the fake with your whole body, stay low, no dead touches between moves", 3, FEW),
+        bankRow("b-bm6", "ball_mastery", "One touch, catch", "juggling-one-touch-catch", 5, "3 x 10 reps, rest 30 sec", "Ball in your hands. Drop it, one touch, catch it at your chest. Repeat. Standing in one spot.", "Toe up, ankle locked, hit the middle of the ball. Catch at your chest without reaching.", 1, FEW, { trainable: false, why: COURSE_WHY }),
+      ],
+    },
+    {
+      key: "weak_foot",
+      label: "Weak foot",
+      drills: [
+        bankRow("b-wf1", "weak_foot", "Weak foot tap, pull, push", "weak-foot-tap-pull-push", 5, "3 x 1 min, rest 30 sec", "Ball at your feet, weak foot only. Tap the ball with the inside, pull it back with the sole, push it forward with the laces, then straight into the next rep. Stay in one spot.", "Weak foot only, soft tap, firm push, same rhythm every rep", 1, FEW),
+        bankRow("b-wf2", "weak_foot", "Weak foot pop and settle", "weak-foot-pop-and-settle", 5, "3 x 10 reps, rest 30 sec", "Ball at your feet. Pop it up with the weak foot, let it drop, and settle it dead on the ground with the same foot. Reset and go again.", "Clean pop, soft cushion, ball dead at your feet before the next one", 1, FEW),
+        bankRow("b-wf3", "weak_foot", "Weak foot outside pull, inside pull", "weak-foot-outside-pull-inside-pull", 5, "3 x 1 min, rest 30 sec", "Ball at your feet, weak foot only. Pull the ball across with the outside of the foot, then pull it back the other way with the inside, sole to ball each time. Stay in one spot.", "Weak foot only, ball under control both directions, head up on the last 15", 2, FEW),
+        bankRow("b-wf4", "weak_foot", "Weak foot pop and juggle", "weak-foot-pop-and-juggle", 5, "3 x 1 min, rest 30 sec", "Ball at your feet. Pop it up with the weak foot and keep it up, weak foot only, as many as you can. When it drops, reset and go again.", "Weak foot only, knee soft, ball below the waist, count your best run", 2, FEW, { doneBefore: true }),
+        bankRow("b-wf5", "weak_foot", "Wall pass, touch, stepover", "wall-pass-touch-stepover", 6, "3 x 90 sec, rest 30 sec", "Cone a few feet in front of a wall. Pass into the wall, take a touch off the return, hit a stepover, then touch across to the other side of the cone and pass again.", "Firm pass, clean first touch, sell the stepover before the touch across", 2, ["Wall"]),
+        bankRow("b-wf6", "weak_foot", "Wall pass, touch behind the leg", "wall-pass-behind-the-leg", 6, "3 x 90 sec, rest 30 sec", "Cone a few feet in front of a wall. Pass into the wall, then take the return touch behind your standing leg to the other side of the cone and pass again. Work both feet.", "Firm pass, disguise the touch, stay on your toes through the switch", 3, ["Wall"]),
+      ],
+    },
+    {
+      key: "one_v_one",
+      label: "1v1 moves",
+      drills: [
+        bankRow("b-1v1", "one_v_one", "Neymar Feint", "neymar-feint", 9, "3 x 12 each side, rest 45 sec", "Open space or a single cone as the defender. Dribble forward, stop abruptly, and drop your shoulder in the opposite direction. Explode forward past the defender.", "Sell the fake, drop shoulder, explode out", 1, FEW),
+        bankRow("b-1v2", "one_v_one", "Maradona", "maradona", 9, "3 x 12 each side, rest 45 sec", "One cone as the defender. Dribble in, stop the ball with one sole, spin 180 over it, drag it away with the other sole and accelerate out.", "Stay low through the spin, body between ball and defender, exit at speed", 2, FEW),
+        bankRow("b-1v3", "one_v_one", "Elastico", "elastico", 9, "3 x 12 each side, rest 45 sec", "One cone as the defender. Push the outside of your foot into the ball, then snap it back inside in one fluid touch and go past.", "One motion, sell the outside push, snap inside late", 3, FEW),
+      ],
+    },
+    {
+      key: "passing",
+      label: "Passing",
+      drills: [
+        bankRow("b-ps1", "passing", "Two touch passing", "two-touch-passing", 6, "3 x 90 sec, rest 30 sec", "One cone a few feet from a wall. Pass into the wall with the inside of your foot, take one touch across to the other side of the cone, and pass again with the other foot.", "Inside of the foot, firm and flat, touch across with purpose, never a dead touch", 1, ["Wall"], { doneBefore: true }),
+        bankRow("b-ps2", "passing", "3 cone turning drill", "triangle-turning", 6, "3 x 90 sec, rest 30 sec", "Three cones in a triangle a few feet from a wall, one back cone and two front cones. Pass into the wall from in front of the back cone, take an inside touch around one of the front cones, lap around it and pass again.", "Sharp turn around the cone, ball tight through the lap, firm pass every time", 2, ["Wall"], { doneBefore: true }),
+        bankRow("b-ps3", "passing", "Pass, touch past, Cruyff turn", "pass-cruyff-turn", 6, "3 x 90 sec, rest 30 sec", "Two cones 3 to 5 feet apart, a few feet from a wall. Pass through the gap into the wall, take the return touch past one cone with the inside of your foot, Cruyff turn back into the space, and pass again.", "Sell the Cruyff, turn tight behind the standing leg, firm pass out of the turn", 3, ["Wall"]),
+      ],
+    },
+    {
+      key: "scanning",
+      label: "Scanning",
+      drills: [
+        bankRow("b-sc1", "scanning", "Freestyle dribbling with head up", "freestyle-dribbling-head-up", 8, "4 x 45 sec on, 30 sec off", "Ball at your feet in open space. Dribble freely, mixing touches and moves, and lift your eyes off the ball before every change of direction. Pick a spot ahead, look at it, then move.", "Eyes up before every turn, soft touches, say what you see out loud", 2, []),
+        bankRow("b-sc2", "scanning", "Juggling and scanning", "juggling-and-scanning", 8, "4 x 45 sec on, 30 sec off", "Juggle the ball and shoulder-check both ways between touches without losing it. Start with one check every few touches, then every touch.", "Check both shoulders, keep the ball below the waist, head back to the ball before it drops", 2, FEW),
+      ],
+    },
+    {
+      key: "speed",
+      label: "Speed",
+      drills: [
+        bankRow("b-sp1", "speed", "Kneel and drive", "speed-kneel-and-drive", 5, "4 each side, walk back between each", "Start on one knee at the cone, back knee down, front foot flat. Drive out of the kneel straight into a sprint. Both sides.", "Push the ground away with the front foot. Stay low for the first three steps. The arms drive the legs.", 1, [], { trainable: false, why: COURSE_WHY }),
+        bankRow("b-sp2", "speed", "The cross", "speed-the-cross", 5, "4 rounds, full rest between each", "Five cones in a cross, one in the middle. Start on the middle cone. Sprint to the top cone and backpedal to the middle. Shuffle to each side cone and back. Backpedal to the bottom cone and sprint back.", "Face the same way the whole time. Low in every shuffle, feet never cross. Touch the middle cone every time.", 3, [], { trainable: false, why: COURSE_WHY }),
+      ],
+    },
+    {
+      key: "strength",
+      label: "Strength",
+      drills: [
+        bankRow("b-st1", "strength", "Front plank", "strength-front-plank", 5, "3 x 30 sec", "Forearms and toes, straight line from head to heels. Hold.", "Squeeze glutes, don't let the hips sag", null, FEW),
+        bankRow("b-st2", "strength", "V-ups", "strength-v-ups", 5, "3 x 10, rest 30 sec", "On your back, arms overhead, legs straight. Fold up so the hands and feet meet above the hips, lower back down with control.", "Legs straight, reach for the feet, control the way down", null, FEW),
+        bankRow("b-st3", "strength", "Single leg bridge", "strength-single-leg-bridge", 5, "3 x 8 each side", "On your back, one foot planted, the other knee pulled toward the chest. Drive the hips up through the planted heel, then lower.", "Hips level, no twisting", null, FEW),
+      ],
+    },
+    {
+      key: "warm_ups",
+      label: "Warm-ups",
+      drills: [
+        bankRow("b-wu1", "warm_ups", "Pogo jumps", "plyo-pogo-jumps", 4, "3 x 15", "Feet hip width, hands relaxed. Jump as high as you can using only a slight knee bend, the bounce comes from your ankles and calves. Land and leave the ground again instantly.", "Minimal knee bend, get tall, spring off the floor like it's hot", null, FEW, { trainable: false, why: WARMUP_WHY }),
+        bankRow("b-wu2", "warm_ups", "Broad jumps", "plyo-broad-jumps", 4, "3 x 5", "Feet shoulder width. Sink into a squat, swing your arms back, then explode forward and jump as far as you can. Stick the landing in a squat, hold for one second, reset, and go again.", "Big arm swing, jump out not up, stick every landing quiet", null, FEW, { trainable: false, why: WARMUP_WHY }),
+        bankRow("b-wu3", "warm_ups", "Lateral hops over object", "plyo-lateral-hops", 4, "3 x 20 seconds", "Put a ball, shoe, or cone on the floor. On both feet, hop side to side over it without stopping between reps. Stay on the balls of your feet.", "Quick off the floor, knees soft, eyes up not down", null, FEW, { trainable: false, why: WARMUP_WHY }),
+      ],
+    },
+  ],
+  bookends: { skill: "We add a warm-up first.", strength: "We add a warm-up first." },
 };
 
 // The Courses library: four of the real courses, cut short. The drills,
@@ -573,6 +726,21 @@ const FRIENDS = [
   { id: "f-nico", name: "Nico A.", first: "Nico", initials: "NA", photo: m("/drills/posters/two-touch-ball-mastery-v1.jpg"), minutes: 150, today: 45 },
   { id: "f-jalen", name: "Jalen T.", first: "Jalen", initials: "JT", photo: m("/drills/posters/speed-kneel-and-drive.jpg"), minutes: 90, today: 0 },
 ] as const;
+// A CLUBMATE WHO IS NOT A FRIEND (joining a club makes no friends, Nov 30
+// 2026): Kai trains with Marcus at Renegados FC, so his posts are in the
+// Clubs feed, and he is never found by the search for friends.
+const KAI = { id: "f-kai", name: "Kai M.", first: "Kai", initials: "KM", photo: m("/drills/posters/plyo-broad-jumps.jpg") } as const;
+// Marcus's clubs in his own order: Renegados FC first (fixtures-clubs.ts)
+const FIRST_CLUB = "Renegados FC";
+
+// Search your friends: Marcus's three friends, and nobody else.
+function fixtureFriends(): AppFriends {
+  const l = now();
+  if (l.alone) return { friends: [] };
+  return {
+    friends: FRIENDS.map((f) => ({ id: f.id, name: f.name, initials: f.initials, username: `${f.first.toLowerCase()}.${f.name.slice(-2, -1).toLowerCase()}`, photo: f.photo })),
+  };
+}
 const MY_WEEK_MINUTES = 120;
 const POST_MINUTES = 45;
 const TARGET = 240;
@@ -597,7 +765,8 @@ export const FIXTURE_OFFER: Omit<AppOffer, "later"> = {
 
 function fixtureFeed(): AppFreeFeed {
   const l = now();
-  const open = (id: string, f: (typeof FRIENDS)[number], day: string, ago: string, minutes: number, file: string, caption: string | null, props: number): AppFeedCard => ({
+  type Who = { id: string; name: string; first: string; initials: string; photo: string };
+  const open = (id: string, f: Who, day: string, ago: string, minutes: number, file: string, caption: string | null, props: number): AppOpenCard => ({
     state: "open",
     id,
     ownerId: f.id,
@@ -613,6 +782,10 @@ function fixtureFeed(): AppFreeFeed {
     ago,
     props,
     propped: false,
+    // the friends who gave props: the other example friends, newest first
+    propsBy: FRIENDS.filter((x) => x.id !== f.id)
+      .slice(0, Math.min(props, 2))
+      .map((x) => ({ id: x.id, first: x.first, photo: x.photo })),
     together: null,
     starred: false,
     photo: f.photo,
@@ -620,24 +793,53 @@ function fixtureFeed(): AppFreeFeed {
     timed: true,
     startPhotoUrl: m("/drills/posters/two-touch-ball-mastery-v1.jpg"),
   });
+  // the player's own post: in both feeds (it is for friends and clubs), its
+  // time counted for his first club this week (tracker.ts clubTimeLine)
+  const mine: AppOpenCard = {
+    state: "open", id: "p-me", ownerId: "me", mine: true, name: "You", first: "You", initials: "MB", kind: "training", minutes: POST_MINUTES,
+    caption: "Weak foot only.", day: "2026-11-24", photoUrl: m("/drills/posters/weak-foot-tap-pull-push.jpg"), ago: "Just now", props: 0, propped: false, together: null, starred: false, photo: ME_PHOTO,
+    timed: true, startPhotoUrl: m("/drills/posters/weak-foot-outside-pull-inside-pull.jpg"), audience: "all",
+    ...(l.alone ? {} : { clubLine: `+${POST_MINUTES}m for ${FIRST_CLUB} this week` }),
+  };
   const today: AppFeedCard[] = l.posted
     ? [
-        {
-          state: "open", id: "p-me", ownerId: "me", mine: true, name: "You", first: "You", initials: "MB", kind: "training", minutes: POST_MINUTES,
-          caption: "Weak foot only.", day: "2026-11-24", photoUrl: m("/drills/posters/weak-foot-tap-pull-push.jpg"), ago: "Just now", props: 0, propped: false, together: null, starred: false, photo: ME_PHOTO,
-          timed: true, startPhotoUrl: m("/drills/posters/weak-foot-outside-pull-inside-pull.jpg"),
-        },
-        open("p-diego", FRIENDS[0], "2026-11-24", "42 min ago", 75, "wall-pass-touch-stepover", "Wall work before school.", 2),
+        mine,
+        open("p-diego", FRIENDS[0], "2026-11-24", "42 min ago", 75, "wall-pass-touch-stepover", "Wall work before school.", 5),
         open("p-nico", FRIENDS[1], "2026-11-24", "2h ago", 45, "l-turn-roll-touch", null, 1),
       ]
     : [
-        { state: "locked", id: "p-diego", ownerId: FRIENDS[0].id, photo: FRIENDS[0].photo, first: "Diego", initials: "DR", kind: "training", minutes: 75, timed: true },
-        { state: "locked", id: "p-nico", ownerId: FRIENDS[1].id, photo: FRIENDS[1].photo, first: "Nico", initials: "NA", kind: "training", minutes: 45, timed: true },
+        // friends' posts are open before you post (the lock is gone, Nov 30 2026)
+        open("p-diego", FRIENDS[0], "2026-11-24", "42 min ago", 75, "wall-pass-touch-stepover", "Wall work before school.", 5),
+        open("p-nico", FRIENDS[1], "2026-11-24", "2h ago", 45, "l-turn-roll-touch", null, 1),
       ];
   const faces: Face[] = [
     { id: "me", first: "You", initials: "MB", you: true, active: l.posted, starred: false, photo: ME_PHOTO },
     ...FRIENDS.map((f) => ({ id: f.id, first: f.first, initials: f.initials, you: false, active: f.today > 0, starred: false, photo: f.photo })),
   ];
+  // no friends yet: the player's own post, and the invite to bring a teammate
+  if (l.alone) {
+    const mineOnly = today.filter((c) => c.state === "open" && c.mine);
+    const weekMinutes = l.posted ? POST_MINUTES : 0;
+    return {
+      date: "Tuesday, Nov 24",
+      unlocked: l.posted,
+      faces: [faces[0]],
+      friendCount: 0,
+      friendsToday: 0,
+      cards: mineOnly,
+      // no club yet either: the Clubs feed says where clubs are
+      clubCards: [],
+      clubCount: 0,
+      requests: [],
+      week: { minutes: weekMinutes, target: TARGET, percent: Math.round((weekMinutes / TARGET) * 100) },
+      invite: "https://thestriveapp.com/join?ref=EXAMPLE2",
+      inviteText: INVITE_TEXT,
+      firstDays: firstDays({ joinedAt: new Date(Date.now() - 86_400_000).toISOString(), posted: l.posted, friends: 0, clubs: 0, gaveProps: false }, Date.now()),
+      squad: buildSquad({ trained: [], joined: [], passes: [], runningUntil: null }),
+      // a new account nobody has brought in yet: "Got a code from a friend?"
+      askCode: true,
+    };
+  }
   const minutes = MY_WEEK_MINUTES + (l.posted ? POST_MINUTES : 0);
   return {
     date: "Tuesday, Nov 24",
@@ -650,19 +852,34 @@ function fixtureFeed(): AppFreeFeed {
       open("p-jalen-y", FRIENDS[2], "2026-11-23", "Yesterday", 60, "speed-zigzag-sprint", "Sprints at the park.", 3),
       open("p-diego-y", FRIENDS[0], "2026-11-23", "Yesterday", 60, "juggling-thighs-high", null, 1),
     ],
+    // THE CLUBS FEED: clubmates' posts, each saying the club (Kai is not a
+    // friend; Diego is both, and his post is for friends and clubs)
+    clubCards: [
+      ...(l.posted ? [{ ...mine, club: FIRST_CLUB }] : []),
+      { ...open("p-kai", KAI, "2026-11-24", "18 min ago", 50, "speed-the-cross", "Cone work after school.", 2), club: FIRST_CLUB },
+      { ...open("p-diego", FRIENDS[0], "2026-11-24", "42 min ago", 75, "wall-pass-touch-stepover", "Wall work before school.", 5), club: FIRST_CLUB },
+      { ...open("p-kai-y", KAI, "2026-11-23", "Yesterday", 35, "plyo-lateral-hops", null, 0), club: FIRST_CLUB },
+    ],
+    clubCount: 3,
     requests: l.posted ? [] : [{ id: "r-kai", name: "Kai M.", initials: "KM" }],
     week: { minutes, target: TARGET, percent: Math.round((minutes / TARGET) * 100) },
     invite: "https://thestriveapp.com/join?ref=EXAMPLE2",
     inviteText: INVITE_TEXT,
     // the first-days list: posted and on a club, friends and props still open
     firstDays: firstDays({ joinedAt: new Date(Date.now() - 2 * 86_400_000).toISOString(), posted: true, friends: 1, clubs: 1, gaveProps: false }, Date.now()),
-    // bring your squad: one teammate trained, one joined and has not posted
-    squad: buildSquad({
-      trained: [{ id: "t1", name: "Diego R." }],
-      joined: [{ id: "t2", name: "Kai M." }],
-      passes: [],
-      runningUntil: null,
-    }),
+    // bring your squad: one friend trained 2 days 20 hours ago, so the
+    // 5 days have 2 days 4 hours left; one joined and has not posted
+    squad: (() => {
+      const endsAt = new Date(Date.now() + (2 * 24 + 4) * 3_600_000 + 60_000).toISOString();
+      return buildSquad({
+        trained: [{ id: "t1", name: "Diego R." }],
+        joined: [{ id: "t2", name: "Kai M." }],
+        passes: [],
+        runningUntil: null,
+        endsAt,
+        endsWords: fmtWhen(endsAt),
+      });
+    })(),
   };
 }
 
@@ -691,8 +908,8 @@ function fixtureFreeWeek(): AppFreeWeek {
       today: index === 1,
       minutes: index === 0 ? MY_WEEK_MINUTES : index === 1 && l.posted ? POST_MINUTES : 0,
     })),
-    todayLine: l.posted ? { strong: "Trained today.", rest: "Next up: Thursday, about 1h." } : { strong: "Today is a training day.", rest: "About 1h." },
-    splitLine: "4 days. About 1h a day.",
+    todayLine: l.posted ? { strong: "Trained today.", rest: "Next up: Thursday." } : { strong: "Today is a training day.", rest: "" },
+    splitLine: "4 days a week.",
     gymLine: "Gym this week: 30m",
     entries: [
       ...(l.posted ? [{ id: "e-today", day: "2026-11-24", label: "Tue, Nov 24", minutes: POST_MINUTES, kind: "training" as const, photo: true }] : []),
@@ -701,13 +918,17 @@ function fixtureFreeWeek(): AppFreeWeek {
       { id: "e-gym", day: "2026-11-23", label: "Mon, Nov 23", minutes: 30, kind: "gym" as const, photo: false, timed: false },
     ],
     board: friendsBoard(
-      [{ id: "me", name: "Marcus B.", minutes, photo: ME_PHOTO }, ...FRIENDS.map((f) => ({ id: f.id, name: f.name, minutes: f.minutes, photo: f.photo }))],
+      [{ id: "me", name: "Marcus B.", minutes, photo: ME_PHOTO }, ...(l.alone ? [] : FRIENDS.map((f) => ({ id: f.id, name: f.name, minutes: f.minutes, photo: f.photo })))],
       "me"
     ),
     invite: "https://thestriveapp.com/join?ref=EXAMPLE2",
     inviteText: INVITE_TEXT,
     // came in by the door: nothing rated yet, so the card asks for the quiz
-    upgrade: l.later ? { area: null, sessions: 0, quiz: true } : { area: "Weak foot", sessions: 4 },
+    upgrade: {
+      ...(l.later || l.stage !== "ready" || l.alone ? { area: null, sessions: 0, quiz: true } : { area: "Weak foot", sessions: 4 }),
+      ...(affiliateNow() ? { price: "$26.10 a month", affiliate: affiliateNow()! } : { price: "$29 a month", codeBox: true }),
+      parent: { label: "Send to a parent", text: "Can you look at this for me? https://thestriveapp.com/pro/for/EXAMPLE" },
+    },
     // the Monday moment ("recap": the free account on a Monday), said by the
     // same rule the server uses; every other example member has no card
     recap: chosenState() !== "recap" ? null : weekRecap({ week: "2026-11-23", lastWeek: 190, earlier: [120, 95, 150], gymLastWeek: 90, friends: [210, 75, 60, 40] }),
@@ -771,9 +992,9 @@ function fixtureProfile(id: string): AppProfile {
       allMinutes: y.allMinutes,
       clubs: PROFILE_CLUBS,
       posts: [
-        ...(l.posted ? [{ id: "e-today", day: "2026-11-24", minutes: POST_MINUTES, kind: "training" as const, photoUrl: still("two-touch-passing") }] : []),
-        { id: "e-mon", day: "2026-11-23", minutes: MY_WEEK_MINUTES, kind: "training" as const, photoUrl: still("juggling-thighs-high") },
-        { id: "e-sat", day: "2026-11-21", minutes: 45, kind: "training" as const, photoUrl: still("weak-foot-tap-pull-push") },
+        ...(l.posted ? [{ id: "e-today", day: "2026-11-24", at: "2026-11-24T22:42:00Z", minutes: POST_MINUTES, kind: "training" as const, photoUrl: still("two-touch-passing") }] : []),
+        { id: "e-mon", day: "2026-11-23", at: "2026-11-23T21:15:00Z", minutes: MY_WEEK_MINUTES, kind: "training" as const, photoUrl: still("juggling-thighs-high") },
+        { id: "e-sat", day: "2026-11-21", at: "2026-11-21T15:05:00Z", minutes: 45, kind: "training" as const, photoUrl: still("weak-foot-tap-pull-push") },
       ],
       propsPost: null,
     };
@@ -798,11 +1019,11 @@ function fixtureProfile(id: string): AppProfile {
     clubs: lead ? PROFILE_CLUBS.slice(0, 2) : PROFILE_CLUBS.slice(0, 1),
     // today's photo is theirs to see only once Marcus has posted today
     posts: [
-      ...(l.posted && f.today > 0 ? [{ id: `p-${f.first.toLowerCase()}`, day: "2026-11-24", minutes: f.today, kind: "training" as const, photoUrl: still("wall-pass-touch-stepover") }] : []),
-      { id: `p-${f.first.toLowerCase()}-y`, day: "2026-11-23", minutes: 60, kind: "training" as const, photoUrl: still("juggling-thighs-high") },
-      { id: `p-${f.first.toLowerCase()}-s`, day: "2026-11-21", minutes: 45, kind: "training" as const, photoUrl: still("speed-zigzag-sprint") },
-      { id: `p-${f.first.toLowerCase()}-g`, day: "2026-11-20", minutes: 30, kind: "gym" as const, photoUrl: still("plyo-squat-jumps") },
-      { id: `p-${f.first.toLowerCase()}-w`, day: "2026-11-19", minutes: 60, kind: "training" as const, photoUrl: still("l-turn-roll-touch") },
+      ...(l.posted && f.today > 0 ? [{ id: `p-${f.first.toLowerCase()}`, day: "2026-11-24", at: "2026-11-24T21:30:00Z", minutes: f.today, kind: "training" as const, photoUrl: still("wall-pass-touch-stepover") }] : []),
+      { id: `p-${f.first.toLowerCase()}-y`, day: "2026-11-23", at: "2026-11-23T23:10:00Z", minutes: 60, kind: "training" as const, photoUrl: still("juggling-thighs-high") },
+      { id: `p-${f.first.toLowerCase()}-s`, day: "2026-11-21", at: "2026-11-21T14:20:00Z", minutes: 45, kind: "training" as const, photoUrl: still("speed-zigzag-sprint") },
+      { id: `p-${f.first.toLowerCase()}-g`, day: "2026-11-20", at: "2026-11-20T11:45:00Z", minutes: 30, kind: "gym" as const, photoUrl: still("plyo-squat-jumps") },
+      { id: `p-${f.first.toLowerCase()}-w`, day: "2026-11-19", at: "2026-11-19T21:00:00Z", minutes: 60, kind: "training" as const, photoUrl: still("l-turn-roll-touch") },
     ],
     propsPost: { id: `p-${f.first.toLowerCase()}-y`, propped: false },
   };
@@ -846,7 +1067,17 @@ export function fixtureBootstrap(): AppBootstrap {
           position: "Attacking midfield",
           knownParentPhone: "",
         },
-    free: l.free || l.train ? { name: "Marcus B.", gym: true, ...(l.ended ? { proEnded: true } : {}) } : null,
+    // "ended": an earned month of Strive Pro ran out, so Week asks "Keep
+    // Strive Pro?"; "social": an earned month running, so Train counts down
+    free:
+      l.free || l.train
+        ? {
+            name: "Marcus B.",
+            gym: true,
+            ...(l.ended ? { proEnded: true, keepPro: { price: "$29 a month" } } : {}),
+            ...(l.train ? { countdown: countdownLine(12) } : {}),
+          }
+        : null,
     quizOwed: null,
     tabs:
       l.free || l.train
@@ -913,16 +1144,9 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
   }
   // THE DOOR: any code of the right shape is taken as a club's, and the
   // example account goes straight to the free app (the quiz waits)
-  // ADD A FRIEND by their exact @username (app/friend/add.tsx): the example
-  // knows three names. Marcus's own, a friend he already has, and one
-  // player who is sent a request; any other is a username nobody has.
-  if (at === "friend/ask") {
-    const name = usernameToFind((body as { username?: unknown } | null)?.username);
-    if (name === "marcus.b") return { ok: false, error: ADD_SELF } satisfies FriendAddAnswer;
-    if (name === "diego.r9") return { ok: false, error: ADD_ALREADY } satisfies FriendAddAnswer;
-    if (name === "kai.m") return { ok: true, result: "sent", line: requestSentLine("Kai M.") } satisfies FriendAddAnswer;
-    return { ok: false, error: ADD_NOT_FOUND } satisfies FriendAddAnswer;
-  }
+  // SEARCH YOUR FRIENDS (app/search.tsx): Marcus's three friends, and
+  // nobody else (Kai is a clubmate, not a friend, so he is never found)
+  if (at === "friends") return fixtureFriends();
   // AN INVITE LINK, before anything is sent (app/friend/link.tsx): who it
   // is from. A club's link is the example club; anything else a teammate.
   if (at.startsWith("code?")) {
@@ -947,7 +1171,20 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
     l.later = true;
     return { ok: true, kind: "club", line: clubRequestSentLine("Renegados FC", false), skipped: true } satisfies AppDoorAnswer;
   }
-  if (at === "offer") return { ...FIXTURE_OFFER, later: l.stage === "ready" ? "Not now" : "Not now, start free" } satisfies AppOffer;
+  if (at === "offer") {
+    const aff = affiliateNow();
+    return {
+      ...FIXTURE_OFFER,
+      ...(aff
+        ? {
+            price: "$26.10 a month with Coach Mike's code. Cancel anytime.",
+            terms: "Strive Pro is $26.10 a month with Coach Mike's code, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
+            affiliate: aff,
+          }
+        : { codeBox: true }),
+      later: l.stage === "ready" ? "Not now" : "Not now, start free",
+    } satisfies AppOffer;
+  }
   if (at === "plan") {
     if (method === "GET") return l.stage === "ready" ? { ...FIXTURE_PLAN, days: [0, 1, 3, 5] } : FIXTURE_PLAN;
     l.stage = "ready";
@@ -979,7 +1216,7 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
     unblocked = true;
     return { ok: true };
   }
-  if (at === "props") return { ok: true, propped: true };
+  if (at === "props") return { ok: true, propped: (body as { on?: unknown } | null)?.on !== false };
   return { ok: true };
 }
 
@@ -1038,7 +1275,72 @@ function fixtureTotalAfter(body: unknown): number {
   return total;
 }
 
+// Your goals and answers: an example player's answers, kept for the run so
+// a change shows on the list (app/answers). Names and answers are examples.
+let exampleAnswers: FreeAnswers | null = null;
+function fixtureAnswers(method: string, body?: unknown): MyAnswers | { ok: false; error: string } {
+  const l = now();
+  const kind = l.free ? ("free" as const) : ("member" as const);
+  if (!exampleAnswers) {
+    const a: FreeAnswers = {
+      ...emptyAnswers(),
+      gender: "boy",
+      // the same example player the rest of the app shows
+      position: "Attacking midfield",
+      foot: "Right",
+      level: "Competitive",
+      club: "Renegados FC U15",
+      goals: "Make the A team\nGet my weak foot to a 4",
+      team: "3-4",
+      space: "open",
+      wall: true,
+      goal: false,
+      nearbyAnswered: true,
+      parentName: "Dana Bryant",
+      parentEmail: "",
+      parentPhone: "(555) 010-0100",
+      attrs: { first_touch: 3, close_control: 4, weak_foot: 2, dribbling: 4, short_passing: 4, long_passing: 3, shooting: 3, speed: 4, agility: 4, strength: 3, fitness: 4, scanning: 2, decisions: 3, movement: 4, defending: 3 },
+    };
+    if (kind === "member") a.age = 14;
+    else {
+      a.grade = "high_school";
+      a.aim = "higher_team";
+    }
+    exampleAnswers = a;
+  }
+  if (method === "POST") {
+    const b = (body ?? {}) as { step?: unknown; answers?: FreeAnswers };
+    if (!isAnswerStep(kind, b.step) || !b.answers) return { ok: false, error: "That isn't one of your answers." };
+    const next = withStep(exampleAnswers, b.answers, b.step);
+    if (!stepSavable(kind, b.step, next)) return { ok: false, error: "Answer this one to save it." };
+    exampleAnswers = next;
+  }
+  return { kind, quiz: false, answers: exampleAnswers, load: null, sections: answerSections(kind, exampleAnswers) };
+}
+
+// An affiliate's code on the example account, once typed in the box beside
+// Join ("MIKE" is the example code; any other is not found, as the server).
+let fixtureAffiliate: AppAffiliate | null = null;
+const FIXTURE_AFFILIATE: AppAffiliate = {
+  code: "MIKE",
+  name: "Coach Mike",
+  regular: "$29 a month",
+  price: "$26.10 a month with Coach Mike's code",
+  on: "Coach Mike's code is on. 10% off Strive Pro, every month you stay.",
+  join: "Join for $26.10 a month",
+};
+function affiliateNow(): AppAffiliate | null {
+  return fixtureAffiliate;
+}
+function fixtureAffiliateCode(body: unknown): unknown {
+  const code = typeof (body as { code?: unknown } | undefined)?.code === "string" ? (body as { code: string }).code.trim().toUpperCase() : "";
+  if (code !== FIXTURE_AFFILIATE.code) return { ok: false, error: "We couldn't find that code. Check the spelling and try again." };
+  fixtureAffiliate = FIXTURE_AFFILIATE;
+  return { ok: true, affiliate: FIXTURE_AFFILIATE };
+}
+
 export function fixtureResponse(path: string, method: string, body?: unknown): unknown {
+  if (path.startsWith("/api/app/affiliate")) return fixtureAffiliateCode(body);
   // "update": the server says this build is too old (the example build is
   // build 1), so the run can picture the update screen. Any other example
   // member: every build works.
@@ -1050,6 +1352,7 @@ export function fixtureResponse(path: string, method: string, body?: unknown): u
   if (path.startsWith("/api/app/free/")) return fixtureFree(path, method, body);
   if (path.startsWith("/api/app/email/")) return fixtureEmail(path, body);
   if (path.startsWith("/api/app/me")) return fixtureBootstrap();
+  if (path.startsWith("/api/app/answers")) return fixtureAnswers(method, body);
   if (path.startsWith("/api/app/notices/prefs")) return method === "GET" ? { prefs: fixtureNoticePrefs() } : fixtureSavePrefs(body);
   if (path.startsWith("/api/app/notices")) {
     if (method === "GET") return fixtureInbox();
@@ -1059,6 +1362,7 @@ export function fixtureResponse(path: string, method: string, body?: unknown): u
   if (path.startsWith("/api/app/week")) return { week: FIXTURE_WEEK };
   if (path.startsWith("/api/app/you")) return { you: FIXTURE_YOU };
   if (path.startsWith("/api/app/extra")) return method === "GET" ? FIXTURE_EXTRA : { ok: true, session: 5 };
+  if (path.startsWith("/api/app/drills")) return FIXTURE_DRILL_BANK;
   if (path.startsWith("/api/app/drill")) return { ok: true, totalMinutes: fixtureTotalAfter(body) };
   if (path.startsWith("/api/app/first-week")) return { status: "live", line: null };
   if (path.startsWith("/api/app/profile/username")) return { ok: true, name: "marcus.b" };

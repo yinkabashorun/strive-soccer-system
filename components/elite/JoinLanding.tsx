@@ -63,7 +63,7 @@ export function JoinLanding({
 
       <div className="absolute inset-x-[22px] bottom-[calc(40px+env(safe-area-inset-bottom))] z-[2]">
         <p className="font-display text-[15px] font-black tracking-[3px] text-bone">
-          STRIVE <span className="text-accent">ELITE</span>
+          STRIVE <span className="text-accent">SOCCER</span>
           {waitlist && <span className="ml-3 text-[13px] tracking-[2px] text-white/60">OPENING SOON</span>}
         </p>
         <h1 className="mt-3 font-display text-[56px] font-black uppercase leading-[0.86] tracking-[-0.5px]">
@@ -88,7 +88,7 @@ export function JoinLanding({
           <span className="truncate px-4">{button}</span>
         </button>
         <p className="mt-2 text-center text-[15px] font-semibold text-white/60">
-          Already on Strive Elite?{" "}
+          Already on Strive Soccer?{" "}
           <Link href="/login" className="tap text-bone">
             Sign in
           </Link>

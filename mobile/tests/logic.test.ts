@@ -1,5 +1,7 @@
 import { BAR_MIN, barShare, inviteShare, landedLine, landedLines, matchupSplit, passedFriend, recordShort, SESSION_FALLBACK_MINUTES, sessionMinutes, sessionsToBeat, standingLine, standingSaid } from "@/social-view";
 import { describe, expect, it } from "vitest";
+import { markPosted, takePosted } from "@/just-posted";
+import { POSTED_BEATS, countAt, postedView } from "@/social-view";
 import { chunkedStorage, CHUNK_SIZE, MAX_CHUNKS, parseCount, splitValue, type KV } from "@/auth/chunks";
 import { applyDone } from "@/week-cache";
 import { overlay, outcomeOf, parseTicks, queueTick, REFUSED_LINE, retryDelayMs, settle, UNSENT_LINE, type Tick } from "@/outbox-core";
@@ -14,7 +16,11 @@ import { APP_API, appCoursePath, type AppCourse } from "@shared/app-contract";
 import { isStep, nextStepId, quizStepIds, stepPosition } from "@/quiz-steps";
 import { JOIN_STEPS, isJoinStep } from "@/join-draft";
 import { FREE_STEPS } from "@shared/free-intake";
-import { UPGRADE_CARD_PLACES, UPGRADE_CARD_REST_DAYS, upgradeCard } from "@shared/upgrade-card";
+import { UPGRADE_CARD_PLACES, trainCover } from "@shared/upgrade-card";
+import { CLUBS_TOUR, clubsTourDue, TOUR_CLUB, TOUR_MATCHUP, TOUR_RIVAL, tourAheadLine, tourChampsNotice } from "@shared/clubs-tour";
+import { clubChampsNotice } from "@shared/notices";
+import { CLUB_CAP } from "@shared/tracker";
+import { clockFace, FREE_TOUR, TOUR_ACCEPTED, TOUR_BOARD, TOUR_FRIENDS, tourBoard, tourDue, tourPassed } from "@shared/free-tour";
 import { USERNAME_MESSAGES, normalizeUsername, usernameProblem } from "@shared/username";
 import type { AppDrill, AppSession, AppWeek } from "@shared/app-contract";
 import { NEXT_STILLS, nextCard, nextStills, rowLine, weekMinutesDone, weekRows, weekSummary } from "@/week-view";
@@ -22,6 +28,9 @@ import { QUIZ_STEPS } from "@shared/quiz";
 import { WORDS_DARK, wordsShade } from "@/shade-stops";
 import { START_TELL_AT_MS, cameraFirst, clockButton, clockFields, clockView, lessStep, parseClock, readyMinutes, refusalIsFinal, resendDelayMs, shotUri, startWorthTelling, type Clock } from "@/clock-core";
 import { CLOCK_CAP_MINUTES, CLOCK_LIVE_SECONDS, CLOCK_MIN_SECONDS, CLOCK_WORDS } from "@shared/training-clock";
+import { DOUBLE_TAP_MS, RISE_MAX, cleanFeedTab, firstPostInvite, landingTab, nextProps, ownPropsLine, riseOrder, squadRow } from "@/social-view";
+import { buildSquad } from "@shared/squad-pass";
+import { BOARD_MOTION, HOME_MOTION, boardCountDelay, boardRowDelay, countDone, countValue, doneKey, doneSet, easeOut3, newlyDone, overshoot, passGlow, placeRose } from "@/count-up";
 
 function memoryKV(): KV & { map: Map<string, string> } {
   const map = new Map<string, string>();
@@ -232,13 +241,14 @@ describe("where the app belongs", () => {
     expect(inArea("app", ["player", "f-diego"])).toBe(false);
     expect(inArea("free-quiz", ["player", "f-diego"])).toBe(false);
     expect(inArea("free-quiz", ["(free)"])).toBe(false);
-    // after the quiz: the offer, then the week's set-up, and nothing else
+    // an older server's stage "offer": the offer, and nothing else (the
+    // week's set-up is gone, Dec 1 2026)
     expect(inArea("free-offer", ["offer"])).toBe(true);
-    expect(inArea("free-offer", ["week-plan"])).toBe(true);
+    expect(inArea("free-offer", ["week-plan"])).toBe(false);
     expect(inArea("free-offer", ["(free)"])).toBe(false);
     expect(inArea("free-offer", ["post"])).toBe(false);
     // the free app: its tabs, posting, the offer again, its week, the profile
-    for (const seg of ["(free)", "post", "offer", "week-plan", "profile-setup", "settings", "delete-account", "change-password"]) {
+    for (const seg of ["(free)", "post", "offer", "profile-setup", "settings", "delete-account", "change-password"]) {
       expect(inArea("free", [seg])).toBe(true);
     }
     // a club and everything one tap from it (start, join by code, its page,
@@ -293,25 +303,19 @@ describe("where the app belongs", () => {
     expect(quizWasLater(null)).toBe(false);
   });
 
-  it("the one card on Week asks a player with no answers for the quiz first", () => {
-    const now = Date.UTC(2026, 10, 26);
-    const later = upgradeCard({ place: "week", member: false, area: null, sessions: 0, dismissedAt: null, now, quiz: true });
-    expect(later).toEqual({
-      title: "A week built around your game.",
-      line: "Rate your game in a few taps. Then see what your first week would go after.",
-      action: "See what you get",
-      dismiss: "Not now",
-      opens: "quiz",
-    });
-    // still the one card: one place, never for a member, put away the same way
-    expect(upgradeCard({ place: "friends", member: false, area: null, sessions: 0, dismissedAt: null, now, quiz: true })).toBeNull();
-    expect(upgradeCard({ place: "week", member: true, area: null, sessions: 0, dismissedAt: null, now, quiz: true })).toBeNull();
-    expect(upgradeCard({ place: "week", member: false, area: null, sessions: 0, dismissedAt: now - 1000, now, quiz: true })).toBeNull();
-    // with answers it names their own area and opens the offer, as before
-    expect(upgradeCard({ place: "week", member: false, area: "Weak foot", sessions: 4, dismissedAt: null, now })?.opens).toBe("offer");
-    // and with neither answers nor the quiz flag, nothing is shown
-    expect(upgradeCard({ place: "week", member: false, area: null, sessions: 0, dismissedAt: null, now })).toBeNull();
+  it("the Train tab's lock joins straight away, for $29 a month (Dec 1 2026)", () => {
+    const cover = trainCover({ member: false, area: null, price: "$29 a month" });
+    expect(cover?.title).toBe("A week built around your game.");
+    expect(cover?.action).toBe("Join for $29 a month");
+    expect(cover?.week.line).toBe("4 to 6 sessions planned around what holds you back.");
+    // never for a member; with answers it names their own area and sessions
+    expect(trainCover({ member: true, area: null })).toBeNull();
+    const rated = trainCover({ member: false, area: "Weak foot", sessions: 6 });
+    expect(rated?.title).toBe("A week built around your weak foot.");
+    expect(rated?.week.line).toBe("6 sessions planned around what holds you back.");
+    expect(rated?.action).toBe("Join Strive Pro");
   });
+
 
   it("Send my link shares the code to type and the link; an older server's link alone still works", () => {
     const link = "https://thestriveapp.com/join?ref=ABCD2345";
@@ -447,11 +451,13 @@ describe("the tabs", () => {
     expect(APP_TABS.map((t) => t.route)).toEqual(["index", "week", "courses", "you"]);
   });
 
-  it("are four for a free player: Friends, Week, Clubs, You", () => {
+  // Dec 1 2026: a free player has Train too, covered by Strive Pro, and the
+  // app still opens on Friends
+  it("are five for a free player: Friends, Train, Week, Clubs, You (Friends first, Dec 1 2026)", () => {
     const free = oneAppTabBar(false);
-    expect(free.map((t) => t.label)).toEqual(["Friends", "Week", "Clubs", "You"]);
-    expect(free.map((t) => t.route)).toEqual(["friends", "my-week", "clubs", "me"]);
-    expect(areaHome("free")).toBe(`/(free)/${free[0].route}`);
+    expect(free.map((t) => t.label)).toEqual(["Friends", "Train", "Week", "Clubs", "You"]);
+    expect(free.map((t) => t.route)).toEqual(["friends", "train", "my-week", "clubs", "me"]);
+    expect(areaHome("free")).toBe("/(free)/friends");
   });
 });
 
@@ -470,11 +476,11 @@ describe("one app: Strive Pro adds a tab and takes nothing away", () => {
     expect(hasTrain({ kind: "free", stage: "ready" })).toBe(false);
   });
 
-  it("their bar is the free bar with Train in front: every free tab, same order, same screen", () => {
+  it("their bar is the free bar: every tab, same order, same screen; Strive Pro opens Train", () => {
     const free = oneAppTabBar(false);
     const withPro = oneAppTabBar(true);
-    expect(withPro.map((t) => t.label)).toEqual(["Train", "Friends", "Week", "Clubs", "You"]);
-    expect(withPro.slice(1)).toEqual(free);
+    expect(withPro.map((t) => t.label)).toEqual(["Friends", "Train", "Week", "Clubs", "You"]);
+    expect(withPro).toEqual(free);
     // an iPhone tab bar holds five: a sixth would hide a tab under "More"
     expect(withPro.length).toBeLessThanOrEqual(5);
     for (const t of withPro) expect(ONE_APP_ROUTE[t.key]).toBe(`/(free)/${t.route}`);
@@ -507,7 +513,7 @@ describe("one app: Strive Pro adds a tab and takes nothing away", () => {
       expect(inArea("free", [seg], false), seg).toBe(false);
     }
     // everything the free app had is still one tap away
-    for (const seg of ["(free)", "post", "club", "week-plan", "settings"]) expect(inArea("free", [seg], true), seg).toBe(true);
+    for (const seg of ["(free)", "post", "club", "settings"]) expect(inArea("free", [seg], true), seg).toBe(true);
   });
 
   it("their notices open the right tab: the week on Train, a friend on Friends, a medal on You", () => {
@@ -584,26 +590,85 @@ describe("a tapped notification", () => {
   });
 });
 
-describe("the one upgrade card", () => {
-  const base = { place: "week" as const, member: false, area: "Weak foot", sessions: 4, dismissedAt: null, now: Date.parse("2026-11-24T12:00:00Z") };
+describe("the one upgrade prompt: the Train tab's cover", () => {
+  const base = { member: false, area: "Weak foot", price: "$29 a month" };
 
   it("has one place in the whole free app", () => {
-    expect(UPGRADE_CARD_PLACES).toEqual(["week"]);
-    expect(upgradeCard(base)).not.toBeNull();
+    expect(UPGRADE_CARD_PLACES).toEqual(["train"]);
+    expect(trainCover(base)).not.toBeNull();
+    expect(trainCover({ ...base, place: "week" })).toBeNull();
   });
 
-  it("is never shown to a member, and stays away thirty days after Not now", () => {
-    expect(upgradeCard({ ...base, member: true })).toBeNull();
-    expect(UPGRADE_CARD_REST_DAYS).toBe(30);
-    const day = 24 * 60 * 60 * 1000;
-    expect(upgradeCard({ ...base, dismissedAt: base.now - 29 * day })).toBeNull();
-    expect(upgradeCard({ ...base, dismissedAt: base.now - 31 * day })).not.toBeNull();
-  });
-
-  it("says what a week would be, with no price, pressure or invented number", () => {
-    const said = JSON.stringify(upgradeCard(base));
-    expect(said).toMatch(/weak foot/);
+  it("says what a week would be, with the price it was sent and no pressure or invented number", () => {
+    const c = trainCover(base)!;
+    expect(c.title).toMatch(/weak foot/);
+    expect(c.action).toBe("Join for $29 a month");
+    expect(c.cancel).toBe("Cancel anytime.");
+    const said = JSON.stringify({ ...c, action: null });
     expect(said).not.toMatch(/\$|%|only|last chance|hurry|limited|guarantee|\bAI\b|automated|algorithm|\u2014/i);
+  });
+});
+
+describe("the first-run tour", () => {
+  it("is three cards: friends, the board, the first post", () => {
+    expect(FREE_TOUR.map((c) => c.key)).toEqual(["friends", "board", "post"]);
+    expect(FREE_TOUR[0].extra).toBe("Send my link");
+  });
+
+  it("the friends are the coaches, with their own photos (never a player's)", () => {
+    expect(TOUR_FRIENDS.map((f) => f.name)).toEqual(["Yinka", "Gary"]);
+    expect(TOUR_ACCEPTED.name).toBe("Gary");
+    expect(TOUR_BOARD.friends.map((f) => f.key).sort()).toEqual(["gary", "yinka"]);
+  });
+
+  it("one session moves you up the board past exactly one friend", () => {
+    expect(tourBoard(TOUR_BOARD.youFrom).findIndex((r) => r.you)).toBe(2);
+    expect(tourBoard(TOUR_BOARD.youTo).findIndex((r) => r.you)).toBe(1);
+    expect(tourPassed(TOUR_BOARD.youFrom, TOUR_BOARD.youTo)).toEqual(["Yinka"]);
+    // a tie keeps the friend in front: passing means getting ahead
+    expect(tourBoard(125).findIndex((r) => r.you)).toBe(2);
+  });
+
+  it("the clock reads the way the clock reads", () => {
+    expect(clockFace(0)).toBe("0:00");
+    expect(clockFace(45 * 60)).toBe("45:00");
+    expect(clockFace(3 * 60 + 7)).toBe("3:07");
+    expect(clockFace(3600 + 65)).toBe("1:01:05");
+  });
+
+  it("shows once per account on this phone, and only to a free player", () => {
+    expect(tourDue({ free: true, email: "a@b.co", seen: "" })).toBe(true);
+    expect(tourDue({ free: true, email: "A@b.co", seen: "a@b.co" })).toBe(false);
+    expect(tourDue({ free: true, email: "c@d.co", seen: "a@b.co" })).toBe(true);
+    expect(tourDue({ free: false, email: "a@b.co", seen: "" })).toBe(false);
+    expect(tourDue({ free: true, email: "", seen: "" })).toBe(false);
+  });
+});
+
+describe("the first look at Clubs", () => {
+  it("is three cards: start your club, win the week, champs of the week", () => {
+    expect(CLUBS_TOUR.map((c) => c.key)).toEqual(["club", "matchup", "champs"]);
+    expect(CLUBS_TOUR[0].line).toContain(`Up to ${CLUB_CAP} players.`);
+  });
+
+  it("your club pulls ahead, and the line names the club that is up", () => {
+    expect(TOUR_MATCHUP.youTo).toBeGreaterThan(TOUR_MATCHUP.themTo);
+    expect(tourAheadLine(84, 72)).toBe(`${TOUR_CLUB.name} is up 12 minutes per player.`);
+    expect(tourAheadLine(58, 66)).toBe(`${TOUR_RIVAL.name} is up 8 minutes per player.`);
+    expect(tourAheadLine(70, 71)).toBe(`${TOUR_RIVAL.name} is up 1 minute per player.`);
+    expect(tourAheadLine(70, 70)).toBe("It's tied.");
+  });
+
+  it("the champs notification is the app's own, word for word", () => {
+    const real = clubChampsNotice({ club: TOUR_CLUB.name, clubId: TOUR_CLUB.id, other: TOUR_RIVAL.name, gap: TOUR_MATCHUP.youTo - TOUR_MATCHUP.themTo, weekMonday: "2026-11-30" });
+    expect(tourChampsNotice()).toEqual({ title: real.title, body: real.body });
+    expect(tourChampsNotice().title).toBe("RENEGADOS FC IS STRIVE CHAMPS OF THE WEEK");
+  });
+
+  it("shows once per account on this phone", () => {
+    expect(clubsTourDue({ email: "a@b.co", seen: "" })).toBe(true);
+    expect(clubsTourDue({ email: "A@b.co", seen: "a@b.co" })).toBe(false);
+    expect(clubsTourDue({ email: "", seen: "" })).toBe(false);
   });
 });
 
@@ -904,9 +969,9 @@ describe("the social half's small rules", () => {
 describe("the version line in Settings", () => {
   it("names the version and the build, and leaves out what it does not know", async () => {
     const { versionLine } = await import("@/version");
-    expect(versionLine("1.0.0", "9")).toBe("Strive Elite 1.0.0 (9)");
-    expect(versionLine("1.0.0", null)).toBe("Strive Elite 1.0.0");
-    expect(versionLine(undefined, " ")).toBe("Strive Elite");
+    expect(versionLine("1.0.0", "9")).toBe("Strive Soccer 1.0.0 (9)");
+    expect(versionLine("1.0.0", null)).toBe("Strive Soccer 1.0.0");
+    expect(versionLine(undefined, " ")).toBe("Strive Soccer");
   });
 });
 
@@ -977,13 +1042,19 @@ describe("the training clock on the phone", () => {
       kind: "training",
       caption: "Weak foot only.",
       less: "10",
+      // who sees it (Nov 30 2026): a post kept without one is Friends and clubs
+      audience: "all",
     });
+    expect(clockFields(ready, T + 48 * MIN, { kind: "training", caption: "", less: 0, audience: "clubs" })?.audience).toBe("clubs");
     expect(clockFields(running, T, { kind: "training", caption: "", less: 0 })).toBeNull();
   });
 
   it("a post that could not be sent stays with the clock, through the app being closed", () => {
-    const waiting: Clock = { ...ready, post: { kind: "gym", caption: "Legs.", less: 5 } };
+    const waiting: Clock = { ...ready, post: { kind: "gym", caption: "Legs.", less: 5, audience: "friends" } };
     expect(parseClock(JSON.stringify(waiting))).toEqual(waiting);
+    // a post kept by an older build has no audience: it reads as Friends and clubs
+    expect(parseClock(JSON.stringify({ ...ready, post: { kind: "gym", caption: "Legs.", less: 5 } }))?.post?.audience).toBe("all");
+    expect(parseClock(JSON.stringify({ ...ready, post: { kind: "gym", caption: "Legs.", less: 5, audience: "everyone" } }))?.post?.audience).toBe("all");
     // it shows as waiting, at the time it will count
     expect(clockView(waiting, T + 500 * MIN)).toEqual({ at: "ready", minutes: 42, waiting: true });
     // a post is only ever waiting on a finished clock, and only a whole one is kept
@@ -1102,5 +1173,495 @@ describe("where you stand this week (Friends and Week)", () => {
     expect(landedLine(null, after, "2026-11-28")).toBeNull();
     expect(landedLine(after, after, "2026-11-28")).toBeNull();
     expect(landedLine(after, kai, "2026-11-28")).toBeNull();
+  });
+});
+
+// Coach Yinka, Nov 28 2026, from build 11: "When I post it should take me
+// directly to the friends feed where I see my post." The post screen leaves
+// a note; Friends takes it once.
+describe("a post just went up", () => {
+  it("Friends is told once, and only for a post from moments ago", () => {
+    expect(takePosted(1_000)).toBe(false);
+    markPosted(1_000);
+    expect(takePosted(3_000)).toBe(true);
+    // taken: opening Friends again does not replay it
+    expect(takePosted(3_500)).toBe(false);
+    // an old note (the app sat on the notifications ask for a minute) is dropped, not replayed later
+    markPosted(10_000);
+    expect(takePosted(10_000 + 60_000)).toBe(false);
+    expect(takePosted(10_000 + 1_000)).toBe(false);
+    // a phone whose clock went backwards never counts as fresh
+    markPosted(50_000);
+    expect(takePosted(40_000)).toBe(false);
+  });
+});
+
+// "animations after posting and noises to actually make the vibe feel like
+// the video": what the moment after a post shows (src/PostedMoment.tsx).
+describe("the moment a post goes up", () => {
+  const row = (name: string, minutes: number, me = false) => ({ name, minutes, me });
+  const before = [row("Diego R.", 195), row("Nico A.", 150), row("Me", 120, true)];
+  const after = [row("Diego R.", 195), row("Me", 165, true), row("Nico A.", 150)];
+  const base = { minutes: 45, counted: true, before, after, weekMinutes: 165, friendsToday: 2, day: "2026-11-28" };
+
+  it("a timed post: its minutes, the ring from where the week stood, the friend passed named", () => {
+    const v = postedView(base);
+    expect(v.added).toBe(45);
+    // against the friend with the most time this week (Diego, 195), never a target
+    expect(v.from).toBeCloseTo(120 / 195);
+    expect(v.to).toBeCloseTo(165 / 195);
+    expect(v.line).toBe("You just passed Nico.");
+    expect(v.passed).toBe(true);
+    expect(v.friends).toBe("2 friends trained today. See who put in work.");
+  });
+  it("nobody passed, or no board read yet: one of the three lines with the minutes, held still", () => {
+    const lines = ["45m locked in. Excellent work.", "Posted. Keep outworking the competition.", "Another one in the books. Let's work."];
+    const quiet = postedView({ ...base, before: null, after: null });
+    expect(lines).toContain(quiet.line);
+    expect(quiet.passed).toBe(false);
+    expect(postedView({ ...base, before: null, after: null }).line).toBe(quiet.line);
+    expect(lines).toContain(postedView({ ...base, after: before }).line);
+  });
+  it("a finished session's photo adds no minutes: the ring stays, and the line claims none", () => {
+    const v = postedView({ ...base, counted: false, minutes: 22 });
+    expect(v.added).toBe(0);
+    expect(v.from).toBe(v.to);
+    expect(v.line).toBe("Posted. Keep outworking the competition.");
+    expect(v.line).not.toMatch(/\d/);
+    expect(v.passed).toBe(false);
+  });
+  it("the ring is full on top of the board, never past full or under empty", () => {
+    const top = [row("Diego R.", 195), row("Me", 500, true)];
+    expect(postedView({ ...base, weekMinutes: 500, after: top }).to).toBe(1);
+    expect(postedView({ ...base, weekMinutes: 20 }).from).toBe(0);
+    // alone on the board with training: a full ring, nothing owed
+    expect(postedView({ ...base, before: null, after: null }).to).toBe(1);
+  });
+  it("friends are only mentioned when one trained today", () => {
+    expect(postedView({ ...base, friendsToday: 0 }).friends).toBeNull();
+    expect(postedView({ ...base, friendsToday: 1 }).friends).toBe("1 friend trained today. See who put in work.");
+  });
+  it("the count starts at nothing, ends on the whole number, and never runs past it", () => {
+    expect(countAt(45, 0)).toBe(0);
+    expect(countAt(45, 1)).toBe(45);
+    expect(countAt(45, 5)).toBe(45);
+    expect(countAt(45, -1)).toBe(0);
+    let last = 0;
+    for (let k = 0; k <= 1.0001; k += 0.05) {
+      const n = countAt(45, k);
+      expect(n).toBeGreaterThanOrEqual(last);
+      expect(n).toBeLessThanOrEqual(45);
+      last = n;
+    }
+  });
+  it("the beats come in order, and the whole moment is about three seconds", () => {
+    expect(POSTED_BEATS.count).toBeLessThan(POSTED_BEATS.line);
+    expect(POSTED_BEATS.count + POSTED_BEATS.countFor).toBeLessThanOrEqual(POSTED_BEATS.line);
+    expect(POSTED_BEATS.line).toBeLessThan(POSTED_BEATS.friends);
+    expect(POSTED_BEATS.friends).toBeLessThan(POSTED_BEATS.done);
+    expect(POSTED_BEATS.done).toBeLessThanOrEqual(3500);
+    expect(POSTED_BEATS.doneStill).toBeLessThan(POSTED_BEATS.done);
+  });
+});
+
+// Nov 29 2026, Coach Yinka: "Make sure the props is on point", and "the most
+// important piece is the moment after you post or logging on to see a
+// friend's post. think tiktok or instagram".
+describe("props, and the feed opening", () => {
+  it("the count moves by one only when props really change, never under zero", () => {
+    expect(nextProps({ count: 2, on: false }, true)).toEqual({ count: 3, on: true });
+    expect(nextProps({ count: 3, on: true }, false)).toEqual({ count: 2, on: false });
+    // a double tap on a post already given props changes nothing
+    const on = { count: 3, on: true };
+    expect(nextProps(on, true)).toBe(on);
+    expect(nextProps({ count: 0, on: true }, false)).toEqual({ count: 0, on: false });
+    // two quick taps end where they started
+    expect(nextProps(nextProps({ count: 1, on: false }, true), false)).toEqual({ count: 1, on: false });
+  });
+  it("the player's own post says what friends gave it", () => {
+    expect(ownPropsLine(0)).toBe("Your friends can see it now.");
+    // no friends yet: it never says friends can see it
+    expect(ownPropsLine(0, true)).toBe("Add a friend to share your training.");
+    expect(ownPropsLine(2, true)).toBe("Props from 2 friends");
+    expect(ownPropsLine(1)).toBe("Props from 1 friend");
+    expect(ownPropsLine(4)).toBe("Props from 4 friends");
+    expect(DOUBLE_TAP_MS).toBeLessThanOrEqual(350);
+  });
+  it("posts not seen yet rise in order, a seen one stands still, an order never changes", () => {
+    const first = riseOrder(["a", "b", "c"], new Set(["b"]), new Map());
+    expect([...first]).toEqual([["a", 0], ["c", 1]]);
+    // a new post arriving later takes the next place; the earlier ones keep theirs
+    const later = riseOrder(["n", "a", "b", "c"], new Set(["b"]), first);
+    expect(later.get("a")).toBe(0);
+    expect(later.get("c")).toBe(1);
+    expect(later.get("n")).toBe(2);
+    // a long feed: the late ones rise together, never after a long wait
+    const many = riseOrder(Array.from({ length: 12 }, (_, i) => `p${i}`), new Set(), new Map());
+    expect(Math.max(...many.values())).toBe(RISE_MAX);
+  });
+});
+
+
+// The session's moments, as the walkthrough film has them (src/session-moment.ts).
+import {
+  BURST_FLECKS,
+  COUNT_BEATS,
+  DONE_BEATS,
+  FINISH_BEATS,
+  SESSIONS_WORTH_SAYING,
+  TIMER_BEATS,
+  countInEyebrow,
+  countInLine,
+  countInRing,
+  durationWords,
+  finishCount,
+  fleckAt,
+  medalAwayLine,
+  numberLook,
+  popScale,
+  pulseScale,
+  timerRingTarget,
+} from "@/session-moment";
+
+describe("the count-in", () => {
+  it("names the session the way Home counts it", () => {
+    const sessions = [
+      { n: 1, extra: false },
+      { n: 2, extra: false },
+      { n: 3, extra: false },
+      { n: 4, extra: false },
+      { n: 5, extra: true },
+    ];
+    expect(countInEyebrow(sessions, 2)).toBe("Session 2 of 4");
+    expect(countInEyebrow(sessions, 5)).toBe("Extra session");
+  });
+
+  it("says the session's own numbers, singular when it is one", () => {
+    expect(countInLine(4, 22)).toBe("4 drills · about 22 minutes. Grab your ball.");
+    expect(countInLine(1, 1)).toBe("1 drill · about 1 minute. Grab your ball.");
+    expect(countInLine(3, 0)).toBe("3 drills. Grab your ball.");
+    expect(countInLine(4, 22)).not.toMatch(/—/);
+  });
+
+  it("fills the ring a third with each number and closes it as the session starts", () => {
+    expect(countInRing("intro")).toBe(0);
+    expect(countInRing(3)).toBeCloseTo(1 / 3);
+    expect(countInRing(2)).toBeCloseTo(2 / 3);
+    expect(countInRing(1)).toBe(1);
+    expect(countInRing("go")).toBe(1);
+  });
+
+  it("each number lands big, settles to 0.9 and fades, in the film's timing", () => {
+    expect(numberLook(0)).toEqual({ opacity: 0, scale: 1.35 });
+    expect(numberLook(0.35).opacity).toBeCloseTo(1);
+    expect(numberLook(1).opacity).toBeCloseTo(0);
+    expect(numberLook(1).scale).toBeCloseTo(0.9);
+    // the next number arrives as this one is gone
+    expect(COUNT_BEATS.step).toBeGreaterThanOrEqual(COUNT_BEATS.number);
+    expect(COUNT_BEATS.grow).toBe(600);
+    // the photo has grown and the words are in before the 3
+    expect(COUNT_BEATS.words + COUNT_BEATS.wordsFor).toBeLessThanOrEqual(COUNT_BEATS.first);
+  });
+});
+
+describe("a drill ticked Done", () => {
+  it("shows the check for 0.44 s, pops 3%, and slides only 40 points", () => {
+    expect(DONE_BEATS.check).toBe(440);
+    expect(DONE_BEATS.slide).toBe(40);
+    expect(popScale(0)).toBe(1);
+    expect(popScale(0.5)).toBeCloseTo(1.03);
+    expect(popScale(1)).toBeCloseTo(1);
+  });
+});
+
+describe("the set timer's ring", () => {
+  it("runs down to empty over exactly the seconds left, and holds on a pause", () => {
+    expect(timerRingTarget("work", 60, 45, false)).toEqual({ from: 0.75, to: 0, ms: 45000 });
+    expect(timerRingTarget("work", 60, 45, true)).toEqual({ from: 0.75, to: 0.75, ms: 0 });
+    expect(timerRingTarget("done", null, null, false)).toEqual({ from: 1, to: 1, ms: 0 });
+    // counted reps, or between sets: nothing is timed, the ring is empty
+    expect(timerRingTarget("work", null, null, false)).toEqual({ from: 0, to: 0, ms: 0 });
+    expect(timerRingTarget("between", null, null, false)).toEqual({ from: 0, to: 0, ms: 0 });
+    expect(TIMER_BEATS.up).toBe(500);
+  });
+});
+
+describe("the finish", () => {
+  it("pulses to 1.05 as the ring closes", () => {
+    expect(FINISH_BEATS.pulse).toBe(FINISH_BEATS.ring);
+    expect(pulseScale(0.5)).toBeCloseTo(1.05);
+    expect(pulseScale(1)).toBeCloseTo(1);
+  });
+
+  it("bursts eight flecks from the ring's centre to 150 to 206 points, in and then gone", () => {
+    expect(BURST_FLECKS).toHaveLength(8);
+    for (let i = 0; i < 8; i++) {
+      const start = fleckAt(i, 0);
+      expect(Math.hypot(start.x, start.y)).toBeCloseTo(0);
+      expect(start.opacity).toBe(0);
+      const end = fleckAt(i, 1);
+      expect(Math.hypot(end.x, end.y)).toBeCloseTo(150 + (i % 3) * 28);
+      expect(end.opacity).toBeCloseTo(0);
+      expect(fleckAt(i, 0.25).opacity).toBeCloseTo(1);
+    }
+  });
+
+  it("counts the minutes up to exactly what was added", () => {
+    expect(finishCount(22, 0)).toBe(0);
+    expect(finishCount(22, 1)).toBe(22);
+    expect(finishCount(22, 0.5)).toBeLessThanOrEqual(22);
+    expect(finishCount(0, 0.7)).toBe(0);
+  });
+
+  it("says the next medal in whole words, and how many sessions like this one get there only when that is true and short", () => {
+    expect(durationWords(38)).toBe("38 minutes");
+    expect(durationWords(1)).toBe("1 minute");
+    expect(durationWords(60)).toBe("1 hour");
+    expect(durationWords(158)).toBe("2 hours 38 minutes");
+    expect(medalAwayLine(38, 22)).toBe("38 minutes away. Two more sessions like this one get you there.");
+    expect(medalAwayLine(20, 22)).toBe("20 minutes away. One more session like this one gets you there.");
+    // a session that added no time says only how far
+    expect(medalAwayLine(38, 0)).toBe("38 minutes away.");
+    // too many to be worth saying
+    expect(medalAwayLine(600, 20)).toBe("10 hours away.");
+    expect(Math.ceil(600 / 20)).toBeGreaterThan(SESSIONS_WORTH_SAYING);
+    // it is arithmetic on the two numbers, never more sessions than it takes
+    for (const [away, per] of [[38, 22], [100, 25], [44, 11]] as const) {
+      const line = medalAwayLine(away, per);
+      const n = Math.ceil(away / per);
+      if (n <= SESSIONS_WORTH_SAYING) expect(line).toContain(["One", "Two", "Three", "Four", "Five"][n - 1]);
+    }
+  });
+});
+
+// The film's numbers that count up, rows that rise and dots that pop
+// (src/count-up.ts; Nov 29 2026: "at least as good as the film").
+describe("counting up, rising, popping", () => {
+  it("a count runs the film's out-cubic from where it was to the new number, and lands exactly", () => {
+    expect(easeOut3(0)).toBe(0);
+    expect(easeOut3(1)).toBe(1);
+    expect(easeOut3(0.5)).toBeCloseTo(0.875);
+    expect(countValue(0, 195, 0, 1200)).toBe(0);
+    expect(countValue(0, 195, 600, 1200)).toBe(171);
+    expect(countValue(0, 195, 1200, 1200)).toBe(195);
+    expect(countValue(0, 195, 9999, 1200)).toBe(195);
+    // a later count starts from what was on screen
+    expect(countValue(195, 210, 0, 900)).toBe(195);
+    expect(countValue(195, 210, 900, 900)).toBe(210);
+    // a delay holds the number where it was until it starts
+    expect(countValue(0, 90, 150, 1200, 200)).toBe(0);
+    expect(countDone(1300, 1200, 200)).toBe(false);
+    expect(countDone(1400, 1200, 200)).toBe(true);
+    // nothing to count over: the number just shows
+    expect(countValue(10, 42, 0, 0)).toBe(42);
+    expect(countDone(0, 0)).toBe(true);
+  });
+
+  it("the board rises a row at a time, 0.1 s apart, each time counting a beat after its row, over 1.2 s", () => {
+    expect(BOARD_MOTION.riseMs).toBe(450);
+    expect(BOARD_MOTION.countMs).toBe(1200);
+    expect([0, 1, 2, 3].map(boardRowDelay)).toEqual([0, 100, 200, 300]);
+    expect([0, 1, 2].map(boardCountDelay)).toEqual([100, 200, 300]);
+    // a long board never keeps its last rows waiting
+    expect(boardRowDelay(40)).toBe(BOARD_MOTION.maxSteps * BOARD_MOTION.stepMs);
+    expect(boardRowDelay(-1)).toBe(0);
+  });
+
+  it("passing a friend washes the row gold: up and away again over 1.2 s", () => {
+    expect(passGlow(0)).toBe(0);
+    expect(passGlow(600)).toBeCloseTo(BOARD_MOTION.glowAlpha);
+    expect(passGlow(1200)).toBe(0);
+    expect(passGlow(5000)).toBe(0);
+    expect(passGlow(300)).toBeGreaterThan(0);
+    expect(passGlow(300)).toBeLessThan(BOARD_MOTION.glowAlpha);
+  });
+
+  it("only a place that went up is a climb: never the first look, never on the way down", () => {
+    expect(placeRose(3, 2)).toBe(true);
+    expect(placeRose(2, 1)).toBe(true);
+    expect(placeRose(null, 1)).toBe(false);
+    expect(placeRose(undefined, 1)).toBe(false);
+    expect(placeRose(2, 3)).toBe(false);
+    expect(placeRose(2, 2)).toBe(false);
+    expect(placeRose(2, null)).toBe(false);
+  });
+
+  it("the done dot pops with the film's overshoot: from nothing, a touch past full size, then full", () => {
+    expect(overshoot(0)).toBeCloseTo(0);
+    expect(overshoot(1)).toBe(1);
+    expect(Math.max(...Array.from({ length: 21 }, (_, i) => overshoot(i / 20)))).toBeGreaterThan(1.05);
+    expect(HOME_MOTION).toEqual({ ringMs: 900, countMs: 800, popMs: 520 });
+  });
+
+  it("only a session done since the player last looked pops, and nothing pops on the first look", () => {
+    const s = (n: number, complete: boolean, extra = false) => ({ n, complete, extra });
+    expect(doneKey([s(3, true), s(1, true), s(2, false), s(9, true, true)])).toBe("1,3");
+    expect(doneKey([])).toBe("");
+    expect(doneSet("1,3")).toEqual([1, 3]);
+    expect(doneSet("")).toEqual([]);
+    expect(doneSet(undefined)).toEqual([]);
+    expect(newlyDone(undefined, "1,2")).toEqual([]);
+    expect(newlyDone(null, "1")).toEqual([]);
+    expect(newlyDone("", "1")).toEqual([1]);
+    expect(newlyDone("1", "1,2")).toEqual([2]);
+    expect(newlyDone("1,2", "1,2")).toEqual([]);
+    // a session un-done (a drill unticked) pops nothing
+    expect(newlyDone("1,2", "1")).toEqual([]);
+  });
+});
+
+
+// The film's moments (Nov 29 2026): marketing/app-redesign/film/film.src.js.
+describe("the film's moments", () => {
+  it("the overshoot passes home a little and lands exactly on it", async () => {
+    const { backOut } = await import("@/film-motion");
+    expect(backOut(0)).toBeCloseTo(0, 6);
+    expect(backOut(1)).toBe(1);
+    const peak = Math.max(...Array.from({ length: 101 }, (_, i) => backOut(i / 100)));
+    expect(peak).toBeGreaterThan(1.05);
+    expect(peak).toBeLessThan(1.2);
+  });
+  it("the drop's cards rise 40 points from 96%, 130 ms apart, over 620 ms", async () => {
+    const { DROP_CARD, dropCardDelay, dropCardLands, dropRise } = await import("@/film-motion");
+    expect(DROP_CARD).toMatchObject({ gap: 130, rise: 620, lift: 40, from: 0.96 });
+    expect(dropCardDelay(1) - dropCardDelay(0)).toBe(130);
+    expect(dropCardLands(2)).toBeGreaterThan(dropCardDelay(2));
+    expect(dropRise(0)).toEqual({ opacity: 0, translateY: 40, scale: 0.96 });
+    expect(dropRise(1)).toEqual({ opacity: 1, translateY: 0, scale: 1 });
+    // past home on the way: above its place and a touch large
+    expect(dropRise(0.6).translateY).toBeLessThan(0);
+    expect(dropRise(0.6).scale).toBeGreaterThan(1);
+  });
+  it("the week's focus is gold only when the line ends on the player's own words for it", async () => {
+    const { dropLineParts } = await import("@/film-motion");
+    expect(dropLineParts("Four sessions. This week goes after your weak foot and first touch.")).toEqual({
+      plain: "Four sessions. This week goes after ",
+      gold: "your weak foot and first touch.",
+    });
+    expect(dropLineParts("Six sessions. This week is built around your game.").gold).toBe("your game.");
+    // anything else is plain, nothing guessed
+    expect(dropLineParts("Four sessions. Built from your answers and how your training goes.")).toEqual({
+      plain: "Four sessions. Built from your answers and how your training goes.",
+      gold: "",
+    });
+    expect(dropLineParts("Four sessions. Back to the pillars: ball mastery, passing.").gold).toBe("");
+    expect(dropLineParts("").gold).toBe("");
+  });
+  it("the quiz's photo tiles sit two across, sized to the phone, and the others step back once one is picked", async () => {
+    const { photoTileSize, tileLook, segments, PICK_WAIT } = await import("@/film-motion");
+    const s = photoTileSize(393);
+    expect(s.width * 2 + 10 + 48).toBeLessThanOrEqual(393);
+    expect(s.height).toBeGreaterThanOrEqual(200);
+    expect(s.height).toBeLessThanOrEqual(240);
+    expect(photoTileSize(320).height).toBeGreaterThanOrEqual(170);
+    expect(photoTileSize(1024).height).toBe(240);
+    // one row of two has the room to stand taller, never past 280
+    expect(photoTileSize(393, 24, 10, 2).height).toBeGreaterThan(s.height);
+    expect(photoTileSize(1024, 24, 10, 2).height).toBe(280);
+    expect(tileLook(false, false)).toEqual({ opacity: 1, scale: 1 });
+    expect(tileLook(true, true)).toEqual({ opacity: 1, scale: 1 });
+    expect(tileLook(false, true)).toEqual({ opacity: 0.28, scale: 0.97 });
+    expect(PICK_WAIT.photo).toBeGreaterThan(PICK_WAIT.plain);
+    expect(segments(2, 5)).toEqual(["done", "done", "now", "next", "next"]);
+    expect(segments(0, 0)).toEqual(["now"]);
+  });
+  it("a profile's level pill and the latest photo's words are the real ones", async () => {
+    const { levelPill, postStamp, dayWord, PROFILE_BEATS } = await import("@/film-motion");
+    expect(levelPill(5)).toBe("LVL 5");
+    expect(levelPill(0)).toBe("LVL 1");
+    expect(postStamp("training", "2026-11-29", "2026-11-29")).toBe("Training · Today");
+    expect(postStamp("gym", "2026-11-28", "2026-11-29")).toBe("Gym · Yesterday");
+    expect(dayWord("2026-11-25", "2026-11-29")).toBe("Wed");
+    expect(dayWord("2026-11-16", "2026-11-29")).toBe("Nov 16");
+    expect(postStamp("training", "not a day", "2026-11-29")).toBe("Training");
+    // the time of day it was posted, New York time, when the server sends it
+    expect(postStamp("training", "2026-11-29", "2026-11-29", "2026-11-29T23:42:00Z")).toBe("Training · Today · 6:42 PM");
+    // the star comes after the ring has closed, the pill as it closes
+    expect(PROFILE_BEATS.star).toBeGreaterThan(PROFILE_BEATS.ring);
+    expect(PROFILE_BEATS.pill).toBeLessThanOrEqual(PROFILE_BEATS.ring);
+  });
+  it("every training photo on a profile says the day and the time it was posted", async () => {
+    const { postClock, postWhen, postFullWhen } = await import("@/film-motion");
+    // New York time, in winter and in summer
+    expect(postClock("2026-11-24T23:42:00Z")).toBe("6:42 PM");
+    expect(postClock("2026-07-04T13:05:00Z")).toBe("9:05 AM");
+    // nothing known, nothing made up
+    expect(postClock(undefined)).toBe("");
+    expect(postClock("not a time")).toBe("");
+    expect(postWhen("2026-11-29", "2026-11-29", "2026-11-29T23:42:00Z")).toBe("Today, 6:42 PM");
+    expect(postWhen("2026-11-24", "2026-11-29", "2026-11-24T23:42:00Z")).toBe("Tue, 6:42 PM");
+    expect(postWhen("2026-11-16", "2026-11-29", "2026-11-16T15:00:00Z")).toBe("Nov 16, 10:00 AM");
+    expect(postWhen("2026-11-16", "2026-11-29")).toBe("Nov 16");
+    expect(postFullWhen("2026-11-24", "2026-11-24T23:42:00Z")).toBe("Tue, Nov 24 at 6:42 PM");
+    expect(postFullWhen("2026-11-24")).toBe("Tue, Nov 24");
+  });
+  it("the medals catch the card's light after it has crossed, one after another", async () => {
+    const { MEDAL_SHINE, medalShineAt } = await import("@/film-motion");
+    // the card's band: 350 ms in, 1100 ms across (src/MemberCard.tsx)
+    expect(medalShineAt(0)).toBeGreaterThanOrEqual(350 + 1100 - 300);
+    expect(medalShineAt(2) - medalShineAt(1)).toBe(MEDAL_SHINE.gap);
+  });
+});
+
+// TWO FEEDS, WHO SEES IT, AND THE QUIETER INVITE (Coach Yinka, Nov 30 2026)
+describe("the two feeds and who sees a post", () => {
+  it("under your own post: who can see it now, by who it is for", () => {
+    expect(ownPropsLine(0, false, "all", true)).toBe("Your friends and your clubs can see it now.");
+    expect(ownPropsLine(0, false, "all", false)).toBe("Your friends can see it now.");
+    expect(ownPropsLine(0, true, "all", true)).toBe("Your clubs can see it now.");
+    expect(ownPropsLine(0, false, "friends", true)).toBe("Your friends can see it now.");
+    expect(ownPropsLine(0, false, "clubs", true)).toBe("Your clubs can see it now.");
+    expect(ownPropsLine(0, false, "clubs", false)).toBe("Join a club to share your training.");
+    expect(ownPropsLine(0, true, "friends", true)).toBe("Add a friend to share your training.");
+    expect(ownPropsLine(3, true, "clubs", false)).toBe("Props from 3 friends");
+  });
+
+  it("the feed the phone remembers is read back strictly, and a post lands where it is", () => {
+    expect(cleanFeedTab("clubs")).toBe("clubs");
+    for (const x of ["friends", null, undefined, "", "CLUBS", "for-you", 7]) expect(cleanFeedTab(x), String(x)).toBe("friends");
+    expect(landingTab("clubs")).toBe("clubs");
+    expect(landingTab("friends")).toBe("friends");
+    expect(landingTab("all")).toBe("friends");
+  });
+});
+
+describe("the quieter invite", () => {
+  const open = buildSquad({ trained: [{ id: "a", name: "Diego R." }], joined: [], passes: [], runningUntil: null });
+  it("with one or two friends the squad card is one row: how many teammates are left", () => {
+    expect(squadRow(open, 1)).toBe("Get 4 more friends in 5 days");
+    expect(squadRow(open, 2)).toBe("Get 4 more friends in 5 days");
+    const two = buildSquad({ trained: [{ id: "a", name: "Diego R." }, { id: "b", name: "Nico A." }], joined: [], passes: [], runningUntil: null });
+    expect(squadRow(two, 1)).toBe("Get 3 more friends in 5 days");
+    // a round is running: the deadline rides in the row (Dec 1 2026)
+    const now = new Date("2026-12-01T12:00:00Z").getTime();
+    const clocked = buildSquad({ trained: [{ id: "a", name: "Diego R." }], joined: [], passes: [], runningUntil: null, endsAt: "2026-12-03T16:00:00Z", endsWords: "x" });
+    expect(squadRow(clocked, 1, now)).toBe("Get 4 more friends · 2 days 4 hours left");
+    // no friends yet, or three or more: the full card, not the row
+    expect(squadRow(open, 0)).toBeNull();
+    expect(squadRow(open, 3)).toBeNull();
+    expect(squadRow(null, 1)).toBeNull();
+    // an earned month waiting is the full card, with its Start button
+    const ready = buildSquad({ trained: [{ id: "a", name: "A" }, { id: "b", name: "B" }, { id: "c", name: "C" }], joined: [], passes: [{ started: false, running: false }], runningUntil: null });
+    expect(squadRow(ready, 1)).toBeNull();
+  });
+
+  it("the line under a first post is said once, right after it, never again", () => {
+    expect(firstPostInvite({ justPosted: true, seen: false, ownPosts: 1 })).toBe(true);
+    expect(firstPostInvite({ justPosted: true, seen: true, ownPosts: 1 })).toBe(false);
+    expect(firstPostInvite({ justPosted: false, seen: false, ownPosts: 1 })).toBe(false);
+    // not a first post
+    expect(firstPostInvite({ justPosted: true, seen: false, ownPosts: 2 })).toBe(false);
+  });
+});
+
+import { tookWithFrontCamera } from "@/selfie-core";
+
+describe("front camera photos come out as you saw them", () => {
+  it("knows the front camera from the lens name", () => {
+    expect(tookWithFrontCamera({ LensModel: "iPhone 15 front camera 2.69mm f/1.9" })).toBe(true);
+    expect(tookWithFrontCamera({ LensModel: "iPhone 15 back dual wide camera 6.86mm f/1.6" })).toBe(false);
+    expect(tookWithFrontCamera({})).toBe(false);
+    expect(tookWithFrontCamera(null)).toBe(false);
+    expect(tookWithFrontCamera(undefined)).toBe(false);
   });
 });

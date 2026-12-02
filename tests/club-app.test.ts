@@ -78,9 +78,9 @@ describe("joining by code", () => {
   });
   it("the share sheet sends the link AND the code", () => {
     expect(clubShareFirstLines("Renegados FC")).toEqual([
-      "Join Renegados FC on Strive Elite. We're getting work in.",
-      "Renegados FC is on Strive Elite. You in?",
-      "We need you in Renegados FC. Get on Strive Elite.",
+      "Join Renegados FC on Strive Soccer. We're getting work in.",
+      "Renegados FC is on Strive Soccer. You in?",
+      "We need you in Renegados FC. Get on Strive Soccer.",
     ]);
     const text = clubShareText({ name: "Renegados FC", code: "ABCD2345", appUrl: "https://thestriveapp.com", day: "2026-11-28" });
     expect(clubShareFirstLines("Renegados FC").map((l) => `${l}\nClub code: ABCD2345\nhttps://thestriveapp.com/join?club=ABCD2345`)).toContain(text);
@@ -341,7 +341,8 @@ describe("the app's club routes use the website's rules, never their own", () =>
   const src = (f: string) => readFileSync(f, "utf8").split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
 
   it("every one is a bearer route for an account in the free app, and touches no table itself", () => {
-    expect(routes.length).toBe(7);
+    // the eighth is the club's own photo (094)
+    expect(routes.length).toBe(8);
     for (const f of routes) {
       expect(src(f), f).toMatch(/appRoute\(\{ name: "free-[a-z-]+", access: "free_app"/);
       expect(src(f), f).not.toMatch(/createServiceClient|\.from\(|supabase/);
@@ -391,7 +392,8 @@ describe("the app's club routes use the website's rules, never their own", () =>
     const start = server.slice(server.indexOf("export async function startClubInApp"), server.indexOf("export async function askToJoinByCode"));
     expect(start.indexOf("playAcceptancesOf(admin, viewer.profile.id)")).toBeLessThan(start.indexOf("await startClub(name)"));
     expect(start).toContain('needs: "organizer"');
-    expect(start).toContain("setClubCounty(started.id, county, false)");
+    // no county: a club is any group of friends, from anywhere (Dec 1 2026)
+    expect(start).not.toMatch(/county/i);
   });
 
   it("a club's card carries this week's matchup as a score, only while one is on", () => {

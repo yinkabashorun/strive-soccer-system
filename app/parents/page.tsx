@@ -6,7 +6,7 @@ import { PARENT_SEND } from "@/lib/elite/parent-link";
 import { FREE_MIN_AGE } from "@/lib/elite/tracker";
 import { TOPIC_CHOICE } from "@/lib/elite/notices";
 
-export const metadata = { title: "For parents · Strive Elite" };
+export const metadata = { title: "For parents · Strive Soccer" };
 
 // Public page for a player's parent or guardian: what the app is, who sees
 // what, what is not in it, and how to pay, report, delete and reach us.
@@ -21,11 +21,11 @@ export default function ParentsPage() {
         <Wordmark href="/" />
         <h1 className="mt-8 font-display text-3xl font-black uppercase tracking-tight sm:text-4xl">For parents</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-white/70">
-          What your player sees and shares in Strive Elite, and what you can do about it.
+          What your player sees and shares in Strive Soccer, and what you can do about it.
         </p>
 
         <div className="mt-8 space-y-8 text-[15px] leading-relaxed text-white/80">
-          <Section title="What Strive Elite is">
+          <Section title="What Strive Soccer is">
             <p>
               A free app where your player times their own training: a start photo when they begin and a
               finish photo when they are done, both taken in the app. They share it with the friends they
@@ -77,7 +77,7 @@ export default function ParentsPage() {
           <Section title="Age">
             <p>
               The free app is for players {FREE_MIN_AGE} and older. A player under {FREE_MIN_AGE} can use
-              Strive Elite only through a membership a parent or guardian sets up and agrees to, and that
+              Strive Soccer only through a membership a parent or guardian sets up and agrees to, and that
               account has no friends side.
             </p>
           </Section>

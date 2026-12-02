@@ -46,6 +46,10 @@
 # club's page as its captain; 40 Manage, with a player asking to join; 42
 # the plan screen (a club training session); 43 join by code; 44 the matchup's "How it works" sheet; 45 a
 # club whose week is decided ("Your club won the week."); 46 Start a club.
+# The club photo (094): Renegados FC (37, 38) and Gainesville HS (45) lead
+# with a club photo; Sunday Pickup (39) has none and looks as before; 40
+# is Manage with the "Club photo" row and no photo yet, 40b Manage for a
+# club that has one.
 # Games between clubs are not in the app (lib/elite/club-games.ts), so
 # there is no "Clubs near you" picture (41) and no game on any of these.
 #
@@ -53,12 +57,21 @@
 # with its gold dot. 18-settings carries the Notifications choices under
 # This phone; sim/flows/11-inbox.yaml opens the Inbox by the bell.
 #
-# Adding a friend in person (60 to 62), the "locked" free account
-# (lib/elite/friend-add.ts, lib/elite/friend-link.ts): 60 the "Add a
-# friend" screen (their exact @username); 61 "My code", the player's own
-# invite as a QR code; 62 the one screen an invite link opens, which asks
-# before anything is sent ("Kai invited you"). sim/flows/17-add-a-friend.yaml
-# types a username and opens the code by taps.
+# THE TWO FEEDS (Nov 30 2026), the "locked" free account: 31 Friends (the
+# Friends feed, with the search bar), 31c the Clubs feed (clubmates' posts,
+# each saying its club; Kai is a clubmate, not a friend), 31d the Clubs
+# feed of a player with no club ("No club yet"). The post screen's "Who
+# sees it" row shows once both photos are taken, which a launch cannot
+# reach: sim/flows/07-free-funnel.yaml pictures it (t36d-post-audience).
+#
+# Friends, the "locked" free account (lib/elite/friend-add.ts,
+# lib/elite/friend-link.ts, lib/elite/people-search.ts). New friends come
+# in by link only (Nov 30 2026; the typed @username screen is gone): 60 the
+# search for your friends (accepted friends only); 61 "My code", the
+# player's own invite as a QR code; 62 the one screen an invite link opens,
+# which asks before anything is sent ("Kai invited you").
+# sim/flows/17-find-friends.yaml searches, opens a friend, opens the Clubs
+# feed and the code by taps.
 #
 # The 3, 2, 1 count-in is not here (a picture timed from launch would miss
 # it); sim/flows/03-session.yaml takes it by tapping Start.
@@ -87,6 +100,8 @@ SHOTS='
 14d-course-lessons|ok|course/general-nutrition-guide|12
 15-you|ok|you|11
 16-extra|ok|extra|11
+16b-drill-bank|ok|drills|12
+16c-bank-drill|ok|drills/b-bm4|12
 17-checkin|ok|checkin|10
 18-settings|ok|settings|10
 18b-inbox|ok|inbox|11
@@ -94,14 +109,19 @@ SHOTS='
 20-delete-account|ok|delete-account|10
 22-join-age|signedout|join/age|9
 23-join-name|signedout|join/name|9
+23b-join-contact|signedout|join/contact|9
 24-join-agree|signedout|join/agree|9
 25-door|free_quiz|-|11|film
 26-free-quiz-grade|free_quiz|onboarding/grade|10
 27-free-quiz-on-ball|free_quiz|onboarding/onBall|10
 28-free-quiz-aim|free_quiz|onboarding/aim|10
 29-offer|free_offer|-|13|film
-30-week-plan|free_offer|week-plan|10
+30-tour|tour|-|12
+30b-train-cover|alone|train|11
 31-friends|locked|-|12|film
+31b-friends-alone|alone|-|12
+31c-friends-clubs-feed|locked|friends?feed=clubs|12
+31d-clubs-feed-no-club|alone|friends?feed=clubs|12
 32-free-week|locked|my-week|12
 33-free-you|locked|me|11
 34-post|locked|post|10
@@ -111,6 +131,7 @@ SHOTS='
 38-club|locked|club/c-renegados|13|film
 39-club-captain|locked|club/c-pickup|13
 40-club-manage|locked|club/c-pickup/manage|12
+40b-club-manage-photo|locked|club/c-gainesville/manage|12
 42-club-plan|locked|club/c-pickup/plan|12
 43-club-join|locked|club/join|10
 44-matchup-how|locked|club/how|10
@@ -129,7 +150,7 @@ SHOTS='
 57-update|update|-|9
 58-week-recap|recap|my-week|12
 59-confirm-email|confirm|-|10
-60-add-friend|locked|friend/add|10
+60-search-friends|locked|search|10
 61-my-code|locked|friend/code|11
 62-invite-link|locked|friend/link?code=EXAMPLE2|11
 session-card|locked|card|11

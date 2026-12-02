@@ -7,6 +7,7 @@
 //
 // Runs inside an app request (lib/elite/app-api.ts), after its gate has
 // established that the caller is a free account.
+import { PRO_PRICE_LINE } from "./pro";
 import { APP_URL } from "./app-url";
 import { createServiceClient } from "./supabase/server";
 import { getDrillBank } from "./data";
@@ -23,14 +24,18 @@ import {
   OFFER_GETS,
   OFFER_LATER,
   OFFER_LATER_FIRST,
-  OFFER_PRICE,
   OFFER_START,
-  OFFER_TERMS,
   offerHeadline,
+  offerPriceWith,
+  offerTermsWith,
 } from "./offer";
+import { proPriceLineFor } from "./affiliate";
 import {
   auraLogsOf,
+  avatarsOf,
   feedFor,
+  friendIdsOf,
+  namesOf,
   firstDaysFacts,
   friendRequestsFor,
   friendsWeekFor,
@@ -53,6 +58,7 @@ import {
   dayLabel,
   firstNameOf,
   friendsBoard,
+  initialsOf,
   gymThisWeekLine,
   joinLink,
   longDayLabel,
@@ -68,16 +74,19 @@ import {
   weekStrip,
   type Season,
 } from "./tracker";
-import type { AppBlocked, AppFeedCard, AppFreeFeed, AppFreePlan, AppFreeWeek, AppFreeYou, AppOffer, AppProfile } from "./app-contract";
+import type { AppBlocked, AppFeedCard, AppFreeFeed, AppFreePlan, AppFreeWeek, AppFreeYou, AppFriends, AppOffer, AppProfile } from "./app-contract";
+import { usernamesOf } from "./account-profile-server";
+import { demoFriends } from "./tracker-demo";
 import { hasWeekToShare, weekCard, type WeekCard } from "./week-card";
 import { shareText } from "./share-link";
 import { shareLinkFor } from "./share-link-server";
 import type { Viewer } from "./session";
 import { squadFor } from "./squad-pass-server";
 import { firstDays } from "./first-days";
-import { friendShareText } from "./free-door";
+import { friendShareText, referralOpen } from "./free-door";
 import { parentLinkFor } from "./parent-link-server";
 import { PARENT_SEND, parentShareText } from "./parent-link";
+import { affiliateStatusFor } from "./affiliate-server";
 
 // The areas this player's first week would go after and a few of its
 // drills, from their own ratings and the filmed bank (weekPreview).
@@ -95,7 +104,11 @@ function sessionsFrom(answers: FreeAnswers): number {
 }
 
 export async function offerFor(viewer: Viewer, answers: FreeAnswers, stage: FreeStage): Promise<AppOffer> {
-  const [preview, link] = await Promise.all([previewFor(answers), parentLinkFor(viewer.profile.id).catch(() => null)]);
+  const [preview, link, aff] = await Promise.all([
+    previewFor(answers),
+    parentLinkFor(viewer.profile.id).catch(() => null),
+    affiliateStatusFor(viewer.profile.id).catch(() => ({ affiliate: null, codeBox: false })),
+  ]);
   return {
     card: { name: cardName(viewer.profile.full_name), tier: OFFER_CARD_TIER },
     headline: offerHeadline(firstNameOf(viewer.profile.full_name), preview.areas),
@@ -106,12 +119,14 @@ export async function offerFor(viewer: Viewer, answers: FreeAnswers, stage: Free
     }),
     drillLocked: OFFER_DRILL_LOCKED,
     gets: [...OFFER_GETS],
-    price: OFFER_PRICE,
+    price: offerPriceWith(aff.affiliate),
     start: OFFER_START,
     later: stage === "ready" ? OFFER_LATER : OFFER_LATER_FIRST,
-    terms: OFFER_TERMS,
+    terms: offerTermsWith(aff.affiliate),
     // the player is not the one who pays: the same offer, sent to a parent
     ...(link ? { parent: { label: PARENT_SEND, text: parentShareText(link) } } : {}),
+    ...(aff.affiliate ? { affiliate: aff.affiliate } : {}),
+    ...(aff.codeBox ? { codeBox: true } : {}),
   };
 }
 
@@ -150,11 +165,14 @@ export async function freeFeedFor(viewer: Viewer, tracker: Tracker, today: strin
     friendCount: feed.friendCount,
     friendsToday: feed.friendsToday,
     cards,
+    clubCards: feed.clubCards,
+    clubCount: feed.clubCount,
     requests,
     week: { minutes: week.minutes, target: week.target, percent: week.percent },
     invite: joinLink(APP_URL, tracker.referral_code),
     inviteText: inviteTextOf(tracker),
     squad,
+    askCode: !tracker.referred_by && referralOpen(tracker.created_at, Date.now()),
     firstDays: first
       ? firstDays({ joinedAt: tracker.created_at, friends: feed.friendCount, ...first }, Date.now())
       : null,
@@ -168,7 +186,7 @@ export async function freeWeekFor(
   today: string
 ): Promise<AppFreeWeek> {
   const target = tracker.target_minutes ?? 0;
-  const [logs, friends, myPhoto, preview, recap, card] = await Promise.all([
+  const [logs, friends, myPhoto, preview, recap, card, parentLink] = await Promise.all([
     getWeekLogs(viewer.profile.id, today),
     friendsWeekFor(viewer, today),
     myPhotoFor(viewer),
@@ -177,7 +195,10 @@ export async function freeWeekFor(
     weekRecapFor(viewer, tracker, today).catch(() => null),
     // the week's card (Sunday noon and Monday), for newer builds only
     weekCardFor(viewer, tracker).catch(() => null),
+    // "Send to a parent" on the Train tab's lock (made once, then kept)
+    parentLinkFor(viewer.profile.id).catch(() => null),
   ]);
+  const aff = await affiliateStatusFor(viewer.profile.id).catch(() => ({ affiliate: null, codeBox: false }));
   const week = weekProgress(logs, target, today);
   const gym = tracksGym(tracker.grade);
   const me = {
@@ -197,8 +218,8 @@ export async function freeWeekFor(
     percent: week.percent,
     planDays: tracker.plan_days,
     strip: weekStrip(logs, tracker.plan_days, today),
-    todayLine: todayLine(logs, tracker.plan_days, target, today),
-    splitLine: splitLine(target, tracker.plan_days.length),
+    todayLine: todayLine(logs, tracker.plan_days, today),
+    splitLine: splitLine(tracker.plan_days.length),
     gymLine: gym ? gymThisWeekLine(week.gymMinutes) : null,
     entries: logs
       .filter((l) => l.kind === "training" || gym)
@@ -208,7 +229,18 @@ export async function freeWeekFor(
     inviteText: inviteTextOf(tracker),
     // no answers: the player came in by the door (free-door.ts), and the
     // one card on Week opens the quiz before the offer
-    upgrade: { area: preview?.areas[0] ?? null, sessions: answers ? sessionsFrom(answers) : 0, ...(answers ? {} : { quiz: true }) },
+    upgrade: {
+      area: preview?.areas[0] ?? null,
+      sessions: answers ? sessionsFrom(answers) : 0,
+      ...(answers ? {} : { quiz: true }),
+      // with a code on the account, the price with it (affiliate.ts)
+      price: aff.affiliate ? proPriceLineFor(true) : PRO_PRICE_LINE,
+      ...(aff.affiliate ? { affiliate: aff.affiliate } : {}),
+      ...(aff.codeBox ? { codeBox: true } : {}),
+      // the player is not the one who pays: the Train tab's lock has "Send
+      // to a parent" too (the offer's own words and link)
+      ...(parentLink ? { parent: { label: PARENT_SEND, text: parentShareText(parentLink) } } : {}),
+    },
     recap,
     weekCard: card,
   };
@@ -289,7 +321,7 @@ export async function appProfileFor(viewer: Viewer, target: string, today: strin
     weekMinutes: p.weekMinutes,
     allMinutes: p.allMinutes,
     clubs: p.clubs.map((c) => ({ id: c.id, name: c.name, mine: myClubs.has(c.id) })),
-    posts: p.posts.map((g) => ({ id: g.id, day: g.day, minutes: g.minutes, kind: g.kind, photoUrl: g.photoUrl })),
+    posts: p.posts.map((g) => ({ id: g.id, day: g.day, at: g.at, minutes: g.minutes, kind: g.kind, photoUrl: g.photoUrl })),
     propsPost: p.propsPost,
   };
 }
@@ -297,4 +329,29 @@ export async function appProfileFor(viewer: Viewer, target: string, today: strin
 // The players the caller has blocked, so a block can be taken back.
 export async function appBlockedFor(viewer: Viewer): Promise<AppBlocked> {
   return { blocked: await blockedFor(viewer) };
+}
+
+// SEARCH YOUR FRIENDS (people-search.ts): the caller's ACCEPTED friends
+// and nobody else, each with the name everyone sees, @username and photo.
+// A friend is someone the caller already sees (mayViewAvatar), so nothing
+// here reaches past what their profile already shows the caller.
+export async function appFriendsFor(viewer: Viewer): Promise<AppFriends> {
+  if (viewer.demo) {
+    return {
+      friends: demoFriends().map((f) => ({ id: f.id, name: f.name, initials: initialsOf(f.name), username: null, photo: f.photo ?? null })),
+    };
+  }
+  const admin = createServiceClient();
+  if (!admin) return { friends: [] };
+  const ids = await friendIdsOf(admin, viewer.profile.id);
+  if (ids.length === 0) return { friends: [] };
+  const [names, usernames, photos] = await Promise.all([namesOf(admin, ids), usernamesOf(admin, ids), avatarsOf(admin, ids)]);
+  return {
+    friends: ids
+      .map((id) => {
+        const name = names.get(id) ?? "A teammate";
+        return { id, name, initials: initialsOf(name), username: usernames.get(id) ?? null, photo: photos.get(id) ?? null };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  };
 }

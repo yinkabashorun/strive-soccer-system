@@ -6,7 +6,7 @@ import { nyToday } from "@/lib/elite/time";
 import { myClubsFor, profileFor, trackerFor } from "@/lib/elite/tracker-server";
 import { FREE_HOME, joinLink } from "@/lib/elite/tracker";
 
-export const metadata = { title: "Profile · Strive Elite" };
+export const metadata = { title: "Profile · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // A player's profile, as a full screen (the mock, screen 5). Only the

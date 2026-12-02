@@ -1,8 +1,10 @@
-# The free funnel by taps, start to finish, for a player with NO code: Join
-# free from the sign-in screen, the join screens, the @username and photo,
-# the door ("I don't have a code"), the quiz, the offer, "Not now, start
-# free", the week's target and days, Friends (locked), the training clock
-# and its post, the feed unlocked, and Week.
+# The free funnel by taps, start to finish (Dec 1 2026: "make account and
+# enjoy the free version"): Join free from the sign-in screen, the four join
+# screens (birthday, name, email and password, the agreement), the
+# @username and photo, the first-run tour (friends, the board, the first
+# post), its "Start training" straight into the training clock and its
+# post, the feed, Week, and the Train tab covered by Strive Pro. No quiz,
+# no offer and no "which days do you train" on the way in.
 #
 # Example data only: nothing is sent anywhere, and the account made here
 # lives in the app's memory until it is closed. The two photos are picked
@@ -42,46 +44,27 @@ appId: com.strivesoccer.elite
     timeout: 15000
 - tapOn: "Email"
 - inputText: "marcus@example.com"
-- tapOn: "Phone, so a coach can reach you"
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: t24b-join-phone-focused
-- inputText: "7035550100"
-# The number pad: on this simulator typed text has not always reached it
-# (run of Nov 24 2026 left the box empty). When it has not, the pad's own
-# keys are tapped, the way a player's thumb does it.
-- runFlow:
-    when:
-      notVisible: "7035550100"
-    commands:
-      - tapOn: "7"
-      - tapOn: "0"
-      - tapOn: "3"
-      - tapOn: "5"
-      - tapOn: "5"
-      - tapOn: "5"
-      - tapOn: "0"
-      - tapOn: "1"
-      - tapOn: "0"
-      - tapOn: "0"
-- takeScreenshot: t24c-join-phone-typed
-- tapOn: "Next"
-- extendedWaitUntil:
-    visible: "Password"
-    timeout: 15000
-- tapOn: "Password"
+# the password sits on the same screen; no phone is asked (Dec 1 2026)
+- tapOn: "Password, at least 8 characters"
 - inputText: "striveelite1"
+- takeScreenshot: t24b-join-account
 - tapOn: "Next"
 - extendedWaitUntil:
     visible: "Create my account"
     timeout: 15000
+# the iPhone offers to save the password it just saw typed (Dec 2 2026); a
+# player taps Not Now or Save, and so does this
+- runFlow:
+    when:
+      visible: "Not Now"
+    commands:
+      - tapOn: "Not Now"
 - tapOn: "I am 13 or older."
 - tapOn: "I agree to the Terms of Service and the Privacy Policy."
 - takeScreenshot: t25-join-agree
 - tapOn: "Create my account"
 
-# The @username and the photo come FIRST for a free account (Nov 26 2026):
-# the request a teammate or a captain reads at the door carries them.
+# The @username and the photo come FIRST for a free account (Nov 26 2026).
 - extendedWaitUntil:
     visible: "Username"
     timeout: 20000
@@ -112,218 +95,38 @@ appId: com.strivesoccer.elite
 - takeScreenshot: t25b-free-photo-picked
 - tapOn: "Next"
 
-# THE DOOR: "Have a code from a teammate or a club?" This player has none,
-# so the path from here is exactly what it always was. (With a code:
-# sim/flows/15-door.yaml.)
+# THE FIRST-RUN TOUR, straight after the photo: three cards over Friends.
 - extendedWaitUntil:
-    visible: "I don't have a code"
+    visible: "Bring your friends in."
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: t25c-door
-- tapOn: "I don't have a code"
-
-
-# The quiz: the same screens a member takes, minus the three only a member
-# is asked.
-- extendedWaitUntil:
-    visible: "Start"
-    timeout: 20000
-- takeScreenshot: t26-free-start
-- tapOn: "Start"
-- extendedWaitUntil:
-    visible: "Boy"
-    timeout: 15000
-- tapOn: "Boy"
-- extendedWaitUntil:
-    visible: "High school"
-    timeout: 10000
-- takeScreenshot: t27-free-quiz-grade
-- tapOn: "High school"
-- extendedWaitUntil:
-    visible: "Attacking midfield"
-    timeout: 10000
-- tapOn: "Attacking midfield"
-- extendedWaitUntil:
-    visible: "Right"
-    timeout: 10000
-- tapOn: "Right"
-- extendedWaitUntil:
-    visible: "Competitive"
-    timeout: 10000
-- tapOn: "Competitive"
-# the team may be left empty: the button says Skip until something is typed
-- extendedWaitUntil:
-    visible: "Skip"
-    timeout: 10000
-- takeScreenshot: t27b-free-quiz-team-empty
-- tapOn: "Club and age group"
-- inputText: "Example FC 2010"
-- tapOn: "Next"
-# On the ball: every row is rated before Next works.
-# A row is tapped only where a finger could reach it. The first three rows
-# sit clear of the top bar and of Next as the page opens. For each row after
-# that the page is dragged up by one row, slowly, so the next row comes to
-# rest where the last one was. (scrollUntilVisible is not used here: it once
-# stopped with the row half under Next, and with centerElement it carried a
-# row up under the top bar, where the tap landed on Back.)
-- extendedWaitUntil:
-    visible: "First touch 2 of 5"
-    timeout: 10000
-- tapOn: "First touch 2 of 5"
-- extendedWaitUntil:
-    visible: "Close control 3 of 5"
-    timeout: 10000
-- tapOn: "Close control 3 of 5"
-- extendedWaitUntil:
-    visible: "Weak foot 1 of 5"
-    timeout: 10000
-- tapOn: "Weak foot 1 of 5"
+- takeScreenshot: t26-tour-friends
+# a swipe moves between the cards, like the Next button
 - swipe:
-    start: "50%,62%"
-    end: "50%,45%"
-    duration: 1500
+    direction: LEFT
+    duration: 400
 - extendedWaitUntil:
-    visible: "Dribbling and 1v1 3 of 5"
+    visible: "Race your friends."
     timeout: 10000
-- tapOn: "Dribbling and 1v1 3 of 5"
-- swipe:
-    start: "50%,62%"
-    end: "50%,45%"
-    duration: 1500
-- extendedWaitUntil:
-    visible: "Short passing 4 of 5"
-    timeout: 10000
-- tapOn: "Short passing 4 of 5"
-- swipe:
-    start: "50%,62%"
-    end: "50%,45%"
-    duration: 1500
-- extendedWaitUntil:
-    visible: "Long passing 3 of 5"
-    timeout: 10000
-- tapOn: "Long passing 3 of 5"
-- swipe:
-    start: "50%,62%"
-    end: "50%,45%"
-    duration: 1500
-- extendedWaitUntil:
-    visible: "Shooting 3 of 5"
-    timeout: 10000
-- tapOn: "Shooting 3 of 5"
-- takeScreenshot: t28-free-quiz-on-ball
-- tapOn: "Next"
-# Off the ball: the same way.
-- extendedWaitUntil:
-    visible: "Speed 3 of 5"
-    timeout: 10000
-- tapOn: "Speed 3 of 5"
-- extendedWaitUntil:
-    visible: "Agility 3 of 5"
-    timeout: 10000
-- tapOn: "Agility 3 of 5"
-- extendedWaitUntil:
-    visible: "Strength 3 of 5"
-    timeout: 10000
-- tapOn: "Strength 3 of 5"
-- swipe:
-    start: "50%,62%"
-    end: "50%,45%"
-    duration: 1500
-- extendedWaitUntil:
-    visible: "Fitness 4 of 5"
-    timeout: 10000
-- tapOn: "Fitness 4 of 5"
-- swipe:
-    start: "50%,62%"
-    end: "50%,45%"
-    duration: 1500
-- extendedWaitUntil:
-    visible: "Scanning 3 of 5"
-    timeout: 10000
-- tapOn: "Scanning 3 of 5"
-- swipe:
-    start: "50%,62%"
-    end: "50%,45%"
-    duration: 1500
-- extendedWaitUntil:
-    visible: "Decision making 3 of 5"
-    timeout: 10000
-- tapOn: "Decision making 3 of 5"
-- swipe:
-    start: "50%,62%"
-    end: "50%,45%"
-    duration: 1500
-- extendedWaitUntil:
-    visible: "Movement 3 of 5"
-    timeout: 10000
-- tapOn: "Movement 3 of 5"
-- swipe:
-    start: "50%,62%"
-    end: "50%,45%"
-    duration: 1500
-- extendedWaitUntil:
-    visible: "Defending 3 of 5"
-    timeout: 10000
-- tapOn: "Defending 3 of 5"
-- takeScreenshot: t28b-free-quiz-off-ball
-- tapOn: "Next"
-- extendedWaitUntil:
-    visible: "Make a higher team"
-    timeout: 10000
-- takeScreenshot: t29-free-quiz-aim
-- tapOn: "Make a higher team"
-- extendedWaitUntil:
-    visible: "Three or four times"
-    timeout: 10000
-- tapOn: "Three or four times"
-- extendedWaitUntil:
-    visible: "Room to run"
-    timeout: 10000
-- tapOn: "Room to run"
-- extendedWaitUntil:
-    visible: "A wall"
-    timeout: 10000
-- tapOn: "A wall"
-- takeScreenshot: t30-free-quiz-last
-- tapOn: "Finish"
-
-# The offer, once, with their own card.
-- startRecording: offer-after-quiz
-- extendedWaitUntil:
-    visible: "Not now, start free"
-    timeout: 20000
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: t32-offer
-- stopRecording
-- tapOn: "Not now, start free"
-
-# The week: the target we recommend and the days they train.
-- extendedWaitUntil:
-    visible: "Start my week"
-    timeout: 15000
-- tapOn: "Monday"
-- tapOn: "Tuesday"
-- tapOn: "Thursday"
-- tapOn: "Saturday"
-- takeScreenshot: t33-week-plan
-- tapOn: "Start my week"
-
-# Friends: today's posts are locked until training is posted today.
-- extendedWaitUntil:
-    visible: "Start training"
-    timeout: 20000
 - waitForAnimationToEnd:
     timeout: 4000
-- takeScreenshot: t34-friends-locked
+- takeScreenshot: t27-tour-board
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "Post your first training."
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: t28-tour-post
+# its last button starts the training clock
+- tapOn: "Start training"
 
 # THE TRAINING CLOCK: a photo starts it, a photo stops it, and the time
 # between the two is the training. On a phone both photos come from the
 # camera only; the simulator has no camera, so in this example build (and
 # only in it) the phone's photos stand in. The example clock opens 45
 # minutes in, so the pictures show a real session.
-- tapOn: "Start training"
 - extendedWaitUntil:
     visible: "Take my start photo"
     timeout: 15000
@@ -351,11 +154,8 @@ appId: com.strivesoccer.elite
     timeout: 15000
 - takeScreenshot: t35c-clock-row-friends
 - tapOn: "Week"
-# the link reads "Change" and is named "Change your target and days" to a
-# screen reader, which is what this tool matches (the run on 52803b1 waited
-# for "Change" alone and stopped here with the Week tab right on screen)
 - extendedWaitUntil:
-    visible: "Change your target and days"
+    visible: "This week with your friends"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
@@ -372,14 +172,14 @@ appId: com.strivesoccer.elite
 - tapOn:
     point: "50%,32%"
 # Ready to post: the training card itself, made from the finish photo, and
-# his two buttons under it (Nov 28 2026): "Share to feed" and "Share to feed
-# and Instagram".
+# "Share to feed" under it. "Share to feed and Instagram" is held off (Coach
+# Yinka, Nov 30 2026: "to make room") for the "Who sees it" row.
 - extendedWaitUntil:
     visible: "Share to feed"
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 3000
-- assertVisible: "Share to feed and Instagram"
+- assertNotVisible: "Share to feed and Instagram"
 # nobody picks a length: it is the time between the two photos. The example
 # clock starts 45 minutes in and keeps running while this flow visits
 # Friends and Week, so the minutes are matched as a range, never one number.
@@ -406,33 +206,55 @@ appId: com.strivesoccer.elite
 - waitForAnimationToEnd:
     timeout: 4000
 - assertVisible: "Change the quote"
+# WHO SEES IT (Nov 30 2026): the row under the quote, Friends and clubs by
+# default; a tap opens the three choices, and the default is kept
+- scrollUntilVisible:
+    element: ".*Who sees it: Friends and clubs.*"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: t36d-post-audience
+- tapOn: ".*Who sees it: Friends and clubs.*"
+- extendedWaitUntil:
+    visible: "Clubs only"
+    timeout: 10000
+- takeScreenshot: t36e-post-audience-choices
+- tapOn: "Friends and clubs"
 - tapOn: "One line about your training"
 - inputText: "Weak foot only."
 # the two buttons ride on the keyboard
 - takeScreenshot: t36b-post-typing
 - tapOn: "Share to feed"
-# The post is up. The card screen (app/card.tsx) makes the picture and saves
-# it by itself: the card, the line a save answers with, and Done. (The
-# example build saves nothing; the line is the one a saved card shows.)
+# The post is up. The card's picture is made and saved from this same screen
+# by itself (src/card-share.ts; the example build saves nothing), so there is
+# no card screen to pass through.
+# THE MOMENT (src/PostedMoment.tsx): "Posted", the week ring filling, the
+# minutes counting up in gold, the line landing, how many friends trained.
+# On a phone it moves on by itself after about three seconds; the example
+# build holds it until it is tapped, so it can be pictured. The whole screen
+# is one button to a screen reader, ending "Tap to keep going".
 - extendedWaitUntil:
-    visible: "Saved to Photos."
+    visible: ".*Tap to keep going"
     timeout: 20000
 - waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: t36c-post-card
-- tapOn: "Done"
-# asked once, after the first post, with the reason
+    timeout: 5000
+- takeScreenshot: t36c-posted-moment
+- tapOn: ".*Tap to keep going"
+# Asked once, after the first post, with the reason: the notifications ask.
+# It comes after the moment, never in front of it.
 - extendedWaitUntil:
     visible: "Not now"
     timeout: 20000
 - takeScreenshot: t37-post-notifications-ask
 - tapOn: "Not now"
-# the clock was opened from Week, so that is where posting returns to
-- tapOn: "Friends"
 
-# The feed is open now, with their own post first. Its one line sits under
-# the photo, so it is scrolled to (the run on 3108e77 looked for it without
-# scrolling and stopped here, with the post right there on screen).
+# STRAIGHT TO THE FRIENDS FEED, with no tap on a tab (Coach Yinka, Nov 28
+# 2026, from build 11: "When I post it should take me directly to the
+# friends feed where I see my post"). The clock was opened from Week here,
+# and the player still lands on Friends, at the top.
+# The feed is open, with their own post first (small and centred, the way a
+# BeReal shows your own) and a friend's post big under it. Its one line sits
+# under the photo, so it is scrolled to (the run on 3108e77 looked for it
+# without scrolling and stopped here, with the post right there on screen).
 # The face, the name and the time are one link to a screen reader ("You.
 # Just now"), which is what the tapping tool matches, so the wait matches
 # the whole of it (the run on 83a8cec waited for "Just now" alone and
@@ -448,10 +270,23 @@ appId: com.strivesoccer.elite
     direction: DOWN
     timeout: 15000
 - takeScreenshot: t38b-own-post-line
+# right after a first post: one quiet line under it, once ever
+- assertVisible: ".*Show your squad.*"
 - tapOn: "Week"
 - extendedWaitUntil:
-    visible: "Change your target and days"
+    visible: "This week with your friends"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: t39-free-week
+# TRAIN, COVERED BY STRIVE PRO (Dec 1 2026): the free app's one upgrade
+# prompt, on its own tab. Since Dec 1 its button goes straight to the card
+# checkout in Safari; the player quiz comes after paying, so the flow ends here.
+- tapOn: "Train"
+- extendedWaitUntil:
+    visible: "Join for .*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: t40-train-cover
+- assertVisible: "Have a code? Get 10% off"

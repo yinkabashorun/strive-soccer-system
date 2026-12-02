@@ -28,8 +28,16 @@ import { LabeledField } from "@/LabeledField";
 import { tick } from "@/feel";
 import { JOIN_STEPS, clearJoin, isJoinStep, setJoin, useJoin, type JoinStepId } from "@/join-draft";
 import { openSite } from "@/links";
+import { dropInvite, heldInvite } from "@/invite";
 import { Body, Button, Head, Icon, Label, Press } from "@/ui";
 import { color, font } from "@/theme";
+import { FIXTURES } from "@/config";
+
+// The password box asks the iPhone for a strong password (newPassword). In
+// the simulator that suggestion takes the box over and nothing typed reaches
+// it, so the example build (never TestFlight) asks for a plain password and
+// the tapping check can walk sign-up to the photo step (Dec 2 2026).
+const NEW_PASSWORD = FIXTURES ? "password" : "newPassword";
 
 // Join free, one question a screen: the same rules as the website's free
 // sign-up (lib/elite/tracker.ts joinProblem, the website's own route). The
@@ -83,7 +91,10 @@ export default function Join() {
       return go("name");
     }
     if (id === "agree") return void create();
-    const problem = joinProblem(d, id as JoinStep);
+    const problem =
+      id === "contact"
+        ? (joinProblem(d, "contact", { phone: "optional" }) ?? joinProblem(d, "password"))
+        : joinProblem(d, id as JoinStep);
     if (problem) return setError(problem.message);
     go(JOIN_STEPS[index + 1]);
   }
@@ -91,6 +102,13 @@ export default function Join() {
   async function create() {
     if (!d.agreedAge || !d.agreedTerms) return setError(TICK_BOTH);
     setBusy(true);
+    // AN INVITE LINK THAT OPENED THE APP (Dec 1 2026): its code rides with
+    // the sign-up exactly as it does on the website's /join, so the friend
+    // who sent it counts toward their 5 friends from the moment this
+    // account exists, and the friend request (or the club's) is sent by
+    // the sign-up itself. The website ignores a code that matches nobody.
+    const invite = heldInvite();
+    const carried = invite?.kind === "friend" ? { ref: invite.code } : invite?.kind === "club" ? { club: invite.code } : {};
     try {
       await api(APP_API.freeJoin, {
         method: "POST",
@@ -100,20 +118,24 @@ export default function Join() {
           firstName: d.firstName,
           lastName: d.lastName,
           email: d.email,
-          phone: d.phone,
           password: d.password,
           birth: { month: d.month, year: d.year },
           agreed: { guardian: d.agreedAge, terms: d.agreedTerms },
+          ...carried,
         },
       });
+      // the sign-up sent the request: the invite screen is not shown again
+      if (invite) dropInvite();
     } catch (e) {
       setBusy(false);
       const data = e instanceof ApiError ? e.data : null;
       if (data?.reason === "age") return setJoin({ young: true });
       // a typed detail was turned down: back to the screen it is on
-      if (data?.reason === "field" && isJoinStep(String(data.step))) {
-        setJoin({ problem: { step: String(data.step) as JoinStepId, message: e instanceof ApiError ? e.message : "Check this and try again." } });
-        return router.navigate(`/join/${String(data.step)}`);
+      // (the password sits on the email's screen)
+      const at = String(data?.step) === "password" ? "contact" : String(data?.step);
+      if (data?.reason === "field" && isJoinStep(at)) {
+        setJoin({ problem: { step: at, message: e instanceof ApiError ? e.message : "Check this and try again." } });
+        return router.navigate(`/join/${at}`);
       }
       return setError(e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
     }
@@ -207,17 +229,10 @@ export default function Join() {
           </>
         ) : id === "contact" ? (
           <>
-            <Question title="How do we reach you?" line="Your email signs you in. Your friends never see either." />
+            <Question title="Make your account" line="Your email signs you in. Your friends never see it." />
             <View style={styles.fields}>
               <Field label="Email" value={d.email} onChange={(email) => setJoin({ email })} content="username" keyboard="email-address" onNext={() => second.current?.focus()} />
-              <Field label="Phone, so a coach can reach you" value={d.phone} onChange={(phone) => setJoin({ phone })} content="telephoneNumber" keyboard="phone-pad" inputRef={second} />
-            </View>
-          </>
-        ) : id === "password" ? (
-          <>
-            <Question title="Make a password" line="At least 8 characters." />
-            <View style={styles.fields}>
-              <Field label="Password" value={d.password} onChange={(password) => setJoin({ password })} content="newPassword" secure onNext={next} />
+              <Field label="Password, at least 8 characters" value={d.password} onChange={(password) => setJoin({ password })} content={NEW_PASSWORD} secure inputRef={second} onNext={next} />
             </View>
           </>
         ) : (
@@ -319,7 +334,7 @@ function Field({
   label: string;
   value: string;
   onChange: (v: string) => void;
-  content: "givenName" | "familyName" | "username" | "telephoneNumber" | "newPassword";
+  content: "givenName" | "familyName" | "username" | "newPassword" | "password";
   keyboard?: "email-address" | "phone-pad";
   capitalize?: "none" | "words";
   secure?: boolean;

@@ -27,13 +27,13 @@ appId: com.strivesoccer.elite
 - takeScreenshot: t50-clubs
 - tapOn: "Renegados FC.*"
 
-# The club's page: its week, and this week's matchup right under it.
-# The matchup's line is two lines long now ("Renegados FC is outworking
-# Haymarket 08s this week. Don't let up."), which carries "How it works"
-# under the fold: the run on a108f95 waited for it with the club's page
-# right there. Wait for the page, then bring the link up.
+# The club's page: its picture, its numbers, its members and Invite to the
+# club (Nov 29 2026, the walkthrough film's club page), then this week's
+# matchup. The matchup's line is two lines long ("Renegados FC is
+# outworking Haymarket 08s this week. Don't let up."), which carries "How
+# it works" under the fold. Wait for the page, then bring the link up.
 - extendedWaitUntil:
-    visible: "trained by your club"
+    visible: "Invite to the club"
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 4000
@@ -89,9 +89,22 @@ appId: com.strivesoccer.elite
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn: "Back"
-- extendedWaitUntil:
-    visible: "Have a club code?"
+# The film's club cards (Nov 29) are taller, so "Have a club code?" sits
+# below the first screen; a player scrolls to it, and so does this.
+# centred, so the tap is not on the tab bar that floats over the bottom
+# (Dec 2 2026: the tap landed on Week)
+- scrollUntilVisible:
+    element: "Have a club code?"
+    direction: DOWN
+    visibilityPercentage: 100
     timeout: 15000
+# one more push up, so the row is clear of the tab bar that floats over the
+# bottom (Dec 2 2026: a tap landed on Week; centring fails at the list's end)
+- swipe:
+    start: "50%,70%"
+    end: "50%,40%"
+- waitForAnimationToEnd:
+    timeout: 2000
 - tapOn: "Have a club code?"
 - extendedWaitUntil:
     visible: "Ask to join"

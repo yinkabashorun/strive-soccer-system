@@ -4,7 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import { ChangePasswordForm } from "@/components/elite/ChangePasswordForm";
 import { getViewer } from "@/lib/elite/session";
 
-export const metadata = { title: "Change password · Strive Elite" };
+export const metadata = { title: "Change password · Strive Soccer" };
 
 // "Change password": the current one, the new one, done. A member never
 // has to sign out and use "Forgot your password" to set a new one. Like

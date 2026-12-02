@@ -9,7 +9,11 @@
 // mean more. it should be share to feed, which saves to photos, and share to
 // feed and instagram below, which also saves": the card is made BEFORE the
 // post, on the post screen, with exactly those two buttons; "Save to
-// Photos" and "More" are gone from a new post.
+// Photos" and "More" are gone from a new post. And, from his phone on build
+// 11: "When I post it should take me directly to the friends feed where I
+// see my post": the picture is made and saved from the post screen itself
+// the moment the post is up, and the player lands on Friends. There is no
+// screen in between.
 //
 // A story-size picture, 1080 x 1920, made ON THE PHONE from the player's
 // own photo of the session, full bleed, with a dark fall top and bottom so
@@ -20,7 +24,7 @@
 //           what they worked on: the post's one line, which they can write
 //           or change on the card screen (the card's words only; the post
 //           is not changed)
-//   link    thestriveapp.com/join
+//   link    Strive Soccer on the App Store (the App Store record's name, Nov 30 2026)
 //   badge   the App Store badge, only once the app is live there
 //
 // What is never on it: a friend's name, a place on a board, a total or a
@@ -66,7 +70,7 @@ export function cardCapture(pixelRatio: number) {
 // section 7). Off: nothing is drawn in its place.
 export const APP_STORE_BADGE_LIVE = false;
 
-export const CARD_LINK = "thestriveapp.com/join";
+export const CARD_LINK = "Strive Soccer on the App Store";
 
 // The dark falls, as [where 0 to 1 down the card, how dark]. With a quote
 // the top fall runs further down, under the quote.
@@ -170,7 +174,7 @@ export function cardFace(i: CardInput): CardFace {
 // What a screen reader says for the card: the picture's words, in order.
 export function cardSaid(f: CardFace): string {
   return [
-    "Strive Elite",
+    "Strive Soccer",
     f.dateLine,
     f.quote ? `${f.quote.text} ${f.quote.by}` : null,
     `${f.eyebrow}, ${f.time}`,
@@ -186,17 +190,25 @@ export function cardSaid(f: CardFace): string {
 // A NEW POST (app/post.tsx), his two buttons, in his order:
 //   "Share to feed"                the post goes up, the card is saved to Photos
 //   "Share to feed and Instagram"  the same, then Instagram opens with the card
-// The second shows only when Instagram is on the phone.
+// The second shows only when Instagram is on the phone AND the switch below
+// is on.
+//
+// HELD OFF (Coach Yinka, Nov 30 2026: "hold off on the share to instagram
+// part for now to make room", for the "Who sees it" row): the second button
+// is not shown on a new post. Its path is kept whole (toInstagram,
+// src/card-share.ts); this one switch brings it back. A card made later
+// from a post (app/card.tsx, cardButtons) keeps its own "Share to
+// Instagram": that is a different button, on a different screen.
+export const POST_INSTAGRAM_BUTTON = false;
 export type ShareButton = "feed" | "feedInstagram";
 export function shareButtons(input: { instagram: boolean }): ShareButton[] {
-  return input.instagram ? ["feed", "feedInstagram"] : ["feed"];
+  return input.instagram && POST_INSTAGRAM_BUTTON ? ["feed", "feedInstagram"] : ["feed"];
 }
 
-// What the card screen does by itself once the post is up (app/card.tsx):
-// make the picture and save it; for "instagram", hand it to Instagram too.
-export type CardAuto = "save" | "instagram";
-export function autoFor(button: ShareButton): CardAuto {
-  return button === "feedInstagram" ? "instagram" : "save";
+// Does this button send the card on to Instagram once the post is up and
+// the card is saved? (src/card-share.ts)
+export function toInstagram(button: ShareButton): boolean {
+  return button === "feedInstagram";
 }
 
 // A CARD MADE LATER from a post that is already on the feed ("Make my
@@ -249,9 +261,10 @@ export const CARD_WORDS = {
   shareFeedInstagram: "Share to feed and Instagram",
   save: "Save to Photos",
   shareInstagram: "Share to Instagram",
-  done: "Done",
   saved: "Saved to Photos.",
-  notSaved: "Your card wasn't saved to Photos. To save it, let Strive Elite add photos in Settings.",
+  notSaved: "Your card wasn't saved to Photos. To save it, let Strive Soccer add photos in Settings.",
+  notSavedTitle: "Your post is up",
+  ok: "OK",
   openSettings: "Open Settings",
   failed: "We couldn't make your card just now. Try again.",
   make: "Make my card",

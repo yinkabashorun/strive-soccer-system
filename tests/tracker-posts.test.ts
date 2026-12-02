@@ -23,13 +23,12 @@ import {
   initialsOf,
   lockedHeadline,
   lockedHeadlineLines,
-  lockedLine,
+  friendsTrainedLine,
   looksLikeJpeg,
   mayGiveProps,
   mayViewPhoto,
   oldEnough,
   ownsPostPath,
-  postLocked,
   postPath,
   postedPhotoToday,
   reportText,
@@ -83,22 +82,22 @@ function viewer(extra: Partial<PhotoViewer> = {}): PhotoViewer {
   };
 }
 
-describe("the rule of the feed: post yours to see theirs", () => {
-  it("a friend's post from today is locked until you have posted a photo today", () => {
+describe("the rule of the feed: every friend's post is open", () => {
+  // Nov 30 2026 (Coach Yinka: "make it so you can see friends post even if
+  // you haven't posted"): the BeReal lock is gone.
+  it("a friend's post from today is open before you have posted", () => {
     const theirs = post(GARY, today);
-    expect(postLocked({ post: theirs, viewerId: ME, today, unlocked: false })).toBe(true);
-    expect(postLocked({ post: theirs, viewerId: ME, today, unlocked: true })).toBe(false);
+    expect(mayViewPhoto(theirs, viewer({ unlocked: false }), today)).toBe(true);
+    expect(mayViewPhoto(theirs, viewer({ unlocked: true }), today)).toBe(true);
   });
 
   it("your own posts are always open", () => {
     const mine = post(ME, today);
-    expect(postLocked({ post: mine, viewerId: ME, today, unlocked: false })).toBe(false);
     expect(mayViewPhoto(mine, viewer({ unlocked: false }), today)).toBe(true);
   });
 
   it("yesterday's post never locks, whatever you did today", () => {
     const theirs = post(GARY, yesterday);
-    expect(postLocked({ post: theirs, viewerId: ME, today, unlocked: false })).toBe(false);
     expect(mayViewPhoto(theirs, viewer({ unlocked: false }), today)).toBe(true);
   });
 
@@ -115,15 +114,15 @@ describe("the rule of the feed: post yours to see theirs", () => {
     expect(postedPhotoToday([post(ME, today)], ME, today)).toBe(true);
   });
 
-  it("the day turns over at New York midnight: last night's post opens, tonight's locks", () => {
+  it("the day turns over at New York midnight", () => {
     // posted at 11:59pm New York on the 17th (04:59 UTC on the 18th): the
     // post belongs to the 17th, so on the 18th it is open
     const lateLastNight = post(GARY, yesterday, { created_at: "2026-11-18T04:59:00.000Z" });
     expect(mayViewPhoto(lateLastNight, viewer(), today)).toBe(true);
     // posted at 12:01am New York on the 18th: it belongs to the 18th
     const justAfter = post(GARY, today, { created_at: "2026-11-18T05:01:00.000Z" });
-    expect(mayViewPhoto(justAfter, viewer(), today)).toBe(false);
-    // and the photo you posted on the 17th stops unlocking once it is the 18th
+    expect(mayViewPhoto(justAfter, viewer(), today)).toBe(true);
+    // and the photo you posted on the 17th is not today's post once it is the 18th
     expect(postedPhotoToday([post(ME, yesterday)], ME, today)).toBe(false);
     // the day itself comes from the server's New York clock, never the phone
     expect(code("app/api/elite/tracker/post/route.ts")).toContain("const today = nyToday();");
@@ -142,10 +141,8 @@ describe("who may be handed a photo", () => {
     expect(mayViewPhoto(post(STRANGER, yesterday), viewer(), today)).toBe(false);
   });
 
-  it("not a locked one, not one you reported, not one older than the feed", () => {
-    const locked = post(GARY, today);
-    expect(mayViewPhoto(locked, viewer({ unlocked: false }), today)).toBe(false);
-    expect(mayViewPhoto(locked, viewer({ unlocked: true }), today)).toBe(true);
+  it("not one you reported, not one older than the feed", () => {
+    expect(mayViewPhoto(post(GARY, today), viewer({ unlocked: false }), today)).toBe(true);
     expect(mayViewPhoto(theirs, viewer({ reported: new Set([theirs.id]) }), today)).toBe(false);
     expect(FEED_DAYS).toBe(7);
     expect(feedSince(today)).toBe("2026-11-12");
@@ -166,10 +163,10 @@ describe("who may be handed a photo", () => {
 });
 
 describe("props", () => {
-  it("from a friend who can see the post, never on your own, never on a locked one", () => {
+  it("from a friend who can see the post, never on your own", () => {
     expect(mayGiveProps(post(GARY, yesterday), viewer(), today)).toBe(true);
     expect(mayGiveProps(post(ME, today), viewer(), today)).toBe(false);
-    expect(mayGiveProps(post(GARY, today), viewer({ unlocked: false }), today)).toBe(false);
+    expect(mayGiveProps(post(GARY, today), viewer({ unlocked: false }), today)).toBe(true);
     expect(mayGiveProps(post(GARY, today), viewer({ unlocked: true }), today)).toBe(true);
     expect(mayGiveProps(post(STRANGER, yesterday), viewer(), today)).toBe(false);
     expect(mayGiveProps(post(GARY, yesterday), viewer({ staff: true }), today)).toBe(false);
@@ -207,26 +204,10 @@ describe("the feed", () => {
     expect(mine.state === "open" && mine.mine).toBe(true);
   });
 
-  it("a locked card carries a first name, the time and nothing else (the friend's own id, for their profile photo)", () => {
+  it("a friend's post from today is open before you have posted (no lock, Nov 30 2026)", () => {
     const rows = [post(GARY, today, { caption: "Secret session" })];
     const [card] = buildFeed({ rows, viewer: viewer({ unlocked: false }), names, today });
-    expect(card).toEqual({
-      state: "locked",
-      id: rows[0].id,
-      ownerId: GARY,
-      first: "Gary",
-      initials: "GG",
-      kind: "training",
-      minutes: 45,
-      // whether the time counts on boards (training-clock.ts); a row from
-      // before the clock still does
-      timed: true,
-    });
-    expect(JSON.stringify(card)).not.toContain(".jpg");
-    expect(JSON.stringify(card)).not.toContain("Secret");
-    // once you have posted, the same post opens
-    const [open] = buildFeed({ rows, viewer: viewer({ unlocked: true }), names, today });
-    expect(open.state).toBe("open");
+    expect(card.state).toBe("open");
   });
 
   it("a post you reported is gone from your feed at once", () => {
@@ -238,9 +219,10 @@ describe("the feed", () => {
   it("the server only makes an address for a card the rule opened", () => {
     const server = code("lib/elite/tracker-server.ts");
     const fn = server.slice(server.indexOf("export async function feedFor("), server.indexOf("export async function postForViewer("));
-    expect(fn).toContain('const open = cards.filter((c): c is OpenCard => c.state === "open");');
+    // both feeds (Friends and Clubs, Nov 30 2026): the open cards of either
+    expect(fn).toContain('const open = [...cards, ...clubCards].filter((c): c is OpenCard => c.state === "open");');
     // the photo, and the start photo of a post the clock timed: open cards only
-    expect(fn).toContain("sign(open.flatMap((c) => (c.startPhotoPath ? [c.photoPath, c.startPhotoPath] : [c.photoPath])))");
+    expect(fn).toContain("sign([...new Set(open.flatMap((c) => (c.startPhotoPath ? [c.photoPath, c.startPhotoPath] : [c.photoPath])))])");
     // a locked card gets the friend's profile photo (friends may see it), never the post's
     expect(fn).toContain('if (c.state === "locked") return [{ ...c, photo: photos.get(c.ownerId) ?? null }];');
     // the stored path never reaches the screen, only the short-lived address
@@ -281,8 +263,8 @@ describe("the feed", () => {
     const feed = code("components/elite/FriendsFeed.tsx");
     expect(feed).toContain("aria-label={lockedHeadline(card.first, card.minutes, card.kind)}");
     expect(feed).toContain("lockedHeadlineLines(card.first, card.minutes, card.kind).map(");
-    expect(lockedLine(3)).toBe("3 of your friends have trained today. Post yours to see theirs.");
-    expect(lockedLine(1)).toBe("1 of your friends has trained today. Post yours to see theirs.");
+    expect(friendsTrainedLine(3)).toBe("3 of your friends have trained today.");
+    expect(friendsTrainedLine(1)).toBe("1 of your friends has trained today.");
     const now = new Date("2026-11-18T18:00:00Z").getTime();
     expect(timeSince({ day: today, createdAt: "2026-11-18T17:59:40Z" }, now, today)).toBe("Just now");
     expect(timeSince({ day: today, createdAt: "2026-11-18T17:18:00Z" }, now, today)).toBe("42 min ago");
@@ -383,7 +365,9 @@ describe("a post's photo and its one line", () => {
 
   it("the posting screen says who sees a photo before anything is sent", () => {
     expect(POST_RULES_LINE).toBe("Photos of your training only. Your friends see them. Coaches can remove a post.");
-    expect(code("components/elite/PostComposer.tsx")).toContain("{POST_RULES_LINE}");
+    // the website posts for friends and clubs (Nov 30 2026); the phone says it by who was picked
+    expect(code("components/elite/PostComposer.tsx")).toContain("{POST_RULES_ALL}");
+    expect(code("mobile/app/post.tsx")).toContain("{pick ? POST_RULES_PICK : POST_RULES_LINE}");
   });
 });
 

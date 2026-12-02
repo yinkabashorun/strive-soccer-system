@@ -9,7 +9,7 @@ import type { AreaMinutes } from "./time-trained";
 import type { WeekCard, WeekRecap } from "./week-recap";
 import type { FreeStage } from "./free-intake";
 import type { QuizStepId } from "./quiz";
-import type { BoardRow, Face, Kind, LockedCard, OpenCard, StripDay, TodayLine } from "./tracker";
+import type { BoardRow, Face, Kind, LockedCard, OpenCard, PropsGiver, StripDay, TodayLine } from "./tracker";
 import type { ClubFace, ClubMemberRow, ClubWeek } from "./club-app";
 import type { PlanCard } from "./club-teams";
 import type { MatchupView } from "./club-matchups";
@@ -18,6 +18,7 @@ import type { InboxRow } from "./bell";
 import type { NoticePrefs } from "./notice-prefs";
 import type { FirstDays } from "./first-days";
 import type { DoorAnswer } from "./free-door";
+import type { Person } from "./people-search";
 
 export type { AppDrill, AppSession, AppWeek, AppYou, LadderRung, AreaMinutes };
 // The Courses library (lib/elite/app-courses.ts): the shelf, and one course.
@@ -65,6 +66,12 @@ export type AppBootstrap = {
     // Strive Pro was on for this player and has ended: said once, calmly,
     // at the top of Week (lib/elite/one-app.ts)
     proEnded?: boolean;
+    // the month that ended was an earned one: Week asks once, "Keep Strive
+    // Pro?" at this price (Dec 1 2026). Absent for a cancelled card.
+    keepPro?: { price: string };
+    // an earned month of Strive Pro is running: "Free month of Strive Pro ·
+    // 12 days left", the top line of Train (squad-pass.ts countdownLine)
+    countdown?: string;
   };
   // A member whose quiz was answered while the account was free
   // (lib/elite/free-intake.ts): only the screens still owed are shown, in
@@ -105,6 +112,36 @@ export type AppNoticePrefs = { prefs: NoticePrefs };
 export type AppNoticePrefsSaved = { ok: true; prefs: NoticePrefs } | { ok: false; error: string };
 
 export type AppPickRow = { id: string; title: string; minutes: number; poster: string | null; doneBefore: boolean };
+
+// The drill bank (lib/elite/drill-bank.ts): every filmed drill, grouped by
+// area in the players' own words, warm-ups last. `fits`: the player's setup
+// allows it (a wall, a goal, the room). `trainable`: "Train this drill"
+// builds a session of it (the same rule as picking extra work); when not,
+// `why` says so in one line.
+export type AppBankDrill = {
+  id: string;
+  title: string;
+  area: string;
+  minutes: number;
+  reps: string;
+  how: string;
+  cues: string;
+  harder: string | null;
+  level: 1 | 2 | 3 | null;
+  tags: string[];
+  poster: string | null;
+  video: string | null;
+  fits: boolean;
+  trainable: boolean;
+  why: string | null;
+  doneBefore: boolean;
+};
+export type AppBankGroup = { key: string; label: string; drills: AppBankDrill[] };
+export type AppDrillBank = {
+  groups: AppBankGroup[];
+  // what we add around a drill trained on its own, said under the button
+  bookends: { skill: string; strength: string };
+};
 export type AppExtra = {
   shelves: { key: string; label: string; blurb: string }[];
   groups: { key: string; label: string; drills: AppPickRow[] }[];
@@ -125,6 +162,10 @@ export const APP_API = {
   you: "/api/app/you",
   drill: "/api/app/drill",
   extra: "/api/app/extra",
+  // the drill bank (named apart from `drill`, the one route a tick goes to)
+  bank: "/api/app/drills",
+  // your goals and every quiz answer, one changed at a time (lib/elite/my-answers.ts)
+  answers: "/api/app/answers",
   checkin: "/api/app/checkin",
   onboarding: "/api/app/onboarding",
   firstWeek: "/api/app/first-week",
@@ -152,6 +193,8 @@ export const APP_API = {
   freeUpgrade: "/api/app/free/upgrade",
   freePass: "/api/app/free/pass",
   freeUpgradeConfirm: "/api/app/free/upgrade/confirm",
+  // the box beside Join: an affiliate's code onto this account (099)
+  affiliateCode: "/api/app/affiliate",
   freeFeed: "/api/app/free/feed",
   freePost: "/api/app/free/post",
   freeLog: "/api/app/free/log",
@@ -162,13 +205,15 @@ export const APP_API = {
   freeReport: "/api/app/free/report",
   freeBlock: "/api/app/free/block",
   freeFriend: "/api/app/free/friend",
-  // add a friend by their exact @username (friend-add.ts)
+  // retired Nov 30 2026: new friends come in by link only (friend-add.ts)
   freeFriendAsk: "/api/app/free/friend/ask",
   freeWeek: "/api/app/free/week",
   freeWeekCard: "/api/app/free/week/card",
   freeYou: "/api/app/free/you",
   freeProfile: "/api/app/free/profile",
   freeBlocked: "/api/app/free/blocked",
+  // search your friends (people-search.ts): the caller's accepted friends only
+  freeFriends: "/api/app/free/friends",
   // clubs, in the free app
   freeClubs: "/api/app/free/clubs",
   freeClubJoin: "/api/app/free/clubs/join",
@@ -186,6 +231,11 @@ export function appProfilePath(id: string): string {
 // One club: GET its page, POST something a member or its captain does.
 export function appClubPath(id: string): string {
   return `${APP_API.freeClubs}/${encodeURIComponent(id)}`;
+}
+// The club's own photo (094): POST the file (the captain sets or changes
+// it), DELETE takes it off.
+export function appClubPhotoPath(id: string): string {
+  return `${appClubPath(id)}/photo`;
 }
 // Clubs near you, for the club's captain.
 export function appClubNearPath(id: string): string {
@@ -228,7 +278,18 @@ export type AppOffer = {
   // Send to a parent (parent-link.ts): the button's words and the text it
   // shares, with the player's own link to the page their parent pays from
   parent?: { label: string; text: string };
+  // the account's affiliate code (lib/elite/affiliate.ts), when it has one:
+  // `price` above is already the price with it; this names the code and
+  // carries the full price to strike through. Older builds ignore it.
+  affiliate?: AppAffiliate;
+  // no code yet and never paid: the box beside Start ("Have a code?")
+  codeBox?: boolean;
 };
+
+// An affiliate's code on the account, as the screens show it.
+export type AppAffiliate = { code: string; name: string; regular: string; price: string; on: string; join: string };
+// The box beside Join: POST { code } -> the code on the account, or why not.
+export type AppAffiliateAttach = { ok: true; affiliate: AppAffiliate } | { ok: false; error: string };
 
 export type AppUpgradeStart = { ok: true; url: string } | { ok: false; error: string };
 
@@ -246,9 +307,18 @@ export type AppOpenCard = Omit<OpenCard, "photoPath" | "createdAt" | "startPhoto
   ago: string;
   props: number;
   propped: boolean;
+  // the viewer's own friends who gave props, newest first, two at most
+  propsBy?: PropsGiver[];
   together?: string | null;
+  // the player's own post, when its time counted for their club this week
+  // (tracker.ts clubTimeLine): "+45m for Renegados FC this week"
+  clubLine?: string | null;
 };
 export type AppFeedCard = AppOpenCard | LockedCard;
+
+// Search your friends: the caller's accepted friends, and nobody else
+// (lib/elite/people-search.ts).
+export type AppFriends = { friends: Person[] };
 
 export type AppFreeFeed = {
   date: string;
@@ -257,14 +327,22 @@ export type AppFreeFeed = {
   friendCount: number;
   friendsToday: number;
   cards: AppFeedCard[];
+  // THE CLUBS FEED (Nov 30 2026): clubmates' posts that are for clubs, each
+  // naming the club, and the player's own when it is for clubs. Absent from
+  // a server before it; the phone then shows no Clubs feed.
+  clubCards?: AppFeedCard[];
+  clubCount?: number; // the clubs the player is in
   requests: { id: string; name: string; initials: string }[];
   week: { minutes: number; target: number; percent: number };
   invite: string;
   // what "Send my link" shares: the code to type in the app, and the link
   // (free-door.ts friendShareText). A link alone opens the website.
   inviteText?: string;
-  // Bring your squad: three teammates who train earn a month (squad-pass.ts)
+  // Bring your squad: five friends who train earn a month (squad-pass.ts)
   squad?: Squad;
+  // "Got a code from a friend?" on Friends: a new account in its first
+  // days that nobody has brought in yet (free-door.ts referralOpen)
+  askCode?: boolean;
   // The first-days list (first-days.ts), or null once it is done or over
   firstDays?: FirstDays | null;
 };
@@ -286,12 +364,24 @@ export type AppFreeWeek = {
   board: BoardRow[];
   invite: string;
   inviteText?: string;
-  // What the one upgrade card on this screen is built from
-  // (lib/elite/upgrade-card.ts): the weakest area the drill bank trains,
-  // and the sessions a week the player's own answers give.
-  // quiz: this player came in by the door and has not rated their game
-  // yet, so the card opens the quiz first and the offer after it.
-  upgrade: { area: string | null; sessions: number; quiz?: boolean };
+  // What the cover on the Train tab is built from (lib/elite/upgrade-card.ts,
+  // the free app's one upgrade prompt, Dec 1 2026): the weakest area the
+  // drill bank trains, the sessions a week the player's own answers give,
+  // and Strive Pro's price from its one constant.
+  // quiz: this player has not rated their game yet, so the cover opens the
+  // quiz first and the offer after it.
+  // price: with an affiliate's code on the account it is already the price
+  // with it ("$26.10 a month"), so every build shows what the player pays;
+  // affiliate names the code, codeBox asks for one (lib/elite/affiliate.ts)
+  upgrade: {
+    area: string | null;
+    sessions: number;
+    quiz?: boolean;
+    price?: string;
+    parent?: { label: string; text: string };
+    affiliate?: AppAffiliate;
+    codeBox?: boolean;
+  };
   // The Monday moment (lib/elite/week-recap.ts): last week in a few lines,
   // shown once a week at the top of Week. Absent or null: no card (a week
   // with nothing in it is never mentioned). Older builds ignore it.
@@ -343,7 +433,8 @@ export type AppProfile = {
   allMinutes: number;
   // mine: the caller is in that club too, so its page opens for them
   clubs: { id: string; name: string; mine: boolean }[];
-  posts: { id: string; day: string; minutes: number; kind: Kind; photoUrl: string }[];
+  // at: when it was posted, so the photo can say its date and time
+  posts: { id: string; day: string; at?: string; minutes: number; kind: Kind; photoUrl: string }[];
   // their latest post the caller may give props on
   propsPost: { id: string; propped: boolean } | null;
 };
@@ -369,9 +460,19 @@ export type AppClubCard = {
   members: number;
   // the club's training this week, as said ("14h")
   weekTime: string;
+  // the same week in minutes, so the card can count up to it; a server
+  // from before it sends none, and the card shows weekTime as it is
+  weekMinutes?: number;
+  // a club a coach made (the 5v5 teams, Strive's own): its crest wears the
+  // gold ring on the tab, the way the coaches' club does in the film
+  byCoach?: boolean;
   // the newest training photo from the club this week that the viewer may
   // see (the feed's own lock), behind the card; null when there is none
   photo: string | null;
+  // the club's own photo (094), set by its captain: a group photo, sent
+  // only to the club's members as a short signed link. It leads the card
+  // in place of `photo`. Not sent when the club has none.
+  clubPhoto?: string;
   // the members who trained today, you first; nobody else is listed
   today: ClubFace[];
   // "Club training · Tue, Nov 24, 6:00 PM", or null
@@ -425,6 +526,13 @@ export type AppClubPage = {
   results: PlanCard[]; // games that have started: their result, or waiting on one
   accepted: { organizer: boolean; player: boolean };
   photos: AppClubTile[];
+  // The club's own photo (lib/elite/club-photo.ts, 094): a group photo its
+  // captain set, sent only to the club's members as a short signed link.
+  //   a link      the club has one, and it leads the page
+  //   null        the club has none (or the viewer reported the one it has)
+  //   not sent    the server cannot keep one yet: the phone shows no
+  //               "Club photo" row and nothing to report
+  clubPhoto?: string | null;
   // what the share sheet sends (the link and the code); null once ended
   share: { text: string; link: string; code: string } | null;
   // the captain's side; null for everyone else

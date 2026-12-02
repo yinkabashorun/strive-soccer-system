@@ -62,7 +62,7 @@ export function refreshClubs(): Promise<unknown> {
 
 const post = (path: string, body: unknown) => api<AppClubAnswer>(path, { method: "POST", body });
 
-export const startClub = (name: string, county: string | null) => post(APP_API.freeClubs, { name, county });
+export const startClub = (name: string) => post(APP_API.freeClubs, { name });
 export const askToJoin = (code: string) => post(APP_API.freeClubJoin, { code });
 export const acceptPlayTerms = (kind: "organizer" | "player") => post(APP_API.freePlayTerms, { kind });
 

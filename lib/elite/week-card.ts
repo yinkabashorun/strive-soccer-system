@@ -17,7 +17,7 @@ import { gymThisWeekLine, shortName, weekLabel, weekProgress, weekStrip, type Tr
 
 export const WEEK_CARD_WIDTH = 1080;
 export const WEEK_CARD_HEIGHT = 1920;
-export const WEEK_CARD_BRAND = "STRIVE ELITE";
+export const WEEK_CARD_BRAND = "STRIVE SOCCER";
 export const WEEK_CARD_TITLE = "TRAINED THIS WEEK";
 
 // There is a week to share once the player has trained in it. Before
@@ -36,9 +36,11 @@ export type WeekCard = {
   week: string;
   // "2h 40m": training this week, never capped
   time: string;
-  // "of 4h", or null for a player with no target set
+  // always null since Nov 29 2026: the card never shows the target ("No
+  // need to demotivate", Coach Yinka). Kept so older pictures still read.
   of: string | null;
-  // how much of the ring is gold: training against the target, 0 to 1
+  // how much of the ring is gold: a week with training on it is a full
+  // ring (the card is only made once there is training, hasWeekToShare)
   share: number;
   // Monday to Sunday
   days: WeekCardDay[];
@@ -59,8 +61,8 @@ export function weekCard(input: {
     name: shortName(input.fullName),
     week: weekLabel(input.today),
     time: fmtDuration(week.minutes),
-    of: target > 0 ? `of ${fmtDuration(target)}` : null,
-    share: target > 0 ? Math.min(1, week.minutes / target) : 0,
+    of: null,
+    share: week.minutes > 0 ? 1 : 0,
     // planned days are left out on purpose: [] means no day is marked
     // as one the player meant to train
     days: weekStrip(input.logs, [], input.today).map((d) => ({ letter: d.letter, trained: d.trained })),

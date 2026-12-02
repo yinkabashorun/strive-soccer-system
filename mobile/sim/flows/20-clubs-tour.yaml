@@ -1,0 +1,41 @@
+appId: com.strivesoccer.elite
+---
+# THE FIRST LOOK AT CLUBS (Dec 2 2026, Coach Yinka: "that should be for the
+# first time you click on clubs"): three cards over the Clubs tab, once.
+# A swipe moves between them; the last one starts a club or closes.
+- launchApp:
+    clearState: true
+    arguments:
+      fixtureState: clubstour
+- extendedWaitUntil:
+    visible: "Start training"
+    timeout: 30000
+- tapOn: "Clubs"
+- extendedWaitUntil:
+    visible: "Start your club."
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: t70-clubs-tour-club
+- swipe:
+    direction: LEFT
+    duration: 400
+- extendedWaitUntil:
+    visible: "Win the week."
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: t71-clubs-tour-matchup
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "Be champs of the week."
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: t72-clubs-tour-champs
+- assertVisible: "Have a club code?"
+- tapOn: "Not now"
+- extendedWaitUntil:
+    visible: "Clubs"
+    timeout: 10000
+- assertNotVisible: "Be champs of the week."

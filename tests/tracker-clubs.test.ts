@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {
   CLUB_CAP,
@@ -12,7 +12,6 @@ import {
   clubAskQuestion,
   clubJoinDecision,
   clubLink,
-  clubPairs,
   isCaptain,
   mayRemoveMember,
   mayStartClub,
@@ -30,39 +29,53 @@ const code = (p: string) =>
 const fn = (src: string, from: string, to: string) => src.slice(src.indexOf(from), src.indexOf(to, src.indexOf(from) + 1));
 
 // Clubs (migration 069): any free player starts one and is its captain; a
-// coach makes the 5v5 ones. Joining a club makes you friends with everyone
-// on it. A player's clubs show on their profile.
+// coach makes the 5v5 ones. Joining a club makes no friends (Nov 30 2026):
+// clubmates see each other in the Clubs feed. A player's clubs show on
+// their profile.
 
 describe("joining a club", () => {
-  it("makes the new player friends with every member, one stored pair each, both ways", () => {
-    const pairs = clubPairs("m", ["a", "z", "a", "m"], []);
-    expect(pairs).toEqual([
-      { a: "a", b: "m" },
-      { a: "m", b: "z" },
-    ]);
-    // the pair is one row the feed and the board already read both ways
+  // JOINING A CLUB MAKES NO FRIENDS (Coach Yinka, Nov 30 2026): clubmates
+  // see each other in the Clubs feed and on the club page, and can still
+  // send each other a friend request. No friendship is written on a join,
+  // and none that exists is touched.
+  it("writes no friendship: the join is the membership row and nothing else", () => {
     const server = code("lib/elite/tracker-server.ts");
     const join_ = fn(server, "export async function joinClub(", "// ---- Club requests (073)");
-    expect(join_).toContain('.from("elite_tracker_friends").upsert(pairs, { onConflict: "a,b", ignoreDuplicates: true })');
+    expect(join_).toContain('.from("elite_tracker_club_members").insert({ club_id: club.id, profile_id: profileId })');
+    expect(join_).not.toMatch(/elite_tracker_friends|clubPairs|friendPair/);
+    expect(code("lib/elite/tracker.ts")).not.toMatch(/export function clubPairs/);
   });
 
-  it("never pairs a blocked two, whichever of them blocked", () => {
-    const blocks = [{ blocker: "a", blocked: "m" }, { blocker: "m", blocked: "z" }];
-    expect(clubPairs("m", ["a", "b", "z"], blocks)).toEqual([{ a: "b", b: "m" }]);
+  it("the one place a friendship is ever written is a request both sides wanted", () => {
+    const walk = (dir: string): string[] =>
+      readdirSync(join(root, dir)).flatMap((n) => {
+        const p = `${dir}/${n}`;
+        return statSync(join(root, p)).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(n) ? [p] : [];
+      });
+    const writers = ["lib", "app", "components"]
+      .flatMap(walk)
+      .filter((f) => /from\("elite_tracker_friends"\)\s*\.(upsert|insert)/.test(code(f)));
+    expect(writers).toEqual(["lib/elite/tracker-server.ts"]);
     const server = code("lib/elite/tracker-server.ts");
-    const join_ = fn(server, "export async function joinClub(", "// ---- Club requests (073)");
-    expect(join_).toContain('.eq("blocker", profileId).in("blocked", some)');
-    expect(join_).toContain('.eq("blocked", profileId).in("blocker", some)');
-    expect(join_.indexOf("clubPairs(profileId, others, blocks)")).toBeLessThan(join_.indexOf('.from("elite_tracker_friends")'));
+    expect(server.match(/from\("elite_tracker_friends"\)\s*\.(upsert|insert)/g)).toHaveLength(1);
+    const make = fn(server, "export async function makeFriends(", "// ---- Friend requests (072)");
+    expect(make).toMatch(/from\("elite_tracker_friends"\)\s*\.upsert/);
+    // and no database trigger makes one on a club join either
+    for (const f of readdirSync(join(root, "supabase/migrations"))) {
+      expect(read(`supabase/migrations/${f}`), f).not.toMatch(/insert\s+into\s+(public\.)?elite_tracker_friends/i);
+    }
   });
 
   it("three clubs a player, twenty players a club, never an ended club, never twice", () => {
     expect(CLUBS_PER_PLAYER).toBe(3);
-    expect(CLUB_CAP).toBe(20);
+    expect(CLUB_CAP).toBe(30);
+    // the database holds the same number (098)
+    expect(readFileSync(join(__dirname, "..", "supabase/migrations/098_club_holds_30.sql"), "utf8")).toContain("where club_id = new.club_id) >= 30");
     const base = { clubId: "c", archived: false, memberCount: 5, myClubIds: ["x", "y"] };
     expect(clubJoinDecision(base)).toBe("ok");
     expect(clubJoinDecision({ ...base, myClubIds: ["x", "y", "w"] })).toBe("too_many");
-    expect(clubJoinDecision({ ...base, memberCount: 20 })).toBe("full");
+    expect(clubJoinDecision({ ...base, memberCount: 29 })).not.toBe("full");
+    expect(clubJoinDecision({ ...base, memberCount: 30 })).toBe("full");
     expect(clubJoinDecision({ ...base, memberCount: 19 })).toBe("ok");
     expect(clubJoinDecision({ ...base, archived: true })).toBe("archived");
     expect(clubJoinDecision({ ...base, myClubIds: ["c"] })).toBe("already");
@@ -123,8 +136,11 @@ describe("links", () => {
       expect(m[1]).toMatch(/^\.eq\("(join_code|id)", /);
     }
     for (const m of server.matchAll(/\.from\("elite_tracker_club_members"\)\s*\.select\([^)]*\)([\s\S]{0,30})/g)) {
-      expect(m[1]).toMatch(/^\s*\.eq\("(profile_id|club_id)", /);
+      // by a player, by a club, or (clubmatesOf) the viewer's OWN clubs, `order`
+      expect(m[1]).toMatch(/^\s*\.(eq\("(profile_id|club_id)", |in\("club_id", order\))/);
     }
+    const mates = fn(server, "export async function clubmatesOf(", "\n}\n");
+    expect(mates).toMatch(/\.eq\("profile_id", profileId\)[\s\S]*const order = /);
   });
 });
 
@@ -182,7 +198,7 @@ describe("leaving keeps friendships", () => {
       const body = fn(acts, `export async function ${name}(`, "export async function");
       expect(body, name).not.toContain("elite_tracker_friends");
     }
-    expect(code("components/elite/ClubScreen.tsx")).toContain("Leaving keeps the friends you made. To cut one off, block them.");
+    expect(code("components/elite/ClubScreen.tsx")).toContain("You can ask to join again with the club's code.");
   });
 });
 
@@ -244,7 +260,7 @@ describe("the profile", () => {
     const server = code("lib/elite/tracker-server.ts");
     const prof = fn(server, "export async function profileFor(", "\n}\n");
     const ask = prof.indexOf(
-      "if (!mayViewProfile({ viewerId: meId, staff, targetId, friendIds: you ? new Set() : friendIds, blocks })) return null;"
+      "if (!mayViewProfile({ viewerId: meId, staff, targetId, friendIds: you ? new Set() : friendIds, clubmateIds, blocks })) return null;"
     );
     expect(ask).toBeGreaterThan(-1);
     expect(ask).toBeLessThan(prof.indexOf("namesOf(admin, [targetId])"));

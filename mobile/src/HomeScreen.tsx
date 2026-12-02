@@ -1,8 +1,8 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { useFocusEffect, useRouter, type Href } from "expo-router";
-import Animated, { FadeIn } from "react-native-reanimated";
+import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import { dropDue, shortDate, todayName } from "@shared/experience";
 import { fmtDuration } from "@shared/time-trained";
 import { AFTER_WEEK_MORE } from "@shared/session-flow";
@@ -20,6 +20,9 @@ import { CoursesList } from "@/CoursesList";
 import { ONE_APP_ROUTE } from "@/navigation";
 import { useRefused, useTicks } from "@/outbox";
 import { REFUSED_LINE, UNSENT_LINE } from "@/outbox-core";
+import { useCountTo, useWhenSeen } from "@/use-when-seen";
+import { HOME_MOTION, doneKey, doneSet, newlyDone } from "@/count-up";
+import { PopIn } from "@/PopIn";
 
 // Home (approved mock v4): one photo card, one button. The day and the
 // week at the top, today's session as the card with why it matters (the
@@ -67,6 +70,25 @@ export function HomeScreen({ train = false }: { train?: boolean }) {
   const doneShare = planSessions.length ? planSessions.filter((s) => s.complete).length / planSessions.length : 0;
   const current = w?.sessions.find((s) => s.n === w.current) ?? null;
 
+  // AFTER A SESSION, IN FRONT OF THE PLAYER (the film, Home at 42 s): the
+  // ring fills, the time trained counts up and the dot of the session just
+  // done pops in gold. Each number is held until Home is in view
+  // (src/use-when-seen.ts), and remembered past this screen for this
+  // player's week, so it moves when it changed since the player last saw
+  // it, and never on an ordinary visit or the first look.
+  const reduce = useReducedMotion();
+  const pid = me.data?.player?.id;
+  const seenKey = pid && w && w.week > 0 ? `home:${pid}:${w.week}` : null;
+  const shownShare = useWhenSeen(w ? doneShare : undefined, seenKey && `${seenKey}:ring`) ?? 0;
+  const shownTotal = useWhenSeen(w ? w.totalMinutes : undefined, seenKey && `${seenKey}:total`) ?? 0;
+  const shownDone = useWhenSeen(w ? doneKey(planSessions) : undefined, seenKey && `${seenKey}:done`);
+  const lastDone = useRef(shownDone);
+  const popped = useMemo(() => newlyDone(lastDone.current, shownDone), [shownDone]);
+  useEffect(() => {
+    lastDone.current = shownDone;
+  }, [shownDone]);
+  const doneNow = new Set(doneSet(shownDone));
+
   return (
     <Screen onRefresh={refresh}>
       <View style={styles.top}>
@@ -76,6 +98,12 @@ export function HomeScreen({ train = false }: { train?: boolean }) {
             {w && w.week > 0 ? `Week ${w.week} · ` : ""}
             {shortDate()}
           </Body>
+          {/* the countdown on an earned month of Strive Pro (Dec 1 2026) */}
+          {me.data?.free?.countdown ? (
+            <Label size={13} style={{ marginTop: 6, color: color.gold }}>
+              {me.data.free.countdown}
+            </Label>
+          ) : null}
         </View>
         {/* The Inbox: a small bell, and a quiet gold dot while a note has
             not been read. Never a red number. */}
@@ -88,7 +116,8 @@ export function HomeScreen({ train = false }: { train?: boolean }) {
           {unread ? <View style={styles.bellDot} /> : null}
         </Press>
         <Press onPress={() => router.navigate((train ? ONE_APP_ROUTE.you : "/you") as Href)} accessibilityLabel="You">
-          <Ring size={58} stroke={4} value={doneShare} animate={false}>
+          {/* drawn again once the week is in, starting where it stands */}
+          <Ring key={w ? "week" : "none"} size={58} stroke={4} value={shownShare} from={shownShare} duration={HOME_MOTION.ringMs}>
             <View style={styles.initials}>
               {photo ? (
                 <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" />
@@ -132,10 +161,12 @@ export function HomeScreen({ train = false }: { train?: boolean }) {
           <View style={styles.dots}>
             {planSessions.map((s) => (
               <Press key={s.n} onPress={() => router.push(`/session/${s.n}`)} accessibilityLabel={`${s.name}${s.complete ? ", done" : ""}`}>
-                {s.complete ? (
-                  <Disc size={46} earned>
-                    <Icon name="check" size={18} stroke="#1a1408" />
-                  </Disc>
+                {doneNow.has(s.n) ? (
+                  <PopIn pop={popped.includes(s.n)} still={reduce}>
+                    <Disc size={46} earned>
+                      <Icon name="check" size={18} stroke="#1a1408" />
+                    </Disc>
+                  </PopIn>
                 ) : (
                   <View style={[styles.dot, s.n === w.current ? styles.dotNow : null]}>
                     <Head size={17} style={{ color: s.n === w.current ? color.bone : color.faint }}>
@@ -147,7 +178,7 @@ export function HomeScreen({ train = false }: { train?: boolean }) {
             ))}
           </View>
           <View style={{ alignItems: "flex-end" }}>
-            <Head size={28}>{fmtDuration(w.totalMinutes)}</Head>
+            <AllTime minutes={shownTotal} still={reduce} />
             <Body dim size={12.5}>trained, all time</Body>
           </View>
         </View>
@@ -205,6 +236,30 @@ export function HomeScreen({ train = false }: { train?: boolean }) {
         </View>
       ) : null}
 
+      {/* The drill bank: every filmed drill, on video, for a paying member
+          to watch and train (app/drills). Shown whatever the week holds. */}
+      {w ? (
+        <View style={[styles.more, w.week > 0 && !w.onBreak ? { marginTop: 8 } : null]}>
+          <Press
+            onPress={() => {
+              tick();
+              router.push("/drills" as Href);
+            }}
+            style={styles.quietRow}
+            accessibilityLabel="Drill bank. Every drill, on video."
+          >
+            <Icon name="grid" size={18} />
+            <View style={{ flex: 1, paddingVertical: 10 }}>
+              <Label>Drill bank</Label>
+              <Body dim size={13}>
+                Every drill, on video.
+              </Body>
+            </View>
+            <Icon name="chevron" size={16} stroke={color.faint} />
+          </Press>
+        </View>
+      ) : null}
+
       {train ? (
         <View style={{ marginTop: 30 }}>
           <View style={{ paddingHorizontal: 20 }}>
@@ -218,6 +273,14 @@ export function HomeScreen({ train = false }: { train?: boolean }) {
       ) : null}
     </Screen>
   );
+}
+
+// Time trained, all time. Drawn only once the week is in, so it starts at
+// what the player last saw and counts only when that changed (never from 0
+// on an ordinary visit).
+function AllTime({ minutes, still }: { minutes: number; still: boolean }) {
+  const shown = useCountTo(minutes, still, { first: false, ms: HOME_MOTION.countMs });
+  return <Head size={28}>{fmtDuration(shown)}</Head>;
 }
 
 function initials(name: string): string {

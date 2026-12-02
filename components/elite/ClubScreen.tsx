@@ -6,27 +6,25 @@ import { useRouter } from "next/navigation";
 import { blockPlayer, endMyClub, leaveClub, newClubLink, removeClubMember, renameMyClub, reportClub } from "@/lib/elite/tracker-actions";
 import { fmtDuration } from "@/lib/elite/time-trained";
 import { CLUB_NAME_MAX, FREE_WEEK, clubLink, lastTrainedLabel, type MyClub } from "@/lib/elite/tracker";
-import { placeLine } from "@/lib/elite/club-teams";
 import type { ClubTeamView } from "@/lib/elite/club-teams-server";
 import type { MatchupView } from "@/lib/elite/club-matchups";
 import { MatchupCard } from "./MatchupCard";
 import { ActionSheet } from "./ActionSheet";
 import { Crest, FreeAvatar } from "./FreeAvatar";
 import { FreeTopBar } from "./FreeTopBar";
-import { IconBlock, IconCalendar, IconExit, IconFlag, IconLink, IconMore, IconPencil, IconPerson, IconPin, IconPlus, IconRanking } from "./FreeIcons";
-import { CountySheet } from "./CountySheet";
+import { IconBlock, IconCalendar, IconExit, IconFlag, IconLink, IconMore, IconPencil, IconPerson, IconPlus } from "./FreeIcons";
 import { PlanCardView } from "./PlanCardView";
 import { PlayTermsSheet } from "./PlayTermsSheet";
 import { StarMark } from "./StarMark";
 import { sendLink } from "./send-link";
 import { initialsOf } from "@/lib/elite/tracker";
 
-type Sheet = null | "menu" | "rename" | "end" | "report" | "leave" | "remove" | "sent" | "block" | "county" | "organizer";
+type Sheet = null | "menu" | "rename" | "end" | "report" | "leave" | "remove" | "sent" | "block" | "organizer";
 
 // One club, full screen (the approved mocks, screens 7 and 13): the newest
 // post photo from a member the viewer may see as the header (else dark),
-// the crest and name, its county and players, the three numbers (record,
-// place in the county, trained this week), Plan (the captain) and Invite,
+// the crest and name, its players, the three numbers (record, players
+// (no county since Dec 1 2026), trained this week), Plan (the captain) and Invite,
 // what is coming up (sessions and games, each "Organized by" the club,
 // and Strive events it entered), then the roster with photos, when each
 // last trained and their time. A captain's controls are in the "..." sheet.
@@ -54,7 +52,6 @@ export function ClubScreen({
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
-  const rank = placeLine(play.place);
   const members = [...club.members].sort((x, y) => (y.minutes ?? 0) - (x.minutes ?? 0) || x.name.localeCompare(y.name));
 
   function act(run: () => Promise<{ ok: true } | { ok: false; error: string }>, after: () => void) {
@@ -111,8 +108,6 @@ export function ClubScreen({
           <div className="min-w-0">
             <h1 className="font-display text-[34px] font-black uppercase leading-[0.92]">{club.name}</h1>
             <p className="mt-[5px] flex items-center gap-1 text-[13.5px] text-white/60">
-              {play.countyName && <IconPin size={15} />}
-              {play.countyName ? `${play.countyName} · ` : ""}
               {players}
               {club.ended ? " · Ended" : ""}
             </p>
@@ -122,7 +117,7 @@ export function ClubScreen({
 
       <div className="mx-[18px] mt-1.5 flex rounded-[18px] bg-[#141414] py-4 text-center">
         <Num big={play.record} small="record" />
-        <Num big={rank.big} small={rank.small} />
+        <Num big={String(club.members.length)} small={club.members.length === 1 ? "player" : "players"} />
         <Num big={fmtDuration(weekTotal)} small="trained this week" last />
       </div>
 
@@ -226,8 +221,6 @@ export function ClubScreen({
             ...(!club.ended ? [{ label: "Send the club's link", icon: <IconLink />, onClick: () => { setSheet(null); invite(); } }] : []),
             ...(club.captain
               ? [
-                  { label: "County and games", icon: <IconPin />, onClick: () => setSheet("county") },
-                  ...(play.county ? [{ label: "Clubs near you", icon: <IconRanking />, onClick: () => { setSheet(null); router.push(`/log/club/${club.id}/near`); } }] : []),
                   { label: "Rename the club", icon: <IconPencil />, onClick: () => { setName(club.name); setSheet("rename"); } },
                   { label: "Take a player off", icon: <IconPerson />, onClick: () => setSheet("remove") },
                   ...(!club.ended
@@ -241,11 +234,10 @@ export function ClubScreen({
               : []),
             { label: "Leave the club", icon: <IconExit />, red: true, onClick: () => setSheet("leave") },
           ]}
-          note="Leaving keeps the friends you made. To cut one off, block them."
+          note="To stop seeing a player, block that player."
         />
       )}
 
-      {sheet === "county" && <CountySheet clubId={club.id} county={play.county} open={play.open} onClose={() => setSheet(null)} />}
 
       {sheet === "organizer" && (
         <PlayTermsSheet
@@ -289,7 +281,7 @@ export function ClubScreen({
               disabled: busy,
               onClick: () => act(() => removeClubMember(club.id, m.id), () => { setSheet(null); router.refresh(); }),
             }))}
-          note="The club's link will not let them back in. They stay friends with everyone they made friends with here; to cut one off, block them."
+          note="The club's link will not let them back in. Anyone who is their friend stays their friend; to cut one off, block them."
         />
       )}
 
@@ -332,7 +324,7 @@ export function ClubScreen({
           title={`Leave ${club.name}?`}
           onClose={() => setSheet("menu")}
           rows={[{ label: "Leave the club", icon: <IconExit />, red: true, disabled: busy, onClick: () => act(() => leaveClub(club.id), () => router.push(FREE_WEEK)) }]}
-          note="Leaving keeps the friends you made. To cut one off, block them."
+          note="You can ask to join again with the club's code."
         />
       )}
 

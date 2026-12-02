@@ -13,11 +13,13 @@
 //   a real code   asks the way the website's link does: a teammate gets a
 //                 friend request to accept (072), a club's captain gets a
 //                 request to let the player in (073). Then the player goes
-//                 STRAIGHT to the free app: no quiz, no offer, no week
-//                 set-up. The quiz and the offer wait behind the one
-//                 upgrade card on Week (lib/elite/upgrade-card.ts).
-//   no code       exactly the path as it always was: the quiz, the offer,
-//                 the week's set-up, the free app.
+//                 STRAIGHT to the free app.
+//   no code       the same, since Dec 1 2026: every free account is in the
+//                 free app the moment it exists (lib/elite/free-intake.ts
+//                 freeStage), and the quiz and the offer wait behind the
+//                 Train tab's Strive Pro cover (lib/elite/upgrade-card.ts).
+//                 The door's screen is no longer on the way in; a code is
+//                 typed from Friends (app/friend/code.tsx) or Clubs.
 //
 // The server decides who skips (migration 090: one mark on the free
 // account's own row, written only in the same call that accepted a real
@@ -74,9 +76,9 @@ export function doorCodeFrom(raw: unknown): DoorCode | null {
 // the link never change, because the door reads the code out of the pasted
 // text (doorCodeFrom).
 export const FRIEND_SHARE_FIRST_LINES: readonly string[] = [
-  "Bet you can't outwork me this week. Get on Strive Elite.",
-  "Let's grind on Strive Elite.",
-  "I'm locked in on Strive Elite. You in?",
+  "Bet you can't outwork me this week. Get on Strive Soccer.",
+  "Let's grind on Strive Soccer.",
+  "I'm locked in on Strive Soccer. You in?",
 ];
 export function friendShareText(input: { code: string; link: string; day?: string }): string {
   const first = pickLine(FRIEND_SHARE_FIRST_LINES, `invite:${input.code}:${input.day ?? seedDay()}`);
@@ -96,3 +98,18 @@ export type DoorAnswer =
 // Nov 18 2026: "in season 4 extra hours a week"). Never a number made up
 // here: the caller reads the table (recommendation(table, DOOR_SEASON)).
 export const DOOR_SEASON = "in_season" as const;
+
+// WHO BROUGHT THEM IN (Coach Yinka Dec 1 2026, "yes do the fix"). An iPhone
+// does not carry a link through an install, so a friend who tapped the
+// invite, installed the app and joined there arrives with nobody named as
+// who sent them, and would never count toward the earned month. For a new
+// account's first days a quiet row on Friends, "Got a code from a
+// friend?", opens the code screen; the code there names who sent them,
+// once. After that window a code only adds a friend.
+export const REFERRAL_WINDOW_DAYS = 7;
+export function referralOpen(createdAt: string | null | undefined, now: number): boolean {
+  const t = createdAt ? new Date(createdAt).getTime() : NaN;
+  return Number.isFinite(t) && now - t < REFERRAL_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+}
+export const CODE_ROW = "Got a code from a friend?";
+export const CODE_ROW_NOT_NOW = "Not now";

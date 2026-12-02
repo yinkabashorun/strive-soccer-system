@@ -129,7 +129,7 @@ const NOTHING: MatchupRun = { status: "idle", matched: 0, alone: 0, decided: 0, 
 // can never eat the time of anything else on the hourly run.
 const DECIDE_BUDGET_MS = 60_000;
 
-type Club = { id: string; county: string | null };
+type Club = { id: string };
 type Member = { club_id: string; profile_id: string };
 
 async function rowsOfWeek(admin: Admin, monday: string): Promise<MatchupRow[]> {
@@ -145,7 +145,7 @@ async function rowsOfWeek(admin: Admin, monday: string): Promise<MatchupRow[]> {
 async function toMatch(admin: Admin, monday: string): Promise<MatchupRow[]> {
   const [clubs, members, thisWeek, lastWeek] = await Promise.all([
     everyRow<Club>((from, to) =>
-      admin.from("elite_tracker_clubs").select("id, county").is("archived_at", null).order("id").range(from, to)
+      admin.from("elite_tracker_clubs").select("id").is("archived_at", null).order("id").range(from, to)
     ),
     everyRow<Member>((from, to) =>
       admin.from("elite_tracker_club_members").select("club_id, profile_id").order("club_id").order("profile_id").range(from, to)

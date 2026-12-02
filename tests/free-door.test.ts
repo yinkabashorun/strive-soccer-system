@@ -21,7 +21,7 @@ import {
 import { freeStage } from "@/lib/elite/free-intake";
 import { clubShareFirstLines, clubShareText } from "@/lib/elite/club-app";
 import { clubLink, joinLink } from "@/lib/elite/tracker";
-import { upgradeCard } from "@/lib/elite/upgrade-card";
+import { trainCover } from "@/lib/elite/upgrade-card";
 import { pushTextProblems } from "@/lib/elite/notices";
 
 // THE DOOR (Coach Yinka, Nov 26 2026: "yes 1 is great"): a new free
@@ -83,37 +83,29 @@ describe("what a typed or pasted code is", () => {
 });
 
 describe("who goes straight to the free app", () => {
-  it("the mark wins: a player who came in by a code is in the free app, quiz or no quiz", () => {
-    expect(freeStage({ available: true, hasIntake: false, planned: false, later: true })).toBe("ready");
-    // and stays there after taking the quiz later: never pushed through the offer or the week's set-up
-    expect(freeStage({ available: true, hasIntake: true, planned: false, later: true })).toBe("ready");
-    expect(freeStage({ available: true, hasIntake: true, planned: true, later: true })).toBe("ready");
-  });
-
-  it("with no mark, the path is exactly what it was", () => {
-    expect(freeStage({ available: true, hasIntake: false, planned: false })).toBe("quiz");
-    expect(freeStage({ available: true, hasIntake: false, planned: false, later: false })).toBe("quiz");
-    expect(freeStage({ available: true, hasIntake: false, planned: true, later: false })).toBe("quiz");
-    expect(freeStage({ available: true, hasIntake: true, planned: false, later: false })).toBe("offer");
-    expect(freeStage({ available: true, hasIntake: true, planned: true, later: false })).toBe("ready");
-    // where the quiz cannot be stored at all, the mark changes nothing
+  // Dec 1 2026 (Coach Yinka: "make account and enjoy the free version"):
+  // EVERY free account is in the free app at once, code or no code.
+  it("every free account is in the free app, quiz or no quiz, code or no code", () => {
+    for (const hasIntake of [true, false])
+      for (const planned of [true, false])
+        for (const later of [true, false, undefined])
+          expect(freeStage({ available: true, hasIntake, planned, later })).toBe("ready");
+    // where the quiz cannot be stored at all, the free app is the website's
     expect(freeStage({ available: false, hasIntake: false, planned: false, later: true })).toBe("web");
   });
 
-  it("the quiz and the offer wait behind the ONE card on Week", () => {
-    const now = Date.UTC(2026, 10, 26);
-    const card = upgradeCard({ place: "week", member: false, area: null, sessions: 0, dismissedAt: null, now, quiz: true });
-    expect(card?.opens).toBe("quiz");
-    expect(card?.action).toBe("See what you get");
-    expect(pushTextProblems({ title: card!.title, body: card!.line })).toEqual([]);
+  it("the Train tab's Strive Pro lock is the one way in; the quiz comes after paying", () => {
+    const cover = trainCover({ member: false, area: null, price: "$29 a month" });
+    expect(cover?.action).toBe("Join for $29 a month");
+    expect(pushTextProblems({ title: cover!.title, body: cover!.line })).toEqual([]);
     // the free app's readers say when: no answers stored
     const server = code("lib/elite/free-app-server.ts");
     expect(server).toContain("...(answers ? {} : { quiz: true })");
-    // and the card is still on Week alone
-    for (const f of ["mobile/app/(free)/friends.tsx", "mobile/app/(free)/me.tsx", "mobile/app/(free)/clubs.tsx"]) {
-      expect(code(f), f).not.toContain("UpgradeCard");
+    // and the cover is on Train alone: no card anywhere else
+    for (const f of ["mobile/app/(free)/friends.tsx", "mobile/app/(free)/me.tsx", "mobile/app/(free)/clubs.tsx", "mobile/app/(free)/my-week.tsx"]) {
+      expect(code(f), f).not.toMatch(/UpgradeCard|TrainCover/);
     }
-    expect(code("mobile/app/(free)/my-week.tsx")).toContain("UpgradeCard");
+    expect(code("mobile/app/(free)/train.tsx")).toContain("<TrainCover />");
   });
 });
 
@@ -256,7 +248,9 @@ describe("the door's words", () => {
     const typing = screen.slice(screen.lastIndexOf("<FormScreen"));
     const footer = typing.slice(typing.indexOf("footer={"), typing.indexOf("<Animated.View"));
     expect(footer).toContain("label={DOOR_USE}");
-    expect(footer).toContain("label={DOOR_NO_CODE}");
+    // "I don't have a code" on the way in, "Not now" from Friends (Dec 1 2026)
+    expect(footer).toContain("label={noCodeLabel}");
+    expect(screen).toContain("noCodeLabel = DOOR_NO_CODE");
     expect(screen).not.toMatch(/position:\s*"absolute"/);
     // the button that sends the code is never switched off
     expect(footer).not.toMatch(/disabled/);

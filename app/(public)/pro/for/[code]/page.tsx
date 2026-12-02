@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
 import { Wordmark } from "@/components/elite/Wordmark";
 import { ParentStartForm } from "@/components/elite/ParentStartForm";
-import { PARENT_ALREADY_ON, PARENT_NOT_FOUND, PARENT_WHAT, parentHeadline } from "@/lib/elite/parent-link";
-import { parentPageFor } from "@/lib/elite/parent-link-server";
+import { PARENT_ALREADY_ON, PARENT_NOT_FOUND, PARENT_WHAT, cleanParentCode, parentHeadline } from "@/lib/elite/parent-link";
+import { linkMetadata, linkPreview, linkPreviewImage } from "@/lib/elite/link-preview";
+import { ownerOf, parentPageFor } from "@/lib/elite/parent-link-server";
 
-export const metadata: Metadata = { title: "Strive Pro", robots: { index: false } };
+// The link a player sends a parent previews as the ask itself: the
+// player's first name and what Strive Pro is (lib/elite/link-preview.ts).
+export async function generateMetadata({ params }: { params: { code: string } }): Promise<Metadata> {
+  const code = cleanParentCode(params.code);
+  const owner = code ? await ownerOf(code).catch(() => null) : null;
+  const first = owner ? owner.fullName.trim().split(/\s+/)[0] || null : null;
+  return { ...linkMetadata(linkPreview("parent", first), linkPreviewImage("parent", code)), robots: { index: false } };
+}
 export const dynamic = "force-dynamic";
 
 // The page a parent opens from the link their player sent them
@@ -36,7 +44,14 @@ export default async function ParentPage({ params }: { params: { code: string } 
               </li>
             ))}
           </ul>
-          <p className="mt-7 font-display text-[30px] font-black uppercase leading-none">{page.price}</p>
+          {page.regular ? (
+            <>
+              <p className="mt-7 text-[16px] text-white/50 line-through">{page.regular}</p>
+              <p className="mt-1 font-display text-[30px] font-black uppercase leading-none text-accent">{page.price}</p>
+            </>
+          ) : (
+            <p className="mt-7 font-display text-[30px] font-black uppercase leading-none">{page.price}</p>
+          )}
           {page.on ? (
             <p className="mt-6 text-[15px] leading-relaxed text-white/80">{PARENT_ALREADY_ON}</p>
           ) : (

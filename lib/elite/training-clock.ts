@@ -131,12 +131,12 @@ export const CLOCK_WORDS = {
   tooSoon: "Your clock has been running for under a minute. Keep training.",
   ready: "Ready to post",
   retake: "Take my finish photo again",
-  kept: "Your training is saved on this phone. Post it when you are back online.",
+  kept: "No signal. Your training is saved on this phone.",
   typedButton: "Add it to my week",
   backToClock: "Start the clock instead",
-  cameraOff: "The camera is turned off for Strive Elite. Turn it on in Settings to start the clock.",
+  cameraOff: "The camera is turned off for Strive Soccer. Turn it on in Settings to start the clock.",
   // a finished clock that could not be sent yet: it sends itself
-  waiting: "It posts by itself when you are back online.",
+  waiting: "It posts by itself when you're back online.",
   // the clock was left running after training ended
   lessLink: "Clock ran too long? Take time off.",
   lessBody: "Take off the time after you stopped training.",
@@ -147,6 +147,14 @@ export const CLOCK_WORDS = {
   typedLink: "Trained without the clock?",
   typedHead: "How long did you train?",
   overlap: "You already have training timed for then.",
+  // Strive Pro on the clock (Coach Yinka, Nov 30 2026: "after you hit start
+  // training the paid members should be able to click view strive elite
+  // drills"): the drill bank one tap from the clock, to watch while training
+  drills: "View Strive Elite drills",
+  drillsSmall: "Watch a drill, then go train it.",
+  // a drill opened while the clock runs is trained on the clock's time, so
+  // it is never started as a session of its own too (it would count twice)
+  drillsOnClock: "Your clock keeps running while you do this drill.",
 } as const;
 
 // ---- The clock is still running ------------------------------------------

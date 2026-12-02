@@ -47,12 +47,12 @@ describe("what three teammates earn, by who the player is", () => {
     expect([paying.title, paying.body, paying.start, paying.ready]).toEqual([SQUAD_PAID_READY_TITLE, SQUAD_PAID_READY_BODY, SQUAD_PAID_START, 1]);
     const payingBefore = buildSquad({ trained: [], joined: [], passes: [], runningUntil: null, prize: "next_month_free" });
     expect([payingBefore.title, payingBefore.body]).toEqual([SQUAD_PAID_TITLE, SQUAD_BODY]);
-    expect(SQUAD_PAID_TITLE).toBe("Bring 3 teammates. Your next month is free.");
+    expect(SQUAD_PAID_TITLE).toBe("Get 5 friends in 5 days. Your next month is free.");
 
     // nothing to give: no button, no promise, the teammates are still shown
     const lifetime = buildSquad({ ...earned, prize: "none" });
     expect([lifetime.title, lifetime.body, lifetime.ready]).toEqual([SQUAD_NO_PRIZE_TITLE, SQUAD_NO_PRIZE_BODY, 0]);
-    expect(lifetime.slots).toHaveLength(3);
+    expect(lifetime.slots).toHaveLength(5);
     expect(SQUAD_TITLE).not.toBe(SQUAD_NO_PRIZE_TITLE);
     for (const line of [SQUAD_NO_PRIZE_TITLE, SQUAD_NO_PRIZE_BODY]) expect(line).not.toMatch(/month|free|Pro/i);
   });
@@ -82,7 +82,9 @@ describe("the next month free is a credit, made once", () => {
 
   it("is the month's own price, off the next charge, with the month's id as the key", () => {
     expect(PRO_MONTHLY_CENTS).toBe(2900);
-    expect(stripe).toContain("{ amount: -PRO_MONTHLY_CENTS, currency: PRO_CURRENCY, description: NEXT_MONTH_FREE_NOTE }");
+    // one month at the price the subscription pays: with an affiliate's code, $26.10
+    expect(stripe).toContain("const month = withCode ? discountedCents() : PRO_MONTHLY_CENTS;");
+    expect(stripe).toContain("{ amount: -month, currency: PRO_CURRENCY, description: NEXT_MONTH_FREE_NOTE }");
     expect(stripe).toContain("{ idempotencyKey: `strive-earned-month-${key}` }");
     expect(PRO_CURRENCY).toBe("usd");
     expect(NEXT_MONTH_FREE_NOTE).not.toMatch(/[—–]/);

@@ -66,7 +66,7 @@ export function JoinForm({
   // own rule first, so a problem shows here, on the screen it belongs to.
   function nextIfValid(e: React.FormEvent, here: JoinStep, to: Step) {
     e.preventDefault();
-    const problem = joinProblem({ firstName, lastName, email, phone, password }, here);
+    const problem = joinProblem({ firstName, lastName, email, phone, password }, here, { phone: "optional" });
     if (problem) return setError(problem.message);
     next(to);
   }
@@ -200,7 +200,7 @@ export function JoinForm({
             autoFocus
           />
           <Input
-            label="Phone, so a coach can reach you"
+            label="Phone (optional)"
             type="tel"
             value={phone}
             onChange={setPhone}

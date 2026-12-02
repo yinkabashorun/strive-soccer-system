@@ -121,21 +121,26 @@ export function homeOf(state: AppMemberState | null | undefined): string {
 }
 
 // Routes outside the tabs that still belong to the app area (the Inbox,
+// your goals and answers (app/answers),
 // and the profile screens: changing the photo or the username from
 // Settings).
-const APP_ROUTES = new Set(["(tabs)", "session", "course", "drop", "extra", "checkin", "inbox", "settings", "change-password", "delete-account", "profile-setup"]);
+const APP_ROUTES = new Set(["(tabs)", "session", "course", "drills", "drop", "extra", "checkin", "inbox", "answers", "settings", "change-password", "delete-account", "profile-setup"]);
 // The same for the free app: posting and the training card made from a
 // post (app/card.tsx), the offer (opened from the one card
 // on Week, or a locked course), the week's set-up, a club and everything
-// one tap from it, a friend's profile, the blocked list, adding a friend
-// (by @username, your own code, and the screen an invite link opens:
-// app/friend), and the profile screens.
-const FREE_ROUTES = new Set(["(free)", "post", "card", "offer", "week-plan", "club", "player", "friend", "blocked", "settings", "change-password", "delete-account", "profile-setup"]);
+// one tap from it, a friend's profile, the search for your friends
+// (app/search.tsx), the blocked list, adding a friend (your own QR code,
+// and the screen an invite link opens: app/friend; new friends come in by
+// link only), and the profile screens.
+const FREE_ROUTES = new Set(["(free)", "post", "card", "offer", "club", "player", "search", "friend", "blocked", "answers", "settings", "change-password", "delete-account", "profile-setup"]);
 // What Strive Pro adds to the free tabs, one tap from Train: the session,
-// the Monday drop, extra work, the check-in, a course and the Inbox.
-const TRAIN_ROUTES = new Set(["session", "drop", "extra", "checkin", "course", "inbox"]);
-// After the quiz and before the free app: the offer, then the week's set-up.
-const FREE_OFFER_ROUTES = new Set(["offer", "week-plan"]);
+// the Monday drop, extra work, the check-in, a course, the drill bank and
+// the Inbox.
+const TRAIN_ROUTES = new Set(["session", "drop", "extra", "checkin", "course", "drills", "inbox"]);
+// The offer, for a build that is still sent the stage "offer" (the server
+// has not sent it since Dec 1 2026: every free account is in the free app
+// at once, and the days it trains are never asked).
+const FREE_OFFER_ROUTES = new Set(["offer"]);
 // Signed out: the sign-in screen, and joining free one question a screen.
 const SIGNED_OUT_ROUTES = new Set(["sign-in", "join"]);
 // Account pages any signed-in person can reach from a gate or the agreement

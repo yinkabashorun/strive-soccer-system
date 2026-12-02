@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
+import { linkMetadata, linkPreview, linkPreviewImage } from "@/lib/elite/link-preview";
 import Link from "next/link";
 import { CalendarCheck, PlayCircle, BookOpen, Plus } from "lucide-react";
 import { Wordmark } from "@/components/elite/Wordmark";
 import { isStripeConfigured } from "@/lib/stripe";
 import { PAYMENTS_OFF_MESSAGE, PRO_JOIN, PRO_PRICE_LINE, priceLabel } from "@/lib/elite/pro";
 
-export const metadata: Metadata = {
-  title: "Strive Pro",
-  description: `A new week of training every Monday, built around your game. ${PRO_PRICE_LINE}, cancel anytime.`,
-};
+export const metadata: Metadata = linkMetadata(linkPreview("pro"), linkPreviewImage("pro"));
 
 export const dynamic = "force-dynamic";
 

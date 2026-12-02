@@ -249,3 +249,18 @@ describe("a question that may be left empty says Skip", () => {
     expect(fs.readFileSync("components/elite/QuizFlow.tsx", "utf8")).toContain("canSkip(current.id, a) ? (");
   });
 });
+
+describe("the quiz a member is asked, by membership (Dec 1 2026)", () => {
+  it("Strive Pro: the whole player quiz, no parent screen; a coaching family keeps it", async () => {
+    const { memberQuizSteps, QUIZ_STEPS, firstUnanswered, emptyAnswers } = await import("@/lib/elite/quiz");
+    const pro = memberQuizSteps("pro").map((x) => x.id);
+    expect(pro).not.toContain("parent");
+    expect(pro).toEqual(QUIZ_STEPS.map((x) => x.id).filter((id) => id !== "parent"));
+    expect(memberQuizSteps("elite")).toBe(QUIZ_STEPS);
+    expect(firstUnanswered(emptyAnswers(), memberQuizSteps("pro"))).toBe(0);
+    // the phone is sent the Pro quiz in full, never what was carried
+    const { readFileSync } = await import("node:fs");
+    const data = readFileSync(new URL("../lib/elite/app-data.ts", import.meta.url), "utf8");
+    expect(data).toContain('quizOwed: proQuiz ? memberQuizSteps("pro").map((s) => s.id)');
+  });
+});

@@ -150,7 +150,7 @@ describe("profile photos", () => {
 });
 
 describe("the profile's grid", () => {
-  it("shows a friend's posts by the feed's rule: the last seven days, today's only once you posted", () => {
+  it("shows a friend's posts by the feed's rule: the last seven days, today's included (no lock)", () => {
     const rows = [
       post(GARY, TODAY),
       post(GARY, "2026-11-17"),
@@ -159,8 +159,9 @@ describe("the profile's grid", () => {
       post(GARY, "2026-11-15", { photo_path: null }),
       post(STRANGER, "2026-11-18"),
     ];
-    const locked = profilePosts(rows, GARY, viewer(), TODAY);
-    expect(locked.map((p) => p.day)).toEqual(["2026-11-17"]);
+    expect(profilePosts(rows, GARY, viewer(), TODAY).map((p) => p.day)).toEqual([TODAY, "2026-11-17"]);
+    // each photo carries when it was posted, so the profile can say the date and time
+    expect(profilePosts(rows, GARY, viewer(), TODAY).map((p) => p.at)).toEqual([rows[0].created_at, rows[1].created_at]);
     const open = profilePosts(rows, GARY, viewer({ unlocked: true }), TODAY);
     expect(open.map((p) => p.day)).toEqual([TODAY, "2026-11-17"]);
     // a post you reported is gone from it too

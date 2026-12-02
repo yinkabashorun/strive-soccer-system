@@ -1373,3 +1373,17 @@ describe("the headline face is never cut off", () => {
   });
 });
 
+
+describe("front camera photos come out the way the player saw them", () => {
+  it("every camera in the app asks for the photo's details and goes through the flip", () => {
+    for (const f of ["mobile/app/post.tsx", "mobile/src/club-photo.ts", "mobile/src/ProfileSteps.tsx"]) {
+      const src = readFileSync(path.join(process.cwd(), f), "utf8");
+      const calls = src.match(/launchCameraAsync\([^)]*\)/g) ?? [];
+      expect(calls.length).toBeGreaterThan(0);
+      for (const call of calls) expect(call).toMatch(/exif: true/);
+      expect(src).toMatch(/asSeen\(/);
+    }
+    const flip = readFileSync(path.join(process.cwd(), "mobile/src/selfie.ts"), "utf8");
+    expect(flip).toMatch(/FlipType\.Horizontal/);
+  });
+});

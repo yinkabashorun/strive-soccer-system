@@ -1,5 +1,5 @@
-import type { ComponentRef, RefObject } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { useRef, useState, type ComponentRef, type RefObject } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { CARD_POINT, CARD_POINTS, cardSaid, cardShade, quoteSize, type CardFace } from "@shared/session-card";
 import { Shade } from "@/Shade";
@@ -23,13 +23,55 @@ export type CardView = ComponentRef<typeof View>;
 
 // onReady: the photo is drawn (true) or could not be loaded (false); a card
 // is never captured before its photo is on it.
-type Props = { face: CardFace; photo: string; onReady?: (drawn: boolean) => void; cardRef?: RefObject<CardView | null> };
+//
+// inset: the session's other photo, small in the top corner, the way the
+// feed shows a post (Coach Yinka, Dec 2 2026: "make it so you're able to
+// post the card you'd like by being able to swap. Both pictures should be
+// on the card"). A tap on it calls onSwap, and the screen swaps which photo
+// is big (the screen gives the card a new key on a swap, so it starts
+// over and waits for its photos again). The card is ready only once both photos are drawn; an inset that
+// cannot be loaded is left off and never holds the card up.
+type Props = {
+  face: CardFace;
+  photo: string;
+  inset?: string | null;
+  onSwap?: () => void;
+  onReady?: (drawn: boolean) => void;
+  cardRef?: RefObject<CardView | null>;
+};
 
-export function SessionCard({ face, photo, onReady, cardRef }: Props) {
+export function SessionCard({ face, photo, inset, onSwap, onReady, cardRef }: Props) {
   const q = face.quote;
+  // what has finished loading: the big photo (true drawn, false failed) and the inset
+  const big = useRef<boolean | null>(null);
+  const [insetState, setInsetState] = useState<"loading" | "drawn" | "failed">("loading");
+  const insetRef = useRef<"loading" | "drawn" | "failed">("loading");
+  const report = () => {
+    if (big.current === null) return;
+    if (inset && insetRef.current === "loading") return;
+    onReady?.(big.current);
+  };
+  const insetDone = (ok: boolean) => {
+    insetRef.current = ok ? "drawn" : "failed";
+    setInsetState(insetRef.current);
+    report();
+  };
   return (
-    <View ref={cardRef} collapsable={false} style={styles.card} accessible accessibilityRole="image" accessibilityLabel={cardSaid(face)}>
-      <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" onLoad={() => onReady?.(true)} onError={() => onReady?.(false)} />
+    <View ref={cardRef} collapsable={false} style={styles.card} accessible={!onSwap} accessibilityRole="image" accessibilityLabel={cardSaid(face)}>
+      <Image
+        source={{ uri: photo }}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        cachePolicy="disk"
+        onLoad={() => {
+          big.current = true;
+          report();
+        }}
+        onError={() => {
+          big.current = false;
+          report();
+        }}
+      />
       <Shade id={q ? "card-shade-quote" : "card-shade"} stops={cardShade(Boolean(q))} />
 
       <View style={styles.top}>
@@ -41,8 +83,21 @@ export function SessionCard({ face, photo, onReady, cardRef }: Props) {
         </Text>
       </View>
 
+      {inset && insetState !== "failed" ? (
+        <Pressable
+          onPress={onSwap}
+          disabled={!onSwap}
+          hitSlop={px(60)}
+          style={styles.inset}
+          accessibilityRole="button"
+          accessibilityLabel="Swap the two photos on your card"
+        >
+          <Image source={{ uri: inset }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" onLoad={() => insetDone(true)} onError={() => insetDone(false)} />
+        </Pressable>
+      ) : null}
+
       {q ? (
-        <View style={styles.quote}>
+        <View style={[styles.quote, inset && insetState !== "failed" ? { top: px(540) } : null]}>
           <Text allowFontScaling={false} style={[styles.quoteText, { fontSize: px(quoteSize(q.text)), lineHeight: px(quoteSize(q.text) * HEAD_LINE) }]}>
             {q.text}
           </Text>
@@ -108,6 +163,19 @@ const styles = StyleSheet.create({
   brand: { fontFamily: font.head, fontSize: px(54), lineHeight: px(64), letterSpacing: px(4), color: color.bone },
   date: { fontFamily: font.label, fontSize: px(30), marginTop: px(10), letterSpacing: px(1), color: "rgba(242,239,232,0.82)" },
   quote: { position: "absolute", top: px(330), left: px(72), right: px(72) },
+  // the other photo, small in the top corner, like a post on the feed
+  inset: {
+    position: "absolute",
+    top: px(120),
+    right: px(72),
+    width: px(280),
+    height: px(350),
+    borderRadius: px(30),
+    overflow: "hidden",
+    borderWidth: px(6),
+    borderColor: color.black,
+    backgroundColor: color.fill2,
+  },
   quoteText: {
     fontFamily: font.head,
     textTransform: "uppercase",

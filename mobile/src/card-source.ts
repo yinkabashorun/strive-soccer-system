@@ -19,7 +19,9 @@ import { MEDIA_BASE } from "./config";
 // A NEW post's card is not made here: it is made, saved and shared from the
 // post screen itself the moment the post is up (app/post.tsx,
 // src/card-share.ts). This is "Make my card" on a post already on the feed.
-export type CardSource = { key: string; photo: string; day: string; minutes: number; kind: Kind; note: string | null };
+//   startPhoto the photo that started the clock, when there is one: it sits
+//           small on the card and a tap swaps it with the big one
+export type CardSource = { key: string; photo: string; startPhoto?: string | null; day: string; minutes: number; kind: Kind; note: string | null };
 
 let source: CardSource | null = null;
 
@@ -40,8 +42,8 @@ export function openCard(router: Nav, next: CardSource): void {
 }
 
 // "Make my card" on one of your own posts in the feed.
-export function cardFromFeed(card: Pick<AppOpenCard, "id" | "photoUrl" | "day" | "minutes" | "kind" | "caption">): CardSource {
-  return { key: `post:${card.id}`, photo: card.photoUrl, day: card.day, minutes: card.minutes, kind: card.kind, note: card.caption ?? null };
+export function cardFromFeed(card: Pick<AppOpenCard, "id" | "photoUrl" | "startPhotoUrl" | "day" | "minutes" | "kind" | "caption">): CardSource {
+  return { key: `post:${card.id}`, photo: card.photoUrl, startPhoto: card.startPhotoUrl ?? null, day: card.day, minutes: card.minutes, kind: card.kind, note: card.caption ?? null };
 }
 
 // "Make my card" on one of your own photos on You. A profile's grid carries
@@ -49,7 +51,7 @@ export function cardFromFeed(card: Pick<AppOpenCard, "id" | "photoUrl" | "day" |
 export function cardFromProfile(post: { id: string; day: string; minutes: number; kind: Kind; photoUrl: string }): CardSource {
   const feed = queryClient.getQueryData<AppFreeFeed>(freeKeys.feed);
   const same = feed?.cards.find((c): c is AppOpenCard => c.state === "open" && c.mine && c.id === post.id);
-  return { key: `post:${post.id}`, photo: post.photoUrl, day: post.day, minutes: post.minutes, kind: post.kind, note: same?.caption ?? null };
+  return { key: `post:${post.id}`, photo: post.photoUrl, startPhoto: same?.startPhotoUrl ?? null, day: post.day, minutes: post.minutes, kind: post.kind, note: same?.caption ?? null };
 }
 
 // A finished session's photo was just posted: its time is the session's,
@@ -69,6 +71,7 @@ export function exampleCardSource(day: string): CardSource {
   return {
     key: "example",
     photo: `${MEDIA_BASE}/drills/posters/weak-foot-tap-pull-push.jpg`,
+    startPhoto: `${MEDIA_BASE}/drills/posters/two-touch-ball-mastery-v1.jpg`,
     day,
     minutes: 45,
     kind: "training",

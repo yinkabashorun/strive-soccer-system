@@ -86,7 +86,7 @@ import { INVITE_NOT_ONE, inviteFromParams, type AppInvite } from "@shared/friend
 // email yet (093): it opens on the confirm-email screen, where 123456 is
 // the right code and anything else is wrong, then goes on to the @username
 // and photo like any new free account.
-export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour"] as const;
+export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour"] as const;
 export const FIXTURE_EMAIL_CODE = "123456";
 
 function chosenState(): string {
@@ -149,7 +149,7 @@ const watchers = new Set<() => void>();
 function now(): Live {
   if (!live) {
     const s = chosenState();
-    const free = s === "alone" || s === "tour" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm";
+    const free = s === "alone" || s === "tour" || s === "clubstour" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm";
     live = {
       signedIn: s !== "signedout",
       free,
@@ -181,6 +181,12 @@ export function onFixtureChange(fn: () => void): () => void {
 // it (?state=tour) or after joining, so every other picture is unchanged.
 export function fixtureTour(): boolean {
   return now().tour === true;
+}
+
+// The first look at Clubs shows only where the run asked for it
+// (?state=clubstour), a free player with friends and clubs.
+export function fixtureClubsTour(): boolean {
+  return chosenState() === "clubstour";
 }
 
 export function fixtureSignedIn(): boolean {

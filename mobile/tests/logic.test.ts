@@ -17,6 +17,9 @@ import { isStep, nextStepId, quizStepIds, stepPosition } from "@/quiz-steps";
 import { JOIN_STEPS, isJoinStep } from "@/join-draft";
 import { FREE_STEPS } from "@shared/free-intake";
 import { UPGRADE_CARD_PLACES, trainCover } from "@shared/upgrade-card";
+import { CLUBS_TOUR, clubsTourDue, TOUR_CLUB, TOUR_MATCHUP, TOUR_RIVAL, tourAheadLine, tourChampsNotice } from "@shared/clubs-tour";
+import { clubChampsNotice } from "@shared/notices";
+import { CLUB_CAP } from "@shared/tracker";
 import { clockFace, FREE_TOUR, TOUR_ACCEPTED, TOUR_BOARD, TOUR_FRIENDS, tourBoard, tourDue, tourPassed } from "@shared/free-tour";
 import { USERNAME_MESSAGES, normalizeUsername, usernameProblem } from "@shared/username";
 import type { AppDrill, AppSession, AppWeek } from "@shared/app-contract";
@@ -639,6 +642,33 @@ describe("the first-run tour", () => {
     expect(tourDue({ free: true, email: "c@d.co", seen: "a@b.co" })).toBe(true);
     expect(tourDue({ free: false, email: "a@b.co", seen: "" })).toBe(false);
     expect(tourDue({ free: true, email: "", seen: "" })).toBe(false);
+  });
+});
+
+describe("the first look at Clubs", () => {
+  it("is three cards: start your club, win the week, champs of the week", () => {
+    expect(CLUBS_TOUR.map((c) => c.key)).toEqual(["club", "matchup", "champs"]);
+    expect(CLUBS_TOUR[0].line).toContain(`Up to ${CLUB_CAP} players.`);
+  });
+
+  it("your club pulls ahead, and the line names the club that is up", () => {
+    expect(TOUR_MATCHUP.youTo).toBeGreaterThan(TOUR_MATCHUP.themTo);
+    expect(tourAheadLine(84, 72)).toBe(`${TOUR_CLUB.name} is up 12 minutes per player.`);
+    expect(tourAheadLine(58, 66)).toBe(`${TOUR_RIVAL.name} is up 8 minutes per player.`);
+    expect(tourAheadLine(70, 71)).toBe(`${TOUR_RIVAL.name} is up 1 minute per player.`);
+    expect(tourAheadLine(70, 70)).toBe("It's tied.");
+  });
+
+  it("the champs notification is the app's own, word for word", () => {
+    const real = clubChampsNotice({ club: TOUR_CLUB.name, clubId: TOUR_CLUB.id, other: TOUR_RIVAL.name, gap: TOUR_MATCHUP.youTo - TOUR_MATCHUP.themTo, weekMonday: "2026-11-30" });
+    expect(tourChampsNotice()).toEqual({ title: real.title, body: real.body });
+    expect(tourChampsNotice().title).toBe("RENEGADOS FC IS STRIVE CHAMPS OF THE WEEK");
+  });
+
+  it("shows once per account on this phone", () => {
+    expect(clubsTourDue({ email: "a@b.co", seen: "" })).toBe(true);
+    expect(clubsTourDue({ email: "A@b.co", seen: "a@b.co" })).toBe(false);
+    expect(clubsTourDue({ email: "", seen: "" })).toBe(false);
   });
 });
 

@@ -1,18 +1,7 @@
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
-import { Modal, ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
-import Animated, {
-  Easing,
-  FadeIn,
-  FadeInDown,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withDelay,
-  withSequence,
-  withSpring,
-  withTiming,
-} from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useEffect, useRef, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import { Image } from "expo-image";
 import {
   clockFace,
   FREE_TOUR,
@@ -21,12 +10,8 @@ import {
   TOUR_CLOCK_MINUTES,
   TOUR_FRIENDS,
   TOUR_LAST,
-  TOUR_LATER,
-  TOUR_NEXT,
-  TOUR_SKIP,
   tourBoard,
   tourDue,
-  type TourCard,
   type TourFriend,
   type TourRow,
 } from "@shared/free-tour";
@@ -34,12 +19,12 @@ import { FIXTURES } from "@/config";
 import { fixtureTour } from "@/api/fixtures";
 import { loadPrefs, prefsNow, setPref } from "@/prefs";
 import { tick } from "@/feel";
-import { Image } from "expo-image";
 import { MyAvatar } from "@/Avatar";
-import { Body, Button, Disc, Head, Icon, Label, Press, Ring } from "@/ui";
+import { Disc, Icon, Label, Ring } from "@/ui";
 import { MetalText } from "@/MetalText";
 import { Shade } from "@/Shade";
-import { color, font, metal } from "@/theme";
+import { CoachFace, FINISH_PHOTO, Pop, START_PHOTO, TourShell, tourStyles, useSceneTime } from "@/TourShell";
+import { color, metal } from "@/theme";
 
 // THE FIRST-RUN TOUR (lib/elite/free-tour.ts decides every word and every
 // number): three cards over Friends the first time a new free player lands
@@ -52,19 +37,6 @@ import { color, font, metal } from "@/theme";
 // a member, never again once seen. With Reduce Motion every card shows its
 // last frame, nothing moves.
 type Me = { photo?: string | null; initials: string };
-
-// The coaches' own photos, and the start and finish photos from the app
-// walkthrough video (Coach Yinka's own, no faces in them).
-const COACH = {
-  yinka: require("../assets/tour/coach-yinka.jpg"),
-  gary: require("../assets/tour/coach-gary.jpg"),
-} as const;
-const START_PHOTO = require("../assets/tour/start.jpg");
-const FINISH_PHOTO = require("../assets/tour/finish.jpg");
-
-function CoachFace({ who, size }: { who: TourFriend["key"]; size: number }) {
-  return <Image alt="" source={COACH[who]} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color.fill2 }} contentFit="cover" />;
-}
 
 export function FreeTour({
   free,
@@ -79,13 +51,8 @@ export function FreeTour({
   onInvite: () => void;
   onPost: () => void;
 }) {
-  const insets = useSafeAreaInsets();
-  const reduce = useReducedMotion();
-  const { width, height } = useWindowDimensions();
-  const pager = useRef<ComponentRef<typeof ScrollView>>(null);
   const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState(false);
-  const [i, setI] = useState(0);
   useEffect(() => {
     let alive = true;
     void loadPrefs().then(() => {
@@ -99,163 +66,29 @@ export function FreeTour({
     };
   }, [free, email]);
   if (!loaded || !open) return null;
-
-  const last = i === FREE_TOUR.length - 1;
-  // the scene takes the top of the card, the words sit under it
-  const stage = Math.round(Math.max(200, Math.min(360, height * 0.42 - (height < 740 ? 70 : 0))));
   const face: Me = me ?? { initials: "" };
-
   function close() {
     setOpen(false);
     void setPref("tourSeen", (email ?? "").trim().toLowerCase() || "seen");
   }
-  function go(n: number) {
-    if (n === i) return;
-    tick();
-    setI(n);
-    pager.current?.scrollTo({ x: n * width, animated: !reduce });
-  }
-  function next() {
-    if (!last) return go(i + 1);
-    tick();
-    close();
-    onPost();
-  }
-  function settled(e: NativeSyntheticEvent<NativeScrollEvent>) {
-    const n = Math.max(0, Math.min(FREE_TOUR.length - 1, Math.round(e.nativeEvent.contentOffset.x / width)));
-    if (n !== i) {
-      tick();
-      setI(n);
-    }
-  }
-
   return (
-    <Modal visible animationType={reduce ? "none" : "fade"} presentationStyle="fullScreen" onRequestClose={close}>
-      <View style={[styles.fill, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }]}>
-        <View style={styles.top}>
-          <View style={styles.dots} accessible accessibilityLabel={`${i + 1} of ${FREE_TOUR.length}`}>
-            {FREE_TOUR.map((c, n) => (
-              <Press key={c.key} onPress={() => go(n)} style={styles.dotHit} accessibilityLabel={`Card ${n + 1}`}>
-                <View style={[styles.dot, n === i ? styles.dotOn : null]} />
-              </Press>
-            ))}
-          </View>
-          {!last ? (
-            <Press onPress={close} style={styles.skip} accessibilityLabel={TOUR_SKIP}>
-              <Label dim size={15}>
-                {TOUR_SKIP}
-              </Label>
-            </Press>
-          ) : null}
-        </View>
-
-        <ScrollView
-          ref={pager}
-          horizontal
-          pagingEnabled
-          bounces={false}
-          showsHorizontalScrollIndicator={false}
-          onMomentumScrollEnd={settled}
-          scrollEventThrottle={16}
-          style={{ flex: 1 }}
-        >
-          {FREE_TOUR.map((card, n) => (
-            <View key={card.key} style={[styles.page, { width }]}>
-              <View style={[styles.stage, { height: stage }]}>
-                <Scene card={card} play={n === i} reduce={reduce} me={face} stage={stage} />
-              </View>
-              <Words card={card} play={n === i} reduce={reduce} onInvite={onInvite} />
-            </View>
-          ))}
-        </ScrollView>
-
-        <View style={styles.foot}>
-          <Button label={last ? TOUR_LAST : TOUR_NEXT} onPress={next} />
-          {last ? (
-            <Press onPress={close} style={styles.later} accessibilityLabel={TOUR_LATER}>
-              <Label dim size={15}>
-                {TOUR_LATER}
-              </Label>
-            </Press>
-          ) : (
-            <View style={styles.later} />
-          )}
-        </View>
-      </View>
-    </Modal>
+    <TourShell
+      cards={FREE_TOUR}
+      lastLabel={TOUR_LAST}
+      onLast={onPost}
+      onExtra={onInvite}
+      onClose={close}
+      scene={(card, { play, still, stage }) =>
+        card.key === "friends" ? (
+          <FriendsScene play={play} still={still} me={face} ring={Math.min(124, stage - 118)} />
+        ) : card.key === "board" ? (
+          <BoardScene play={play} still={still} me={face} rowH={Math.min(68, Math.floor((stage - 36 - 40) / 3))} />
+        ) : (
+          <ClockScene play={play} still={still} />
+        )
+      }
+    />
   );
-}
-
-// The card's words: they rise in each time the card comes into view.
-function Words({ card, play, reduce, onInvite }: { card: TourCard; play: boolean; reduce: boolean; onInvite: () => void }) {
-  const [round, setRound] = useState(0);
-  useEffect(() => {
-    if (play) setRound((r) => r + 1);
-  }, [play]);
-  return (
-    <Animated.View key={`${card.key}-${round}`} entering={reduce ? FadeIn.duration(200) : FadeInDown.duration(420).delay(120)} style={styles.words}>
-      <Head size={36}>{card.title}</Head>
-      <Body dim style={{ marginTop: 10 }}>
-        {card.line}
-      </Body>
-      {card.extra ? <Button quiet style={{ marginTop: 18 }} label={card.extra} onPress={onInvite} /> : null}
-    </Animated.View>
-  );
-}
-
-// Each card's scene starts over every time the card comes into view, so a
-// swipe back plays it again. Off screen it waits on its first frame.
-function Scene({ card, play, reduce, me, stage }: { card: TourCard; play: boolean; reduce: boolean; me: Me; stage: number }) {
-  const [round, setRound] = useState(0);
-  useEffect(() => {
-    if (play) setRound((r) => r + 1);
-  }, [play]);
-  const still = reduce;
-  const k = `${card.key}-${round}`;
-  if (card.key === "friends") return <FriendsScene key={k} play={play} still={still} me={me} ring={Math.min(124, stage - 118)} />;
-  if (card.key === "board") return <BoardScene key={k} play={play} still={still} me={me} rowH={Math.min(68, Math.floor((stage - 36 - 40) / 3))} />;
-  return <ClockScene key={k} play={play} still={still} />;
-}
-
-// A clock in ms since the scene began playing (0 until it plays). With
-// Reduce Motion it stands at the end at once.
-function useSceneTime(play: boolean, still: boolean, endMs: number): number {
-  const [t, setT] = useState(still ? endMs : 0);
-  useEffect(() => {
-    if (still) {
-      setT(endMs);
-      return;
-    }
-    if (!play) return;
-    const began = Date.now();
-    let frame = 0;
-    const step = () => {
-      const e = Date.now() - began;
-      setT(Math.min(e, endMs));
-      if (e < endMs) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [play, still, endMs]);
-  return t;
-}
-
-// Something that pops into place at `at` ms (a touch past full size and
-// back), with a light tick.
-function Pop({ at, t, still, children, haptic = true }: { at: number; t: number; still: boolean; children: ReactNode; haptic?: boolean }) {
-  const shown = t >= at;
-  const k = useSharedValue(still ? 1 : 0);
-  useEffect(() => {
-    if (still) {
-      k.value = 1;
-      return;
-    }
-    if (!shown) return;
-    k.value = withSpring(1, { damping: 11, stiffness: 180, mass: 0.7 });
-    if (haptic) tick();
-  }, [shown, still, haptic, k]);
-  const style = useAnimatedStyle(() => ({ opacity: Math.min(1, k.value * 1.4), transform: [{ scale: 0.4 + 0.6 * k.value }] }));
-  return <Animated.View style={style}>{children}</Animated.View>;
 }
 
 // ONE: a friend accepts (it drops in like a notification); your face in
@@ -270,10 +103,10 @@ function FriendsScene({ play, still, me, ring }: { play: boolean; still: boolean
   const halo = useAnimatedStyle(() => ({ opacity: glow.value, transform: [{ scale: 0.9 + 0.2 * glow.value }] }));
   const [left, right] = [TOUR_FRIENDS[0], TOUR_FRIENDS[1]];
   return (
-    <View style={[styles.sceneFill, { justifyContent: "center" }]}>
+    <View style={[tourStyles.sceneFill, { justifyContent: "center" }]}>
       <View style={styles.accepted}>
         <Pop at={1400} t={t} still={still}>
-          <View style={styles.pill}>
+          <View style={tourStyles.pill}>
             <CoachFace who={TOUR_ACCEPTED.key} size={26} />
             <Label size={13}>{`${TOUR_ACCEPTED.name} accepted your request`}</Label>
             <Disc size={20} earned>
@@ -326,9 +159,9 @@ function BoardScene({ play, still, me, rowH }: { play: boolean; still: boolean; 
   const passed = place < tourBoard(TOUR_BOARD.youFrom).findIndex((r) => r.you);
   const order: string[] = [...TOUR_BOARD.friends.map((f) => f.key), "you"];
   return (
-    <View style={[styles.sceneFill, { justifyContent: "center" }]}>
+    <View style={[tourStyles.sceneFill, { justifyContent: "center" }]}>
       <View style={styles.boardHead}>
-        <Label dim size={12} style={styles.tracked}>
+        <Label dim size={12} style={tourStyles.tracked}>
           THIS WEEK
         </Label>
         <Pop at={START + COUNT * 0.6} t={t} still={still}>
@@ -435,13 +268,13 @@ function ClockScene({ play, still }: { play: boolean; still: boolean }) {
       </Animated.View>
       <Animated.View style={[styles.recChip, chip]}>
         <View style={styles.recDot} />
-        <Label size={11} style={styles.tracked}>
+        <Label size={11} style={tourStyles.tracked}>
           START PHOTO
         </Label>
       </Animated.View>
       <View style={styles.timeOn}>
         <MetalText text={done ? `${TOUR_CLOCK_MINUTES}M` : clockFace(seconds)} size={56} width={220} label={`${TOUR_CLOCK_MINUTES} minutes`} />
-        <Label size={11} style={[styles.tracked, { marginTop: -2 }]}>
+        <Label size={11} style={[tourStyles.tracked, { marginTop: -2 }]}>
           {done ? "TRAINING" : "CLOCK RUNNING"}
         </Label>
       </View>
@@ -450,28 +283,13 @@ function ClockScene({ play, still }: { play: boolean; still: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: color.black },
-  top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44, paddingHorizontal: 24 },
-  dots: { flexDirection: "row", alignItems: "center" },
-  dotHit: { minHeight: 44, justifyContent: "center", paddingRight: 6 },
-  dot: { width: 14, height: 4, borderRadius: 2, backgroundColor: color.fill2 },
-  dotOn: { width: 28, backgroundColor: color.bone },
-  skip: { minHeight: 44, minWidth: 44, alignItems: "flex-end", justifyContent: "center" },
-  page: { flex: 1, paddingHorizontal: 24, paddingTop: 18 },
-  stage: { borderRadius: 30, borderWidth: 1, borderColor: color.line, backgroundColor: color.fill, overflow: "hidden" },
-  words: { marginTop: 28 },
-  foot: { paddingHorizontal: 24 },
-  later: { minHeight: 44, alignItems: "center", justifyContent: "center", marginTop: 4 },
-  sceneFill: { flex: 1, padding: 18 },
   // one
   halo: { position: "absolute", top: -28, width: 180, height: 180, borderRadius: 90, backgroundColor: "rgba(200,168,88,0.12)" },
   circle: { flexDirection: "row", alignItems: "center", justifyContent: "space-evenly" },
   faceName: { marginTop: 8, textAlign: "center" },
   accepted: { alignItems: "center", marginBottom: 22, minHeight: 42 },
-  pill: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 7, paddingLeft: 8, paddingRight: 10, borderRadius: 999, backgroundColor: color.fill2, borderWidth: 1, borderColor: color.line },
   // two
   boardHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 28, marginBottom: 6 },
-  tracked: { letterSpacing: 1.6, fontFamily: font.label },
   passPill: { paddingVertical: 5, paddingHorizontal: 10, borderRadius: 999, backgroundColor: color.gold },
   row: { position: "absolute", left: 0, right: 0, flexDirection: "row", alignItems: "center" },
   rowGlow: { position: "absolute", left: -10, right: -10, top: 4, bottom: 4, borderRadius: 16, backgroundColor: "rgba(200,168,88,0.14)" },

@@ -24,7 +24,7 @@ import {
 import { affiliateCodeInPath } from "@/lib/elite/affiliate-checkout";
 import { PRO_MONTHLY_CENTS, proCheckoutParams } from "@/lib/elite/pro";
 import { offerPriceWith, offerTermsWith, OFFER_PRICE, OFFER_TERMS } from "@/lib/elite/offer";
-import { firstPromoterOn, signupRequest } from "@/lib/elite/firstpromoter";
+import { createPromoterRequest, firstPromoterOn, nameParts, newPartnerText, refTokenRequest, signupRequest } from "@/lib/elite/firstpromoter";
 
 // THE AFFILIATE PROGRAM (Coach Yinka, Dec 1 2026): 10% off every month the
 // player stays, one code per account and never stacked, a fixed $7.25 to
@@ -236,6 +236,36 @@ describe("FirstPromoter behind one switch", () => {
     expect(req?.url).toBe("https://api.firstpromoter.com/api/v2/track/signup");
     expect((req?.init.headers as Record<string, string>).Authorization).toBe("Bearer k");
     expect(JSON.parse(String(req?.init.body))).toEqual({ email: "a@b.co", uid: "u", ref_id: "MIKE" });
+  });
+  it("adds a new partner in FirstPromoter, with the welcome email, and makes the code their referral id", () => {
+    const env = { FIRSTPROMOTER_API_KEY: "k", FIRSTPROMOTER_ACCOUNT_ID: "a" };
+    expect(createPromoterRequest({ email: "m@b.co", name: "Mike Jones", code: "MIKE" }, {})).toBeNull();
+    const c = createPromoterRequest({ email: "m@b.co", name: "Mike Jones", code: "MIKE" }, env);
+    expect(c?.url).toBe("https://api.firstpromoter.com/api/v2/company/promoters");
+    expect(c?.init.method).toBe("POST");
+    expect((c?.init.headers as Record<string, string>)["Account-ID"]).toBe("a");
+    expect(JSON.parse(String(c?.init.body))).toEqual({
+      email: "m@b.co",
+      cust_id: "MIKE",
+      profile: { first_name: "Mike", last_name: "Jones" },
+      drip_emails: true,
+    });
+    const r = refTokenRequest(42, "MIKE", env);
+    expect(r?.url).toBe("https://api.firstpromoter.com/api/v2/company/promoter_campaigns/42");
+    expect(r?.init.method).toBe("PUT");
+    expect(JSON.parse(String(r?.init.body))).toEqual({ ref_token: "MIKE" });
+    expect(nameParts("Mike")).toEqual({ first_name: "Mike" });
+  });
+  it("the coaches' text says whether FirstPromoter took the partner", () => {
+    const p = { name: "Mike", code: "MIKE", email: "m@b.co" };
+    expect(newPartnerText(p, "added")).toMatch(/Added to FirstPromoter/);
+    expect(newPartnerText(p, "added_no_code")).toMatch(/by hand/);
+    expect(newPartnerText(p, "off")).toMatch(/Add them in FirstPromoter/);
+    expect(newPartnerText(p, "failed")).toMatch(/Add them in FirstPromoter/);
+  });
+  it("a partner who makes a code is added in FirstPromoter by itself", () => {
+    expect(read("lib/elite/partner-actions.ts")).toMatch(/addPromoter\(/);
+    expect(read("lib/elite/affiliate-actions.ts")).toMatch(/addPromoter\(/);
   });
   it("no key in the repo", () => {
     expect(read("lib/elite/firstpromoter.ts")).not.toMatch(/FIRSTPROMOTER_API_KEY\s*=\s*["']/);

@@ -106,6 +106,7 @@ function AddAffiliate() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
   const [pending, start] = useTransition();
   return (
     <div className="elite-card mt-4 p-5">
@@ -139,6 +140,7 @@ function AddAffiliate() {
         </div>
       </div>
       {error ? <div className="mt-3 text-sm text-red-400">{error}</div> : null}
+      {note ? <div className="mt-3 text-sm text-white/70">{note}</div> : null}
       <button
         type="button"
         className="btn mt-4"
@@ -146,10 +148,12 @@ function AddAffiliate() {
         onClick={() =>
           start(async () => {
             setError(null);
+            setNote(null);
             setDone(false);
             const res = await createAffiliate({ code, name, kind, email });
             if (!res.ok) return setError(res.error);
             setDone(true);
+            setNote(res.line ?? null);
             setCode("");
             setName("");
             setEmail("");

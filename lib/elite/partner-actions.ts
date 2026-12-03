@@ -7,6 +7,7 @@ import { affiliateLink } from "./affiliate";
 import { APP_URL } from "./app-url";
 import { textCoaches } from "./coach-alerts";
 import { cleanPartnerSignup, partnerBioLine } from "./partners";
+import { addPromoter, newPartnerText } from "./firstpromoter";
 
 // A PARTNER MAKES THEIR OWN CODE (/partners, Dec 3 2026, Coach Yinka: "make
 // it so they can make their own code ... the most simple form"). Instant:
@@ -56,8 +57,9 @@ export async function partnerSignup(input: {
   if (error) return { ok: false, error: error.code === "23505" ? "That code is taken. Pick another." : TRY_AGAIN };
 
   const link = affiliateLink(APP_URL, form.code);
-  await textCoaches(
-    `New partner: ${form.name}, code ${form.code}, ${form.email}. Add them in FirstPromoter so they get paid. Switch it off at /coach/affiliates if it looks wrong.`
-  ).catch(() => 0);
+  // into FirstPromoter by itself, which emails them its invite (never holds
+  // up the code: it is already live on our side)
+  const fp = await addPromoter({ email: form.email, name: form.name, code: form.code }).catch(() => ({ done: "failed" as const }));
+  await textCoaches(newPartnerText(form, fp.done)).catch(() => 0);
   return { ok: true, code: form.code, link, bio: partnerBioLine(form.code, link) };
 }

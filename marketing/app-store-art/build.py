@@ -11,7 +11,7 @@ SLIDES = [
   ("03", "his-clubs.png", "Your club vs", "<b>theirs.</b>", "Every week your club is matched with another club. Most training per player wins the week.", "tabs:Clubs"),
   ("04", "his-week.png", "Race your friends", "every <b>week.</b>", "Your time trained, side by side with your friends. One session can move you up.", "tabs:Week"),
   ("05", "his-card-yinka.png", "Every session", "makes a <b>card.</b>", "Your photo, your time, what you worked on. Share it to your story.", "web"),
-  ("06", "his-player.png", "Level up.", "Get <b>noticed.</b>", "Every minute you train adds up on your profile, with your clubs and your training photos.", "web"),
+  ("06", "his-player-yinka.png", "Level up.", "Get <b>noticed.</b>", "Every minute you train adds up on your profile, with your clubs and your training photos.", "web"),
   ("07", "47-train.png", "A week built", "around <b>your game.</b>", "Strive Pro: new sessions every Monday, built around what you need to work on.", "sim"),
   ("08", "13-session-drill.png", "One drill", "at a <b>time.</b>", "Every drill on video, with a timer that counts your sets and your rest.", "sim+drill"),
 ]

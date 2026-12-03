@@ -52,6 +52,8 @@ html,body{width:1320px;height:2868px;overflow:hidden;background:#050505}
 .tab.on{color:#fff;background:#2e2e2e}
 .tab svg{width:52px;height:52px}
 .cardonly{position:absolute;left:215px;top:800px;width:890px;height:1582px;border-radius:62px;box-shadow:0 0 0 4px rgba(200,168,88,.45),0 60px 140px rgba(0,0,0,.9)}
+.topcrop{position:absolute;left:0;top:122px;width:936px;height:745px;overflow:hidden}.topcrop img{width:936px;display:block}
+.incard{position:absolute;top:900px;left:50%;transform:translateX(-50%);height:900px;border-radius:40px;box-shadow:0 0 0 2px rgba(200,168,88,.4)}
 .fade{position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,#050505)}
 """
 # Slide 8: Coach Yinka's own photo of Coach Gary doing two touch wall work, laid
@@ -80,7 +82,8 @@ CSS += """
 """
 for n, shot, l1, l2, sub, frame in SLIDES:
     if frame == "card":
-        screen = None
+        screen = (STATUS + '<div class="topcrop"><img src="shots/his-friends-yinka.png"></div>'
+                  + f'<img class="incard" src="shots/{shot}">' + tabs("Friends"))
     elif frame.startswith("sim"):
         screen = f'<img class="full" src="shots/{shot}">' + (DRILL if frame == "sim+drill" else "")
     else:

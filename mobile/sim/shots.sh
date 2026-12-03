@@ -106,6 +106,7 @@ SHOTS='
 18-settings|ok|settings|10
 18b-inbox|ok|inbox|11
 19-change-password|ok|change-password|10
+19b-pro-manage|ok|pro-manage|10
 20-delete-account|ok|delete-account|10
 22-join-age|signedout|join/age|9
 23-join-name|signedout|join/name|9

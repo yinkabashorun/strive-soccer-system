@@ -42,6 +42,7 @@ import { shareText } from "@shared/share-link";
 import { DOOR_NO_MATCH, doorCodeFrom, friendShareText } from "@shared/free-door";
 import { clubRequestSentLine } from "@shared/tracker";
 import type { AppDoorAnswer, AppEmailAnswer } from "@shared/app-contract";
+import type { ProManage } from "@shared/pro-manage";
 import { CONFIRM_COPY, cleanCode, cleanEmail } from "@shared/email-confirm";
 import { clubAskLine, friendRequestLine, requestSentLine } from "@shared/tracker";
 
@@ -1339,7 +1340,19 @@ function fixtureAffiliateCode(body: unknown): unknown {
   return { ok: true, affiliate: FIXTURE_AFFILIATE };
 }
 
+// Manage Strive Pro: a card payment running, then cancelled, then kept
+// again, held for the run so the screen shows each state.
+let fixtureProState: ProManage["state"] = "on";
+function fixtureProManage(method: string, body: unknown): unknown {
+  const what = (body as { do?: string } | null)?.do;
+  if (method === "POST" && what === "cancel") fixtureProState = "ending";
+  if (method === "POST" && what === "resume") fixtureProState = "on";
+  const manage: ProManage = { state: fixtureProState, date: "2027-01-03T17:00:00.000Z", price: "$29 a month" };
+  return method === "POST" ? { ok: true, manage } : { manage };
+}
+
 export function fixtureResponse(path: string, method: string, body?: unknown): unknown {
+  if (path.startsWith("/api/app/pro")) return fixtureProManage(method, body);
   if (path.startsWith("/api/app/affiliate")) return fixtureAffiliateCode(body);
   // "update": the server says this build is too old (the example build is
   // build 1), so the run can picture the update screen. Any other example

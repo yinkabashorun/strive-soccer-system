@@ -1,5 +1,6 @@
 import { whatNotifications } from "@shared/notices";
-import { featureOn } from "@shared/tiers";
+import { featureOn, isPro } from "@shared/tiers";
+import { PRO_MANAGE_ROW } from "@shared/pro-manage";
 import { hasTrain } from "@/navigation";
 import { Linking, ScrollView, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
@@ -80,6 +81,12 @@ export default function Settings() {
       </Section>
 
       <NoticeChoices>{(rows) => <Section title="Notifications">{rows}</Section>}</NoticeChoices>
+
+      {isPro(me.data?.player?.tier) ? (
+        <Section title="Strive Pro">
+          <SettingRow label={PRO_MANAGE_ROW} detail="Your payment, or cancel" onPress={() => router.push("/pro-manage" as Href)} />
+        </Section>
+      ) : null}
 
       <Section title="Account">
         {/* your goals and every quiz answer (app/answers): for a player in the

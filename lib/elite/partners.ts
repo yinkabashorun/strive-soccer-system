@@ -3,16 +3,12 @@
 // commission and price constant, so the page can never promise a figure the
 // program does not pay. It shows math, never a promise of income.
 import { AFFILIATE_COMMISSION_CENTS, AFFILIATE_DISCOUNT_PERCENT, discountedCents } from "./affiliate";
+import { cleanAffiliateCode } from "./affiliate-checkout";
+import { isOffensive, OFFENSIVE_MESSAGE } from "./text-filter";
 import { PRO_PRODUCT_NAME, priceLabel } from "./pro";
 import { SUPPORT_EMAIL } from "./support";
 
 export const PARTNER_EXAMPLES = [10, 25, 50, 100] as const;
-export const PARTNER_SLIDER = { min: 1, max: 150, start: 20 } as const;
-// The cover's example: the slider's starting number of players.
-export const PARTNER_HERO_PLAYERS = PARTNER_SLIDER.start;
-// The sample code on the cover's profile: the partner's own code goes here.
-export const PARTNER_SAMPLE_CODE = "YOURCODE";
-
 // "$145" or "$72.50": whole dollars without cents.
 export function money(cents: number): string {
   const d = cents / 100;
@@ -34,43 +30,75 @@ export function partnerApplyMailto(): string {
 export const PARTNER_DM = "https://ig.me/m/strivesoccerfc";
 
 const per = money(AFFILIATE_COMMISSION_CENTS);
+// PLAIN ON PURPOSE (Dec 3 2026, Coach Yinka: "the page looks WAYYYY TO AI,
+// just make it easy to injest"): one headline, one line, a short table,
+// three steps, the rules, one button. No glow, no animation, no mock-ups.
 export const PARTNER_WORDS = {
-  eyebrow: "Strive Soccer partners",
-  heroFor: "For coaches, creators and team parents",
-  heroLine1: `Bring ${PARTNER_SLIDER.start} players.`,
-  heroLine2: `Get paid ${partnerEarnings(PARTNER_SLIDER.start).month} a month.`,
-  heroSub: `${per} for every player, every month the player stays.`,
-  heroCard: "Players on your code",
-  bioName: "Your name",
-  bioHandle: "@yourhandle",
-  bioRole: "Coach · Trainer",
-  bioLine: `${AFFILIATE_DISCOUNT_PERCENT}% off ${PRO_PRODUCT_NAME} with my code`,
-  bioTag: "Your bio",
-  seeMath: "See the math",
   title: `Get paid ${per} a month for every player you bring.`,
-  body: `Share your own code. Your players get ${AFFILIATE_DISCOUNT_PERCENT}% off ${PRO_PRODUCT_NAME}. You get ${per} every month each one stays.`,
-  calcLabel: "Players on your code",
-  calcNote: "This is the math, not a promise. You're paid for each month a player pays.",
+  body: `Share your code. Your players get ${AFFILIATE_DISCOUNT_PERCENT}% off ${PRO_PRODUCT_NAME}. You get ${per} every month each one stays.`,
+  tableTitle: "What it adds up to",
+  calcNote: "This is the math, not a promise.",
   steps: [
-    { title: "Get your code", body: "Tell us who you are. We set up your code and your link in a few minutes." },
-    { title: "Put it in your bio", body: "Your code and your link go in your Instagram bio. Share it with your team and your group chat too. We give you the graphic and the words." },
-    { title: "Get paid monthly", body: `${per} for every month each player pays, for as long as they stay.` },
+    { title: "Make your code", body: "Right here. It works the second you make it." },
+    { title: "Put it in your bio", body: "Share it with your team and your group chat too." },
+    { title: "Get paid every month", body: `${per} for each month a player pays.` },
   ],
   playerGets: [
-    `${AFFILIATE_DISCOUNT_PERCENT}% off ${PRO_PRODUCT_NAME}, every month: ${priceLabel(discountedCents())} instead of ${priceLabel()}.`,
-    "A training week built around their game, every Monday.",
-    "Drills they can do at home, every one on video, and every course.",
-    "The free app with their friends and clubs either way.",
+    `Your players pay ${priceLabel(discountedCents())} instead of ${priceLabel()}.`,
   ],
-  whoFor: ["Coaches and trainers", "Creators with a soccer audience", "Parents who run a team chat"],
   rules: [
-    "You must be 18 or older to be a partner.",
-    "One code per player. Codes can't be stacked.",
-    "You're paid for each month a player pays. A free month pays nothing.",
-    "Your own code doesn't work on your own account.",
+    "You must be 18 or older.",
+    "One code per player.",
+    "A free month pays nothing.",
   ],
-  applyTitle: "Want your code?",
-  applyBody: "DM us PARTNER on Instagram, or email us. We'll set you up.",
+  formTitle: "Make your code",
+  nameLabel: "Your name",
+  nameHint: "Players see it when they use your code, like Coach Mike.",
+  emailLabel: "Your email",
+  codeLabel: "Your code",
+  codeHint: "3 to 20 letters or numbers.",
+  adult: "I'm 18 or older and I agree to the rules above.",
+  make: "Make my code",
+  doneTitle: "Your code is live.",
+  linkLabel: "Your link",
+  bioLabel: "Put this in your bio",
+  copy: "Copy",
+  copied: "Copied",
+  payoutLine: "We'll email you to set up how you get paid.",
+  questions: "Questions? DM us on Instagram.",
   dm: "DM us PARTNER",
-  email: "Email us",
+  email: "Or email us.",
 } as const;
+
+// Codes nobody can make for themselves: they read as Strive's own.
+export const PARTNER_RESERVED = ["STRIVE", "ADMIN", "OFFICIAL", "SUPPORT", "YINKA", "GARY"] as const;
+
+// A partner's code from their own name, as the form's first guess:
+// "Coach Mike Jones" -> "COACHMIKE". They can change it.
+export function suggestCode(name: string): string {
+  const words = name.toUpperCase().replace(/[^A-Z0-9 ]/g, "").split(/\s+/).filter(Boolean);
+  return words.slice(0, 2).join("").slice(0, 20);
+}
+
+// The line a partner pastes in their bio. Pure.
+export function partnerBioLine(code: string, link: string): string {
+  return `${AFFILIATE_DISCOUNT_PERCENT}% off ${PRO_PRODUCT_NAME} with my code ${code}: ${link.replace(/^https:\/\//, "")}`;
+}
+
+// The self-serve form (Dec 3 2026, Coach Yinka: "they can make their own
+// code ... the most simple form"): name, email, code, 18 or older. Cleaned
+// here, or the one line that says what is wrong.
+export function cleanPartnerSignup(i: { name?: unknown; email?: unknown; code?: unknown; adult?: unknown }):
+  | { ok: true; name: string; email: string; code: string }
+  | { ok: false; error: string } {
+  const name = typeof i.name === "string" ? i.name.trim().replace(/\s+/g, " ") : "";
+  if (name.length < 2 || name.length > 60) return { ok: false, error: "Add your name, like Coach Mike." };
+  const email = typeof i.email === "string" ? i.email.trim().toLowerCase() : "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "That email doesn't look right." };
+  const code = cleanAffiliateCode(i.code);
+  if (!code) return { ok: false, error: "A code is 3 to 20 letters or numbers, no spaces." };
+  if (isOffensive(name) || isOffensive(code)) return { ok: false, error: OFFENSIVE_MESSAGE };
+  if (PARTNER_RESERVED.some((r) => code.includes(r))) return { ok: false, error: "That code is taken. Pick another." };
+  if (i.adult !== true) return { ok: false, error: "Partners must be 18 or older." };
+  return { ok: true, name, email, code };
+}

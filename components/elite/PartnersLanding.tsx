@@ -1,3 +1,4 @@
+import { PartnerForm } from "./PartnerForm";
 import { PARTNER_DM, PARTNER_EXAMPLES, PARTNER_WORDS as W, partnerApplyMailto, partnerEarnings } from "@/lib/elite/partners";
 
 // THE PARTNERS PAGE (/partners), plain on purpose (Dec 3 2026, Coach Yinka:
@@ -15,10 +16,10 @@ export function PartnersLanding() {
       <p className="mt-2 text-[17px] leading-[1.5] text-white/80">{W.playerGets[0]}</p>
 
       <a
-        href={PARTNER_DM}
+        href="#make"
         className="mt-7 flex h-[56px] w-full items-center justify-center rounded-[16px] bg-bone text-[18px] font-bold text-black"
       >
-        {W.dm}
+        {W.make}
       </a>
 
       <h2 className="mt-12 text-[14px] font-semibold uppercase tracking-[0.12em] text-white/60">{W.tableTitle}</h2>
@@ -55,15 +56,19 @@ export function PartnersLanding() {
         ))}
       </ul>
 
-      <a
-        href={PARTNER_DM}
-        className="mt-12 flex h-[56px] w-full items-center justify-center rounded-[16px] bg-bone text-[18px] font-bold text-black"
-      >
-        {W.dm}
-      </a>
-      <a href={partnerApplyMailto()} className="mt-4 block text-center text-[16px] text-white/70 underline underline-offset-4">
-        {W.email}
-      </a>
+      <section id="make" className="mt-12 scroll-mt-6">
+        <h2 className="font-display text-[30px] font-black uppercase text-bone">{W.formTitle}</h2>
+        <PartnerForm />
+      </section>
+
+      <p className="mt-10 text-center text-[15px] text-white/60">
+        <a href={PARTNER_DM} className="underline underline-offset-4">
+          {W.questions}
+        </a>{" "}
+        <a href={partnerApplyMailto()} className="underline underline-offset-4">
+          {W.email}
+        </a>
+      </p>
     </div>
   );
 }

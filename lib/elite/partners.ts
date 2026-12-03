@@ -3,6 +3,8 @@
 // commission and price constant, so the page can never promise a figure the
 // program does not pay. It shows math, never a promise of income.
 import { AFFILIATE_COMMISSION_CENTS, AFFILIATE_DISCOUNT_PERCENT, discountedCents } from "./affiliate";
+import { cleanAffiliateCode } from "./affiliate-checkout";
+import { isOffensive, OFFENSIVE_MESSAGE } from "./text-filter";
 import { PRO_PRODUCT_NAME, priceLabel } from "./pro";
 import { SUPPORT_EMAIL } from "./support";
 
@@ -37,7 +39,7 @@ export const PARTNER_WORDS = {
   tableTitle: "What it adds up to",
   calcNote: "This is the math, not a promise.",
   steps: [
-    { title: "Get your code", body: "DM us and we set it up." },
+    { title: "Make your code", body: "Right here. It works the second you make it." },
     { title: "Put it in your bio", body: "Share it with your team and your group chat too." },
     { title: "Get paid every month", body: `${per} for each month a player pays.` },
   ],
@@ -49,6 +51,54 @@ export const PARTNER_WORDS = {
     "One code per player.",
     "A free month pays nothing.",
   ],
+  formTitle: "Make your code",
+  nameLabel: "Your name",
+  nameHint: "Players see it when they use your code, like Coach Mike.",
+  emailLabel: "Your email",
+  codeLabel: "Your code",
+  codeHint: "3 to 20 letters or numbers.",
+  adult: "I'm 18 or older and I agree to the rules above.",
+  make: "Make my code",
+  doneTitle: "Your code is live.",
+  linkLabel: "Your link",
+  bioLabel: "Put this in your bio",
+  copy: "Copy",
+  copied: "Copied",
+  payoutLine: "We'll email you to set up how you get paid.",
+  questions: "Questions? DM us on Instagram.",
   dm: "DM us PARTNER",
-  email: "Or email us",
+  email: "Or email us.",
 } as const;
+
+// Codes nobody can make for themselves: they read as Strive's own.
+export const PARTNER_RESERVED = ["STRIVE", "ADMIN", "OFFICIAL", "SUPPORT", "YINKA", "GARY"] as const;
+
+// A partner's code from their own name, as the form's first guess:
+// "Coach Mike Jones" -> "COACHMIKE". They can change it.
+export function suggestCode(name: string): string {
+  const words = name.toUpperCase().replace(/[^A-Z0-9 ]/g, "").split(/\s+/).filter(Boolean);
+  return words.slice(0, 2).join("").slice(0, 20);
+}
+
+// The line a partner pastes in their bio. Pure.
+export function partnerBioLine(code: string, link: string): string {
+  return `${AFFILIATE_DISCOUNT_PERCENT}% off ${PRO_PRODUCT_NAME} with my code ${code}: ${link.replace(/^https:\/\//, "")}`;
+}
+
+// The self-serve form (Dec 3 2026, Coach Yinka: "they can make their own
+// code ... the most simple form"): name, email, code, 18 or older. Cleaned
+// here, or the one line that says what is wrong.
+export function cleanPartnerSignup(i: { name?: unknown; email?: unknown; code?: unknown; adult?: unknown }):
+  | { ok: true; name: string; email: string; code: string }
+  | { ok: false; error: string } {
+  const name = typeof i.name === "string" ? i.name.trim().replace(/\s+/g, " ") : "";
+  if (name.length < 2 || name.length > 60) return { ok: false, error: "Add your name, like Coach Mike." };
+  const email = typeof i.email === "string" ? i.email.trim().toLowerCase() : "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "That email doesn't look right." };
+  const code = cleanAffiliateCode(i.code);
+  if (!code) return { ok: false, error: "A code is 3 to 20 letters or numbers, no spaces." };
+  if (isOffensive(name) || isOffensive(code)) return { ok: false, error: OFFENSIVE_MESSAGE };
+  if (PARTNER_RESERVED.some((r) => code.includes(r))) return { ok: false, error: "That code is taken. Pick another." };
+  if (i.adult !== true) return { ok: false, error: "Partners must be 18 or older." };
+  return { ok: true, name, email, code };
+}

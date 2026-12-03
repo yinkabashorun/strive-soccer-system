@@ -32,3 +32,37 @@ describe("the partners page", () => {
     expect(partnerApplyMailto()).toMatch(/^mailto:strivesoccerdevelop@gmail\.com\?subject=Strive%20Soccer%20partner/);
   });
 });
+
+// A partner makes their own code (Dec 3 2026): the simplest form, instant.
+import { cleanPartnerSignup, partnerBioLine, suggestCode } from "@/lib/elite/partners";
+import { readFileSync } from "node:fs";
+
+describe("a partner makes their own code", () => {
+  const ok = { name: "Coach Mike", email: "Mike@Example.com ", code: "mike10", adult: true };
+  it("takes name, email, code and 18 or older, nothing else", () => {
+    expect(cleanPartnerSignup(ok)).toEqual({ ok: true, name: "Coach Mike", email: "mike@example.com", code: "MIKE10" });
+    expect(cleanPartnerSignup({ ...ok, adult: false })).toEqual({ ok: false, error: "Partners must be 18 or older." });
+    expect(cleanPartnerSignup({ ...ok, email: "nope" }).ok).toBe(false);
+    expect(cleanPartnerSignup({ ...ok, code: "a b" }).ok).toBe(false);
+    expect(cleanPartnerSignup({ ...ok, name: "M" }).ok).toBe(false);
+  });
+  it("keeps Strive's own names for Strive", () => {
+    expect(cleanPartnerSignup({ ...ok, code: "STRIVE10" })).toEqual({ ok: false, error: "That code is taken. Pick another." });
+    expect(cleanPartnerSignup({ ...ok, code: "COACHYINKA" }).ok).toBe(false);
+  });
+  it("suggests a code from the name and writes the bio line", () => {
+    expect(suggestCode("Coach Mike Jones")).toBe("COACHMIKE");
+    expect(partnerBioLine("MIKE", "https://thestriveapp.com/a/MIKE")).toBe("10% off Strive Pro with my code MIKE: thestriveapp.com/a/MIKE");
+  });
+  it("makes the code live at once, one per email, and tells the coaches", () => {
+    const src = readFileSync("lib/elite/partner-actions.ts", "utf8");
+    expect(src).toContain("active: true");
+    expect(src).toContain('.eq("email", form.email)');
+    expect(src).toContain("textCoaches(");
+    expect(src).toContain("rateLimit(");
+  });
+  it("asks nothing about who the partner is", () => {
+    const form = readFileSync("components/elite/PartnerForm.tsx", "utf8");
+    expect(form).not.toMatch(/kind|Instagram handle|coach or creator/i);
+  });
+});

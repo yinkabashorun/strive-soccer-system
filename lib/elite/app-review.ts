@@ -116,6 +116,8 @@ export const SCREENS: readonly Screen[] = [
   // code it shows is typed in the app on the Train tab, beside Join.
   { path: "/a", since: WEBSITE_ONLY },
   { path: "/a/[code]", since: WEBSITE_ONLY },
+  // Recruiting partners (Dec 2 2026): who earns, how much, how to apply.
+  { path: "/partners", since: WEBSITE_ONLY },
 
   // The free app (photo posts between players, clubs, rankings). In the
   // first build on Coach Yinka's word (Nov 20 2026, "App store asap"):

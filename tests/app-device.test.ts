@@ -1388,14 +1388,30 @@ describe("front camera photos come out the way the player saw them", () => {
       expect(src, f).toMatch(/openCamera\(\{ facing: "(front|back)"/);
     }
     const bridge = readFileSync(path.join(process.cwd(), "mobile/src/in-app-camera.ts"), "utf8");
-    expect(bridge).toMatch(/if \(facing === "front"\) actions\.push\(\{ flip: ImageManipulator\.FlipType\.Horizontal \}\)/);
     const screen = readFileSync(path.join(process.cwd(), "mobile/app/camera.tsx"), "utf8");
     expect(screen).toContain("takePictureAsync");
-    expect(screen).toMatch(/asPreviewed\([^)]*facing, square\)/);
+    // the front photo is mirrored by the camera itself, never flipped again
+    expect(screen).toContain('mirror={facing === "front"}');
+    expect(bridge).not.toMatch(/FlipType/);
+    expect(screen).toMatch(/asPreviewed\([^)]*, square\)/);
     // closed any way at all, the caller is told there is no photo
     expect(screen).toContain("useEffect(() => () => settleCamera(null), [])");
     // library photos still go through the details check
     const flip = readFileSync(path.join(process.cwd(), "mobile/src/selfie.ts"), "utf8");
     expect(flip).toMatch(/FlipType\.Horizontal/);
+  });
+  it("opens fast and keeps the shutter on when the camera is switched", () => {
+    // Dec 3 2026 (Coach Yinka: "The camera takes so long to load especially
+    // the front facing camera"). The iPhone camera says ready once per
+    // screen, so turning the shutter off on a switch left it off for good.
+    const screen = readFileSync(path.join(process.cwd(), "mobile/app/camera.tsx"), "utf8");
+    const flipAt = screen.indexOf('accessibilityLabel={facing === "front"');
+    const flipPress = screen.slice(screen.lastIndexOf("<Press", flipAt), flipAt);
+    expect(flipPress).not.toContain("setReady(false)");
+    expect(screen).toContain("pictureSize={CAMERA_PICTURE_SIZE}");
+    const bridge = readFileSync(path.join(process.cwd(), "mobile/src/in-app-camera.ts"), "utf8");
+    expect(bridge).toContain('export const CAMERA_PICTURE_SIZE = "1920x1080"');
+    // a photo that is not a profile square goes back with no second save
+    expect(bridge).toContain("if (!square) return pic;");
   });
 });

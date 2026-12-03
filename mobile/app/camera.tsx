@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from "react-
 import { CameraView } from "expo-camera";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { asPreviewed, settleCamera, type Facing } from "@/in-app-camera";
+import { CAMERA_PICTURE_SIZE, asPreviewed, settleCamera, type Facing } from "@/in-app-camera";
 import { tick } from "@/feel";
 import { Icon, Label, Press } from "@/ui";
 import { color } from "@/theme";
@@ -11,9 +11,18 @@ import { color } from "@/theme";
 // The app's own camera (src/in-app-camera.ts says why). One screen: the
 // live picture full size, Close, the shutter, and a switch between the
 // front and the back camera. The front camera's picture is a mirror, and
-// the photo comes back mirrored the same way, so what the player saw is
-// what they get. No review screen: the shutter hands the photo straight
-// back, and the app's own screens offer a retake.
+// the camera itself saves the photo mirrored the same way (the mirror prop),
+// so what the player saw is what they get with no second pass over the
+// photo. No review screen: the shutter hands the photo straight back, and
+// the app's own screens offer a retake.
+//
+// FAST (Coach Yinka, Dec 3 2026: "The camera takes so long to load
+// especially the front facing camera"): the iPhone camera says it is ready
+// ONCE per camera screen, so switching cameras keeps the shutter on (it
+// used to wait for a second "ready" that never came, and the shutter stayed
+// off); photos are taken at 1920 x 1080, plenty for a post, a profile
+// photo or a club photo, instead of the full 12 to 48 megapixels; and the
+// front photo is mirrored by the camera, not flipped again afterwards.
 export default function CameraScreen() {
   const params = useLocalSearchParams<{ facing?: string; square?: string }>();
   const square = params.square === "1";
@@ -36,7 +45,7 @@ export default function CameraScreen() {
     try {
       const pic = await cam.current.takePictureAsync({ quality: 0.9 });
       if (!pic) throw new Error("no photo");
-      const shot = await asPreviewed({ uri: pic.uri, width: pic.width, height: pic.height }, facing, square);
+      const shot = await asPreviewed({ uri: pic.uri, width: pic.width, height: pic.height }, square);
       settleCamera({ shot });
       router.back();
     } catch {
@@ -51,6 +60,8 @@ export default function CameraScreen() {
         ref={cam}
         style={StyleSheet.absoluteFill}
         facing={facing}
+        mirror={facing === "front"}
+        pictureSize={CAMERA_PICTURE_SIZE}
         animateShutter
         onCameraReady={() => setReady(true)}
         onMountError={() => setFailed(true)}
@@ -80,10 +91,7 @@ export default function CameraScreen() {
           </Press>
           <View style={styles.side}>
             <Press
-              onPress={() => {
-                setReady(false);
-                setFacing((f) => (f === "front" ? "back" : "front"));
-              }}
+              onPress={() => setFacing((f) => (f === "front" ? "back" : "front"))}
               disabled={busy}
               style={styles.round}
               accessibilityRole="button"

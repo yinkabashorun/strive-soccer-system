@@ -203,7 +203,7 @@ function PartnersCover() {
             <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/60">{W.heroCard}</p>
             <p className="font-display text-[20px] font-black text-bone">
               {filled}
-              <span className="text-white/40">/{total}</span>
+              <span className="text-white/50">/{total}</span>
             </p>
           </div>
           <div className="mt-3 grid grid-cols-10 gap-[7px]" aria-hidden>
@@ -263,7 +263,7 @@ function BioCard() {
         <div className="flex items-center gap-4">
           <div className="grid h-[68px] w-[68px] shrink-0 place-items-center rounded-full bg-[conic-gradient(from_200deg,#f0dca0,#c8a858,#8c6d2c,#f0dca0)] p-[3px]">
             <div className="grid h-full w-full place-items-center rounded-full bg-[#161616]">
-              <svg viewBox="0 0 24 24" className="h-8 w-8 text-white/35" fill="currentColor" aria-hidden>
+              <svg viewBox="0 0 24 24" className="h-8 w-8 text-white/50" fill="currentColor" aria-hidden>
                 <circle cx="12" cy="8.5" r="4" />
                 <path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6" />
               </svg>

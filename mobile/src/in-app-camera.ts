@@ -34,19 +34,25 @@ export function settleCamera(r: CameraResult): void {
   p?.(r);
 }
 
-// The photo as the player saw it: a front camera photo flipped left to right
-// (the preview is a mirror), and cut to a centred square when asked (the
-// profile photo). If the edit fails the photo is used as it came.
-export async function asPreviewed(pic: Shot, facing: Facing, square: boolean): Promise<Shot> {
-  const actions: ImageManipulator.Action[] = [];
-  if (facing === "front") actions.push({ flip: ImageManipulator.FlipType.Horizontal });
-  if (square) {
-    const side = Math.min(pic.width, pic.height);
-    actions.push({ crop: { originX: Math.round((pic.width - side) / 2), originY: Math.round((pic.height - side) / 2), width: side, height: side } });
-  }
-  if (actions.length === 0) return pic;
+// The size the camera takes photos at (an iPhone capture preset). 1920 x
+// 1080 is more than a post (shrunk to 1.5 MB), a profile photo or a club
+// photo (1280 px) ever keeps, and far quicker to take and save than the
+// camera's full size.
+export const CAMERA_PICTURE_SIZE = "1920x1080";
+
+// The photo as the player saw it. The front camera's photo already comes
+// mirrored from the camera (camera.tsx, mirror), so nothing is flipped here;
+// the only edit is the centred square for the profile photo. Every other
+// photo goes back untouched, with no second save. If the crop fails the
+// photo is used as it came.
+export async function asPreviewed(pic: Shot, square: boolean): Promise<Shot> {
+  if (!square) return pic;
+  const side = Math.min(pic.width, pic.height);
+  const actions: ImageManipulator.Action[] = [
+    { crop: { originX: Math.round((pic.width - side) / 2), originY: Math.round((pic.height - side) / 2), width: side, height: side } },
+  ];
   try {
-    const out = await ImageManipulator.manipulateAsync(pic.uri, actions, { compress: 0.95, format: ImageManipulator.SaveFormat.JPEG });
+    const out = await ImageManipulator.manipulateAsync(pic.uri, actions, { compress: 0.9, format: ImageManipulator.SaveFormat.JPEG });
     return { uri: out.uri, width: out.width, height: out.height };
   } catch {
     return pic;

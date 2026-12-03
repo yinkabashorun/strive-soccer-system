@@ -50,9 +50,11 @@ Start: Control Center > Screen Recording. Then:
 4. Friends > Start training > take a photo. Wait one minute. Finish my
    training > take a photo > Share to feed. Show the post on the feed.
 5. On a friend's post (the reviewer test account works if you friended it
-   first): the ... menu > Report. Then the ... menu > Block. Then You >
+   first): the ... menu > Report. The post disappears for you right away
+   (a reported post is hidden from the person who reported it).
+6. Block from the profile: tap the friend's face (or the search at the top
+   of Friends, type their name) > their profile > ... > Block. Then You >
    Settings > Blocked players > Unblock.
-6. Open a friend's profile > ... > Report the profile photo.
 7. Tap the Train tab (covered). Tap Join for $29 a month: Safari opens the
    checkout. Close it (do not pay).
 8. You > Settings > Sign out. Sign in with the Strive Pro test login.

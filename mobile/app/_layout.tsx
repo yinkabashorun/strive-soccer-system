@@ -233,6 +233,7 @@ export default function RootLayout() {
               <Stack.Screen name="settings" />
               <Stack.Screen name="change-password" />
               <Stack.Screen name="delete-account" />
+              <Stack.Screen name="pro-manage" />
               <Stack.Screen name="profile-setup" options={{ animation: "fade" }} />
               <Stack.Screen name="confirm-email" options={{ animation: "fade", gestureEnabled: false }} />
             </Stack>

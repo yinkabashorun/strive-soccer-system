@@ -106,6 +106,7 @@ SHOTS='
 18-settings|ok|settings|10
 18b-inbox|ok|inbox|11
 19-change-password|ok|change-password|10
+19b-pro-manage|ok|pro-manage|10
 20-delete-account|ok|delete-account|10
 22-join-age|signedout|join/age|9
 23-join-name|signedout|join/name|9
@@ -152,6 +153,7 @@ SHOTS='
 59-confirm-email|confirm|-|10
 60-search-friends|locked|search|10
 61-my-code|locked|friend/code|11
+61b-invite-contacts|locked|friend/contacts|11
 62-invite-link|locked|friend/link?code=EXAMPLE2|11
 session-card|locked|card|11
 '

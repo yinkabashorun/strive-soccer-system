@@ -173,6 +173,8 @@ export const APP_API = {
   pushToken: "/api/app/push-token",
   accountDelete: "/api/app/account/delete",
   accountPassword: "/api/app/account/password",
+  // Manage Strive Pro: where the card payment stands, cancel it, or take the cancel back (pro-manage.ts)
+  proManage: "/api/app/pro",
   username: "/api/app/profile/username",
   photo: "/api/app/profile/photo",
   courses: "/api/app/courses",

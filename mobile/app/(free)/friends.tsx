@@ -3,6 +3,7 @@ import { ScrollView, Share, StyleSheet, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { fmtDuration } from "@shared/time-trained";
 import { ADD_FRIEND_LINK, ADD_FRIEND_TITLE, ADD_MY_CODE } from "@shared/friend-add";
+import { CONTACTS_ROW } from "@shared/contact-invite";
 import { FRIENDS_EMPTY_LINE, FRIENDS_EMPTY_TITLE, perDayMinutes, raceShare } from "@shared/tracker";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { answerFriend, refreshFree, useFeed, useFreeWeek } from "@/api/free";
@@ -124,14 +125,16 @@ export default function Friends() {
   const post = () => router.push(OPEN_CLOCK);
   // new friends come in by link only: the QR code carries the same link
   const showCode = () => router.push("/friend/code");
+  // invite from contacts: read on the phone, sent by the player in Messages
+  const showContacts = () => router.push("/friend/contacts");
   // ADD A FRIEND, ALWAYS ONE TAP AWAY (Coach Yinka, Nov 30 2026: "make it a
   // bit more accessible to share to a friend"): the icon at the top of both
   // feeds, the way Instagram puts it in its header. New people only come in
   // by the link or the QR code, so those are the two choices.
   const enterCode = () => router.push("/friend/enter-code");
   const addFriendSheet = () =>
-    sheet({ title: ADD_FRIEND_TITLE, options: [ADD_FRIEND_LINK, ADD_MY_CODE, "Cancel"], cancelButtonIndex: 2 }, (i) =>
-      i === 0 ? invite() : i === 1 ? showCode() : undefined
+    sheet({ title: ADD_FRIEND_TITLE, options: [CONTACTS_ROW, ADD_FRIEND_LINK, ADD_MY_CODE, "Cancel"], cancelButtonIndex: 3 }, (i) =>
+      i === 0 ? showContacts() : i === 1 ? invite() : i === 2 ? showCode() : undefined
     );
   const invite = () => f && void Share.share(inviteShare(f)).catch(() => undefined);
   // the feed on screen: Friends, or Clubs (a server from before Clubs sends none)
@@ -361,7 +364,8 @@ export default function Friends() {
               {f.squad.title}
             </Label>
           ) : null}
-          <Button style={{ marginTop: 20 }} label="Send my link" onPress={invite} />
+          <Button style={{ marginTop: 20 }} label={CONTACTS_ROW} onPress={showContacts} />
+          <Button quiet style={{ marginTop: 10 }} label="Send my link" onPress={invite} />
           <Button quiet style={{ marginTop: 10 }} label={ADD_MY_CODE} onPress={showCode} />
           {/* a new account nobody has brought in yet: the friend who sent
               the invite still counts (app/friend/enter-code.tsx) */}

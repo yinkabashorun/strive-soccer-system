@@ -5,6 +5,7 @@ import { createServiceClient } from "./supabase/server";
 import { getViewer } from "./session";
 import { cleanAffiliateCode, cleanAffiliateForm, possessive } from "./affiliate";
 import { attachAffiliate } from "./affiliate-server";
+import { addPromoter } from "./firstpromoter";
 
 // The coach's side of the affiliate program (/coach/affiliates): add an
 // affiliate, switch one off, and put a code on an account by hand for a
@@ -44,8 +45,21 @@ export async function createAffiliate(input: { code: string; name: string; kind:
   if (error) {
     return { ok: false, error: error.code === "23505" ? "That code is taken. Pick another." : "That didn't go through. Try again." };
   }
+  // an affiliate a coach adds with an email goes into FirstPromoter too
+  let line: string | undefined;
+  if (form.email) {
+    const fp = await addPromoter({ email: form.email, name: form.name, code: form.code }).catch(() => ({ done: "failed" as const }));
+    line =
+      fp.done === "added"
+        ? "Added to FirstPromoter. They get an email to set up how they get paid."
+        : fp.done === "added_no_code"
+          ? `Added to FirstPromoter, but set their referral id to ${form.code} there by hand.`
+          : fp.done === "failed"
+            ? "Saved here, but FirstPromoter did not take it. Add them there by hand."
+            : undefined;
+  }
   revalidatePath("/coach/affiliates");
-  return { ok: true };
+  return { ok: true, line };
 }
 
 export async function setAffiliateActive(rawCode: string, active: boolean): Promise<Result> {

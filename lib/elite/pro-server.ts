@@ -376,3 +376,61 @@ export async function cancelSubscriptions(
   }
   return { ok, stopped, endsAt };
 }
+
+// ---- Manage Strive Pro (pro-manage.ts) ----------------------------------
+
+function periodEndOf(sub: Stripe.Subscription): string | null {
+  const end =
+    (sub as unknown as { current_period_end?: number }).current_period_end ??
+    sub.items?.data?.[0]?.current_period_end ??
+    null;
+  return end ? new Date(end * 1000).toISOString() : null;
+}
+
+// Where this account's card subscription stands, read from Stripe itself
+// (our own row says "active" right up to the day a cancelled one ends).
+// No running row, or Stripe not set up: "none". A Stripe that cannot be
+// reached is an error, never "none", so a member is never told there is
+// nothing to cancel when there is.
+export async function proManageStatus(profileId: string): Promise<{ ok: true; state: "on" | "ending" | "none"; date: string | null } | { ok: false }> {
+  const ids = await runningSubscriptionIds(profileId);
+  if (ids.length === 0) return { ok: true, state: "none", date: null };
+  if (!isStripeConfigured()) return { ok: false };
+  try {
+    let ending: string | null = null;
+    let endingSeen = false;
+    for (const id of ids) {
+      const sub = await stripe().subscriptions.retrieve(id);
+      if (sub.status !== "active" && sub.status !== "trialing" && sub.status !== "past_due") continue;
+      const date = periodEndOf(sub);
+      // one that still charges wins: that is the one to cancel
+      if (!sub.cancel_at_period_end && !sub.cancel_at) return { ok: true, state: "on", date };
+      endingSeen = true;
+      ending = sub.cancel_at ? new Date(sub.cancel_at * 1000).toISOString() : date;
+    }
+    return endingSeen ? { ok: true, state: "ending", date: ending } : { ok: true, state: "none", date: null };
+  } catch {
+    return { ok: false };
+  }
+}
+
+// "Keep Strive Pro" after a cancel: the subscription charges again as
+// before. Only one that is still running and set to stop.
+export async function resumeSubscriptions(profileId: string): Promise<{ ok: boolean }> {
+  const ids = await runningSubscriptionIds(profileId);
+  if (ids.length === 0) return { ok: false };
+  if (!isStripeConfigured()) return { ok: false };
+  let resumed = 0;
+  try {
+    for (const id of ids) {
+      const sub = await stripe().subscriptions.retrieve(id);
+      if (sub.status !== "active" && sub.status !== "trialing" && sub.status !== "past_due") continue;
+      if (!sub.cancel_at_period_end) continue;
+      await stripe().subscriptions.update(id, { cancel_at_period_end: false });
+      resumed++;
+    }
+  } catch {
+    return { ok: false };
+  }
+  return { ok: resumed > 0 };
+}

@@ -458,6 +458,7 @@ const ROUTES = {
   pushToken: () => import("@/app/api/app/push-token/route"),
   accountDelete: () => import("@/app/api/app/account/delete/route"),
   accountPassword: () => import("@/app/api/app/account/password/route"),
+  proManage: () => import("@/app/api/app/pro/route"),
   username: () => import("@/app/api/app/profile/username/route"),
   photo: () => import("@/app/api/app/profile/photo/route"),
   freeIntake: () => import("@/app/api/app/free/intake/route"),
@@ -527,6 +528,9 @@ const TABLE: { route: keyof typeof ROUTES; method: "GET" | "POST" | "DELETE"; ac
   { route: "pushToken", method: "DELETE", access: "person" },
   { route: "accountDelete", method: "POST", access: "account" },
   { route: "accountPassword", method: "POST", access: "account" },
+  // Manage Strive Pro: any player, even one whose membership is paused, so a cancel is never behind anything
+  { route: "proManage", method: "GET", access: "player" },
+  { route: "proManage", method: "POST", access: "player" },
   { route: "username", method: "GET", access: "person" },
   { route: "username", method: "POST", access: "person" },
   { route: "photo", method: "GET", access: "person" },

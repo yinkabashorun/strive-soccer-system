@@ -42,6 +42,8 @@ import { shareText } from "@shared/share-link";
 import { DOOR_NO_MATCH, doorCodeFrom, friendShareText } from "@shared/free-door";
 import { clubRequestSentLine } from "@shared/tracker";
 import type { AppDoorAnswer, AppEmailAnswer } from "@shared/app-contract";
+import type { ProManage } from "@shared/pro-manage";
+import type { RawContact } from "@shared/contact-invite";
 import { CONFIRM_COPY, cleanCode, cleanEmail } from "@shared/email-confirm";
 import { clubAskLine, friendRequestLine, requestSentLine } from "@shared/tracker";
 
@@ -1339,7 +1341,33 @@ function fixtureAffiliateCode(body: unknown): unknown {
   return { ok: true, affiliate: FIXTURE_AFFILIATE };
 }
 
+// Invite from contacts: an example phone's contacts (made-up names), read
+// only in the example build; a real phone reads its own and sends none.
+export function fixtureContacts(): RawContact[] {
+  return [
+    { id: "c1", name: "Diego Ramos", phoneNumbers: [{ number: "(571) 555-0142", label: "mobile" }] },
+    { id: "c2", name: "Kai Thompson", phoneNumbers: [{ number: "703-555-0188", label: "iPhone" }] },
+    { id: "c3", name: "Nico Alvarez", phoneNumbers: [{ number: "+1 571 555 0107", label: "home" }] },
+    { id: "c4", name: "Mom", phoneNumbers: [{ number: "571.555.0110", label: "mobile" }] },
+    { id: "c5", name: "Jalen Reed", phoneNumbers: [{ number: "(202) 555-0163", label: "mobile" }] },
+    { id: "c6", firstName: "Andre", lastName: "Silva", phoneNumbers: [{ number: "240-555-0129", label: "mobile" }] },
+    { id: "c7", name: "Pizza place", phoneNumbers: [] },
+  ];
+}
+
+// Manage Strive Pro: a card payment running, then cancelled, then kept
+// again, held for the run so the screen shows each state.
+let fixtureProState: ProManage["state"] = "on";
+function fixtureProManage(method: string, body: unknown): unknown {
+  const what = (body as { do?: string } | null)?.do;
+  if (method === "POST" && what === "cancel") fixtureProState = "ending";
+  if (method === "POST" && what === "resume") fixtureProState = "on";
+  const manage: ProManage = { state: fixtureProState, date: "2027-01-03T17:00:00.000Z", price: "$29 a month" };
+  return method === "POST" ? { ok: true, manage } : { manage };
+}
+
 export function fixtureResponse(path: string, method: string, body?: unknown): unknown {
+  if (path.startsWith("/api/app/pro")) return fixtureProManage(method, body);
   if (path.startsWith("/api/app/affiliate")) return fixtureAffiliateCode(body);
   // "update": the server says this build is too old (the example build is
   // build 1), so the run can picture the update screen. Any other example

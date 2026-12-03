@@ -147,7 +147,7 @@ const SIGNED_OUT_ROUTES = new Set(["sign-in", "join"]);
 // (App Review 5.1.1(v): deleting the account is never behind the gate),
 // and the app's own camera, opened from any screen that takes a photo
 // (app/camera.tsx).
-const ALWAYS = new Set(["settings", "change-password", "delete-account", "camera"]);
+const ALWAYS = new Set(["settings", "change-password", "delete-account", "pro-manage", "camera"]);
 
 export function inArea(area: Area, segments: readonly string[], train = false): boolean {
   const seg = segments[0] ?? "";

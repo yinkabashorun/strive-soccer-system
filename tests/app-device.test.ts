@@ -1013,8 +1013,8 @@ describe("the social half is built like the training loop", () => {
   it("adding a friend is one tap from the top of Friends", () => {
     const friends = code(path.join(root, "app/(free)/friends.tsx"));
     expect(friends).toContain('<Press onPress={addFriendSheet} accessibilityLabel={ADD_FRIEND_TITLE} style={styles.addFriend}>');
-    expect(friends).toContain("options: [ADD_FRIEND_LINK, ADD_MY_CODE, \"Cancel\"]");
-    expect(friends).toContain("i === 0 ? invite() : i === 1 ? showCode() : undefined");
+    expect(friends).toContain("options: [CONTACTS_ROW, ADD_FRIEND_LINK, ADD_MY_CODE, \"Cancel\"]");
+    expect(friends).toContain("i === 0 ? showContacts() : i === 1 ? invite() : i === 2 ? showCode() : undefined");
     expect(friends.indexOf("addFriendSheet} accessibilityLabel")).toBeLessThan(friends.indexOf("<FeedTabs"));
   });
 

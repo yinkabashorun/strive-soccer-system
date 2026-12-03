@@ -6,7 +6,7 @@
 # (name, screen, line 1, line 2, sub, frame): frame "web" adds the status bar,
 # "tabs:<Lit>" also adds the tab bar; "sim" is a simulator picture as it is.
 SLIDES = [
-  ("01", "his-friends-yinka.png", "Post your", "<b>training.</b>", "Start the clock with a photo, finish with another. See your friends' sessions the moment they post.", "tabs:Friends"),
+  ("01", "card-only.png", "Post your", "<b>training.</b>", "Start the clock with a photo, finish with another. See your friends' sessions the moment they post.", "card"),
   ("02", "his-club.png", "Put together", "your <b>squad.</b>", "Start a club with your team or your pickup crew. Everyone in it, in one place.", "web"),
   ("03", "his-clubs.png", "Your club vs", "<b>theirs.</b>", "Every week your club is matched with another club. Most training per player wins the week.", "tabs:Clubs"),
   ("04", "his-week.png", "Race your friends", "every <b>week.</b>", "Your time trained, side by side with your friends. One session can move you up.", "tabs:Week"),
@@ -51,6 +51,7 @@ html,body{width:1320px;height:2868px;overflow:hidden;background:#050505}
 .tab{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 20px;border-radius:56px}
 .tab.on{color:#fff;background:#2e2e2e}
 .tab svg{width:52px;height:52px}
+.cardonly{position:absolute;left:215px;top:800px;width:890px;height:1582px;border-radius:62px;box-shadow:0 0 0 4px rgba(200,168,88,.45),0 60px 140px rgba(0,0,0,.9)}
 .fade{position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,#050505)}
 """
 # Slide 8: Coach Yinka's own photo of Coach Gary doing two touch wall work, laid
@@ -78,15 +79,18 @@ CSS += """
 .tl b{display:block;font:700 62px/1.1 Oswald;text-transform:uppercase;color:#f2efe8}.tl span{display:block;margin-top:10px;font:500 28px InterM;color:#9a9a9a}
 """
 for n, shot, l1, l2, sub, frame in SLIDES:
-    if frame.startswith("sim"):
+    if frame == "card":
+        screen = None
+    elif frame.startswith("sim"):
         screen = f'<img class="full" src="shots/{shot}">' + (DRILL if frame == "sim+drill" else "")
     else:
         screen = STATUS + f'<img class="web" src="shots/{shot}">' + (tabs(frame.split(":")[1]) if frame.startswith("tabs") else "")
+    phone = f'<img class="cardonly" src="shots/{shot}">' if screen is None else f'<div class="ph"><div class="scr">{screen}</div></div>'
     html = f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body><div class="s">
 <div class="eye">STRIVE SOCCER</div>
 <div class="h">{l1}<br>{l2}</div>
 <div class="sub">{sub}</div>
-<div class="ph"><div class="scr">{screen}</div></div>
+{phone}
 <div class="fade"></div>
 </div></body></html>"""
     open(f"{n}.html", "w").write(html)

@@ -1,5 +1,6 @@
 import { PartnerForm } from "./PartnerForm";
-import { PARTNER_DM, PARTNER_EXAMPLES, PARTNER_WORDS as W, partnerApplyMailto, partnerEarnings } from "@/lib/elite/partners";
+import { VslFilePlayer } from "./VslFilePlayer";
+import { PARTNER_DM, PARTNER_EXAMPLES, PARTNER_VIDEO, PARTNER_WORDS as W, partnerApplyMailto, partnerEarnings } from "@/lib/elite/partners";
 
 // THE PARTNERS PAGE (/partners), plain on purpose (Dec 3 2026, Coach Yinka:
 // "the page looks WAYYYY TO AI, just make it easy to injest"). Every number is
@@ -10,6 +11,11 @@ export function PartnersLanding() {
       <p className="font-display text-[15px] font-black tracking-[3px] text-bone">
         STRIVE <span className="text-accent">SOCCER</span>
       </p>
+
+      {/* Coach Yinka's own video, at the top (Dec 3 2026: "just put this at the top of the page"). */}
+      <div className="mt-6">
+        <VslFilePlayer src={PARTNER_VIDEO} />
+      </div>
 
       <h1 className="mt-10 font-display text-[40px] font-black uppercase leading-[1.05] text-bone">{W.title}</h1>
       <p className="mt-4 text-[17px] leading-[1.5] text-white/80">{W.body}</p>

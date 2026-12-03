@@ -27,6 +27,10 @@ export function partnerApplyMailto(): string {
   const body = "Name:\nI coach / create / am a parent:\nRoughly how many players I reach:\nMy Instagram:\n";
   return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(PARTNER_APPLY_SUBJECT)}&body=${encodeURIComponent(body)}`;
 }
+// Coach Yinka's walkthrough video for partners (Dec 3 2026), hosted on Manus like the VSL.
+export const PARTNER_VIDEO =
+  "https://files.manuscdn.com/user_upload_by_module/session_file/310519663373072550/WFkqFmyItZkcAUOZ.mp4";
+
 export const PARTNER_DM = "https://ig.me/m/strivesoccerfc";
 
 const per = money(AFFILIATE_COMMISSION_CENTS);

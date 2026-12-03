@@ -8,6 +8,10 @@ import { SUPPORT_EMAIL } from "./support";
 
 export const PARTNER_EXAMPLES = [10, 25, 50, 100] as const;
 export const PARTNER_SLIDER = { min: 1, max: 150, start: 20 } as const;
+// The cover's example: the slider's starting number of players.
+export const PARTNER_HERO_PLAYERS = PARTNER_SLIDER.start;
+// The sample code on the cover's profile: the partner's own code goes here.
+export const PARTNER_SAMPLE_CODE = "YOURCODE";
 
 // "$145" or "$72.50": whole dollars without cents.
 export function money(cents: number): string {
@@ -32,13 +36,24 @@ export const PARTNER_DM = "https://ig.me/m/strivesoccerfc";
 const per = money(AFFILIATE_COMMISSION_CENTS);
 export const PARTNER_WORDS = {
   eyebrow: "Strive Soccer partners",
+  heroFor: "For coaches, creators and team parents",
+  heroLine1: `Bring ${PARTNER_SLIDER.start} players.`,
+  heroLine2: `Get paid ${partnerEarnings(PARTNER_SLIDER.start).month} a month.`,
+  heroSub: `${per} for every player, every month the player stays.`,
+  heroCard: "Players on your code",
+  bioName: "Your name",
+  bioHandle: "@yourhandle",
+  bioRole: "Coach · Trainer",
+  bioLine: `${AFFILIATE_DISCOUNT_PERCENT}% off ${PRO_PRODUCT_NAME} with my code`,
+  bioTag: "Your bio",
+  seeMath: "See the math",
   title: `Get paid ${per} a month for every player you bring.`,
   body: `Share your own code. Your players get ${AFFILIATE_DISCOUNT_PERCENT}% off ${PRO_PRODUCT_NAME}. You get ${per} every month each one stays.`,
   calcLabel: "Players on your code",
   calcNote: "This is the math, not a promise. You're paid for each month a player pays.",
   steps: [
     { title: "Get your code", body: "Tell us who you are. We set up your code and your link in a few minutes." },
-    { title: "Share one link", body: "Send it to your team, your group chat or your followers. We give you the graphic and the words." },
+    { title: "Put it in your bio", body: "Your code and your link go in your Instagram bio. Share it with your team and your group chat too. We give you the graphic and the words." },
     { title: "Get paid monthly", body: `${per} for every month each player pays, for as long as they stay.` },
   ],
   playerGets: [

@@ -5,7 +5,7 @@ import { SHEET_PARAM, shownInSheet } from "@/lib/elite/app-links";
 
 export const metadata = { title: "Privacy Policy · Strive Soccer" };
 
-const UPDATED = "November 28, 2026";
+const UPDATED = "December 3, 2026";
 const CONTACT_EMAIL = SUPPORT_EMAIL;
 
 export default function PrivacyPage({
@@ -141,6 +141,14 @@ export default function PrivacyPage({
                 make an account, we email a 6 digit code to your login email
                 to confirm the address is yours; we keep only a scrambled
                 copy of the code until it is used or runs out.
+              </li>
+              <li>
+                <strong className="text-bone">Your contacts:</strong> if you
+                allow it, the iPhone app shows your phone&apos;s contacts so
+                you can text a friend your invite. Your contacts are read on
+                your phone only. We never receive, store or upload any name
+                or number from them, and the text is sent by you, from your
+                own Messages.
               </li>
             </ul>
           </Section>

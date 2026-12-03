@@ -148,7 +148,9 @@ describe("my code", () => {
     // Dec 2 2026) never reads a code: no barcode prop anywhere in the app
     const pkg = JSON.parse(read("mobile/package.json")) as { dependencies: Record<string, string> };
     expect(pkg.dependencies["qrcode-generator"]).toBe("2.0.4");
-    expect(Object.keys(pkg.dependencies).filter((n) => /camera|barcode|scanner|contacts|location/i.test(n))).toEqual(["expo-camera"]);
+    // expo-contacts (Dec 3 2026) only lists the player's own contacts on the
+    // phone for a text invite (tests/contact-invite.test.ts); no location
+    expect(Object.keys(pkg.dependencies).filter((n) => /camera|barcode|scanner|contacts|location/i.test(n))).toEqual(["expo-camera", "expo-contacts"]);
     expect(code("mobile/app/camera.tsx")).not.toMatch(/barcode|onBarcodeScanned/i);
   });
 
@@ -409,7 +411,8 @@ describe("in the app", () => {
     // or QR code only. The add-friend button at the top (Nov 30 2026) offers
     // exactly those two.
     expect(friends).not.toMatch(/friend\/add/);
-    expect(friends).toContain("options: [ADD_FRIEND_LINK, ADD_MY_CODE, \"Cancel\"]");
+    // and, from Dec 3 2026, your contacts (read on the phone, the text sent by you)
+    expect(friends).toContain("options: [CONTACTS_ROW, ADD_FRIEND_LINK, ADD_MY_CODE, \"Cancel\"]");
     // under the squad card and the invite, never above the feed; with no
     // friends yet it is the quiet second button in the one card (Nov 30 2026)
     expect(friends.indexOf("<Press onPress={showCode}")).toBeGreaterThan(friends.indexOf("<SquadCard"));

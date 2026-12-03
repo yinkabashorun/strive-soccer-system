@@ -6,11 +6,11 @@
 # (name, screen, line 1, line 2, sub, frame): frame "web" adds the status bar,
 # "tabs:<Lit>" also adds the tab bar; "sim" is a simulator picture as it is.
 SLIDES = [
-  ("01", "his-friends.png", "Post your", "<b>training.</b>", "Start the clock with a photo, finish with another. See your friends' sessions the moment they post.", "tabs:Friends"),
+  ("01", "his-friends-yinka.png", "Post your", "<b>training.</b>", "Start the clock with a photo, finish with another. See your friends' sessions the moment they post.", "tabs:Friends"),
   ("02", "his-club.png", "Put together", "your <b>squad.</b>", "Start a club with your team or your pickup crew. Everyone in it, in one place.", "web"),
   ("03", "his-clubs.png", "Your club vs", "<b>theirs.</b>", "Every week your club is matched with another club. Most training per player wins the week.", "tabs:Clubs"),
   ("04", "his-week.png", "Race your friends", "every <b>week.</b>", "Your time trained, side by side with your friends. One session can move you up.", "tabs:Week"),
-  ("05", "his-card.png", "Every session", "makes a <b>card.</b>", "Your photo, your time, what you worked on. Share it to your story.", "web"),
+  ("05", "his-card-yinka.png", "Every session", "makes a <b>card.</b>", "Your photo, your time, what you worked on. Share it to your story.", "web"),
   ("06", "his-player.png", "Level up.", "Get <b>noticed.</b>", "Every minute you train adds up on your profile, with your clubs and your training photos.", "web"),
   ("07", "47-train.png", "A week built", "around <b>your game.</b>", "Strive Pro: new sessions every Monday, built around what you need to work on.", "sim"),
   ("08", "13-session-drill.png", "One drill", "at a <b>time.</b>", "Every drill on video, with a timer that counts your sets and your rest.", "sim+drill"),
@@ -40,7 +40,7 @@ html,body{width:1320px;height:2868px;overflow:hidden;background:#050505}
 .h{position:absolute;top:220px;width:100%;text-align:center;font:700 148px/1.0 Oswald;text-transform:uppercase}
 .h b{color:#c8a858;font-weight:700}
 .sub{position:absolute;top:560px;left:150px;right:150px;text-align:center;font:500 42px/1.4 InterM;color:#c9c9c9}
-.ph{position:absolute;left:170px;top:830px;width:980px;height:2129px;border-radius:118px;background:#111;padding:22px;
+.ph{position:absolute;left:170px;top:800px;transform:scale(.9);transform-origin:50% 0;width:980px;height:2129px;border-radius:118px;background:#111;padding:22px;
  box-shadow:0 0 0 3px #2a2a2a,0 0 0 5px rgba(200,168,88,.45),0 60px 140px rgba(0,0,0,.9)}
 .scr{position:relative;width:936px;height:2085px;border-radius:98px;overflow:hidden;background:#000}
 .scr>img.full{width:100%;height:100%;object-fit:cover;display:block}

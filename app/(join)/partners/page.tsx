@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     title: PARTNER_WORDS.title,
     description: PARTNER_WORDS.body,
     siteName: "Strive Soccer",
-    images: [{ url: linkPreviewImage("pro", null), width: 1200, height: 630 }],
+    images: [{ url: linkPreviewImage("partners", null), width: 1200, height: 630 }],
   },
 };
 

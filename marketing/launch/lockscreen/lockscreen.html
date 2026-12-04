@@ -98,7 +98,7 @@ window.draw=function(t){ // 7 s; final state from about 3.6 s, then a slow drift
  cam.style.opacity=1;bz.style.opacity=0;cam.style.transform='none';
  const wk=document.getElementById('wake');wk.style.opacity=1-X((t-0.05)/0.7);
  const bg=document.getElementById('bg');const bw=X(t/1.2);
- bg.style.transform=`scale(${1.1-0.05*bw-0.03*(t/7)}) translateY(${-10*(t/7)}px)`;bg.style.filter=`brightness(.9) blur(${10*(1-bw)}px)`;
+ const tt=Math.min(t,7);bg.style.transform=`scale(${1.1-0.05*bw-0.03*(tt/7)}) translateY(${-10*(tt/7)}px)`;bg.style.filter=`brightness(.9) blur(${10*(1-bw)}px)`;
  tp.style.opacity=1;
  const eye=document.querySelector('.eye'),dt=document.getElementById('date');
  [[eye,0.25],[dt,0.35]].forEach(([e,s0])=>{const p=X((t-s0)/0.6);e.style.opacity=p;e.style.transform=`translateY(${(1-p)*14}px)`;e.style.letterSpacing=e===eye?`${0.6-0.18*p}em`:'';});

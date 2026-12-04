@@ -47,7 +47,7 @@ export function useJoinOpen() {
     queryKey: freeKeys.open,
     queryFn: () => api<AppJoinOpen>(APP_API.freeOpen, { open: true }),
     staleTime: 60_000,
-    retry: 1,
+    retry: 3,
   });
 }
 

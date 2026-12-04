@@ -7,8 +7,14 @@ appId: com.strivesoccer.elite
     arguments:
       fixtureState: signedout
 - extendedWaitUntil:
-    visible: "Sign in"
+    visible: "Join free"
     timeout: 30000
+- takeScreenshot: t00-welcome-join-free
+# The screen opens on joining; Sign in sits in the top corner.
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Email"
+    timeout: 10000
 - tapOn: "Email"
 - inputText: "marcus@example.com"
 - takeScreenshot: t01-sign-in-typing-email

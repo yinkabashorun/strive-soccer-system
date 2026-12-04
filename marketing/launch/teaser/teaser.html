@@ -8,6 +8,8 @@ html,body{background:#000;overflow:hidden}
 .beam{position:absolute;top:-200px;left:50%;width:1600px;height:2600px;transform:translateX(-50%);
  background:conic-gradient(from 180deg at 50% 0%,transparent 160deg,rgba(200,168,88,.20) 172deg,transparent 176deg,rgba(255,230,170,.32) 180deg,transparent 184deg,rgba(200,168,88,.20) 188deg,transparent 200deg);filter:blur(14px)}
 .glow{position:absolute;left:50%;transform:translateX(-50%);width:1100px;height:700px;border-radius:50%;background:radial-gradient(closest-side,rgba(200,168,88,.55),rgba(200,168,88,.12) 55%,transparent)}
+.ring{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#1b1b1b,#050505 70%);box-shadow:0 0 0 3px rgba(200,168,88,.7)}
+.ring img{width:78%;filter:invert(1);mix-blend-mode:lighten}
 .ph{position:absolute;left:50%;filter:drop-shadow(0 40px 80px #000)}
 .side{filter:blur(5px) brightness(.65) drop-shadow(0 40px 80px #000)}
 .veil{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#000 55%)}
@@ -28,7 +30,7 @@ html,body{background:#000;overflow:hidden}
 .list span{color:#c8a858;margin:0 14px}
 .foot{position:absolute;width:100%;text-align:center;font:600 22px InterS;letter-spacing:.24em;color:#8f8f8f}
 .foot b{color:#fff}
-.grain{position:absolute;inset:0;opacity:.12;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+.grain{position:absolute;inset:0;opacity:.06;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
 </style></head><body>
 <div class="s" id="s"></div>
 <script>
@@ -36,14 +38,12 @@ const story=new URLSearchParams(location.search).get('f')==='story';
 const W=1080,H=story?1920:1350,s=document.getElementById('s');
 for(const e of[document.documentElement,document.body,s]){e.style.width=W+'px';e.style.height=H+'px'}
 const o=story?250:0;           // shift for the story's taller frame
-const ph=story?1000:760, py=story?1080:770;
+const lg=story?520:340, py=story?1090:800;
 s.innerHTML=`
 <div class="beam"></div>
-<div class="glow" style="top:${py+ph*.15}px"></div>
-<img class="ph side" src="../../app-store-art/out/phone-04.png" style="top:${py+70}px;height:${ph*.9}px;transform:translateX(-112%) rotate(-12deg)">
-<img class="ph side" src="../../app-store-art/out/phone-03.png" style="top:${py+70}px;height:${ph*.9}px;transform:translateX(12%) rotate(12deg)">
-<img class="ph" src="../../app-store-art/out/phone-01.png" style="top:${py}px;height:${ph}px;transform:translateX(-50%)">
-<div class="veil" style="height:${story?760:560}px"></div>
+<div class="glow" style="top:${py-lg*.5}px;width:${lg*2.2}px;height:${lg*2}px"></div>
+<div class="ring" style="top:${py+10}px;width:${lg}px;height:${lg}px"><img src="../../../public/strive-logo-512.png"></div>
+<div class="veil" style="height:${story?300:200}px"></div>
 <div class="top"></div>
 <div class="eye" style="top:${o+70}px">STRIVE SOCCER</div>
 <div class="h" style="top:${o+125}px">It drops<span class="g">Sunday.</span></div>

@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const asked = url.searchParams.get("kind");
-  const kind: LinkKind = asked === "pro" || asked === "parent" ? asked : "app";
+  const kind: LinkKind = asked === "pro" || asked === "parent" || asked === "partners" ? asked : "app";
   let first: string | null = null;
   if (kind === "parent") {
     const code = cleanParentCode(url.searchParams.get("code"));

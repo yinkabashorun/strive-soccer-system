@@ -56,3 +56,17 @@ describe("what a shared link shows", () => {
     expect(hits.sort()).toEqual(["app/(public)/5v5/page.tsx", "app/(public)/demo/page.tsx"]);
   });
 });
+
+describe("the partners link card", () => {
+  it("has its own words, not Strive Pro's", async () => {
+    const { linkPreview, linkPreviewImage } = await import("@/lib/elite/link-preview");
+    const p = linkPreview("partners");
+    expect(p.head).toBe("Get paid $7.25 a month for every player you bring");
+    expect(p.eyebrow).toBe("STRIVE PARTNERS");
+    expect(p.description).toContain("10% off Strive Pro");
+    expect(linkPreviewImage("partners")).toBe("/api/og/card?kind=partners");
+    const fs = await import("node:fs");
+    expect(fs.readFileSync("app/(join)/partners/page.tsx", "utf8")).toContain('linkPreviewImage("partners"');
+    expect(fs.readFileSync("app/api/og/card/route.tsx", "utf8")).toContain('asked === "partners"');
+  });
+});

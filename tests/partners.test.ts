@@ -19,7 +19,8 @@ describe("the partners page", () => {
   it("states the price and the rule as the program runs", () => {
     expect(PARTNER_WORDS.title).toContain("$7.25");
     expect(PARTNER_WORDS.playerGets[0]).toContain("$26.10");
-    expect(PARTNER_WORDS.rules.join(" ")).toContain("18 or older");
+    expect(PARTNER_WORDS.rules.join(" ")).toContain("One code per player");
+    expect(JSON.stringify(PARTNER_WORDS)).not.toContain("18 or older");
     expect(PARTNER_WORDS.calcNote).toContain("not a promise");
   });
 
@@ -39,9 +40,9 @@ import { readFileSync } from "node:fs";
 
 describe("a partner makes their own code", () => {
   const ok = { name: "Coach Mike", email: "Mike@Example.com ", code: "mike10", adult: true };
-  it("takes name, email, code and 18 or older, nothing else", () => {
+  it("takes name, email, code and the agree box, nothing else", () => {
     expect(cleanPartnerSignup(ok)).toEqual({ ok: true, name: "Coach Mike", email: "mike@example.com", code: "MIKE10" });
-    expect(cleanPartnerSignup({ ...ok, adult: false })).toEqual({ ok: false, error: "Partners must be 18 or older." });
+    expect(cleanPartnerSignup({ ...ok, adult: false })).toEqual({ ok: false, error: "Tick the box to agree to the rules." });
     expect(cleanPartnerSignup({ ...ok, email: "nope" }).ok).toBe(false);
     expect(cleanPartnerSignup({ ...ok, code: "a b" }).ok).toBe(false);
     expect(cleanPartnerSignup({ ...ok, name: "M" }).ok).toBe(false);

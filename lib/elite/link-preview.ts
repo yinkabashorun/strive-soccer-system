@@ -13,10 +13,12 @@
 // Only a first name is ever said (the same each page already shows anyone
 // with the link), never a photo of a player or a last name. Pure.
 
+import { AFFILIATE_COMMISSION_CENTS, AFFILIATE_DISCOUNT_PERCENT } from "./affiliate";
+
 export const SITE_NAME = "Strive Soccer";
 export const APP_LINE = "Train, post it, and see who puts in more work.";
 
-export type LinkKind = "app" | "pro" | "parent";
+export type LinkKind = "app" | "pro" | "parent" | "partners";
 
 export type LinkPreview = {
   // the link's title, and the big words on the picture
@@ -39,6 +41,18 @@ export function linkPreview(kind: LinkKind, first?: string | null): LinkPreview 
       description: "A new week of training every Monday, built around your player. Every drill on video.",
       eyebrow: "STRIVE PRO",
       still: "weak-foot-pop-and-settle",
+    };
+  }
+  if (kind === "partners") {
+    // The partners page, /partners (Dec 3 2026, Coach Yinka: "change the
+    // cover for just the affiliate link"). Its own card, not Strive Pro's.
+    const per = `$${(AFFILIATE_COMMISSION_CENTS / 100).toFixed(2)}`;
+    return {
+      title: `Get paid ${per} a month for every player you bring`,
+      head: `Get paid ${per} a month for every player you bring`,
+      description: `Share your code. Your players get ${AFFILIATE_DISCOUNT_PERCENT}% off Strive Pro. You get paid every month they stay.`,
+      eyebrow: "STRIVE PARTNERS",
+      still: "juggling-thighs-high",
     };
   }
   if (kind === "pro") {

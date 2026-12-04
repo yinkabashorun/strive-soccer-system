@@ -4,7 +4,7 @@ import { useState } from "react";
 import { partnerSignup } from "@/lib/elite/partner-actions";
 import { PARTNER_WORDS as W, suggestCode } from "@/lib/elite/partners";
 
-// The self-serve form on /partners: name, email, code, 18 or older. On
+// The self-serve form on /partners: name, email, code, the agree box. On
 // success: the code, the link and the bio line, each with Copy.
 export function PartnerForm() {
   const [name, setName] = useState("");

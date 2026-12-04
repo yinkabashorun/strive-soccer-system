@@ -9,6 +9,7 @@ import {
   CODE_BOX_ASK,
   affiliateCheckoutParts,
   affiliateLanding,
+  affiliateStoreRedirect,
   affiliateNumbers,
   affiliateView,
   attachRefusal,
@@ -318,5 +319,18 @@ describe("the review's fixes, pure", () => {
     const { proAgreementPoints, PRO_AGREEMENT_POINTS } = await import("@/lib/elite/pro");
     expect(proAgreementPoints("$26.10 a month").join(" ")).toContain("Strive Pro is $26.10 a month, charged every month");
     expect(PRO_AGREEMENT_POINTS.join(" ")).toContain("$29 a month");
+  });
+});
+
+describe("the affiliate link goes straight to the App Store", () => {
+  const store = "https://apps.apple.com/us/app/strive-soccer/id6838110051";
+  it("sends an iPhone and a computer to the App Store", () => {
+    expect(affiliateStoreRedirect("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", store)).toBe(store);
+    expect(affiliateStoreRedirect("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", store)).toBe(store);
+    expect(affiliateStoreRedirect(null, store)).toBe(store);
+  });
+  it("keeps the page for Android, and when no App Store link is saved", () => {
+    expect(affiliateStoreRedirect("Mozilla/5.0 (Linux; Android 14; Pixel 8)", store)).toBeNull();
+    expect(affiliateStoreRedirect("Mozilla/5.0 (iPhone)", null)).toBeNull();
   });
 });

@@ -260,3 +260,16 @@ export function affiliateNumbers(
     owedCents: paid.reduce((n, p) => n + p.commission_cents, 0),
   };
 }
+
+// Where an affiliate's link goes (Coach Yinka, Dec 4 2026: "I just want the
+// affiliate link to send them straight to the App Store to download"). With
+// the App Store link saved (elite_settings app_link), the link sends the
+// player straight there. An Android phone cannot install the iPhone app, so
+// it keeps the page (the code, and Join free on the web). No saved link
+// keeps the page too. The code itself does not survive an App Store
+// install: the player types it on the Train tab, next to Join.
+export function affiliateStoreRedirect(userAgent: string | null | undefined, appLink: string | null | undefined): string | null {
+  if (!appLink) return null;
+  if (/android/i.test(userAgent ?? "")) return null;
+  return appLink;
+}

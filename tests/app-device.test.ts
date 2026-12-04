@@ -1415,3 +1415,11 @@ describe("front camera photos come out the way the player saw them", () => {
     expect(bridge).toContain("if (!square) return pic;");
   });
 });
+
+describe("Join free on the sign-in screen", () => {
+  it("is hidden only when the server says free sign-up is closed, never by a failed check", () => {
+    const src = readFileSync(path.join(process.cwd(), "mobile/app/sign-in.tsx"), "utf8");
+    expect(src).toContain("useJoinOpen().data?.open !== false");
+    expect(src).not.toContain("data?.open === true");
+  });
+});

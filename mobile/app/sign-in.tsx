@@ -17,12 +17,14 @@ import { color, font } from "@/theme";
 // password opens the website's own reset in a sheet inside the app (the
 // emailed link is the website's too). A member's account is made by the
 // coach's invite or on the website. A FREE account can be made here: the
-// quiet "Join free" link shows only while the server says free sign-up is
-// open (the coaches' switch, the same one the website's /join reads).
+// quiet "Join free" link shows unless the server says free sign-up is
+// closed (the coaches' switch, the same one the website's /join reads). A
+// check that failed or has not come back yet still shows it: the join
+// itself refuses when sign-up is closed, so a slow network never hides it.
 export default function SignIn() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const joinOpen = useJoinOpen().data?.open === true;
+  const joinOpen = useJoinOpen().data?.open !== false;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);

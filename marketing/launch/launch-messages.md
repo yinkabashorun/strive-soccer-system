@@ -45,12 +45,14 @@ Story frame: It's live. Strive Soccer, free on the App Store. [link sticker to t
 
 ## Caption for the lock screen post (Sunday drop)
 
-Sunday. 12 PM. Your phone's about to look like this.
+Your phone at 12 PM Sunday.
 
 The ultimate app to train and compete with your friends and teammates.
 
-Get better every week. Stay locked in when nobody's watching. Find out who in your squad really puts in the work, and make sure it's you.
+Everybody says they're putting in work. Now you'll actually know who is.
 
-Free on the App Store. Link in bio.
+Build your club. Run your week. Pass your boys on the board.
+
+Free on the App Store, Sunday 12 PM. Link in bio.
 
 Send this to the group chat you're making your club with.

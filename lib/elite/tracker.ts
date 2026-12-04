@@ -1784,7 +1784,22 @@ export function propsWho(o: { on: boolean; count: number; by: readonly string[] 
   return `${names.join(", ")} and ${others} ${others === 1 ? "other" : "others"}`;
 }
 
-// A friend who gave props, as the row of faces shows them.
-export type PropsGiver = { id: string; first: string; photo: string | null };
+// A friend who gave props, as the row of faces shows them. `name` is the
+// short name ("Diego R.") for the full list a tap on the props row opens.
+export type PropsGiver = { id: string; first: string; photo: string | null; name?: string };
 export const PROPS_FACES = 2;
+// Everyone who gave props (Coach Yinka, Dec 4 2026: "make it so you can see
+// exactly who gives props on your post"): the feed sends every giver the
+// viewer may see, newest first, up to this many; the row still shows two
+// faces and a tap opens the whole list.
+export const PROPS_LIST_MAX = 50;
+
+// The line at the top of the props list. A giver the viewer may not see
+// (no longer a friend or a clubmate) is counted, never named.
+export function propsListLine(count: number, shown: number, mine: boolean, first: string): string {
+  const n = Math.max(0, Math.round(count));
+  const head = mine ? (n === 1 ? "1 friend gave you props" : `${n} friends gave you props`) : n === 1 ? `1 prop on ${first}'s post` : `${n} props on ${first}'s post`;
+  const hidden = Math.max(0, n - shown);
+  return hidden > 0 ? `${head}. ${hidden === 1 ? "1 is" : `${hidden} are`} not on your friends list.` : `${head}.`;
+}
 

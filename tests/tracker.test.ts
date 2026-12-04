@@ -1139,11 +1139,30 @@ describe("who gave props", () => {
     // givers who are not the viewer's friends are never named
     expect(propsWho({ on: false, count: 3, by: [] })).toBe("3 props");
   });
-  it("the server names only the viewer's own friends and clubmates, never the viewer, two at most", () => {
+  it("the server names only the viewer's own friends and clubmates, never the viewer; every one of them for the list (Dec 4 2026)", () => {
     const srv = code("lib/elite/tracker-server.ts");
     expect(srv).toContain(".filter((x) => x !== me.id && (friendIds.has(x) || mates.ids.has(x)))");
-    expect(srv).toContain(".slice(0, PROPS_FACES)");
+    expect(srv).toContain(".slice(0, PROPS_LIST_MAX)");
     expect(srv).toMatch(/\.order\("created_at", \{ ascending: false \}\)/);
   });
 });
 
+
+describe("who gave props", () => {
+  it("names how many gave props, and counts anyone not on the viewer's friends list without naming them", async () => {
+    const { propsListLine, PROPS_LIST_MAX } = await import("@/lib/elite/tracker");
+    expect(propsListLine(3, 3, true, "Marcus")).toBe("3 friends gave you props.");
+    expect(propsListLine(1, 1, true, "Marcus")).toBe("1 friend gave you props.");
+    expect(propsListLine(5, 3, false, "Diego")).toBe("5 props on Diego's post. 2 are not on your friends list.");
+    expect(PROPS_LIST_MAX).toBeGreaterThan(2);
+  });
+  it("the feed sends every giver the viewer may see, with a name, and a tap on the props row opens the list", () => {
+    const fs = require("node:fs") as typeof import("node:fs");
+    const server = fs.readFileSync("lib/elite/tracker-server.ts", "utf8");
+    expect(server).toContain(".slice(0, PROPS_LIST_MAX)");
+    expect(server).toMatch(/name: names\.get\(x\)/);
+    const feed = fs.readFileSync("mobile/src/FeedCards.tsx", "utf8");
+    expect(feed).toContain("<PropsList");
+    expect(feed.match(/onPress=\{\(\) => setListOpen\(true\)\}/g)?.length).toBe(2);
+  });
+});

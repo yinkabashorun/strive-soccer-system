@@ -13,6 +13,7 @@ import { blockPlayer, deleteEntry, reportPost } from "./api/free";
 import { cardFromFeed, openCard } from "./card-source";
 import { Avatar, MyAvatar, Star } from "./Avatar";
 import { PlayerLink } from "./ProfileParts";
+import { PropsList } from "./PropsList";
 import { feel, sfx, tick } from "./feel";
 import { Shade } from "./Shade";
 import { sheet } from "./sheet";
@@ -76,6 +77,7 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
   const [error, setError] = useState<string | null>(null);
   // the start photo and the finish photo, swapped by a tap on the small one
   const [swapped, setSwapped] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
   const pop = useSharedValue(1);
   const popped = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
   // props given: a few gold flecks fly out of the button, once per give
@@ -197,6 +199,8 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
   // your friends gave you. There is no button to give yourself props, and a
   // double tap on your own photo does nothing.
   const givers = card.propsBy ?? [];
+  // a tap on the props row opens everyone who gave props (PropsList)
+  const canList = props.count > 0;
   const who = propsWho({ on: props.on, count: props.count, by: givers.map((g) => g.first) });
   const when = card.club ? `${card.club} · ${card.ago}` : card.ago;
   const seenBy = ownPropsLine(props.count, alone, card.audience ?? "all", clubs);
@@ -291,7 +295,13 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
           then the faces of the friends who gave props and their names */}
       {card.mine ? (
         // your own post: the props your friends gave you, gold once there are any
-        <View style={styles.actions} accessible accessibilityLabel={seenBy}>
+        <Press
+          style={styles.actions}
+          disabled={!canList}
+          onPress={() => setListOpen(true)}
+          accessibilityRole={canList ? "button" : undefined}
+          accessibilityLabel={canList ? `${seenBy}. See who gave you props.` : seenBy}
+        >
           <Icon name="bolt" size={18} stroke={props.count > 0 ? color.gold : color.dim} />
           {givers.length ? (
             <View style={{ flexDirection: "row" }}>
@@ -305,7 +315,8 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
           <Label size={13.5} style={{ flex: 1, color: props.count > 0 ? color.gold : color.dim }}>
             {seenBy}
           </Label>
-        </View>
+          {canList ? <Icon name="chevron" size={16} stroke={color.dim} /> : null}
+        </Press>
       ) : (
         <View style={styles.actions}>
           <Animated.View style={popped}>
@@ -327,7 +338,7 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
             </Press>
           </Animated.View>
           {who ? (
-            <View style={styles.givers} accessible accessibilityLabel={`Props from ${who}`}>
+            <Press style={styles.givers} onPress={() => setListOpen(true)} accessibilityRole="button" accessibilityLabel={`Props from ${who}. See who gave props.`}>
               <View style={{ flexDirection: "row" }}>
                 {props.on ? <MyAvatar initials="" size={22} ring /> : null}
                 {givers.slice(0, props.on ? 1 : 2).map((g) => (
@@ -339,7 +350,7 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
               <Body dim size={12.5} numberOfLines={1} style={{ flex: 1 }}>
                 {who}
               </Body>
-            </View>
+            </Press>
           ) : null}
         </View>
       )}
@@ -363,6 +374,17 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
         <Body size={13.5} style={{ color: color.danger, paddingHorizontal: 8, paddingBottom: 12 }}>
           {error}
         </Body>
+      ) : null}
+      {canList ? (
+        <PropsList
+          open={listOpen}
+          onClose={() => setListOpen(false)}
+          givers={givers}
+          count={props.count}
+          mine={card.mine}
+          first={card.first}
+          youGave={props.on}
+        />
       ) : null}
     </View>
   );

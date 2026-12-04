@@ -1423,3 +1423,12 @@ describe("Join free on the sign-in screen", () => {
     expect(src).not.toContain("data?.open === true");
   });
 });
+
+describe("the first screen is for joining", () => {
+  it("opens on one big Join free button with Sign in in the corner", () => {
+    const src = readFileSync(path.join(process.cwd(), "mobile/app/sign-in.tsx"), "utf8");
+    expect(src).toContain('<Button label="Join free"');
+    expect(src).toContain('accessibilityLabel="Sign in" onPress={() => setSigningIn(true)}');
+    expect(src).toContain("if (joinOpen && !signingIn)");
+  });
+});

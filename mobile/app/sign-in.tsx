@@ -17,14 +17,17 @@ import { color, font } from "@/theme";
 // password opens the website's own reset in a sheet inside the app (the
 // emailed link is the website's too). A member's account is made by the
 // coach's invite or on the website. A FREE account can be made here: the
-// quiet "Join free" link shows unless the server says free sign-up is
-// closed (the coaches' switch, the same one the website's /join reads). A
+// screen opens on joining (Dec 4 2026, his "tailored towards sign ups, not
+// log ins ... the log in should be in the corner"): one big Join free
+// button, Sign in in the top corner. It shows unless the server says free
+// sign-up is closed (the coaches' switch, the same one the website's /join reads). A
 // check that failed or has not come back yet still shows it: the join
 // itself refuses when sign-up is closed, so a slow network never hides it.
 export default function SignIn() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const joinOpen = useJoinOpen().data?.open !== false;
+  const [signingIn, setSigningIn] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -39,6 +42,38 @@ export default function SignIn() {
     setBusy(false);
     if (problem) setError(problem);
     else await queryClient.invalidateQueries({ queryKey: keys.me });
+  }
+
+  if (joinOpen && !signingIn) {
+    return (
+      <View style={[styles.welcome, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 24 }]}>
+        <View style={styles.corner}>
+          <Press style={styles.cornerLink} accessibilityRole="button" accessibilityLabel="Sign in" onPress={() => setSigningIn(true)}>
+            <Label>Sign in</Label>
+          </Press>
+        </View>
+        <View style={styles.welcomeMiddle}>
+          <Image source={require("../assets/splash.png")} style={styles.bigMark} contentFit="contain" accessibilityLabel="Strive" />
+          <Head size={48} style={{ marginTop: 26, textAlign: "center" }}>
+            Strive <Text style={{ color: color.gold }}>Soccer</Text>
+          </Head>
+          <Body dim style={{ marginTop: 10, textAlign: "center" }}>
+            Train. Post it. See who puts in more work.
+          </Body>
+        </View>
+        <Button label="Join free" onPress={() => router.push("/join/age")} />
+        <Press
+          style={styles.link}
+          accessibilityRole="button"
+          accessibilityLabel="Already have an account? Sign in"
+          onPress={() => setSigningIn(true)}
+        >
+          <Label dim>
+            Already have an account? <Text style={{ color: color.bone }}>Sign in</Text>
+          </Label>
+        </Press>
+      </View>
+    );
   }
 
   return (
@@ -97,7 +132,7 @@ export default function SignIn() {
         <Label dim>Forgot your password?</Label>
       </Press>
       {joinOpen ? (
-        <Press style={styles.join} accessibilityRole="link" accessibilityLabel="Join free" onPress={() => router.push("/join/age")}>
+        <Press style={styles.join} accessibilityRole="link" accessibilityLabel="Back to Join free" onPress={() => setSigningIn(false)}>
           <Label dim>New here?</Label>
           <Label>Join free</Label>
         </Press>
@@ -107,6 +142,11 @@ export default function SignIn() {
 }
 
 const styles = StyleSheet.create({
+  welcome: { flex: 1, backgroundColor: color.black, paddingHorizontal: 24 },
+  corner: { flexDirection: "row", justifyContent: "flex-end" },
+  cornerLink: { minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: 8 },
+  welcomeMiddle: { flex: 1, alignItems: "center", justifyContent: "center" },
+  bigMark: { width: 96, height: 96 },
   mark: { width: 56, height: 56 },
   input: {
     minHeight: 56,

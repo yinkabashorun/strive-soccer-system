@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Oswald;src:url(../../app-store-art/Oswald-Bold.ttf)}
+@font-face{font-family:InterS;src:url(../../app-store-art/Inter-SemiBold.ttf)}
+@font-face{font-family:InterM;src:url(../../app-store-art/Inter-Medium.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#050505;overflow:hidden}
+.s{position:relative;color:#fff;overflow:hidden;
+ background:radial-gradient(ellipse 70% 45% at 50% 70%,rgba(200,168,88,.28),transparent 70%),#050505}
+.eye{position:absolute;width:100%;text-align:center;font:600 30px InterS;letter-spacing:.38em;color:#c8a858}
+.h{position:absolute;width:100%;text-align:center;font:700 190px/0.95 Oswald;text-transform:uppercase}
+.h b{color:#c8a858}
+.sub{position:absolute;width:100%;text-align:center;font:500 38px/1.35 InterM;color:#d0d0d0}
+.ph{position:absolute;left:50%;transform:translateX(-50%) rotate(-4deg);filter:drop-shadow(0 50px 90px #000) brightness(.9)}
+.veil{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#050505 60%)}
+.foot{position:absolute;width:100%;text-align:center;font:600 22px InterS;letter-spacing:.2em;color:#9a9a9a}
+.foot b{color:#fff}
+</style></head><body>
+<div class="s" id="s"></div>
+<script>
+const q=new URLSearchParams(location.search), story=q.get('f')==='story';
+const W=1080,H=story?1920:1350, s=document.getElementById('s');
+document.documentElement.style.width=document.body.style.width=s.style.width=W+'px';
+document.documentElement.style.height=document.body.style.height=s.style.height=H+'px';
+const top0=story?260:90;
+s.innerHTML=`
+<div class="eye" style="top:${top0}px">STRIVE SOCCER · ON THE APP STORE</div>
+<div class="h" style="top:${top0+70}px">Sunday.<br><b>12 PM.</b></div>
+<div class="sub" style="top:${top0+470}px">Train. Post it. Compete.</div>
+<img class="ph" src="../../app-store-art/out/phone-01.png" style="top:${top0+600}px;height:${story?1180:900}px">
+<div class="veil" style="height:${story?760:420}px"></div>
+<div class="foot" style="bottom:${story?170:70}px">TURN ON POST NOTIFICATIONS · <b>@STRIVESOCCERFC</b></div>`;
+</script></body></html>

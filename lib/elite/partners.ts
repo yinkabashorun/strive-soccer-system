@@ -51,7 +51,6 @@ export const PARTNER_WORDS = {
     `Your players pay ${priceLabel(discountedCents())} instead of ${priceLabel()}.`,
   ],
   rules: [
-    "You must be 18 or older.",
     "One code per player.",
     "A free month pays nothing.",
   ],
@@ -61,7 +60,7 @@ export const PARTNER_WORDS = {
   emailLabel: "Your email",
   codeLabel: "Your code",
   codeHint: "3 to 20 letters or numbers.",
-  adult: "I'm 18 or older and I agree to the rules above.",
+  adult: "I agree to the rules above.",
   make: "Make my code",
   doneTitle: "Your code is live.",
   linkLabel: "Your link",
@@ -90,7 +89,7 @@ export function partnerBioLine(code: string, link: string): string {
 }
 
 // The self-serve form (Dec 3 2026, Coach Yinka: "they can make their own
-// code ... the most simple form"): name, email, code, 18 or older. Cleaned
+// code ... the most simple form"): name, email, code, the agree box (no age line, Dec 4). Cleaned
 // here, or the one line that says what is wrong.
 export function cleanPartnerSignup(i: { name?: unknown; email?: unknown; code?: unknown; adult?: unknown }):
   | { ok: true; name: string; email: string; code: string }
@@ -103,6 +102,6 @@ export function cleanPartnerSignup(i: { name?: unknown; email?: unknown; code?: 
   if (!code) return { ok: false, error: "A code is 3 to 20 letters or numbers, no spaces." };
   if (isOffensive(name) || isOffensive(code)) return { ok: false, error: OFFENSIVE_MESSAGE };
   if (PARTNER_RESERVED.some((r) => code.includes(r))) return { ok: false, error: "That code is taken. Pick another." };
-  if (i.adult !== true) return { ok: false, error: "Partners must be 18 or older." };
+  if (i.adult !== true) return { ok: false, error: "Tick the box to agree to the rules." };
   return { ok: true, name, email, code };
 }

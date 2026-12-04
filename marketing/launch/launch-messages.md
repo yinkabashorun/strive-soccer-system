@@ -42,3 +42,15 @@ Start a club with your team. Every week your club races another club. Most train
 Link in bio. Search Strive Soccer on the App Store.
 
 Story frame: It's live. Strive Soccer, free on the App Store. [link sticker to the App Store link]
+
+## Caption for the lock screen post (Sunday drop)
+
+Sunday. 12 PM. Your phone's about to look like this.
+
+Strive Soccer drops this Sunday. Train on your own, post it, and see who's really putting in the work.
+
+Start a club with your teammates. Race your friends every week. Get props when you put in the work. Pass them when they don't.
+
+Free on the App Store. Link in bio.
+
+Send this to the group chat you're making your club with.

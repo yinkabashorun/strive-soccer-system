@@ -41,10 +41,19 @@ html,body{background:#000}
 .s2{font-family:InterM;font-size:26px;opacity:.7;margin-top:4px}
 .rule{height:2px;background:linear-gradient(90deg,#c8a858,rgba(200,168,88,0));margin:26px 0 0}
 .grain{position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='f'><feTurbulence baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>")}
+.w{display:inline-block}
+#cam{position:absolute;inset:0}
+.bz{position:absolute;left:0;right:0;text-align:center;font-family:Oswald;color:#fff;text-transform:uppercase;letter-spacing:.04em;opacity:0}
+.eye{font-family:InterS;letter-spacing:.42em;font-size:26px;color:#f6e3a8;margin-bottom:10px;text-shadow:0 0 24px rgba(246,227,168,.5)}
+.hl .ln{display:table;font-family:Oswald;text-transform:uppercase;line-height:.92;white-space:nowrap;color:#fff;text-shadow:0 8px 40px rgba(0,0,0,.6)}
+.hl .ln.g{color:#f2d27e;text-shadow:0 0 36px rgba(242,210,126,.45),0 8px 40px rgba(0,0,0,.6)}
+.pill{display:inline-flex;align-items:center;gap:16px;margin-top:30px;padding:16px 28px 16px 18px;border-radius:999px;background:#f3ead6;color:#000;font-family:InterS;font-size:27px;letter-spacing:.02em}
+.pill .mark{width:44px;filter:none}
+.tag{font-family:InterM;font-size:28px;color:rgba(255,255,255,.8);margin-top:22px}
 .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(255,240,200,.35),rgba(0,0,0,0) 60%);opacity:0;pointer-events:none}
 </style></head><body><div id="c">
 <div class="bg" id="bg"></div><div class="shade"></div><div class="flash" id="fl"></div>
-<div class="top" id="top"><div class="date" id="date">Sunday, December 6</div><div class="clock">12:00</div></div>
+<div class="top" id="top"><div class="eye">THE SUNDAY DROP</div><div class="date" id="date">Sunday, December 6</div><div class="clock" id="clk">12:00</div></div>
 <div class="stack" id="stack">
  <div class="n" id="n0"><div class="ico"><img src="../../../public/strive-logo-512.png"></div>
   <div class="tx"><div class="hd"><span class="t">Session 2 is ready</span><span class="when">now</span></div><div class="b">4 drills, about 22 minutes.</div></div>
@@ -57,29 +66,54 @@ html,body{background:#000}
   <div class="tx"><div class="hd"><span class="t gold">RENEGADOS FC IS STRIVE CHAMPS OF THE WEEK</span></div><div class="b">You beat Haymarket 08s by 12 minutes a player.</div></div></div>
 </div>
 <div class="bottom" id="bot">
- <div class="k1" id="k1">Train and <span class="g">compete</span><br>with friends.</div>
- <div class="rule"></div>
- <div class="sub"><img class="mark" src="../../../public/strive-logo-512.png"><div><div class="s1">Strive Soccer</div><div class="s2">Sunday 12 PM. Free on the App Store.</div></div></div>
+ <div class="hl"><div class="ln" id="l1">Train.</div><div class="ln g" id="l2">Compete.</div><div class="ln" id="l3">With friends.</div></div>
+ <div class="pill"><img class="mark" src="../../../public/strive-logo-512.png"><span>Strive Soccer &middot; Free on the App Store &middot; Sun 12 PM</span></div>
+ <div class="tag">Tag the friend you're about to outwork.</div>
 </div>
-<div class="grain"></div>
+<div class="bz" id="bz">Sunday.</div><div class="grain"></div>
 </div>
 <script>
 const q=new URLSearchParams(location.search),story=q.get('f')==='story';
 const W=1080,H=story?1920:1350;const c=document.getElementById('c');c.style.width=W+'px';c.style.height=H+'px';
 const tp=document.getElementById('top'),st=document.getElementById('stack'),bot=document.getElementById('bot');
-if(story){tp.style.top='190px';document.querySelector('.clock').style.fontSize='220px';st.style.top='560px';st.style.gap='12px';document.querySelectorAll('.n').forEach(e=>e.style.padding='18px 22px');bot.style.bottom='240px';document.getElementById('k1').style.fontSize='96px';}
-else{document.getElementById('bg').style.backgroundPosition='50% 6%';tp.style.top='34px';document.querySelector('.clock').style.fontSize='130px';document.querySelector('.date').style.fontSize='28px';st.style.top='300px';st.style.gap='14px';st.style.gap='10px';bot.style.bottom='54px';document.getElementById('k1').style.fontSize='72px';
+if(story){tp.style.top='190px';document.querySelector('.clock').style.fontSize='220px';st.style.top='560px';st.style.gap='12px';document.querySelectorAll('.n').forEach(e=>e.style.padding='18px 22px');bot.style.bottom='240px';}
+else{document.getElementById('bg').style.backgroundPosition='50% 6%';tp.style.top='34px';document.querySelector('.clock').style.fontSize='130px';document.querySelector('.date').style.fontSize='28px';st.style.top='300px';st.style.gap='14px';st.style.gap='10px';bot.style.bottom='54px';
  document.querySelectorAll('.n').forEach(e=>e.style.padding='14px 20px');document.querySelectorAll('.b').forEach(e=>e.style.fontSize='24px');document.querySelectorAll('.t').forEach(e=>e.style.fontSize='27px');}
 const E=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
 const spring=x=>{x=Math.min(1,Math.max(0,x));return 1-Math.exp(-6*x)*Math.cos(9*x)};
-window.draw=function(t){ // t seconds; t>=9 final
- document.getElementById('bg').style.transform=`scale(${1.12-0.08*E(t/9)})`;
- tp.style.opacity=E(t/0.8);
- [['n0',1.4],['n1',2.6],['n2',3.4],['n3',4.2]].forEach(([id,s])=>{const e=document.getElementById(id),p=t-s;
-  e.style.opacity=E(p/0.25);e.style.transform=`translateY(${(1-spring(p/0.7))*-90}px) scale(${0.92+0.08*spring(p/0.7)})`;});
- const fl=document.getElementById('fl');let f=0;[1.4,2.6,3.4,4.2].forEach(s=>{const p=t-s;if(p>0&&p<0.5)f=Math.max(f,1-p/0.5)});fl.style.opacity=f*.8;
- const lines=document.getElementById('k1');const p=t-5.2;lines.style.opacity=E(p/0.5);lines.style.transform=`translateY(${(1-E(p/0.6))*40}px)`;
- const sub=bot.querySelector('.sub'),rl=bot.querySelector('.rule');sub.style.opacity=E((t-6.2)/0.5);rl.style.transform=`scaleX(${E((t-6.0)/0.6)})`;rl.style.transformOrigin='left';
+// HYPE cut, 120 BPM, 12 s. Hits: 2.0 clock, 3/4/5/6 notifications, 7.0 drop, 11.0 end.
+const cam=document.createElement('div');cam.id='cam';[...c.children].forEach(ch=>{if(!['bz'].includes(ch.id)&&!ch.classList.contains('grain'))cam.appendChild(ch)});c.prepend(cam);
+const bz=document.getElementById('bz');bz.style.top=story?'860px':'600px';bz.style.fontSize=story?'150px':'120px';
+const HITS=[2,3,4,5,6,7,7.5,8,11];
+const kick=(t,h,d)=>{const p=t-h;return p>=0&&p<d?1-p/d:0};
+window.draw=function(t){
+ let punch=0,shake=0;HITS.forEach(h=>{punch=Math.max(punch,kick(t,h,0.35));});
+ [2,7,7.5,11].forEach(h=>{shake=Math.max(shake,kick(t,h,0.4))});
+ for(let b=7;b<11;b+=0.5)punch=Math.max(punch,kick(t,b,0.25)*0.5);
+ const sx=Math.sin(t*90)*14*shake, sy=Math.cos(t*73)*10*shake;
+ cam.style.transform=`translate(${sx}px,${sy}px) scale(${1+0.045*punch})`;
+ document.getElementById('bg').style.transform=`scale(${1.18-0.12*E(t/12)})`;
+ // intro: phone buzzes, black, "Sunday."
+ cam.style.opacity=t<2?0.25+0.15*Math.max(0,Math.sin(t*40))*(t<1.6?1:0):1;
+ bz.style.opacity=t<2?E(t/0.3)*(1-E((t-1.75)/0.25)):0;
+ bz.style.transform=`translate(${Math.sin(t*120)*6*(t<1.6?1:0)}px,0) scale(${1+0.04*kick(t,0.5,0.3)+0.04*kick(t,1,0.3)+0.04*kick(t,1.5,0.3)})`;
+ const clk=document.getElementById('clk');clk.textContent=t<0.5?'11:57':t<1?'11:58':t<2?'11:59':'12:00';
+ tp.style.opacity=t<2?0.5:1;
+ clk.style.transform=`scale(${1+0.25*kick(t,2,0.45)})`;
+ [['n0',3],['n1',4],['n2',5],['n3',6]].forEach(([id,s])=>{const e=document.getElementById(id),p=t-s;
+  e.style.opacity=E(p/0.12);e.style.transform=`translateY(${(1-spring(p/0.5))*-140}px) scale(${0.85+0.15*spring(p/0.5)})`;});
+ let f=0;[2,3,4,5,6,7,7.5,11].forEach(h=>{f=Math.max(f,kick(t,h,0.3))});document.getElementById('fl').style.opacity=f;
+ 
+  
 };
-draw(+(q.get('t')??99));
+
+const inner=W-(story?112:112);
+function fit(){const ls=[...document.querySelectorAll('.hl .ln')];ls.forEach(el=>el.style.fontSize='100px');const w=Math.max(...ls.map(el=>el.getBoundingClientRect().width));ls.forEach(el=>el.style.fontSize=(100*inner/w)+'px');}
+const tilt=[-1.6,1.2,-1.0,1.4];['n0','n1','n2','n3'].forEach((id,i)=>{document.getElementById(id).dataset.r=tilt[i];});
+if(story){document.querySelector('.clock').style.fontSize='310px';tp.style.top='110px';st.style.top='590px';st.style.gap='16px';bot.style.bottom='120px';}
+else{document.querySelector('.clock').style.fontSize='200px';tp.style.top='30px';st.style.top='318px';st.style.gap='8px';st.style.transform='scale(.8)';st.style.transformOrigin='50% 0';bot.style.bottom='44px';
+ document.querySelector('.pill').style.fontSize='22px';document.querySelector('.tag').style.fontSize='23px';document.querySelector('.pill').style.marginTop='18px';document.querySelector('.tag').style.marginTop='12px';}
+document.fonts.ready.then(()=>{fit();if(!story)document.querySelectorAll('.hl .ln').forEach(el=>el.style.fontSize=(parseFloat(el.style.fontSize)*0.62)+'px');draw(+(q.get('t')??99));
+ ['n0','n1','n2','n3'].forEach(id=>{const e=document.getElementById(id);e.style.transform+=` rotate(${e.dataset.r}deg)`;});document.body.dataset.ready=1;});
+
 </script></body></html>

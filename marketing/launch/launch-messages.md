@@ -47,9 +47,9 @@ Story frame: It's live. Strive Soccer, free on the App Store. [link sticker to t
 
 Sunday. 12 PM. Your phone's about to look like this.
 
-Strive Soccer drops this Sunday. Train on your own, post it, and see who's really putting in the work.
+The ultimate app to train and compete with your friends and teammates.
 
-Start a club with your teammates. Race your friends every week. Get props when you put in the work. Pass them when they don't.
+Get better every week. Stay locked in when nobody's watching. Find out who in your squad really puts in the work, and make sure it's you.
 
 Free on the App Store. Link in bio.
 

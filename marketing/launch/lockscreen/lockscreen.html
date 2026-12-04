@@ -42,6 +42,11 @@ html,body{background:#000}
 .rule{height:2px;background:linear-gradient(90deg,#c8a858,rgba(200,168,88,0));margin:26px 0 0}
 .grain{position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='f'><feTurbulence baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>")}
 .w{display:inline-block}
+.hl .ln{clip-path:inset(-30% -4% -2% -4%)}
+.hl .in{display:inline-block;will-change:transform}
+.hl .ln.g .in{background:linear-gradient(100deg,#f2d27e 0%,#f2d27e 42%,#fff9e6 50%,#f2d27e 58%,#f2d27e 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;color:transparent}
+.clock .d{display:inline-block;background:linear-gradient(180deg,#fff 30%,#f6e3a8 100%);-webkit-background-clip:text;color:transparent;will-change:transform}
+#wake{position:absolute;inset:0;background:#000;pointer-events:none}
 #cam{position:absolute;inset:0}
 .bz{position:absolute;left:0;right:0;text-align:center;font-family:Oswald;color:#fff;text-transform:uppercase;letter-spacing:.04em;opacity:0}
 .eye{font-family:InterS;letter-spacing:.42em;font-size:26px;color:#f6e3a8;margin-bottom:10px;text-shadow:0 0 24px rgba(246,227,168,.5)}
@@ -66,11 +71,11 @@ html,body{background:#000}
   <div class="tx"><div class="hd"><span class="t gold">RENEGADOS FC IS STRIVE CHAMPS OF THE WEEK</span></div><div class="b">You beat Haymarket 08s by 12 minutes a player.</div></div></div>
 </div>
 <div class="bottom" id="bot">
- <div class="hl"><div class="ln" id="l1">Train.</div><div class="ln g" id="l2">Compete.</div><div class="ln" id="l3">With friends.</div></div>
+ <div class="hl"><div class="ln" id="l1"><span class="in">Train.</span></div><div class="ln g" id="l2"><span class="in">Compete.</span></div><div class="ln" id="l3"><span class="in">With friends.</span></div></div>
  <div class="pill"><img class="mark" src="../../../public/strive-logo-512.png"><span>Strive Soccer &middot; Free on the App Store &middot; Sun 12 PM</span></div>
  <div class="tag">Share this with the group chat you're making your club with.</div>
 </div>
-<div class="bz" id="bz">Sunday.</div><div class="grain"></div>
+<div class="bz" id="bz">Sunday.</div><div id="wake"></div><div class="grain"></div>
 </div>
 <script>
 const q=new URLSearchParams(location.search),story=q.get('f')==='story';
@@ -86,20 +91,30 @@ const cam=document.createElement('div');cam.id='cam';[...c.children].forEach(ch=
 const bz=document.getElementById('bz');bz.style.top=story?'860px':'600px';bz.style.fontSize=story?'150px':'120px';
 const HITS=[2,3,4,5,6,7,7.5,8,11];
 const kick=(t,h,d)=>{const p=t-h;return p>=0&&p<d?1-p/d:0};
-window.draw=function(t){ // 3 s cut; t>=3 is the still
- cam.style.opacity=1;bz.style.opacity=0;document.getElementById('clk').textContent='12:00';tp.style.opacity=E(t/0.15);
- const ck=kick(t,0,0.35);document.getElementById('clk').style.transform=`scale(${1+0.35*Math.max(0,1-E(t/0.3))})`;
- let punch=0;[0,0.45,0.7,0.95,1.2,1.55,1.75,1.95].forEach(h=>punch=Math.max(punch,kick(t,h,0.22)));
- const sh=Math.max(kick(t,1.55,0.3),kick(t,1.95,0.3));
- cam.style.transform=`translate(${Math.sin(t*90)*10*sh}px,${Math.cos(t*70)*8*sh}px) scale(${1+0.035*punch})`;
- document.getElementById('bg').style.transform=`scale(${1.12-0.08*E(t/3)})`;
- [['n0',0.45],['n1',0.7],['n2',0.95],['n3',1.2]].forEach(([id,s0])=>{const e=document.getElementById(id),p=t-s0;
-  e.style.opacity=E(p/0.08);e.style.transform=`translateY(${(1-spring(p/0.35))*-120}px) scale(${0.88+0.12*spring(p/0.35)}) rotate(${e.dataset.r}deg)`;});
- [['l1',1.55],['l2',1.75],['l3',1.95]].forEach(([id,s0])=>{const e=document.getElementById(id),p=t-s0;
-  e.style.opacity=p>=0?1:0;e.style.transform=`scale(${1+0.9*Math.max(0,1-E(p/0.14))})`;e.style.transformOrigin='left center';e.style.filter=`blur(${6*Math.max(0,1-E(p/0.12))}px)`;});
- let f=0;[0,1.55,1.95].forEach(h=>f=Math.max(f,kick(t,h,0.2)));document.getElementById('fl').style.opacity=f*.7;
- const pl=document.querySelector('.pill'),tg=document.querySelector('.tag');pl.style.opacity=E((t-2.2)/0.2);pl.style.transform=`translateY(${(1-E((t-2.2)/0.25))*20}px)`;tg.style.opacity=E((t-2.35)/0.2);
+const clkEl=document.getElementById('clk');clkEl.style.background='none';clkEl.innerHTML=[...'12:00'].map(ch=>`<span class="d">${ch}</span>`).join('');
+const X=x=>{x=Math.min(1,Math.max(0,x));return x===1?1:1-Math.pow(2,-10*x)}; // expo out
+const SP=x=>{x=Math.min(1,Math.max(0,x));return 1-Math.exp(-7*x)*Math.cos(7.5*x)}; // soft spring
+window.draw=function(t){ // 7 s; final state from about 3.6 s, then a slow drift
+ cam.style.opacity=1;bz.style.opacity=0;cam.style.transform='none';
+ const wk=document.getElementById('wake');wk.style.opacity=1-X((t-0.05)/0.7);
+ const bg=document.getElementById('bg');const bw=X(t/1.2);
+ bg.style.transform=`scale(${1.1-0.05*bw-0.03*(t/7)}) translateY(${-10*(t/7)}px)`;bg.style.filter=`brightness(.9) blur(${10*(1-bw)}px)`;
+ tp.style.opacity=1;
+ const eye=document.querySelector('.eye'),dt=document.getElementById('date');
+ [[eye,0.25],[dt,0.35]].forEach(([e,s0])=>{const p=X((t-s0)/0.6);e.style.opacity=p;e.style.transform=`translateY(${(1-p)*14}px)`;e.style.letterSpacing=e===eye?`${0.6-0.18*p}em`:'';});
+ clkEl.querySelectorAll('.d').forEach((d,k)=>{const p=X((t-0.45-k*0.07)/0.8);d.style.opacity=Math.min(1,p*1.6);d.style.transform=`translateY(${(1-p)*90}px)`;d.style.filter=`blur(${(1-p)*12}px)`;});
+ [['n0',1.15],['n1',1.38],['n2',1.61],['n3',1.84]].forEach(([id,s0])=>{const e=document.getElementById(id),p=(t-s0)/0.9;
+  const sp=SP(p),fx=X(p);e.style.opacity=Math.min(1,fx*1.5);
+  e.style.transform=`translateY(${(1-sp)*70}px) scale(${0.94+0.06*sp}) rotate(${e.dataset.r*fx}deg)`;e.style.filter=`blur(${(1-fx)*6}px)`;});
+ [['l1',2.35],['l2',2.5],['l3',2.65]].forEach(([id,s0])=>{const e=document.getElementById(id).querySelector('.in'),p=X((t-s0)/0.75);
+  e.style.transform=`translateY(${(1-p)*105}%)`;});
+ const g=document.querySelector('#l2 .in');const sw=Math.min(1,Math.max(0,(t-3.05)/0.9));g.style.backgroundPosition=`${100-100*sw}% 0`;
+ const pl=document.querySelector('.pill'),tg=document.querySelector('.tag');
+ const pp=X((t-3.0)/0.7);pl.style.opacity=pp;pl.style.transform=`translateY(${(1-pp)*18}px) scale(${0.97+0.03*pp})`;
+ const tq=X((t-3.2)/0.7);tg.style.opacity=tq;tg.style.transform=`translateY(${(1-tq)*12}px)`;
+ document.getElementById('fl').style.opacity=0;
 };
+
 
 
 const inner=W-(story?112:112);

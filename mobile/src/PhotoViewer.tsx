@@ -1,8 +1,9 @@
-import { Modal, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { useState } from "react";
+import { Alert, Modal, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CARD_WORDS } from "@shared/session-card";
-import { Button, Head, Icon, Label, Press } from "@/ui";
+import { Body, Button, Head, Icon, Label, Press } from "@/ui";
 import { color } from "@/theme";
 
 // A training photo, full screen: opened by a tap on a photo in a profile's
@@ -10,15 +11,54 @@ import { color } from "@/theme";
 // (the phone's own zoom), and Close or the phone's back gesture puts it
 // away. Nothing can be saved, shared or sent from here: a friend's photo
 // stays inside the app. On your OWN photo one button, "Make my card", opens
-// your training card from it (app/card.tsx), which is yours to share.
+// your training card from it (app/card.tsx), which is yours to share, and
+// "Delete my post" (Coach Yinka, Dec 5 2026: "delete your own post anywhere
+// you see it"), asked once.
 // when: the date and time it was posted ("Mon, Nov 24 at 6:42 PM"), empty if unknown
 export type ViewedPhoto = { uri: string; said: string; time: string; kind: "training" | "gym"; when?: string };
 
-export function PhotoViewer({ photo, onClose, onMakeCard }: { photo: ViewedPhoto | null; onClose: () => void; onMakeCard?: () => void }) {
+export const DELETE_POST = "Delete my post";
+export const DELETE_ASK = "Delete your post?";
+export const DELETE_BODY = "The photo is deleted and the time comes off your week.";
+
+export function PhotoViewer({
+  photo,
+  onClose,
+  onMakeCard,
+  onDelete,
+}: {
+  photo: ViewedPhoto | null;
+  onClose: () => void;
+  onMakeCard?: () => void;
+  // your own post only: deletes it, then the viewer closes; a string is why it failed
+  onDelete?: () => Promise<string | null>;
+}) {
   const insets = useSafeAreaInsets();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const close = () => {
+    setError(null);
+    onClose();
+  };
+  const askDelete = () =>
+    Alert.alert(DELETE_ASK, DELETE_BODY, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: DELETE_POST,
+        style: "destructive",
+        onPress: () => {
+          if (!onDelete) return;
+          setBusy(true);
+          setError(null);
+          void onDelete()
+            .then((why) => (why ? setError(why) : close()))
+            .finally(() => setBusy(false));
+        },
+      },
+    ]);
   const { width, height } = useWindowDimensions();
   return (
-    <Modal visible={photo !== null} transparent={false} animationType="fade" presentationStyle="fullScreen" statusBarTranslucent onRequestClose={onClose}>
+    <Modal visible={photo !== null} transparent={false} animationType="fade" presentationStyle="fullScreen" statusBarTranslucent onRequestClose={close}>
       <View style={styles.back}>
         {photo ? (
           <>
@@ -35,7 +75,7 @@ export function PhotoViewer({ photo, onClose, onMakeCard }: { photo: ViewedPhoto
               <Image source={{ uri: photo.uri }} style={{ width, height }} contentFit="contain" cachePolicy="disk" accessibilityLabel={photo.said} />
             </ScrollView>
             <View style={[styles.top, { paddingTop: insets.top + 6 }]} pointerEvents="box-none">
-              <Press onPress={onClose} style={styles.close} accessibilityRole="button" accessibilityLabel="Close the photo">
+              <Press onPress={close} style={styles.close} accessibilityRole="button" accessibilityLabel="Close the photo">
                 <Icon name="close" />
               </Press>
             </View>
@@ -50,6 +90,12 @@ export function PhotoViewer({ photo, onClose, onMakeCard }: { photo: ViewedPhoto
                 </Label>
               ) : null}
               {onMakeCard ? <Button label={CARD_WORDS.make} style={{ marginTop: 16 }} onPress={onMakeCard} /> : null}
+              {onDelete ? <Button quiet label={DELETE_POST} busy={busy} style={{ marginTop: 8 }} onPress={askDelete} /> : null}
+              {error ? (
+                <Body size={13.5} style={{ marginTop: 8, color: color.danger }}>
+                  {error}
+                </Body>
+              ) : null}
             </View>
           </>
         ) : null}

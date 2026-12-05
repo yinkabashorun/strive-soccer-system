@@ -1238,7 +1238,10 @@ describe("the social half is built like the training loop", () => {
     const viewer = code(path.join(root, "src/PhotoViewer.tsx"));
     expect(viewer).toContain('contentFit="contain"');
     expect(viewer).toContain('accessibilityLabel="Close the photo"');
-    expect(viewer).toContain("onRequestClose={onClose}");
+    expect(viewer).toContain("onRequestClose={close}");
+    // your own post can be deleted from here too (Dec 5 2026); a friend's never
+    expect(parts).toMatch(/onDelete=\{\s*mine && open/);
+    expect(viewer).toContain("{onDelete ? <Button quiet label={DELETE_POST}");
     expect(viewer).not.toMatch(/\bShare\b|MediaLibrary|saveToLibrary|Clipboard|Linking/);
     for (const text of [page, parts]) {
       expect(text).not.toMatch(/has not (trained|posted)|hasn't|no training|missed|streak|upgrade|Strive Pro|\/offer|followers?/i);

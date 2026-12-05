@@ -1827,7 +1827,7 @@ export async function profileFor(viewer: Viewer, targetId: string, today: string
 
 // How many of a player's newest posts a profile reads before the rules
 // decide which the viewer may see.
-const GRID_FETCH = 60;
+const GRID_FETCH = 120;
 
 // What a signed-out visitor sees on an invite link: who sent it, by first
 // name and initials. Never a photo of them or of their training: a

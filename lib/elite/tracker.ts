@@ -930,16 +930,28 @@ export function mayViewAvatar(input: Parameters<typeof mayViewProfile>[0]): bool
 // ---- The profile's posts ----------------------------------------------------
 
 // The grid on a profile: that player's photo posts the viewer may see,
-// newest first. The feed's rules hold here too: a friend sees the last
-// seven days, a reported or removed post is gone.
-export const GRID_MAX = 30;
+// newest first. ALL TIME (Coach Yinka, Dec 5 2026: "when you click on
+// someone's profile you should also see their all time posts"): the feed
+// keeps its seven days, a profile does not. Who may see a post is the feed's
+// rule otherwise: a friend or a clubmate the post's audience reaches, never
+// a post you reported, never a removed one, never one dated after today.
+export const GRID_MAX = 90;
+
+export function mayViewProfilePhoto(post: PostRow, viewer: PhotoViewer, today: string): boolean {
+  if (!hasPhoto(post)) return false;
+  if (viewer.staff) return true;
+  if (post.profile_id === viewer.id) return true;
+  if (!reachesAsFriend(post, viewer) && !reachesAsClubmate(post, viewer)) return false;
+  if (viewer.reported.has(post.id)) return false;
+  return post.trained_on <= today;
+}
 // at: when it was posted (Nov 30 2026: "add dates and times to the training photos")
 export type GridPost = { id: string; day: string; at: string; minutes: number; kind: Kind; photoPath: string };
 export type GridPostView = Omit<GridPost, "photoPath"> & { photoUrl: string };
 
 export function profilePosts(rows: PostRow[], ownerId: string, viewer: PhotoViewer, today: string): GridPost[] {
   return rows
-    .filter((r) => r.profile_id === ownerId && mayViewPhoto(r, viewer, today))
+    .filter((r) => r.profile_id === ownerId && mayViewProfilePhoto(r, viewer, today))
     .sort((x, y) => y.created_at.localeCompare(x.created_at) || y.id.localeCompare(x.id))
     .slice(0, GRID_MAX)
     .map((r) => ({ id: r.id, day: r.trained_on, at: r.created_at, minutes: r.minutes, kind: r.kind, photoPath: r.photo_path as string }));

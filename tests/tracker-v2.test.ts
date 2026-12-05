@@ -140,40 +140,41 @@ describe("profile photos", () => {
     expect(code("components/elite/ProfilePhotoPicker.tsx")).not.toMatch(/Remove photo|removeMyPhoto/);
   });
 
-  it("a visitor who is not signed in never sees anyone's photo on the invite", () => {
+  it("the invite carries the club's photo or the friend's own profile photo (Dec 5 2026), never anyone else's", () => {
     const landing = code("components/elite/JoinLanding.tsx");
-    expect(landing).toContain("<FreeAvatar photo={null}");
+    expect(landing).toContain("<FreeAvatar photo={invite.photo} initials={invite.initials} size={34} />");
+    expect(landing).toContain("<Crest club={{ id: invite.clubId, name: invite.name }} size={34} />"); // no photo: the crest
     const server = code("lib/elite/tracker-server.ts");
     const invite = server.slice(server.indexOf("export async function inviteLandingFor("), server.indexOf("export async function auraLogsOf("));
-    expect(invite).not.toMatch(/avatar|photo|signPhotos/);
+    expect(invite).toContain("clubInvitePhoto(admin, row.id)");
+    expect(invite).toContain("avatarUrlsOf(admin, [id])");
   });
 });
 
 describe("the profile's grid", () => {
-  it("shows a friend's posts by the feed's rule: the last seven days, today's included (no lock)", () => {
+  it("shows a friend's posts ALL TIME (Dec 5 2026), today's included (no lock)", () => {
     const rows = [
       post(GARY, TODAY),
       post(GARY, "2026-11-17"),
-      post(GARY, "2026-11-01"), // older than the feed's seven days
+      post(GARY, "2026-11-01"), // older than the feed's seven days: still on the profile
       post(GARY, "2026-11-16", { removed_at: "2026-11-16T20:00:00Z" }),
       post(GARY, "2026-11-15", { photo_path: null }),
       post(STRANGER, "2026-11-18"),
     ];
-    expect(profilePosts(rows, GARY, viewer(), TODAY).map((p) => p.day)).toEqual([TODAY, "2026-11-17"]);
+    const days = profilePosts(rows, GARY, viewer(), TODAY).map((p) => p.day).sort().reverse();
+    expect(days).toEqual([TODAY, "2026-11-17", "2026-11-01"]);
     // each photo carries when it was posted, so the profile can say the date and time
-    expect(profilePosts(rows, GARY, viewer(), TODAY).map((p) => p.at)).toEqual([rows[0].created_at, rows[1].created_at]);
-    const open = profilePosts(rows, GARY, viewer({ unlocked: true }), TODAY);
-    expect(open.map((p) => p.day)).toEqual([TODAY, "2026-11-17"]);
+    expect(profilePosts(rows, GARY, viewer(), TODAY).every((p) => typeof p.at === "string")).toBe(true);
     // a post you reported is gone from it too
-    expect(profilePosts(rows, GARY, viewer({ unlocked: true, reported: new Set([rows[1].id]) }), TODAY)).toHaveLength(1);
+    expect(profilePosts(rows, GARY, viewer({ unlocked: true, reported: new Set([rows[1].id]) }), TODAY)).toHaveLength(2);
   });
 
-  it("a non-friend sees nothing; the player sees all their own; at most thirty", () => {
-    const rows = Array.from({ length: 40 }, () => post(ME, "2026-10-01"));
+  it("a non-friend sees nothing; the player sees all their own; at most ninety", () => {
+    const rows = Array.from({ length: 100 }, () => post(ME, "2026-10-01"));
     expect(profilePosts(rows, ME, viewer({ id: STRANGER, friendIds: new Set() }), TODAY)).toEqual([]);
     const mine = profilePosts(rows, ME, viewer(), TODAY);
     expect(mine).toHaveLength(GRID_MAX);
-    expect(GRID_MAX).toBe(30);
+    expect(GRID_MAX).toBe(90);
     // the stored path never leaves the server: the screen gets a signed address
     expect(code("components/elite/ProfileScreen.tsx")).not.toContain("photoPath");
   });

@@ -96,7 +96,7 @@ import {
   type PropsGiver,
 } from "./tracker";
 import { TYPED, countsOnBoards, type Proof } from "./training-clock";
-import { clubOwnPhotosFor, clubPhotosForCoach, endClubPhoto } from "./club-photo-server";
+import { clubInvitePhoto, clubOwnPhotosFor, clubPhotosForCoach, endClubPhoto } from "./club-photo-server";
 import {
   demoBlocked,
   DEMO_CLUB_ASK,
@@ -1827,34 +1827,36 @@ export async function profileFor(viewer: Viewer, targetId: string, today: string
 
 // How many of a player's newest posts a profile reads before the rules
 // decide which the viewer may see.
-const GRID_FETCH = 60;
+const GRID_FETCH = 120;
 
 // What a signed-out visitor sees on an invite link: who sent it, by first
 // name and initials. Never a photo of them or of their training: a
 // visitor is nobody's friend yet, and photos go to friends only.
 export type InviteLanding =
-  | { kind: "friend"; first: string; initials: string }
-  | { kind: "club"; name: string; letters: string; clubId: string };
+  | { kind: "friend"; first: string; initials: string; photo: string | null }
+  | { kind: "club"; name: string; letters: string; clubId: string; photo: string | null };
 
 export async function inviteLandingFor(ref: string | null, club: string | null): Promise<InviteLanding | null> {
   if (!isSupabaseConfigured()) {
-    if (club === DEMO_CLUB_ASK.code) return { kind: "club", name: "Saturday Pickup", letters: "SP", clubId: "demo-club-3" };
-    if (ref) return { kind: "friend", first: "Gary", initials: "GG" };
-    if (club) return { kind: "club", name: "Strive Elite 5v5: Team 7", letters: "T7", clubId: "demo-club-1" };
+    if (club === DEMO_CLUB_ASK.code) return { kind: "club", name: "Saturday Pickup", letters: "SP", clubId: "demo-club-3", photo: null };
+    if (ref) return { kind: "friend", first: "Gary", initials: "GG", photo: null };
+    if (club) return { kind: "club", name: "Strive Elite 5v5: Team 7", letters: "T7", clubId: "demo-club-1", photo: null };
     return null;
   }
   const admin = createServiceClient();
   if (!admin) return null;
   if (club) {
     const row = await clubByCode(admin, club);
-    if (row && !row.archived_at) return { kind: "club", name: row.name, letters: crestOf(row).letters, clubId: row.id };
+    // the club's own photo carries on its invite (Dec 5 2026, his word)
+    if (row && !row.archived_at) return { kind: "club", name: row.name, letters: crestOf(row).letters, clubId: row.id, photo: await clubInvitePhoto(admin, row.id).catch(() => null) };
   }
   if (ref) {
     const { data } = await admin.from("elite_trackers").select("profile_id").eq("referral_code", ref).maybeSingle();
     const id = (data as { profile_id: string } | null)?.profile_id;
     if (id) {
       const name = (await namesOf(admin, [id])).get(id) ?? "";
-      if (name) return { kind: "friend", first: firstNameOf(name), initials: initialsOf(name) };
+      // the player's own profile photo carries on the link they send (Dec 5 2026)
+      if (name) return { kind: "friend", first: firstNameOf(name), initials: initialsOf(name), photo: (await avatarUrlsOf(admin, [id]).catch(() => new Map<string, string>())).get(id) ?? null };
     }
   }
   return null;

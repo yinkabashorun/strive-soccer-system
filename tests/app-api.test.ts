@@ -48,7 +48,7 @@ const s = {
   weekTrained: true,
   // the training clock: what storing a finished clock answers
   clockSaved: { ok: true, id: "c1", minutes: 45, fresh: true } as Record<string, unknown>,
-  // the club photo: what storing one answers (club-photo-server.ts saveClubPhotoAs)
+  // the club photo: what storing one answers (club-photo-server.ts saveClubImageAs)
   photoSaved: "ok" as string,
 };
 
@@ -303,7 +303,7 @@ vi.mock("@/lib/elite/club-photo-actions", () => ({
   removeMyClubPhoto: call("removeMyClubPhoto"),
 }));
 vi.mock("@/lib/elite/club-photo-server", () => ({
-  saveClubPhotoAs: async (...args: unknown[]) => (s.calls.push({ fn: "saveClubPhotoAs", args }), s.photoSaved),
+  saveClubImageAs: async (...args: unknown[]) => (s.calls.push({ fn: "saveClubImageAs", args }), s.photoSaved),
 }));
 vi.mock("@/lib/elite/club-app-server", () => ({
   appClubsFor: call("appClubsFor"),
@@ -1474,9 +1474,9 @@ describe("clubs: bodies are checked first, and every write is the website's own 
 
     const ok = await send(jpeg());
     expect(await ok.json()).toEqual({ ok: true });
-    expect(s.calls.map((c) => c.fn)).toEqual(["saveClubPhotoAs"]);
-    const [who, club, stored] = s.calls[0].args as [string, string, Uint8Array];
-    expect([who, club]).toEqual(["u1", CLUB]);
+    expect(s.calls.map((c) => c.fn)).toEqual(["saveClubImageAs"]);
+    const [who, club, stored, slot] = s.calls[0].args as [string, string, Uint8Array, string];
+    expect([who, club, slot]).toEqual(["u1", CLUB, "logo"]);
     // where and when it was taken is gone before it is stored
     expect(Buffer.from(stored).includes(Buffer.from("Exif"))).toBe(false);
     expect(stored[0]).toBe(0xff);
@@ -1494,16 +1494,16 @@ describe("clubs: bodies are checked first, and every write is the website's own 
       expect(body.error).toMatch(/\s/); // a sentence for the player, never a code
     }
     resetRateLimits();
-    expect((await (await send(jpeg())).json()).error).toBe("The club photo wasn't saved. Check your connection and try again.");
+    expect((await (await send(jpeg())).json()).error).toBe("The club logo wasn't saved. Check your connection and try again.");
     s.photoSaved = "not_captain";
-    expect((await (await send(jpeg())).json()).error).toBe("Only the club's captain can change the club photo.");
+    expect((await (await send(jpeg())).json()).error).toBe("Only the club's captain can change the club's logo and backdrop.");
 
     // taking it off: the website's own action, with the club from the address
     s.calls.length = 0;
     expect((await go("freeClubPhoto", "DELETE", { club: OTHER }, "nope")).status).toBe(400);
     expect(s.calls).toEqual([]);
     expect(await (await go("freeClubPhoto", "DELETE", { club: OTHER }, CLUB)).json()).toEqual({ ok: true });
-    expect(s.calls.map((c) => [c.fn, ...c.args])).toEqual([["removeMyClubPhoto", CLUB]]);
+    expect(s.calls.map((c) => [c.fn, ...c.args])).toEqual([["removeMyClubPhoto", CLUB, "logo"]]);
   });
 
   it("the blocked list, and taking a block back", async () => {

@@ -289,18 +289,18 @@ describe("who an invite is from, before anything is sent", () => {
   const mine = { profile_id: "me", referral_code: "MYCD2345" } as never;
   const who = async (asked: { code: string; kind: "friend" | "club" | null }) => (await import("@/lib/elite/friend-add-server")).inviteFor(mine, asked);
 
-  it("a teammate is a first name and initials, as the website shows a visitor, and nothing more", async () => {
+  it("a teammate is a first name, initials and their own photo (Dec 5 2026), as the website shows a visitor, and nothing more", async () => {
     const res = await who({ code: "ABCD2345", kind: "friend" });
-    expect(res).toEqual({ ok: true, kind: "friend", code: "ABCD2345", first: "Kai", initials: "KM", body: "When Kai accepts, you see each other's training and the photos you post." });
-    expect(Object.keys(res).sort()).toEqual(["body", "code", "first", "initials", "kind", "ok"]);
+    expect(res).toMatchObject({ ok: true, kind: "friend", code: "ABCD2345", first: "Kai", initials: "KM", body: "When Kai accepts, you see each other's training and the photos you post." });
+    expect(Object.keys(res).sort()).toEqual(["body", "code", "first", "initials", "kind", "ok", "photo"]);
     const server = code("lib/elite/friend-add-server.ts");
     const fn = server.slice(server.indexOf("export async function inviteFor("));
     expect(fn).toContain("inviteLandingFor(asked.code, null)");
-    expect(fn).not.toMatch(/photo|avatar|username|full_name|shortName/i);
+    expect(fn).not.toMatch(/avatar|username|full_name|shortName/i);
   });
 
   it("a club is its name; a code with no word of whose it is tries the club first, as the door does", async () => {
-    expect(await who({ code: "WXYZ6789", kind: "club" })).toEqual({
+    expect(await who({ code: "WXYZ6789", kind: "club" })).toMatchObject({
       ok: true,
       kind: "club",
       code: "WXYZ6789",
@@ -315,7 +315,7 @@ describe("who an invite is from, before anything is sent", () => {
   it("your own code, a club that ended and a code nobody has are said plainly", async () => {
     expect(await who({ code: "MYCD2345", kind: "friend" })).toEqual({ ok: false, error: DOOR_OWN_CODE });
     s.clubs.WXYZ6789.archived_at = "2026-11-01T00:00:00Z";
-    expect(await who({ code: "WXYZ6789", kind: "club" })).toEqual({ ok: false, error: INVITE_NOT_ONE });
+    expect(await who({ code: "WXYZ6789", kind: "club" })).toMatchObject({ ok: false, error: INVITE_NOT_ONE });
     expect(await who({ code: "ZZZZ9999", kind: null })).toEqual({ ok: false, error: INVITE_NOT_ONE });
     // a teammate's code asked for as a club's is not looked up as a teammate's
     expect(await who({ code: "ABCD2345", kind: "club" })).toEqual({ ok: false, error: INVITE_NOT_ONE });
@@ -376,10 +376,11 @@ describe("a link never sends a request, and never moves anyone past a gate", () 
     expect(reader).toContain("api<AppInvite>(`${APP_API.freeCode}?code=");
     expect(reader).not.toMatch(/method: "POST"/);
     expect(api).toContain("export const sendInvite = (asked: AskedInvite) => enterCode(inviteAsTyped(asked));");
-    // one way on and one way out, and nobody is shown by a photo
+    // one way on and one way out; the club's or the friend's own photo
+    // carries (Dec 5 2026), else the crest or the initials
     expect(screen).toContain("label={INVITE_NOT_NOW}");
-    expect(screen).toContain("<Avatar initials={invite.initials} size={88} />");
-    expect(screen).not.toMatch(/uri=|photo/i);
+    expect(screen).toContain("<Avatar uri={invite.photo} initials={invite.initials} size={88} />");
+    expect(screen).toContain("photo={invite.photo} />");
   });
 
   it("a new player keeps the code: the door finds it already typed, and still has to tap", () => {

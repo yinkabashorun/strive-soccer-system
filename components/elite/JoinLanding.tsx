@@ -5,16 +5,32 @@ import { Crest, FreeAvatar } from "./FreeAvatar";
 import { WAITLIST_LANDING_LINE } from "@/lib/elite/waitlist";
 
 // Who sent the link, as much as a signed-out visitor may see: a friend's
-// first name and initials, or a club's name and crest. Never a photo of a
-// player, never anything about anyone else (lib/elite/tracker-server.ts
-// inviteLandingFor).
+// first name and own profile photo (initials without one), or a club's name
+// and its own photo (the crest without one; Coach Yinka, Dec 5 2026: the
+// photo carries in the invite). Nothing about anyone else
+// (lib/elite/tracker-server.ts inviteLandingFor).
 export type JoinInvite =
   | null
-  | { kind: "friend"; first: string; initials: string }
-  | { kind: "club"; name: string; letters: string; clubId: string };
+  | { kind: "friend"; first: string; initials: string; photo?: string | null }
+  | { kind: "club"; name: string; letters: string; clubId: string; photo?: string | null };
 
-// The photo behind the welcome: Strive's own, the same for every visitor.
+// The picture above the welcome: the launch lock screen graphic (Dec 4
+// 2026), the same for every visitor. It sits in its own space above the
+// words, never under them: it takes the room the words leave and shrinks to
+// fit, so a short screen (Instagram's browser) cannot put the words on it.
 export const JOIN_PHOTO = "/join/hero.jpg";
+export function JoinGraphic() {
+  return (
+    <div className="relative min-h-[240px] flex-1" aria-hidden>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={JOIN_PHOTO}
+        alt=""
+        className="absolute inset-0 h-full w-full object-contain object-bottom [mask-image:linear-gradient(90deg,transparent,#000_7%,#000_93%,transparent)]"
+      />
+    </div>
+  );
+}
 
 // Opening an invite (the mock, screen 9): the photo full screen, who
 // invited you, the wordmark, what the app is in one line, and one white
@@ -39,20 +55,18 @@ export function JoinLanding({
         ? `Join ${invite.first}`
         : "Join the club";
   return (
-    <div className="relative mx-auto min-h-[100svh] w-full max-w-md overflow-hidden">
-      <div className="absolute inset-0" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={JOIN_PHOTO} alt="" className="h-full w-full object-cover object-top" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.6)_0,rgba(0,0,0,0)_22%,rgba(0,0,0,0)_38%,rgba(0,0,0,.92)_66%,#000)]" />
-      </div>
-
+    <div className="mx-auto flex min-h-[100svh] w-full max-w-md flex-col overflow-hidden">
       {invite && (
-        <div className="absolute inset-x-[18px] top-[calc(60px+env(safe-area-inset-top))] z-[2] flex justify-center">
+        <div className="relative z-[2] flex justify-center px-[18px] pt-[calc(20px+env(safe-area-inset-top))]">
           <div className="flex max-w-full items-center gap-2.5 rounded-[30px] border border-white/15 bg-black/45 py-1.5 pl-1.5 pr-4 text-[14px] font-semibold backdrop-blur-md">
             {invite.kind === "friend" ? (
-              <FreeAvatar photo={null} initials={invite.initials} size={34} />
+              <FreeAvatar photo={invite.photo} initials={invite.initials} size={34} />
             ) : (
-              <Crest club={{ id: invite.clubId, name: invite.name }} size={34} />
+              invite.photo ? (
+                <FreeAvatar photo={invite.photo} initials={invite.letters} size={34} />
+              ) : (
+                <Crest club={{ id: invite.clubId, name: invite.name }} size={34} />
+              )
             )}
             <span className="truncate">
               {invite.kind === "friend" ? `${invite.first} invited you` : `Join ${invite.name}`}
@@ -61,7 +75,9 @@ export function JoinLanding({
         </div>
       )}
 
-      <div className="absolute inset-x-[22px] bottom-[calc(40px+env(safe-area-inset-bottom))] z-[2]">
+      <JoinGraphic />
+
+      <div className="relative z-[2] px-[22px] pb-[calc(40px+env(safe-area-inset-bottom))]">
         <p className="font-display text-[15px] font-black tracking-[3px] text-bone">
           STRIVE <span className="text-accent">SOCCER</span>
           {waitlist && <span className="ml-3 text-[13px] tracking-[2px] text-white/60">OPENING SOON</span>}

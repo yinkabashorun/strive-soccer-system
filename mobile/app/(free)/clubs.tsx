@@ -12,7 +12,7 @@ import { refreshClubs, useClubs } from "@/api/clubs";
 import { useMe } from "@/api/queries";
 import { ClubsTour } from "@/ClubsTour";
 import { Avatar, MyAvatar } from "@/Avatar";
-import { CrestGlow, Crest } from "@/Crest";
+import { Crest } from "@/Crest";
 import { PopIn, SplitBar, useCountIn } from "@/ClubMotion";
 import { CLUB_MOTION, crestRing, staggerMs } from "@/club-view";
 import { PAGE_TOP, Screen } from "@/Screen";
@@ -131,7 +131,9 @@ function ClubCard({ club, order, onPress }: { club: AppClubCard; order: number; 
   const counted = useCountIn(minutes ?? 0, { go: minutes !== undefined, still: reduce || minutes === undefined, delay: after });
   const week = minutes === undefined || counted === minutes ? club.weekTime : fmtDuration(counted);
   const who = club.today.map((f) => f.first).join(", ");
-  const picture = clubBackdrop(club.photo);
+  // the backdrop the captain set, else the card's own black (Dec 5 2026);
+  // the logo leads, in the crest
+  const picture = clubBackdrop(club.clubBackdrop);
   return (
     <Press
       onPress={onPress}
@@ -143,11 +145,9 @@ function ClubCard({ club, order, onPress }: { club: AppClubCard; order: number; 
           <Image source={{ uri: picture }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} cachePolicy="disk" />
           <Shade id={`club-${club.id}`} stops={CLUB_SHADE} />
         </>
-      ) : (
-        <CrestGlow club={club} />
-      )}
+      ) : null}
       <View style={styles.head}>
-        <Crest club={club} size={52} ring={crestRing(club.byCoach)} photo={clubCrestPhoto(club.clubPhoto)} />
+        <Crest club={club} size={68} ring={crestRing(club.byCoach)} photo={clubCrestPhoto(club.clubPhoto)} />
         <View style={{ flex: 1 }}>
           <Head size={24} numberOfLines={2}>
             {club.name}

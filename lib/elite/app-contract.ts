@@ -234,10 +234,11 @@ export function appProfilePath(id: string): string {
 export function appClubPath(id: string): string {
   return `${APP_API.freeClubs}/${encodeURIComponent(id)}`;
 }
-// The club's own photo (094): POST the file (the captain sets or changes
-// it), DELETE takes it off.
-export function appClubPhotoPath(id: string): string {
-  return `${appClubPath(id)}/photo`;
+// The club's own images: POST the file (the captain sets or changes it),
+// DELETE takes it off. The logo (094) by default, the backdrop (100) with
+// slot "backdrop".
+export function appClubPhotoPath(id: string, slot: "logo" | "backdrop" = "logo"): string {
+  return `${appClubPath(id)}/photo${slot === "backdrop" ? "?slot=backdrop" : ""}`;
 }
 // Clubs near you, for the club's captain.
 export function appClubNearPath(id: string): string {
@@ -468,13 +469,17 @@ export type AppClubCard = {
   // a club a coach made (the 5v5 teams, Strive's own): its crest wears the
   // gold ring on the tab, the way the coaches' club does in the film
   byCoach?: boolean;
-  // the newest training photo from the club this week that the viewer may
-  // see (the feed's own lock), behind the card; null when there is none
+  // was this week's newest training photo behind the card; always null
+  // since Dec 5 2026 (the backdrop is black, or clubBackdrop). Kept for the
+  // builds that still read it.
   photo: string | null;
-  // the club's own photo (094), set by its captain: a group photo, sent
-  // only to the club's members as a short signed link. It leads the card
-  // in place of `photo`. Not sent when the club has none.
+  // the club's logo (094), set by its captain, sent only to the club's
+  // members as a short signed link, drawn round in the crest. Not sent when
+  // the club has none.
   clubPhoto?: string;
+  // the club's backdrop (100), the same; behind the card. Not sent when the
+  // club has none (then the card is black).
+  clubBackdrop?: string;
   // the members who trained today, you first; nobody else is listed
   today: ClubFace[];
   // "Club training · Tue, Nov 24, 6:00 PM", or null
@@ -535,6 +540,10 @@ export type AppClubPage = {
   //   not sent    the server cannot keep one yet: the phone shows no
   //               "Club photo" row and nothing to report
   clubPhoto?: string | null;
+  // The club's backdrop (100), the same three ways: a link (it is behind the
+  // top of the page), null (black), not sent (the server cannot keep one
+  // yet: the captain is not offered one).
+  clubBackdrop?: string | null;
   // what the share sheet sends (the link and the code); null once ended
   share: { text: string; link: string; code: string } | null;
   // the captain's side; null for everyone else

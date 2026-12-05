@@ -5,7 +5,7 @@ import { SHEET_PARAM, shownInSheet } from "@/lib/elite/app-links";
 
 export const metadata = { title: "Privacy Policy · Strive Soccer" };
 
-const UPDATED = "December 3, 2026";
+const UPDATED = "December 5, 2026";
 const CONTACT_EMAIL = SUPPORT_EMAIL;
 
 export default function PrivacyPage({
@@ -78,8 +78,9 @@ export default function PrivacyPage({
                 for once when the account is set up. The photo is stored
                 privately, with where and when it was taken removed, and
                 shown only through our own server: to the player, to the
-                coaches, and in the free app to the friends the player
-                accepted. The username is checked against a list of words we
+                coaches, in the free app to the friends the player
+                accepted, and on the invite link the player sends, to anyone
+                who opens it. The username is checked against a list of words we
                 do not allow and can be changed at any time. A coach can
                 remove a photo; deleting the account deletes it.
               </li>
@@ -112,8 +113,9 @@ export default function PrivacyPage({
                 the teammates you tag as having trained with you, and, for a
                 Strive event, when you said you were in and the waiver you
                 accepted. A club&apos;s captain can add one photo of the
-                whole club. Only that club&apos;s members and our coaches
-                see it, a member can report it, and a coach can remove it.
+                club. That club&apos;s members, our coaches and anyone who
+                opens the club&apos;s invite link see it; a member can report
+                it, and a coach can remove it.
               </li>
               <li>
                 <strong className="text-bone">The waitlist:</strong> while

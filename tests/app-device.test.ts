@@ -729,7 +729,11 @@ describe("clubs", () => {
     const crest = at("src/Crest.tsx");
     expect(crest).toContain('from "@shared/tracker"');
     expect(crest).toContain("crestOf(club)");
-    expect(crest).not.toMatch(/<Image\b|uri:/);
+    // the drawn shield never loads a picture; the only picture a crest shows
+    // is the club's own photo its captain set (Dec 5 2026), passed in
+    const shield = crest.slice(crest.indexOf("function Shield("), crest.indexOf("export function CrestGlow"));
+    expect(shield).not.toMatch(/<Image\b|uri:/);
+    expect(crest).toContain("photo ? <ClubPhotoCircle uri={photo} size={size} /> : <Shield club={club} size={size} />");
     // two crests on one screen never share a colour by accident
     expect(crest).toContain("crest-${crestIndex(club.id)}");
   });

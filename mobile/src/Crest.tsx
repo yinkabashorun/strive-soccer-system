@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { crestIndex, crestOf } from "@shared/tracker";
 import type { CrestRing } from "./club-view";
@@ -15,8 +16,12 @@ import { color, font } from "./theme";
 // quiet dark ring for any other. The ring adds RING_ROOM to each side.
 export const RING_ROOM = 4;
 const RING_PLAIN = "#2c2c2c";
-export function Crest({ club, size, ring }: { club: { id: string; name: string }; size: number; ring?: CrestRing }) {
-  const crest = <Shield club={club} size={size} />;
+//
+// `photo` (Coach Yinka, Dec 5 2026: the club photo is the club's profile
+// picture, not its backdrop): the club's own photo, round, in place of the
+// shield. No photo, or none sent, and the shield is drawn as before.
+export function Crest({ club, size, ring, photo }: { club: { id: string; name: string }; size: number; ring?: CrestRing; photo?: string | null }) {
+  const crest = photo ? <ClubPhotoCircle uri={photo} size={size} /> : <Shield club={club} size={size} />;
   if (!ring) return crest;
   const outer = size + RING_ROOM * 2;
   return (
@@ -26,6 +31,14 @@ export function Crest({ club, size, ring }: { club: { id: string; name: string }
       importantForAccessibility="no-hide-descendants"
     >
       {crest}
+    </View>
+  );
+}
+
+function ClubPhotoCircle({ uri, size }: { uri: string; size: number }) {
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: "hidden", backgroundColor: color.fill2 }} accessible={false} importantForAccessibility="no-hide-descendants">
+      <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} cachePolicy="disk" />
     </View>
   );
 }

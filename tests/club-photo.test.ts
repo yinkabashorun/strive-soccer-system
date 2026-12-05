@@ -10,7 +10,8 @@ import {
   clubPhotoOffered,
   clubPhotoPath,
   clubPhotoReportText,
-  clubPicture,
+  clubBackdrop,
+  clubCrestPhoto,
   mayReportClubPhoto,
   maySeeClubPhoto,
   maySetClubPhoto,
@@ -223,9 +224,11 @@ describe("the file", () => {
       expect(CLUB_PHOTO_SHRINK[i].edge).toBeLessThan(CLUB_PHOTO_SHRINK[i - 1].edge);
       expect(CLUB_PHOTO_SHRINK[i].compress).toBeLessThanOrEqual(CLUB_PHOTO_SHRINK[i - 1].compress);
     }
-    // the phone never cuts it square (a team is wider than it is tall)
+    // it is the club's round profile picture, so the phone cuts it square
+    // (Coach Yinka, Dec 5 2026), like a profile photo
     const phone = code("mobile/src/club-photo.ts");
-    expect(phone).not.toMatch(/allowsEditing|aspect:/);
+    expect(phone).toContain("allowsEditing: true, aspect: [1, 1]");
+    expect(phone).toContain('openCamera({ facing: "back", square: true })');
     expect(phone).toContain("fitWithin(photo.width, photo.height, step.edge)");
   });
 });
@@ -253,11 +256,12 @@ describe("who may do what", () => {
     expect(maySeeClubPhoto({ member: false, staff: true })).toBe(true);
     expect(maySeeClubPhoto({ member: false, staff: false })).toBe(false);
   });
-  it("the club photo leads, then this week's training photo, then nothing", () => {
-    expect(clubPicture("own", "training")).toBe("own");
-    expect(clubPicture(null, "training")).toBe("training");
-    expect(clubPicture(undefined, "training")).toBe("training");
-    expect(clubPicture(null, null)).toBeNull();
+  it("the club photo is the crest; the backdrop is this week's training photo", () => {
+    expect(clubCrestPhoto("own")).toBe("own");
+    expect(clubCrestPhoto(null)).toBeNull();
+    expect(clubCrestPhoto(undefined)).toBeNull();
+    expect(clubBackdrop("training")).toBe("training");
+    expect(clubBackdrop(null)).toBeNull();
     expect(clubPhotoOffered({ clubPhoto: null })).toBe(true);
     expect(clubPhotoOffered({ clubPhoto: "x" })).toBe(true);
     expect(clubPhotoOffered({})).toBe(false); // a server that cannot keep one yet
@@ -673,14 +677,17 @@ describe("the two native screens", () => {
   const manage = read("mobile/app/club/[id]/manage.tsx");
   const phone = read("mobile/src/club-photo.ts");
 
-  it("the Clubs tab and the club page lead with the club photo only when there is one", () => {
-    expect(tab).toContain("const picture = clubPicture(club.clubPhoto, club.photo);");
+  it("the club photo is the round crest on the Clubs tab and the club page, never the backdrop", () => {
+    expect(tab).toContain("const picture = clubBackdrop(club.photo);");
+    expect(tab).toContain("photo={clubCrestPhoto(club.clubPhoto)}");
+    expect(page).toContain("photo={clubCrestPhoto(c.clubPhoto)}");
+    expect(tab).not.toContain("clubBackdrop(club.clubPhoto");
     expect(tab).toMatch(/\{picture \? \(\s*<>\s*<Image source=\{\{ uri: picture \}\}/);
     expect(tab).toContain("<CrestGlow club={club} />"); // a club with no picture: its colour, as before
-    expect(page).toContain('const heroPhoto = clubPicture(c?.clubPhoto, open && open.state === "open" ? open.photoUrl : null);');
+    expect(page).toContain('const heroPhoto = clubBackdrop(open && open.state === "open" ? open.photoUrl : null);');
     expect(page).toContain("<CrestGlow club={c} />");
     // the crest and the name are drawn either way
-    expect(page).toContain("<Crest club={c} size={74} ring={crestRing(c.byCoach)} />");
+    expect(page).toContain("<Crest club={c} size={74} ring={crestRing(c.byCoach)} photo={clubCrestPhoto(c.clubPhoto)} />");
   });
 
   it("a member who is not the captain can report it, from the club page's menu", () => {
@@ -753,7 +760,7 @@ describe("the words", () => {
   const lines: string[] = Object.values(CLUB_PHOTO_WORDS);
   it("are the owner's: short, plain, and they name the club photo", () => {
     expect(CLUB_PHOTO_WORDS.row).toBe("Club photo");
-    expect(CLUB_PHOTO_WORDS.title).toBe("A photo of the whole club");
+    expect(CLUB_PHOTO_WORDS.title).toBe("Your club's profile picture");
     expect(CLUB_PHOTO_WORDS.take).toBe("Take a photo");
     expect(CLUB_PHOTO_WORDS.choose).toBe("Choose from photos");
     expect(CLUB_PHOTO_WORDS.remove).toBe("Remove the club photo");

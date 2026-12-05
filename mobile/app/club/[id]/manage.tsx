@@ -318,7 +318,9 @@ export default function Manage() {
         {clubPhotoOffered(c) && !c.ended ? (
           <Card style={{ padding: 0, marginTop: 12, overflow: "hidden" }}>
             {shownPhoto ? (
-              <Image source={{ uri: shownPhoto }} style={styles.clubPhoto} contentFit="cover" transition={200} accessibilityLabel={`The club photo of ${c.name}`} />
+              <View style={styles.clubPhotoWrap}>
+                <Image source={{ uri: shownPhoto }} style={styles.clubPhoto} contentFit="cover" transition={200} accessibilityLabel={`The club photo of ${c.name}`} />
+              </View>
             ) : null}
             <SettingRow
               label={CLUB_PHOTO_WORDS.row}
@@ -480,7 +482,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 const styles = StyleSheet.create({
   ask: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, minHeight: 64 },
   // a team is wider than it is tall
-  clubPhoto: { width: "100%", aspectRatio: 16 / 9, backgroundColor: color.fill2 },
+  clubPhotoWrap: { alignItems: "center", paddingTop: 18, paddingBottom: 4 },
+  clubPhoto: { width: 96, height: 96, borderRadius: 48, backgroundColor: color.fill2 },
   answers: { flexDirection: "row", gap: 6, marginTop: 10 },
   answer: { minHeight: 44, paddingHorizontal: 14, justifyContent: "center", borderRadius: 14 },
   answerMain: { backgroundColor: color.bone, paddingHorizontal: 18 },

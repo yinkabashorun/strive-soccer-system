@@ -1,10 +1,10 @@
 // THE CLUB PHOTO (Coach Yinka, Nov 27 2026: club pictures in the app, yes;
 // "for the club photos you need to use a group photo"). Migration 094.
 //
-// One photo a club: a photo of the whole club. Its captain sets it,
-// changes it or takes it off. It leads the club's card on the Clubs tab
-// and the club's page, in place of this week's newest training photo or
-// the crest's colour. A club with no photo looks exactly as it did before.
+// One photo a club: its profile picture. Its captain sets it,
+// changes it or takes it off. It is drawn round in the club's crest on the
+// Clubs tab and the club's page (Dec 5 2026, his word; it was the backdrop
+// before). A club with no photo keeps its shield and colours.
 //
 // The rules, all in this file so the server, the website and the phone
 // read the same ones ("@shared/club-photo"):
@@ -59,12 +59,16 @@ export function ownsClubPhotoPath(path: unknown, clubId: string): path is string
 
 // ---- Where it shows ------------------------------------------------------------
 
-// The picture a club leads with, on its card and at the top of its page:
-// the club's own photo when it has one, otherwise this week's newest
-// training photo the viewer may see, otherwise none (the crest's colour).
-// A club with no photo of its own is drawn exactly as it was before.
-export function clubPicture(own: string | null | undefined, training: string | null | undefined): string | null {
-  return own || training || null;
+// The club's backdrop and its crest (Coach Yinka, Dec 5 2026: "the club
+// photo shows in the backdrop instead of as the pfp"): the club photo is
+// the club's profile picture, drawn round in the crest; the backdrop of its
+// card and its page is this week's newest training photo the viewer may
+// see, otherwise none (the crest's colour).
+export function clubBackdrop(training: string | null | undefined): string | null {
+  return training || null;
+}
+export function clubCrestPhoto(own: string | null | undefined): string | null {
+  return own || null;
 }
 
 // Can a club photo be kept at all? The server sends the field (a link or
@@ -100,11 +104,11 @@ export function mayReportClubPhoto(input: { captainId: string | null; memberIds:
 export const CLUB_PHOTO_WORDS = {
   // the captain's row on Manage
   row: "Club photo",
-  rowNone: "Add a photo of the whole club.",
+  rowNone: "Add your club's profile picture.",
   rowSet: "Change the club photo, or take it off.",
   saving: "Saving the club photo.",
   // the picker
-  title: "A photo of the whole club",
+  title: "Your club's profile picture",
   line: "Only the players in your club see the club photo. A coach can take it down.",
   take: "Take a photo",
   choose: "Choose from photos",

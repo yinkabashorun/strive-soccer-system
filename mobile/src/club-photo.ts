@@ -10,7 +10,7 @@ import { base64ToBytes, oneFileForm } from "@shared/upload-body";
 import { api, ApiError } from "./api/client";
 import { FIXTURES } from "./config";
 
-// The club photo (lib/elite/club-photo.ts): a photo of the whole club that
+// The club photo (lib/elite/club-photo.ts): the club's profile picture that
 // its captain sets, changes or takes off, and that a member can report.
 // Every rule is the server's (who is the captain, who is sent the photo,
 // the size, where and when it was taken removed); this file picks the
@@ -19,20 +19,21 @@ import { FIXTURES } from "./config";
 export type ClubPhotoPick = { photo: { uri: string; width: number; height: number } } | { off: true } | { failed: string } | null;
 
 // One photo, from the camera or from the phone's photos (the library is
-// allowed here: a club photo is not proof of training). The whole photo is
-// kept, not a square cut of it, so a team stays in the frame. The camera
+// allowed here: a club photo is not proof of training). It is the club's
+// profile picture, drawn round, so it is cut square like a profile photo:
+// the camera's centred square, the library's own square crop. The camera
 // opens only once the phone has said yes to it.
 export async function pickClubPhoto(camera: boolean): Promise<ClubPhotoPick> {
   try {
     let res: ImagePicker.ImagePickerResult;
     // the simulator has no camera: its own photos stand in, there only
     if (!camera || FIXTURES) {
-      res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.9 });
+      res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.9, allowsEditing: true, aspect: [1, 1] });
     } else {
       const asked = await ImagePicker.requestCameraPermissionsAsync();
       if (!asked.granted) return { off: true };
       // the app's own camera (src/in-app-camera.ts)
-      const got = await openCamera({ facing: "back" });
+      const got = await openCamera({ facing: "back", square: true });
       return got ? { photo: got.shot } : null;
     }
     const a = res.canceled ? null : res.assets[0];

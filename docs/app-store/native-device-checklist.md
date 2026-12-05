@@ -612,7 +612,7 @@ and every club looks as it did. Two free accounts in one club: the captain
 on the first phone, a member on the second.
 
 1. **The captain adds it.** The club's page, Manage, "Club photo": the
-   phone's own sheet reads "A photo of the whole club" with Take a photo and
+   phone's own sheet reads "Your club's profile picture" with Take a photo and
    Choose from photos. Pick each once. The camera box is asked the first
    time and names the club photo; a no shows the line with Open Settings,
    and Choose from photos still works. The camera or the photos come up

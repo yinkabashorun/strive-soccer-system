@@ -1,31 +1,30 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><style>
-body{width:1080px;height:1350px;position:relative;background:radial-gradient(90% 60% at 70% 45%,#1e1a10,#060606 70%)}
-.top{position:absolute;left:64px;top:64px;display:flex;align-items:center;gap:16px}
-.top img{width:64px;height:64px;border-radius:15px}
-.top span{font-family:Inter;font-weight:600;font-size:22px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
-.h{position:absolute;left:64px;top:150px;font-family:Oswald;font-size:104px;line-height:1.02;text-transform:uppercase}
-.steps{position:absolute;left:64px;top:545px;width:500px}
-.st{display:flex;gap:20px;align-items:flex-start;margin-bottom:34px}
-.st b{flex:none;width:58px;height:58px;border-radius:50%;background:var(--gold);color:#060606;font-family:Oswald;font-size:32px;display:flex;align-items:center;justify-content:center}
-.st div{font-family:Inter;font-weight:600;font-size:28px;line-height:1.25;white-space:nowrap}
-.st div small{display:block;font-weight:500;font-size:22px;color:#a8a8a8;margin-top:4px}
-.ph{position:absolute;width:270px;border-radius:44px;border:7px solid #1a1a1a;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+body{width:1080px;height:1350px;position:relative;background:#060606}
+.hero{position:absolute;left:0;top:0;width:1080px;height:760px;background:url(team-photo.jpg) center 35%/cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,6,.6) 0,rgba(6,6,6,.05) 22%,rgba(6,6,6,.45) 58%,rgba(6,6,6,.85) 78%,#060606 100%)}
+.top{position:absolute;left:60px;top:56px;display:flex;align-items:center;gap:14px;z-index:2}
+.top img{width:58px;height:58px;border-radius:14px}
+.top span{font-family:Inter;font-weight:600;font-size:21px;letter-spacing:.2em;color:#fff;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.h{position:absolute;left:60px;top:470px;font-family:Oswald;font-size:100px;line-height:.98;text-transform:uppercase;z-index:2;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.ph{position:absolute;right:56px;top:640px;width:330px;border-radius:48px;border:8px solid #1c1c1c;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.85),0 0 0 1px #333;z-index:3;height:520px}
 .ph img{width:100%;display:block}
-.post{position:absolute;border-radius:28px;overflow:hidden;border:5px solid #1a1a1a;box-shadow:0 30px 80px rgba(0,0,0,.7)}.post img{width:100%;display:block}.p1{right:300px;top:800px;transform:rotate(-7deg);width:300px;z-index:3}
-.p2{right:50px;top:400px;transform:rotate(5deg);z-index:2}
-.cta{position:absolute;left:64px;right:64px;bottom:64px;display:flex;align-items:center;justify-content:space-between;background:#f3eedf;border-radius:28px;padding:28px 36px;color:#060606}
+.steps{position:absolute;left:60px;top:760px;width:560px}
+.st{display:flex;gap:18px;align-items:center;margin-bottom:26px}
+.st b{flex:none;width:52px;height:52px;border-radius:50%;background:var(--gold);color:#060606;font-family:Oswald;font-size:28px;display:flex;align-items:center;justify-content:center}
+.st div{font-family:Inter;font-weight:600;font-size:30px;line-height:1.2}
+.cta{position:absolute;left:60px;right:60px;bottom:56px;display:flex;align-items:center;justify-content:space-between;background:var(--gold);border-radius:26px;padding:26px 34px;color:#060606}
 .cta .a{font-family:Oswald;font-size:46px;text-transform:uppercase;line-height:1}
-.cta .b{font-family:Inter;font-weight:600;font-size:22px;color:#444;margin-top:8px}
-.cta .g{background:#060606;color:#fff;font-family:Oswald;font-size:34px;padding:14px 34px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.cta .b{font-family:Inter;font-weight:600;font-size:21px;margin-top:6px}
+.cta .g{background:#060606;color:#fff;font-family:Oswald;font-size:32px;padding:14px 32px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
 </style></head><body>
-<div class="top"><img src="../../../mobile/assets/icon.png"><span>Strive Soccer · Live now</span></div>
-<div class="h">Get your<br>whole team<br><span class="metal">on it.</span></div>
+<div class="hero"></div>
+<div class="top"><img src="../../../mobile/assets/icon.png"><span>Strive Soccer is live</span></div>
+<div class="h">Get your whole<br>team <span class="metal">on it.</span></div>
+<div class="ph"><img src="club-shot.png"></div>
 <div class="steps">
-<div class="st"><b>1</b><div>Download Strive Soccer<small>Free on the App Store</small></div></div>
-<div class="st"><b>2</b><div>Tap Clubs, start your club<small>You're the captain</small></div></div>
-<div class="st"><b>3</b><div>Send the code to your team<small>See who really puts in work</small></div></div>
+<div class="st"><b>1</b><div>Download Strive Soccer</div></div>
+<div class="st"><b>2</b><div>Start your club</div></div>
+<div class="st"><b>3</b><div>Send your team the code</div></div>
 </div>
-<div class="post p1"><img src="post-crop.jpg"></div>
-<div class="ph p2"><img src="club-shot.png"></div>
-<div class="cta"><div><div class="a">Search "Strive Soccer"</div><div class="b">On the App Store · Link in bio</div></div><div class="g">Get it free</div></div>
+<div class="cta"><div><div class="a">Free on the App Store</div><div class="b">Link in bio</div></div><div class="g">Get it</div></div>
 </body></html>

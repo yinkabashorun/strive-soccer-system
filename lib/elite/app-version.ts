@@ -74,7 +74,7 @@ export const UPDATE_NO_LINK = "Open TestFlight or the App Store on this phone an
 
 // /join, for a teammate who taps an invite on an iPhone
 // (components/elite/GetTheApp.tsx).
-export const GET_APP_TITLE = "Strive Soccer is an iPhone app";
+export const GET_APP_TITLE = "The fastest growing soccer app";
 // Since Dec 1 the app asks for no code at sign-up, so the page says where
 // the code is typed: a friend's on Friends ("Got a code from a friend?",
 // lib/elite/free-door.ts), a club's on Clubs ("Have a club code?").

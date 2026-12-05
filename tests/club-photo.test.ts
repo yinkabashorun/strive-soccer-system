@@ -6,6 +6,8 @@ import {
   CLUB_PHOTO_EDGE,
   CLUB_PHOTO_MAX_BYTES,
   CLUB_PHOTO_SHRINK,
+  CLUB_BACKDROP_WORDS,
+  CLUB_EDIT_WORDS,
   CLUB_PHOTO_WORDS,
   clubPhotoOffered,
   clubPhotoPath,
@@ -15,6 +17,7 @@ import {
   mayReportClubPhoto,
   maySeeClubPhoto,
   maySetClubPhoto,
+  ownsClubImagePath,
   ownsClubPhotoPath,
 } from "@/lib/elite/club-photo";
 
@@ -84,9 +87,11 @@ function memory(seed: Seed = {}) {
   const log = { uploaded: [] as string[], removed: [] as string[], signed: [] as string[] };
 
   function from(table: string) {
-    const st = { op: "select" as "select" | "update" | "upsert", cols: "", filters: [] as ((r: Row) => boolean)[], patch: {} as Row, row: {} as Row, keys: [] as string[] };
+    const st = { op: "select" as "select" | "update" | "upsert", cols: "", filters: [] as ((r: Row) => boolean)[], patch: {} as Row, rows: [] as Row[], keys: [] as string[] };
     const run = (): { data: Row[] | null; error: unknown; count?: number } => {
-      const touchesPhoto = table === "elite_club_photo_reports" || (table === "elite_tracker_clubs" && (st.cols.includes("photo_path") || "photo_path" in st.patch));
+      const touchesPhoto =
+        table === "elite_club_photo_reports" ||
+        (table === "elite_tracker_clubs" && (st.cols.includes("photo_path") || st.cols.includes("backdrop_path") || "photo_path" in st.patch || "backdrop_path" in st.patch));
       if (seed.notApplied && touchesPhoto) return { data: null, error: NO_COLUMN };
       const rows = tables[table].filter((r) => st.filters.every((f) => f(r)));
       if (st.op === "select") return { data: rows.map((r) => ({ ...r })), error: null, count: rows.length };
@@ -95,8 +100,10 @@ function memory(seed: Seed = {}) {
         for (const r of rows) Object.assign(r, st.patch);
         return { data: rows.map((r) => ({ ...r })), error: null };
       }
-      const clash = tables[table].some((r) => st.keys.every((k) => r[k] === st.row[k]));
-      if (!clash) tables[table].push({ resolved_at: null, resolved_by: null, action: null, created_at: new Date().toISOString(), ...st.row });
+      for (const row of st.rows) {
+        const clash = tables[table].some((r) => st.keys.every((k) => r[k] === row[k]));
+        if (!clash) tables[table].push({ resolved_at: null, resolved_by: null, action: null, created_at: new Date().toISOString(), ...row });
+      }
       return { data: null, error: null };
     };
     const q = {
@@ -109,9 +116,9 @@ function memory(seed: Seed = {}) {
         st.patch = patch;
         return q;
       },
-      upsert(row: Row, opts: { onConflict: string }) {
+      upsert(row: Row | Row[], opts: { onConflict: string }) {
         st.op = "upsert";
-        st.row = row;
+        st.rows = Array.isArray(row) ? row : [row];
         st.keys = opts.onConflict.split(",");
         return q;
       },
@@ -224,11 +231,13 @@ describe("the file", () => {
       expect(CLUB_PHOTO_SHRINK[i].edge).toBeLessThan(CLUB_PHOTO_SHRINK[i - 1].edge);
       expect(CLUB_PHOTO_SHRINK[i].compress).toBeLessThanOrEqual(CLUB_PHOTO_SHRINK[i - 1].compress);
     }
-    // it is the club's round profile picture, so the phone cuts it square
-    // (Coach Yinka, Dec 5 2026), like a profile photo
+    // the logo is the club's round profile picture, so the phone cuts it
+    // square (Coach Yinka, Dec 5 2026), like a profile photo; the backdrop
+    // (100) is cropped wide
     const phone = code("mobile/src/club-photo.ts");
-    expect(phone).toContain("allowsEditing: true, aspect: [1, 1]");
-    expect(phone).toContain('openCamera({ facing: "back", square: true })');
+    expect(phone).toContain('const square = slot === "logo";');
+    expect(phone).toContain("allowsEditing: true, aspect: square ? [1, 1] : [16, 9]");
+    expect(phone).toContain('openCamera({ facing: "back", square })');
     expect(phone).toContain("fitWithin(photo.width, photo.height, step.edge)");
   });
 });
@@ -330,9 +339,12 @@ describe("who is sent the photo", () => {
   it("the app's club readers hand the photo only through that check, and other clubs keep the crest", () => {
     const server = code("lib/elite/club-app-server.ts");
     // the card and the page: the viewer's own id from the session, the clubs from myClubsFor
-    expect(server).toContain("clubOwnPhotosFor(admin, viewer.profile.id, clubs.map((c) => c.id))");
+    expect(server).toContain("clubOwnPhotosFor(admin, viewer.profile.id, ids)");
+    expect(server).toContain('clubOwnImagesFor(admin, viewer.profile.id, ids, "backdrop")');
     expect(server).toContain("clubOwnPhotosFor(admin, viewer.profile.id, [clubId])");
+    expect(server).toContain('clubOwnImagesFor(admin, viewer.profile.id, [clubId], "backdrop")');
     expect(server).toContain("...(own.available ? { clubPhoto: own.urls.get(clubId) ?? null } : {})");
+    expect(server).toContain("...(backdrop.available ? { clubBackdrop: backdrop.urls.get(clubId) ?? null } : {})");
     // clubs near you: a crest, a name, a record and a count, never a photo
     const near = server.slice(server.indexOf("export async function appClubNearFor"), server.indexOf("// ---- Games out of the app"));
     expect(near).not.toMatch(/photo/i);
@@ -437,6 +449,42 @@ describe("the captain sets, changes and removes it", () => {
     expect(db.files.size).toBe(0);
   });
 
+  it("the backdrop (100) is its own image: set, changed and removed without touching the logo", async () => {
+    const db = withPhoto();
+    const { saveClubImageAs, clubOwnImagesFor } = await import("@/lib/elite/club-photo-server");
+    expect(await saveClubImageAs(CAPTAIN, CLUB, JPEG, "backdrop")).toBe("ok");
+    const first = db.club(CLUB).backdrop_path as string;
+    expect(ownsClubImagePath(first, CLUB, "backdrop")).toBe(true);
+    expect(ownsClubImagePath(first, CLUB, "logo")).toBe(false);
+    expect(db.club(CLUB).photo_path).toBe(OLD);
+    // members are sent it; a stranger is not
+    expect((await clubOwnImagesFor(adminOf(db), MEMBER, [CLUB], "backdrop")).urls.has(CLUB)).toBe(true);
+    expect((await clubOwnImagesFor(adminOf(db), STRANGER, [CLUB], "backdrop")).urls.has(CLUB)).toBe(false);
+    // a new one replaces it and the old file goes
+    expect(await saveClubImageAs(CAPTAIN, CLUB, JPEG, "backdrop")).toBe("ok");
+    expect(db.club(CLUB).backdrop_path).not.toBe(first);
+    expect(db.files.has(first)).toBe(false);
+    // only the captain
+    expect(await saveClubImageAs(MEMBER, CLUB, JPEG, "backdrop")).toBe("not_captain");
+    // the captain takes the backdrop off; the logo stays
+    const { removeMyClubPhoto } = await import("@/lib/elite/club-photo-actions");
+    as(CAPTAIN);
+    expect(await removeMyClubPhoto(CLUB, "backdrop")).toEqual({ ok: true });
+    expect(db.club(CLUB).backdrop_path).toBeNull();
+    expect(db.club(CLUB).photo_path).toBe(OLD);
+    expect(db.files.has(OLD)).toBe(true);
+  });
+
+  it("a coach's Remove and a club ending take both images down", async () => {
+    const db = withPhoto();
+    const { saveClubImageAs, endClubPhoto } = await import("@/lib/elite/club-photo-server");
+    expect(await saveClubImageAs(CAPTAIN, CLUB, JPEG, "backdrop")).toBe("ok");
+    await endClubPhoto(adminOf(db), CLUB);
+    expect(db.club(CLUB).photo_path).toBeNull();
+    expect(db.club(CLUB).backdrop_path).toBeNull();
+    expect(db.files.size).toBe(0);
+  });
+
   it("nobody signed in, or an account with no free app, does nothing", async () => {
     const db = withPhoto();
     const { removeMyClubPhoto, reportClubPhoto } = await import("@/lib/elite/club-photo-actions");
@@ -533,19 +581,21 @@ describe("a member reports it, a coach removes it", () => {
   it("a coach is never given a way to set a club's photo", () => {
     const actions = read("lib/elite/club-photo-actions.ts");
     const coachSide = actions.slice(actions.indexOf("// ---- Coach side"));
-    expect(coachSide).not.toMatch(/saveClubPhotoAs|upload\(/);
-    // the one writer of a photo is held to the captain in the write itself
+    expect(coachSide).not.toMatch(/saveClubPhotoAs|saveClubImageAs|upload\(/);
+    // the one writer of a club image is held to the captain in the write itself
     const save = code("lib/elite/club-photo-server.ts");
-    expect(save).toMatch(/\.update\(\{ photo_path: path \}\)\s*\.eq\("id", clubId\)\s*\.eq\("captain_id", profileId\)\s*\.is\("archived_at", null\)/);
+    expect(save).toMatch(/\.update\(\{ \[CLUB_IMAGE_COLUMN\[slot\]\]: path \}\)\s*\.eq\("id", clubId\)\s*\.eq\("captain_id", profileId\)\s*\.is\("archived_at", null\)/);
     expect(code("components/elite/ClubPhotoReports.tsx")).not.toMatch(/type="file"|saveClubPhoto/);
   });
 
   it("the coach queue shows the club, the photo, Remove the photo and No action", () => {
     const queue = read("components/elite/ClubPhotoReports.tsx");
-    expect(queue).toContain("Reported club photos");
+    expect(queue).toContain("Reported club pictures");
     expect(queue).toContain("{r.name}");
     expect(queue).toContain("removeClubPhoto(r.club_id)");
-    expect(queue).toContain("Remove the photo");
+    expect(queue).toContain("Remove the pictures");
+    // the logo and the backdrop (100) are reported together
+    expect(queue).toContain("r.backdropUrl");
     expect(queue).toContain("dismissClubPhotoReports(r.club_id)");
     expect(queue).toContain("No action");
     const page = read("app/(coach)/coach/free/page.tsx");
@@ -554,7 +604,7 @@ describe("a member reports it, a coach removes it", () => {
     const overview = code("lib/elite/tracker-coach.ts");
     // only open reports, and only while the photo is still up
     expect(overview).toMatch(/\.from\("elite_club_photo_reports"\)\s*\.select\("club_id, reporter_id, created_at"\)\s*\.is\("resolved_at", null\)/);
-    expect(overview).toContain(".filter(([id]) => clubPhotoUrl.has(id))");
+    expect(overview).toContain(".filter(([id]) => clubPhotoUrl.has(id) || clubBackdropUrl.has(id))");
     expect(overview).toContain("clubPhotosForCoach(admin,");
   });
 });
@@ -627,12 +677,15 @@ describe("the app's photo route", () => {
     expect(route).toContain('access: "free_app"');
     expect(route).toContain("cleanJpeg(new Uint8Array(await file.arrayBuffer()))");
     expect(route).toContain("file.size > CLUB_PHOTO_MAX_BYTES");
-    expect(route).toContain("saveClubPhotoAs(viewer.profile.id, id, photo)");
+    // the logo by default, the backdrop (100) with ?slot=backdrop
+    expect(route).toContain('const slot = clubImageSlot(new URL(r.url).searchParams.get("slot"));');
+    expect(route).toContain("saveClubImageAs(viewer.profile.id, id, photo, slot)");
+    expect(route).toContain('removeMyClubPhoto(id, clubImageSlot(new URL(r.url).searchParams.get("slot")))');
     expect(route).toContain("rateLimit(`club-photo:${viewer.profile.id}`");
     // nothing but the file is read from the form
     expect(route.match(/form\.get\(/g)).toEqual(["form.get("]);
     expect(route).toContain('form.get("photo")');
-    expect(route).toContain("removeMyClubPhoto(id)");
+    expect(route).toContain("removeMyClubPhoto(id, ");
   });
   it("the report is the club route's, through the club photo's own action", () => {
     const club = read("app/api/app/free/clubs/[id]/route.ts");
@@ -677,36 +730,53 @@ describe("the two native screens", () => {
   const manage = read("mobile/app/club/[id]/manage.tsx");
   const phone = read("mobile/src/club-photo.ts");
 
-  it("the club photo is the round crest on the Clubs tab and the club page, never the backdrop", () => {
-    expect(tab).toContain("const picture = clubBackdrop(club.photo);");
+  it("the logo is the round crest; behind it is the captain's backdrop or black, never a training photo (Dec 5 2026)", () => {
+    expect(tab).toContain("const picture = clubBackdrop(club.clubBackdrop);");
     expect(tab).toContain("photo={clubCrestPhoto(club.clubPhoto)}");
     expect(page).toContain("photo={clubCrestPhoto(c.clubPhoto)}");
-    expect(tab).not.toContain("clubBackdrop(club.clubPhoto");
+    expect(tab).not.toMatch(/clubBackdrop\(club\.(clubPhoto|photo)\)/);
     expect(tab).toMatch(/\{picture \? \(\s*<>\s*<Image source=\{\{ uri: picture \}\}/);
-    expect(tab).toContain("<CrestGlow club={club} />"); // a club with no picture: its colour, as before
-    expect(page).toContain('const heroPhoto = clubBackdrop(open && open.state === "open" ? open.photoUrl : null);');
-    expect(page).toContain("<CrestGlow club={c} />");
-    // the crest and the name are drawn either way
-    expect(page).toContain("<Crest club={c} size={74} ring={crestRing(c.byCoach)} photo={clubCrestPhoto(c.clubPhoto)} />");
+    expect(page).toContain("const heroPhoto = clubBackdrop(c?.clubBackdrop);");
+    // no picture: black, never the crest's colour or a teammate's photo
+    expect(tab).not.toContain("CrestGlow");
+    expect(page).not.toContain("CrestGlow");
+    expect(page).not.toMatch(/heroPhoto = [^;]*photoUrl/);
+    // the logo leads the page, big and centred, the name under it
+    expect(page).toContain("<Crest club={c} size={LOGO} ring={crestRing(c.byCoach)} photo={clubCrestPhoto(c.clubPhoto)} />");
+    // the server sends no training photo for the card's backdrop
+    expect(code("lib/elite/club-app-server.ts")).toContain("photo: null,");
+  });
+
+  it("the captain opens Edit club from the club's page and from Manage", () => {
+    expect(page).toMatch(/c\.captain && !c\.ended \? \([\s\S]{0,120}label=\{CLUB_EDIT_WORDS\.button\}/);
+    expect(page).toContain("router.push(`/club/${c.id}/edit` as Href)");
+    expect(manage).toContain("router.push(`/club/${c.id}/edit` as Href)");
+    // the pictures are changed in Edit club only
+    expect(manage).not.toMatch(/pickClubPhoto|saveClubPhoto|removeClubPhoto/);
   });
 
   it("a member who is not the captain can report it, from the club page's menu", () => {
-    expect(page).toContain("...(page.clubPhoto && !page.captain");
+    expect(page).toContain("...((page.clubPhoto || page.clubBackdrop) && !page.captain");
     expect(page).toContain("label: CLUB_PHOTO_WORDS.report,");
     expect(page).toContain("reportClubPhoto(page.id)");
     expect(phone).toContain('body: { do: "report_photo" }');
   });
 
-  it("the captain's Manage has one row, Club photo, only where a photo can be kept", () => {
-    expect(manage.match(/label=\{CLUB_PHOTO_WORDS\.row\}/g)).toHaveLength(1);
-    expect(manage).toContain("{clubPhotoOffered(c) && !c.ended ? (");
-    expect(manage).toContain("title: CLUB_PHOTO_WORDS.title,");
-    expect(manage).toContain("message: CLUB_PHOTO_WORDS.line,");
-    expect(manage).toContain("label: CLUB_PHOTO_WORDS.take,");
-    expect(manage).toContain("label: CLUB_PHOTO_WORDS.choose,");
+  it("Edit club: the logo, the backdrop (only where one can be kept) and the name, for the captain only", () => {
+    const edit = read("mobile/app/club/[id]/edit.tsx");
+    expect(edit).toContain("const notCaptain = Boolean(c && (!c.captain || c.ended));");
+    expect(edit).toContain("{clubPhotoOffered(c) ? (");
+    expect(edit).toContain("{clubBackdropOffered(c) ? (");
+    expect(edit).toContain("title: words.title,");
+    expect(edit).toContain("message: words.line,");
+    expect(edit).toContain("label: CLUB_PHOTO_WORDS.take,");
+    expect(edit).toContain("label: CLUB_PHOTO_WORDS.choose,");
     // Remove only while there is one, asked once more, and marked as the one that takes something away
-    expect(manage).toMatch(/\.\.\.\(c\.clubPhoto\s*\? \[\s*\{\s*label: CLUB_PHOTO_WORDS\.remove,\s*destructive: true,/);
-    expect(manage).toContain("removeClubPhoto(c.id)");
+    expect(edit).toMatch(/\.\.\.\(has\(slot\)\s*\? \[\s*\{\s*label: words\.remove,\s*destructive: true,/);
+    expect(edit).toContain("removeClubPhoto(c.id, slot)");
+    expect(edit).toContain("saveClubPhoto(c!.id, got.photo, slot)");
+    expect(edit).toContain("renameClub(c.id, typed)");
+    expect(read("mobile/app/_layout.tsx")).toContain('<Stack.Screen name="club/[id]/edit" />');
   });
 
   it("the photo is sent as plain bytes, the camera is asked first, and only a still photo is picked", () => {
@@ -757,15 +827,18 @@ describe("the website", () => {
 });
 
 describe("the words", () => {
-  const lines: string[] = Object.values(CLUB_PHOTO_WORDS);
+  const lines: string[] = [...Object.values(CLUB_PHOTO_WORDS), ...Object.values(CLUB_BACKDROP_WORDS), ...Object.values(CLUB_EDIT_WORDS)];
   it("are the owner's: short, plain, and they name the club photo", () => {
-    expect(CLUB_PHOTO_WORDS.row).toBe("Club photo");
-    expect(CLUB_PHOTO_WORDS.title).toBe("Your club's profile picture");
+    expect(CLUB_PHOTO_WORDS.row).toBe("Club logo");
+    expect(CLUB_PHOTO_WORDS.title).toBe("Your club's logo");
     expect(CLUB_PHOTO_WORDS.take).toBe("Take a photo");
     expect(CLUB_PHOTO_WORDS.choose).toBe("Choose from photos");
-    expect(CLUB_PHOTO_WORDS.remove).toBe("Remove the club photo");
-    expect(CLUB_PHOTO_WORDS.report).toBe("Report the club photo");
-    expect(CLUB_PHOTO_WORDS.line).toBe("Only the players in your club see the club photo. A coach can take it down.");
+    expect(CLUB_PHOTO_WORDS.remove).toBe("Remove the club logo");
+    expect(CLUB_PHOTO_WORDS.report).toBe("Report the club's pictures");
+    expect(CLUB_PHOTO_WORDS.line).toBe("Only the players in your club see the club logo. A coach can take it down.");
+    expect(CLUB_BACKDROP_WORDS.row).toBe("Backdrop");
+    expect(CLUB_BACKDROP_WORDS.add).toBe("Add a backdrop");
+    expect(CLUB_EDIT_WORDS.button).toBe("Edit club");
     for (const l of lines) expect(l.length, l).toBeLessThanOrEqual(130);
   });
   it("never use a dash, an exclamation mark, an emoji, they / them / their, or a word for a machine", () => {

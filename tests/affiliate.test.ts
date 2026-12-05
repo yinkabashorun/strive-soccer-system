@@ -334,3 +334,13 @@ describe("the affiliate link goes straight to the App Store", () => {
     expect(affiliateStoreRedirect("Mozilla/5.0 (iPhone)", null)).toBeNull();
   });
 });
+
+import { alreadyThere } from "@/lib/elite/firstpromoter";
+describe("FirstPromoter, a partner already there", () => {
+  it("a taken email is already in, a closed account is not", () => {
+    expect(alreadyThere(400, '{"errors":{"email":["has already been taken"]}}')).toBe(true);
+    expect(alreadyThere(422, "Email is taken")).toBe(true);
+    expect(alreadyThere(400, "At the moment we can not accept new sign ups. Please contact us!")).toBe(false);
+    expect(alreadyThere(500, "already")).toBe(false);
+  });
+});

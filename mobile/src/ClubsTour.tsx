@@ -18,7 +18,10 @@ import {
   TOUR_RIVAL,
   tourAheadLine,
   tourChampsNotice,
+  tourMvp,
+  TOUR_MVP,
 } from "@shared/clubs-tour";
+import Svg, { Path } from "react-native-svg";
 import { CHAMPS_MARK } from "@shared/club-matchup-words";
 import { fmtDuration } from "@shared/time-trained";
 import { FIXTURES } from "@/config";
@@ -90,6 +93,8 @@ export function ClubsTour({
           <ClubScene play={play} still={still} small={small} />
         ) : card.key === "matchup" ? (
           <MatchupScene play={play} still={still} small={small} />
+        ) : card.key === "mvp" ? (
+          <MvpScene play={play} still={still} small={small} />
         ) : (
           <ChampsScene play={play} still={still} small={small} />
         );
@@ -273,7 +278,97 @@ function Side({
   );
 }
 
-// THREE: Sunday night, the notification drops in, the app's own words;
+// THREE: the club's MVP of the week, Coach Gary. His photo rises in a gold
+// ring, the crown drops onto it, his week counts up, and the app's own line
+// names him.
+function MvpScene({
+  play,
+  still,
+  small,
+}: {
+  play: boolean;
+  still: boolean;
+  small: boolean;
+}) {
+  const t = useSceneTime(play, still, 2400);
+  // the notice's own words, read aloud; the card draws the time big
+  const words = tourMvp();
+  const week = countAt(t, TOUR_MVP.weekMinutes, 900, 1100);
+  const crown = useSharedValue(still ? 1 : 0);
+  useEffect(() => {
+    if (still || !play) return;
+    crown.value = 0;
+    crown.value = withDelay(
+      600,
+      withTiming(1, { duration: 480, easing: Easing.out(Easing.back(1.8)) }),
+    );
+  }, [play, still, crown]);
+  const crownStyle = useAnimatedStyle(() => ({
+    opacity: crown.value,
+    transform: [
+      { translateY: -36 * (1 - crown.value) },
+      { rotate: `${-14 * (1 - crown.value)}deg` },
+    ],
+  }));
+  const face = small ? 64 : 96;
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${words.title}. ${words.body}`}
+      style={[tourStyles.sceneFill, styles.center, small ? styles.tight : null]}
+    >
+      <Label
+        size={12}
+        style={[tourStyles.tracked, { color: color.gold }]}
+      >
+        MVP OF THE WEEK
+      </Label>
+      <View style={{ marginTop: small ? 18 : 30, alignItems: "center" }}>
+        <Animated.View style={[styles.crown, crownStyle]}>
+          <CrownMark size={small ? 30 : 42} />
+        </Animated.View>
+        <Pop at={120} t={t} still={still}>
+          <View style={styles.mvpRing}>
+            <CoachFace who="gary" size={face} />
+          </View>
+        </Pop>
+      </View>
+      <Head size={small ? 22 : 28} style={{ marginTop: small ? 8 : 12 }}>
+        {TOUR_MVP.first}
+      </Head>
+      <Label dim size={13}>
+        {TOUR_CLUB.name}
+      </Label>
+      <Head
+        size={small ? 20 : 24}
+        style={{ marginTop: small ? 6 : 10, color: color.gold }}
+      >
+        {fmtDuration(week)}
+      </Head>
+      {small ? null : (
+        <Label dim size={11} style={[tourStyles.tracked, { marginTop: 2, textAlign: "center" }]}>
+          LAST WEEK. MOST IN THE CLUB.
+        </Label>
+      )}
+    </View>
+  );
+}
+
+function CrownMark({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={size * 0.75} viewBox="0 0 40 30">
+      <Path
+        d="M3 9 L11 17 L20 3 L29 17 L37 9 L34 27 L6 27 Z"
+        fill={color.gold}
+        stroke={metal.mid}
+        strokeWidth={1.5}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+// FOUR: Sunday night, the notification drops in, the app's own words;
 // then the club wears the gold.
 function ChampsScene({
   play,
@@ -409,6 +504,13 @@ const styles = StyleSheet.create({
   },
   icon: { width: 36, height: 36, borderRadius: 9 },
   bannerTop: { flexDirection: "row", justifyContent: "space-between" },
+  crown: { position: "absolute", top: -26, zIndex: 2 },
+  mvpRing: {
+    padding: 4,
+    borderRadius: 999,
+    borderWidth: 2,
+    borderColor: color.gold,
+  },
   champCrest: {
     padding: 8,
     borderRadius: 60,

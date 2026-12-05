@@ -17,7 +17,7 @@ import { isStep, nextStepId, quizStepIds, stepPosition } from "@/quiz-steps";
 import { JOIN_STEPS, isJoinStep } from "@/join-draft";
 import { FREE_STEPS } from "@shared/free-intake";
 import { UPGRADE_CARD_PLACES, trainCover } from "@shared/upgrade-card";
-import { CLUBS_TOUR, clubsTourDue, TOUR_CLUB, TOUR_MATCHUP, TOUR_RIVAL, tourAheadLine, tourChampsNotice } from "@shared/clubs-tour";
+import { CLUBS_TOUR, clubsTourDue, TOUR_CLUB, TOUR_MATCHUP, TOUR_RIVAL, tourAheadLine, tourChampsNotice, tourMvp, clubMvpLine } from "@shared/clubs-tour";
 import { clubChampsNotice } from "@shared/notices";
 import { CLUB_CAP } from "@shared/tracker";
 import { clockFace, FREE_TOUR, TOUR_ACCEPTED, TOUR_BOARD, TOUR_FRIENDS, tourBoard, tourDue, tourPassed } from "@shared/free-tour";
@@ -647,7 +647,7 @@ describe("the first-run tour", () => {
 
 describe("the first look at Clubs", () => {
   it("is three cards: start your club, win the week, champs of the week", () => {
-    expect(CLUBS_TOUR.map((c) => c.key)).toEqual(["club", "matchup", "champs"]);
+    expect(CLUBS_TOUR.map((c) => c.key)).toEqual(["club", "matchup", "mvp", "champs"]);
     expect(CLUBS_TOUR[0].line).toContain(`Up to ${CLUB_CAP} players.`);
   });
 
@@ -663,6 +663,12 @@ describe("the first look at Clubs", () => {
     const real = clubChampsNotice({ club: TOUR_CLUB.name, clubId: TOUR_CLUB.id, other: TOUR_RIVAL.name, gap: TOUR_MATCHUP.youTo - TOUR_MATCHUP.themTo, weekMonday: "2026-11-30" });
     expect(tourChampsNotice()).toEqual({ title: real.title, body: real.body });
     expect(tourChampsNotice().title).toBe("RENEGADOS FC IS STRIVE CHAMPS OF THE WEEK");
+  });
+
+  it("names Coach Gary as the club's MVP of the week", () => {
+    expect(tourMvp()).toEqual({ title: "Gary is Renegados FC's MVP of the week", body: "6h 10m last week. Most in the club." });
+    expect(clubMvpLine({ first: "Kai", club: "Sunday Pickup", minutes: 45 }).body).toBe("45m last week. Most in the club.");
+    expect(clubMvpLine({ first: "Kai", club: "Sunday Pickup", minutes: 120 }).body).toBe("2h last week. Most in the club.");
   });
 
   it("shows once per account on this phone", () => {

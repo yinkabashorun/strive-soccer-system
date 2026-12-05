@@ -10,7 +10,7 @@
 import { clubChampsNotice } from "./notices";
 import { CLUB_CAP } from "./tracker";
 
-export type ClubsTourCard = { key: "club" | "matchup" | "champs"; title: string; line: string; extra: null };
+export type ClubsTourCard = { key: "club" | "matchup" | "mvp" | "champs"; title: string; line: string; extra: null };
 
 export const CLUBS_TOUR: readonly ClubsTourCard[] = [
   {
@@ -23,6 +23,12 @@ export const CLUBS_TOUR: readonly ClubsTourCard[] = [
     key: "matchup",
     title: "Win the week.",
     line: "Every Monday your club gets matched with another club. More training per player by Sunday night wins.",
+    extra: null,
+  },
+  {
+    key: "mvp",
+    title: "Be the club's MVP.",
+    line: "Most training in your club that week gets the crown. Everyone in the club sees it.",
     extra: null,
   },
   {
@@ -47,6 +53,22 @@ export function tourAheadLine(you: number, them: number): string {
   if (gap === 0) return "It's tied.";
   const who = you > them ? TOUR_CLUB.name : TOUR_RIVAL.name;
   return `${who} is up ${gap} ${gap === 1 ? "minute" : "minutes"} per player.`;
+}
+
+// The club's MVP of the week, the tour's example: Coach Gary (Coach Yinka,
+// Dec 5 2026: "Use coach Gary as the MVP"). The words come from clubMvpLine,
+// which the club MVP notice will use when it is built.
+export const TOUR_MVP = { first: "Gary", weekMinutes: 370 } as const;
+
+export function clubMvpLine(i: { first: string; club: string; minutes: number }): { title: string; body: string } {
+  const h = Math.floor(i.minutes / 60);
+  const m = i.minutes % 60;
+  const time = h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
+  return { title: `${i.first} is ${i.club}'s MVP of the week`, body: `${time} last week. Most in the club.` };
+}
+
+export function tourMvp(): { title: string; body: string } {
+  return clubMvpLine({ first: TOUR_MVP.first, club: TOUR_CLUB.name, minutes: TOUR_MVP.weekMinutes });
 }
 
 // The champs notification, exactly as the app sends it.

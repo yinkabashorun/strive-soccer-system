@@ -91,3 +91,35 @@ export async function addCodeToAccount(rawEmail: string, rawCode: string): Promi
   revalidatePath("/coach/affiliates");
   return { ok: true, line: `${possessive(res.view.name)} code is on ${email}.` };
 }
+
+// Puts every partner with an email into FirstPromoter, which emails each
+// one to set up how they get paid. For partners made while FirstPromoter
+// refused new promoters (Dec 4 2026). A partner already there is left as
+// is (FirstPromoter refuses a second promoter on one email); safe to tap
+// again. One at a time, so FirstPromoter is never hit all at once.
+export async function sendFirstPromoterInvites(): Promise<
+  { ok: true; added: number; already: number; failed: string[] } | { ok: false; error: string }
+> {
+  const viewer = await requireCoach();
+  if (!viewer) return { ok: false, error: "unauthorized" };
+  const admin = createServiceClient();
+  if (!admin) return { ok: false, error: "That didn't go through. Try again." };
+  const { data, error } = await admin
+    .from("elite_affiliates")
+    .select("code, name, email")
+    .eq("active", true)
+    .not("email", "is", null)
+    .order("created_at", { ascending: true });
+  if (error) return { ok: false, error: "That didn't go through. Try again." };
+  let added = 0;
+  let already = 0;
+  const failed: string[] = [];
+  for (const a of (data ?? []) as { code: string; name: string; email: string }[]) {
+    const fp = await addPromoter({ email: a.email, name: a.name, code: a.code }).catch(() => ({ done: "failed" as const }));
+    if (fp.done === "added" || fp.done === "added_no_code") added++;
+    else if (fp.done === "exists") already++;
+    else if (fp.done === "off") return { ok: false, error: "FirstPromoter is not switched on (its two keys in Vercel)." };
+    else failed.push(a.code);
+  }
+  return { ok: true, added, already, failed };
+}

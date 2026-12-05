@@ -1634,14 +1634,17 @@ describe("the two feeds and who sees a post", () => {
 describe("the quieter invite", () => {
   const open = buildSquad({ trained: [{ id: "a", name: "Diego R." }], joined: [], passes: [], runningUntil: null });
   it("with one or two friends the squad card is one row: how many teammates are left", () => {
-    expect(squadRow(open, 1)).toBe("Get 4 more friends in 5 days");
-    expect(squadRow(open, 2)).toBe("Get 4 more friends in 5 days");
-    const two = buildSquad({ trained: [{ id: "a", name: "Diego R." }, { id: "b", name: "Nico A." }], joined: [], passes: [], runningUntil: null });
-    expect(squadRow(two, 1)).toBe("Get 3 more friends in 5 days");
-    // a round is running: the deadline rides in the row (Dec 1 2026)
-    const now = new Date("2026-12-01T12:00:00Z").getTime();
-    const clocked = buildSquad({ trained: [{ id: "a", name: "Diego R." }], joined: [], passes: [], runningUntil: null, endsAt: "2026-12-03T16:00:00Z", endsWords: "x" });
-    expect(squadRow(clocked, 1, now)).toBe("Get 4 more friends · 2 days 4 hours left");
+    // no round running: the whole level is still to get
+    const idle = buildSquad({ trained: [], joined: [], passes: [], runningUntil: null });
+    expect(squadRow(idle, 1)).toBe("Get 5 more friends in 24 hours");
+    expect(squadRow(idle, 2)).toBe("Get 5 more friends in 24 hours");
+    // a round is running: what is left and the deadline ride in the row
+    const now = new Date("2026-12-05T12:00:00Z").getTime();
+    const two = buildSquad({ trained: [{ id: "a", name: "Diego R." }, { id: "b", name: "Nico A." }], joined: [], passes: [], runningUntil: null, endsAt: "2026-12-05T19:00:00Z", endsWords: "x" });
+    expect(squadRow(two, 1, now)).toBe("Get 3 more friends · 7 hours left");
+    // level 2: the row counts toward ten, not the five places on the card
+    const lv2 = buildSquad({ trained: [{ id: "a", name: "Diego R." }], joined: [], passes: [], runningUntil: null, level: { level: 2, need: 10, months: 2 }, endsAt: "2026-12-05T19:00:00Z", endsWords: "x" });
+    expect(squadRow(lv2, 1, now)).toBe("Get 9 more friends · 7 hours left");
     // no friends yet, or three or more: the full card, not the row
     expect(squadRow(open, 0)).toBeNull();
     expect(squadRow(open, 3)).toBeNull();

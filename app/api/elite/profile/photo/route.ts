@@ -4,6 +4,7 @@ import { getViewer } from "@/lib/elite/session";
 import { isSupabaseConfigured } from "@/lib/elite/supabase/server";
 import { rateLimit } from "@/lib/rate-limit";
 import { trackerFor } from "@/lib/elite/tracker-server";
+import { countTeammate } from "@/lib/elite/squad-pass-server";
 import { readProfilePhoto, saveProfilePhoto } from "@/lib/elite/account-profile-server";
 import { writeDemoState } from "@/lib/elite/tracker-demo";
 import { AVATAR_MAX_BYTES, AVATAR_MESSAGE, cleanJpeg } from "@/lib/elite/tracker";
@@ -80,6 +81,9 @@ export async function POST(req: Request) {
   if (!(await saveProfilePhoto(viewer.profile.id, photo))) {
     return no("Your photo wasn't saved. Check your connection and try again.", 502);
   }
+  // A friend brought by a link counts the moment their photo is in (Dec 5
+  // 2026: "invite 5 friends to sign up"). Once, ever; never holds the photo.
+  await countTeammate(viewer.profile.id).catch(() => undefined);
   // Every screen that shows it, and the gate that asked for it.
   revalidatePath("/", "layout");
   return NextResponse.json({ ok: true });

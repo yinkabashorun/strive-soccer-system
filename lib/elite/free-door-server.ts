@@ -25,6 +25,7 @@ import { confirmFriend } from "./tracker-actions";
 import { askToJoinByCode } from "./club-app-server";
 import { markQuizLater, type StoredIntake } from "./free-intake-server";
 import { requestSentLine } from "./tracker";
+import { countTeammate } from "./squad-pass-server";
 import { DOOR_NOT_A_CODE, DOOR_NO_MATCH, DOOR_OWN_CODE, doorCodeFrom, referralOpen, type DoorAnswer } from "./free-door";
 
 const OFFLINE = "We could not reach the server. Try again in a minute.";
@@ -91,6 +92,9 @@ export async function enterDoorCode(input: {
       .eq("profile_id", me)
       .is("referred_by", null)
       .then(() => undefined, () => undefined);
+    // a friend whose photo is already in counts the moment the code names
+    // who brought them (squad-pass-server.ts countTeammate)
+    await countTeammate(me).catch(() => undefined);
   }
   // The quiz waits (090). Only where the quiz can be stored at all, and
   // only for a player who has not answered it.

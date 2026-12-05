@@ -13,7 +13,7 @@ import { openHome } from "@/go-home";
 // door's own code screen, the same route and the same refusals. A friend's
 // code sends that friend a request and, inside the window, names them as
 // who brought this player in, so the friend counts toward the earned month
-// once this player posts a timed training (squad-pass.ts).
+// once this player has a profile photo (squad-pass.ts).
 //
 // "Not now" goes back. Nothing is sent until "Use my code" is tapped.
 export default function EnterCode() {

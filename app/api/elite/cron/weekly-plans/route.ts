@@ -71,8 +71,8 @@ export async function GET(req: Request) {
   // Earned months of Strive Pro whose time is up are closed (086): the
   // account is a free account again, nothing of its own is lost.
   await endDuePasses().catch(() => ({ ended: 0 }));
-  // A player whose 5 days are running short of five friends hears it, at
-  // most twice a round (097; nothing is sent until that is applied).
+  // A player whose 24 hours are running short of the level's friends hears
+  // it once, 3 hours out (097; nothing is sent until that is applied).
   await remindSquadRounds().catch(() => ({ sent: 0 }));
 
   // The weekly club matchup: its own step, run last, never throwing. Then

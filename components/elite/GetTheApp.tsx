@@ -6,6 +6,7 @@ import { Crest, FreeAvatar } from "./FreeAvatar";
 import { JOIN_PHOTO, type JoinInvite } from "./JoinLanding";
 import {
   GET_APP_BODY,
+  GET_APP_BODY_CLUB,
   GET_APP_BODY_NO_CODE,
   GET_APP_BUTTON,
   GET_APP_CODE_LABEL,
@@ -70,7 +71,7 @@ export function GetTheApp({
           STRIVE <span className="text-accent">SOCCER</span>
         </p>
         <h1 className="mt-3 font-display text-[40px] font-black uppercase leading-[0.92] tracking-[-0.5px]">{GET_APP_TITLE}</h1>
-        <p className="mt-3.5 text-[16px] leading-[1.4] text-white/80">{code ? GET_APP_BODY : GET_APP_BODY_NO_CODE}</p>
+        <p className="mt-3.5 text-[16px] leading-[1.4] text-white/80">{!code ? GET_APP_BODY_NO_CODE : invite?.kind === "club" ? GET_APP_BODY_CLUB : GET_APP_BODY}</p>
 
         {code && (
           <button

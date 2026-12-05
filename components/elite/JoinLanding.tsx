@@ -14,7 +14,7 @@ export type JoinInvite =
   | { kind: "club"; name: string; letters: string; clubId: string };
 
 // The photo behind the welcome: Strive's own, the same for every visitor.
-export const JOIN_PHOTO = "/free-demo/post-gary-1.jpg";
+export const JOIN_PHOTO = "/join/hero.jpg";
 
 // Opening an invite (the mock, screen 9): the photo full screen, who
 // invited you, the wordmark, what the app is in one line, and one white

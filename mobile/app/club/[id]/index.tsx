@@ -14,7 +14,7 @@ import Animated, {
 } from "react-native-reanimated";
 import type { AppClubPage, AppClubTile, ClubMemberRow } from "@shared/app-contract";
 import { STAR_LABEL, firstNameOf } from "@shared/tracker";
-import { CLUB_PHOTO_WORDS, clubPicture } from "@shared/club-photo";
+import { CLUB_PHOTO_WORDS, clubBackdrop, clubCrestPhoto } from "@shared/club-photo";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { leaveClub, refreshClubs, reportClub, useClub } from "@/api/clubs";
 import { blockPlayer, refreshFree } from "@/api/free";
@@ -78,10 +78,10 @@ export default function Club() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const club = useClub(id);
   const c = club.data;
-  // the club's picture: its own photo when it has one (lib/elite/club-photo.ts),
-  // otherwise this week's newest training photo the viewer may see
+  // the backdrop is this week's newest training photo the viewer may see; the
+  // club's own photo is its crest (lib/elite/club-photo.ts)
   const open = c?.photos.find((t) => t.state === "open");
-  const heroPhoto = clubPicture(c?.clubPhoto, open && open.state === "open" ? open.photoUrl : null);
+  const heroPhoto = clubBackdrop(open && open.state === "open" ? open.photoUrl : null);
   const heroH = heroPhoto ? HERO_TALL : HERO_PLAIN;
   const weeks = recordShort(c?.matchup?.recordLine);
   const [refreshing, setRefreshing] = useState(false);
@@ -277,7 +277,7 @@ export default function Club() {
             <View style={styles.heroIn}>
               <View style={styles.nameRow}>
                 <PopIn from={CLUB_MOTION.crestFrom} delay={300} ms={420}>
-                  <Crest club={c} size={74} ring={crestRing(c.byCoach)} />
+                  <Crest club={c} size={74} ring={crestRing(c.byCoach)} photo={clubCrestPhoto(c.clubPhoto)} />
                 </PopIn>
                 <Rise delay={400} style={{ flex: 1 }}>
                   <Head size={34} numberOfLines={2}>

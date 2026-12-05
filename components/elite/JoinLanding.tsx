@@ -14,7 +14,7 @@ export type JoinInvite =
   | { kind: "club"; name: string; letters: string; clubId: string };
 
 // The photo behind the welcome: Strive's own, the same for every visitor.
-export const JOIN_PHOTO = "/free-demo/post-gary-1.jpg";
+export const JOIN_PHOTO = "/join/hero.jpg";
 
 // Opening an invite (the mock, screen 9): the photo full screen, who
 // invited you, the wordmark, what the app is in one line, and one white
@@ -42,7 +42,7 @@ export function JoinLanding({
     <div className="relative mx-auto min-h-[100svh] w-full max-w-md overflow-hidden">
       <div className="absolute inset-0" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={JOIN_PHOTO} alt="" className="h-full w-full object-cover object-[50%_20%]" />
+        <img src={JOIN_PHOTO} alt="" className="h-full w-full object-cover object-top" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.6)_0,rgba(0,0,0,0)_22%,rgba(0,0,0,0)_38%,rgba(0,0,0,.92)_66%,#000)]" />
       </div>
 

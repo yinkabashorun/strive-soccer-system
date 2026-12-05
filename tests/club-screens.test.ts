@@ -141,7 +141,7 @@ describe("the film's pieces, where the film put them", () => {
     const locked = tile.slice(tile.indexOf('tile.state === "locked"'), tile.indexOf("return (", tile.indexOf("</Press>")));
     expect(locked).not.toMatch(/photoUrl|<Image\b/);
     // the picture at the top is only ever an open photo or the club's own
-    expect(page).toContain('const heroPhoto = clubPicture(c?.clubPhoto, open && open.state === "open" ? open.photoUrl : null);');
+    expect(page).toContain('const heroPhoto = clubBackdrop(open && open.state === "open" ? open.photoUrl : null);');
   });
 });
 

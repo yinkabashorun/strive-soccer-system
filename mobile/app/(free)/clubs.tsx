@@ -5,7 +5,7 @@ import { Image } from "expo-image";
 import { useRouter, type Href } from "expo-router";
 import type { AppClubCard } from "@shared/app-contract";
 import { CLUB_CAP_MESSAGE, CLUBS_PER_PLAYER } from "@shared/tracker";
-import { clubPicture } from "@shared/club-photo";
+import { clubBackdrop, clubCrestPhoto } from "@shared/club-photo";
 import { fmtDuration } from "@shared/time-trained";
 import { OFFLINE_MESSAGE } from "@/api/client";
 import { refreshClubs, useClubs } from "@/api/clubs";
@@ -131,7 +131,7 @@ function ClubCard({ club, order, onPress }: { club: AppClubCard; order: number; 
   const counted = useCountIn(minutes ?? 0, { go: minutes !== undefined, still: reduce || minutes === undefined, delay: after });
   const week = minutes === undefined || counted === minutes ? club.weekTime : fmtDuration(counted);
   const who = club.today.map((f) => f.first).join(", ");
-  const picture = clubPicture(club.clubPhoto, club.photo);
+  const picture = clubBackdrop(club.photo);
   return (
     <Press
       onPress={onPress}
@@ -147,7 +147,7 @@ function ClubCard({ club, order, onPress }: { club: AppClubCard; order: number; 
         <CrestGlow club={club} />
       )}
       <View style={styles.head}>
-        <Crest club={club} size={52} ring={crestRing(club.byCoach)} />
+        <Crest club={club} size={52} ring={crestRing(club.byCoach)} photo={clubCrestPhoto(club.clubPhoto)} />
         <View style={{ flex: 1 }}>
           <Head size={24} numberOfLines={2}>
             {club.name}

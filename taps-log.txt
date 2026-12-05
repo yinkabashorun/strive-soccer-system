@@ -1,0 +1,25 @@
+
+Waiting for flows to complete...
+[Passed] 04-check-in-keyboard (1m 4s)
+[Passed] 11-inbox (1m 34s)
+[Passed] 20-clubs-tour (1m 1s)
+[Passed] 12-one-app (4m 39s)
+[Failed] 07-free-funnel (1m 44s) (Assertion is false: "Create my account" is visible)
+[Passed] 14-share-week (1m 13s)
+[Passed] 10-first-days-and-squad (1m 56s)
+[Passed] 18-session-card (3m 8s)
+[Passed] 16-confirm-email (1m 35s)
+[Passed] 08-week-and-earned (1m 10s)
+[Passed] 17-find-friends (2m 12s)
+[Passed] 16-week-recap (58s)
+[Passed] 09-clubs (2m 2s)
+[Passed] 02-username-and-photo (53s)
+[Passed] 15-door (57s)
+[Passed] 06-courses (1m 9s)
+[Passed] 01-sign-in-keyboard (34s)
+[Passed] 05-quiz (53s)
+[Passed] 03-session (3m 27s)
+[Passed] 13-profile (2m 13s)
+
+1/20 Flow Failed
+

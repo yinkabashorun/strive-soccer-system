@@ -28,6 +28,13 @@ appId: com.strivesoccer.elite
 - takeScreenshot: t71-clubs-tour-matchup
 - tapOn: "Next"
 - extendedWaitUntil:
+    visible: "Be the club's MVP."
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: t71b-clubs-tour-mvp
+- tapOn: "Next"
+- extendedWaitUntil:
     visible: "Be champs of the week."
     timeout: 10000
 - waitForAnimationToEnd:

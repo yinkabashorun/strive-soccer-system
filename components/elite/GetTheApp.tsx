@@ -48,7 +48,7 @@ export function GetTheApp({
       <div className="absolute inset-0" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={JOIN_PHOTO} alt="" className="h-full w-full object-cover object-top" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.6)_0,rgba(0,0,0,0)_22%,rgba(0,0,0,0)_32%,rgba(0,0,0,.92)_58%,#000)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.6)_0,rgba(0,0,0,0)_22%,rgba(0,0,0,0)_46%,rgba(0,0,0,.92)_60%,#000)]" />
       </div>
 
       {invite && (

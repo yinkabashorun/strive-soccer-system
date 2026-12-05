@@ -236,12 +236,14 @@ export function landingTab(audience: Audience): FeedKind {
 export function squadRow(squad: Squad | null | undefined, friendCount: number, now: number = Date.now()): string | null {
   if (!squad || friendCount < 1 || friendCount > 2) return null;
   if (squad.ready > 0 || squad.runningUntil || !squad.canEarnMore) return null;
-  const open = squad.slots.filter((s) => s.state !== "trained").length;
+  // the level's own number when the server sends it (Dec 5 2026), else the
+  // places on the card
+  const open = squad.need ? squad.need - (squad.got ?? 0) : squad.slots.filter((s) => s.state !== "trained").length;
   if (open <= 0) return null;
   const more = open === 1 ? "1 more friend" : `${open} more friends`;
   // a round is running: the deadline is in the row too (Dec 1 2026)
   const clock = squadClockLine(squad.endsAt, now);
-  return clock ? `Get ${more} · ${clock}` : `Get ${more} in 5 days`;
+  return clock ? `Get ${more} · ${clock}` : `Get ${more} in 24 hours`;
 }
 
 // Right after a player's FIRST post: one quiet line under it, shown once

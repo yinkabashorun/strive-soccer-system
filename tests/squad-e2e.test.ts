@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// FIVE FRIENDS IN FIVE DAYS, END TO END (Coach Yinka, Dec 1 2026: "before
-// you merge make sure the 5 invites works on both sides and all is tracked
-// and live. the last thing we want is people saying we scammed them").
+// THE 24-HOUR LEVELS, END TO END (Coach Yinka, Dec 5 2026: "24 hours to
+// invite 5 friends to sign up ... a sequence of these", levels 5, 10, 20).
+// First written Dec 1 2026 ("make sure the 5 invites works on both sides
+// and all is tracked and live. the last thing we want is people saying we
+// scammed them").
 //
 // The real server code (lib/elite/squad-pass-server.ts) runs here against
 // an in-memory copy of the tables it touches, with their real keys: a
@@ -124,8 +126,16 @@ function player(id: string, name: string, extra: Row = {}) {
 }
 // a friend who joined with Marcus's link (the join route writes referred_by)
 const join = (id: string, name: string) => player(id, name, { referred_by: "marcus" });
-// the friend's first timed training (the clock's finish, or a session photo)
-const post = (id: string) => countTeammate(id);
+// the friend adds a profile photo (the photo route then counts them)
+const photo = (id: string) => {
+  db.elite_profiles.find((p) => p.id === id)!.avatar_path = `${id}/avatar/x.jpg`;
+  return countTeammate(id);
+};
+// a friend who joins and adds a photo
+const bring = async (id: string, name = `Friend ${id}`) => {
+  join(id, name);
+  await photo(id);
+};
 const viewer = { profile: { id: "marcus", full_name: "Marcus Bryant", email: "marcus@example.com" } } as Parameters<typeof startPass>[0];
 
 beforeEach(() => {
@@ -138,67 +148,67 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-describe("five friends in five days, end to end", () => {
-  it("the whole way: joined, counted, the clock, the reminders, the month earned, started, and ended", async () => {
-    // a friend who joined and has not trained: shown, not counted, no clock
+const clockPushes = () => pushes.filter((p) => p.title.endsWith("on your 24 hours"));
+
+describe("the 24-hour levels, end to end", () => {
+  it("the whole way: joined, counted on the photo, the clock, the reminder, the month earned, started, and ended", async () => {
+    // a friend who joined and has no photo yet: shown, not counted, no clock
     join("diego", "Diego Ramos");
     let card = await squadFor("marcus");
     expect(card.slots.map((x) => x.state)).toEqual(["joined", "open", "open", "open", "open"]);
     expect(card.endsAt).toBeNull();
-    expect(card.waiting).toBe("Diego R. joined. Diego R. counts after posting a first timed training.");
+    expect(card.waiting).toBe("Diego R. joined. Diego R. counts after adding a profile photo.");
 
-    // Diego trains: 1 of 5, the 5 days start, Marcus is told when they end
-    await post("diego");
+    // Diego adds his photo: 1 of 5, the 24 hours start, Marcus is told when they end
+    await photo("diego");
     card = await squadFor("marcus");
     expect(card.slots.map((x) => x.state)).toEqual(["trained", "open", "open", "open", "open"]);
-    expect(card.endsAt).toBe(new Date(T0 + 120 * HOUR).toISOString());
-    expect(card.body).toMatch(/^1 of 5 so far\. Your 5 days end Monday, Dec 7 at 2:00 PM ET\.$/);
-    expect(pushes.map((p) => p.title)).toEqual(["Your 5 days started"]);
-    expect(pushes[0].body).toBe("Diego posted a timed training. That's 1 of 5. 4 more friends by Monday, Dec 7 at 2:00 PM ET earn you a month of Strive Pro.");
+    expect(card.endsAt).toBe(new Date(T0 + 24 * HOUR).toISOString());
+    expect(card.body).toBe("1 of 5 so far. Your 24 hours end Thursday, Dec 3 at 2:00 PM ET.");
+    expect(card.title).toBe("Get 5 friends to join in 24 hours. Get a month of Strive Pro free.");
+    expect(pushes.map((p) => p.title)).toEqual(["Your 24 hours started"]);
+    expect(pushes[0].body).toBe("Diego joined with your link. That's 1 of 5. 4 more friends by Thursday, Dec 3 at 2:00 PM ET earn you a month of Strive Pro.");
 
-    // posting again never counts twice, and never tells Marcus twice
-    await post("diego");
+    // a new photo or a post never counts twice, and never tells Marcus twice
+    await photo("diego");
+    await countTeammate("diego");
     expect(db.elite_squad_counts).toHaveLength(1);
     expect(pushes).toHaveLength(1);
 
-    // three more over the next three days
+    // three more that afternoon
     for (const [i, id] of ["kai", "nico", "jalen"].entries()) {
-      at(T0 + (i + 1) * 24 * HOUR);
-      join(id, `${id[0].toUpperCase()}${id.slice(1)} Lee`);
-      await post(id);
+      at(T0 + (i + 1) * 2 * HOUR);
+      await bring(id, `${id[0].toUpperCase()}${id.slice(1)} Lee`);
     }
     expect((await squadFor("marcus")).body).toMatch(/^4 of 5 so far\./);
 
-    // a day left: one reminder, and only one however often the hour runs
-    at(T0 + 100 * HOUR);
+    // 3 hours left: the one reminder, and only one however often the hour runs
+    at(T0 + 21 * HOUR);
     await remindSquadRounds();
     await remindSquadRounds();
-    expect(pushes.filter((p) => p.title.endsWith("on your 5 days"))).toEqual([
-      expect.objectContaining({ title: "20 hours left on your 5 days", body: "You're at 4 of 5. 1 more friend who posts a timed training earns you a month of Strive Pro." }),
+    expect(clockPushes()).toEqual([
+      expect.objectContaining({ title: "3 hours left on your 24 hours", body: "You're at 4 of 5. 1 more friend who joins earns you a month of Strive Pro." }),
     ]);
 
     // the fifth friend, one minute before the deadline: the month is earned
-    at(T0 + 120 * HOUR - 60_000);
-    join("andre", "Andre Smith");
-    await post("andre");
+    at(T0 + 24 * HOUR - 60_000);
+    await bring("andre", "Andre Smith");
     card = await squadFor("marcus");
     expect(db.elite_pro_passes).toHaveLength(1);
     expect(card.ready).toBe(1);
     expect(card.title).toBe("You earned a month of Strive Pro.");
     expect(card.endsAt).toBeNull();
-    expect(pushes.at(-1)).toMatchObject({ title: "You earned a month of Strive Pro", body: "Five friends trained in 5 days. Start it when you're ready." });
+    expect(pushes.at(-1)).toMatchObject({ title: "You earned a month of Strive Pro", body: "5 friends joined in 24 hours. Start it when you're ready." });
 
     // the hour after the deadline: no reminder for a round that was won
-    at(T0 + 121 * HOUR);
+    at(T0 + 25 * HOUR);
     const before = pushes.length;
     await remindSquadRounds();
     expect(pushes).toHaveLength(before);
 
     // Marcus starts it: Strive Pro is on for 30 days, no card, tracked
-    const started = await startPass(viewer, null);
-    expect(started).toEqual({ ok: true });
+    expect(await startPass(viewer, null)).toEqual({ ok: true });
     const pass = db.elite_pro_passes[0];
-    expect(pass.started_at).toBeTruthy();
     expect(Date.parse(pass.ends_at as string) - Date.parse(pass.started_at as string)).toBe(30 * 24 * HOUR);
     expect(db.elite_players.find((p) => p.profile_id === "marcus")).toMatchObject({ tier: "pro", subscription_status: "trialing" });
     // a second tap starts nothing more
@@ -206,6 +216,9 @@ describe("five friends in five days, end to end", () => {
     card = await squadFor("marcus");
     expect(card.runningUntil).toBeTruthy();
     expect(card.daysLeft).toBe(30);
+    // and the next level is on the card
+    expect(card.title).toBe("Level 2: get 10 friends to join in 24 hours. Get 2 months of Strive Pro free.");
+    expect(card).toMatchObject({ level: 2, need: 10, got: 0 });
 
     // day 29: still on. Day 30: back to free, told once, nothing else lost
     at(Date.parse(pass.ends_at as string) - HOUR);
@@ -215,78 +228,115 @@ describe("five friends in five days, end to end", () => {
     await endDuePasses();
     await endDuePasses();
     expect(db.elite_players.find((p) => p.profile_id === "marcus")?.subscription_status).toBe("none");
-    expect(pass.ended_at).toBeTruthy();
     expect(pushes.filter((p) => p.title === "Your free month of Strive Pro ended")).toHaveLength(1);
     expect(db.elite_trackers.find((t) => t.profile_id === "marcus")).toBeTruthy();
   });
 
-  it("A FIRM DEADLINE: four by the deadline earns nothing, says so, and the next friend starts a fresh 5 days", async () => {
+  it("THE LEVELS: 5 for a month, then 10 for 2 months, then 20 for 3, six months in all, then done", async () => {
+    let n = 0;
+    const many = async (count: number, start: number) => {
+      for (let i = 0; i < count; i++) {
+        at(start + i * 10 * 60_000);
+        await bring(`f${n++}`);
+      }
+    };
+    await many(5, T0);
+    expect(db.elite_pro_passes).toHaveLength(1);
+    // an earned month waiting is the card's one ask; once it is started the
+    // next level shows
+    await startPass(viewer, null);
+
+    // level 2: 10 friends inside a fresh 24 hours, the bar on the card
+    await many(3, T0 + 48 * HOUR);
+    let card = await squadFor("marcus");
+    expect(card).toMatchObject({ level: 2, need: 10, got: 3 });
+    expect(card.body).toMatch(/^3 of 10 so far\./);
+    expect(card.slots).toHaveLength(5); // an older build still draws one row of five
+    await many(7, T0 + 48 * HOUR + 3 * 10 * 60_000);
+    expect(db.elite_pro_passes.map((p) => p.number)).toEqual([1, 2, 3]);
+    expect(pushes.at(-1)).toMatchObject({ title: "You earned 2 months of Strive Pro", body: "10 friends joined in 24 hours. Start it when you're ready." });
+    card = await squadFor("marcus");
+    expect(card.title).toBe("You have 2 months of Strive Pro ready.");
+
+    // level 3: 20 friends, 3 months
+    await many(20, T0 + 96 * HOUR);
+    expect(db.elite_pro_passes).toHaveLength(6);
+    expect(pushes.at(-1)?.title).toBe("You earned 3 months of Strive Pro");
+
+    // every level done: more friends earn nothing more, and no clock runs
+    await many(5, T0 + 200 * HOUR);
+    expect(db.elite_pro_passes).toHaveLength(6);
+    for (let i = 0; i < 5; i++) await startPass(viewer, null);
+    card = await squadFor("marcus");
+    expect(card.canEarnMore).toBe(false);
+    expect(card.title).toBe("Every level done.");
+    expect(card.endsAt).toBeNull();
+  });
+
+  it("A FIRM DEADLINE: four by the deadline earns nothing, says so, and the next friend starts a fresh 24 hours at the same level", async () => {
     for (const [i, id] of ["a1", "a2", "a3", "a4"].entries()) {
       at(T0 + i * HOUR);
-      join(id, `Friend ${id}`);
-      await post(id);
+      await bring(id);
     }
-    // the fifth posts exactly as the 5 days end: too late
-    at(T0 + 120 * HOUR);
-    join("a5", "Friend a5");
-    await post("a5");
+    // the fifth joins exactly as the 24 hours end: too late
+    at(T0 + 24 * HOUR);
+    await bring("a5");
     expect(db.elite_pro_passes).toHaveLength(0);
-    // a5 opened the next round, and Marcus is told that 5 days started again
     let card = await squadFor("marcus");
     expect(card.body).toMatch(/^1 of 5 so far\./);
-    expect(pushes.filter((p) => p.title === "Your 5 days started")).toHaveLength(2);
+    expect(card.level).toBe(1);
+    expect(pushes.filter((p) => p.title === "Your 24 hours started")).toHaveLength(2);
 
     // that round runs out with nobody else: the card says it plainly
-    at(T0 + 241 * HOUR);
+    at(T0 + 49 * HOUR);
     card = await squadFor("marcus");
     expect(card.endsAt).toBeNull();
-    expect(card.body).toBe("Time ran out at 1 of 5. Your next 5 days start when your next friend posts a timed training.");
+    expect(card.body).toBe("Time ran out at 1 of 5. Your next 24 hours start when your next friend joins.");
     expect(card.slots.every((x) => x.state === "open")).toBe(true);
   });
 
-  it("the reminders: a day out and 3 hours out, at most twice a round, never at night, never once it is won", async () => {
-    join("b1", "Friend b1");
-    await post("b1");
-    // 30 hours left: nothing yet
-    at(T0 + 90 * HOUR);
+  it("the reminder: one, 3 hours out, never at night, never more than once a round", async () => {
+    await bring("b1");
+    // 12 hours in, 2:00 AM New York: nothing
+    at(T0 + 12 * HOUR);
     await remindSquadRounds();
-    expect(pushes.filter((p) => p.title.endsWith("on your 5 days"))).toHaveLength(0);
-    // 13 hours left, but 1:00 AM in New York: held to the morning
-    at(Date.parse("2026-12-07T06:00:00Z"));
+    // 4 hours left: nothing yet
+    at(T0 + 20 * HOUR);
     await remindSquadRounds();
-    expect(pushes.filter((p) => p.title.endsWith("on your 5 days"))).toHaveLength(0);
-    // 7:00 AM: the day-out reminder
-    at(Date.parse("2026-12-07T12:00:00Z"));
+    expect(clockPushes()).toHaveLength(0);
+    // 2 and a half hours left: the one reminder; then nothing more
+    at(T0 + 21.5 * HOUR);
     await remindSquadRounds();
-    // 2 hours left: the last one; then nothing more
-    at(T0 + 118 * HOUR);
+    at(T0 + 23 * HOUR);
     await remindSquadRounds();
-    await remindSquadRounds();
-    const sent = pushes.filter((p) => p.title.endsWith("on your 5 days"));
-    expect(sent.map((p) => p.title)).toEqual(["7 hours left on your 5 days", "2 hours left on your 5 days"]);
-    expect(db.elite_squad_reminders.map((r) => r.stage)).toEqual(["day", "last"]);
+    expect(clockPushes().map((p) => p.title)).toEqual(["2 hours left on your 24 hours"]);
+    expect(db.elite_squad_reminders.map((r) => r.stage)).toEqual(["last"]);
+    // the whole round: the start and the reminder, two pushes at most
+    expect(pushes).toHaveLength(2);
   });
 
-  it("a friend only counts for whoever brought them, once, and a player can never bring themselves", async () => {
+  it("no photo, no count; a friend only counts for whoever brought them; nobody brings themselves", async () => {
+    join("nophoto", "No Photo");
+    await countTeammate("nophoto");
+    expect(db.elite_squad_counts).toHaveLength(0);
     player("stranger", "Stranger Danger");
-    await post("stranger");
+    await photo("stranger");
     expect(db.elite_squad_counts).toHaveLength(0);
     db.elite_trackers.find((t) => t.profile_id === "marcus")!.referred_by = "marcus";
-    await post("marcus");
+    await photo("marcus");
     expect(db.elite_squad_counts).toHaveLength(0);
   });
 
-  it("a player who pays by card: five in five days makes the next month free, through Stripe, once", async () => {
+  it("a player who pays by card: five in 24 hours makes the next month free, through Stripe, once", async () => {
     db.elite_players.push({ id: "player-marcus", profile_id: "marcus", tier: "pro", subscription_status: "active" });
     db.elite_subscriptions.push({ id: "sub1", profile_id: "marcus", status: "active" });
     for (const [i, id] of ["c1", "c2", "c3", "c4", "c5"].entries()) {
       at(T0 + i * HOUR);
-      join(id, `Friend ${id}`);
-      await post(id);
+      await bring(id);
     }
     const card = await squadFor("marcus");
     expect(card.title).toBe("You earned a free month.");
-    expect(pushes.find((p) => p.title === "Your 5 days started")?.body).toMatch(/make your next month free\.$/);
+    expect(pushes.find((p) => p.title === "Your 24 hours started")?.body).toMatch(/make your next month free\.$/);
     expect(await startPass(viewer, null)).toEqual({ ok: true });
     expect(await startPass(viewer, null)).toMatchObject({ ok: false });
     expect(credits).toHaveLength(1);

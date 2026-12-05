@@ -9,13 +9,14 @@ import { queryClient } from "@/api/queryClient";
 import { Body, Button, Card, Disc, Head, Icon, Label } from "@/ui";
 import { color, font } from "@/theme";
 
-// Bring your squad (lib/elite/squad-pass.ts): the three places toward a
-// month of Strive Pro, where "Send my link" has always been. A place turns
-// gold when that teammate has posted their first training (gold is for
-// what was earned). An earned month is started from here, with no card;
+// Bring your squad (lib/elite/squad-pass.ts): the places toward months of
+// Strive Pro, where "Send my link" has always been. A place turns gold
+// when that friend has joined with a photo (gold is for what was earned).
+// Level 1 is five places; levels 2 and 3 (10 and 20 friends) are a gold
+// bar with "3 of 10". An earned month is started from here, with no card;
 // the app then reads who this is again and moves to the member's side.
-// The 5 days of a running round, counting down live (Coach Yinka Dec 1
-// 2026: "5 friends in 5 days ... firm deadline"). It ticks every 15
+// The 24 hours of a running round, counting down live (Coach Yinka Dec 5
+// 2026: "24 hours to invite 5 friends to sign up"). It ticks every 15
 // seconds; when the time is up the card is read again from the server,
 // which says the round ran out.
 export function useSquadClock(endsAt: string | null | undefined): string | null {
@@ -68,7 +69,24 @@ export function SquadCard({ squad, onSend }: { squad: Squad; onSend: () => void 
         {squad.body}
       </Body>
 
-      {squad.ready === 0 && squad.canEarnMore ? (
+      {squad.ready === 0 && squad.canEarnMore && squad.need && squad.need > squad.slots.length ? (
+        <>
+          {/* a level bigger than five places: one bar, the count beside it */}
+          <View style={styles.barRow} accessible accessibilityLabel={`${squad.got ?? 0} of ${squad.need} friends joined`}>
+            <View style={styles.barTrack}>
+              <View style={[styles.barFill, { width: `${Math.min(100, Math.round(((squad.got ?? 0) / squad.need) * 100))}%` }]} />
+            </View>
+            <Label size={15} style={{ color: color.gold }}>
+              {`${squad.got ?? 0} of ${squad.need}`}
+            </Label>
+          </View>
+          {squad.waiting ? (
+            <Body dim size={13} style={{ marginTop: 12 }}>
+              {squad.waiting}
+            </Body>
+          ) : null}
+        </>
+      ) : squad.ready === 0 && squad.canEarnMore ? (
         <>
           <View style={styles.slots}>
             {squad.slots.map((s, i) => (
@@ -76,7 +94,7 @@ export function SquadCard({ squad, onSend }: { squad: Squad; onSend: () => void 
                 key={i}
                 style={[styles.slot, s.state === "trained" ? styles.trained : null]}
                 accessible
-                accessibilityLabel={s.state === "trained" ? `${s.name} trained` : s.state === "joined" ? `${s.name} joined, no training post yet` : "Open place"}
+                accessibilityLabel={s.state === "trained" ? `${s.name} trained` : s.state === "joined" ? `${s.name} joined, no profile photo yet` : "Open place"}
               >
                 {s.state === "trained" ? (
                   <Disc size={22} earned>
@@ -149,6 +167,9 @@ const styles = StyleSheet.create({
     borderColor: "rgba(200,168,88,0.45)",
     backgroundColor: "rgba(200,168,88,0.08)",
   },
+  barRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16 },
+  barTrack: { flex: 1, height: 10, borderRadius: 999, backgroundColor: "rgba(242,239,232,0.12)", overflow: "hidden" },
+  barFill: { height: 10, borderRadius: 999, backgroundColor: color.gold },
   // five places across a phone (Dec 1 2026): a tighter gap so a name fits
   slots: { flexDirection: "row", gap: 6, marginTop: 16 },
   slot: {

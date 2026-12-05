@@ -285,14 +285,20 @@ describe("the rule is held everywhere time is added up or written", () => {
     expect(code("lib/elite/free-app-server.ts")).toContain("minutes: boardMinutes(logs)");
   });
 
-  it("a teammate counts toward the earned month on timed training only", () => {
+  it("a friend counts toward the earned month when they join with a photo, or on a timed training post, never on a typed length", () => {
     const callers = ["app", "lib"]
       .flatMap((d) => walk(join(root, d)))
       .filter((f) => /\.(ts|tsx)$/.test(f))
       .filter((f) => /countTeammate\(/.test(code(f.slice(root.length + 1))))
       .map((f) => f.slice(root.length + 1))
       .sort();
-    expect(callers).toEqual(["app/api/app/free/clock/finish/route.ts", "app/api/elite/tracker/post/route.ts", "lib/elite/squad-pass-server.ts"]);
+    expect(callers).toEqual([
+      "app/api/app/free/clock/finish/route.ts",
+      "app/api/elite/profile/photo/route.ts",
+      "app/api/elite/tracker/post/route.ts",
+      "lib/elite/free-door-server.ts",
+      "lib/elite/squad-pass-server.ts",
+    ]);
     // the website's post route counts one only for a finished session's photo
     const web = code("app/api/elite/tracker/post/route.ts");
     expect(web.match(/countTeammate\(/g)?.length).toBe(1);

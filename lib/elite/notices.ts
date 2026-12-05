@@ -456,53 +456,55 @@ export function propsNotice(input: { first: string; postId: string }): Notice {
   });
 }
 
-// Bring your squad: sent once, by the insert that made the month.
-export function squadPassNotice(input: { number: number }): Notice {
+// Bring your squad: sent once, by the insert that made the months.
+export function squadPassNotice(input: { number: number; months: number; need: number }): Notice {
   return make("squad_pass", {
-    title: "You earned a month of Strive Pro",
-    body: "Five friends trained in 5 days. Start it when you're ready.",
+    title: input.months === 1 ? "You earned a month of Strive Pro" : `You earned ${input.months} months of Strive Pro`,
+    body: `${input.need} friends joined in 24 hours. Start it when you're ready.`,
     path: "/log",
     key: `squad_pass:${input.number}`,
   });
 }
 
-// THE 5 DAYS ARE RUNNING OUT (Coach Yinka Dec 1 2026: "yes add those
-// notifications"). At most two per round, a day out and three hours out,
-// only while the player is still short of five (squad-pass-server.ts
+const prizeWords = (i: { paying: boolean; months: number; one: boolean }) =>
+  i.paying
+    ? `${i.one ? "makes" : "make"} your next ${i.months === 1 ? "month" : `${i.months} months`} free`
+    : `${i.one ? "earns" : "earn"} you ${i.months === 1 ? "a month" : `${i.months} months`} of Strive Pro`;
+
+// THE 24 HOURS ARE RUNNING OUT (Dec 5 2026). One per round, 3 hours out,
+// only while the player is still short (squad-pass-server.ts
 // remindSquadRounds). It says where they stand and what is left to get,
 // never what they missed. A player who pays hears "your next month free".
 export function squadClockNotice(input: {
-  clock: string; // "23 hours left", from squadClockLine
+  clock: string; // "2 hours left", from squadClockLine
   got: number;
-  need: number;
+  need: number; // the level's number of friends
+  months: number;
   paying: boolean;
   roundStart: string;
   stage: "day" | "last";
 }): Notice {
-  const one = input.need === 1;
-  const more = one ? "1 more friend who posts a timed training" : `${input.need} more friends who post a timed training`;
-  const verb = input.paying
-    ? `${one ? "makes" : "make"} your next month free`
-    : `${one ? "earns" : "earn"} you a month of Strive Pro`;
+  const left = Math.max(1, input.need - input.got);
+  const one = left === 1;
+  const more = one ? "1 more friend who joins" : `${left} more friends who join`;
   return make("squad_clock", {
-    title: `${input.clock.charAt(0).toUpperCase()}${input.clock.slice(1)} on your 5 days`,
-    body: `You're at ${input.got} of 5. ${more.charAt(0).toUpperCase()}${more.slice(1)} ${verb}.`,
+    title: `${input.clock.charAt(0).toUpperCase()}${input.clock.slice(1)} on your 24 hours`,
+    body: `You're at ${input.got} of ${input.need}. ${more.charAt(0).toUpperCase()}${more.slice(1)} ${prizeWords({ paying: input.paying, months: input.months, one })}.`,
     path: "/log",
     key: `squad_clock:${input.roundStart}:${input.stage}`,
     collapse: "squad_clock",
   });
 }
 
-// THE 5 DAYS STARTED (Dec 1 2026, Coach Yinka: "the last thing we want is
-// people saying we scammed them"): the first friend of a round to post a
-// timed training starts the clock, so the player is told the moment it
-// starts, with the deadline in words. Once per round (the friend's count is
-// written once, ever). Filed with the other two 5-day pushes.
-export function squadStartNotice(input: { first: string; endsWords: string; paying: boolean; roundStart: string }): Notice {
-  const prize = input.paying ? "make your next month free" : "earn you a month of Strive Pro";
+// THE 24 HOURS STARTED: the first friend of a round to join (and add a
+// photo) starts the clock, so the player is told the moment it starts,
+// with the deadline in words. Once per round (the friend's count is written
+// once, ever). Filed with the reminder.
+export function squadStartNotice(input: { first: string; endsWords: string; paying: boolean; roundStart: string; need: number; months: number }): Notice {
+  const left = input.need - 1;
   return make("squad_clock", {
-    title: "Your 5 days started",
-    body: `${input.first} posted a timed training. That's 1 of 5. 4 more friends by ${input.endsWords} ${prize}.`,
+    title: "Your 24 hours started",
+    body: `${input.first} joined with your link. That's 1 of ${input.need}. ${left} more friends by ${input.endsWords} ${prizeWords({ paying: input.paying, months: input.months, one: false })}.`,
     path: "/log",
     key: `squad_clock:${input.roundStart}:start`,
     collapse: "squad_clock",

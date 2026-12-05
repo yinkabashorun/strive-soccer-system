@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, LinearGradient, Path, Stop } from "react-native-svg";
 import { crestIndex, crestOf } from "@shared/tracker";
 import type { CrestRing } from "./club-view";
 import { color, font } from "./theme";
@@ -70,27 +70,8 @@ function Shield({ club, size }: { club: { id: string; name: string }; size: numb
   );
 }
 
-// The club's own colour as a soft light behind its card or its page, for a
-// club with no training photo to show yet: every club has a look of its
-// own from its first minute, never a plain grey box.
-export function CrestGlow({ club }: { club: { id: string; name: string } }) {
-  const c = crestOf(club);
-  const fill = `glow-${crestIndex(club.id)}-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants">
-      <Svg width="100%" height="100%" preserveAspectRatio="none">
-        <Defs>
-          <LinearGradient id={fill} x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={c.from} stopOpacity={0.42} />
-            <Stop offset="0.55" stopColor={c.to} stopOpacity={0.14} />
-            <Stop offset="1" stopColor="#000" stopOpacity={0} />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${fill})`} />
-      </Svg>
-    </View>
-  );
-}
+// (The crest's colour no longer glows behind a club's card or page: since
+// Dec 5 2026 that is black, or the backdrop the captain set.)
 
 const styles = StyleSheet.create({
   letters: { alignItems: "center", justifyContent: "center", paddingBottom: 1 },

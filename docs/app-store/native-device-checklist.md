@@ -638,6 +638,31 @@ on the first phone, a member on the second.
 7. **With no signal** the photo is not saved and the line under Manage says
    so; nothing is left half done.
 
+## Edit club: the logo leads, the backdrop is black (Dec 5 2026; the first build after it)
+
+The club photo is now the club's logo, and the backdrop is its own picture
+(migration 100). Until 100 is applied there is no Backdrop row and every
+club's backdrop is black. Steps 1 to 7 above still hold, with "Club photo"
+read as Edit club, "Club logo".
+
+1. **The page leads with the logo.** A club's page: Back and More on black
+   (or on the backdrop), the logo big and round in the middle, the name
+   under it. No colour glow and no teammate's training photo at the top.
+2. **Edit club, captain only.** The captain sees "Edit club" under the
+   name; a member never does. Manage has one row, "Edit club", opening the
+   same screen.
+3. **The logo.** A tap on the big logo, or "Add a logo" / "Change logo":
+   Take a photo crops a square; Choose from photos opens the phone's own
+   square crop. It shows at once and on the club's card on Clubs.
+4. **The backdrop.** "Add a backdrop": Choose from photos crops it wide.
+   It shows under Back and More on the club's page and behind the club's
+   card. "Remove the backdrop" asks once; the page goes back to black and
+   the logo stays.
+5. **The name.** Type a new name; "Save the name" turns to "Saved.".
+6. **A report covers both.** On a member's phone, More, "Report the club's
+   pictures": the coach queue at /coach/free shows the logo and the
+   backdrop; "Remove the pictures" takes both down.
+
 ## The feed after a post, props, and no target (build 13, Nov 29 2026)
 
 1. Post a training. After the moment, Friends opens at the top: your own

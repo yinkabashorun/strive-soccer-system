@@ -214,6 +214,7 @@ export default function RootLayout() {
               <Stack.Screen name="camera" options={{ presentation: "fullScreenModal", animation: "fade" }} />
               <Stack.Screen name="club/[id]/index" />
               <Stack.Screen name="club/[id]/manage" />
+              <Stack.Screen name="club/[id]/edit" />
               <Stack.Screen name="club/[id]/plan" />
               <Stack.Screen name="club/[id]/near" />
               <Stack.Screen name="club/start" />

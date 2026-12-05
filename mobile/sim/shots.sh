@@ -48,8 +48,8 @@
 # club whose week is decided ("Your club won the week."); 46 Start a club.
 # The club photo (094): Renegados FC (37, 38) and Gainesville HS (45) lead
 # with a club photo; Sunday Pickup (39) has none and looks as before; 40
-# is Manage with the "Club photo" row and no photo yet, 40b Manage for a
-# club that has one.
+# is Manage with its one Edit club row; 40b Edit club for a club with a
+# logo and a backdrop, 40c for a club with neither (Dec 5 2026).
 # Games between clubs are not in the app (lib/elite/club-games.ts), so
 # there is no "Clubs near you" picture (41) and no game on any of these.
 #
@@ -132,7 +132,8 @@ SHOTS='
 38-club|locked|club/c-renegados|13|film
 39-club-captain|locked|club/c-pickup|13
 40-club-manage|locked|club/c-pickup/manage|12
-40b-club-manage-photo|locked|club/c-gainesville/manage|12
+40b-club-edit|locked|club/c-gainesville/edit|12
+40c-club-edit-plain|locked|club/c-pickup/edit|12
 42-club-plan|locked|club/c-pickup/plan|12
 43-club-join|locked|club/join|10
 44-matchup-how|locked|club/how|10

@@ -7,8 +7,8 @@ import { APP_URL } from "./app-url";
 import { textCoaches } from "./coach-alerts";
 import { clubById, getTracker, membersOf, type Admin } from "./tracker-server";
 import { FREE_HOME, FREE_WEEK } from "./tracker";
-import { CLUB_PHOTO_WORDS, clubPhotoReportText, mayReportClubPhoto, maySetClubPhoto } from "./club-photo";
-import { clearClubPhoto, dismissClubPhotoReportsFor, recordClubPhotoReport } from "./club-photo-server";
+import { CLUB_PHOTO_WORDS, clubImageSlot, clubPhotoReportText, mayReportClubPhoto, maySetClubPhoto, type ClubImageSlot } from "./club-photo";
+import { clearClubImage, clearClubPhoto, dismissClubPhotoReportsFor, recordClubPhotoReport } from "./club-photo-server";
 
 // The club photo (094): what is done to one that is already there. The
 // same shape as tracker-actions.ts: the signed-in viewer is resolved
@@ -59,16 +59,17 @@ function touch(clubId: string) {
   revalidatePath(`/log/club/${clubId}`);
 }
 
-// "Remove the club photo": the captain takes it off. The file is deleted
-// and the club goes back to its crest.
-export async function removeMyClubPhoto(clubId: string): Promise<Ok | Fail> {
+// "Remove the club logo" or "Remove the backdrop": the captain takes one
+// image off. The file is deleted; the club goes back to its crest, or its
+// page to black. The other image stays.
+export async function removeMyClubPhoto(clubId: string, slot: ClubImageSlot = "logo"): Promise<Ok | Fail> {
   const p = await player();
   if (p.kind === "no") return fail(p.error);
   if (p.kind === "demo") return { ok: true };
   const club = typeof clubId === "string" && clubId ? await clubById(p.admin, clubId) : null;
   if (!club) return fail(NOT_A_CLUB);
   if (!maySetClubPhoto(club, p.profileId)) return fail(CLUB_PHOTO_WORDS.captainOnly);
-  if (!(await clearClubPhoto(p.admin, clubId, { action: "replaced", by: null }))) return fail(OFFLINE);
+  if (!(await clearClubImage(p.admin, clubId, clubImageSlot(slot), { action: "replaced", by: null }))) return fail(OFFLINE);
   touch(clubId);
   return { ok: true };
 }

@@ -60,6 +60,8 @@ const live = {
   photoSet: new Set<string>(),
   photoOff: new Set<string>(),
   photoReported: new Set<string>(),
+  backdropSet: new Set<string>(),
+  backdropOff: new Set<string>(),
 };
 
 // The example club photos: stills of our own drill clips standing in for
@@ -77,6 +79,17 @@ function clubPhotoOf(id: string): string | null {
   if (live.photoReported.has(id) || live.photoOff.has(id)) return null;
   if (live.photoSet.has(id)) return m(ADDED_PHOTO);
   return STARTING_PHOTOS[id] ? m(STARTING_PHOTOS[id]) : null;
+}
+
+// The example backdrops (100): Gainesville HS (Marcus captains it) starts
+// with one, so the Edit club screen shows Change and Remove; every other
+// club is black until its captain adds one.
+const STARTING_BACKDROPS: Record<string, string> = { "c-gainesville": "speed-the-cross" };
+const ADDED_BACKDROP = "speed-sprint-around-the-cones";
+function clubBackdropOf(id: string): string | null {
+  if (live.photoReported.has(id) || live.backdropOff.has(id)) return null;
+  if (live.backdropSet.has(id)) return m(ADDED_BACKDROP);
+  return STARTING_BACKDROPS[id] ? m(STARTING_BACKDROPS[id]) : null;
 }
 
 type Seed = { key: keyof typeof PEOPLE | "me"; minutes: number; today?: boolean; captain?: boolean; starred?: boolean };
@@ -228,6 +241,7 @@ function page(id: string, ctx: Ctx): AppClubPage | null {
       ...splitPlans([training, game]),
       photos: photos(ctx),
       clubPhoto: clubPhotoOf(RENEGADOS.id),
+      clubBackdrop: clubBackdropOf(RENEGADOS.id),
       share: share(RENEGADOS, "RENE2345"),
       manage: null,
     };
@@ -264,6 +278,7 @@ function page(id: string, ctx: Ctx): AppClubPage | null {
       ...splitPlans([toConfirm]),
       photos: [],
       clubPhoto: clubPhotoOf(PICKUP.id),
+      clubBackdrop: clubBackdropOf(PICKUP.id),
       share: share(PICKUP, "PKUP2345"),
       manage: {
         requests: live.answered.has("r-andre") ? [] : [{ id: "r-andre", name: "Andre S.", initials: "AS" }],
@@ -301,6 +316,7 @@ function page(id: string, ctx: Ctx): AppClubPage | null {
       results: [],
       photos: [],
       clubPhoto: clubPhotoOf(GAINESVILLE.id),
+      clubBackdrop: clubBackdropOf(GAINESVILLE.id),
       share: share(GAINESVILLE, "GVHS2345"),
       manage: { requests: [], games: [] },
     };
@@ -326,6 +342,7 @@ function page(id: string, ctx: Ctx): AppClubPage | null {
       results: [],
       photos: [],
       clubPhoto: clubPhotoOf(id),
+      clubBackdrop: clubBackdropOf(id),
       share: share(live.started, "STRV2345"),
       manage: { requests: [], games: [] },
     };
@@ -338,7 +355,6 @@ function page(id: string, ctx: Ctx): AppClubPage | null {
 function card(id: string, ctx: Ctx): AppClubCard {
   const p = clubPageForApp(page(id, ctx)!);
   const next = p.next.find((x) => x.status === "on");
-  const first = p.photos.find((t) => t.state === "open");
   return {
     id: p.id,
     name: p.name,
@@ -348,8 +364,10 @@ function card(id: string, ctx: Ctx): AppClubCard {
     weekTime: p.week.time,
     weekMinutes: p.week.minutes,
     ...(p.byCoach ? { byCoach: true } : {}),
-    photo: first?.state === "open" ? first.photoUrl : null,
+    // a training photo is never the card's backdrop (Dec 5 2026)
+    photo: null,
     ...(p.clubPhoto ? { clubPhoto: p.clubPhoto } : {}),
+    ...(p.clubBackdrop ? { clubBackdrop: p.clubBackdrop } : {}),
     today: p.members.filter((x) => x.today).map((x) => ({ id: x.id, first: x.you ? "You" : x.name.split(" ")[0], initials: x.initials, photo: x.photo, you: x.you })),
     next: next ? `${next.kind === "training" ? next.title ?? "Club training" : `Game against ${(next.opponent ?? next.organizer).name}`} · ${next.when}` : null,
     matchup: p.matchup?.cardLine ?? null,
@@ -409,8 +427,21 @@ export function fixtureClubs(at: string, method: string, body: unknown, ctx: Ctx
     return { ok: true } satisfies AppClubAnswer;
   }
   if (at.startsWith("clubs/")) {
-    const [id, more] = at.slice("clubs/".length).split("/");
-    // the club photo: the captain adds one, or takes it off
+    const [id, rest] = at.slice("clubs/".length).split("/");
+    const [more, query] = (rest ?? "").split("?");
+    // the club backdrop (100): the captain adds one, or takes it off
+    if (more === "photo" && /(^|&)slot=backdrop(&|$)/.test(query ?? "")) {
+      if (method === "DELETE") {
+        live.backdropSet.delete(id);
+        live.backdropOff.add(id);
+      } else {
+        live.backdropOff.delete(id);
+        live.photoReported.delete(id);
+        live.backdropSet.add(id);
+      }
+      return { ok: true } satisfies AppClubAnswer;
+    }
+    // the club logo: the captain adds one, or takes it off
     if (more === "photo") {
       if (method === "DELETE") {
         live.photoSet.delete(id);

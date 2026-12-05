@@ -625,6 +625,7 @@ describe("clubs", () => {
   it("is a tab, a club's page, and the screens off it", () => {
     expect(clubFiles.map(rel).sort()).toEqual([
       "app/(free)/clubs.tsx",
+      "app/club/[id]/edit.tsx",
       "app/club/[id]/index.tsx",
       "app/club/[id]/manage.tsx",
       "app/club/[id]/near.tsx",
@@ -1082,11 +1083,13 @@ describe("the social half is built like the training loop", () => {
     expect(week).toMatch(/barMe: \{ backgroundColor: color\.gold \}/);
   });
 
-  it("a club leads with its own picture or its own colour, and its record is numbers", () => {
+  it("a club leads with its logo over its backdrop or black, and its record is numbers", () => {
     const page = code(path.join(root, "app/club/[id]/index.tsx"));
-    expect(page).toMatch(/\{heroPhoto \? \([\s\S]{0,400}\) : \(\s*<CrestGlow club=\{c\} \/>/);
+    // Dec 5 2026: the captain's backdrop, else black (no colour glow)
+    expect(page).toMatch(/\{heroPhoto \? \([\s\S]{0,400}\) : null\}/);
+    expect(page).toContain("hero: { overflow: \"hidden\", backgroundColor: color.black },");
     expect(page).toContain("<RecordChip big={c.record}");
-    expect(code(path.join(root, "app/(free)/clubs.tsx"))).toMatch(/\) : \(\s*<CrestGlow club=\{club\} \/>/);
+    expect(code(path.join(root, "app/(free)/clubs.tsx"))).toMatch(/\{picture \? \([\s\S]{0,300}\) : null\}/);
     expect(code(path.join(root, "src/MatchupCard.tsx"))).toContain("matchupSplit(matchup.mine.minutes, matchup.theirs.minutes)");
   });
 

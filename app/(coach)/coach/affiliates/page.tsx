@@ -1,11 +1,14 @@
 import { redirect } from "next/navigation";
 import { AffiliatesAdmin } from "@/components/elite/AffiliatesAdmin";
+import { FirstPromoterInvites } from "@/components/elite/FirstPromoterInvites";
 import { getAffiliatesOverview } from "@/lib/elite/affiliate-coach";
 import { getViewer } from "@/lib/elite/session";
 import { AFFILIATE_COMMISSION_CENTS, AFFILIATE_DISCOUNT_PERCENT, dollars } from "@/lib/elite/affiliate";
 
 export const metadata = { title: "Affiliates · Strive Soccer" };
 export const dynamic = "force-dynamic";
+// the FirstPromoter invite button walks every partner, one at a time
+export const maxDuration = 300;
 
 // The affiliate program, the coach's view (lib/elite/affiliate.ts): every
 // affiliate with their link, how many players carry their code, how many
@@ -45,6 +48,7 @@ export default async function CoachAffiliatesPage() {
               ? "FirstPromoter is on: it pays affiliates from your Stripe payments. This list is the check."
               : "FirstPromoter is off: nothing is paid out automatically. This list is the record of what each affiliate has earned."}
           </div>
+          {data.firstPromoter && <FirstPromoterInvites />}
           <AffiliatesAdmin rows={data.rows} />
         </>
       )}

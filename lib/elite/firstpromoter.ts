@@ -136,7 +136,13 @@ export function refTokenRequest(
 // "added": in FirstPromoter, invited, and their referral id is the code.
 // "added_no_code": in FirstPromoter and invited, but the referral id could
 // not be set to the code (a coach sets it there by hand).
-export type AddPromoterResult = { done: "added" | "added_no_code" } | { done: "off" | "failed" };
+export type AddPromoterResult = { done: "added" | "added_no_code" } | { done: "off" | "failed" | "exists" };
+
+// FirstPromoter refuses a second promoter on the same email; that partner is
+// already in, so it is not a failure.
+export function alreadyThere(status: number, body: string): boolean {
+  return (status === 400 || status === 422) && /taken|already/i.test(body);
+}
 
 export async function addPromoter(i: { email: string; name: string; code: string }): Promise<AddPromoterResult> {
   const req = createPromoterRequest(i);
@@ -145,6 +151,7 @@ export async function addPromoter(i: { email: string; name: string; code: string
     const res = await fetch(req.url, { ...req.init, signal: AbortSignal.timeout(8000) });
     if (!res.ok) {
       const why = (await res.text().catch(() => "")).slice(0, 200);
+      if (alreadyThere(res.status, why)) return { done: "exists" };
       console.warn(`[firstpromoter] create promoter ${res.status} for code ${i.code}: ${why}`);
       return { done: "failed" };
     }
@@ -173,6 +180,7 @@ export function newPartnerText(p: { name: string; code: string; email: string },
   const head = `New partner: ${p.name}, code ${p.code}, ${p.email}.`;
   const tail = "Switch it off at /coach/affiliates if it looks wrong.";
   if (done === "added") return `${head} Added to FirstPromoter, which emails them to set up how they get paid. ${tail}`;
+  if (done === "exists") return `${head} Already in FirstPromoter. ${tail}`;
   if (done === "added_no_code")
     return `${head} Added to FirstPromoter and invited, but set their referral id to ${p.code} there by hand. ${tail}`;
   return `${head} Add them in FirstPromoter so they get paid. ${tail}`;

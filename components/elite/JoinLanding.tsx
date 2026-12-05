@@ -5,13 +5,14 @@ import { Crest, FreeAvatar } from "./FreeAvatar";
 import { WAITLIST_LANDING_LINE } from "@/lib/elite/waitlist";
 
 // Who sent the link, as much as a signed-out visitor may see: a friend's
-// first name and initials, or a club's name and crest. Never a photo of a
-// player, never anything about anyone else (lib/elite/tracker-server.ts
-// inviteLandingFor).
+// first name and own profile photo (initials without one), or a club's name
+// and its own photo (the crest without one; Coach Yinka, Dec 5 2026: the
+// photo carries in the invite). Nothing about anyone else
+// (lib/elite/tracker-server.ts inviteLandingFor).
 export type JoinInvite =
   | null
-  | { kind: "friend"; first: string; initials: string }
-  | { kind: "club"; name: string; letters: string; clubId: string };
+  | { kind: "friend"; first: string; initials: string; photo?: string | null }
+  | { kind: "club"; name: string; letters: string; clubId: string; photo?: string | null };
 
 // The picture above the welcome: the launch lock screen graphic (Dec 4
 // 2026), the same for every visitor. It sits in its own space above the
@@ -59,9 +60,13 @@ export function JoinLanding({
         <div className="relative z-[2] flex justify-center px-[18px] pt-[calc(20px+env(safe-area-inset-top))]">
           <div className="flex max-w-full items-center gap-2.5 rounded-[30px] border border-white/15 bg-black/45 py-1.5 pl-1.5 pr-4 text-[14px] font-semibold backdrop-blur-md">
             {invite.kind === "friend" ? (
-              <FreeAvatar photo={null} initials={invite.initials} size={34} />
+              <FreeAvatar photo={invite.photo} initials={invite.initials} size={34} />
             ) : (
-              <Crest club={{ id: invite.clubId, name: invite.name }} size={34} />
+              invite.photo ? (
+                <FreeAvatar photo={invite.photo} initials={invite.letters} size={34} />
+              ) : (
+                <Crest club={{ id: invite.clubId, name: invite.name }} size={34} />
+              )
             )}
             <span className="truncate">
               {invite.kind === "friend" ? `${invite.first} invited you` : `Join ${invite.name}`}

@@ -8,6 +8,7 @@
 // app/api/app/free/code, after its gate and its rate limit.
 import { createServiceClient } from "./supabase/server";
 import { clubByCode, inviteLandingFor, type Tracker } from "./tracker-server";
+import { clubInvitePhoto } from "./club-photo-server";
 import { clubAskLine, friendRequestLine } from "./tracker";
 import { ADD_OFFLINE } from "./friend-add";
 import { DOOR_OWN_CODE } from "./free-door";
@@ -27,13 +28,14 @@ export async function inviteFor(tracker: Tracker, asked: AskedInvite): Promise<A
   if (asked.kind !== "friend") {
     const club = await clubByCode(admin, asked.code);
     if (club && !club.archived_at) {
-      return { ok: true, kind: "club", code: asked.code, id: club.id, name: club.name, body: clubAskLine(club.kind === "coach") };
+      const photo = await clubInvitePhoto(admin, club.id).catch(() => null);
+      return { ok: true, kind: "club", code: asked.code, id: club.id, name: club.name, body: clubAskLine(club.kind === "coach"), photo };
     }
   }
   if (asked.kind !== "club") {
     const who = await inviteLandingFor(asked.code, null);
     if (who?.kind === "friend") {
-      return { ok: true, kind: "friend", code: asked.code, first: who.first, initials: who.initials, body: friendRequestLine(who.first) };
+      return { ok: true, kind: "friend", code: asked.code, first: who.first, initials: who.initials, body: friendRequestLine(who.first), photo: who.photo };
     }
   }
   return { ok: false, error: INVITE_NOT_ONE };

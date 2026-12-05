@@ -140,12 +140,14 @@ describe("profile photos", () => {
     expect(code("components/elite/ProfilePhotoPicker.tsx")).not.toMatch(/Remove photo|removeMyPhoto/);
   });
 
-  it("a visitor who is not signed in never sees anyone's photo on the invite", () => {
+  it("the invite carries the club's photo or the friend's own profile photo (Dec 5 2026), never anyone else's", () => {
     const landing = code("components/elite/JoinLanding.tsx");
-    expect(landing).toContain("<FreeAvatar photo={null}");
+    expect(landing).toContain("<FreeAvatar photo={invite.photo} initials={invite.initials} size={34} />");
+    expect(landing).toContain("<Crest club={{ id: invite.clubId, name: invite.name }} size={34} />"); // no photo: the crest
     const server = code("lib/elite/tracker-server.ts");
     const invite = server.slice(server.indexOf("export async function inviteLandingFor("), server.indexOf("export async function auraLogsOf("));
-    expect(invite).not.toMatch(/avatar|photo|signPhotos/);
+    expect(invite).toContain("clubInvitePhoto(admin, row.id)");
+    expect(invite).toContain("avatarUrlsOf(admin, [id])");
   });
 });
 

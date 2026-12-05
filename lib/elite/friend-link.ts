@@ -128,10 +128,11 @@ export function inviteClubButton(name: string): string {
 }
 
 // What the server says an invite is, before anything is sent: a teammate
-// by first name and initials (never a photo: the two are not friends yet),
-// or a club by its name (its id draws its crest, which is never a logo).
+// by first name, initials and their own profile photo, or a club by its name
+// and its own photo (Coach Yinka, Dec 5 2026: the photo carries in the
+// invite); with no photo, the initials or the crest.
 // `body` is the website's own line for what the button does.
 export type AppInvite =
-  | { ok: true; kind: "friend"; code: string; first: string; initials: string; body: string }
-  | { ok: true; kind: "club"; code: string; id: string; name: string; body: string }
+  | { ok: true; kind: "friend"; code: string; first: string; initials: string; body: string; photo?: string | null }
+  | { ok: true; kind: "club"; code: string; id: string; name: string; body: string; photo?: string | null }
   | { ok: false; error: string };

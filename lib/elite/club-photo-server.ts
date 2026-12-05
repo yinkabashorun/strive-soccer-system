@@ -46,6 +46,16 @@ async function sign(admin: Admin, paths: string[]): Promise<Map<string, string>>
   return out;
 }
 
+// The club photo on the club's own invite (Coach Yinka, Dec 5 2026: "the pfp
+// of the team needs to carry in the invite"): anyone holding the club's
+// code or link sees it, the way they see its name. A short signed address.
+export async function clubInvitePhoto(admin: Admin, clubId: string): Promise<string | null> {
+  const paths = await clubPhotoPathsOf(admin, [clubId]);
+  const path = paths?.get(clubId);
+  if (!path) return null;
+  return (await sign(admin, [path])).get(path) ?? null;
+}
+
 export type ClubPhotos = {
   // false until 094 is applied: nothing can be shown or set
   available: boolean;

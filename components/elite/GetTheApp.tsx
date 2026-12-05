@@ -49,9 +49,13 @@ export function GetTheApp({
         <div className="relative z-[2] flex justify-center px-[18px] pt-[calc(20px+env(safe-area-inset-top))]">
           <div className="flex max-w-full items-center gap-2.5 rounded-[30px] border border-white/15 bg-black/45 py-1.5 pl-1.5 pr-4 text-[14px] font-semibold backdrop-blur-md">
             {invite.kind === "friend" ? (
-              <FreeAvatar photo={null} initials={invite.initials} size={34} />
+              <FreeAvatar photo={invite.photo} initials={invite.initials} size={34} />
             ) : (
-              <Crest club={{ id: invite.clubId, name: invite.name }} size={34} />
+              invite.photo ? (
+                <FreeAvatar photo={invite.photo} initials={invite.letters} size={34} />
+              ) : (
+                <Crest club={{ id: invite.clubId, name: invite.name }} size={34} />
+              )
             )}
             <span className="truncate">
               {invite.kind === "friend" ? `${invite.first} invited you` : `Join ${invite.name}`}

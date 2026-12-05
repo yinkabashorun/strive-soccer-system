@@ -157,7 +157,7 @@ describe("an invite opened on an iPhone points to the app", () => {
     expect(GET_APP_BODY).toContain("Got a code from a friend?");
     expect(GET_APP_BODY_CLUB).toContain("Have a club code?");
     expect(view).toContain("href={link}");
-    expect(view).toContain("photo={null}");
+    expect(view).toContain("photo={invite.photo}");
   });
 });
 

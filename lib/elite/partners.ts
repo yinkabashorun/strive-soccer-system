@@ -67,7 +67,7 @@ export const PARTNER_WORDS = {
   bioLabel: "Put this in your bio",
   copy: "Copy",
   copied: "Copied",
-  payoutLine: "We'll reach out to set up how you get paid.",
+  payoutLine: "We'll email you to set up how you get paid.",
   questions: "Questions? DM us on Instagram.",
   dm: "DM us PARTNER",
   email: "Or email us.",

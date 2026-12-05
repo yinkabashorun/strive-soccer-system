@@ -1,4 +1,5 @@
-# The sign-in keyboard: it comes up, Next moves to the password, and a tap
+# The sign-in keyboard (the screen opens on Join free, Dec 4 2026): it comes up, Next moves to the password, and a tap
+# (re-run Dec 5 2026: GitHub had no Mac free for the Dec 4 runs)
 # on empty space puts it away with the Sign in button in reach.
 appId: com.strivesoccer.elite
 ---

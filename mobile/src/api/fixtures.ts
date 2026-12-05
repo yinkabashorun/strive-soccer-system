@@ -786,8 +786,8 @@ function fixtureFeed(): AppFreeFeed {
     propped: false,
     // the friends who gave props: the other example friends, newest first
     propsBy: FRIENDS.filter((x) => x.id !== f.id)
-      .slice(0, Math.min(props, 2))
-      .map((x) => ({ id: x.id, first: x.first, photo: x.photo })),
+      .slice(0, props)
+      .map((x) => ({ id: x.id, first: x.first, name: x.name, photo: x.photo })),
     together: null,
     starred: false,
     photo: f.photo,

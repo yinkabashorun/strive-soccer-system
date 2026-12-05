@@ -92,7 +92,7 @@ import {
   setUpDone,
   CLUB_REQUESTS_PENDING_MAX,
   nextCaptain,
-  PROPS_FACES,
+  PROPS_LIST_MAX,
   type PropsGiver,
 } from "./tracker";
 import { TYPED, countsOnBoards, type Proof } from "./training-clock";
@@ -1032,8 +1032,8 @@ export async function feedFor(viewer: Viewer, today: string): Promise<FeedView> 
         propped: props.get(c.id)?.mine ?? false,
         propsBy: (props.get(c.id)?.by ?? [])
           .filter((x) => x !== me.id && (friendIds.has(x) || mates.ids.has(x)))
-          .slice(0, PROPS_FACES)
-          .map((x) => ({ id: x, first: firstNameOf(names.get(x) ?? "A teammate"), photo: photos.get(x) ?? null })),
+          .slice(0, PROPS_LIST_MAX)
+          .map((x) => ({ id: x, first: firstNameOf(names.get(x) ?? "A teammate"), name: names.get(x) ?? "A teammate", photo: photos.get(x) ?? null })),
         together: withFor(c.id),
         starred: starred.has(c.ownerId),
         photo: photos.get(c.ownerId) ?? null,

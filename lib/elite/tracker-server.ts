@@ -1834,13 +1834,13 @@ const GRID_FETCH = 120;
 // visitor is nobody's friend yet, and photos go to friends only.
 export type InviteLanding =
   | { kind: "friend"; first: string; initials: string; photo: string | null }
-  | { kind: "club"; name: string; letters: string; clubId: string; photo: string | null };
+  | { kind: "club"; name: string; letters: string; clubId: string; photo: string | null; players: number };
 
 export async function inviteLandingFor(ref: string | null, club: string | null): Promise<InviteLanding | null> {
   if (!isSupabaseConfigured()) {
-    if (club === DEMO_CLUB_ASK.code) return { kind: "club", name: "Saturday Pickup", letters: "SP", clubId: "demo-club-3", photo: null };
+    if (club === DEMO_CLUB_ASK.code) return { kind: "club", name: "Saturday Pickup", letters: "SP", clubId: "demo-club-3", photo: null, players: 2 };
     if (ref) return { kind: "friend", first: "Gary", initials: "GG", photo: null };
-    if (club) return { kind: "club", name: "Strive Elite 5v5: Team 7", letters: "T7", clubId: "demo-club-1", photo: null };
+    if (club) return { kind: "club", name: "Strive Elite 5v5: Team 7", letters: "T7", clubId: "demo-club-1", photo: null, players: 7 };
     return null;
   }
   const admin = createServiceClient();
@@ -1848,7 +1848,17 @@ export async function inviteLandingFor(ref: string | null, club: string | null):
   if (club) {
     const row = await clubByCode(admin, club);
     // the club's own photo carries on its invite (Dec 5 2026, his word)
-    if (row && !row.archived_at) return { kind: "club", name: row.name, letters: crestOf(row).letters, clubId: row.id, photo: await clubInvitePhoto(admin, row.id).catch(() => null) };
+    if (row && !row.archived_at) {
+      const [photo, players] = await Promise.all([
+        clubInvitePhoto(admin, row.id).catch(() => null),
+        admin
+          .from("elite_tracker_club_members")
+          .select("profile_id", { count: "exact", head: true })
+          .eq("club_id", row.id)
+          .then(({ count }) => count ?? 0, () => 0),
+      ]);
+      return { kind: "club", name: row.name, letters: crestOf(row).letters, clubId: row.id, photo, players };
+    }
   }
   if (ref) {
     const { data } = await admin.from("elite_trackers").select("profile_id").eq("referral_code", ref).maybeSingle();

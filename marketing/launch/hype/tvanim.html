@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><style>
+body{width:1920px;height:1080px;position:relative;background:transparent;font-family:Inter;overflow:hidden}
+.ph{position:absolute;inset:0;background:url(studio16.jpg) center/cover}
+.live{position:absolute;left:72px;top:56px;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.55);padding:6px 14px 6px 12px;font-family:Inter;font-weight:700;font-size:22px;letter-spacing:.08em;color:#fff}
+.live i{width:12px;height:12px;border-radius:50%;background:#e11}
+.lt{position:absolute;left:72px;right:72px;bottom:118px}.tab,.hd,.sb{will-change:transform}
+.tab{display:inline-block;background:#c8102e;color:#fff;font-family:Inter;font-weight:800;font-size:24px;letter-spacing:.06em;padding:8px 18px 7px}
+.tab span{background:#fff;color:#c8102e;margin-left:14px;padding:2px 10px;font-size:20px}
+.hd{background:linear-gradient(180deg,#fff,#eef0f3);color:#111;font-family:Inter;font-weight:800;font-size:50px;letter-spacing:-.01em;padding:14px 24px 12px;text-transform:uppercase;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.sb{background:#1c2433;color:#fff;font-weight:600;font-size:28px;padding:11px 24px 12px;display:flex;justify-content:space-between}
+.sb em{font-style:normal;color:#aab3c2;font-weight:600}
+.tk{position:absolute;left:0;right:0;bottom:44px;height:56px;background:#0d1117;display:flex;align-items:center;color:#fff;font-weight:600;font-size:26px;white-space:nowrap;overflow:hidden}
+.tk .c{position:relative;z-index:2;flex:none;background:#c8102e;height:100%;display:flex;align-items:center;padding:0 22px;font-weight:800;letter-spacing:.04em}
+.tk .t{padding-left:24px}
+.tk .t b{color:#ffcf33;font-weight:700;margin:0 18px}
+.bug{position:absolute;right:72px;bottom:150px;width:0}
+
+.vig{position:absolute;inset:0;box-shadow:inset 0 0 160px rgba(0,0,0,.35)}
+</style></head><body>
+
+<div class="live"><i></i>LIVE</div>
+<div class="lt"><div class="tab">BREAKING NEWS<span>JUST LAUNCHED</span></div>
+<div class="hd">Strive Soccer app exposes teammates who don't train</div>
+<div class="sb">Young players are training more than ever and competing with teammates<em>12:00 ET</em></div></div>
+<div class="tk"><div class="c">SPORTS</div><div class="t">Strive Soccer now free on the App Store<b>•</b>Players race teammates and clubs on weekly training boards<b>•</b>Club teams competing outside of practice</div></div>
+
+<script>
+const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
+const tab=document.querySelector('.tab'),hd=document.querySelector('.hd'),sb=document.querySelector('.sb'),tk=document.querySelector('.tk'),tt=document.querySelector('.tk .t'),live=document.querySelector('.live');
+tt.innerHTML=tt.innerHTML+'<b>•</b>'+tt.innerHTML;
+window.render=function(s){
+ live.style.opacity=s<0.2?0:1;
+ const a=ease((s-0.5)/0.35), b=ease((s-0.7)/0.45), c=ease((s-1.0)/0.4), d=ease((s-0.3)/0.4);
+ tab.style.transform=`translateX(${(1-a)*-120}%)`;tab.style.opacity=a;
+ hd.style.clipPath=`inset(0 ${(1-b)*100}% 0 0)`;
+ sb.style.transform=`translateY(${(1-c)*-40}px)`;sb.style.opacity=c;
+ tk.style.transform=`translateY(${(1-d)*70}px)`;
+ tt.style.transform=`translateX(${-Math.max(0,s-1.2)*170}px)`;
+};
+</script></body></html>

@@ -18,7 +18,11 @@ describe("an invite link's preview", () => {
       code: "NZTSH383",
     });
     expect(invitePreview({ kind: "club", name: "Renegados FC" }, "CATH2345").title).toBe("Join Renegados FC on Strive Soccer");
+    // fewer than 4 players: a new club; 4 or more: how many are on it
+    expect(invitePreview({ kind: "club", name: "Renegados FC", players: 3 }, "CATH2345").description).toBe(CLUB_INVITE_LINE);
     expect(invitePreview({ kind: "club", name: "Renegados FC" }, "CATH2345").description).toBe(CLUB_INVITE_LINE);
+    expect(invitePreview({ kind: "club", name: "Renegados FC", players: 4 }, "CATH2345").description).toBe("4 players are already on it.");
+    expect(invitePreview({ kind: "club", name: "Renegados FC", players: 12 }, "CATH2345").description).toBe("12 players are already on it.");
     // a code nobody owns says nothing about anyone, and shows no code
     expect(invitePreview(null, "XXXX").code).toBeNull();
     expect(INVITE_LINE).not.toMatch(/premium|development|coaching/i);
@@ -41,6 +45,9 @@ describe("an invite link's preview", () => {
     expect(route).toContain("cleanClubCode(");
     expect(route).toContain("width: 1200,");
     expect(route).toContain("height: 630,");
-    expect(route).not.toMatch(/photo|avatar|full_name|last/i);
+    // the card may carry the club's logo, never a player's photo or full name
+    expect(route).not.toMatch(/avatar|full_name|last/i);
+    expect(read("app/api/og/invite/route.tsx")).toContain('landing?.kind === "club"\n        ? (() =>');
+    expect(read("app/api/og/invite/route.tsx")).not.toMatch(/kind === "friend"[^\n]*photo/);
   });
 });

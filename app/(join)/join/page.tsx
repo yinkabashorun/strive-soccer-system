@@ -36,7 +36,7 @@ export async function generateMetadata({
   const club = cleanClubCode(searchParams?.club);
   const landing = await inviteLandingFor(ref, club).catch(() => null);
   const p = invitePreview(
-    landing?.kind === "friend" ? { kind: "friend", first: landing.first } : landing?.kind === "club" ? { kind: "club", name: landing.name } : null,
+    landing?.kind === "friend" ? { kind: "friend", first: landing.first } : landing?.kind === "club" ? { kind: "club", name: landing.name, players: landing.players } : null,
     club ?? ref
   );
   return linkMetadata(p, invitePreviewImage({ ref, club }));

@@ -309,6 +309,28 @@ export async function teamBitsFor(clubId: string, today: string): Promise<AppTea
   return { org: face(org, crests), ageGroup: team.age_group, message: await messageOf(admin, team, today, week.minutes) };
 }
 
+// ---- The public coach link and the link previews ---------------------------------------
+
+// The club behind a coach link (/team?org=CODE): its name, code and crest.
+// Public by design: the name and the code are what the director sends.
+export async function orgBadgeForCode(code: string): Promise<{ id: string; name: string; code: string; crest: string | null } | null> {
+  const admin = createServiceClient();
+  if (!admin) return null;
+  const org = await orgByCode(admin, code);
+  if (!org || org.archived_at) return null;
+  return { id: org.id, name: org.name, code: org.code, crest: (await crestUrls(admin, [org])).get(org.id) ?? null };
+}
+
+// A team's invite preview carries its club's crest (never a player).
+export async function teamOrgBadge(clubId: string): Promise<{ id: string; name: string; crest: string | null } | null> {
+  const admin = createServiceClient();
+  if (!admin) return null;
+  const team = await teamById(admin, clubId);
+  const org = team ? await orgById(admin, team.org_id) : null;
+  if (!org || org.archived_at) return null;
+  return { id: org.id, name: org.name, crest: (await crestUrls(admin, [org])).get(org.id) ?? null };
+}
+
 // ---- Starting a club (the director) -------------------------------------------------
 
 export async function createOrg(viewer: Viewer, rawName: unknown): Promise<AppOfficialAnswer> {

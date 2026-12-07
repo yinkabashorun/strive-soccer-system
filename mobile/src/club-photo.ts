@@ -60,9 +60,15 @@ export function sayCameraOff() {
 // (lib/elite/upload-body.ts says why it is never a FormData or a fetch of
 // the file). The server checks all of it again and deletes the photo this
 // one replaces.
-export async function saveClubPhoto(clubId: string, photo: { uri: string; width: number; height: number }, slot: ClubImageSlot = "logo"): Promise<AppClubAnswer> {
+export function saveClubPhoto(clubId: string, photo: { uri: string; width: number; height: number }, slot: ClubImageSlot = "logo"): Promise<AppClubAnswer> {
+  return saveImageTo(appClubPhotoPath(clubId, slot), photo);
+}
+
+// The same shrink and send for any club picture's own route (a club's
+// crest, 103, goes to app/api/app/free/official/crest).
+export async function saveImageTo(path: string, photo: { uri: string; width: number; height: number }): Promise<AppClubAnswer> {
   // The example build sends nothing anywhere: the picked photo is not read.
-  if (FIXTURES) return api<AppClubAnswer>(appClubPhotoPath(clubId, slot), { method: "POST" });
+  if (FIXTURES) return api<AppClubAnswer>(path, { method: "POST" });
   let bytes: Uint8Array | null = null;
   for (const step of CLUB_PHOTO_SHRINK) {
     const size = fitWithin(photo.width, photo.height, step.edge);
@@ -76,7 +82,7 @@ export async function saveClubPhoto(clubId: string, photo: { uri: string; width:
     if (bytes.length <= CLUB_PHOTO_MAX_BYTES) break;
   }
   if (!bytes || bytes.length === 0 || bytes.length > CLUB_PHOTO_MAX_BYTES) throw new ApiError(0, "photo", CLUB_PHOTO_WORDS.refused);
-  return api<AppClubAnswer>(appClubPhotoPath(clubId, slot), {
+  return api<AppClubAnswer>(path, {
     method: "POST",
     upload: oneFileForm("photo", "club.jpg", "image/jpeg", bytes),
     timeoutMs: 60_000,

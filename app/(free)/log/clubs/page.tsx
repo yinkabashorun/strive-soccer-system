@@ -7,6 +7,8 @@ import { clubRankingFor } from "@/lib/elite/tracker-ranking";
 import { FREE_WEEK, RANKING_MIN_MEMBERS, type RankingRow } from "@/lib/elite/tracker";
 import { Crest } from "@/components/elite/FreeAvatar";
 import { FreeTopBar } from "@/components/elite/FreeTopBar";
+import { OfficialSection } from "@/components/elite/OfficialSection";
+import { appOfficialFor } from "@/lib/elite/official-teams-server";
 
 export const metadata = { title: "Top clubs · Strive Soccer" };
 export const dynamic = "force-dynamic";
@@ -19,7 +21,7 @@ export default async function TopClubsPage() {
   const viewer = await getViewer();
   if (!viewer) redirect(`/login?next=${FREE_WEEK}`);
   if (!(await trackerFor(viewer))) redirect("/dashboard");
-  const { rows } = await clubRankingFor(viewer, nyToday());
+  const [{ rows }, official] = await Promise.all([clubRankingFor(viewer, nyToday()), appOfficialFor(viewer, nyToday())]);
   const top = rows.slice(0, 3);
   const rest = rows.slice(3);
   const firstThree = [top[1], top[0], top[2]].filter((r): r is RankingRow => Boolean(r));
@@ -27,6 +29,8 @@ export default async function TopClubsPage() {
   return (
     <div>
       <FreeTopBar back={FREE_WEEK} />
+      {/* clubs and teams (103): your team, your club's race, the teams you coach */}
+      <OfficialSection o={official} />
       <div className="px-[18px] pt-2">
         <h1 className="font-display text-[44px] font-black uppercase leading-[0.9]">Top clubs</h1>
         <p className="mt-1.5 text-[13px] text-white/60">This week, by training per player. Starts again Monday.</p>

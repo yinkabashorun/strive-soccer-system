@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 import { FEED_TABS, type FeedKind } from "@shared/tracker";
 import { SEARCH_PLACEHOLDER } from "@shared/people-search";
 import { BOARD_TABS, type BoardTab } from "@shared/discovery";
+import { CLUBS_TABS, type ClubsSegment } from "@shared/official-teams";
 import { tick } from "./feel";
 import { Icon, Label, Press } from "./ui";
 import { color } from "./theme";
@@ -18,6 +19,12 @@ export function FeedTabs({ tab, onPick }: { tab: FeedKind; onPick: (t: FeedKind)
 // the same calm way.
 export function BoardTabs({ tab, onPick }: { tab: BoardTab; onPick: (t: BoardTab) => void }) {
   return <TwoTabs tabs={BOARD_TABS} tab={tab} onPick={onPick} said="board" style={{ paddingHorizontal: 0, marginTop: 0, marginLeft: -8 }} />;
+}
+
+// THE TWO SIDES of the Clubs tab, "Official · Crews" (103): only for a
+// player on a team, a team coach or a club director.
+export function ClubsTabs({ tab, onPick }: { tab: ClubsSegment; onPick: (t: ClubsSegment) => void }) {
+  return <TwoTabs tabs={CLUBS_TABS} tab={tab} onPick={onPick} said="clubs" />;
 }
 
 function TwoTabs<T extends string>({

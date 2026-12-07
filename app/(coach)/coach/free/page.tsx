@@ -12,6 +12,8 @@ import { StarToggle } from "@/components/elite/StarToggle";
 import { WaitlistAdmin } from "@/components/elite/WaitlistAdmin";
 import { TeamsAdmin } from "@/components/elite/TeamsAdmin";
 import { ClubCoachesAdmin } from "@/components/elite/ClubCoachesAdmin";
+import { OrgsAdmin } from "@/components/elite/OrgsAdmin";
+import { getOrgsOverview } from "@/lib/elite/official-teams-server";
 import { getClubCoachesOverview } from "@/lib/elite/club-coaches-server";
 import { demoTeamsOverview, getTeamsOverview } from "@/lib/elite/club-teams-coach";
 import { getLaunchNumbers } from "@/lib/elite/launch-numbers-server";
@@ -43,6 +45,7 @@ export default async function CoachFreePage() {
   const waitlist = viewer.demo ? [] : await getWaitlist();
   const teams = viewer.demo ? demoTeamsOverview() : await getTeamsOverview();
   const clubCoaches = viewer.demo ? { available: false, clubs: [] } : await getClubCoachesOverview();
+  const orgs = viewer.demo ? { available: false, orgs: [], reported: [] } : await getOrgsOverview();
   const appVersion = viewer.demo ? NO_APP_VERSION : await getAppVersion();
   const launch = await getLaunchNumbers();
   const openReports =
@@ -73,6 +76,8 @@ export default async function CoachFreePage() {
       <ClubPhotoReports reports={data.clubPhotoReports} />
 
       <ClubsAdmin clubs={data.clubs} reports={data.clubReports} appUrl={APP_URL} />
+
+      <OrgsAdmin data={orgs} />
 
       <ClubCoachesAdmin data={clubCoaches} />
 

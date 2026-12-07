@@ -37,6 +37,7 @@ export function ClubScreen({
   appUrl,
   today,
   coachesLine = null,
+  pinned = null,
   coachView = false,
 }: {
   club: MyClub;
@@ -50,6 +51,8 @@ export function ClubScreen({
   // the club's coaches (102), told to its members: "Coach Mike sees this
   // club's training time." null: no coaches, or 102 not applied
   coachesLine?: string | null;
+  // a team (103): its coach's pinned message this week
+  pinned?: React.ReactNode;
   // the viewer coaches this club too: a link to the coach view
   coachView?: boolean;
 }) {
@@ -135,6 +138,7 @@ export function ClubScreen({
         <p>{play.recordLine}</p>
         {matchup && <p>{matchup.recordLine}</p>}
         {coachesLine && <p className="text-white/70">{coachesLine}</p>}
+        {pinned}
         {coachView && (
           <Link href={`/log/club/${club.id}/coach`} className="mt-1 inline-flex min-h-[44px] items-center font-semibold text-bone underline">
             Coach view

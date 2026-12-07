@@ -180,6 +180,10 @@ export function weekTimedMinutes(logs: readonly OrgLog[], ids: ReadonlySet<strin
 // ---- The Clubs tab: Official · Crews --------------------------------------------
 
 export type ClubsSegment = "official" | "crews";
+export const CLUBS_TABS: readonly { id: ClubsSegment; label: string }[] = [
+  { id: "official", label: "Official" },
+  { id: "crews", label: "Crews" },
+];
 
 // Whether the toggle shows, and which side opens (Coach Yinka: "without
 // interrupting the user experience"). A player on no team, coaching no
@@ -263,6 +267,11 @@ export const OFFICIAL_WORDS = {
   orgNameLabel: "Club name",
   orgNamePlaceholder: "Loudoun FC",
   orgMade: "Your club is ready. Send the code to your coaches.",
+  orgReady: "Your club is ready",
+  addCrest: "Add your crest",
+  changeCrest: "Change the crest",
+  openClub: "Open my club",
+  next: "Next",
   sendCoaches: "Send to my coaches",
   newCode: "Make a new code",
   newCodeAsk: "The old code and link stop working. Teams already made stay.",
@@ -282,6 +291,14 @@ export const OFFICIAL_WORDS = {
   agePlaceholder: "U14",
   ageBad: `An age group is up to ${AGE_GROUP_MAX} letters, like U14 or 2010 Boys.`,
   teamMade: "Your team is ready. Drop the link in the team chat.",
+  teamCodeTitle: "Your club code",
+  teamCodeLine: "Type the club code your club director sent you.",
+  teamNameTitle: "Name your team",
+  teamNameLine: "Your players see this name on the team.",
+  teamReady: "Your team is ready",
+  teamLinkTitle: "Your team link",
+  openTeam: "Open my team",
+  coachView: "See who's training",
   shareTeam: "Share the team link",
   teamTooMany: `One account can make ${TEAMS_PER_COACH} teams.`,
   coachNotMember: "You coach this team. Your own training never counts for the team.",
@@ -323,6 +340,15 @@ export const OFFICIAL_WORDS = {
 // For the director and staff only (never a player or a parent): what a
 // verified club earns.
 export const ORG_EARNS_LINE = "After Strive verifies your club, your club earns $7.25 per paid month per team player.";
+
+// The coach link's page and preview (/team?org=CODE).
+export const OFFICIAL_LINK_LINE = "Coaches: make your team with this club code.";
+export const OFFICIAL_LINK_STEPS = [
+  "Get Strive Soccer free on the App Store.",
+  "In Clubs, tap Coach or club director, then Start a team.",
+  "Type this club code.",
+  "Name your team and send your players the link.",
+] as const;
 
 export function orgCompetitionLine(teamCount: number): string {
   return competitionOn(teamCount) ? OFFICIAL_WORDS.competitionLine : OFFICIAL_WORDS.competitionWaiting;

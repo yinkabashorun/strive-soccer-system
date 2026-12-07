@@ -1,4 +1,6 @@
 [
- {"num": 7, "name": "Example FC", "state": "Virginia", "captain": "Captain: First L."},
- {"num": 12, "name": "Example United", "state": "Maryland", "captain": "Captain: First L."}
+ {"num": 7, "name": "Example FC", "state": "Virginia", "captain": "Captain: First L.",
+  "left": "../cutouts3/b2.png", "right": "../cutouts3/b1.png", "left_x": -20, "right_x": -10},
+ {"num": 12, "name": "Example United", "state": "Maryland", "captain": "Captain: First L.",
+  "left": "../cutouts4/m4.png", "right": "../cutouts4/m2.png", "left_x": -40, "right_x": -10}
 ]

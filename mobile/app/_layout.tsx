@@ -217,7 +217,6 @@ export default function RootLayout() {
               <Stack.Screen name="club/[id]/edit" />
               <Stack.Screen name="club/[id]/plan" />
               <Stack.Screen name="club/[id]/near" />
-              <Stack.Screen name="club/[id]/coach" />
               <Stack.Screen name="club/start" />
               <Stack.Screen name="club/join" />
               <Stack.Screen name="club/how" options={{ presentation: "modal" }} />

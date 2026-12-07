@@ -4,7 +4,7 @@
 // slots of a check-in day, one-call-a-month and 24-hour-cancel rules, and
 // the announcement texts. The server actions and the pages only call
 // these, so the rules live once and are unit-tested.
-import { shiftDay } from "./time";
+import { nyDayOf, shiftDay } from "./time";
 import { checkinDaysNotice, filmRoomNotice, type Notice } from "./notices";
 
 const NY = "America/New_York";
@@ -85,7 +85,7 @@ export function generateSlots(day: string, start: string, end: string, minutes: 
 
 // "2026-11" in NY, the one-call-a-month key.
 export function monthKeyNY(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-CA", { timeZone: NY }).slice(0, 7);
+  return nyDayOf(new Date(iso)).slice(0, 7);
 }
 
 // A booked call can be given back until 24 hours before it starts.

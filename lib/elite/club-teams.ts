@@ -24,6 +24,7 @@
 import { fmtDuration } from "./time-trained";
 import { isOffensive } from "./text-filter";
 import { ageFromBirth, blockedEitherWay, cleanClubName, firstNameOf, type Birth, type Block, type Kind } from "./tracker";
+import { nyDayOf } from "./time";
 
 // ---- Counties ------------------------------------------------------------
 
@@ -736,7 +737,7 @@ export function takingEntries(e: Pick<StriveEvent, "open" | "waiver_url" | "star
 
 // The New York day an event is on ("2026-12-19").
 export function eventDay(startsAt: string): string {
-  return new Date(startsAt).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  return nyDayOf(new Date(startsAt));
 }
 
 export function eventWhen(startsAt: string): string {

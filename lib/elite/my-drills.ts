@@ -20,6 +20,7 @@
 //
 // The pure rules, held by tests/my-drills.test.ts. The numbers are
 // defaults Coach Yinka may change; the database holds the caps too (078).
+import { nyDayOf } from "./time";
 
 export const DRILL_NAME_MAX = 40;
 export const DRILLS_PER_PLAYER = 20;
@@ -134,7 +135,7 @@ export function countChange(a: Pick<Take, "count">, b: Pick<Take, "count">): str
 const NY = "America/New_York";
 export function nyDate(iso: string): string {
   const t = new Date(iso);
-  return Number.isNaN(t.getTime()) ? "" : t.toLocaleDateString("en-CA", { timeZone: NY });
+  return Number.isNaN(t.getTime()) ? "" : nyDayOf(t);
 }
 
 function dayDiff(fromIso: string, toIso: string): number {

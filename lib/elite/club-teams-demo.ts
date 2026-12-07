@@ -3,6 +3,7 @@
 // club names, places, records, scores and the event are examples, never
 // served to a real account.
 import { recordLabel, type ClubRecord, type EntryState, type PlanRow, type StriveEvent, type TeamClub } from "./club-teams";
+import { nyDayOf } from "./time";
 
 // The example player captains demo-club-2 (Bull Run 2010s) and is on the
 // coach-made demo-club-1.
@@ -28,7 +29,7 @@ export const demoRecordLabel = (id: string) =>
 // A day this many days from now at a New York hour, as an instant.
 function at(days: number, hour: number): string {
   const d = new Date(Date.now() + days * 86_400_000);
-  const day = d.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  const day = nyDayOf(d);
   return new Date(`${day}T${String(hour).padStart(2, "0")}:00:00-05:00`).toISOString();
 }
 

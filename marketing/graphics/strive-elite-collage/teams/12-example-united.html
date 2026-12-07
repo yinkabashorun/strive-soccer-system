@@ -3,7 +3,7 @@
 .stage{background:#030303}
 .bgp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38;filter:saturate(.5) blur(2px)}
 .glow{position:absolute;left:50%;top:560px;width:1100px;height:1100px;transform:translate(-50%,-50%);border-radius:50%;
-  background:radial-gradient(circle,#a11d1daa 0%,#a11d1d44 30%,transparent 62%);mix-blend-mode:screen}
+  background:radial-gradient(circle,#8a6a24aa 0%,#8a6a2444 30%,transparent 62%);mix-blend-mode:screen}
 .halo{position:absolute;left:50%;top:560px;width:620px;height:620px;transform:translate(-50%,-50%);border-radius:50%;
   background:radial-gradient(circle,rgba(255,226,160,.38) 0%,rgba(255,200,110,.12) 40%,transparent 70%)}
 .beam{position:absolute;top:-120px;width:300px;height:1250px;background:linear-gradient(180deg,rgba(255,240,205,.30),rgba(255,240,205,0) 80%);filter:blur(16px);transform-origin:top center}
@@ -13,15 +13,15 @@
 .floor{position:absolute;left:0;right:0;top:860px;height:2px;background:linear-gradient(90deg,transparent,rgba(200,168,88,.7),transparent)}
 .embers{position:absolute;inset:0}
 .embers i{position:absolute;width:4px;height:4px;border-radius:50%;background:#f2c46b;box-shadow:0 0 8px #f2b04a}
-.pl{position:absolute;bottom:330px;height:720px;z-index:7;filter:drop-shadow(0 0 2px rgba(232,200,120,.55)) drop-shadow(0 24px 36px rgba(0,0,0,.9)) contrast(1.08) saturate(1.02) brightness(.8)}
+.pl{position:absolute;z-index:3;opacity:.42;filter:grayscale(.55) sepia(.35) brightness(.7) contrast(1.05) blur(.6px);-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 92%)}
 .plfade{position:absolute;left:0;right:0;top:840px;height:300px;z-index:8;background:linear-gradient(to bottom,rgba(3,3,3,0),rgba(3,3,3,.92) 55%,#030303)}
 .logo-hero{position:absolute;left:50%;top:560px;transform:translate(-50%,-50%);width:440px;height:440px;object-fit:contain;z-index:10;
   filter:drop-shadow(0 0 30px rgba(255,214,140,.45)) drop-shadow(0 30px 50px rgba(0,0,0,.95))}
 .reflect{position:absolute;left:50%;top:862px;transform:translateX(-50%) scaleY(-1);width:440px;height:440px;object-fit:contain;object-position:top;
   opacity:.12;filter:blur(3px);-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.9),transparent 30%);z-index:4}
 .state{position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:20;font-family:'Inter';font-weight:700;font-size:20px;letter-spacing:8px;padding:10px 22px 10px 30px;
-  color:#f4ecd8;border:1px solid rgba(200,168,88,.7);background:#a11d1dcc}
-.tag{position:absolute;top:116px;left:0;right:0;text-align:center;font-family:'Inter';font-weight:600;font-size:20px;letter-spacing:10px;padding-left:10px;color:#e9d9ad;z-index:20}
+  color:#f4ecd8;border:1px solid rgba(200,168,88,.7);background:#8a6a24cc}
+.tag{position:absolute;top:70px;left:0;right:0;text-align:center;font-family:'Inter';font-weight:600;font-size:20px;letter-spacing:10px;padding-left:10px;color:#e9d9ad;z-index:20}
 .name{position:absolute;left:30px;right:30px;top:900px;text-align:center;font-family:'Oswald';font-weight:700;font-size:120px;line-height:.92;z-index:12;
   filter:drop-shadow(0 8px 16px rgba(0,0,0,.9))}
 .cap{position:absolute;left:0;right:0;bottom:258px;text-align:center;font-family:'Inter';font-weight:600;font-size:22px;letter-spacing:6px;color:#efe4c6;z-index:20}
@@ -34,8 +34,11 @@
 <div class="halo"></div>
 <div class="ring" style="width:560px;height:560px"></div><div class="ring" style="width:700px;height:700px;opacity:.5"></div>
 <div class="smoke"></div><div class="embers"><i style="left:545px;top:475px;opacity:0.68;transform:scale(1.23)"></i><i style="left:206px;top:590px;opacity:0.26;transform:scale(0.91)"></i><i style="left:340px;top:858px;opacity:0.78;transform:scale(1.26)"></i><i style="left:675px;top:433px;opacity:0.61;transform:scale(1.23)"></i><i style="left:208px;top:650px;opacity:0.49;transform:scale(0.87)"></i><i style="left:275px;top:260px;opacity:0.62;transform:scale(0.72)"></i><i style="left:585px;top:545px;opacity:0.69;transform:scale(1.38)"></i><i style="left:149px;top:219px;opacity:0.85;transform:scale(1.40)"></i><i style="left:737px;top:721px;opacity:0.40;transform:scale(1.59)"></i><i style="left:493px;top:654px;opacity:0.32;transform:scale(0.97)"></i><i style="left:198px;top:752px;opacity:0.45;transform:scale(1.18)"></i><i style="left:227px;top:252px;opacity:0.61;transform:scale(1.06)"></i><i style="left:145px;top:610px;opacity:0.64;transform:scale(1.23)"></i><i style="left:540px;top:688px;opacity:0.65;transform:scale(1.10)"></i><i style="left:716px;top:284px;opacity:0.88;transform:scale(1.57)"></i><i style="left:739px;top:467px;opacity:0.48;transform:scale(0.90)"></i><i style="left:766px;top:594px;opacity:0.69;transform:scale(0.63)"></i><i style="left:300px;top:543px;opacity:0.49;transform:scale(1.06)"></i><i style="left:889px;top:712px;opacity:0.37;transform:scale(0.92)"></i><i style="left:939px;top:640px;opacity:0.27;transform:scale(0.53)"></i><i style="left:751px;top:637px;opacity:0.28;transform:scale(0.72)"></i><i style="left:681px;top:305px;opacity:0.74;transform:scale(0.74)"></i><i style="left:139px;top:480px;opacity:0.27;transform:scale(0.80)"></i><i style="left:412px;top:816px;opacity:0.66;transform:scale(0.56)"></i><i style="left:530px;top:577px;opacity:0.39;transform:scale(0.81)"></i><i style="left:547px;top:692px;opacity:0.41;transform:scale(1.59)"></i><i style="left:535px;top:762px;opacity:0.49;transform:scale(0.71)"></i><i style="left:826px;top:425px;opacity:0.84;transform:scale(0.51)"></i><i style="left:334px;top:549px;opacity:0.37;transform:scale(1.37)"></i><i style="left:573px;top:240px;opacity:0.41;transform:scale(0.63)"></i><i style="left:429px;top:759px;opacity:0.58;transform:scale(0.53)"></i><i style="left:390px;top:486px;opacity:0.67;transform:scale(0.75)"></i><i style="left:599px;top:714px;opacity:0.56;transform:scale(1.19)"></i><i style="left:328px;top:655px;opacity:0.83;transform:scale(0.68)"></i></div><div class="floor"></div>
-<img class="pl" src="../cutouts4/m4.png" style="left:-40px"><img class="pl" src="../cutouts4/m2.png" style="right:-10px"><div class="plfade"></div><img class="reflect" src="logo-placeholder.svg"><img class="logo-hero" src="logo-placeholder.svg">
-<div class="state">MARYLAND</div>
+<img class="pl" src="../cutouts3/b2.png" style="left:-40px;top:300px;height:640px">
+<img class="pl" src="../cutouts4/m2.png" style="left:170px;top:250px;height:620px;opacity:.32">
+<img class="pl" src="../cutouts3/b3.png" style="left:50%;transform:translateX(-50%);top:190px;height:720px;opacity:.28">
+<img class="pl" src="../cutouts4/m4.png" style="right:170px;top:260px;height:600px;opacity:.32">
+<img class="pl" src="../cutouts3/b1.png" style="right:-20px;top:300px;height:640px"><div class="plfade"></div><img class="reflect" src="logo-placeholder.svg"><img class="logo-hero" src="logo-placeholder.svg">
 <div class="tag">STRIVE ELITE 5V5<i style="font-style:normal;color:#c8a858;margin:0 14px">•</i>TEAM 12</div>
 <div class="name"><span class="gold">EXAMPLE UNITED</span></div>
 <div class="cap">Captain: First L.</div>

@@ -54,6 +54,13 @@ export default function ParentsPage() {
               player can turn this off in Settings with &quot;{DISCOVERY_ROW}&quot;; then only friends,
               clubs and our coaches see your player at all.
             </p>
+            {/* Dec 7 2026 (lib/elite/club-coaches.ts, 102). Not lawyer-read,
+                like the Privacy Policy. */}
+            <p className="mt-2">
+              When a club asks us, we can add that club&apos;s coaches in the app. They see the training time,
+              sessions and last day trained of the players in that club, never their training photos or posts. The
+              club&apos;s page tells your player which coaches see it.
+            </p>
           </Section>
 
           <Section title="How friends are made">

@@ -50,6 +50,8 @@
 # with a club photo; Sunday Pickup (39) has none and looks as before; 40
 # is Manage with its one Edit club row; 40b Edit club for a club with a
 # logo and a backdrop, 40c for a club with neither (Dec 5 2026).
+# 46b is the coach view (102) of Cedar Run 09s, a made-up club the example
+# player coaches: every player's timed training this week, no training photos.
 # Games between clubs are not in the app (lib/elite/club-games.ts), so
 # there is no "Clubs near you" picture (41) and no game on any of these.
 #
@@ -139,6 +141,7 @@ SHOTS='
 44-matchup-how|locked|club/how|10
 45-club-week-decided|locked|club/c-gainesville|13
 46-club-start|locked|club/start|10
+46b-club-coach-view|locked|club/c-cedar/coach|12
 47-train|social|-|13|film
 48-train-friends|social|friends|12
 49-train-week|social|my-week|12

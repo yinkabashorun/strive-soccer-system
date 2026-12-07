@@ -2,10 +2,13 @@ import { hasFreeApp } from "@/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
   APP_API,
+  appClubCoachPath,
   appClubNearPath,
   appClubPath,
   appPlanPath,
   type AppClubAnswer,
+  type AppClubCoachView,
+  type CoachPeriod,
   type AppClubNear,
   type AppClubPage,
   type AppClubs,
@@ -25,6 +28,7 @@ export const clubKeys = {
   list: ["free", "clubs", "list"] as const,
   one: (id: string) => ["free", "clubs", "one", id] as const,
   near: (id: string) => ["free", "clubs", "near", id] as const,
+  coach: (id: string, period: CoachPeriod) => ["free", "clubs", "coach", id, period] as const,
 };
 
 function useInFreeApp(): boolean {
@@ -51,6 +55,17 @@ export function useClubNear(id: string | undefined) {
   return useQuery({
     queryKey: clubKeys.near(id ?? ""),
     queryFn: async () => (await api<{ near: AppClubNear }>(appClubNearPath(id ?? ""))).near,
+    enabled: free && Boolean(id),
+  });
+}
+
+// A club's coach view (102), for one of its coaches: every member's timed
+// training in the period. The server answers 403 to anyone else.
+export function useCoachView(id: string | undefined, period: CoachPeriod) {
+  const free = useInFreeApp();
+  return useQuery({
+    queryKey: clubKeys.coach(id ?? "", period),
+    queryFn: async () => (await api<{ coach: AppClubCoachView }>(appClubCoachPath(id ?? "", period))).coach,
     enabled: free && Boolean(id),
   });
 }

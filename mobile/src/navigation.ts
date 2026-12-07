@@ -128,7 +128,8 @@ const APP_ROUTES = new Set(["(tabs)", "session", "course", "drills", "drop", "ex
 // The same for the free app: posting and the training card made from a
 // post (app/card.tsx), the offer (opened from the one card
 // on Week, or a locked course), the week's set-up, a club and everything
-// one tap from it, a friend's profile, the search for your friends
+// one tap from it (its coach view too, app/club/[id]/coach.tsx, for a
+// club's coaches: 102), a friend's profile, the search for your friends
 // (app/search.tsx), the blocked list, adding a friend (your own QR code,
 // and the screen an invite link opens: app/friend; new friends come in by
 // link only), and the profile screens.

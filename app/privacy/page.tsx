@@ -1,5 +1,6 @@
 import { SUPPORT_EMAIL } from "@/lib/elite/support";
 import { DISCOVERY_ROW, PUBLIC_BOARD_TITLE } from "@/lib/elite/discovery";
+import { CLUB_COACHES_MAX } from "@/lib/elite/club-coaches";
 import Link from "next/link";
 import { Wordmark } from "@/components/elite/Wordmark";
 import { SHEET_PARAM, shownInSheet } from "@/lib/elite/app-links";
@@ -119,6 +120,22 @@ export default function PrivacyPage({
                 club. That club&apos;s members, our coaches and anyone who
                 opens the club&apos;s invite link see it; a member can report
                 it, and a coach can remove it.
+              </li>
+              {/* NOT LAWYER-READ (Dec 7 2026, "A club's coaches"): written
+                  from what the code does (lib/elite/club-coaches.ts, 102),
+                  like the rest of this page. A lawyer reads it before it is
+                  relied on, above all for players 13 to 17. */}
+              <li>
+                <strong className="text-bone">A club&apos;s coaches:</strong>{" "}
+                when a club asks us, we can add up to {CLUB_COACHES_MAX} of
+                its coaches to the club in the app. A club&apos;s coaches see,
+                for the players in that club only, each player&apos;s first
+                name and last initial, profile photo, timed training time,
+                number of sessions and the last day they trained. They never
+                see a player&apos;s training photos, posts, captions or
+                props. Only we can add or remove a club&apos;s coach, and the
+                club&apos;s page tells its players which coaches see its
+                training time.
               </li>
               <li>
                 <strong className="text-bone">The waitlist:</strong> while

@@ -11,6 +11,7 @@ import { AuraRing, Crest, FreeAvatar } from "./FreeAvatar";
 import { FreeTopBar } from "./FreeTopBar";
 import { IconBlock, IconBolt, IconCheck, IconClock, IconFlag, IconGear, IconGrid, IconMore, IconPerson } from "./FreeIcons";
 import { StarMark } from "./StarMark";
+import { publicProfileLine } from "@/lib/elite/discovery";
 import { sendLink } from "./send-link";
 
 // "68h" once it is ten hours or more; "4h 30m" below that.
@@ -218,7 +219,11 @@ export function ProfileScreen({
           </div>
         ) : (
           <p className="px-8 py-10 text-center text-[14px] text-white/60">
-            {profile.you ? "Your posts show here." : `${first}'s posts from this week show here.`}
+            {profile.you
+              ? "Your posts show here."
+              : profile.view === "public"
+                ? publicProfileLine(first)
+                : `${first}'s posts from this week show here.`}
           </p>
         )
       ) : profile.week.length > 0 ? (

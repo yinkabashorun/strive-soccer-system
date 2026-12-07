@@ -24,8 +24,8 @@ appId: com.strivesoccer.elite
     visible: "Start training"
     timeout: 30000
 
-# SEARCH YOUR FRIENDS
-- tapOn: "Search your friends"
+# SEARCH: friends first, then any findable player (Dec 7 2026)
+- tapOn: "Search players"
 - extendedWaitUntil:
     visible: "Diego R.*"
     timeout: 15000
@@ -36,13 +36,33 @@ appId: com.strivesoccer.elite
 - assertVisible: "Nico A.*"
 - assertNotVisible: "Diego R.*"
 - takeScreenshot: t96-search-typed
-# a clubmate who is not a friend is never found
+# nobody by that name
 - eraseText: 5
-- inputText: "kai"
+- inputText: "zz"
 - extendedWaitUntil:
-    visible: "No friend by that name."
+    visible: "No player by that name."
     timeout: 10000
-- takeScreenshot: t97-search-not-a-friend
+- takeScreenshot: t97-search-nobody
+# a findable player who is not a friend: found, added, and the public card
+- eraseText: 5
+- inputText: "luca"
+- extendedWaitUntil:
+    visible: "Luca P.*"
+    timeout: 10000
+- tapOn: "Add Luca P. as a friend"
+- extendedWaitUntil:
+    visible: ".*Requested.*"
+    timeout: 10000
+- takeScreenshot: t97b-search-added
+- tapOn: "Luca P.*"
+- extendedWaitUntil:
+    visible: "Add Luca as a friend to see Luca's training photos."
+    timeout: 15000
+- takeScreenshot: t97c-public-profile
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Cancel"
+    timeout: 10000
 - eraseText: 5
 - inputText: "@nico"
 - extendedWaitUntil:
@@ -75,7 +95,7 @@ appId: com.strivesoccer.elite
 - takeScreenshot: t99-clubs-feed
 - tapOn: "Friends feed"
 - extendedWaitUntil:
-    visible: "Search your friends"
+    visible: "Search players"
     timeout: 10000
 
 # My code: the QR code, whose it is, and the code in letters.

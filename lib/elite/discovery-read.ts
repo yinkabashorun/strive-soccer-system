@@ -1,0 +1,52 @@
+// Who is findable (migration 101, elite_profiles.discoverable), read and
+// written with the service client. Kept apart from discovery-server.ts so the
+// profile reader in tracker-server.ts can ask it without a circle of imports.
+//
+// FAIL CLOSED. Until 101 is applied the column is not there: then NOBODY reads
+// as findable, search finds friends only, the public board is empty, a profile
+// opens only for friends, clubmates and coaches (the rule before Dec 7 2026),
+// and the switch in Settings is not shown (available: false). The same goes
+// for any read that fails: nobody is made findable by an error.
+import type { createServiceClient } from "./supabase/server";
+
+type Admin = NonNullable<ReturnType<typeof createServiceClient>>;
+
+// Postgres "column does not exist" (42703), PostgREST's unknown column
+// (PGRST204) and its schema-cache miss.
+export function missingDiscoveryColumn(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  return ["42703", "PGRST204"].includes(error.code ?? "") || /column .*discoverable.* does not exist|Could not find the 'discoverable'/i.test(error.message ?? "");
+}
+
+export type Discoverability = { available: boolean; ids: Set<string> };
+
+// Which of these accounts are findable players. Only accounts with role
+// "player" are ever returned; staff are never findable.
+export async function discoverableAmong(admin: Admin, ids: readonly string[]): Promise<Discoverability> {
+  const out = new Set<string>();
+  const unique = [...new Set(ids)];
+  for (let i = 0; i < unique.length; i += 200) {
+    const { data, error } = await admin
+      .from("elite_profiles")
+      .select("id")
+      .in("id", unique.slice(i, i + 200))
+      .eq("role", "player")
+      .eq("discoverable", true);
+    if (error) return { available: !missingDiscoveryColumn(error), ids: new Set() };
+    for (const r of (data as { id: string }[] | null) ?? []) out.add(r.id);
+  }
+  return { available: true, ids: out };
+}
+
+// The account's own switch. available false: 101 is not applied (or the read
+// failed), and the switch is not offered.
+export async function readDiscoverable(admin: Admin, profileId: string): Promise<{ available: boolean; on: boolean }> {
+  const { data, error } = await admin.from("elite_profiles").select("discoverable").eq("id", profileId).maybeSingle();
+  if (error || !data) return { available: false, on: false };
+  return { available: true, on: (data as { discoverable: boolean | null }).discoverable === true };
+}
+
+export async function writeDiscoverable(admin: Admin, profileId: string, on: boolean): Promise<boolean> {
+  const { data, error } = await admin.from("elite_profiles").update({ discoverable: on }).eq("id", profileId).select("id");
+  return !error && (data?.length ?? 0) > 0;
+}

@@ -156,6 +156,7 @@ SHOTS='
 61-my-code|locked|friend/code|11
 61b-invite-contacts|locked|friend/contacts|11
 62-invite-link|locked|friend/link?code=EXAMPLE2|11
+62b-public-profile|locked|player/s-luca|11
 session-card|locked|card|11
 '
 

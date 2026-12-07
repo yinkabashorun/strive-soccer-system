@@ -259,10 +259,15 @@ describe("the profile", () => {
   it("the server asks before it reads anything, and a non-friend gets nothing back", () => {
     const server = code("lib/elite/tracker-server.ts");
     const prof = fn(server, "export async function profileFor(", "\n}\n");
-    const ask = prof.indexOf(
-      "if (!mayViewProfile({ viewerId: meId, staff, targetId, friendIds: you ? new Set() : friendIds, clubmateIds, blocks })) return null;"
-    );
+    // one gate (tracker.ts profileView, Dec 7 2026): the whole profile, the
+    // public card of a findable player, or nothing
+    const ask = prof.indexOf("const view = profileView({ viewerId: meId, staff, targetId, friendIds: you ? new Set() : friendIds, clubmateIds, blocks, discoverable });");
     expect(ask).toBeGreaterThan(-1);
+    expect(prof.indexOf("if (!view) return null;")).toBeGreaterThan(ask);
+    // the public card never reads a training photo or a post
+    expect(prof).toContain('const card = view === "public";');
+    expect(prof).toMatch(/card\s*\?\s*Promise\.resolve\(\{ data: \[\] as PostRow\[\] \}\)/);
+
     expect(ask).toBeLessThan(prof.indexOf("namesOf(admin, [targetId])"));
     expect(ask).toBeLessThan(prof.indexOf("avatarsOf(admin, [targetId])"));
     // the profile screen reads it through the same function, and a non-friend lands on "not there"

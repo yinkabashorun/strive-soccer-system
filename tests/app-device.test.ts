@@ -1262,7 +1262,7 @@ describe("the social half is built like the training loop", () => {
     }
     // a profile the server will not send is said plainly, never a blank page
     expect(page).toContain("error.status === 404");
-    expect(page).toContain("You see a player&apos;s profile once you are friends.");
+    expect(page).toContain("{PROFILE_PRIVATE_LINE}");
     // the room for the clock is outside the scroll, like every pushed page
     expect(page).toContain("useBelowClock()");
     // a block can be taken back: Settings, for an account with friends

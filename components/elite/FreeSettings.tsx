@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { DeviceSettings } from "./DeviceSettings";
 import { NoticeChoices } from "./NoticeChoices";
+import { DiscoverySwitch } from "./DiscoverySwitch";
 import type { NoticePrefs } from "@/lib/elite/notice-prefs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -25,6 +26,7 @@ export function FreeSettings({
   inviteLink,
   canChangePassword,
   notices,
+  discovery,
   signOut,
 }: {
   me: { name: string; initials: string; photo: string | null; level: number; progress: number };
@@ -35,6 +37,8 @@ export function FreeSettings({
   canChangePassword: boolean;
   // what this player may be told about (088): Friends, Clubs
   notices: NoticePrefs;
+  // Show me in search and on the leaderboard (101); null: not offered yet
+  discovery: { on: boolean } | null;
   signOut: () => Promise<void>;
 }) {
   const router = useRouter();
@@ -85,6 +89,11 @@ export function FreeSettings({
         <Head>Friends</Head>
         <Row onClick={send} icon={<IconLink />} label={copied ? "Link copied" : "Send my link"} chevron />
         <Row href="/log/settings/blocked" icon={<IconBlock />} label="Blocked" value={String(blockedCount)} />
+        {discovery && (
+          <div className="-ml-4">
+            <DiscoverySwitch on={discovery.on} />
+          </div>
+        )}
 
         <Head>Help</Head>
         <Row href="/support" icon={<IconHelp />} label="Support" chevron />

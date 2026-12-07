@@ -664,6 +664,9 @@ export type Profile = {
   levelName: string | null; // the level they play at, from the quiz, in its own words
   playingFor: string | null; // the player's own line
   starred: boolean; // a coach gave them the star
+  // how much of the profile the viewer was given (profileView): "public"
+  // carries no posts, no week entries and no props
+  view?: ProfileView;
   // their @username (081), shown under the name on the profile. The name
   // ("Gary G.") stays the name everywhere else: the feed, the boards and
   // the clubs read as the people you know; the username is how you tell
@@ -671,21 +674,41 @@ export type Profile = {
   username?: string | null;
 };
 
-// Who may open a profile: the player, their friends, their clubmates (who
-// already see each other on the club page and in the Clubs feed), and
-// coaches. A block either way closes it, whatever else is true.
-export function mayViewProfile(input: {
+// Who may open a profile, and how much of it (Coach Yinka, Dec 7 2026: "you
+// can see anybody on the app and see how much they train and be able to add
+// them off of their profile"; lib/elite/discovery.ts):
+//   "full"    the player, their friends, their clubmates (who already see
+//             each other on the club page and in the Clubs feed), and
+//             coaches: the whole profile, with the training photos the
+//             viewer may see (the feed's rules)
+//   "public"  any other player, while the profile's owner is findable (101
+//             discoverable): the card (photo, short name, @username, the
+//             star, level, Playing for, this week and all time) and their
+//             clubs, NEVER a training photo or a post
+//   null      nothing at all
+// A block either way closes it, whatever else is true. A player who switched
+// discovery off (or before 101 is applied, when nobody reads as findable)
+// opens only for the "full" group, the rule before Dec 7.
+export type ProfileView = "full" | "public";
+export function profileView(input: {
   viewerId: string;
   staff: boolean;
   targetId: string;
   friendIds: ReadonlySet<string>;
   clubmateIds?: ReadonlySet<string>;
   blocks: Block[];
-}): boolean {
-  if (input.staff) return true;
-  if (input.viewerId === input.targetId) return true;
-  if (blockedEitherWay(input.blocks, input.viewerId, input.targetId)) return false;
-  return input.friendIds.has(input.targetId) || Boolean(input.clubmateIds?.has(input.targetId));
+  // the owner is findable; absent reads as not (fail closed)
+  discoverable?: boolean;
+}): ProfileView | null {
+  if (input.staff) return "full";
+  if (input.viewerId === input.targetId) return "full";
+  if (blockedEitherWay(input.blocks, input.viewerId, input.targetId)) return null;
+  if (input.friendIds.has(input.targetId) || Boolean(input.clubmateIds?.has(input.targetId))) return "full";
+  return input.discoverable === true ? "public" : null;
+}
+
+export function mayViewProfile(input: Parameters<typeof profileView>[0]): boolean {
+  return profileView(input) !== null;
 }
 
 // One reported club, waiting for a coach.
@@ -922,7 +945,8 @@ export function squareCrop(width: number, height: number): { sx: number; sy: num
 }
 
 // Who may be handed a player's profile photo: exactly who may open their
-// profile. One rule, so the two can never drift apart.
+// profile (a findable player's photo is on their public card, Dec 7 2026).
+// One rule, so the two can never drift apart.
 export function mayViewAvatar(input: Parameters<typeof mayViewProfile>[0]): boolean {
   return mayViewProfile(input);
 }

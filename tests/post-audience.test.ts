@@ -296,7 +296,9 @@ describe("the post is stored with who it is for", () => {
   });
 });
 
-describe("search finds your friends, and only your friends", () => {
+// SEARCH: friends before two letters are typed, then every findable player
+// (Coach Yinka, Dec 7 2026; the who is held in tests/discovery.test.ts)
+describe("search: your friends first, then any findable player", () => {
   const people = [
     { id: "1", name: "Diego R.", username: "diego.r9" },
     { id: "2", name: "Nico A.", username: "nico_a" },
@@ -316,20 +318,24 @@ describe("search finds your friends, and only your friends", () => {
     expect(matchPeople(people, "  ").map((p) => p.name)).toEqual(["Ana Lucia M.", "Diego R.", "Jalen T.", "Nico A."]);
     expect(searchQuery("  @@Nico  ")).toBe("nico");
     expect(personMatches({ name: "Jalen T.", username: null }, "@")).toBe(true);
-    expect(SEARCH_PLACEHOLDER).toBe("Search your friends");
+    expect(SEARCH_PLACEHOLDER).toBe("Search players");
   });
 
-  it("the server hands over the caller's accepted friends and nobody else", () => {
+  it("the friends list is the caller's accepted friends and nobody else; anyone else comes from the search route", () => {
     const app = code("lib/elite/free-app-server.ts");
     const friends = fn(app, "export async function appFriendsFor(", "\n}\n");
     expect(friends).toContain("const ids = await friendIdsOf(admin, viewer.profile.id);");
     expect(friends).not.toMatch(/clubmates|club_members|ilike|\.like\(|elite_profiles/);
     const route = code("app/api/app/free/friends/route.ts");
     expect(route).toContain('appRoute({ name: "free-friends", access: "free_app" }, async ({ viewer }) => appFriendsFor(viewer))');
-    // the screen opens from the bar on Friends and opens a profile, nothing else
+    // the screen: friends matched on the phone before two letters, the
+    // server's search from two letters on, and a tap opens a profile
     const screen = code("mobile/app/search.tsx");
-    expect(screen).toContain("const found = matchPeople(all, query);");
-    expect(screen).toContain("router.push(`/player/${p.id}` as Href)");
+    expect(screen).toContain("const mine = matchPeople(all, query);");
+    expect(screen).toContain("const found = useSearch(query);");
+    expect(screen).toContain("const typed = searchQuery(query).length >= SEARCH_MIN_CHARS;");
+    expect(screen).toContain("router.push(`/player/${id}` as Href)");
+    expect(screen).toContain("await requestFriendById(id)");
     expect(screen).toMatch(/<FormScreen\b/);
     expect(existsSync(join(root, "mobile/app/friend/add.tsx"))).toBe(false);
   });

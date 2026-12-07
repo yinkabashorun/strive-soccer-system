@@ -704,6 +704,9 @@ describe("free accounts are invisible to everything a member query reads", () =>
     // tracker-posts bucket, and before 081 a free account's pointer is
     // still read from elite_trackers
     "lib/elite/account-profile-server.ts",
+    // find anyone and the public board (Dec 7 2026, 101): who has the free
+    // app, blocks, waiting requests, this week's timed training
+    "lib/elite/discovery-server.ts",
     // the quiz a free account takes in the iPhone app (082) and the week's
     // set-up after it: the account's own row, after the app API's gate
     "lib/elite/free-intake-server.ts",

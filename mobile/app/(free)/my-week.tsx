@@ -11,7 +11,10 @@ import { useMe } from "@/api/queries";
 import { hasTrain } from "@/navigation";
 import { barShare, inviteShare, standingLine } from "@/social-view";
 import { setPref, usePrefs } from "@/prefs";
-import { deleteEntry, refreshFree, useFreeWeek } from "@/api/free";
+import { deleteEntry, refreshFree, useFreeWeek, usePublicBoard } from "@/api/free";
+import { PUBLIC_BOARD_EMPTY, PUBLIC_BOARD_HIDDEN, PUBLIC_BOARD_NOTE, PUBLIC_BOARD_TITLE } from "@shared/discovery";
+import { BoardTabs } from "@/FeedTabs";
+import { useBoardTab } from "@/board-tab";
 import { Avatar, MyAvatar, Star } from "@/Avatar";
 import { PlayerLink } from "@/ProfileParts";
 import { PAGE_TOP, Screen } from "@/Screen";
@@ -30,7 +33,8 @@ import { color } from "@/theme";
 
 // Week (the website's /log/week): this week's training against the target
 // the player set, the seven days, today's line, what was logged, and the
-// board of friends. A day with nothing on it is just a day: nothing here
+// board of friends, or, with "Everyone" picked over it, the public board,
+// "Top players this week" (Dec 7 2026, lib/elite/discovery.ts). A day with nothing on it is just a day: nothing here
 // counts what was not done, and there is no streak.
 //
 // Training the player said the length of, with no clock, is marked "Not
@@ -64,6 +68,13 @@ export default function MyWeek() {
   const reduce = useReducedMotion();
   const minutes = useWhenSeen(w?.minutes ?? 0);
   const seenBoard = useWhenSeen(w?.board);
+  // THE PUBLIC BOARD (Dec 7 2026): "Friends · Everyone" over the board, the
+  // choice remembered on this phone. Offered only once the server can say
+  // who is findable (migration 101); until then the friends board alone.
+  const pub = usePublicBoard();
+  const [boardTab, setBoardTab] = useBoardTab();
+  const everyoneOffered = pub.data?.available === true;
+  const everyone = everyoneOffered && boardTab === "everyone";
   // PULL TO REFRESH plays the week again: the ring fills, every time counts
   // up from 0 and the bars grow, once the fresh numbers are in
   const [replay, setReplay] = useState(0);
@@ -151,6 +162,7 @@ export default function MyWeek() {
   const rows = board ?? w.board;
   const boardTop = Math.max(0, ...rows.map((r) => r.minutes));
   const alone = rows.length <= 1;
+  const pubTop = Math.max(0, ...(pub.data?.board ?? []).map((x) => x.minutes));
   const invite = () => void Share.share(inviteShare(w)).catch(() => undefined);
   // the line over the board comes in again whenever it says something new
   const stand = standingLine(w.board, perDayMinutes(w.target, w.planDays.length));
@@ -251,7 +263,42 @@ export default function MyWeek() {
         </View>
       ) : null}
 
-      <View style={{ marginHorizontal: 20, marginTop: 26 }}>
+      {everyoneOffered ? (
+        <View style={{ marginHorizontal: 20, marginTop: 22 }}>
+          <BoardTabs tab={boardTab} onPick={setBoardTab} />
+        </View>
+      ) : null}
+
+      {everyone ? (
+        <View style={{ marginHorizontal: 20, marginTop: 10 }}>
+          <Label size={17}>{PUBLIC_BOARD_TITLE}</Label>
+          <Body dim size={13} style={{ marginTop: 4 }}>
+            {PUBLIC_BOARD_NOTE}
+          </Body>
+          {pub.data!.hidden ? (
+            <Body dim size={13.5} style={{ marginTop: 8 }}>
+              {PUBLIC_BOARD_HIDDEN}
+            </Body>
+          ) : null}
+          {pub.data!.board.length === 0 ? (
+            <Body dim size={13.5} style={{ marginTop: 12 }}>
+              {PUBLIC_BOARD_EMPTY}
+            </Body>
+          ) : (
+            <Card style={{ marginTop: 10, padding: 0, overflow: "hidden" }}>
+              {pub.data!.board.map((r, i) => {
+                return (
+                  <Animated.View key={r.id} entering={reduce ? FadeIn.duration(250) : FadeInDown.delay(boardRowDelay(Math.min(i, 8))).duration(BOARD_MOTION.riseMs)}>
+                    {i > 0 ? <Hairline /> : null}
+                    <FriendRow r={r} i={Math.min(i, 8)} boardTop={pubTop} reduce={reduce} replay={replay} passed={0} />
+                  </Animated.View>
+                );
+              })}
+            </Card>
+          )}
+        </View>
+      ) : (
+      <View style={{ marginHorizontal: 20, marginTop: everyoneOffered ? 10 : 26 }}>
         <Label size={17}>{BOARD_TITLE}</Label>
         {/* where you stand, and the gap to the next friend: it rises in a
             beat after the board starts, and again whenever it says
@@ -282,6 +329,7 @@ export default function MyWeek() {
           </>
         ) : null}
       </View>
+      )}
 
       {/* Share my week: one quiet row, under the board so the board keeps
           the first screen. There once the player has trained this week. */}

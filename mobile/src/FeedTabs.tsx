@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import { FEED_TABS, type FeedKind } from "@shared/tracker";
 import { SEARCH_PLACEHOLDER } from "@shared/people-search";
+import { BOARD_TABS, type BoardTab } from "@shared/discovery";
 import { tick } from "./feel";
 import { Icon, Label, Press } from "./ui";
 import { color } from "./theme";
@@ -10,9 +11,31 @@ import { color } from "./theme";
 // screen is bone with a short line under it, the other faint. Calm: no
 // pill, no gold (gold is for what was earned).
 export function FeedTabs({ tab, onPick }: { tab: FeedKind; onPick: (t: FeedKind) => void }) {
+  return <TwoTabs tabs={FEED_TABS} tab={tab} onPick={onPick} said="feed" />;
+}
+
+// THE TWO BOARDS on the Week tab, "Friends · Everyone" (Dec 7 2026), drawn
+// the same calm way.
+export function BoardTabs({ tab, onPick }: { tab: BoardTab; onPick: (t: BoardTab) => void }) {
+  return <TwoTabs tabs={BOARD_TABS} tab={tab} onPick={onPick} said="board" style={{ paddingHorizontal: 0, marginTop: 0, marginLeft: -8 }} />;
+}
+
+function TwoTabs<T extends string>({
+  tabs,
+  tab,
+  onPick,
+  said,
+  style,
+}: {
+  tabs: readonly { id: T; label: string }[];
+  tab: T;
+  onPick: (t: T) => void;
+  said: string;
+  style?: object;
+}) {
   return (
-    <View style={styles.row} accessibilityRole="tablist">
-      {FEED_TABS.map((t, i) => {
+    <View style={[styles.row, style]} accessibilityRole="tablist">
+      {tabs.map((t, i) => {
         const on = t.id === tab;
         return (
           <View key={t.id} style={styles.item}>
@@ -30,7 +53,7 @@ export function FeedTabs({ tab, onPick }: { tab: FeedKind; onPick: (t: FeedKind)
               style={styles.tab}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              accessibilityLabel={`${t.label} feed`}
+              accessibilityLabel={`${t.label} ${said}`}
             >
               <Label size={16} style={{ color: on ? color.bone : color.faint, letterSpacing: 0.4 }}>
                 {t.label}

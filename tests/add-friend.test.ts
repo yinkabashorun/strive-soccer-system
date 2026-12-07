@@ -446,8 +446,11 @@ describe("in the app", () => {
     expect(shots).toContain("62-invite-link|locked|friend/link?code=EXAMPLE2|11");
     expect(existsSync(join(root, "mobile/sim/flows/17-add-a-friend.yaml"))).toBe(false);
     const flow = read("mobile/sim/flows/17-find-friends.yaml");
-    expect(flow).toContain('tapOn: "Search your friends"');
-    expect(flow).toContain('visible: "No friend by that name."');
+    expect(flow).toContain('tapOn: "Search players"');
+    expect(flow).toContain('visible: "No player by that name."');
+    // find anyone (Dec 7 2026): a findable player found, added, and the public card
+    expect(flow).toContain('tapOn: "Add Luca P. as a friend"');
+    expect(flow).toContain("visible: \"Add Luca as a friend to see Luca's training photos.\"");
     expect(flow).toContain('tapOn: "Clubs feed"');
     expect(flow).toContain(`visible: "${MY_CODE_SAID}"`);
   });

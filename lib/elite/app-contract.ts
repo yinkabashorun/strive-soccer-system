@@ -19,6 +19,8 @@ import type { NoticePrefs } from "./notice-prefs";
 import type { FirstDays } from "./first-days";
 import type { DoorAnswer } from "./free-door";
 import type { Person } from "./people-search";
+import type { Relation } from "./discovery";
+import type { ProfileView } from "./tracker";
 
 export type { AppDrill, AppSession, AppWeek, AppYou, LadderRung, AreaMinutes };
 // The Courses library (lib/elite/app-courses.ts): the shelf, and one course.
@@ -214,8 +216,18 @@ export const APP_API = {
   freeYou: "/api/app/free/you",
   freeProfile: "/api/app/free/profile",
   freeBlocked: "/api/app/free/blocked",
-  // search your friends (people-search.ts): the caller's accepted friends only
+  // the caller's accepted friends (people-search.ts): the search before two
+  // letters are typed, and an older build's whole search
   freeFriends: "/api/app/free/friends",
+  // FIND ANYONE (Dec 7 2026, discovery.ts): every findable player by name
+  // or @username, ?q=
+  freeSearch: "/api/app/free/search",
+  // a friend request to one player found in search or on a profile
+  freeFriendRequest: "/api/app/free/friend/request",
+  // the public board: "Top players this week"
+  freeBoard: "/api/app/free/board",
+  // the switch: Show me in search and on the leaderboard (101)
+  freeDiscovery: "/api/app/free/discovery",
   // clubs, in the free app
   freeClubs: "/api/app/free/clubs",
   freeClubJoin: "/api/app/free/clubs/join",
@@ -440,7 +452,30 @@ export type AppProfile = {
   posts: { id: string; day: string; at?: string; minutes: number; kind: Kind; photoUrl: string }[];
   // their latest post the caller may give props on
   propsPost: { id: string; propped: boolean } | null;
+  // FIND ANYONE (Dec 7 2026): "public" is a findable player the caller is
+  // not friends or clubmates with: the card and clubs, never a photo grid.
+  // Absent from a server before it: read as "full".
+  view?: ProfileView;
+  // the button on the profile: Add friend, Requested, Friends ("you" on
+  // your own, "none" for a coach)
+  relation?: Relation;
 };
+
+// FIND ANYONE (lib/elite/discovery.ts): one player found by name or
+// @username. weekMinutes is their timed training this week, the board's sum.
+// everyone false: 101 is not applied, and only friends were searched.
+export type AppSearchResult = Person & { weekMinutes: number; relation: Relation };
+export type AppSearch = { results: AppSearchResult[]; everyone: boolean };
+
+// The public board, "Top players this week". available false: not offered
+// (101 not applied). hidden: the caller trained this week but switched
+// discovery off, so the caller is not on it.
+export type AppPublicBoard = { available: boolean; board: BoardRow[]; hidden: boolean };
+
+// The switch in Settings. available false: not shown.
+export type AppDiscovery = { available: boolean; on: boolean };
+
+export type AppFriendRequestAnswer = { ok: true; relation: Relation; line: string } | { ok: false; error: string };
 
 export type AppBlocked = { blocked: { id: string; name: string }[] };
 

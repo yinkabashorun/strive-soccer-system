@@ -59,7 +59,9 @@ export default function ParentsPage() {
             <p className="mt-2">
               When a club asks us, we can add that club&apos;s coaches in the app. They see the training time,
               sessions and last day trained of the players in that club, never their training photos or posts. The
-              club&apos;s page tells your player which coaches see it.
+              club&apos;s page tells your player which coaches see it. A coach who makes your player&apos;s team sees
+              the same, and can pin one message to the team each week. A player on a team of a club we have verified
+              gets 10% off Strive Pro.
             </p>
           </Section>
 
@@ -77,7 +79,10 @@ export default function ParentsPage() {
               <li>No comments. Friends can only give props on a post.</li>
               <li>The app never reads or shares your player&apos;s location.</li>
               <li>No ads.</li>
-              <li>The app never asks for your phone&apos;s contacts.</li>
+              <li>
+                The app asks for your phone&apos;s contacts only when your player taps Invite from my contacts. Nothing
+                from your contacts is sent to Strive.
+              </li>
               <li>The two photos of a timed training are taken in the app&apos;s camera, at the time.</li>
             </ul>
             <p className="mt-2">

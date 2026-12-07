@@ -137,6 +137,21 @@ export default function PrivacyPage({
                 club&apos;s page tells its players which coaches see its
                 training time.
               </li>
+              {/* NOT LAWYER-READ (Dec 7 2026, "Teams of a club"): written
+                  from what the code does (lib/elite/official-teams.ts, 103). */}
+              <li>
+                <strong className="text-bone">Teams of a club:</strong> a
+                club director can start a club in the app, and a coach can
+                make a team in it with the club&apos;s code. The coach who
+                makes a team sees its players the way a club&apos;s coach
+                does (above), never their photos or posts, and can pin one
+                message to the team each week. Every team of a club sees
+                each team&apos;s average training time per player, never a
+                player&apos;s. When a player joins a team of a club we have
+                verified, that player gets 10% off Strive Pro, and partner
+                clubs may receive a share of Strive Pro payments made by
+                players who joined through them.
+              </li>
               <li>
                 <strong className="text-bone">The waitlist:</strong> while
                 the free app is not open yet, a player 13 or older can join

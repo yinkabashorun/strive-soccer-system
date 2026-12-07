@@ -17,6 +17,7 @@ import { accountByUsername } from "./account-profile-server";
 import { avatarsOf, blocksWith, clubById, fullNamesOf, membersOf } from "./tracker-server";
 import { clubPhotosForCoach } from "./club-photo-server";
 import { TYPED } from "./training-clock";
+import { teamInfoOf } from "./official-teams-db";
 import {
   COACH_ADD_REFUSED,
   COACH_VIEW_LINE,
@@ -76,7 +77,11 @@ export async function coachingCardsFor(viewer: Viewer): Promise<AppCoachingCard[
   if (!admin) return null;
   const mine = await clubsCoachedBy(admin, viewer.profile.id);
   if (!mine.available || mine.ids.length === 0) return null;
-  const [clubs, logos] = await Promise.all([Promise.all(mine.ids.map((id) => clubById(admin, id))), clubPhotosForCoach(admin, mine.ids)]);
+  // a team this account coaches (103) is under Official, never here
+  const teams = (await teamInfoOf(admin, mine.ids)).byId;
+  const ids = mine.ids.filter((id) => !teams.has(id));
+  if (ids.length === 0) return null;
+  const [clubs, logos] = await Promise.all([Promise.all(ids.map((id) => clubById(admin, id))), clubPhotosForCoach(admin, ids)]);
   const cards: AppCoachingCard[] = [];
   for (const c of clubs) {
     if (!c || c.archived_at) continue;

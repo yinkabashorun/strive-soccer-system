@@ -53,6 +53,7 @@ import type { AppClubNear, AppClubPage, AppClubTile, AppClubs } from "./app-cont
 import { clubGamesInApp, clubPageForApp, planInApp, waitingForApp } from "./club-games";
 import { clubOwnImagesFor, clubOwnPhotosFor } from "./club-photo-server";
 import { clubsCoachedBy, coachesLineFor, coachingCardsFor } from "./club-coaches-server";
+import { teamBitsFor, teamJoinLine } from "./official-teams-server";
 
 // What waits on a captain for one club: players asking to join, a game
 // another club sent, and a score to enter or confirm.
@@ -73,7 +74,8 @@ const weekMinutesOf = (club: MyClub) => club.members.reduce((s, m) => s + (m.min
 // week, who trained today, what is next and this week's matchup.
 export async function appClubsFor(viewer: Viewer, today: string): Promise<AppClubs> {
   const admin = createServiceClient();
-  const clubs = await myClubsFor(viewer, today);
+  // CREWS ONLY: a team (103) shows under Official, never here
+  const clubs = (await myClubsFor(viewer, today)).filter((c) => !c.isTeam);
   const captains = clubs.some((c) => c.captain);
   const ids = clubs.map((c) => c.id);
   const [requests, asks, own, backdrops, coaching] = await Promise.all([
@@ -165,6 +167,7 @@ export async function appClubPageFor(viewer: Viewer, clubId: string, today: stri
   if (!admin) return null;
   const club = (await myClubsFor(viewer, today)).find((c) => c.id === clubId);
   if (!club) return null;
+  const teamBits = club.isTeam ? await teamBitsFor(clubId, today) : null;
   const visible = new Set(club.members.map((m) => m.id));
   const [team, joined, startedAt, requests, asks, matchup, photos, own, backdrop, coachesLine, coachOf] = await Promise.all([
     clubTeamFor(viewer, clubId, club.captain),
@@ -221,6 +224,8 @@ export async function appClubPageFor(viewer: Viewer, clubId: string, today: stri
       : { code: club.code, link: clubLink(APP_URL, club.code), text: clubShareText({ name: club.name, code: club.code, appUrl: APP_URL }) },
     ...(coachesLine ? { coachesLine } : {}),
     ...(coachOf.ids.includes(clubId) ? { coaching: true } : {}),
+    // a team (103): its club and this week's pinned message
+    ...(teamBits ? { team: teamBits } : {}),
     manage: club.captain
       ? {
           requests: requests.filter((r) => r.clubId === clubId).map((r) => ({ id: r.id, name: r.name, initials: r.initials })),
@@ -316,5 +321,7 @@ export async function askToJoinByCode(viewer: Viewer, code: string): Promise<Ste
   }
   const asked = await confirmClub(code);
   if (!asked.ok) return asked;
-  return { ok: true, line: clubRequestSentLine(club.name, club.kind === "coach") };
+  // a team (103): on it now (a verified club's team), or asked its coach
+  const teamLine = await teamJoinLine(viewer.profile.id, club.id, club.name);
+  return { ok: true, line: teamLine ?? clubRequestSentLine(club.name, club.kind === "coach") };
 }

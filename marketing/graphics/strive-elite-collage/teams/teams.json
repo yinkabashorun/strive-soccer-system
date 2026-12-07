@@ -1,7 +1,18 @@
 [
- {"num": 1, "name": "Footie Mob", "captain": "Captain: First L.", "logo": "logos/footie-mob.png", "size": 120,
+ {
+  "num": 1,
+  "name": "Footie Mob",
+  "logo": "logos/footie-mob.png",
+  "size": 120,
   "players": [
-   {"src": "../cutouts6/john.png", "style": "left:-10px;bottom:470px;height:650px;z-index:11"},
-   {"src": "../cutouts6/diego.png", "style": "right:-250px;bottom:470px;height:560px;z-index:11"}
-  ]}
+   {
+    "src": "../cutouts6/john.png",
+    "style": "left:-10px;bottom:470px;height:650px;z-index:11"
+   },
+   {
+    "src": "../cutouts6/diego.png",
+    "style": "right:-250px;bottom:470px;height:560px;z-index:11"
+   }
+  ]
+ }
 ]

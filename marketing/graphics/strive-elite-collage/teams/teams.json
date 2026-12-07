@@ -1,6 +1,4 @@
 [
- {"num": 7, "name": "Renegados FC", "state": "Virginia", "captain": "Captain: Andre S.",
-  "hero": "../cutouts3/b3.png", "left": "../cutouts3/b2.png", "right": "../cutouts3/b4.png"},
- {"num": 12, "name": "Haymarket 08s", "state": "Maryland", "captain": "Captain: Nico A.", "size": 150,
-  "hero": "../cutouts4/m1.png", "left": "../cutouts4/m4.png", "right": "../cutouts4/m2.png"}
+ {"num": 7, "name": "Example FC", "state": "Virginia", "captain": "Captain: First L."},
+ {"num": 12, "name": "Example United", "state": "Maryland", "captain": "Captain: First L."}
 ]

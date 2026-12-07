@@ -27,7 +27,7 @@ export function FiveVFiveLanding() {
   const steps: [string, string][] = [
     ["Register your team", "Fill out the form with your team name, captain and roster."],
     ["Make payment", `Pay with the link we send. Your spot is locked the moment the entry fee is paid. Then follow ${E.handle} on Instagram, that is where the schedule drops.`],
-    ["Show up and win it", `${E.shortDate} at ${E.venue}. ${money(E.prize)} goes to the winning team.`],
+    ["Show up and win it", `${E.shortDate}, ${E.time} at ${E.venue}. ${money(E.prize)} goes to the winning team.`],
   ];
 
   const questions: [string, string][] = [
@@ -47,7 +47,7 @@ export function FiveVFiveLanding() {
           exported to public/events). It carries the date, the venue and
           the prize, so the h1 is for screen readers and search only. */}
       <h1 className="sr-only">
-        {E.name}, {money(E.prize)} cash prize, {E.dateLabel} at {E.venue}
+        {E.name}, {money(E.prize)} cash prize, {E.dateLabel}, {E.time} at {E.venue}
       </h1>
       <div className="rise-in overflow-hidden rounded-2xl border border-white/8">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -55,7 +55,7 @@ export function FiveVFiveLanding() {
           src="/events/strive-elite-5v5.jpg"
           width={1080}
           height={1350}
-          alt={`${E.name}. ${money(E.prize)} cash prize. ${E.shortDate} at ${E.venue}.`}
+          alt={`${E.name}. ${money(E.prize)} cash prize. ${E.shortDate}, ${E.time} at ${E.venue}.`}
           className="block h-auto w-full"
         />
       </div>
@@ -100,7 +100,7 @@ export function FiveVFiveLanding() {
             <div className="mx-auto mt-3 h-px w-16 bg-accent/70" />
             <p className="mt-3 text-sm text-white/65">
               {phase === "early"
-                ? `As low as ${money(E.earlyBird / E.rosterMax)} a player. Early bird ends ${earlyLast} at midnight. ${money(E.standard)} per team on ${standardFrom}, the last day to register.`
+                ? `As low as ${money(E.earlyBird / E.rosterMax)} a player. Early bird ends ${earlyLast} at 11:59 PM. ${money(E.standard)} per team from ${standardFrom}. Final deadline to register: ${finalDay}.`
                 : `Early bird has ended. Registration closes at the end of ${finalDay}, or sooner when every spot is locked in.`}
             </p>
             <a

@@ -1,5 +1,5 @@
 import { BELL_READ, INBOX_SHOWN, collapseNotes } from "./bell";
-import { isSundayEveNY, liveWeekFor, nyToday } from "./time";
+import { isSundayEveNY, liveWeekFor, nyDayOf, nyToday } from "./time";
 import { resolveWeekTarget } from "./week-target";
 import { cleanFocuses, cleanQuiz, cleanThreads, programWeekFor, type Program, type ProgramWeek } from "./program";
 import { CLIP_BUCKET } from "./clips";
@@ -746,9 +746,7 @@ export async function getProgressHistory(
 
 function nyDay(iso: string): string {
   // America/New_York local calendar date, YYYY-MM-DD.
-  return new Date(iso).toLocaleDateString("en-CA", {
-    timeZone: "America/New_York",
-  });
+  return nyDayOf(new Date(iso));
 }
 
 function shiftDay(day: string, delta: number): string {
@@ -764,9 +762,7 @@ export function computeSummary(hw: Homework[]): PlayerSummary {
 
   // streak: consecutive NY days ending today or yesterday
   const days = new Set(completed.map((h) => nyDay(h.completed_at as string)));
-  const todayNY = new Date().toLocaleDateString("en-CA", {
-    timeZone: "America/New_York",
-  });
+  const todayNY = nyDayOf(new Date());
   let cursor = days.has(todayNY) ? todayNY : shiftDay(todayNY, -1);
   let streak = 0;
   while (days.has(cursor)) {

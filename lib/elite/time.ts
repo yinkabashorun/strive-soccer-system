@@ -5,9 +5,26 @@
 
 const NY = "America/New_York";
 
+// A moment's date in NY as YYYY-MM-DD. Built from its parts, never from a
+// locale's own date format: on some iPhones "en-CA" does not come back as
+// YYYY-MM-DD, and the join screen's years then read "NaN" (Dec 7 2026,
+// a player's screenshot). Falls back to a fixed NY offset if the phone's
+// Intl cannot name the parts.
+export function nyDayOf(at: Date): string {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: NY, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(at);
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+    const day = `${get("year")}-${get("month")}-${get("day")}`;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
+  } catch {
+    // fall through
+  }
+  return new Date(at.getTime() - 5 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
 // Today's date in NY as YYYY-MM-DD.
 export function nyToday(): string {
-  return new Date().toLocaleDateString("en-CA", { timeZone: NY });
+  return nyDayOf(new Date());
 }
 
 // 0 = Monday … 6 = Sunday, for a YYYY-MM-DD date string.

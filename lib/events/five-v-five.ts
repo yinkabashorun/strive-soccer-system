@@ -1,5 +1,6 @@
-// Strive Elite 5v5, Mon Dec 21 2026 at SoFive Columbia (Coach Yinka,
-// Nov 13 and Nov 19 2026). The page at /5v5 reads every fact and the
+// Strive Elite 5v5, Sat Dec 19 2026, 3 to 8 PM at SoFive Rockville (Coach
+// Yinka, Dec 2 2026: "the date is dec 19 at sofive rockville from 3 pm to
+// 8pm"; it was Mon Dec 21 at SoFive Columbia). The page at /5v5 reads every fact and the
 // price from here, so the poster, the caption and the page cannot drift.
 //
 // Price rule, his words (Nov 19): "early bird payment at 450", then
@@ -12,9 +13,10 @@ import { nyLocalToIso } from "@/lib/elite/film-room";
 
 export const FIVE_V_FIVE = {
   name: "Strive Elite 5v5",
-  dateLabel: "Monday, December 21",
-  shortDate: "Mon, Dec 21",
-  venue: "SoFive Columbia, MD", // Coach Yinka, Nov 28: "Say SoFive Columbia, Md"
+  dateLabel: "Saturday, December 19",
+  shortDate: "Sat, Dec 19",
+  time: "3 to 8 PM",
+  venue: "SoFive Rockville, MD",
   prize: 3000,
   teams: 32, // Coach Yinka, Nov 19 (was 16)
   minGroupGames: 3, // every team plays at least three group games
@@ -25,10 +27,12 @@ export const FIVE_V_FIVE = {
   standard: 550,
   // Early bird ends the instant Dec 5 starts in New York (Nov 26 at first,
   // then Dec 2 on Nov 23, then Dec 5 on Coach Yinka's word Nov 28: "Push
-  // the early bird to Dec 4th").
+  // the early bird to Dec 4th"; Dec 2: "early bird ending dec 4th at 11:59 pm").
   earlyBirdEndsIso: nyLocalToIso("2026-12-05", "00:00"),
-  // Final deadline: the whole of Dec 5 counts, so it closes as Dec 6 starts.
-  registrationClosesIso: nyLocalToIso("2026-12-06", "00:00"),
+  // Final deadline: the whole of Dec 10 counts, so it closes as Dec 11
+  // starts (Coach Yinka, Dec 7 2026: "final deadline to register dec 10th";
+  // it was the end of Dec 5).
+  registrationClosesIso: nyLocalToIso("2026-12-11", "00:00"),
   dmWord: "5V5",
   instagramDm: "https://ig.me/m/strivesoccerfc",
   instagram: "https://www.instagram.com/strivesoccerfc",

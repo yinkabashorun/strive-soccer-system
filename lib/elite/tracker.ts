@@ -1586,7 +1586,9 @@ export function oldEnough(birth: Birth, today: string): boolean {
 
 // The years offered on the join form, newest first.
 export function birthYears(today: string): number[] {
-  const thisYear = Number(today.slice(0, 4));
+  // never a list of "NaN": a date that cannot be read falls back to this year
+  const read = Number(today.slice(0, 4));
+  const thisYear = Number.isFinite(read) && read > 2000 ? read : new Date().getFullYear();
   const years: number[] = [];
   for (let i = 0; i < 80; i++) years.push(thisYear - 5 - i);
   return years;

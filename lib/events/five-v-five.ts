@@ -29,8 +29,10 @@ export const FIVE_V_FIVE = {
   // then Dec 2 on Nov 23, then Dec 5 on Coach Yinka's word Nov 28: "Push
   // the early bird to Dec 4th"; Dec 2: "early bird ending dec 4th at 11:59 pm").
   earlyBirdEndsIso: nyLocalToIso("2026-12-05", "00:00"),
-  // Final deadline: the whole of Dec 5 counts, so it closes as Dec 6 starts.
-  registrationClosesIso: nyLocalToIso("2026-12-06", "00:00"),
+  // Final deadline: the whole of Dec 10 counts, so it closes as Dec 11
+  // starts (Coach Yinka, Dec 7 2026: "final deadline to register dec 10th";
+  // it was the end of Dec 5).
+  registrationClosesIso: nyLocalToIso("2026-12-11", "00:00"),
   dmWord: "5V5",
   instagramDm: "https://ig.me/m/strivesoccerfc",
   instagram: "https://www.instagram.com/strivesoccerfc",

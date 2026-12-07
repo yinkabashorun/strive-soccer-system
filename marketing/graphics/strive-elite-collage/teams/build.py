@@ -1,7 +1,7 @@
 """Team announcement template: one layout, every team. The team's own logo is the hero.
 python3 build.py teams.json  -> writes NN-slug.html beside it
 Render from the folder above: node render.mjs 2 out.png teams/NN-slug.html
-teams.json: num, name, captain, logo (path to a PNG, ideally transparent), size (name font px).
+teams.json: num (file order only, never shown), name, captain, logo (path to a PNG, ideally transparent), size (name font px).
 The faded players behind the logo are fixed in logo-template.html: the same on every post."""
 import json, sys, re, html, random
 T = open('logo-template.html').read()

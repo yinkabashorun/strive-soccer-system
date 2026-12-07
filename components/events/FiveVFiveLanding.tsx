@@ -100,7 +100,7 @@ export function FiveVFiveLanding() {
             <div className="mx-auto mt-3 h-px w-16 bg-accent/70" />
             <p className="mt-3 text-sm text-white/65">
               {phase === "early"
-                ? `As low as ${money(E.earlyBird / E.rosterMax)} a player. Early bird ends ${earlyLast} at 11:59 PM. ${money(E.standard)} per team on ${standardFrom}, the last day to register.`
+                ? `As low as ${money(E.earlyBird / E.rosterMax)} a player. Early bird ends ${earlyLast} at 11:59 PM. ${money(E.standard)} per team from ${standardFrom}. Final deadline to register: ${finalDay}.`
                 : `Early bird has ended. Registration closes at the end of ${finalDay}, or sooner when every spot is locked in.`}
             </p>
             <a

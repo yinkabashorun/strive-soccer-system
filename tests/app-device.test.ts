@@ -625,6 +625,8 @@ describe("clubs", () => {
   it("is a tab, a club's page, and the screens off it", () => {
     expect(clubFiles.map(rel).sort()).toEqual([
       "app/(free)/clubs.tsx",
+      // the coach view (102), for a club's coaches
+      "app/club/[id]/coach.tsx",
       "app/club/[id]/edit.tsx",
       "app/club/[id]/index.tsx",
       "app/club/[id]/manage.tsx",
@@ -644,7 +646,7 @@ describe("clubs", () => {
       "src/sheet.ts",
     ]);
     const layout = at("app/_layout.tsx");
-    for (const name of ["club/[id]/index", "club/[id]/manage", "club/[id]/plan", "club/[id]/near", "club/start", "club/join", "club/how"]) {
+    for (const name of ["club/[id]/index", "club/[id]/manage", "club/[id]/plan", "club/[id]/near", "club/[id]/coach", "club/start", "club/join", "club/how"]) {
       expect(layout, name).toContain(`<Stack.Screen name="${name}"`);
     }
     // only a free account is ever let onto them
@@ -1262,7 +1264,7 @@ describe("the social half is built like the training loop", () => {
     }
     // a profile the server will not send is said plainly, never a blank page
     expect(page).toContain("error.status === 404");
-    expect(page).toContain("You see a player&apos;s profile once you are friends.");
+    expect(page).toContain("{PROFILE_PRIVATE_LINE}");
     // the room for the clock is outside the scroll, like every pushed page
     expect(page).toContain("useBelowClock()");
     // a block can be taken back: Settings, for an account with friends

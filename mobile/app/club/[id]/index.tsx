@@ -26,6 +26,7 @@ import { HERO_SHADE, Shade } from "@/Shade";
 import { recordShort } from "@/social-view";
 import { CLUB_GAMES_IN_APP } from "@shared/club-games";
 import { CHAMPS_MARK } from "@shared/club-matchup-words";
+import { COACH_VIEW_BUTTON } from "@shared/club-coaches";
 import { MatchupCard } from "@/MatchupCard";
 import { PlanCardView } from "@/PlanCards";
 import { choose } from "@/sheet";
@@ -297,6 +298,20 @@ export default function Club() {
             {c.captain && !c.ended ? (
               <Rise delay={420}>
                 <Button quiet label={CLUB_EDIT_WORDS.button} style={styles.edit} onPress={() => router.push(`/club/${c.id}/edit` as Href)} />
+              </Rise>
+            ) : null}
+            {/* the club's coaches (102), told to its members; and the coach
+                view, for a member who coaches the club too */}
+            {c.coachesLine ? (
+              <Rise delay={460}>
+                <Body dim size={13.5} style={{ marginTop: 10, textAlign: "center", marginHorizontal: 24 }}>
+                  {c.coachesLine}
+                </Body>
+              </Rise>
+            ) : null}
+            {c.coaching ? (
+              <Rise delay={480}>
+                <Button quiet label={COACH_VIEW_BUTTON} style={styles.edit} onPress={() => router.push(`/club/${c.id}/coach` as Href)} />
               </Rise>
             ) : null}
             {CLUB_GAMES_IN_APP || weeks ? (

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DISCOVERY_ROW } from "@/lib/elite/discovery";
 import { Wordmark } from "@/components/elite/Wordmark";
 import { SUPPORT_EMAIL, concernMailto } from "@/lib/elite/support";
 import { PRO_PRICE_LINE, PRO_PRODUCT_NAME } from "@/lib/elite/pro";
@@ -29,7 +30,8 @@ export default function ParentsPage() {
             <p>
               A free app where your player times their own training: a start photo when they begin and a
               finish photo when they are done, both taken in the app. They share it with the friends they
-              accepted, and see a weekly board with those friends and with their clubs.
+              accepted, and see a weekly board with those friends, with their clubs, and of the players
+              who train the most in the app.
             </p>
             <p className="mt-2">
               {PRO_PRODUCT_NAME} is the paid option. It adds a training plan every week, built around what
@@ -38,22 +40,33 @@ export default function ParentsPage() {
           </Section>
 
           <Section title="Who can see your player's training">
+            {/* Dec 7 2026 (lib/elite/discovery.ts): players in the app can find
+                each other. Not lawyer-read, like the Privacy Policy. */}
             <p>
-              Only the friends your player accepted, the members of a club your player joined, and our
-              coaches. Never the public. There is no public profile, and nobody can search for or browse
-              players.
+              The photos your player posts are seen only by the friends your player accepted, the members of
+              a club your player joined, and our coaches. Never the public: you have to be signed in to the
+              app to see anything.
             </p>
             <p className="mt-2">
-              Friends see your player&apos;s first name, last initial, profile photo, training time and the
-              photos they post.
+              Other players in the app can find your player by name or @username and see a short card: first
+              name, last initial, profile photo, playing level, clubs, and training time. With enough timed
+              training in a week, your player can show on the app&apos;s weekly board of top players. Your
+              player can turn this off in Settings with &quot;{DISCOVERY_ROW}&quot;; then only friends,
+              clubs and our coaches see your player at all.
+            </p>
+            {/* Dec 7 2026 (lib/elite/club-coaches.ts, 102). Not lawyer-read,
+                like the Privacy Policy. */}
+            <p className="mt-2">
+              When a club asks us, we can add that club&apos;s coaches in the app. They see the training time,
+              sessions and last day trained of the players in that club, never their training photos or posts. The
+              club&apos;s page tells your player which coaches see it.
             </p>
           </Section>
 
           <Section title="How friends are made">
             <p>
-              A friend is someone who sent your player a request that your player accepted. A club&apos;s
-              captain decides who gets in, and joining a club makes your player friends with the players in
-              it. Your player can remove a friend or block a player at any time. A block hides the two of
+              A friend is someone who sent your player a request that your player accepted, from a link, a
+              QR code or a search. A club&apos;s captain decides who gets in. Your player can remove a friend or block a player at any time. A block hides the two of
               them from each other.
             </p>
           </Section>

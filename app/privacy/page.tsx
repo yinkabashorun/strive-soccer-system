@@ -1,11 +1,13 @@
 import { SUPPORT_EMAIL } from "@/lib/elite/support";
+import { DISCOVERY_ROW, PUBLIC_BOARD_TITLE } from "@/lib/elite/discovery";
+import { CLUB_COACHES_MAX } from "@/lib/elite/club-coaches";
 import Link from "next/link";
 import { Wordmark } from "@/components/elite/Wordmark";
 import { SHEET_PARAM, shownInSheet } from "@/lib/elite/app-links";
 
 export const metadata = { title: "Privacy Policy · Strive Soccer" };
 
-const UPDATED = "December 5, 2026";
+const UPDATED = "December 7, 2026";
 const CONTACT_EMAIL = SUPPORT_EMAIL;
 
 export default function PrivacyPage({
@@ -79,8 +81,9 @@ export default function PrivacyPage({
                 privately, with where and when it was taken removed, and
                 shown only through our own server: to the player, to the
                 coaches, in the free app to the friends the player
-                accepted, and on the invite link the player sends, to anyone
-                who opens it. The username is checked against a list of words we
+                accepted and, unless the player turns it off, to any player
+                in the free app (see Finding players below), and on the
+                invite link the player sends, to anyone who opens it. The username is checked against a list of words we
                 do not allow and can be changed at any time. A coach can
                 remove a photo; deleting the account deletes it.
               </li>
@@ -97,7 +100,8 @@ export default function PrivacyPage({
                 stored privately and shown only through short-lived links.
                 Your friends (added only by a request one of you accepts) see your first name, last
                 initial, your training time and the photos you post; our
-                coaches can see them too, and nobody else does. You can
+                coaches can see them too. The photos you post are seen by
+                nobody else. You can
                 report a post or block a player at any time, and we can
                 remove a post. Deleting a post or your account deletes its
                 photos.
@@ -116,6 +120,22 @@ export default function PrivacyPage({
                 club. That club&apos;s members, our coaches and anyone who
                 opens the club&apos;s invite link see it; a member can report
                 it, and a coach can remove it.
+              </li>
+              {/* NOT LAWYER-READ (Dec 7 2026, "A club's coaches"): written
+                  from what the code does (lib/elite/club-coaches.ts, 102),
+                  like the rest of this page. A lawyer reads it before it is
+                  relied on, above all for players 13 to 17. */}
+              <li>
+                <strong className="text-bone">A club&apos;s coaches:</strong>{" "}
+                when a club asks us, we can add up to {CLUB_COACHES_MAX} of
+                its coaches to the club in the app. A club&apos;s coaches see,
+                for the players in that club only, each player&apos;s first
+                name and last initial, profile photo, timed training time,
+                number of sessions and the last day they trained. They never
+                see a player&apos;s training photos, posts, captions or
+                props. Only we can add or remove a club&apos;s coach, and the
+                club&apos;s page tells its players which coaches see its
+                training time.
               </li>
               <li>
                 <strong className="text-bone">The waitlist:</strong> while
@@ -143,6 +163,26 @@ export default function PrivacyPage({
                 make an account, we email a 6 digit code to your login email
                 to confirm the address is yours; we keep only a scrambled
                 copy of the code until it is used or runs out.
+              </li>
+              {/* NOT LAWYER-READ (Dec 7 2026, "Finding players"): written
+                  from what the code does (lib/elite/discovery.ts), like the
+                  rest of this page. A lawyer reads it before it is relied
+                  on, above all for players 13 to 17. */}
+              <li>
+                <strong className="text-bone">Finding players:</strong> any
+                player in the free app can find you by your name or your
+                @username, see your profile photo, your first name and last
+                initial, your @username, your playing level, your Playing
+                for line, the clubs you
+                are in, and your weekly and all-time training time, and
+                send you a friend request. Your timed training this week can
+                put you on the app&apos;s weekly ranking of players,
+                &quot;{PUBLIC_BOARD_TITLE}&quot;. The photos you post are
+                still seen only by your friends and your clubs. You can turn
+                all of this off in Settings with &quot;{DISCOVERY_ROW}&quot;;
+                then only your friends, your clubs and our coaches see your
+                profile. A player you block never sees you
+                anywhere.
               </li>
               <li>
                 <strong className="text-bone">Your contacts:</strong> if you

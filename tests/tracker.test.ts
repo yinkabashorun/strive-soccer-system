@@ -704,6 +704,9 @@ describe("free accounts are invisible to everything a member query reads", () =>
     // tracker-posts bucket, and before 081 a free account's pointer is
     // still read from elite_trackers
     "lib/elite/account-profile-server.ts",
+    // find anyone and the public board (Dec 7 2026, 101): who has the free
+    // app, blocks, waiting requests, this week's timed training
+    "lib/elite/discovery-server.ts",
     // the quiz a free account takes in the iPhone app (082) and the week's
     // set-up after it: the account's own row, after the app API's gate
     "lib/elite/free-intake-server.ts",
@@ -727,6 +730,10 @@ describe("free accounts are invisible to everything a member query reads", () =>
     // private bucket and its pointer on the club's row; a link is signed
     // only for a member of that club (read again there) or a coach
     "lib/elite/club-photo-server.ts",
+    // the coach view (102): one club's members' timed training, read only,
+    // for one of that club's listed coaches or staff; what leaves it is
+    // each member's time, sessions and last day trained, never a post
+    "lib/elite/club-coaches-server.ts",
   ]);
   // (the post route stores nothing itself: it hands a checked photo to
   // savePost in tracker-server.ts)

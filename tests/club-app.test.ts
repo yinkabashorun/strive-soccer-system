@@ -341,8 +341,8 @@ describe("the app's club routes use the website's rules, never their own", () =>
   const src = (f: string) => readFileSync(f, "utf8").split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
 
   it("every one is a bearer route for an account in the free app, and touches no table itself", () => {
-    // the eighth is the club's own photo (094)
-    expect(routes.length).toBe(8);
+    // the eighth is the club's own photo (094), the ninth its coach view (102)
+    expect(routes.length).toBe(9);
     for (const f of routes) {
       expect(src(f), f).toMatch(/appRoute\(\{ name: "free-[a-z-]+", access: "free_app"/);
       expect(src(f), f).not.toMatch(/createServiceClient|\.from\(|supabase/);

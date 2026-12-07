@@ -151,6 +151,11 @@ export const SCREENS: readonly Screen[] = [
   { path: "/log/settings/profile", since: IN_FIRST_BUILD },
   { path: "/log/settings/blocked", since: IN_FIRST_BUILD },
   { path: "/coach/free", since: IN_FIRST_BUILD },
+  // The coach view (102, Dec 7 2026): a club's coaches, and staff, read a
+  // club's timed training. Website pages only; the native app has its own
+  // screen (mobile/app/club/[id]/coach.tsx).
+  { path: "/log/club/[id]/coach", since: WEBSITE_ONLY },
+  { path: "/coach/free/club/[id]", since: WEBSITE_ONLY },
   // the affiliate program, the coach's list (Dec 1 2026): the website only
   { path: "/coach/affiliates", since: WEBSITE_ONLY },
 

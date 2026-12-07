@@ -275,7 +275,9 @@ describe("the rule is held everywhere time is added up or written", () => {
   it("the friends board, a club's time, the club ranking, the matchup and the level leave typed time out", () => {
     const server = code("lib/elite/tracker-server.ts");
     const fn = (name: string) => server.slice(server.indexOf(`async function ${name}(`), server.indexOf("\n}\n", server.indexOf(`async function ${name}(`)));
-    expect(fn("friendsWeekFor")).toContain('.neq("proof", TYPED)');
+    // the friends board adds up through the one board sum, which leaves typed time out
+    expect(fn("friendsWeekFor")).toContain("boardMinutesOf(admin, ids, today)");
+    expect(fn("boardMinutesOf")).toContain('.neq("proof", TYPED)');
     expect(fn("auraLogsOf")).toContain('.neq("proof", TYPED)');
     expect(code("lib/elite/tracker-ranking.ts")).toContain('.neq("proof", TYPED)');
     expect(code("lib/elite/club-matchups-server.ts")).toContain('.neq("proof", TYPED)');

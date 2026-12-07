@@ -3,11 +3,12 @@ import { Alert, RefreshControl, ScrollView, StyleSheet, View } from "react-nativ
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { STAR_LABEL } from "@shared/tracker";
+import { PROFILE_PRIVATE_LINE, PROFILE_PRIVATE_TITLE, publicProfileLine, relationLabel, type Relation } from "@shared/discovery";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
-import { blockPlayer, refreshFree, removeFriend, reportProfile, useProfile } from "@/api/free";
+import { blockPlayer, refreshFree, removeFriend, reportProfile, requestFriendById, useProfile } from "@/api/free";
 import { refreshClubs } from "@/api/clubs";
 import { Star } from "@/Avatar";
-import { feel, sfx } from "@/feel";
+import { feel, sfx, tick } from "@/feel";
 import { ClubRow, LevelBar, LevelRing, PostGrid, TwoNumbers } from "@/ProfileParts";
 import { useBelowClock } from "@/Screen";
 import { choose } from "@/sheet";
@@ -15,14 +16,17 @@ import { Body, Button, Card, Head, Icon, Label, MetalFill, Press, Skeleton } fro
 import { color } from "@/theme";
 import { usePropsTap } from "@/use-props";
 
-// A friend's profile, opened from their face anywhere in the free app (the
-// row of faces, a post, the friends board, a club): who they are, the level
+// A player's profile, opened from their face anywhere in the free app (the
+// row of faces, a post, the boards, a club, search): who they are, the level
 // their training has earned, this week and all time, their clubs, and the
 // training photos you may see.
 //
-// The server sends a profile only to the player, their friends and the
-// coaches (lib/elite/tracker.ts mayViewProfile). Anyone else, and either
-// side of a block, gets nothing back, and this screen says so plainly.
+// What the server sends is lib/elite/tracker.ts profileView: the whole
+// profile for the player, their friends, clubmates and the coaches; for any
+// other player whose owner is findable (Dec 7 2026), the public card and
+// clubs with NO photo grid, and an Add friend button (a request the other
+// player accepts). Anyone else, and either side of a block, gets nothing
+// back, and this screen says so plainly.
 //
 // No bio, no follower count, no age or grade, and nothing that says a
 // player has not trained. Report, take off my friends and Block are behind
@@ -41,6 +45,31 @@ export default function Player() {
   const propped = tap.props.on;
 
   const gone = q.error instanceof ApiError && q.error.status === 404;
+  // the Add friend button: changes at once on a tap, the server's answer after
+  const [asked, setAsked] = useState<Relation | null>(null);
+  const relation: Relation = asked ?? p?.relation ?? (p?.you ? "you" : p?.friend ? "friends" : "none");
+  const publicCard = p?.view === "public";
+
+  async function addFriend() {
+    if (!p) return;
+    tick();
+    setNote(null);
+    setAsked("requested");
+    try {
+      const res = await requestFriendById(p.id);
+      if (res.ok) {
+        setAsked(res.relation);
+        setNote(res.line);
+        void refreshFree();
+      } else {
+        setAsked(null);
+        setNote(res.error);
+      }
+    } catch (e) {
+      setAsked(null);
+      setNote(e instanceof ApiError ? e.message : OFFLINE_MESSAGE);
+    }
+  }
 
   // After anything that ends the friendship: the lists that named this
   // player are read again, and this screen closes.
@@ -147,9 +176,9 @@ export default function Player() {
       {!p ? (
         gone ? (
           <View style={{ marginHorizontal: 20, marginTop: 20 }}>
-            <Head size={30}>Not here</Head>
+            <Head size={30}>{PROFILE_PRIVATE_TITLE}</Head>
             <Body dim style={{ marginTop: 8 }}>
-              You see a player&apos;s profile once you are friends.
+              {PROFILE_PRIVATE_LINE}
             </Body>
           </View>
         ) : q.isError || q.isPaused ? (
@@ -196,6 +225,20 @@ export default function Player() {
             <TwoNumbers weekMinutes={p.weekMinutes} allMinutes={p.allMinutes} mine={p.you} count />
           </Card>
 
+          {relation === "add" || relation === "requested" ? (
+            <Press
+              onPress={() => void addFriend()}
+              disabled={relation !== "add"}
+              style={[styles.props, relation === "add" ? styles.addOn : null]}
+              accessibilityRole="button"
+              accessibilityLabel={relation === "add" ? `Add ${p.first} as a friend` : `${p.first}: ${relationLabel(relation)}`}
+            >
+              <Label size={15} style={relation === "add" ? { color: color.black } : null}>
+                {relationLabel(relation, true)}
+              </Label>
+            </Press>
+          ) : null}
+
           {p.propsPost && !p.you ? (
             <Press
               onPress={give}
@@ -220,7 +263,15 @@ export default function Player() {
           ) : null}
 
           <ClubRow clubs={p.clubs} />
-          <PostGrid posts={p.posts} first={p.first} mine={p.you} lead />
+          {publicCard ? (
+            // the public card: their training photos stay with their
+            // friends and clubs, and the line says how to see them
+            <Body dim size={14} style={{ marginHorizontal: 20, marginTop: 22 }}>
+              {publicProfileLine(p.first)}
+            </Body>
+          ) : (
+            <PostGrid posts={p.posts} first={p.first} mine={p.you} lead />
+          )}
         </>
       )}
     </ScrollView>
@@ -249,4 +300,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   propsOn: { backgroundColor: "transparent", borderColor: "transparent" },
+  // Add friend: white, something to do (gold is for what was earned)
+  addOn: { backgroundColor: color.bone, borderColor: color.bone },
 });

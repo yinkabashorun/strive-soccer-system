@@ -1,17 +1,16 @@
-// SEARCH YOUR FRIENDS (Coach Yinka, Nov 30 2026: "you can only find new
-// people by link but once a friend is added there is a search bar to find
-// those added friends").
+// SEARCH (Coach Yinka, Nov 30 2026, then Dec 7 2026: "players should be able
+// to look up friends names and add by search").
 //
-// The list searched is the player's own ACCEPTED FRIENDS and nobody else:
-// not clubmates, not anyone in the app. A new person is found only by
-// their link (Send my link, the QR code, which carries the same link). The
-// server hands the phone the friends list (lib/elite/free-app-server.ts
-// appFriendsFor); this file decides, on the phone, who matches what was
-// typed. Pure, and shared with the phone ("@shared/people-search").
+// Before two letters are typed the search screen lists the player's own
+// ACCEPTED FRIENDS, matched on the phone by this file (the server hands the
+// phone the friends list: lib/elite/free-app-server.ts appFriendsFor). From
+// two letters on it asks the server for every findable player
+// (lib/elite/discovery.ts, app/api/app/free/search), which matches on the
+// same rule. Pure, and shared with the phone ("@shared/people-search").
 //
 // A match: what was typed (the @ is optional, capitals do not matter) is
-// the start of any word of the friend's name ("Gary G.": "ga", "g"), of
-// the whole name ("gary g"), or of their @username.
+// the start of any word of the name ("Gary G.": "ga", "g"), of the whole
+// name ("gary g"), or of the @username.
 export type Person = {
   id: string;
   name: string; // "Gary G."
@@ -20,9 +19,11 @@ export type Person = {
   photo: string | null;
 };
 
-export const SEARCH_PLACEHOLDER = "Search your friends";
-export const SEARCH_NONE = "No friend by that name.";
-export const SEARCH_EMPTY = "Your friends show here once you add them. New friends come in through your link.";
+export const SEARCH_PLACEHOLDER = "Search players";
+export const SEARCH_NONE = "No player by that name.";
+export const SEARCH_EMPTY = "Type a name or @username to find any player.";
+export const SEARCH_FRIENDS_TITLE = "Your friends";
+export const SEARCH_ALL_TITLE = "Players";
 
 const fold = (s: string) =>
   s

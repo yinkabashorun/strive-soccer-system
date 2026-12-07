@@ -16,11 +16,7 @@ export function OfficialClubs({ o }: { o: AppOfficial }) {
   const go = (path: string) => router.push(path as Href);
   const nothing = !o.team && !o.coaching.length && !o.directing.length;
   return (
-    <View style={{ gap: 16, marginTop: 16 }}>
-      <Body dim size={13.5} style={{ marginHorizontal: 20 }}>
-        {OFFICIAL_WORDS.officialLine}
-      </Body>
-
+    <View style={{ gap: 16, marginTop: 12 }}>
       {o.team ? <TeamCard team={o.team} onPress={() => go(`/club/${o.team!.id}`)} /> : null}
       {o.club ? <ClubRace face={o.club} competition={o.club.competition} share={o.club.coachShare.text} /> : null}
 

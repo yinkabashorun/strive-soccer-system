@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { JOIN_PHOTO } from "./JoinLanding";
+import { JoinGraphic } from "./JoinLanding";
 import type { AffiliateLandingWords } from "@/lib/elite/affiliate";
 
 // AN AFFILIATE'S LINK (lib/elite/affiliate.ts): who sent them, the 10% in
@@ -29,14 +29,10 @@ export function AffiliateLanding({
     }
   }
   return (
-    <div className="relative mx-auto min-h-[100svh] w-full max-w-md overflow-hidden">
-      <div className="absolute inset-0" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={JOIN_PHOTO} alt="" className="h-full w-full object-cover object-[50%_20%]" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.6)_0,rgba(0,0,0,0)_22%,rgba(0,0,0,0)_30%,rgba(0,0,0,.92)_55%,#000)]" />
-      </div>
+    <div className="mx-auto flex min-h-[100svh] w-full max-w-md flex-col overflow-hidden">
+      <JoinGraphic />
 
-      <div className="absolute inset-x-[22px] bottom-[calc(32px+env(safe-area-inset-bottom))] z-[2]">
+      <div className="relative z-[2] px-[22px] pb-[calc(32px+env(safe-area-inset-bottom))]">
         <p className="font-display text-[15px] font-black tracking-[3px] text-bone">
           STRIVE <span className="text-accent">SOCCER</span>
         </p>

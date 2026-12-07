@@ -3,22 +3,23 @@ import { useReducedMotion } from "react-native-reanimated";
 import { CHAMPS_MARK } from "@shared/club-matchup-words";
 import { Image } from "expo-image";
 import { useRouter, type Href } from "expo-router";
-import type { AppClubCard } from "@shared/app-contract";
+import type { AppClubCard, AppCoachingCard } from "@shared/app-contract";
+import { COACH_VIEW_CARD } from "@shared/club-coaches";
 import { CLUB_CAP_MESSAGE, CLUBS_PER_PLAYER } from "@shared/tracker";
-import { clubPicture } from "@shared/club-photo";
+import { clubBackdrop, clubCrestPhoto } from "@shared/club-photo";
 import { fmtDuration } from "@shared/time-trained";
 import { OFFLINE_MESSAGE } from "@/api/client";
 import { refreshClubs, useClubs } from "@/api/clubs";
 import { useMe } from "@/api/queries";
 import { ClubsTour } from "@/ClubsTour";
 import { Avatar, MyAvatar } from "@/Avatar";
-import { CrestGlow, Crest } from "@/Crest";
+import { Crest } from "@/Crest";
 import { PopIn, SplitBar, useCountIn } from "@/ClubMotion";
 import { CLUB_MOTION, crestRing, staggerMs } from "@/club-view";
 import { PAGE_TOP, Screen } from "@/Screen";
 import { Shade } from "@/Shade";
 import { matchupSplit } from "@/social-view";
-import { Body, Button, Card, Eyebrow, Head, Label, Press, Skeleton } from "@/ui";
+import { Body, Button, Card, Eyebrow, Head, Icon, Label, Press, Skeleton } from "@/ui";
 import { color, radius } from "@/theme";
 
 // Clubs (the free app's middle tab): your clubs, three at most, each one
@@ -111,7 +112,37 @@ export default function Clubs() {
           </View>
         </>
       )}
+
+      {/* COACH VIEW (102): the clubs this account coaches, added by Strive
+          at the club's request. Not this player's own clubs: a tap opens
+          the club's training time, nothing else. */}
+      {c?.coaching?.length ? (
+        <View style={{ marginTop: 26 }}>
+          <Eyebrow style={{ marginHorizontal: 20, marginBottom: 10 }}>Coach view</Eyebrow>
+          <View style={{ gap: 10 }}>
+            {c.coaching.map((k) => (
+              <CoachingCard key={k.id} club={k} onPress={() => router.push(`/club/${k.id}/coach` as Href)} />
+            ))}
+          </View>
+        </View>
+      ) : null}
     </Screen>
+  );
+}
+
+function CoachingCard({ club, onPress }: { club: AppCoachingCard; onPress: () => void }) {
+  const players = `${club.members} ${club.members === 1 ? "player" : "players"}`;
+  return (
+    <Press onPress={onPress} style={styles.coaching} accessibilityLabel={`${COACH_VIEW_CARD(club.name)}. ${players}. Opens the club's training time.`}>
+      <Crest club={club} size={48} ring={crestRing(club.byCoach)} photo={clubCrestPhoto(club.clubPhoto)} />
+      <View style={{ flex: 1 }}>
+        <Label numberOfLines={2}>{COACH_VIEW_CARD(club.name)}</Label>
+        <Body dim size={13}>
+          {players}
+        </Body>
+      </View>
+      <Icon name="chevron" />
+    </Press>
   );
 }
 
@@ -131,7 +162,9 @@ function ClubCard({ club, order, onPress }: { club: AppClubCard; order: number; 
   const counted = useCountIn(minutes ?? 0, { go: minutes !== undefined, still: reduce || minutes === undefined, delay: after });
   const week = minutes === undefined || counted === minutes ? club.weekTime : fmtDuration(counted);
   const who = club.today.map((f) => f.first).join(", ");
-  const picture = clubPicture(club.clubPhoto, club.photo);
+  // the backdrop the captain set, else the card's own black (Dec 5 2026);
+  // the logo leads, in the crest
+  const picture = clubBackdrop(club.clubBackdrop);
   return (
     <Press
       onPress={onPress}
@@ -143,11 +176,9 @@ function ClubCard({ club, order, onPress }: { club: AppClubCard; order: number; 
           <Image source={{ uri: picture }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} cachePolicy="disk" />
           <Shade id={`club-${club.id}`} stops={CLUB_SHADE} />
         </>
-      ) : (
-        <CrestGlow club={club} />
-      )}
+      ) : null}
       <View style={styles.head}>
-        <Crest club={club} size={52} ring={crestRing(club.byCoach)} />
+        <Crest club={club} size={68} ring={crestRing(club.byCoach)} photo={clubCrestPhoto(club.clubPhoto)} />
         <View style={{ flex: 1 }}>
           <Head size={24} numberOfLines={2}>
             {club.name}
@@ -223,4 +254,5 @@ const styles = StyleSheet.create({
   race: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 6, marginBottom: 4 },
   empty: { marginHorizontal: 14, marginTop: 16, paddingVertical: 30, paddingHorizontal: 22 },
   code: { minHeight: 44, alignSelf: "center", justifyContent: "center" },
+  coaching: { marginHorizontal: 14, minHeight: 76, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: radius.tile, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line },
 });

@@ -1,0 +1,11 @@
+@font-face{font-family:Oswald;src:url(../../../app/fonts/Oswald-Bold.woff2);font-weight:700}
+@font-face{font-family:Inter;src:url(../../../app/fonts/Inter-SemiBold.woff2);font-weight:600}
+@font-face{font-family:Inter;src:url(../../../app/fonts/Inter-Medium.woff2);font-weight:500}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#c8a858;--g1:#f0dca0;--g2:#8c6d2c;--ink:#060606}
+body{background:var(--ink);color:#fff;font-family:Inter,sans-serif;overflow:hidden}
+.o{font-family:Oswald;text-transform:uppercase;letter-spacing:.01em;line-height:1.02}
+.eyebrow{font-family:Inter;font-weight:600;letter-spacing:.22em;text-transform:uppercase;font-size:22px;color:var(--gold)}
+.metal{background:linear-gradient(180deg,var(--g1),var(--gold) 55%,var(--g2));-webkit-background-clip:text;color:transparent}
+.handle{position:absolute;font-family:Inter;font-weight:600;letter-spacing:.14em;font-size:20px;text-transform:uppercase}
+.logo{position:absolute;width:64px;filter:invert(1)}

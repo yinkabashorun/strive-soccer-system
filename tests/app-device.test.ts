@@ -75,14 +75,16 @@ describe("the camera", () => {
   it("is asked for before it is opened, and a no is said plainly", () => {
     for (const f of sources) {
       const src = code(f);
-      if (!src.includes("launchCameraAsync")) continue;
+      // the iPhone's camera, or the app's own (src/in-app-camera.ts)
+      const open = src.search(/launchCameraAsync\(|openCamera\(\{/);
+      if (open < 0 || rel(f).endsWith("in-app-camera.ts")) continue;
       expect(src.indexOf("requestCameraPermissionsAsync"), rel(f)).toBeGreaterThan(-1);
-      expect(src.indexOf("requestCameraPermissionsAsync"), rel(f)).toBeLessThan(src.indexOf("launchCameraAsync("));
+      expect(src.indexOf("requestCameraPermissionsAsync"), rel(f)).toBeLessThan(open);
       expect(src, rel(f)).toContain("Linking.openSettings()");
     }
-    expect(code(path.join(root, "src/ProfileSteps.tsx"))).toContain("launchCameraAsync");
+    expect(code(path.join(root, "src/ProfileSteps.tsx"))).toContain("openCamera({");
     // posting a training photo opens the camera too
-    expect(code(path.join(root, "app/post.tsx"))).toContain("launchCameraAsync");
+    expect(code(path.join(root, "app/post.tsx"))).toContain("openCamera({");
   });
 });
 
@@ -623,6 +625,9 @@ describe("clubs", () => {
   it("is a tab, a club's page, and the screens off it", () => {
     expect(clubFiles.map(rel).sort()).toEqual([
       "app/(free)/clubs.tsx",
+      // the coach view (102), for a club's coaches
+      "app/club/[id]/coach.tsx",
+      "app/club/[id]/edit.tsx",
       "app/club/[id]/index.tsx",
       "app/club/[id]/manage.tsx",
       "app/club/[id]/near.tsx",
@@ -641,7 +646,7 @@ describe("clubs", () => {
       "src/sheet.ts",
     ]);
     const layout = at("app/_layout.tsx");
-    for (const name of ["club/[id]/index", "club/[id]/manage", "club/[id]/plan", "club/[id]/near", "club/start", "club/join", "club/how"]) {
+    for (const name of ["club/[id]/index", "club/[id]/manage", "club/[id]/plan", "club/[id]/near", "club/[id]/coach", "club/start", "club/join", "club/how"]) {
       expect(layout, name).toContain(`<Stack.Screen name="${name}"`);
     }
     // only a free account is ever let onto them
@@ -727,7 +732,11 @@ describe("clubs", () => {
     const crest = at("src/Crest.tsx");
     expect(crest).toContain('from "@shared/tracker"');
     expect(crest).toContain("crestOf(club)");
-    expect(crest).not.toMatch(/<Image\b|uri:/);
+    // the drawn shield never loads a picture; the only picture a crest shows
+    // is the club's own photo its captain set (Dec 5 2026), passed in
+    const shield = crest.slice(crest.indexOf("function Shield("), crest.indexOf("export function CrestGlow"));
+    expect(shield).not.toMatch(/<Image\b|uri:/);
+    expect(crest).toContain("photo ? <ClubPhotoCircle uri={photo} size={size} /> : <Shield club={club} size={size} />");
     // two crests on one screen never share a colour by accident
     expect(crest).toContain("crest-${crestIndex(club.id)}");
   });
@@ -1011,8 +1020,8 @@ describe("the social half is built like the training loop", () => {
   it("adding a friend is one tap from the top of Friends", () => {
     const friends = code(path.join(root, "app/(free)/friends.tsx"));
     expect(friends).toContain('<Press onPress={addFriendSheet} accessibilityLabel={ADD_FRIEND_TITLE} style={styles.addFriend}>');
-    expect(friends).toContain("options: [ADD_FRIEND_LINK, ADD_MY_CODE, \"Cancel\"]");
-    expect(friends).toContain("i === 0 ? invite() : i === 1 ? showCode() : undefined");
+    expect(friends).toContain("options: [CONTACTS_ROW, ADD_FRIEND_LINK, ADD_MY_CODE, \"Cancel\"]");
+    expect(friends).toContain("i === 0 ? showContacts() : i === 1 ? invite() : i === 2 ? showCode() : undefined");
     expect(friends.indexOf("addFriendSheet} accessibilityLabel")).toBeLessThan(friends.indexOf("<FeedTabs"));
   });
 
@@ -1076,11 +1085,13 @@ describe("the social half is built like the training loop", () => {
     expect(week).toMatch(/barMe: \{ backgroundColor: color\.gold \}/);
   });
 
-  it("a club leads with its own picture or its own colour, and its record is numbers", () => {
+  it("a club leads with its logo over its backdrop or black, and its record is numbers", () => {
     const page = code(path.join(root, "app/club/[id]/index.tsx"));
-    expect(page).toMatch(/\{heroPhoto \? \([\s\S]{0,400}\) : \(\s*<CrestGlow club=\{c\} \/>/);
+    // Dec 5 2026: the captain's backdrop, else black (no colour glow)
+    expect(page).toMatch(/\{heroPhoto \? \([\s\S]{0,400}\) : null\}/);
+    expect(page).toContain("hero: { overflow: \"hidden\", backgroundColor: color.black },");
     expect(page).toContain("<RecordChip big={c.record}");
-    expect(code(path.join(root, "app/(free)/clubs.tsx"))).toMatch(/\) : \(\s*<CrestGlow club=\{club\} \/>/);
+    expect(code(path.join(root, "app/(free)/clubs.tsx"))).toMatch(/\{picture \? \([\s\S]{0,300}\) : null\}/);
     expect(code(path.join(root, "src/MatchupCard.tsx"))).toContain("matchupSplit(matchup.mine.minutes, matchup.theirs.minutes)");
   });
 
@@ -1232,7 +1243,10 @@ describe("the social half is built like the training loop", () => {
     const viewer = code(path.join(root, "src/PhotoViewer.tsx"));
     expect(viewer).toContain('contentFit="contain"');
     expect(viewer).toContain('accessibilityLabel="Close the photo"');
-    expect(viewer).toContain("onRequestClose={onClose}");
+    expect(viewer).toContain("onRequestClose={close}");
+    // your own post can be deleted from here too (Dec 5 2026); a friend's never
+    expect(parts).toMatch(/onDelete=\{\s*mine && open/);
+    expect(viewer).toContain("{onDelete ? <Button quiet label={DELETE_POST}");
     expect(viewer).not.toMatch(/\bShare\b|MediaLibrary|saveToLibrary|Clipboard|Linking/);
     for (const text of [page, parts]) {
       expect(text).not.toMatch(/has not (trained|posted)|hasn't|no training|missed|streak|upgrade|Strive Pro|\/offer|followers?/i);
@@ -1250,7 +1264,7 @@ describe("the social half is built like the training loop", () => {
     }
     // a profile the server will not send is said plainly, never a blank page
     expect(page).toContain("error.status === 404");
-    expect(page).toContain("You see a player&apos;s profile once you are friends.");
+    expect(page).toContain("{PROFILE_PRIVATE_LINE}");
     // the room for the clock is outside the scroll, like every pushed page
     expect(page).toContain("useBelowClock()");
     // a block can be taken back: Settings, for an account with friends
@@ -1375,15 +1389,58 @@ describe("the headline face is never cut off", () => {
 
 
 describe("front camera photos come out the way the player saw them", () => {
-  it("every camera in the app asks for the photo's details and goes through the flip", () => {
+  // Build 20 (Coach Yinka, Dec 2 2026): the iPhone's own camera showed its
+  // review screen the un-mirrored way. Every camera in the app is now the
+  // app's own, whose front picture is a mirror and whose photo is flipped
+  // the same way, with no review screen in between.
+  it("every camera in the app is the app's own, with no review screen", () => {
     for (const f of ["mobile/app/post.tsx", "mobile/src/club-photo.ts", "mobile/src/ProfileSteps.tsx"]) {
       const src = readFileSync(path.join(process.cwd(), f), "utf8");
-      const calls = src.match(/launchCameraAsync\([^)]*\)/g) ?? [];
-      expect(calls.length).toBeGreaterThan(0);
-      for (const call of calls) expect(call).toMatch(/exif: true/);
-      expect(src).toMatch(/asSeen\(/);
+      expect(src, f).not.toMatch(/launchCameraAsync\(/);
+      expect(src, f).toMatch(/openCamera\(\{ facing: "(front|back)"/);
     }
+    const bridge = readFileSync(path.join(process.cwd(), "mobile/src/in-app-camera.ts"), "utf8");
+    const screen = readFileSync(path.join(process.cwd(), "mobile/app/camera.tsx"), "utf8");
+    expect(screen).toContain("takePictureAsync");
+    // the front photo is mirrored by the camera itself, never flipped again
+    expect(screen).toContain('mirror={facing === "front"}');
+    expect(bridge).not.toMatch(/FlipType/);
+    expect(screen).toMatch(/asPreviewed\([^)]*, square\)/);
+    // closed any way at all, the caller is told there is no photo
+    expect(screen).toContain("useEffect(() => () => settleCamera(null), [])");
+    // library photos still go through the details check
     const flip = readFileSync(path.join(process.cwd(), "mobile/src/selfie.ts"), "utf8");
     expect(flip).toMatch(/FlipType\.Horizontal/);
+  });
+  it("opens fast and keeps the shutter on when the camera is switched", () => {
+    // Dec 3 2026 (Coach Yinka: "The camera takes so long to load especially
+    // the front facing camera"). The iPhone camera says ready once per
+    // screen, so turning the shutter off on a switch left it off for good.
+    const screen = readFileSync(path.join(process.cwd(), "mobile/app/camera.tsx"), "utf8");
+    const flipAt = screen.indexOf('accessibilityLabel={facing === "front"');
+    const flipPress = screen.slice(screen.lastIndexOf("<Press", flipAt), flipAt);
+    expect(flipPress).not.toContain("setReady(false)");
+    expect(screen).toContain("pictureSize={CAMERA_PICTURE_SIZE}");
+    const bridge = readFileSync(path.join(process.cwd(), "mobile/src/in-app-camera.ts"), "utf8");
+    expect(bridge).toContain('export const CAMERA_PICTURE_SIZE = "1920x1080"');
+    // a photo that is not a profile square goes back with no second save
+    expect(bridge).toContain("if (!square) return pic;");
+  });
+});
+
+describe("Join free on the sign-in screen", () => {
+  it("is hidden only when the server says free sign-up is closed, never by a failed check", () => {
+    const src = readFileSync(path.join(process.cwd(), "mobile/app/sign-in.tsx"), "utf8");
+    expect(src).toContain("useJoinOpen().data?.open !== false");
+    expect(src).not.toContain("data?.open === true");
+  });
+});
+
+describe("the first screen is for joining", () => {
+  it("opens on one big Join free button with Sign in in the corner", () => {
+    const src = readFileSync(path.join(process.cwd(), "mobile/app/sign-in.tsx"), "utf8");
+    expect(src).toContain('<Button label="Join free"');
+    expect(src).toContain('accessibilityLabel="Sign in" onPress={() => setSigningIn(true)}');
+    expect(src).toContain("if (joinOpen && !signingIn)");
   });
 });

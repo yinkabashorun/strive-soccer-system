@@ -211,10 +211,13 @@ export default function RootLayout() {
               <Stack.Screen name="join/[step]" />
               <Stack.Screen name="offer" options={{ animation: "fade" }} />
               <Stack.Screen name="post" options={{ presentation: "fullScreenModal" }} />
+              <Stack.Screen name="camera" options={{ presentation: "fullScreenModal", animation: "fade" }} />
               <Stack.Screen name="club/[id]/index" />
               <Stack.Screen name="club/[id]/manage" />
+              <Stack.Screen name="club/[id]/edit" />
               <Stack.Screen name="club/[id]/plan" />
               <Stack.Screen name="club/[id]/near" />
+              <Stack.Screen name="club/[id]/coach" />
               <Stack.Screen name="club/start" />
               <Stack.Screen name="club/join" />
               <Stack.Screen name="club/how" options={{ presentation: "modal" }} />
@@ -232,6 +235,7 @@ export default function RootLayout() {
               <Stack.Screen name="settings" />
               <Stack.Screen name="change-password" />
               <Stack.Screen name="delete-account" />
+              <Stack.Screen name="pro-manage" />
               <Stack.Screen name="profile-setup" options={{ animation: "fade" }} />
               <Stack.Screen name="confirm-email" options={{ animation: "fade", gestureEnabled: false }} />
             </Stack>

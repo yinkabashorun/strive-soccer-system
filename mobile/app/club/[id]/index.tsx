@@ -14,18 +14,19 @@ import Animated, {
 } from "react-native-reanimated";
 import type { AppClubPage, AppClubTile, ClubMemberRow } from "@shared/app-contract";
 import { STAR_LABEL, firstNameOf } from "@shared/tracker";
-import { CLUB_PHOTO_WORDS, clubPicture } from "@shared/club-photo";
+import { CLUB_EDIT_WORDS, CLUB_PHOTO_WORDS, clubBackdrop, clubCrestPhoto } from "@shared/club-photo";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { leaveClub, refreshClubs, reportClub, useClub } from "@/api/clubs";
 import { blockPlayer, refreshFree } from "@/api/free";
 import { reportClubPhoto } from "@/club-photo";
 import { Avatar, MyAvatar, Star } from "@/Avatar";
 import { PlayerLink } from "@/ProfileParts";
-import { Crest, CrestGlow } from "@/Crest";
+import { Crest } from "@/Crest";
 import { HERO_SHADE, Shade } from "@/Shade";
 import { recordShort } from "@/social-view";
 import { CLUB_GAMES_IN_APP } from "@shared/club-games";
 import { CHAMPS_MARK } from "@shared/club-matchup-words";
+import { COACH_VIEW_BUTTON } from "@shared/club-coaches";
 import { MatchupCard } from "@/MatchupCard";
 import { PlanCardView } from "@/PlanCards";
 import { choose } from "@/sheet";
@@ -66,8 +67,15 @@ import { color } from "@/theme";
 // is shown nothing at all.
 //
 // There is no selling on this screen.
-const HERO_TALL = 300;
-const HERO_PLAIN = 236;
+// The top of the page (Coach Yinka, Dec 5 2026: "the emphasis should be on
+// your clubs profile pic / logo and the backdrop should just be black and
+// match the app"): a band under Back and More, black unless the captain
+// set a backdrop, then the club's logo big and centred over its lower edge,
+// the club's name and its players under it.
+const BACKDROP_TALL = 190;
+const BACKDROP_PLAIN = 110;
+const LOGO = 116;
+const HERO_TALL = BACKDROP_TALL + LOGO;
 
 export default function Club() {
   const router = useRouter();
@@ -78,11 +86,10 @@ export default function Club() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const club = useClub(id);
   const c = club.data;
-  // the club's picture: its own photo when it has one (lib/elite/club-photo.ts),
-  // otherwise this week's newest training photo the viewer may see
-  const open = c?.photos.find((t) => t.state === "open");
-  const heroPhoto = clubPicture(c?.clubPhoto, open && open.state === "open" ? open.photoUrl : null);
-  const heroH = heroPhoto ? HERO_TALL : HERO_PLAIN;
+  // the backdrop the captain set, else black; the logo is the crest
+  // (lib/elite/club-photo.ts)
+  const heroPhoto = clubBackdrop(c?.clubBackdrop);
+  const heroH = heroPhoto ? BACKDROP_TALL : BACKDROP_PLAIN;
   const weeks = recordShort(c?.matchup?.recordLine);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -147,9 +154,9 @@ export default function Club() {
                   ]),
               },
             ]),
-        // a member who is not the captain, and only while there is a club
-        // photo to report (the captain changes it or takes it off in Manage)
-        ...(page.clubPhoto && !page.captain
+        // a member who is not the captain, and only while the club has a
+        // logo or a backdrop to report (the captain changes them in Edit club)
+        ...((page.clubPhoto || page.clubBackdrop) && !page.captain
           ? [
               {
                 label: CLUB_PHOTO_WORDS.report,
@@ -256,12 +263,11 @@ export default function Club() {
         </>
       ) : (
         <>
-          {/* The club leads with its own picture, full width, the way Train
-              leads with today's session: the club photo its captain set,
-              else this week's newest training photo the viewer may see, or
-              the club's own colour until there is one. Each record is two
-              numbers a player says out loud ("4-1"); the plain sentence
-              stays what a screen reader says. */}
+          {/* The club leads with its logo, big and centred, the way a
+              profile leads with its photo. Under Back and More is the
+              backdrop its captain set, or black. Each record is two numbers
+              a player says out loud ("4-1"); the plain sentence stays what a
+              screen reader says. */}
           <View style={[styles.hero, { height: heroH }]}>
             {heroPhoto ? (
               <>
@@ -270,34 +276,50 @@ export default function Club() {
                 </Animated.View>
                 <Shade id="club-hero" stops={HERO_SHADE} />
               </>
-            ) : (
-              <CrestGlow club={c} />
-            )}
+            ) : null}
             <View style={styles.heroTop}>{top}</View>
-            <View style={styles.heroIn}>
-              <View style={styles.nameRow}>
-                <PopIn from={CLUB_MOTION.crestFrom} delay={300} ms={420}>
-                  <Crest club={c} size={74} ring={crestRing(c.byCoach)} />
-                </PopIn>
-                <Rise delay={400} style={{ flex: 1 }}>
-                  <Head size={34} numberOfLines={2}>
-                    {c.name}
-                  </Head>
-                  {c.ended ? (
-                    <Body size={13.5} style={{ marginTop: 2, color: "rgba(242,239,232,0.8)" }}>
-                      Ended
-                    </Body>
-                  ) : null}
-                  {c.matchup?.champs ? <Eyebrow style={{ marginTop: 8 }}>{CHAMPS_MARK}</Eyebrow> : null}
-                </Rise>
-              </View>
-              {CLUB_GAMES_IN_APP || weeks ? (
-                <Rise delay={500} style={styles.chips}>
-                  {CLUB_GAMES_IN_APP ? <RecordChip big={c.record} small={c.record === "New" ? "no games yet" : "games won-lost"} says={c.recordLine} /> : null}
-                  {weeks ? <RecordChip big={weeks} small="weeks won-lost" says={c.matchup!.recordLine} /> : null}
-                </Rise>
+          </View>
+          <View style={styles.heroIn}>
+            <PopIn from={CLUB_MOTION.crestFrom} delay={200} ms={420}>
+              <Crest club={c} size={LOGO} ring={crestRing(c.byCoach)} photo={clubCrestPhoto(c.clubPhoto)} />
+            </PopIn>
+            <Rise delay={320} style={styles.nameBlock}>
+              <Head size={32} numberOfLines={2} style={{ textAlign: "center" }}>
+                {c.name}
+              </Head>
+              {/* the players are counted once, in the numbers just under */}
+              {c.ended ? (
+                <Body dim size={14} style={{ marginTop: 4, textAlign: "center" }}>
+                  Ended
+                </Body>
               ) : null}
-            </View>
+              {c.matchup?.champs ? <Eyebrow style={{ marginTop: 8, textAlign: "center" }}>{CHAMPS_MARK}</Eyebrow> : null}
+            </Rise>
+            {c.captain && !c.ended ? (
+              <Rise delay={420}>
+                <Button quiet label={CLUB_EDIT_WORDS.button} style={styles.edit} onPress={() => router.push(`/club/${c.id}/edit` as Href)} />
+              </Rise>
+            ) : null}
+            {/* the club's coaches (102), told to its members; and the coach
+                view, for a member who coaches the club too */}
+            {c.coachesLine ? (
+              <Rise delay={460}>
+                <Body dim size={13.5} style={{ marginTop: 10, textAlign: "center", marginHorizontal: 24 }}>
+                  {c.coachesLine}
+                </Body>
+              </Rise>
+            ) : null}
+            {c.coaching ? (
+              <Rise delay={480}>
+                <Button quiet label={COACH_VIEW_BUTTON} style={styles.edit} onPress={() => router.push(`/club/${c.id}/coach` as Href)} />
+              </Rise>
+            ) : null}
+            {CLUB_GAMES_IN_APP || weeks ? (
+              <Rise delay={500} style={styles.chips}>
+                {CLUB_GAMES_IN_APP ? <RecordChip big={c.record} small={c.record === "New" ? "no games yet" : "games won-lost"} says={c.recordLine} /> : null}
+                {weeks ? <RecordChip big={weeks} small="weeks won-lost" says={c.matchup!.recordLine} /> : null}
+              </Rise>
+            ) : null}
           </View>
           {error ? (
             <Body size={13.5} style={{ color: color.danger, marginHorizontal: 20, marginTop: 10 }}>
@@ -524,11 +546,15 @@ const styles = StyleSheet.create({
   dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: color.bone },
   // the picture runs the full width of the phone; what it draws past its
   // frame (the settle, a pull past the top) is cut at the frame
-  hero: { overflow: "hidden", backgroundColor: "#111", justifyContent: "flex-end" },
+  // the backdrop runs the full width of the phone, black without one; what
+  // it draws past its frame (the settle, a pull past the top) is cut there
+  hero: { overflow: "hidden", backgroundColor: color.black },
   heroTop: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 2 },
-  heroIn: { paddingHorizontal: 18, paddingBottom: 16 },
-  nameRow: { flexDirection: "row", alignItems: "flex-end", gap: 14 },
-  chips: { flexDirection: "row", gap: 8, marginTop: 14 },
+  // the logo sits over the lower edge of the backdrop, half on it
+  heroIn: { alignItems: "center", paddingHorizontal: 20, marginTop: -LOGO / 2, paddingBottom: 6 },
+  nameBlock: { alignItems: "center", marginTop: 12, alignSelf: "stretch" },
+  edit: { marginTop: 14, minHeight: 40, paddingHorizontal: 22, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.22)" },
+  chips: { flexDirection: "row", gap: 8, marginTop: 14, justifyContent: "center" },
   chip: { minWidth: 96, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 16, backgroundColor: "rgba(0,0,0,0.46)", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
   best: { marginHorizontal: 20, marginTop: 10, lineHeight: 18 },
   invite: { marginHorizontal: 14, marginTop: 16 },

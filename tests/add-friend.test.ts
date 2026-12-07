@@ -143,10 +143,15 @@ describe("my code", () => {
     expect(maker).toContain("export const QUIET_ZONE = 4;");
     // made on the phone: no picture is fetched and the link is sent nowhere
     for (const f of ["mobile/src/qr.ts", "mobile/src/QrCode.tsx"]) expect(code(f), f).not.toMatch(/fetch\(|@\/api\/|https?:\/\//);
-    // one plain-JavaScript package, pinned, and the app has no scanner (no camera library was added)
+    // one plain-JavaScript package, pinned, and the app has no scanner. The
+    // one camera library (expo-camera, the app's own camera for photos,
+    // Dec 2 2026) never reads a code: no barcode prop anywhere in the app
     const pkg = JSON.parse(read("mobile/package.json")) as { dependencies: Record<string, string> };
     expect(pkg.dependencies["qrcode-generator"]).toBe("2.0.4");
-    expect(Object.keys(pkg.dependencies).filter((n) => /camera|barcode|scanner|contacts|location/i.test(n))).toEqual([]);
+    // expo-contacts (Dec 3 2026) only lists the player's own contacts on the
+    // phone for a text invite (tests/contact-invite.test.ts); no location
+    expect(Object.keys(pkg.dependencies).filter((n) => /camera|barcode|scanner|contacts|location/i.test(n))).toEqual(["expo-camera", "expo-contacts"]);
+    expect(code("mobile/app/camera.tsx")).not.toMatch(/barcode|onBarcodeScanned/i);
   });
 
   it("shows whose it is and has the one button, with no way to look anyone up", () => {
@@ -284,18 +289,18 @@ describe("who an invite is from, before anything is sent", () => {
   const mine = { profile_id: "me", referral_code: "MYCD2345" } as never;
   const who = async (asked: { code: string; kind: "friend" | "club" | null }) => (await import("@/lib/elite/friend-add-server")).inviteFor(mine, asked);
 
-  it("a teammate is a first name and initials, as the website shows a visitor, and nothing more", async () => {
+  it("a teammate is a first name, initials and their own photo (Dec 5 2026), as the website shows a visitor, and nothing more", async () => {
     const res = await who({ code: "ABCD2345", kind: "friend" });
-    expect(res).toEqual({ ok: true, kind: "friend", code: "ABCD2345", first: "Kai", initials: "KM", body: "When Kai accepts, you see each other's training and the photos you post." });
-    expect(Object.keys(res).sort()).toEqual(["body", "code", "first", "initials", "kind", "ok"]);
+    expect(res).toMatchObject({ ok: true, kind: "friend", code: "ABCD2345", first: "Kai", initials: "KM", body: "When Kai accepts, you see each other's training and the photos you post." });
+    expect(Object.keys(res).sort()).toEqual(["body", "code", "first", "initials", "kind", "ok", "photo"]);
     const server = code("lib/elite/friend-add-server.ts");
     const fn = server.slice(server.indexOf("export async function inviteFor("));
     expect(fn).toContain("inviteLandingFor(asked.code, null)");
-    expect(fn).not.toMatch(/photo|avatar|username|full_name|shortName/i);
+    expect(fn).not.toMatch(/avatar|username|full_name|shortName/i);
   });
 
   it("a club is its name; a code with no word of whose it is tries the club first, as the door does", async () => {
-    expect(await who({ code: "WXYZ6789", kind: "club" })).toEqual({
+    expect(await who({ code: "WXYZ6789", kind: "club" })).toMatchObject({
       ok: true,
       kind: "club",
       code: "WXYZ6789",
@@ -310,7 +315,7 @@ describe("who an invite is from, before anything is sent", () => {
   it("your own code, a club that ended and a code nobody has are said plainly", async () => {
     expect(await who({ code: "MYCD2345", kind: "friend" })).toEqual({ ok: false, error: DOOR_OWN_CODE });
     s.clubs.WXYZ6789.archived_at = "2026-11-01T00:00:00Z";
-    expect(await who({ code: "WXYZ6789", kind: "club" })).toEqual({ ok: false, error: INVITE_NOT_ONE });
+    expect(await who({ code: "WXYZ6789", kind: "club" })).toMatchObject({ ok: false, error: INVITE_NOT_ONE });
     expect(await who({ code: "ZZZZ9999", kind: null })).toEqual({ ok: false, error: INVITE_NOT_ONE });
     // a teammate's code asked for as a club's is not looked up as a teammate's
     expect(await who({ code: "ABCD2345", kind: "club" })).toEqual({ ok: false, error: INVITE_NOT_ONE });
@@ -371,10 +376,11 @@ describe("a link never sends a request, and never moves anyone past a gate", () 
     expect(reader).toContain("api<AppInvite>(`${APP_API.freeCode}?code=");
     expect(reader).not.toMatch(/method: "POST"/);
     expect(api).toContain("export const sendInvite = (asked: AskedInvite) => enterCode(inviteAsTyped(asked));");
-    // one way on and one way out, and nobody is shown by a photo
+    // one way on and one way out; the club's or the friend's own photo
+    // carries (Dec 5 2026), else the crest or the initials
     expect(screen).toContain("label={INVITE_NOT_NOW}");
-    expect(screen).toContain("<Avatar initials={invite.initials} size={88} />");
-    expect(screen).not.toMatch(/uri=|photo/i);
+    expect(screen).toContain("<Avatar uri={invite.photo} initials={invite.initials} size={88} />");
+    expect(screen).toContain("photo={invite.photo} />");
   });
 
   it("a new player keeps the code: the door finds it already typed, and still has to tap", () => {
@@ -406,7 +412,8 @@ describe("in the app", () => {
     // or QR code only. The add-friend button at the top (Nov 30 2026) offers
     // exactly those two.
     expect(friends).not.toMatch(/friend\/add/);
-    expect(friends).toContain("options: [ADD_FRIEND_LINK, ADD_MY_CODE, \"Cancel\"]");
+    // and, from Dec 3 2026, your contacts (read on the phone, the text sent by you)
+    expect(friends).toContain("options: [CONTACTS_ROW, ADD_FRIEND_LINK, ADD_MY_CODE, \"Cancel\"]");
     // under the squad card and the invite, never above the feed; with no
     // friends yet it is the quiet second button in the one card (Nov 30 2026)
     expect(friends.indexOf("<Press onPress={showCode}")).toBeGreaterThan(friends.indexOf("<SquadCard"));
@@ -439,8 +446,11 @@ describe("in the app", () => {
     expect(shots).toContain("62-invite-link|locked|friend/link?code=EXAMPLE2|11");
     expect(existsSync(join(root, "mobile/sim/flows/17-add-a-friend.yaml"))).toBe(false);
     const flow = read("mobile/sim/flows/17-find-friends.yaml");
-    expect(flow).toContain('tapOn: "Search your friends"');
-    expect(flow).toContain('visible: "No friend by that name."');
+    expect(flow).toContain('tapOn: "Search players"');
+    expect(flow).toContain('visible: "No player by that name."');
+    // find anyone (Dec 7 2026): a findable player found, added, and the public card
+    expect(flow).toContain('tapOn: "Add Luca P. as a friend"');
+    expect(flow).toContain("visible: \"Add Luca as a friend to see Luca's training photos.\"");
     expect(flow).toContain('tapOn: "Clubs feed"');
     expect(flow).toContain(`visible: "${MY_CODE_SAID}"`);
   });

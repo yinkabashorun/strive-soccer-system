@@ -612,7 +612,7 @@ and every club looks as it did. Two free accounts in one club: the captain
 on the first phone, a member on the second.
 
 1. **The captain adds it.** The club's page, Manage, "Club photo": the
-   phone's own sheet reads "A photo of the whole club" with Take a photo and
+   phone's own sheet reads "Your club's profile picture" with Take a photo and
    Choose from photos. Pick each once. The camera box is asked the first
    time and names the club photo; a no shows the line with Open Settings,
    and Choose from photos still works. The camera or the photos come up
@@ -637,6 +637,31 @@ on the first phone, a member on the second.
    sees the club's crest on a friend's profile, never the photo.
 7. **With no signal** the photo is not saved and the line under Manage says
    so; nothing is left half done.
+
+## Edit club: the logo leads, the backdrop is black (Dec 5 2026; the first build after it)
+
+The club photo is now the club's logo, and the backdrop is its own picture
+(migration 100). Until 100 is applied there is no Backdrop row and every
+club's backdrop is black. Steps 1 to 7 above still hold, with "Club photo"
+read as Edit club, "Club logo".
+
+1. **The page leads with the logo.** A club's page: Back and More on black
+   (or on the backdrop), the logo big and round in the middle, the name
+   under it. No colour glow and no teammate's training photo at the top.
+2. **Edit club, captain only.** The captain sees "Edit club" under the
+   name; a member never does. Manage has one row, "Edit club", opening the
+   same screen.
+3. **The logo.** A tap on the big logo, or "Add a logo" / "Change logo":
+   Take a photo crops a square; Choose from photos opens the phone's own
+   square crop. It shows at once and on the club's card on Clubs.
+4. **The backdrop.** "Add a backdrop": Choose from photos crops it wide.
+   It shows under Back and More on the club's page and behind the club's
+   card. "Remove the backdrop" asks once; the page goes back to black and
+   the logo stays.
+5. **The name.** Type a new name; "Save the name" turns to "Saved.".
+6. **A report covers both.** On a member's phone, More, "Report the club's
+   pictures": the coach queue at /coach/free shows the logo and the
+   backdrop; "Remove the pictures" takes both down.
 
 ## The feed after a post, props, and no target (build 13, Nov 29 2026)
 
@@ -695,3 +720,12 @@ friend and in no club. Build 096 must be applied on the server first.
 5. Nothing asks which days you train, on the way in or on Week. Week has no upgrade card and no Change link.
 6. Start Strive Pro and pay: Train opens on today's session, the same five tabs, nothing else moves.
 
+
+## Invite from contacts (build 24)
+
+1. Friends, the add-friend button: "Invite from my contacts" is the first choice.
+2. The first time: "Show my contacts", then the iPhone asks with "Strive Soccer shows your contacts so you can text your friends your invite. Your contacts stay on your phone." Allow.
+3. Your contacts show, A to Z, with a search box. Tap Invite: Messages opens to that one person with your link and code written in. Send it. The row says Invited.
+4. Cancel in Messages: the row still says Invite.
+5. Settings, Strive Soccer, Contacts off, then open the screen again: it says contacts are off, with Open Settings and Pick one contact (the iPhone's own picker works without permission).
+6. If you only shared some contacts (iOS 18): "Choose more contacts" adds more.

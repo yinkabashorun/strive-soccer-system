@@ -1,5 +1,6 @@
 import { whatNotifications } from "@shared/notices";
-import { featureOn } from "@shared/tiers";
+import { featureOn, isPro } from "@shared/tiers";
+import { PRO_MANAGE_ROW } from "@shared/pro-manage";
 import { hasTrain } from "@/navigation";
 import { Linking, ScrollView, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
@@ -19,6 +20,9 @@ import { Body, Card, Hairline, Head, Icon, Label, Press, SettingRow } from "@/ui
 import { useBelowClock } from "@/Screen";
 import { color } from "@/theme";
 import { CLUB_GAMES_IN_APP } from "@shared/club-games";
+import { DISCOVERY_DETAIL, DISCOVERY_ROW, DISCOVERY_SAVE_ERROR } from "@shared/discovery";
+import { setDiscovery, useDiscovery } from "@/api/free";
+import { useState } from "react";
 
 // Settings: what this phone does (notifications, vibration, the timer's
 // tones, drill demos), what the account is told about (one switch per kind
@@ -39,6 +43,14 @@ export default function Settings() {
   // friends and clubs (a free player, or Strive Pro on top of the free
   // app): a block made there can be taken back here
   const social = hasFreeApp(me.data?.state);
+  // Show me in search and on the leaderboard (Dec 7 2026, 101): asked of the
+  // server, and drawn only once it can be stored
+  const discovery = useDiscovery(social);
+  const [discoveryError, setDiscoveryError] = useState(false);
+  const flipDiscovery = (on: boolean) => {
+    setDiscoveryError(false);
+    void setDiscovery(on).catch(() => setDiscoveryError(true));
+  };
 
   return (
     <ScrollView style={[{ flex: 1, backgroundColor: color.black }, belowClock]} contentContainerStyle={{ paddingTop: 8, paddingBottom: insets.bottom + 40, paddingHorizontal: 20 }}>
@@ -81,6 +93,12 @@ export default function Settings() {
 
       <NoticeChoices>{(rows) => <Section title="Notifications">{rows}</Section>}</NoticeChoices>
 
+      {isPro(me.data?.player?.tier) ? (
+        <Section title="Strive Pro">
+          <SettingRow label={PRO_MANAGE_ROW} detail="Your payment, or cancel" onPress={() => router.push("/pro-manage" as Href)} />
+        </Section>
+      ) : null}
+
       <Section title="Account">
         {/* your goals and every quiz answer (app/answers): for a player in the
             app, not one still at a gate */}
@@ -106,6 +124,17 @@ export default function Settings() {
           <>
             <SettingRow label="Blocked players" onPress={() => router.push("/blocked")} />
             <Hairline />
+            {discovery.data?.available ? (
+              <>
+                <SettingRow label={DISCOVERY_ROW} detail={DISCOVERY_DETAIL} value={discovery.data.on} onValue={flipDiscovery} />
+                {discoveryError ? (
+                  <Body size={13} style={{ color: color.danger, paddingHorizontal: 16, paddingBottom: 14 }}>
+                    {DISCOVERY_SAVE_ERROR}
+                  </Body>
+                ) : null}
+                <Hairline />
+              </>
+            ) : null}
           </>
         ) : null}
         <SettingRow label="Change password" onPress={() => router.push("/change-password")} />

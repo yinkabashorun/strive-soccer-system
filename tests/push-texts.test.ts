@@ -123,12 +123,14 @@ const EVERY_NOTICE: Record<string, Notice> = {
   "friend passed you, put in": friendPassedNotice({ first: "Kai", minutes: 45, nyDate: "2026-11-24", to: passedTo(2) }),
   "friend passed you, a long one": friendPassedNotice({ first: "Kai", minutes: 90, nyDate: "2026-11-24", to: passedTo(0) }),
   props: propsNotice({ first: "Kai", postId: POST }),
-  "squad pass earned": squadPassNotice({ number: 1 }),
+  "squad pass earned": squadPassNotice({ number: 1, months: 1, need: 5 }),
+  "squad pass earned, level 2": squadPassNotice({ number: 3, months: 2, need: 10 }),
   "free month ended": proMonthEndNotice({ number: 1 }),
-  "five days started": squadStartNotice({ first: "Diego", endsWords: "Friday, Dec 4 at 4:32 PM ET", paying: false, roundStart: "2026-11-29T21:32:00.000Z" }),
-  "five days, a day left": squadClockNotice({ clock: "23 hours left", got: 3, need: 2, paying: false, roundStart: "2026-12-01T12:00:00.000Z", stage: "day" }),
-  "five days, three hours left, one to go": squadClockNotice({ clock: "3 hours left", got: 4, need: 1, paying: false, roundStart: "2026-12-01T12:00:00.000Z", stage: "last" }),
-  "five days, a player who pays": squadClockNotice({ clock: "2 hours left", got: 3, need: 2, paying: true, roundStart: "2026-12-01T12:00:00.000Z", stage: "last" }),
+  "24 hours started": squadStartNotice({ first: "Diego", endsWords: "Saturday, Dec 5 at 4:32 PM ET", paying: false, roundStart: "2026-12-04T21:32:00.000Z", need: 5, months: 1 }),
+  "24 hours started, level 2": squadStartNotice({ first: "Diego", endsWords: "Saturday, Dec 5 at 4:32 PM ET", paying: false, roundStart: "2026-12-04T21:32:00.000Z", need: 10, months: 2 }),
+  "24 hours, three hours left": squadClockNotice({ clock: "3 hours left", got: 3, need: 5, months: 1, paying: false, roundStart: "2026-12-04T12:00:00.000Z", stage: "last" }),
+  "24 hours, three hours left, one to go": squadClockNotice({ clock: "3 hours left", got: 4, need: 5, months: 1, paying: false, roundStart: "2026-12-04T12:00:00.000Z", stage: "last" }),
+  "24 hours, a player who pays": squadClockNotice({ clock: "2 hours left", got: 3, need: 5, months: 1, paying: true, roundStart: "2026-12-04T12:00:00.000Z", stage: "last" }),
   "club session planned": clubPlanNotice({ planId: PLAN, club: "Sunday Pickup", clubId: CLUB, what: "Club training", when: "Thu, Nov 26 at 6:00 PM" }),
   "club game on": clubPlanNotice({ planId: PLAN, club: "Sunday Pickup", clubId: CLUB, what: "Game against Renegados FC", when: "Sat, Nov 28 at 10:00 AM" }),
   "champs of the week": clubChampsNotice({ club: "Renegados FC", clubId: CLUB, other: "Sunday Pickup", gap: 12, weekMonday: "2026-11-23" }),
@@ -322,26 +324,28 @@ describe("the list: every notice, word for word", () => {
     });
     expect(words(EVERY_NOTICE["squad pass earned"])).toEqual({
       title: "You earned a month of Strive Pro",
-      body: "Five friends trained in 5 days. Start it when you're ready.",
+      body: "5 friends joined in 24 hours. Start it when you're ready.",
       path: "/log",
       key: "squad_pass:1",
     });
-    // the 5 days running out (Coach Yinka Dec 1 2026: "yes add those
-    // notifications"): where they stand and what is left, never what was missed
-    expect(words(EVERY_NOTICE["five days, a day left"])).toEqual({
-      title: "23 hours left on your 5 days",
-      body: "You're at 3 of 5. 2 more friends who post a timed training earn you a month of Strive Pro.",
+    expect(EVERY_NOTICE["squad pass earned, level 2"].title).toBe("You earned 2 months of Strive Pro");
+    // the 24 hours (Coach Yinka Dec 5 2026): where they stand and what is
+    // left, never what was missed; two pushes a round at most
+    expect(words(EVERY_NOTICE["24 hours, three hours left"])).toEqual({
+      title: "3 hours left on your 24 hours",
+      body: "You're at 3 of 5. 2 more friends who join earn you a month of Strive Pro.",
       path: "/log",
-      key: "squad_clock:2026-12-01T12:00:00.000Z:day",
+      key: "squad_clock:2026-12-04T12:00:00.000Z:last",
     });
-    expect(words(EVERY_NOTICE["five days started"])).toEqual({
-      title: "Your 5 days started",
-      body: "Diego posted a timed training. That's 1 of 5. 4 more friends by Friday, Dec 4 at 4:32 PM ET earn you a month of Strive Pro.",
+    expect(words(EVERY_NOTICE["24 hours started"])).toEqual({
+      title: "Your 24 hours started",
+      body: "Diego joined with your link. That's 1 of 5. 4 more friends by Saturday, Dec 5 at 4:32 PM ET earn you a month of Strive Pro.",
       path: "/log",
-      key: "squad_clock:2026-11-29T21:32:00.000Z:start",
+      key: "squad_clock:2026-12-04T21:32:00.000Z:start",
     });
-    expect(EVERY_NOTICE["five days, three hours left, one to go"].body).toBe("You're at 4 of 5. 1 more friend who posts a timed training earns you a month of Strive Pro.");
-    expect(EVERY_NOTICE["five days, a player who pays"].body).toBe("You're at 3 of 5. 2 more friends who post a timed training make your next month free.");
+    expect(EVERY_NOTICE["24 hours started, level 2"].body).toBe("Diego joined with your link. That's 1 of 10. 9 more friends by Saturday, Dec 5 at 4:32 PM ET earn you 2 months of Strive Pro.");
+    expect(EVERY_NOTICE["24 hours, three hours left, one to go"].body).toBe("You're at 4 of 5. 1 more friend who joins earns you a month of Strive Pro.");
+    expect(EVERY_NOTICE["24 hours, a player who pays"].body).toBe("You're at 3 of 5. 2 more friends who join make your next month free.");
     expect(words(EVERY_NOTICE["club session planned"])).toEqual({
       title: "Sunday Pickup",
       body: "Club training Thu, Nov 26 at 6:00 PM.",

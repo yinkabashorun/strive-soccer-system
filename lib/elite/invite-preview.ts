@@ -10,7 +10,7 @@
 
 export type InvitePreviewFor =
   | { kind: "friend"; first: string }
-  | { kind: "club"; name: string }
+  | { kind: "club"; name: string; players?: number }
   | null;
 
 export type InvitePreview = {
@@ -24,14 +24,21 @@ export type InvitePreview = {
 };
 
 export const INVITE_LINE = "Train, post it, and see who puts in more work.";
-export const CLUB_INVITE_LINE = "Your club trains together here.";
+// A club's line (Coach Yinka, Dec 6 2026: "either join new club or ... show
+// that 4+ players"): with 4 players or more it says how many are on it; with
+// fewer it is a new club, so it never shows a weak "1 player".
+export const CLUB_PLAYERS_SHOWN_FROM = 4;
+export const CLUB_INVITE_LINE = "New club. Be one of the first in.";
+export function clubInviteLine(players: number | undefined): string {
+  return players !== undefined && players >= CLUB_PLAYERS_SHOWN_FROM ? `${players} players are already on it.` : CLUB_INVITE_LINE;
+}
 
 export function invitePreview(who: InvitePreviewFor, code: string | null): InvitePreview {
   if (who?.kind === "friend") {
     return { title: `${who.first} invited you to Strive Soccer`, head: `${who.first} invited you`, description: INVITE_LINE, code };
   }
   if (who?.kind === "club") {
-    return { title: `Join ${who.name} on Strive Soccer`, head: `Join ${who.name}`, description: CLUB_INVITE_LINE, code };
+    return { title: `Join ${who.name} on Strive Soccer`, head: `Join ${who.name}`, description: clubInviteLine(who.players), code };
   }
   return { title: "Join your friends on Strive Soccer", head: "Join your friends", description: INVITE_LINE, code: null };
 }

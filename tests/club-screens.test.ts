@@ -122,7 +122,9 @@ describe("the film's pieces, where the film put them", () => {
       "Training this week",
     ].map(at);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(page).toContain("const HERO_TALL = 300;");
+    // the logo leads, big and centred over the backdrop (Dec 5 2026)
+    expect(page).toContain("const LOGO = 116;");
+    expect(page).toContain("heroIn: { alignItems: \"center\", paddingHorizontal: 20, marginTop: -LOGO / 2, paddingBottom: 6 },");
     expect(page).not.toMatch(/hero: \{[^}]*marginHorizontal/);
     // faces 40 points, 10 into the one before
     expect(parts).toContain("size={40}");
@@ -140,8 +142,8 @@ describe("the film's pieces, where the film put them", () => {
     const tile = page.slice(page.indexOf("function Tile("), page.indexOf("const styles"));
     const locked = tile.slice(tile.indexOf('tile.state === "locked"'), tile.indexOf("return (", tile.indexOf("</Press>")));
     expect(locked).not.toMatch(/photoUrl|<Image\b/);
-    // the picture at the top is only ever an open photo or the club's own
-    expect(page).toContain('const heroPhoto = clubPicture(c?.clubPhoto, open && open.state === "open" ? open.photoUrl : null);');
+    // the picture at the top is only ever the backdrop the captain set
+    expect(page).toContain("const heroPhoto = clubBackdrop(c?.clubBackdrop);");
   });
 });
 

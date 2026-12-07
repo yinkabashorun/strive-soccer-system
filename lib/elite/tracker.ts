@@ -664,6 +664,9 @@ export type Profile = {
   levelName: string | null; // the level they play at, from the quiz, in its own words
   playingFor: string | null; // the player's own line
   starred: boolean; // a coach gave them the star
+  // how much of the profile the viewer was given (profileView): "public"
+  // carries no posts, no week entries and no props
+  view?: ProfileView;
   // their @username (081), shown under the name on the profile. The name
   // ("Gary G.") stays the name everywhere else: the feed, the boards and
   // the clubs read as the people you know; the username is how you tell
@@ -671,21 +674,41 @@ export type Profile = {
   username?: string | null;
 };
 
-// Who may open a profile: the player, their friends, their clubmates (who
-// already see each other on the club page and in the Clubs feed), and
-// coaches. A block either way closes it, whatever else is true.
-export function mayViewProfile(input: {
+// Who may open a profile, and how much of it (Coach Yinka, Dec 7 2026: "you
+// can see anybody on the app and see how much they train and be able to add
+// them off of their profile"; lib/elite/discovery.ts):
+//   "full"    the player, their friends, their clubmates (who already see
+//             each other on the club page and in the Clubs feed), and
+//             coaches: the whole profile, with the training photos the
+//             viewer may see (the feed's rules)
+//   "public"  any other player, while the profile's owner is findable (101
+//             discoverable): the card (photo, short name, @username, the
+//             star, level, Playing for, this week and all time) and their
+//             clubs, NEVER a training photo or a post
+//   null      nothing at all
+// A block either way closes it, whatever else is true. A player who switched
+// discovery off (or before 101 is applied, when nobody reads as findable)
+// opens only for the "full" group, the rule before Dec 7.
+export type ProfileView = "full" | "public";
+export function profileView(input: {
   viewerId: string;
   staff: boolean;
   targetId: string;
   friendIds: ReadonlySet<string>;
   clubmateIds?: ReadonlySet<string>;
   blocks: Block[];
-}): boolean {
-  if (input.staff) return true;
-  if (input.viewerId === input.targetId) return true;
-  if (blockedEitherWay(input.blocks, input.viewerId, input.targetId)) return false;
-  return input.friendIds.has(input.targetId) || Boolean(input.clubmateIds?.has(input.targetId));
+  // the owner is findable; absent reads as not (fail closed)
+  discoverable?: boolean;
+}): ProfileView | null {
+  if (input.staff) return "full";
+  if (input.viewerId === input.targetId) return "full";
+  if (blockedEitherWay(input.blocks, input.viewerId, input.targetId)) return null;
+  if (input.friendIds.has(input.targetId) || Boolean(input.clubmateIds?.has(input.targetId))) return "full";
+  return input.discoverable === true ? "public" : null;
+}
+
+export function mayViewProfile(input: Parameters<typeof profileView>[0]): boolean {
+  return profileView(input) !== null;
 }
 
 // One reported club, waiting for a coach.
@@ -922,7 +945,8 @@ export function squareCrop(width: number, height: number): { sx: number; sy: num
 }
 
 // Who may be handed a player's profile photo: exactly who may open their
-// profile. One rule, so the two can never drift apart.
+// profile (a findable player's photo is on their public card, Dec 7 2026).
+// One rule, so the two can never drift apart.
 export function mayViewAvatar(input: Parameters<typeof mayViewProfile>[0]): boolean {
   return mayViewProfile(input);
 }
@@ -930,16 +954,28 @@ export function mayViewAvatar(input: Parameters<typeof mayViewProfile>[0]): bool
 // ---- The profile's posts ----------------------------------------------------
 
 // The grid on a profile: that player's photo posts the viewer may see,
-// newest first. The feed's rules hold here too: a friend sees the last
-// seven days, a reported or removed post is gone.
-export const GRID_MAX = 30;
+// newest first. ALL TIME (Coach Yinka, Dec 5 2026: "when you click on
+// someone's profile you should also see their all time posts"): the feed
+// keeps its seven days, a profile does not. Who may see a post is the feed's
+// rule otherwise: a friend or a clubmate the post's audience reaches, never
+// a post you reported, never a removed one, never one dated after today.
+export const GRID_MAX = 90;
+
+export function mayViewProfilePhoto(post: PostRow, viewer: PhotoViewer, today: string): boolean {
+  if (!hasPhoto(post)) return false;
+  if (viewer.staff) return true;
+  if (post.profile_id === viewer.id) return true;
+  if (!reachesAsFriend(post, viewer) && !reachesAsClubmate(post, viewer)) return false;
+  if (viewer.reported.has(post.id)) return false;
+  return post.trained_on <= today;
+}
 // at: when it was posted (Nov 30 2026: "add dates and times to the training photos")
 export type GridPost = { id: string; day: string; at: string; minutes: number; kind: Kind; photoPath: string };
 export type GridPostView = Omit<GridPost, "photoPath"> & { photoUrl: string };
 
 export function profilePosts(rows: PostRow[], ownerId: string, viewer: PhotoViewer, today: string): GridPost[] {
   return rows
-    .filter((r) => r.profile_id === ownerId && mayViewPhoto(r, viewer, today))
+    .filter((r) => r.profile_id === ownerId && mayViewProfilePhoto(r, viewer, today))
     .sort((x, y) => y.created_at.localeCompare(x.created_at) || y.id.localeCompare(x.id))
     .slice(0, GRID_MAX)
     .map((r) => ({ id: r.id, day: r.trained_on, at: r.created_at, minutes: r.minutes, kind: r.kind, photoPath: r.photo_path as string }));
@@ -1786,7 +1822,22 @@ export function propsWho(o: { on: boolean; count: number; by: readonly string[] 
   return `${names.join(", ")} and ${others} ${others === 1 ? "other" : "others"}`;
 }
 
-// A friend who gave props, as the row of faces shows them.
-export type PropsGiver = { id: string; first: string; photo: string | null };
+// A friend who gave props, as the row of faces shows them. `name` is the
+// short name ("Diego R.") for the full list a tap on the props row opens.
+export type PropsGiver = { id: string; first: string; photo: string | null; name?: string };
 export const PROPS_FACES = 2;
+// Everyone who gave props (Coach Yinka, Dec 4 2026: "make it so you can see
+// exactly who gives props on your post"): the feed sends every giver the
+// viewer may see, newest first, up to this many; the row still shows two
+// faces and a tap opens the whole list.
+export const PROPS_LIST_MAX = 50;
+
+// The line at the top of the props list. A giver the viewer may not see
+// (no longer a friend or a clubmate) is counted, never named.
+export function propsListLine(count: number, shown: number, mine: boolean, first: string): string {
+  const n = Math.max(0, Math.round(count));
+  const head = mine ? (n === 1 ? "1 friend gave you props" : `${n} friends gave you props`) : n === 1 ? `1 prop on ${first}'s post` : `${n} props on ${first}'s post`;
+  const hidden = Math.max(0, n - shown);
+  return hidden > 0 ? `${head}. ${hidden === 1 ? "1 is" : `${hidden} are`} not on your friends list.` : `${head}.`;
+}
 

@@ -127,7 +127,7 @@ function InviteAsk({ asked }: { asked: AskedInvite | null }) {
       ) : (
         <>
           <View style={styles.who}>
-            {invite.kind === "club" ? <Crest club={{ id: invite.id, name: invite.name }} size={88} /> : <Avatar initials={invite.initials} size={88} />}
+            {invite.kind === "club" ? <Crest club={{ id: invite.id, name: invite.name }} size={88} photo={invite.photo} /> : <Avatar uri={invite.photo} initials={invite.initials} size={88} />}
           </View>
           <Eyebrow style={{ marginTop: 18 }}>{INVITE_EYEBROW}</Eyebrow>
           <Head size={36} style={{ marginTop: 8 }}>

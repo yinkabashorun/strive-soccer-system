@@ -17,6 +17,7 @@ import {
 } from "@shared/app-contract";
 import type { QuizAnswers } from "@shared/quiz";
 import type { MyAnswers } from "@shared/my-answers";
+import type { ProManage } from "@shared/pro-manage";
 import type { FreeAnswers } from "@shared/free-intake";
 import { useAuth } from "@/auth/session";
 import { api } from "./client";
@@ -35,6 +36,7 @@ export const keys = {
   courses: ["courses"] as const,
   inbox: ["inbox"] as const,
   noticePrefs: ["notice-prefs"] as const,
+  proManage: ["pro-manage"] as const,
 };
 
 export function useMe() {
@@ -192,6 +194,23 @@ export function buildFirstWeek(): Promise<AppFirstWeek> {
 export function useChangePassword() {
   return useMutation({
     mutationFn: (v: { current: string; next: string }) => api<{ ok: boolean }>(APP_API.accountPassword, { method: "POST", body: v }),
+  });
+}
+
+// Manage Strive Pro (pro-manage.ts): where the card payment stands, read
+// from Stripe each time the screen opens; cancel it, or take the cancel back.
+export function useProManage() {
+  return useQuery({
+    queryKey: keys.proManage,
+    queryFn: () => api<{ manage: ProManage }>(APP_API.proManage),
+    staleTime: 0,
+  });
+}
+
+export function useChangePro() {
+  return useMutation({
+    mutationFn: (what: "cancel" | "resume") => api<{ ok: boolean; manage: ProManage | null }>(APP_API.proManage, { method: "POST", body: { do: what } }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: keys.proManage }),
   });
 }
 

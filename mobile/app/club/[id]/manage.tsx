@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
 import { CLUB_GAMES_IN_APP } from "@shared/club-games";
-import { Alert, Share, StyleSheet, TextInput, View } from "react-native";
-import { Image } from "expo-image";
+import { Alert, Share, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { PlanCard } from "@shared/app-contract";
 import { clubShareText } from "@shared/club-app";
-import { CLUB_PHOTO_WORDS, clubPhotoOffered } from "@shared/club-photo";
+import { CLUB_EDIT_WORDS } from "@shared/club-photo";
 import { OPEN_TO_GAMES_LINE, planScore, planSides } from "@shared/club-teams";
 import { fmtDuration } from "@shared/time-trained";
 import {
-  CLUB_NAME_MAX,
   HAND_OVER_ASK_BODY,
   HAND_OVER_CONFIRM,
   HAND_OVER_DETAIL,
@@ -30,12 +28,10 @@ import {
   newClubLink,
   refreshClubs,
   removeMember,
-  renameClub,
   setClubCounty,
   useClub,
 } from "@/api/clubs";
 import { Avatar } from "@/Avatar";
-import { pickClubPhoto, removeClubPhoto, saveClubPhoto, sayCameraOff } from "@/club-photo";
 import { API_BASE } from "@/config";
 import { Crest } from "@/Crest";
 import { tick } from "@/feel";
@@ -43,7 +39,7 @@ import { FormScreen } from "@/FormScreen";
 import { withPlayTerms } from "@/play-terms";
 import { choose } from "@/sheet";
 import { Body, Button, Card, Hairline, Head, Icon, Label, Press, SettingRow, Skeleton } from "@/ui";
-import { color, font } from "@/theme";
+import { color } from "@/theme";
 
 // Manage: the captain's tools, behind one row so the club's page stays
 // calm. Each is the website's own action on the server, which checks
@@ -52,14 +48,11 @@ import { color, font } from "@/theme";
 //                   another club sent (Accept, Pass), a score to enter, a
 //                   score the other captain entered (Confirm, Not right)
 //   PLAN            a session for the club, or a game against a club near you
-//   THE CLUB        its name, its photo (a photo of the whole club), its
+//   THE CLUB        Edit club (its logo, backdrop and name: edit.tsx), its
 //                   county and "Open to games", a new code, take a player
 //                   off (for good), end the club
 
-// How long the phone's sheet is given to close before the camera or the
-// photos are put on top of it: iOS refuses to show one screen while
-// another is leaving.
-const AFTER_SHEET_MS = 400;
+const CLUB_EDIT_DETAIL = "Logo, backdrop and name";
 
 export default function Manage() {
   const router = useRouter();
@@ -69,9 +62,6 @@ export default function Manage() {
   const c = club.data;
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [name, setName] = useState<string | null>(null);
-  // the photo just picked, shown at once while it is on its way
-  const [picked, setPicked] = useState<string | null>(null);
 
   // Not this club's captain (or not any more): this screen is not theirs.
   const notCaptain = Boolean(c && !c.captain);
@@ -150,42 +140,6 @@ export default function Manage() {
       })),
     });
 
-  // The club photo (lib/elite/club-photo.ts): one photo of the whole club.
-  // The phone's own sheet asks where it comes from; the photo is shown at
-  // once and sent, and the server keeps it for the club's members only.
-  async function setPhoto(clubId: string, camera: boolean) {
-    setError(null);
-    const got = await pickClubPhoto(camera);
-    if (!got) return;
-    if ("off" in got) return sayCameraOff();
-    if ("failed" in got) return setError(got.failed);
-    setPicked(got.photo.uri);
-    await act("photo", () => saveClubPhoto(clubId, got.photo));
-    setPicked(null);
-  }
-  const clubPhoto = () =>
-    choose({
-      title: CLUB_PHOTO_WORDS.title,
-      message: CLUB_PHOTO_WORDS.line,
-      choices: [
-        { label: CLUB_PHOTO_WORDS.take, run: () => void setTimeout(() => void setPhoto(c.id, true), AFTER_SHEET_MS) },
-        { label: CLUB_PHOTO_WORDS.choose, run: () => void setTimeout(() => void setPhoto(c.id, false), AFTER_SHEET_MS) },
-        ...(c.clubPhoto
-          ? [
-              {
-                label: CLUB_PHOTO_WORDS.remove,
-                destructive: true,
-                run: () =>
-                  Alert.alert(CLUB_PHOTO_WORDS.removeAsk, CLUB_PHOTO_WORDS.removeBody, [
-                    { text: "Cancel", style: "cancel" },
-                    { text: CLUB_PHOTO_WORDS.remove, style: "destructive", onPress: () => void act("photo-off", () => removeClubPhoto(c.id)) },
-                  ]),
-              },
-            ]
-          : []),
-      ],
-    });
-  const shownPhoto = picked ?? c.clubPhoto ?? null;
 
   const newCode = () =>
     Alert.alert("Make a new code?", "The old code and the old link stop working for everyone. Your members stay in the club.", [
@@ -291,42 +245,13 @@ export default function Manage() {
         <Label dim size={13} style={{ marginBottom: 8, marginLeft: 4 }}>
           The club
         </Label>
-        {name === null ? (
+        {/* How the club looks (its logo, its backdrop, its name) is one
+            screen of its own, the same one the club's page opens. */}
+        {c.ended ? null : (
           <Card style={{ padding: 0 }}>
-            <SettingRow label="Rename the club" detail={c.name} onPress={() => setName(c.name)} />
+            <SettingRow label={CLUB_EDIT_WORDS.title} detail={CLUB_EDIT_DETAIL} onPress={() => router.push(`/club/${c.id}/edit` as Href)} />
           </Card>
-        ) : (
-          <View>
-            <TextInput
-              style={styles.input}
-              value={name}
-              onChangeText={(t) => setName(t.slice(0, CLUB_NAME_MAX))}
-              maxLength={CLUB_NAME_MAX}
-              placeholder="Club name"
-              placeholderTextColor={color.faint}
-              autoCapitalize="words"
-              autoCorrect={false}
-              returnKeyType="done"
-              accessibilityLabel="Club name"
-            />
-            <Button quiet style={{ marginTop: 10 }} label="Save the name" busy={busy === "rename"} disabled={!name.trim()} onPress={() => void act("rename", () => renameClub(c.id, name), () => setName(null))} />
-          </View>
         )}
-
-        {/* The club photo: only where the server can keep one, and never
-            on a club that has ended (its photo went with it). */}
-        {clubPhotoOffered(c) && !c.ended ? (
-          <Card style={{ padding: 0, marginTop: 12, overflow: "hidden" }}>
-            {shownPhoto ? (
-              <Image source={{ uri: shownPhoto }} style={styles.clubPhoto} contentFit="cover" transition={200} accessibilityLabel={`The club photo of ${c.name}`} />
-            ) : null}
-            <SettingRow
-              label={CLUB_PHOTO_WORDS.row}
-              detail={busy === "photo" ? CLUB_PHOTO_WORDS.saving : c.clubPhoto ? CLUB_PHOTO_WORDS.rowSet : CLUB_PHOTO_WORDS.rowNone}
-              onPress={busy === "photo" || busy === "photo-off" ? undefined : clubPhoto}
-            />
-          </Card>
-        ) : null}
 
         {/* "Open to games" only while games between clubs are in the app
             (lib/elite/club-games.ts); the server keeps the switch as the
@@ -479,8 +404,6 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 const styles = StyleSheet.create({
   ask: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, minHeight: 64 },
-  // a team is wider than it is tall
-  clubPhoto: { width: "100%", aspectRatio: 16 / 9, backgroundColor: color.fill2 },
   answers: { flexDirection: "row", gap: 6, marginTop: 10 },
   answer: { minHeight: 44, paddingHorizontal: 14, justifyContent: "center", borderRadius: 14 },
   answerMain: { backgroundColor: color.bone, paddingHorizontal: 18 },
@@ -488,5 +411,4 @@ const styles = StyleSheet.create({
   stepper: { flexDirection: "row", alignItems: "center", marginTop: 6, minHeight: 56, borderRadius: 16, backgroundColor: color.fill2, paddingHorizontal: 6 },
   step: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   minus: { width: 14, height: 2, borderRadius: 1, backgroundColor: color.bone },
-  input: { minHeight: 56, borderRadius: 16, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line, paddingHorizontal: 16, color: color.bone, fontFamily: font.body, fontSize: 16 },
 });

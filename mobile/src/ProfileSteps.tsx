@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Linking, StyleSheet, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
-import { asSeen } from "@/selfie";
+import { asSeen, type Shot } from "@/selfie";
+import { openCamera } from "@/in-app-camera";
 import { SETUP_COPY } from "@shared/account-profile";
 import { USERNAME_MESSAGES, normalizeUsername, usernameProblem } from "@shared/username";
 import { AVATAR_MESSAGE } from "@shared/tracker";
@@ -118,20 +119,24 @@ export function PhotoStep({ seenBy, initialUri, onDone }: { seenBy: string; init
   async function choose(camera: boolean) {
     setError(null);
     setCameraOff(false);
-    let res: ImagePicker.ImagePickerResult;
+    let shot: Shot;
     try {
       if (camera) {
         const asked = await ImagePicker.requestCameraPermissionsAsync();
         if (!asked.granted) return setCameraOff(true);
+        // the app's own camera (src/in-app-camera.ts): the front camera,
+        // a square, and the selfie kept the mirror the player saw
+        const got = await openCamera({ facing: "front", square: true });
+        if (!got) return;
+        shot = got.shot;
+      } else {
+        const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.9 });
+        if (res.canceled || !res.assets[0]) return;
+        shot = await asSeen(res.assets[0]);
       }
-      res = camera
-        ? await ImagePicker.launchCameraAsync({ allowsEditing: true, aspect: [1, 1], quality: 0.9, exif: true, cameraType: ImagePicker.CameraType.front })
-        : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.9 });
     } catch {
       return setError(camera ? "The camera didn't open. Choose from your photos instead." : "Your photos didn't open. Try again.");
     }
-    if (res.canceled || !res.assets[0]) return;
-    const shot = await asSeen(res.assets[0]);
     setUri(shot.uri);
     setSaved(false);
     setBusy(true);

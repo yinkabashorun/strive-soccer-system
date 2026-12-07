@@ -275,7 +275,9 @@ describe("the rule is held everywhere time is added up or written", () => {
   it("the friends board, a club's time, the club ranking, the matchup and the level leave typed time out", () => {
     const server = code("lib/elite/tracker-server.ts");
     const fn = (name: string) => server.slice(server.indexOf(`async function ${name}(`), server.indexOf("\n}\n", server.indexOf(`async function ${name}(`)));
-    expect(fn("friendsWeekFor")).toContain('.neq("proof", TYPED)');
+    // the friends board adds up through the one board sum, which leaves typed time out
+    expect(fn("friendsWeekFor")).toContain("boardMinutesOf(admin, ids, today)");
+    expect(fn("boardMinutesOf")).toContain('.neq("proof", TYPED)');
     expect(fn("auraLogsOf")).toContain('.neq("proof", TYPED)');
     expect(code("lib/elite/tracker-ranking.ts")).toContain('.neq("proof", TYPED)');
     expect(code("lib/elite/club-matchups-server.ts")).toContain('.neq("proof", TYPED)');
@@ -285,14 +287,20 @@ describe("the rule is held everywhere time is added up or written", () => {
     expect(code("lib/elite/free-app-server.ts")).toContain("minutes: boardMinutes(logs)");
   });
 
-  it("a teammate counts toward the earned month on timed training only", () => {
+  it("a friend counts toward the earned month when they join with a photo, or on a timed training post, never on a typed length", () => {
     const callers = ["app", "lib"]
       .flatMap((d) => walk(join(root, d)))
       .filter((f) => /\.(ts|tsx)$/.test(f))
       .filter((f) => /countTeammate\(/.test(code(f.slice(root.length + 1))))
       .map((f) => f.slice(root.length + 1))
       .sort();
-    expect(callers).toEqual(["app/api/app/free/clock/finish/route.ts", "app/api/elite/tracker/post/route.ts", "lib/elite/squad-pass-server.ts"]);
+    expect(callers).toEqual([
+      "app/api/app/free/clock/finish/route.ts",
+      "app/api/elite/profile/photo/route.ts",
+      "app/api/elite/tracker/post/route.ts",
+      "lib/elite/free-door-server.ts",
+      "lib/elite/squad-pass-server.ts",
+    ]);
     // the website's post route counts one only for a finished session's photo
     const web = code("app/api/elite/tracker/post/route.ts");
     expect(web.match(/countTeammate\(/g)?.length).toBe(1);
@@ -350,7 +358,7 @@ describe("the iPhone app", () => {
     // the one use of the library is the example build, which has no camera
     expect(post.match(/launchImageLibraryAsync/g)?.length).toBe(1);
     expect(post).toMatch(/if \(FIXTURES\) \{\s*res = await ImagePicker\.launchImageLibraryAsync\(/);
-    expect(post).toMatch(/\} else \{\s*const asked = await ImagePicker\.requestCameraPermissionsAsync\(\);\s*if \(!asked\.granted\) return \{ off: true \};\s*res = await ImagePicker\.launchCameraAsync\(/);
+    expect(post).toMatch(/\} else \{\s*const asked = await ImagePicker\.requestCameraPermissionsAsync\(\);\s*if \(!asked\.granted\) return \{ off: true \};[\s\S]{0,200}?const got = await openCamera\(\{ facing: "back" \}\);/);
     expect(post).not.toMatch(/Choose from photos|allowsEditing/);
   });
 

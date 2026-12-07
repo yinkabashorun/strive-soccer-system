@@ -9,6 +9,7 @@ import { blockedFor, profileFor, trackerFor } from "@/lib/elite/tracker-server";
 import { FREE_HOME, joinLink, planDaysLabel, seasonWord } from "@/lib/elite/tracker";
 import { loadNoticePrefs } from "@/lib/elite/notice-prefs-server";
 import { NO_NOTICE_PREFS } from "@/lib/elite/notice-prefs";
+import { discoveryFor } from "@/lib/elite/discovery-server";
 
 export const metadata = { title: "Settings · Strive Soccer" };
 export const dynamic = "force-dynamic";
@@ -21,10 +22,12 @@ export default async function FreeSettingsPage() {
   const tracker = await trackerFor(viewer);
   if (!tracker) redirect("/account");
   const today = nyToday();
-  const [profile, blocked, notices] = await Promise.all([
+  const [profile, blocked, notices, discovery] = await Promise.all([
     profileFor(viewer, viewer.profile.id, today),
     blockedFor(viewer),
     viewer.demo ? Promise.resolve(NO_NOTICE_PREFS) : loadNoticePrefs(viewer).catch(() => NO_NOTICE_PREFS),
+    // the switch, once migration 101 can store it (discovery-read.ts)
+    viewer.demo ? Promise.resolve({ available: false, on: false }) : discoveryFor(viewer).catch(() => ({ available: false, on: false })),
   ]);
   if (!profile) redirect(FREE_HOME);
 
@@ -45,6 +48,7 @@ export default async function FreeSettingsPage() {
       inviteLink={joinLink(APP_URL, tracker.referral_code)}
       canChangePassword={!viewer.demo}
       notices={notices}
+      discovery={discovery.available ? { on: discovery.on } : null}
       signOut={signOut}
     />
   );

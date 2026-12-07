@@ -1,5 +1,7 @@
 import type {
   AppClubAnswer,
+  AppClubCoachView,
+  AppCoachingCard,
   AppClubCard,
   AppClubNear,
   AppClubPage,
@@ -15,6 +17,7 @@ import { matchupAheadLine, matchupCardLine, matchupRecordLine, matchupResultLine
 import { gamesRecordLine, resultLine } from "@shared/club-teams";
 import { fmtDuration } from "@shared/time-trained";
 import { clubRequestSentLine, initialsOf } from "@shared/tracker";
+import { COACH_VIEW_LINE, cleanPeriod, coachRows, coachesLine, type CoachLog } from "@shared/club-coaches";
 import { MEDIA_BASE } from "@/config";
 
 // The example clubs the Clubs screens are drawn with for review
@@ -60,6 +63,8 @@ const live = {
   photoSet: new Set<string>(),
   photoOff: new Set<string>(),
   photoReported: new Set<string>(),
+  backdropSet: new Set<string>(),
+  backdropOff: new Set<string>(),
 };
 
 // The example club photos: stills of our own drill clips standing in for
@@ -77,6 +82,17 @@ function clubPhotoOf(id: string): string | null {
   if (live.photoReported.has(id) || live.photoOff.has(id)) return null;
   if (live.photoSet.has(id)) return m(ADDED_PHOTO);
   return STARTING_PHOTOS[id] ? m(STARTING_PHOTOS[id]) : null;
+}
+
+// The example backdrops (100): Gainesville HS (Marcus captains it) starts
+// with one, so the Edit club screen shows Change and Remove; every other
+// club is black until its captain adds one.
+const STARTING_BACKDROPS: Record<string, string> = { "c-gainesville": "speed-the-cross" };
+const ADDED_BACKDROP = "speed-sprint-around-the-cones";
+function clubBackdropOf(id: string): string | null {
+  if (live.photoReported.has(id) || live.backdropOff.has(id)) return null;
+  if (live.backdropSet.has(id)) return m(ADDED_BACKDROP);
+  return STARTING_BACKDROPS[id] ? m(STARTING_BACKDROPS[id]) : null;
 }
 
 type Seed = { key: keyof typeof PEOPLE | "me"; minutes: number; today?: boolean; captain?: boolean; starred?: boolean };
@@ -228,7 +244,9 @@ function page(id: string, ctx: Ctx): AppClubPage | null {
       ...splitPlans([training, game]),
       photos: photos(ctx),
       clubPhoto: clubPhotoOf(RENEGADOS.id),
+      clubBackdrop: clubBackdropOf(RENEGADOS.id),
       share: share(RENEGADOS, "RENE2345"),
+      ...(RENEGADOS_COACHES ? { coachesLine: RENEGADOS_COACHES } : {}),
       manage: null,
     };
   }
@@ -264,6 +282,7 @@ function page(id: string, ctx: Ctx): AppClubPage | null {
       ...splitPlans([toConfirm]),
       photos: [],
       clubPhoto: clubPhotoOf(PICKUP.id),
+      clubBackdrop: clubBackdropOf(PICKUP.id),
       share: share(PICKUP, "PKUP2345"),
       manage: {
         requests: live.answered.has("r-andre") ? [] : [{ id: "r-andre", name: "Andre S.", initials: "AS" }],
@@ -301,6 +320,7 @@ function page(id: string, ctx: Ctx): AppClubPage | null {
       results: [],
       photos: [],
       clubPhoto: clubPhotoOf(GAINESVILLE.id),
+      clubBackdrop: clubBackdropOf(GAINESVILLE.id),
       share: share(GAINESVILLE, "GVHS2345"),
       manage: { requests: [], games: [] },
     };
@@ -326,6 +346,7 @@ function page(id: string, ctx: Ctx): AppClubPage | null {
       results: [],
       photos: [],
       clubPhoto: clubPhotoOf(id),
+      clubBackdrop: clubBackdropOf(id),
       share: share(live.started, "STRV2345"),
       manage: { requests: [], games: [] },
     };
@@ -338,7 +359,6 @@ function page(id: string, ctx: Ctx): AppClubPage | null {
 function card(id: string, ctx: Ctx): AppClubCard {
   const p = clubPageForApp(page(id, ctx)!);
   const next = p.next.find((x) => x.status === "on");
-  const first = p.photos.find((t) => t.state === "open");
   return {
     id: p.id,
     name: p.name,
@@ -348,8 +368,10 @@ function card(id: string, ctx: Ctx): AppClubCard {
     weekTime: p.week.time,
     weekMinutes: p.week.minutes,
     ...(p.byCoach ? { byCoach: true } : {}),
-    photo: first?.state === "open" ? first.photoUrl : null,
+    // a training photo is never the card's backdrop (Dec 5 2026)
+    photo: null,
     ...(p.clubPhoto ? { clubPhoto: p.clubPhoto } : {}),
+    ...(p.clubBackdrop ? { clubBackdrop: p.clubBackdrop } : {}),
     today: p.members.filter((x) => x.today).map((x) => ({ id: x.id, first: x.you ? "You" : x.name.split(" ")[0], initials: x.initials, photo: x.photo, you: x.you })),
     next: next ? `${next.kind === "training" ? next.title ?? "Club training" : `Game against ${(next.opponent ?? next.organizer).name}`} · ${next.when}` : null,
     matchup: p.matchup?.cardLine ?? null,
@@ -375,6 +397,44 @@ const NEAR: AppClubNear = {
   ],
 };
 
+// THE COACH VIEW (102). Marcus coaches Cedar Run 09s, a made-up club he
+// is not a member of: the Clubs tab shows "You coach Cedar Run 09s" under
+// his own clubs, and a tap opens its players' timed training. Renegados FC
+// has a made-up coach, Dana, so its page shows the line its players read.
+const CEDAR = { id: "c-cedar", name: "Cedar Run 09s" };
+const COACHING: AppCoachingCard[] = [{ ...CEDAR, members: 8 }];
+const RENEGADOS_COACHES = coachesLine(["Dana Reyes"]);
+const CEDAR_PLAYERS = [
+  { id: "k-1", fullName: "Diego Ruiz", photo: PEOPLE.diego.photo },
+  { id: "k-2", fullName: "Nico Alvarez", photo: PEOPLE.nico.photo },
+  { id: "k-3", fullName: "Jalen Tate", photo: PEOPLE.jalen.photo },
+  { id: "k-4", fullName: "Kai Moore", photo: PEOPLE.kai.photo },
+  { id: "k-5", fullName: "Theo Walsh", photo: null },
+  { id: "k-6", fullName: "Sam Kerr", photo: null },
+  { id: "k-7", fullName: "Andre Lyle", photo: null },
+  { id: "k-8", fullName: "Eli Park", photo: null },
+];
+// [player, day, minutes]: this week is Mon Nov 23 to Sun Nov 29 (TODAY is
+// Tue Nov 24); the three weeks before it are the rest of Last 4 weeks.
+// Eli has no timed training at all; Andre trained, but not in a month.
+const CEDAR_LOGS: [string, string, number][] = [
+  ["k-1", "2026-11-23", 55], ["k-1", "2026-11-24", 40], ["k-1", "2026-11-17", 60], ["k-1", "2026-11-10", 45], ["k-1", "2026-11-03", 50],
+  ["k-2", "2026-11-23", 45], ["k-2", "2026-11-19", 30], ["k-2", "2026-11-12", 35],
+  ["k-3", "2026-11-24", 30], ["k-3", "2026-11-06", 40],
+  ["k-4", "2026-11-18", 50], ["k-4", "2026-11-15", 45],
+  ["k-5", "2026-11-23", 20],
+  ["k-6", "2026-11-04", 30],
+  ["k-7", "2026-10-14", 25],
+];
+function coachView(period: unknown): AppClubCoachView {
+  const p = cleanPeriod(period);
+  const logs: CoachLog[] = CEDAR_LOGS.map(([profile_id, trained_on, minutes]) => ({ profile_id, trained_on, minutes, kind: "training", proof: "clock" }));
+  const lastDay = new Map<string, string>();
+  for (const l of logs) if ((lastDay.get(l.profile_id) ?? "") < l.trained_on) lastDay.set(l.profile_id, l.trained_on);
+  const { rows, totals } = coachRows({ members: CEDAR_PLAYERS, logs, lastDay, period: p, today: TODAY });
+  return { ...CEDAR, period: p, line: COACH_VIEW_LINE, totals, rows };
+}
+
 const notFound = () => Object.assign(new Error("not_found"), { status: 404 });
 const needs = (kind: "organizer" | "player"): AppClubAnswer => ({ ok: false, needs: kind });
 
@@ -390,7 +450,7 @@ export function fixtureClubs(at: string, method: string, body: unknown, ctx: Ctx
   if (at === "clubs") {
     if (method === "GET") {
       const ids = [RENEGADOS.id, PICKUP.id, ...(live.started ? ["c-new"] : [])];
-      return { clubs: ids.map((id) => card(id, ctx)), canStart: ids.length < 3 } satisfies AppClubs;
+      return { clubs: ids.map((id) => card(id, ctx)), canStart: ids.length < 3, coaching: COACHING } satisfies AppClubs;
     }
     if (!live.organizerOk) return needs("organizer");
     live.started = { name: String(b.name ?? "").trim().replace(/\s+/g, " "), county: typeof b.county === "string" ? b.county : null };
@@ -409,8 +469,21 @@ export function fixtureClubs(at: string, method: string, body: unknown, ctx: Ctx
     return { ok: true } satisfies AppClubAnswer;
   }
   if (at.startsWith("clubs/")) {
-    const [id, more] = at.slice("clubs/".length).split("/");
-    // the club photo: the captain adds one, or takes it off
+    const [id, rest] = at.slice("clubs/".length).split("/");
+    const [more, query] = (rest ?? "").split("?");
+    // the club backdrop (100): the captain adds one, or takes it off
+    if (more === "photo" && /(^|&)slot=backdrop(&|$)/.test(query ?? "")) {
+      if (method === "DELETE") {
+        live.backdropSet.delete(id);
+        live.backdropOff.add(id);
+      } else {
+        live.backdropOff.delete(id);
+        live.photoReported.delete(id);
+        live.backdropSet.add(id);
+      }
+      return { ok: true } satisfies AppClubAnswer;
+    }
+    // the club logo: the captain adds one, or takes it off
     if (more === "photo") {
       if (method === "DELETE") {
         live.photoSet.delete(id);
@@ -422,7 +495,11 @@ export function fixtureClubs(at: string, method: string, body: unknown, ctx: Ctx
       }
       return { ok: true } satisfies AppClubAnswer;
     }
-    if (more === "near") {
+    if (more === "coach") {
+      if (id !== CEDAR.id) throw Object.assign(new Error("forbidden"), { status: 403 });
+      return { coach: coachView(/(^|&)period=four(&|$)/.test(query ?? "") ? "four" : "week") };
+    }
+        if (more === "near") {
       if (!CLUB_GAMES_IN_APP || id !== PICKUP.id) throw notFound();
       return { near: NEAR };
     }

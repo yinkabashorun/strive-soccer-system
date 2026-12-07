@@ -48,7 +48,7 @@ const s = {
   weekTrained: true,
   // the training clock: what storing a finished clock answers
   clockSaved: { ok: true, id: "c1", minutes: 45, fresh: true } as Record<string, unknown>,
-  // the club photo: what storing one answers (club-photo-server.ts saveClubPhotoAs)
+  // the club photo: what storing one answers (club-photo-server.ts saveClubImageAs)
   photoSaved: "ok" as string,
 };
 
@@ -122,6 +122,10 @@ function call(fn: string) {
     if (fn === "appClubPageFor" || fn === "appClubNearFor") return s.clubFound ? { id: args[1] } : null;
     if (fn === "appProfileFor") return s.clubFound ? { id: args[1] } : null;
     if (fn === "appBlockedFor") return { blocked: [] };
+    if (fn === "searchPlayersFor") return { results: [], everyone: true };
+    if (fn === "publicBoardFor") return { available: true, board: [], hidden: false };
+    if (fn === "discoveryFor" || fn === "setDiscoveryFor") return { available: true, on: true };
+    if (fn === "requestFriendFromApp") return args[1] === "bad" ? { ok: false, error: "That player is not there any more." } : { ok: true, relation: "requested", line: "Request sent." };
     if (fn === "startClubInApp") return s.organizerOk ? { ok: true, id: "c1", code: "ABCD2345" } : { ok: false, error: "needs_organizer_ok", needs: "organizer" };
     if (fn === "askToJoinByCode") return { ok: true, line: "Request sent. You are in Renegados FC once the captain lets you in." };
     if (fn === "newClubLink") return { ok: true, code: "NEWC2345" };
@@ -272,6 +276,15 @@ vi.mock("@/lib/elite/free-app-server", () => ({
   appBlockedFor: call("appBlockedFor"),
   appFriendsFor: call("appFriendsFor"),
 }));
+// find anyone and the public board (Dec 7 2026): the rules are held in
+// tests/discovery.test.ts; here each route's own checks
+vi.mock("@/lib/elite/discovery-server", () => ({
+  searchPlayersFor: call("searchPlayersFor"),
+  publicBoardFor: call("publicBoardFor"),
+  discoveryFor: call("discoveryFor"),
+  setDiscoveryFor: call("setDiscoveryFor"),
+  requestFriendFromApp: call("requestFriendFromApp"),
+}));
 vi.mock("@/lib/elite/free-upgrade-server", () => ({
   startProFromFree: call("startProFromFree"),
   confirmUpgrade: call("confirmUpgrade"),
@@ -303,7 +316,7 @@ vi.mock("@/lib/elite/club-photo-actions", () => ({
   removeMyClubPhoto: call("removeMyClubPhoto"),
 }));
 vi.mock("@/lib/elite/club-photo-server", () => ({
-  saveClubPhotoAs: async (...args: unknown[]) => (s.calls.push({ fn: "saveClubPhotoAs", args }), s.photoSaved),
+  saveClubImageAs: async (...args: unknown[]) => (s.calls.push({ fn: "saveClubImageAs", args }), s.photoSaved),
 }));
 vi.mock("@/lib/elite/club-app-server", () => ({
   appClubsFor: call("appClubsFor"),
@@ -458,6 +471,7 @@ const ROUTES = {
   pushToken: () => import("@/app/api/app/push-token/route"),
   accountDelete: () => import("@/app/api/app/account/delete/route"),
   accountPassword: () => import("@/app/api/app/account/password/route"),
+  proManage: () => import("@/app/api/app/pro/route"),
   username: () => import("@/app/api/app/profile/username/route"),
   photo: () => import("@/app/api/app/profile/photo/route"),
   freeIntake: () => import("@/app/api/app/free/intake/route"),
@@ -482,6 +496,10 @@ const ROUTES = {
   freeProfile: () => import("@/app/api/app/free/profile/[id]/route"),
   freeBlocked: () => import("@/app/api/app/free/blocked/route"),
   freeFriends: () => import("@/app/api/app/free/friends/route"),
+  freeSearch: () => import("@/app/api/app/free/search/route"),
+  freeBoard: () => import("@/app/api/app/free/board/route"),
+  freeDiscovery: () => import("@/app/api/app/free/discovery/route"),
+  freeFriendRequest: () => import("@/app/api/app/free/friend/request/route"),
   courses: () => import("@/app/api/app/courses/route"),
   course: () => import("@/app/api/app/courses/[slug]/route"),
   notices: () => import("@/app/api/app/notices/route"),
@@ -527,6 +545,9 @@ const TABLE: { route: keyof typeof ROUTES; method: "GET" | "POST" | "DELETE"; ac
   { route: "pushToken", method: "DELETE", access: "person" },
   { route: "accountDelete", method: "POST", access: "account" },
   { route: "accountPassword", method: "POST", access: "account" },
+  // Manage Strive Pro: any player, even one whose membership is paused, so a cancel is never behind anything
+  { route: "proManage", method: "GET", access: "player" },
+  { route: "proManage", method: "POST", access: "player" },
   { route: "username", method: "GET", access: "person" },
   { route: "username", method: "POST", access: "person" },
   { route: "photo", method: "GET", access: "person" },
@@ -562,6 +583,12 @@ const TABLE: { route: keyof typeof ROUTES; method: "GET" | "POST" | "DELETE"; ac
   { route: "freeProfile", method: "POST", access: "free_app" },
   { route: "freeBlocked", method: "GET", access: "free_app" },
   { route: "freeFriends", method: "GET", access: "free_app" },
+  // find anyone and the public board (Dec 7 2026)
+  { route: "freeSearch", method: "GET", access: "free_app" },
+  { route: "freeBoard", method: "GET", access: "free_app" },
+  { route: "freeDiscovery", method: "GET", access: "free_app" },
+  { route: "freeDiscovery", method: "POST", access: "free_app" },
+  { route: "freeFriendRequest", method: "POST", access: "free_app" },
   { route: "freeBlocked", method: "POST", access: "free_app" },
   { route: "courses", method: "GET", access: "account" },
   { route: "course", method: "GET", access: "member" },
@@ -1118,6 +1145,43 @@ describe("the free app's bodies are checked first", () => {
     expect(s.calls).toEqual([]);
   });
 
+  // FIND ANYONE (Dec 7 2026): the search, the board, the switch, and Add
+  it("search: the caller from the token, the text from ?q, nothing else", async () => {
+    freeAccount();
+    const h = await handler("freeSearch", "GET");
+    const res = await h(new Request("https://thestriveapp.com/api/app/free/search?q=di&viewer=someone", { headers: { authorization: `Bearer ${TOKEN}`, "x-forwarded-for": "10.8.8.1" } }));
+    expect(res.status).toBe(200);
+    expect(s.calls[0].fn).toBe("searchPlayersFor");
+    expect((s.calls[0].args[0] as { profile: { id: string } }).profile.id).toBe("u1");
+    expect(s.calls[0].args[1]).toBe("di");
+  });
+
+  it("the public board and the switch are the caller's own; a switch that is not a yes or no is refused", async () => {
+    freeAccount();
+    expect((await (await handler("freeBoard", "GET"))(req("GET"))).status).toBe(200);
+    expect(s.calls[0].fn).toBe("publicBoardFor");
+    const post = await handler("freeDiscovery", "POST");
+    for (const body of [{}, { on: "yes" }, null]) expect((await post(req("POST", { body }))).status).toBe(400);
+    expect(s.calls.filter((c) => c.fn === "setDiscoveryFor")).toEqual([]);
+    const ok = await post(req("POST", { body: { on: false } }));
+    expect(ok.status).toBe(200);
+    const set = s.calls.find((c) => c.fn === "setDiscoveryFor")!;
+    expect((set.args[0] as { profile: { id: string } }).profile.id).toBe("u1");
+    expect(set.args[1]).toBe(false);
+  });
+
+  it("Add from search or a profile: the request is the caller's, and a refusal is a 400 with its line", async () => {
+    freeAccount();
+    const h = await handler("freeFriendRequest", "POST");
+    const res = await h(req("POST", { body: { id: "bad" } }));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ ok: false, error: "That player is not there any more." });
+    const ok = await h(req("POST", { body: { id: "11111111-1111-1111-1111-111111111111" } }));
+    expect(ok.status).toBe(200);
+    const sent = s.calls.filter((c) => c.fn === "requestFriendFromApp");
+    expect((sent[1].args[0] as { profile: { id: string } }).profile.id).toBe("u1");
+  });
+
   // SEARCH YOUR FRIENDS (Nov 30 2026): the caller's accepted friends only
   it("search your friends: the caller's own friends, from the token", async () => {
     freeAccount();
@@ -1470,9 +1534,9 @@ describe("clubs: bodies are checked first, and every write is the website's own 
 
     const ok = await send(jpeg());
     expect(await ok.json()).toEqual({ ok: true });
-    expect(s.calls.map((c) => c.fn)).toEqual(["saveClubPhotoAs"]);
-    const [who, club, stored] = s.calls[0].args as [string, string, Uint8Array];
-    expect([who, club]).toEqual(["u1", CLUB]);
+    expect(s.calls.map((c) => c.fn)).toEqual(["saveClubImageAs"]);
+    const [who, club, stored, slot] = s.calls[0].args as [string, string, Uint8Array, string];
+    expect([who, club, slot]).toEqual(["u1", CLUB, "logo"]);
     // where and when it was taken is gone before it is stored
     expect(Buffer.from(stored).includes(Buffer.from("Exif"))).toBe(false);
     expect(stored[0]).toBe(0xff);
@@ -1490,16 +1554,16 @@ describe("clubs: bodies are checked first, and every write is the website's own 
       expect(body.error).toMatch(/\s/); // a sentence for the player, never a code
     }
     resetRateLimits();
-    expect((await (await send(jpeg())).json()).error).toBe("The club photo wasn't saved. Check your connection and try again.");
+    expect((await (await send(jpeg())).json()).error).toBe("The club logo wasn't saved. Check your connection and try again.");
     s.photoSaved = "not_captain";
-    expect((await (await send(jpeg())).json()).error).toBe("Only the club's captain can change the club photo.");
+    expect((await (await send(jpeg())).json()).error).toBe("Only the club's captain can change the club's logo and backdrop.");
 
     // taking it off: the website's own action, with the club from the address
     s.calls.length = 0;
     expect((await go("freeClubPhoto", "DELETE", { club: OTHER }, "nope")).status).toBe(400);
     expect(s.calls).toEqual([]);
     expect(await (await go("freeClubPhoto", "DELETE", { club: OTHER }, CLUB)).json()).toEqual({ ok: true });
-    expect(s.calls.map((c) => [c.fn, ...c.args])).toEqual([["removeMyClubPhoto", CLUB]]);
+    expect(s.calls.map((c) => [c.fn, ...c.args])).toEqual([["removeMyClubPhoto", CLUB, "logo"]]);
   });
 
   it("the blocked list, and taking a block back", async () => {

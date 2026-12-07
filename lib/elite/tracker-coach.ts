@@ -420,9 +420,15 @@ export async function getFreeOverview(): Promise<FreeOverview> {
   // a coach's own short-lived link to it, the club, and who reported it.
   const photoReportsByClub = new Map<string, ClubPhotoReportRow[]>();
   for (const r of clubPhotoReportRows) photoReportsByClub.set(r.club_id, [...(photoReportsByClub.get(r.club_id) ?? []), r]);
-  const clubPhotoUrl = await clubPhotosForCoach(admin, [...photoReportsByClub.keys()].filter((id) => clubById.has(id)));
+  const reportedIds = [...photoReportsByClub.keys()].filter((id) => clubById.has(id));
+  // the logo and the backdrop (100) are reported together; a card shows
+  // while either is still up
+  const [clubPhotoUrl, clubBackdropUrl] = await Promise.all([
+    clubPhotosForCoach(admin, reportedIds),
+    clubPhotosForCoach(admin, reportedIds, "backdrop"),
+  ]);
   const clubPhotoReports: ReportedClubPhoto[] = [...photoReportsByClub.entries()]
-    .filter(([id]) => clubPhotoUrl.has(id))
+    .filter(([id]) => clubPhotoUrl.has(id) || clubBackdropUrl.has(id))
     .map(([id, list]) => {
       const c = clubById.get(id)!;
       return {
@@ -430,6 +436,7 @@ export async function getFreeOverview(): Promise<FreeOverview> {
         name: c.name,
         captain: c.captain_id ? nameOrNone(c.captain_id) : null,
         photoUrl: clubPhotoUrl.get(id) ?? null,
+        backdropUrl: clubBackdropUrl.get(id) ?? null,
         reports: list.map((r) => ({ reporter: nameOrNone(r.reporter_id), at: r.created_at })),
       };
     });

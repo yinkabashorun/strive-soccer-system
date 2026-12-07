@@ -19,6 +19,9 @@ import type { NoticePrefs } from "./notice-prefs";
 import type { FirstDays } from "./first-days";
 import type { DoorAnswer } from "./free-door";
 import type { Person } from "./people-search";
+import type { Relation } from "./discovery";
+import type { CoachPeriod, CoachRow, CoachTotals } from "./club-coaches";
+import type { ProfileView } from "./tracker";
 
 export type { AppDrill, AppSession, AppWeek, AppYou, LadderRung, AreaMinutes };
 // The Courses library (lib/elite/app-courses.ts): the shelf, and one course.
@@ -173,6 +176,8 @@ export const APP_API = {
   pushToken: "/api/app/push-token",
   accountDelete: "/api/app/account/delete",
   accountPassword: "/api/app/account/password",
+  // Manage Strive Pro: where the card payment stands, cancel it, or take the cancel back (pro-manage.ts)
+  proManage: "/api/app/pro",
   username: "/api/app/profile/username",
   photo: "/api/app/profile/photo",
   courses: "/api/app/courses",
@@ -212,8 +217,18 @@ export const APP_API = {
   freeYou: "/api/app/free/you",
   freeProfile: "/api/app/free/profile",
   freeBlocked: "/api/app/free/blocked",
-  // search your friends (people-search.ts): the caller's accepted friends only
+  // the caller's accepted friends (people-search.ts): the search before two
+  // letters are typed, and an older build's whole search
   freeFriends: "/api/app/free/friends",
+  // FIND ANYONE (Dec 7 2026, discovery.ts): every findable player by name
+  // or @username, ?q=
+  freeSearch: "/api/app/free/search",
+  // a friend request to one player found in search or on a profile
+  freeFriendRequest: "/api/app/free/friend/request",
+  // the public board: "Top players this week"
+  freeBoard: "/api/app/free/board",
+  // the switch: Show me in search and on the leaderboard (101)
+  freeDiscovery: "/api/app/free/discovery",
   // clubs, in the free app
   freeClubs: "/api/app/free/clubs",
   freeClubJoin: "/api/app/free/clubs/join",
@@ -232,12 +247,18 @@ export function appProfilePath(id: string): string {
 export function appClubPath(id: string): string {
   return `${APP_API.freeClubs}/${encodeURIComponent(id)}`;
 }
-// The club's own photo (094): POST the file (the captain sets or changes
-// it), DELETE takes it off.
-export function appClubPhotoPath(id: string): string {
-  return `${appClubPath(id)}/photo`;
+// The club's own images: POST the file (the captain sets or changes it),
+// DELETE takes it off. The logo (094) by default, the backdrop (100) with
+// slot "backdrop".
+export function appClubPhotoPath(id: string, slot: "logo" | "backdrop" = "logo"): string {
+  return `${appClubPath(id)}/photo${slot === "backdrop" ? "?slot=backdrop" : ""}`;
 }
 // Clubs near you, for the club's captain.
+// A club's coach view (102), for its coaches and Strive staff.
+export function appClubCoachPath(id: string, period: "week" | "four" = "week"): string {
+  return `${appClubPath(id)}/coach${period === "four" ? "?period=four" : ""}`;
+}
+
 export function appClubNearPath(id: string): string {
   return `${appClubPath(id)}/near`;
 }
@@ -437,7 +458,30 @@ export type AppProfile = {
   posts: { id: string; day: string; at?: string; minutes: number; kind: Kind; photoUrl: string }[];
   // their latest post the caller may give props on
   propsPost: { id: string; propped: boolean } | null;
+  // FIND ANYONE (Dec 7 2026): "public" is a findable player the caller is
+  // not friends or clubmates with: the card and clubs, never a photo grid.
+  // Absent from a server before it: read as "full".
+  view?: ProfileView;
+  // the button on the profile: Add friend, Requested, Friends ("you" on
+  // your own, "none" for a coach)
+  relation?: Relation;
 };
+
+// FIND ANYONE (lib/elite/discovery.ts): one player found by name or
+// @username. weekMinutes is their timed training this week, the board's sum.
+// everyone false: 101 is not applied, and only friends were searched.
+export type AppSearchResult = Person & { weekMinutes: number; relation: Relation };
+export type AppSearch = { results: AppSearchResult[]; everyone: boolean };
+
+// The public board, "Top players this week". available false: not offered
+// (101 not applied). hidden: the caller trained this week but switched
+// discovery off, so the caller is not on it.
+export type AppPublicBoard = { available: boolean; board: BoardRow[]; hidden: boolean };
+
+// The switch in Settings. available false: not shown.
+export type AppDiscovery = { available: boolean; on: boolean };
+
+export type AppFriendRequestAnswer = { ok: true; relation: Relation; line: string } | { ok: false; error: string };
 
 export type AppBlocked = { blocked: { id: string; name: string }[] };
 
@@ -466,13 +510,17 @@ export type AppClubCard = {
   // a club a coach made (the 5v5 teams, Strive's own): its crest wears the
   // gold ring on the tab, the way the coaches' club does in the film
   byCoach?: boolean;
-  // the newest training photo from the club this week that the viewer may
-  // see (the feed's own lock), behind the card; null when there is none
+  // was this week's newest training photo behind the card; always null
+  // since Dec 5 2026 (the backdrop is black, or clubBackdrop). Kept for the
+  // builds that still read it.
   photo: string | null;
-  // the club's own photo (094), set by its captain: a group photo, sent
-  // only to the club's members as a short signed link. It leads the card
-  // in place of `photo`. Not sent when the club has none.
+  // the club's logo (094), set by its captain, sent only to the club's
+  // members as a short signed link, drawn round in the crest. Not sent when
+  // the club has none.
   clubPhoto?: string;
+  // the club's backdrop (100), the same; behind the card. Not sent when the
+  // club has none (then the card is black).
+  clubBackdrop?: string;
   // the members who trained today, you first; nobody else is listed
   today: ClubFace[];
   // "Club training · Tue, Nov 24, 6:00 PM", or null
@@ -491,7 +539,25 @@ export type AppClubCard = {
   waiting: number;
 };
 
-export type AppClubs = { clubs: AppClubCard[]; canStart: boolean };
+// A club the viewer coaches (102): not one of their own clubs, so it has
+// no week, no faces and no matchup; a tap opens the coach view. Not sent
+// at all until 102 is applied, nor to an account that coaches no club.
+export type AppCoachingCard = { id: string; name: string; members: number; byCoach?: boolean; clubPhoto?: string };
+
+export type AppClubs = { clubs: AppClubCard[]; canStart: boolean; coaching?: AppCoachingCard[] };
+
+// THE COACH VIEW (lib/elite/club-coaches.ts): every member of one club with
+// their timed training in the period and the last day they trained. Never
+// a training photo, a post, a note or props.
+export type AppClubCoachView = {
+  id: string;
+  name: string;
+  period: CoachPeriod;
+  line: string; // "Training on their own, timed in the app. Practice is not counted."
+  totals: CoachTotals;
+  rows: CoachRow[];
+};
+export type { CoachPeriod, CoachRow, CoachTotals };
 
 // A training photo on the club page. A locked one (a teammate's post from
 // today, before the viewer has posted a photo today) carries whose it is
@@ -533,8 +599,17 @@ export type AppClubPage = {
   //   not sent    the server cannot keep one yet: the phone shows no
   //               "Club photo" row and nothing to report
   clubPhoto?: string | null;
+  // The club's backdrop (100), the same three ways: a link (it is behind the
+  // top of the page), null (black), not sent (the server cannot keep one
+  // yet: the captain is not offered one).
+  clubBackdrop?: string | null;
   // what the share sheet sends (the link and the code); null once ended
   share: { text: string; link: string; code: string } | null;
+  // The club's coaches (102), told to its members: "Coach Mike sees this
+  // club's training time." Not sent when the club has none, or before 102.
+  coachesLine?: string;
+  // the viewer coaches this club too: the page offers the coach view
+  coaching?: boolean;
   // the captain's side; null for everyone else
   manage: null | { requests: AppClubRequest[]; games: AppGameAsk[] };
 };

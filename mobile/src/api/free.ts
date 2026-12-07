@@ -14,7 +14,13 @@ import {
   type AppProfile,
   type AppUpgradeStart,
   type AppAffiliateAttach,
+  type AppDiscovery,
+  type AppFriendRequestAnswer,
+  type AppPublicBoard,
+  type AppSearch,
 } from "@shared/app-contract";
+import { SEARCH_MIN_CHARS } from "@shared/discovery";
+import { searchQuery } from "@shared/people-search";
 import type { FreeAnswers } from "@shared/free-intake";
 import type { Kind } from "@shared/tracker";
 import type { Multipart } from "@shared/upload-body";
@@ -38,6 +44,9 @@ export const freeKeys = {
   profile: (id: string) => ["free", "profile", id] as const,
   blocked: ["free", "blocked"] as const,
   friends: ["free", "friends"] as const,
+  search: (q: string) => ["free", "search", q] as const,
+  board: ["free", "board"] as const,
+  discovery: ["free", "discovery"] as const,
   invite: (code: string, kind: string | null) => ["free", "invite", code, kind] as const,
 };
 
@@ -47,7 +56,7 @@ export function useJoinOpen() {
     queryKey: freeKeys.open,
     queryFn: () => api<AppJoinOpen>(APP_API.freeOpen, { open: true }),
     staleTime: 60_000,
-    retry: 1,
+    retry: 3,
   });
 }
 
@@ -122,6 +131,7 @@ export function refreshFree(): Promise<unknown> {
     queryClient.invalidateQueries({ queryKey: freeKeys.you }),
     queryClient.invalidateQueries({ queryKey: freeKeys.profiles }),
     queryClient.invalidateQueries({ queryKey: freeKeys.blocked }),
+    queryClient.invalidateQueries({ queryKey: freeKeys.board }),
   ]);
 }
 
@@ -153,6 +163,37 @@ export const answerFriend = (id: string, accept: boolean) => api<Ok>(APP_API.fre
 export function useFriends() {
   const free = useIsFree("ready");
   return useQuery({ queryKey: freeKeys.friends, queryFn: () => api<AppFriends>(APP_API.freeFriends), enabled: free, staleTime: 30_000 });
+}
+// FIND ANYONE (Dec 7 2026, app/search.tsx): every findable player by the
+// start of a name or @username, asked of the server from two letters on
+// (lib/elite/discovery.ts decides who comes back).
+export function useSearch(raw: string) {
+  const free = useIsFree("ready");
+  const q = searchQuery(raw);
+  return useQuery({
+    queryKey: freeKeys.search(q),
+    queryFn: () => api<AppSearch>(`${APP_API.freeSearch}?q=${encodeURIComponent(q)}`),
+    enabled: free && q.length >= SEARCH_MIN_CHARS,
+    staleTime: 30_000,
+    placeholderData: (prev) => prev,
+  });
+}
+// "Add" beside a player in search or on a profile: a friend request
+export const requestFriendById = (id: string) => api<AppFriendRequestAnswer>(APP_API.freeFriendRequest, { method: "POST", body: { id } });
+// THE PUBLIC BOARD, "Top players this week" (the Week tab's Everyone)
+export function usePublicBoard() {
+  const free = useIsFree("ready");
+  return useQuery({ queryKey: freeKeys.board, queryFn: () => api<AppPublicBoard>(APP_API.freeBoard), enabled: free, staleTime: 60_000 });
+}
+// The switch in Settings, "Show me in search and on the leaderboard" (101)
+export function useDiscovery(enabled: boolean) {
+  return useQuery({ queryKey: freeKeys.discovery, queryFn: () => api<AppDiscovery>(APP_API.freeDiscovery), enabled, staleTime: 60_000 });
+}
+export async function setDiscovery(on: boolean): Promise<AppDiscovery> {
+  const saved = await api<AppDiscovery>(APP_API.freeDiscovery, { method: "POST", body: { on } });
+  queryClient.setQueryData(freeKeys.discovery, saved);
+  void queryClient.invalidateQueries({ queryKey: freeKeys.board });
+  return saved;
 }
 // An invite link a player opened (app/friend/link.tsx): who it is from,
 // read before anything is sent. A link that is no invite is an answer,

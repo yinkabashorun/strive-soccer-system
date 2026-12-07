@@ -1,20 +1,21 @@
 import { revalidatePath } from "next/cache";
 import { UUID, appJson, appRoute } from "@/lib/elite/app-api";
 import { removeMyClubPhoto } from "@/lib/elite/club-photo-actions";
-import { saveClubPhotoAs } from "@/lib/elite/club-photo-server";
-import { CLUB_PHOTO_MAX_BYTES, CLUB_PHOTO_WORDS } from "@/lib/elite/club-photo";
+import { saveClubImageAs } from "@/lib/elite/club-photo-server";
+import { CLUB_PHOTO_MAX_BYTES, CLUB_PHOTO_WORDS, clubImageSlot, clubImageWords } from "@/lib/elite/club-photo";
 import { FREE_HOME, FREE_WEEK, cleanJpeg } from "@/lib/elite/tracker";
 import { rateLimit } from "@/lib/rate-limit";
 
-// The club's own photo (094): a photo of the whole club, set by its
-// captain. Only the club's members and the coaches are ever sent it.
-//   POST   multipart { photo }  the captain sets or changes it
-//   DELETE                      the captain takes it off
+// The club's own images, set by its captain: the logo (094, the default)
+// and, with ?slot=backdrop, the backdrop (100). Only the club's members and
+// the coaches are ever sent them (the logo also rides on the club's invite).
+//   POST   multipart { photo }  the captain sets or changes that image
+//   DELETE                      the captain takes that image off
 // The phone shrinks the photo first; the server checks who is signed in,
 // that the file is a small whole JPEG, takes out where and when it was
 // taken, and only then stores it in the club's own folder of the private
-// bucket, deleting the photo it replaces (club-photo-server.ts
-// saveClubPhotoAs, which checks the caller is this club's captain). The
+// bucket, deleting the image it replaces (club-photo-server.ts
+// saveClubImageAs, which checks the caller is this club's captain). The
 // club comes from the address and is checked against the signed-in
 // account; the path is the server's, never the form's.
 export const runtime = "nodejs";
@@ -42,12 +43,13 @@ export function POST(req: Request, ctx?: Ctx): Promise<Response> {
     const photo = cleanJpeg(new Uint8Array(await file.arrayBuffer()));
     if (!photo) return no(CLUB_PHOTO_WORDS.refused, 400);
 
-    const saved = await saveClubPhotoAs(viewer.profile.id, id, photo);
+    const slot = clubImageSlot(new URL(r.url).searchParams.get("slot"));
+    const saved = await saveClubImageAs(viewer.profile.id, id, photo, slot);
     if (saved === "no_club") return no(NOT_A_CLUB, 404);
     if (saved === "not_captain") return no(CLUB_PHOTO_WORDS.captainOnly, 403);
     if (saved === "unavailable") return no(CLUB_PHOTO_WORDS.notReady, 409);
     if (saved === "bad") return no(CLUB_PHOTO_WORDS.refused, 400);
-    if (saved !== "ok") return no(CLUB_PHOTO_WORDS.notSaved, 502);
+    if (saved !== "ok") return no(clubImageWords(slot).notSaved, 502);
     revalidatePath(FREE_HOME);
     revalidatePath(FREE_WEEK);
     revalidatePath(`/log/club/${id}`);
@@ -57,9 +59,9 @@ export function POST(req: Request, ctx?: Ctx): Promise<Response> {
 
 export function DELETE(req: Request, ctx?: Ctx): Promise<Response> {
   const id = ctx?.params?.id;
-  return appRoute({ name: "free-club-photo", access: "free_app", limit: 10 }, async () => {
+  return appRoute({ name: "free-club-photo", access: "free_app", limit: 10 }, async ({ req: r }) => {
     if (typeof id !== "string" || !UUID.test(id)) return no(NOT_A_CLUB, 400);
-    const res = await removeMyClubPhoto(id);
+    const res = await removeMyClubPhoto(id, clubImageSlot(new URL(r.url).searchParams.get("slot")));
     return res.ok ? { ok: true } : no(res.error, 400);
   })(req);
 }

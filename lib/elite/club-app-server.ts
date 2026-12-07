@@ -8,8 +8,9 @@
 // mayViewPlan. A training photo: the feed's own rule (buildFeed,
 // mayViewPhoto), so a teammate's post is open the moment it is up (the
 // lock came off Nov 30 2026). The weekly matchup: club-matchups-server.ts. The
-// club's own photo (094): club-photo-server.ts clubOwnPhotosFor, which reads
-// the viewer's membership again before it signs anything.
+// club's own images, its logo (094) and its backdrop (100):
+// club-photo-server.ts clubOwnImagesFor, which reads the viewer's
+// membership again before it signs anything.
 //
 // Runs inside an app request (lib/elite/app-api.ts), after its gate has
 // established that the caller is a free account in the free app. A club
@@ -50,7 +51,8 @@ import {
 } from "./tracker";
 import type { AppClubNear, AppClubPage, AppClubTile, AppClubs } from "./app-contract";
 import { clubGamesInApp, clubPageForApp, planInApp, waitingForApp } from "./club-games";
-import { clubOwnPhotosFor } from "./club-photo-server";
+import { clubOwnImagesFor, clubOwnPhotosFor } from "./club-photo-server";
+import { clubsCoachedBy, coachesLineFor, coachingCardsFor } from "./club-coaches-server";
 
 // What waits on a captain for one club: players asking to join, a game
 // another club sent, and a score to enter or confirm.
@@ -73,20 +75,22 @@ export async function appClubsFor(viewer: Viewer, today: string): Promise<AppClu
   const admin = createServiceClient();
   const clubs = await myClubsFor(viewer, today);
   const captains = clubs.some((c) => c.captain);
-  const [requests, asks, own] = await Promise.all([
+  const ids = clubs.map((c) => c.id);
+  const [requests, asks, own, backdrops, coaching] = await Promise.all([
     captains ? clubRequestsFor(viewer) : Promise.resolve([]),
     captains ? teamAsksFor(viewer, today) : Promise.resolve(null),
-    // each club's own photo, for this member only (094)
-    admin && clubs.length ? clubOwnPhotosFor(admin, viewer.profile.id, clubs.map((c) => c.id)) : Promise.resolve(null),
+    // each club's own logo and backdrop, for this member only (094, 100)
+    admin && clubs.length ? clubOwnPhotosFor(admin, viewer.profile.id, ids) : Promise.resolve(null),
+    admin && clubs.length ? clubOwnImagesFor(admin, viewer.profile.id, ids, "backdrop") : Promise.resolve(null),
+    // the clubs this account coaches (102): a card each, "You coach <club>"
+    coachingCardsFor(viewer),
   ]);
   const cards = await Promise.all(
     clubs.map(async (c) => {
-      const [team, matchup, photos] = await Promise.all([
+      const [team, matchup] = await Promise.all([
         clubTeamFor(viewer, c.id, c.captain),
         admin && !c.ended ? matchupFor(admin, { id: c.id, name: c.name, members: c.members.length }, today) : Promise.resolve(null),
-        admin ? clubPhotosFor(admin, viewer, c, today) : Promise.resolve([]),
       ]);
-      const newest = photos.find((t) => t.state === "open");
       const plans = splitPlans(team.plans);
       const next = plans.next.find((p) => p.status === "on" && planInApp(p.kind)) ?? null;
       return {
@@ -98,8 +102,12 @@ export async function appClubsFor(viewer: Viewer, today: string): Promise<AppClu
         weekTime: fmtDuration(weekMinutesOf(c)),
         weekMinutes: weekMinutesOf(c),
         ...(c.kind === "coach" ? { byCoach: true } : {}),
-        photo: newest?.state === "open" ? newest.photoUrl : null,
+        // a training photo is never the card's backdrop any more (Dec 5
+        // 2026): black, or the backdrop the captain set. Kept null for the
+        // builds that still read it.
+        photo: null,
         ...(own?.urls.get(c.id) ? { clubPhoto: own.urls.get(c.id)! } : {}),
+        ...(backdrops?.urls.get(c.id) ? { clubBackdrop: backdrops.urls.get(c.id)! } : {}),
         today: trainedToday(c.members, today),
         next: next ? nextLine(next, c.id) : null,
         matchup: matchup?.cardLine ?? null,
@@ -111,7 +119,7 @@ export async function appClubsFor(viewer: Viewer, today: string): Promise<AppClu
       };
     })
   );
-  return { clubs: cards, canStart: mayStartClub(clubs.length) };
+  return { clubs: cards, canStart: mayStartClub(clubs.length), ...(coaching?.length ? { coaching } : {}) };
 }
 
 // This week's training photos from the club's members, by the feed's own
@@ -158,7 +166,7 @@ export async function appClubPageFor(viewer: Viewer, clubId: string, today: stri
   const club = (await myClubsFor(viewer, today)).find((c) => c.id === clubId);
   if (!club) return null;
   const visible = new Set(club.members.map((m) => m.id));
-  const [team, joined, startedAt, requests, asks, matchup, photos, own] = await Promise.all([
+  const [team, joined, startedAt, requests, asks, matchup, photos, own, backdrop, coachesLine, coachOf] = await Promise.all([
     clubTeamFor(viewer, clubId, club.captain),
     membersOf(admin, clubId),
     clubStartedAt(admin, clubId),
@@ -166,8 +174,13 @@ export async function appClubPageFor(viewer: Viewer, clubId: string, today: stri
     club.captain ? teamAsksFor(viewer, today) : Promise.resolve(null),
     club.ended ? Promise.resolve(null) : matchupFor(admin, { id: club.id, name: club.name, members: club.members.length }, today),
     clubPhotosFor(admin, viewer, club, today),
-    // the club's own photo, for this member only (094)
+    // the club's own logo and backdrop, for this member only (094, 100)
     clubOwnPhotosFor(admin, viewer.profile.id, [clubId]),
+    clubOwnImagesFor(admin, viewer.profile.id, [clubId], "backdrop"),
+    // its coaches (102), told to its members; and whether this member
+    // coaches it too
+    coachesLineFor(admin, clubId),
+    clubsCoachedBy(admin, viewer.profile.id),
   ]);
   // the club's weeks, from its start: this week next to its best
   const since = clubWeeksSince(startedAt ? eventDay(startedAt) : today);
@@ -202,9 +215,12 @@ export async function appClubPageFor(viewer: Viewer, clubId: string, today: stri
     photos,
     // not sent at all until the server can keep one (094 applied)
     ...(own.available ? { clubPhoto: own.urls.get(clubId) ?? null } : {}),
+    ...(backdrop.available ? { clubBackdrop: backdrop.urls.get(clubId) ?? null } : {}),
     share: club.ended
       ? null
       : { code: club.code, link: clubLink(APP_URL, club.code), text: clubShareText({ name: club.name, code: club.code, appUrl: APP_URL }) },
+    ...(coachesLine ? { coachesLine } : {}),
+    ...(coachOf.ids.includes(clubId) ? { coaching: true } : {}),
     manage: club.captain
       ? {
           requests: requests.filter((r) => r.clubId === clubId).map((r) => ({ id: r.id, name: r.name, initials: r.initials })),

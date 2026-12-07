@@ -82,6 +82,7 @@ import { shareText } from "./share-link";
 import { shareLinkFor } from "./share-link-server";
 import type { Viewer } from "./session";
 import { squadFor } from "./squad-pass-server";
+import { relationFor } from "./discovery-server";
 import { firstDays } from "./first-days";
 import { friendShareText, referralOpen } from "./free-door";
 import { parentLinkFor } from "./parent-link-server";
@@ -292,16 +293,20 @@ export async function freeYouFor(viewer: Viewer, tracker: Tracker, today: string
 }
 
 // One player's profile, for the phone. Who may be sent one is the
-// website's own rule (profileFor: the player, their friends, the coaches;
-// a block either way closes it), and so is which photos come with it.
-// Added here: whether each of their clubs is one the caller is in too (its
-// page opens only for its members), and the words for the level.
+// website's own rule (profileFor and tracker.ts profileView: the whole
+// profile for the player, their friends, clubmates and the coaches; the
+// public card for any other player while the owner is findable; a block
+// either way closes it), and so is which photos come with it. Added here:
+// whether each of their clubs is one the caller is in too (its page opens
+// only for its members), the words for the level, and the Add friend button.
 export async function appProfileFor(viewer: Viewer, target: string, today: string): Promise<AppProfile | null> {
   const id = target === "me" ? viewer.profile.id : target;
   const admin = createServiceClient();
-  const [p, mine] = await Promise.all([
+  const staff = viewer.role !== "player";
+  const [p, mine, relation] = await Promise.all([
     profileFor(viewer, id, today),
     admin ? clubIdsOf(admin, viewer.profile.id) : Promise.resolve([] as string[]),
+    admin && !staff && !viewer.demo ? relationFor(admin, viewer.profile.id, id).catch(() => null) : Promise.resolve(null),
   ]);
   if (!p) return null;
   const myClubs = new Set(mine);
@@ -323,6 +328,8 @@ export async function appProfileFor(viewer: Viewer, target: string, today: strin
     clubs: p.clubs.map((c) => ({ id: c.id, name: c.name, mine: myClubs.has(c.id) })),
     posts: p.posts.map((g) => ({ id: g.id, day: g.day, at: g.at, minutes: g.minutes, kind: g.kind, photoUrl: g.photoUrl })),
     propsPost: p.propsPost,
+    view: p.view ?? "full",
+    relation: p.you ? "you" : staff ? "none" : relation ?? (p.friend ? "friends" : "add"),
   };
 }
 

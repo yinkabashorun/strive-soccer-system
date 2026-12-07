@@ -9,6 +9,8 @@ import type { AppProfile } from "@shared/app-contract";
 import { Avatar } from "@/Avatar";
 import { Crest } from "@/Crest";
 import { PhotoViewer, type ViewedPhoto } from "@/PhotoViewer";
+import { deleteEntry, refreshFree } from "@/api/free";
+import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { Shade } from "@/Shade";
 import { cardFromProfile, openCard } from "@/card-source";
 import { levelPill, postFullWhen, postStamp, postWhen, PROFILE_BEATS } from "@/film-motion";
@@ -209,6 +211,21 @@ export function PostGrid({ posts, first, mine, lead = false }: { posts: AppProfi
         photo={open}
         onClose={() => setOpen(null)}
         // your own photo makes your training card (app/card.tsx); a friend's never does
+        // your own post: delete it from here too, wherever it is shown
+        onDelete={
+          mine && open
+            ? async () => {
+                try {
+                  const res = await deleteEntry(open.post.id);
+                  if (!res.ok) return res.error ?? "That didn't go through. Try again.";
+                  await refreshFree();
+                  return null;
+                } catch (e) {
+                  return e instanceof ApiError ? e.message : OFFLINE_MESSAGE;
+                }
+              }
+            : undefined
+        }
         onMakeCard={
           mine && open
             ? () => {

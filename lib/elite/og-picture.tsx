@@ -35,8 +35,28 @@ function loadStill(name: string): Promise<string | null> {
 const GOLD = "#c8a858";
 const BONE = "#F2EFE8";
 
-export async function ogPicture(p: { eyebrow: string; head: string; description: string; code?: string | null; still: string }): Promise<Response> {
-  const [{ oswald, inter, icon }, still] = await Promise.all([loadFonts(), loadStill(p.still)]);
+// A club's invite carries the club's own logo, big and round with a gold
+// ring, in place of the drill still (Coach Yinka, Dec 6 2026: the cover
+// should look like the club). No logo: the club's crest letters in its
+// colours. Never a player's photo.
+export type OgClubBadge = { logo: string | null; letters: string; from: string; to: string; ink: string };
+
+async function loadLogo(url: string | null): Promise<string | null> {
+  if (!url || !/^https:\/\//.test(url)) return null;
+  try {
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) return null;
+    const type = res.headers.get("content-type") ?? "image/jpeg";
+    if (!/^image\/(jpeg|png|webp)/.test(type)) return null;
+    return `data:${type};base64,${Buffer.from(await res.arrayBuffer()).toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
+export async function ogPicture(p: { eyebrow: string; head: string; description: string; code?: string | null; still: string; club?: OgClubBadge | null }): Promise<Response> {
+  const [{ oswald, inter, icon }, stillImg, logo] = await Promise.all([loadFonts(), p.club ? Promise.resolve(null) : loadStill(p.still), loadLogo(p.club?.logo ?? null)]);
+  const still = p.club ? null : stillImg;
   const size = p.head.length > 30 ? 64 : p.head.length > 20 ? 78 : 92;
   const picture = new ImageResponse(
     (
@@ -55,6 +75,18 @@ export async function ogPicture(p: { eyebrow: string; head: string; description:
               />
             ))
           : null}
+        {p.club ? (
+          <div style={{ position: "absolute", right: 70, top: 105, width: 420, height: 420, borderRadius: 210, display: "flex", alignItems: "center", justifyContent: "center", background: `linear-gradient(135deg, #f0dca0, ${GOLD} 55%, #8c6d2c)` }}>
+            {logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={logo} width={396} height={396} alt="" style={{ width: 396, height: 396, borderRadius: 198, objectFit: "cover" }} />
+            ) : (
+              <div style={{ width: 396, height: 396, borderRadius: 198, display: "flex", alignItems: "center", justifyContent: "center", background: `linear-gradient(160deg, ${p.club.from}, ${p.club.to})`, color: BONE, fontFamily: "Oswald", fontSize: 150 }}>
+                {p.club.letters}
+              </div>
+            )}
+          </div>
+        ) : null}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={icon} width={84} height={84} alt="" style={{ position: "absolute", right: 40, bottom: 40, borderRadius: 42, border: "2px solid rgba(242,239,232,0.85)" }} />
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 720, height: "100%", padding: "60px 0 60px 72px" }}>
@@ -64,8 +96,9 @@ export async function ogPicture(p: { eyebrow: string; head: string; description:
             <div style={{ display: "flex", fontFamily: "Inter", fontSize: 28, lineHeight: 1.35, marginTop: 20, color: "rgba(242,239,232,0.8)" }}>{p.description}</div>
           </div>
           {p.code ? (
-            <div style={{ display: "flex" }}>
+            <div style={{ display: "flex", alignItems: "center" }}>
               <div style={{ display: "flex", fontFamily: "Inter", fontSize: 28, color: GOLD, border: `2px solid ${GOLD}`, borderRadius: 999, padding: "8px 22px" }}>{`Code ${p.code}`}</div>
+              {p.club ? <div style={{ display: "flex", fontFamily: "Inter", fontSize: 24, marginLeft: 22, color: "rgba(242,239,232,0.6)" }}>Free on the App Store</div> : null}
             </div>
           ) : (
             <div style={{ display: "flex", fontFamily: "Inter", fontSize: 24, color: "rgba(242,239,232,0.55)" }}>thestriveapp.com</div>

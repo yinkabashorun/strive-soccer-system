@@ -17,7 +17,7 @@ export function CancelProForm() {
       : null;
     return (
       <p role="status" className="p-4 text-[15px] leading-relaxed text-white/75">
-        Cancelled. You will not be charged again.
+        Cancelled. You won't be charged again.
         {ends ? ` Your membership stays on until ${ends}.` : " Your membership stays on until the end of the month you paid for."}
       </p>
     );

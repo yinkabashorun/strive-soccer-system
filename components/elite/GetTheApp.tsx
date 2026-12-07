@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Crest, FreeAvatar } from "./FreeAvatar";
-import { JOIN_PHOTO, type JoinInvite } from "./JoinLanding";
+import { JoinGraphic, type JoinInvite } from "./JoinLanding";
 import {
   GET_APP_BODY,
+  GET_APP_BODY_CLUB,
   GET_APP_BODY_NO_CODE,
   GET_APP_BUTTON,
   GET_APP_CODE_LABEL,
@@ -43,20 +44,18 @@ export function GetTheApp({
     }
   }
   return (
-    <div className="relative mx-auto min-h-[100svh] w-full max-w-md overflow-hidden">
-      <div className="absolute inset-0" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={JOIN_PHOTO} alt="" className="h-full w-full object-cover object-[50%_20%]" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.6)_0,rgba(0,0,0,0)_22%,rgba(0,0,0,0)_32%,rgba(0,0,0,.92)_58%,#000)]" />
-      </div>
-
+    <div className="mx-auto flex min-h-[100svh] w-full max-w-md flex-col overflow-hidden">
       {invite && (
-        <div className="absolute inset-x-[18px] top-[calc(60px+env(safe-area-inset-top))] z-[2] flex justify-center">
+        <div className="relative z-[2] flex justify-center px-[18px] pt-[calc(20px+env(safe-area-inset-top))]">
           <div className="flex max-w-full items-center gap-2.5 rounded-[30px] border border-white/15 bg-black/45 py-1.5 pl-1.5 pr-4 text-[14px] font-semibold backdrop-blur-md">
             {invite.kind === "friend" ? (
-              <FreeAvatar photo={null} initials={invite.initials} size={34} />
+              <FreeAvatar photo={invite.photo} initials={invite.initials} size={34} />
             ) : (
-              <Crest club={{ id: invite.clubId, name: invite.name }} size={34} />
+              invite.photo ? (
+                <FreeAvatar photo={invite.photo} initials={invite.letters} size={34} />
+              ) : (
+                <Crest club={{ id: invite.clubId, name: invite.name }} size={34} />
+              )
             )}
             <span className="truncate">
               {invite.kind === "friend" ? `${invite.first} invited you` : `Join ${invite.name}`}
@@ -65,12 +64,14 @@ export function GetTheApp({
         </div>
       )}
 
-      <div className="absolute inset-x-[22px] bottom-[calc(32px+env(safe-area-inset-bottom))] z-[2]">
+      <JoinGraphic />
+
+      <div className="relative z-[2] px-[22px] pb-[calc(32px+env(safe-area-inset-bottom))]">
         <p className="font-display text-[15px] font-black tracking-[3px] text-bone">
           STRIVE <span className="text-accent">SOCCER</span>
         </p>
         <h1 className="mt-3 font-display text-[40px] font-black uppercase leading-[0.92] tracking-[-0.5px]">{GET_APP_TITLE}</h1>
-        <p className="mt-3.5 text-[16px] leading-[1.4] text-white/80">{code ? GET_APP_BODY : GET_APP_BODY_NO_CODE}</p>
+        <p className="mt-3.5 text-[16px] leading-[1.4] text-white/80">{!code ? GET_APP_BODY_NO_CODE : invite?.kind === "club" ? GET_APP_BODY_CLUB : GET_APP_BODY}</p>
 
         {code && (
           <button

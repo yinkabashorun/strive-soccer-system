@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import {
   APP_LINK_HOSTS,
   GET_APP_BODY,
+  GET_APP_BODY_CLUB,
   GET_APP_BODY_NO_CODE,
   GET_APP_BUTTON,
   GET_APP_TITLE,
@@ -151,9 +152,12 @@ describe("an invite opened on an iPhone points to the app", () => {
 
   it("shows the code to type at the app's door, and never a player's photo", () => {
     const view = code("components/elite/GetTheApp.tsx");
-    expect(view).toContain("{code ? GET_APP_BODY : GET_APP_BODY_NO_CODE}");
+    expect(view).toContain('{!code ? GET_APP_BODY_NO_CODE : invite?.kind === "club" ? GET_APP_BODY_CLUB : GET_APP_BODY}');
+    // the app asks for no code at sign-up: the page names where it is typed
+    expect(GET_APP_BODY).toContain("Got a code from a friend?");
+    expect(GET_APP_BODY_CLUB).toContain("Have a club code?");
     expect(view).toContain("href={link}");
-    expect(view).toContain("photo={null}");
+    expect(view).toContain("photo={invite.photo}");
   });
 });
 
@@ -185,7 +189,7 @@ describe("a screen that breaks on a phone reaches the coaches", () => {
 
 describe("the words", () => {
   it("are plain: no dash clauses, no shouting, and they say nothing is lost", () => {
-    const all = [UPDATE_TITLE, UPDATE_BODY, UPDATE_BUTTON, UPDATE_NO_LINK, GET_APP_TITLE, GET_APP_BODY, GET_APP_BODY_NO_CODE, GET_APP_BUTTON, GET_APP_WEB];
+    const all = [UPDATE_TITLE, UPDATE_BODY, UPDATE_BUTTON, UPDATE_NO_LINK, GET_APP_TITLE, GET_APP_BODY, GET_APP_BODY_CLUB, GET_APP_BODY_NO_CODE, GET_APP_BUTTON, GET_APP_WEB];
     for (const line of all) {
       expect(line).not.toMatch(/[—–]/);
       expect(line).not.toMatch(/\b(AI|automated|algorithm)\b/i);

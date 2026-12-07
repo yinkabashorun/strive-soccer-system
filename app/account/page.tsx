@@ -14,7 +14,8 @@ import { consentDue } from "@/lib/elite/legal-server";
 import { freeAccountFor } from "@/lib/elite/tracker-server";
 import { profileSetupDue } from "@/lib/elite/account-profile";
 import { FREE_SETTINGS, FREE_WEEK } from "@/lib/elite/tracker";
-import { hasRunningSubscription, memberTier } from "@/lib/elite/pro-server";
+import { hasRunningSubscription, memberTier, proManageStatus } from "@/lib/elite/pro-server";
+import { manageLine } from "@/lib/elite/pro-manage";
 import { isPro } from "@/lib/elite/tiers";
 import { PRO_PRICE_LINE } from "@/lib/elite/pro";
 import { affiliateFor } from "@/lib/elite/affiliate-server";
@@ -45,7 +46,10 @@ export default async function AccountPage() {
   // Strive Pro (074): the membership is paid by card here, so it is
   // cancelled here too.
   const pro = isMember && !viewer.demo && viewer.playerId ? isPro(await memberTier(viewer.playerId)) : false;
-  const canCancelPro = pro && (await hasRunningSubscription(viewer.profile.id));
+  // where the card stands, read from Stripe (pro-manage.ts): a cancelled
+  // one says until when, and is not offered Cancel again
+  const proStatus = pro ? await proManageStatus(viewer.profile.id).catch(() => ({ ok: false as const })) : null;
+  const canCancelPro = pro && (proStatus?.ok ? proStatus.state === "on" : await hasRunningSubscription(viewer.profile.id));
   // with an affiliate's code the membership is $26.10 a month
   const proPrice = pro ? ((await affiliateFor(viewer.profile.id).catch(() => null))?.price ?? PRO_PRICE_LINE) : PRO_PRICE_LINE;
   // What we may tell this member about, and when the one reminder comes
@@ -85,7 +89,11 @@ export default async function AccountPage() {
             <div className="p-4">
               <span className="block text-[15px] font-semibold text-bone">{proPrice}</span>
               <span className="mt-0.5 block text-sm text-white/60">
-                {canCancelPro ? "Your membership is on." : "No membership running."}
+                {proStatus?.ok
+                  ? manageLine({ state: proStatus.state, date: proStatus.date, price: proPrice })
+                  : canCancelPro
+                    ? "Your membership is on."
+                    : "No membership running."}
               </span>
             </div>
             {canCancelPro && <CancelProForm />}

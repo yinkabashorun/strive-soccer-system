@@ -26,9 +26,8 @@ import {
   paidNote,
   squadPrize,
   type SquadPrize,
-  PASS_MAX,
-  SQUAD_DAYS,
-  TEAMMATES_PER_PASS,
+  SQUAD_HOURS,
+  currentLevel,
   monthsEarned,
   passEndsAt,
   squadClockLine,
@@ -76,34 +75,45 @@ async function prizeFor(admin: SupabaseClient, profileId: string): Promise<Squad
 
 const isRunning = (p: Pass, now: number) => Boolean(p.started_at && p.ends_at && !p.ended_at && new Date(p.ends_at).getTime() > now);
 
-// A free player posted a training photo. If a teammate brought them and
-// they have not been counted yet, they count now, and the teammate who
-// brought them gets any month that completes. Safe to call on every post:
-// the teammate's id is the key of the count, the (player, number) pair the
-// key of a month, so nothing is ever counted or earned twice.
-export async function countTeammate(posterId: string): Promise<void> {
+// A FRIEND COUNTS once they joined with a player's link AND have a profile
+// photo (Coach Yinka Dec 5 2026: "invite 5 friends to sign up"; the photo
+// keeps a throwaway account from counting). Called when the photo is saved,
+// when a friend's code is entered in the app's first days, and on every
+// training post (an account from before the photo rule counts on its next
+// post). Safe to call any number of times: the friend's id is the key of
+// the count and the (player, number) pair the key of a month, so nothing is
+// ever counted or earned twice.
+export async function countTeammate(friendId: string): Promise<void> {
   const admin = createServiceClient();
   if (!admin) return;
-  const { data: me } = await admin.from("elite_trackers").select("referred_by").eq("profile_id", posterId).maybeSingle();
+  const { data: me } = await admin.from("elite_trackers").select("referred_by").eq("profile_id", friendId).maybeSingle();
   const broughtBy = (me as { referred_by: string | null } | null)?.referred_by ?? null;
-  if (!broughtBy || broughtBy === posterId) return;
-  const { error } = await admin.from("elite_squad_counts").insert({ teammate: posterId, profile_id: broughtBy });
+  if (!broughtBy || broughtBy === friendId) return;
+  if (!(await hasPhoto(admin, friendId))) return;
+  const { error } = await admin.from("elite_squad_counts").insert({ teammate: friendId, profile_id: broughtBy });
   if (error) return; // already counted (the key), or the table is not there yet
   await grantPasses(admin, broughtBy);
-  await tellRoundStarted(admin, broughtBy, posterId).catch(() => undefined);
+  await tellRoundStarted(admin, broughtBy, friendId).catch(() => undefined);
+}
+
+async function hasPhoto(admin: SupabaseClient, profileId: string): Promise<boolean> {
+  const { data, error } = await admin.from("elite_profiles").select("avatar_path").eq("id", profileId).maybeSingle();
+  if (!error) return Boolean((data as { avatar_path: string | null } | null)?.avatar_path);
+  // before 081 the pointer lived on the free account's own row
+  const old = await admin.from("elite_trackers").select("avatar_path").eq("profile_id", profileId).maybeSingle();
+  return Boolean((old.data as { avatar_path: string | null } | null)?.avatar_path);
 }
 
 // This friend opened a new round: the player who brought them is told
-// their 5 days started, and when they end (Dec 1 2026). Runs only for the
-// write that counted the friend, which happens once, ever, so the push is
-// sent once per round. Dropped at night like every free-app push.
+// their 24 hours started, and when they end. Runs only for the write that
+// counted the friend, which happens once, ever, so the push is sent once
+// per round. Dropped at night like every free-app push.
 async function tellRoundStarted(admin: SupabaseClient, profileId: string, friendId: string): Promise<void> {
   if (isQuietTime(nyClock(new Date()))) return;
   const counts = await countsOf(admin, profileId);
   const rounds = roundsOf(counts, (id) => ({ id, name: "" }));
   const last = rounds[rounds.length - 1];
   if (!last || last.earned || last.people.length !== 1 || last.people[0].id !== friendId) return;
-  if (monthsEarned(rounds) >= PASS_MAX) return;
   const prize = await prizeFor(admin, profileId).catch((): SquadPrize => "month");
   if (prize === "none") return;
   const { data } = await admin.from("elite_profiles").select("full_name").eq("id", friendId).maybeSingle();
@@ -111,7 +121,14 @@ async function tellRoundStarted(admin: SupabaseClient, profileId: string, friend
   const endsAt = new Date(last.end).toISOString();
   await notifyProfile(
     profileId,
-    squadStartNotice({ first, endsWords: fmtWhen(endsAt), paying: prize === "next_month_free", roundStart: new Date(last.start).toISOString() })
+    squadStartNotice({
+      first,
+      endsWords: fmtWhen(endsAt),
+      paying: prize === "next_month_free",
+      roundStart: new Date(last.start).toISOString(),
+      need: last.need,
+      months: last.months,
+    })
   );
 }
 
@@ -126,9 +143,10 @@ const roundsOf = (counts: { teammate: string; counted_at: string }[], person: (i
   squadRounds(counts.map((c): SquadCount => ({ person: person(c.teammate), at: c.counted_at })));
 
 async function grantPasses(admin: SupabaseClient, profileId: string): Promise<void> {
-  // five friends who counted inside one 5-day round is a month; a round that
-  // ran out short earns nothing (Coach Yinka Dec 1 2026: a firm deadline)
-  const earned = monthsEarned(roundsOf(await countsOf(admin, profileId), (id) => ({ id, name: "" })));
+  // a level reached inside its 24 hours earns its months; a round that ran
+  // out short earns nothing (a firm deadline)
+  const rounds = roundsOf(await countsOf(admin, profileId), (id) => ({ id, name: "" }));
+  const earned = monthsEarned(rounds);
   const held = new Set((await passesOf(admin, profileId)).map((p) => p.number));
   let fresh = 0;
   for (let n = 1; n <= earned; n++) {
@@ -136,8 +154,9 @@ async function grantPasses(admin: SupabaseClient, profileId: string): Promise<vo
     const { error } = await admin.from("elite_pro_passes").insert({ profile_id: profileId, number: n, days: PASS_DAYS });
     if (!error) fresh++;
   }
-  // told once: only the insert that made the month sends
-  if (fresh > 0) await notifyProfile(profileId, squadPassNotice({ number: earned }));
+  // told once: only the insert that made the months sends
+  const won = [...rounds].reverse().find((r) => r.earned);
+  if (fresh > 0 && won) await notifyProfile(profileId, squadPassNotice({ number: earned, months: won.months, need: won.need }));
 }
 
 // What the invite card shows a free player.
@@ -170,6 +189,7 @@ export async function squadFor(profileId: string): Promise<Squad> {
   return buildSquad({
     trained: standing.kind === "open" ? standing.people : [],
     joined: joinedIds.map(person),
+    level: currentLevel(rounds),
     endsAt: standing.kind === "open" ? standing.endsAt : null,
     endsWords: standing.kind === "open" ? fmtWhen(standing.endsAt) : null,
     missed: standing.kind === "missed" ? standing.got : null,
@@ -358,28 +378,25 @@ export async function endDuePasses(): Promise<{ ended: number }> {
   return { ended };
 }
 
-// THE 5-DAY REMINDERS, from the hourly job (Coach Yinka Dec 1 2026: "yes
-// add those notifications"). A player whose 5 days are running and who is
-// still short of five hears at most two pushes per round: once a day or
-// less is left, and once 3 hours or less are left (squadReminderStage).
-// Each is CLAIMED first in elite_squad_reminders (097), one row per player,
-// round and stage, so a second run, a retry or two instances send nothing.
-// Nothing between 9:30 PM and 7:00 AM New York: a reminder due then waits
-// for the next run in the day, or is not sent at all if the 5 days end
-// first. A player with nothing to win (lifetime access) hears nothing.
-// Until 097 is applied the claim is refused and nothing is sent.
+// THE ONE REMINDER, from the hourly job (Dec 5 2026, 24-hour rounds). A
+// player whose 24 hours are running and who is still short hears one push
+// once 3 hours or less are left (squadReminderStage). With the push when the
+// clock starts that is two a round at most, never more. It is CLAIMED first
+// in elite_squad_reminders (097), one row per player, round and stage, so a
+// second run, a retry or two instances send nothing. Nothing between 9:30
+// PM and 7:00 AM New York: a reminder due then is not sent at all. A player
+// with nothing to win (lifetime access) hears nothing.
 export async function remindSquadRounds(at: Date = new Date()): Promise<{ sent: number }> {
   const admin = createServiceClient();
   if (!admin) return { sent: 0 };
   if (isQuietTime(nyClock(at))) return { sent: 0 };
   const now = at.getTime();
-  const since = new Date(now - SQUAD_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const since = new Date(now - SQUAD_HOURS * 60 * 60 * 1000).toISOString();
   const { data } = await admin.from("elite_squad_counts").select("profile_id").gte("counted_at", since);
   const ids = [...new Set(((data as { profile_id: string }[] | null) ?? []).map((r) => r.profile_id))];
   let sent = 0;
   for (const profileId of ids) {
     const rounds = roundsOf(await countsOf(admin, profileId), (id) => ({ id, name: "" }));
-    if (monthsEarned(rounds) >= PASS_MAX) continue;
     const standing = squadStanding(rounds, now);
     if (standing.kind !== "open") continue;
     const stage = squadReminderStage(standing.endsAt, now);
@@ -387,13 +404,14 @@ export async function remindSquadRounds(at: Date = new Date()): Promise<{ sent: 
     if (!stage || !clock) continue;
     const prize = await prizeFor(admin, profileId).catch((): SquadPrize => "month");
     if (prize === "none") continue;
-    const roundStart = new Date(rounds[rounds.length - 1].start).toISOString();
+    const round = rounds[rounds.length - 1];
+    const roundStart = new Date(round.start).toISOString();
     const claim = await admin.from("elite_squad_reminders").insert({ profile_id: profileId, round_start: roundStart, stage });
     if (claim.error) continue; // already sent, or 097 is not applied yet
     const got = standing.people.length;
     const result = await notifyProfile(
       profileId,
-      squadClockNotice({ clock, got, need: TEAMMATES_PER_PASS - got, paying: prize === "next_month_free", roundStart, stage })
+      squadClockNotice({ clock, got, need: round.need, months: round.months, paying: prize === "next_month_free", roundStart, stage })
     ).catch(() => null);
     if (result && result.pushed > 0) sent++;
   }

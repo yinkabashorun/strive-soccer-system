@@ -62,7 +62,7 @@ import {
   type Audience,
   labelOf,
   initialsOf,
-  mayViewProfile,
+  profileView,
   newReferralCode,
   shortName,
   timeSince,
@@ -92,11 +92,12 @@ import {
   setUpDone,
   CLUB_REQUESTS_PENDING_MAX,
   nextCaptain,
-  PROPS_FACES,
+  PROPS_LIST_MAX,
   type PropsGiver,
 } from "./tracker";
 import { TYPED, countsOnBoards, type Proof } from "./training-clock";
-import { clubOwnPhotosFor, clubPhotosForCoach, endClubPhoto } from "./club-photo-server";
+import { discoverableAmong } from "./discovery-read";
+import { clubInvitePhoto, clubOwnPhotosFor, clubPhotosForCoach, endClubPhoto } from "./club-photo-server";
 import {
   demoBlocked,
   DEMO_CLUB_ASK,
@@ -384,15 +385,39 @@ export async function friendsWeekFor(viewer: Viewer, today: string): Promise<Boa
   const ids = await friendIdsOf(admin, viewer.profile.id);
   if (ids.length === 0) return [];
 
-  const { monday, sunday } = weekOf(today);
+  const [names, minutes] = await Promise.all([fullNamesOf(admin, ids), boardMinutesOf(admin, ids, today)]);
+  const [starred, photos] = await Promise.all([starredAmong(admin, ids), avatarsOf(admin, ids)]);
+  return ids.map((id) => ({
+    id,
+    name: shortName(names.get(id) ?? ""),
+    minutes: minutes.get(id) ?? 0,
+    starred: starred.has(id),
+    photo: photos.get(id) ?? null,
+  }));
+}
+
+// The full names of these accounts, as stored (never sent to a phone as
+// they are: shortName cuts them to the first name and last initial).
+export async function fullNamesOf(admin: Admin, ids: readonly string[]): Promise<Map<string, string>> {
   const names = new Map<string, string>();
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data: profiles } = await admin.from("elite_profiles").select("id, full_name").in("id", ids.slice(i, i + 200));
+    for (const p of profiles ?? []) names.set(p.id as string, (p.full_name as string) ?? "");
+  }
+  return names;
+}
+
+// THE BOARD'S MINUTES: each of these accounts' TIMED TRAINING in the week
+// of `today` (Monday to Sunday, New York), the sum every board adds up
+// (tracker.ts onBoards: gym never counts, typed time counts on the
+// player's own week only). A couple of hundred ids at a time (an id list
+// rides in the address), and each list a page at a time (1,000 rows a
+// request). An account with nothing timed is simply not in the map.
+export async function boardMinutesOf(admin: Admin, ids: readonly string[], today: string): Promise<Map<string, number>> {
+  const { monday, sunday } = weekOf(today);
   const minutes = new Map<string, number>();
-  // A couple of hundred ids at a time (an id list rides in the address),
-  // and each list of entries a page at a time (1,000 rows a request).
   for (let i = 0; i < ids.length; i += 200) {
     const some = ids.slice(i, i + 200);
-    const { data: profiles } = await admin.from("elite_profiles").select("id, full_name").in("id", some);
-    for (const p of profiles ?? []) names.set(p.id as string, (p.full_name as string) ?? "");
     for (let from = 0; ; from += 1000) {
       const { data } = await admin
         .from("elite_training_logs")
@@ -409,14 +434,7 @@ export async function friendsWeekFor(viewer: Viewer, today: string): Promise<Boa
       if (rows.length < 1000) break;
     }
   }
-  const [starred, photos] = await Promise.all([starredAmong(admin, ids), avatarsOf(admin, ids)]);
-  return ids.map((id) => ({
-    id,
-    name: shortName(names.get(id) ?? ""),
-    minutes: minutes.get(id) ?? 0,
-    starred: starred.has(id),
-    photo: photos.get(id) ?? null,
-  }));
+  return minutes;
 }
 
 // The Monday moment (week-recap.ts): last week's numbers for the card at
@@ -1032,8 +1050,8 @@ export async function feedFor(viewer: Viewer, today: string): Promise<FeedView> 
         propped: props.get(c.id)?.mine ?? false,
         propsBy: (props.get(c.id)?.by ?? [])
           .filter((x) => x !== me.id && (friendIds.has(x) || mates.ids.has(x)))
-          .slice(0, PROPS_FACES)
-          .map((x) => ({ id: x, first: firstNameOf(names.get(x) ?? "A teammate"), photo: photos.get(x) ?? null })),
+          .slice(0, PROPS_LIST_MAX)
+          .map((x) => ({ id: x, first: firstNameOf(names.get(x) ?? "A teammate"), name: names.get(x) ?? "A teammate", photo: photos.get(x) ?? null })),
         together: withFor(c.id),
         starred: starred.has(c.ownerId),
         photo: photos.get(c.ownerId) ?? null,
@@ -1684,9 +1702,11 @@ export async function clubPageFor(viewer: Viewer, clubId: string, today: string)
   return { club, startedBy, place: ranked ? ranked.place : null, total, perPlayer, weekTotal, heroUrl };
 }
 
-// A player's profile: only for that player, their friends, and coaches,
-// and never across a block. Anyone else gets nothing back at all. The
-// grid holds only the posts the viewer may see (the feed's rules).
+// A player's profile (tracker.ts profileView): the whole of it for that
+// player, their friends, their clubmates and coaches; the public card, with
+// no posts, for any other player while the owner is findable (101, Dec 7
+// 2026); nothing across a block or for a player who switched discovery off.
+// The grid holds only the posts the viewer may see (the feed's rules).
 export async function profileFor(viewer: Viewer, targetId: string, today: string): Promise<Profile | null> {
   const meId = viewer.profile.id;
   const staff = viewer.role !== "player";
@@ -1743,6 +1763,7 @@ export async function profileFor(viewer: Viewer, targetId: string, today: string
       levelName: labelOf(LEVELS, you ? tracker?.level : extra.level) || null,
       playingFor: you ? tracker?.playing_for ?? null : extra.playingFor,
       starred: !you && extra.starred,
+      view: "full",
     };
   }
 
@@ -1754,24 +1775,30 @@ export async function profileFor(viewer: Viewer, targetId: string, today: string
   const friendIds = new Set(friendIdList);
   const clubmateIds = mates?.ids ?? new Set<string>();
   const blocks = you || staff ? [] : await blocksBetween(admin, meId, targetId);
-  if (!mayViewProfile({ viewerId: meId, staff, targetId, friendIds: you ? new Set() : friendIds, clubmateIds, blocks })) return null;
+  const discoverable = you || staff ? false : (await discoverableAmong(admin, [targetId])).ids.has(targetId);
+  const view = profileView({ viewerId: meId, staff, targetId, friendIds: you ? new Set() : friendIds, clubmateIds, blocks, discoverable });
+  if (!view) return null;
   const tracker = await getTracker(targetId);
   if (!tracker) return null;
+  // the public card: no training photo and no post is ever read for it
+  const card = view === "public";
 
   const [names, clubIds, logs, photos, theirs, mineToday, reported, usernames] = await Promise.all([
     namesOf(admin, [targetId]),
     clubIdsOf(admin, targetId),
     auraLogsOf(admin, targetId),
     avatarsOf(admin, [targetId]),
-    admin
-      .from("elite_training_logs")
-      .select(POST_COLUMNS)
-      .eq("profile_id", targetId)
-      .not("photo_path", "is", null)
-      .is("removed_at", null)
-      .order("created_at", { ascending: false })
-      .limit(GRID_FETCH),
-    admin.from("elite_training_logs").select(POST_COLUMNS).eq("profile_id", meId).eq("trained_on", today),
+    card
+      ? Promise.resolve({ data: [] as PostRow[] })
+      : admin
+          .from("elite_training_logs")
+          .select(POST_COLUMNS)
+          .eq("profile_id", targetId)
+          .not("photo_path", "is", null)
+          .is("removed_at", null)
+          .order("created_at", { ascending: false })
+          .limit(GRID_FETCH),
+    card ? Promise.resolve({ data: [] as PostRow[] }) : admin.from("elite_training_logs").select(POST_COLUMNS).eq("profile_id", meId).eq("trained_on", today),
     reportedBy(admin, meId),
     usernamesOf(admin, [targetId]),
   ]);
@@ -1812,11 +1839,14 @@ export async function profileFor(viewer: Viewer, targetId: string, today: string
       const photoUrl = urls.get(photoPath);
       return photoUrl ? [{ ...g, photoUrl }] : [];
     }),
-    week: logs
-      .filter((l) => l.trained_on >= monday)
-      .map((l) => ({ day: l.trained_on, minutes: l.minutes, kind: l.kind }))
-      .sort((x, y) => y.day.localeCompare(x.day)),
-    propsPost,
+    week: card
+      ? []
+      : logs
+          .filter((l) => l.trained_on >= monday)
+          .map((l) => ({ day: l.trained_on, minutes: l.minutes, kind: l.kind }))
+          .sort((x, y) => y.day.localeCompare(x.day)),
+    propsPost: card ? null : propsPost,
+    view,
     aura: auraLevel(auraPoints(logs, tracker.target_minutes ?? 0)),
     levelName: labelOf(LEVELS, tracker.level) || null,
     playingFor: tracker.playing_for,
@@ -1827,34 +1857,46 @@ export async function profileFor(viewer: Viewer, targetId: string, today: string
 
 // How many of a player's newest posts a profile reads before the rules
 // decide which the viewer may see.
-const GRID_FETCH = 60;
+const GRID_FETCH = 120;
 
 // What a signed-out visitor sees on an invite link: who sent it, by first
 // name and initials. Never a photo of them or of their training: a
 // visitor is nobody's friend yet, and photos go to friends only.
 export type InviteLanding =
-  | { kind: "friend"; first: string; initials: string }
-  | { kind: "club"; name: string; letters: string; clubId: string };
+  | { kind: "friend"; first: string; initials: string; photo: string | null }
+  | { kind: "club"; name: string; letters: string; clubId: string; photo: string | null; players: number };
 
 export async function inviteLandingFor(ref: string | null, club: string | null): Promise<InviteLanding | null> {
   if (!isSupabaseConfigured()) {
-    if (club === DEMO_CLUB_ASK.code) return { kind: "club", name: "Saturday Pickup", letters: "SP", clubId: "demo-club-3" };
-    if (ref) return { kind: "friend", first: "Gary", initials: "GG" };
-    if (club) return { kind: "club", name: "Strive Elite 5v5: Team 7", letters: "T7", clubId: "demo-club-1" };
+    if (club === DEMO_CLUB_ASK.code) return { kind: "club", name: "Saturday Pickup", letters: "SP", clubId: "demo-club-3", photo: null, players: 2 };
+    if (ref) return { kind: "friend", first: "Gary", initials: "GG", photo: null };
+    if (club) return { kind: "club", name: "Strive Elite 5v5: Team 7", letters: "T7", clubId: "demo-club-1", photo: null, players: 7 };
     return null;
   }
   const admin = createServiceClient();
   if (!admin) return null;
   if (club) {
     const row = await clubByCode(admin, club);
-    if (row && !row.archived_at) return { kind: "club", name: row.name, letters: crestOf(row).letters, clubId: row.id };
+    // the club's own photo carries on its invite (Dec 5 2026, his word)
+    if (row && !row.archived_at) {
+      const [photo, players] = await Promise.all([
+        clubInvitePhoto(admin, row.id).catch(() => null),
+        admin
+          .from("elite_tracker_club_members")
+          .select("profile_id", { count: "exact", head: true })
+          .eq("club_id", row.id)
+          .then(({ count }) => count ?? 0, () => 0),
+      ]);
+      return { kind: "club", name: row.name, letters: crestOf(row).letters, clubId: row.id, photo, players };
+    }
   }
   if (ref) {
     const { data } = await admin.from("elite_trackers").select("profile_id").eq("referral_code", ref).maybeSingle();
     const id = (data as { profile_id: string } | null)?.profile_id;
     if (id) {
       const name = (await namesOf(admin, [id])).get(id) ?? "";
-      if (name) return { kind: "friend", first: firstNameOf(name), initials: initialsOf(name) };
+      // the player's own profile photo carries on the link they send (Dec 5 2026)
+      if (name) return { kind: "friend", first: firstNameOf(name), initials: initialsOf(name), photo: (await avatarUrlsOf(admin, [id]).catch(() => new Map<string, string>())).get(id) ?? null };
     }
   }
   return null;

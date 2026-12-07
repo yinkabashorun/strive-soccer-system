@@ -95,6 +95,20 @@ appId: com.strivesoccer.elite
 - takeScreenshot: t83-player-from-board
 - tapOn: "Back"
 
+# The public board (Dec 7 2026): "Friends · Everyone" over the board.
+- scrollUntilVisible:
+    element: "Everyone board"
+    direction: UP
+    timeout: 20000
+- tapOn: "Everyone board"
+- extendedWaitUntil:
+    visible: "Top players this week"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: t83b-public-board
+- tapOn: "Friends board"
+
 # A block can be taken back in Settings.
 - tapOn: "You"
 - scrollUntilVisible:

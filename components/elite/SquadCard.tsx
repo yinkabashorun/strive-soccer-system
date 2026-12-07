@@ -16,7 +16,7 @@ export function SquadCard({ squad, inviteLink }: { squad: Squad; inviteLink: str
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
-  // the 5 days of a running round, counting down live (Dec 1 2026)
+  // the 24 hours of a running round, counting down live (Dec 5 2026)
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     setNow(Date.now());
@@ -54,7 +54,18 @@ export function SquadCard({ squad, inviteLink }: { squad: Squad; inviteLink: str
       ) : null}
       <p className="mt-2 text-[14px] leading-relaxed text-white/65">{squad.body}</p>
 
-      {squad.ready === 0 && squad.canEarnMore ? (
+      {squad.ready === 0 && squad.canEarnMore && squad.need && squad.need > squad.slots.length ? (
+        <>
+          {/* a level bigger than five places: one bar, the count beside it */}
+          <div className="mt-4 flex items-center gap-3" aria-label={`${squad.got ?? 0} of ${squad.need} friends joined`}>
+            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10">
+              <div className="h-full rounded-full bg-[#c8a858]" style={{ width: `${Math.min(100, Math.round(((squad.got ?? 0) / squad.need) * 100))}%` }} />
+            </div>
+            <span className="text-[14px] font-semibold text-[#c8a858]">{`${squad.got ?? 0} of ${squad.need}`}</span>
+          </div>
+          {squad.waiting ? <p className="mt-3 text-[13px] leading-relaxed text-white/60">{squad.waiting}</p> : null}
+        </>
+      ) : squad.ready === 0 && squad.canEarnMore ? (
         <>
           <ul className="mt-4 grid grid-cols-5 gap-1.5">
             {squad.slots.map((s, i) => (

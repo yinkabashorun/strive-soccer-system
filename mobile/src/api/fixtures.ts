@@ -42,8 +42,12 @@ import { shareText } from "@shared/share-link";
 import { DOOR_NO_MATCH, doorCodeFrom, friendShareText } from "@shared/free-door";
 import { clubRequestSentLine } from "@shared/tracker";
 import type { AppDoorAnswer, AppEmailAnswer } from "@shared/app-contract";
+import type { ProManage } from "@shared/pro-manage";
+import type { RawContact } from "@shared/contact-invite";
 import { CONFIRM_COPY, cleanCode, cleanEmail } from "@shared/email-confirm";
 import { clubAskLine, friendRequestLine, requestSentLine } from "@shared/tracker";
+import { personMatches } from "@shared/people-search";
+import { SEARCH_MIN_CHARS, publicBoard, type Relation } from "@shared/discovery";
 
 import { INVITE_NOT_ONE, inviteFromParams, type AppInvite } from "@shared/friend-link";
 
@@ -730,6 +734,19 @@ const FRIENDS = [
 // 2026): Kai trains with Marcus at Renegados FC, so his posts are in the
 // Clubs feed, and he is never found by the search for friends.
 const KAI = { id: "f-kai", name: "Kai M.", first: "Kai", initials: "KM", photo: m("/drills/posters/plyo-broad-jumps.jpg") } as const;
+// FIND ANYONE (Dec 7 2026): two findable players Marcus is neither friends
+// nor clubmates with. Search finds them, the public board ranks them, and
+// their profile opens as the public card (no photos) with Add friend.
+const STRANGERS = [
+  { id: "s-luca", name: "Luca P.", first: "Luca", initials: "LP", username: "luca.p", photo: m("/drills/posters/speed-zigzag-sprint.jpg"), minutes: 340, all: 2210, level: "Elite", playingFor: "Loudoun 2009" },
+  { id: "s-ayo", name: "Ayo K.", first: "Ayo", initials: "AK", username: "ayo.k10", photo: m("/drills/posters/wall-pass-touch-stepover.jpg"), minutes: 255, all: 1480, level: "Competitive", playingFor: null },
+] as const;
+// friend requests Marcus sent from search or a profile in this example
+const requested = new Set<string>();
+function relationIn(id: string): Relation {
+  if (FRIENDS.some((f) => f.id === id)) return "friends";
+  return requested.has(id) ? "requested" : "add";
+}
 // Marcus's clubs in his own order: Renegados FC first (fixtures-clubs.ts)
 const FIRST_CLUB = "Renegados FC";
 
@@ -741,6 +758,36 @@ function fixtureFriends(): AppFriends {
     friends: FRIENDS.map((f) => ({ id: f.id, name: f.name, initials: f.initials, username: `${f.first.toLowerCase()}.${f.name.slice(-2, -1).toLowerCase()}`, photo: f.photo })),
   };
 }
+// FIND ANYONE: friends first, then the findable players (lib/elite/discovery.ts)
+function fixtureSearch(raw: string): import("@shared/app-contract").AppSearch {
+  const l = now();
+  const people = [
+    ...(l.alone ? [] : FRIENDS.map((f) => ({ id: f.id, name: f.name, initials: f.initials, username: `${f.first.toLowerCase()}.${f.name.slice(-2, -1).toLowerCase()}`, photo: f.photo as string | null, weekMinutes: f.minutes }))),
+    { id: KAI.id, name: KAI.name, initials: KAI.initials, username: "kai.m", photo: KAI.photo as string | null, weekMinutes: 85 },
+    ...STRANGERS.map((x) => ({ id: x.id, name: x.name, initials: x.initials, username: x.username as string | null, photo: x.photo as string | null, weekMinutes: x.minutes })),
+  ];
+  const q = raw.trim();
+  if (q.replace(/^@/, "").length < SEARCH_MIN_CHARS) return { results: [], everyone: true };
+  return {
+    everyone: true,
+    results: people
+      .filter((p) => personMatches(p, q))
+      .map((p) => ({ ...p, relation: relationIn(p.id) }))
+      .sort((a, b) => Number(b.relation === "friends") - Number(a.relation === "friends") || a.name.localeCompare(b.name)),
+  };
+}
+// THE PUBLIC BOARD: Marcus, his friends and the findable players this week
+function fixturePublicBoard(): import("@shared/app-contract").AppPublicBoard {
+  const l = now();
+  const entries = [
+    { id: "me", name: "Marcus B.", minutes: MY_WEEK_MINUTES + (l.posted ? POST_MINUTES : 0), photo: ME_PHOTO as string | null, starred: false },
+    ...(l.alone ? [] : FRIENDS.map((f) => ({ id: f.id, name: f.name, minutes: f.minutes, photo: f.photo as string | null, starred: f.id === FRIENDS[0].id }))),
+    { id: KAI.id, name: KAI.name, minutes: 85, photo: KAI.photo as string | null, starred: false },
+    ...STRANGERS.map((x) => ({ id: x.id, name: x.name, minutes: x.minutes, photo: x.photo as string | null, starred: false })),
+  ].map((e) => ({ ...e, discoverable: true, role: "player", freeApp: true }));
+  return { available: true, board: publicBoard(entries, "me", []), hidden: false };
+}
+let discoverable = true;
 const MY_WEEK_MINUTES = 120;
 const POST_MINUTES = 45;
 const TARGET = 240;
@@ -784,8 +831,8 @@ function fixtureFeed(): AppFreeFeed {
     propped: false,
     // the friends who gave props: the other example friends, newest first
     propsBy: FRIENDS.filter((x) => x.id !== f.id)
-      .slice(0, Math.min(props, 2))
-      .map((x) => ({ id: x.id, first: x.first, photo: x.photo })),
+      .slice(0, props)
+      .map((x) => ({ id: x.id, first: x.first, name: x.name, photo: x.photo })),
     together: null,
     starred: false,
     photo: f.photo,
@@ -867,10 +914,10 @@ function fixtureFeed(): AppFreeFeed {
     inviteText: INVITE_TEXT,
     // the first-days list: posted and on a club, friends and props still open
     firstDays: firstDays({ joinedAt: new Date(Date.now() - 2 * 86_400_000).toISOString(), posted: true, friends: 1, clubs: 1, gaveProps: false }, Date.now()),
-    // bring your squad: one friend trained 2 days 20 hours ago, so the
-    // 5 days have 2 days 4 hours left; one joined and has not posted
+    // bring your squad: one friend joined with a photo 17 hours ago, so the
+    // 24 hours have 7 hours left; one joined and has not added a photo
     squad: (() => {
-      const endsAt = new Date(Date.now() + (2 * 24 + 4) * 3_600_000 + 60_000).toISOString();
+      const endsAt = new Date(Date.now() + 7 * 3_600_000 + 60_000).toISOString();
       return buildSquad({
         trained: [{ id: "t1", name: "Diego R." }],
         joined: [{ id: "t2", name: "Kai M." }],
@@ -999,6 +1046,31 @@ function fixtureProfile(id: string): AppProfile {
       propsPost: null,
     };
   }
+  // a findable player Marcus is not friends with: the public card
+  const stranger = STRANGERS.find((x) => x.id === id);
+  if (stranger) {
+    return {
+      id: stranger.id,
+      name: stranger.name,
+      first: stranger.first,
+      initials: stranger.initials,
+      photo: stranger.photo,
+      username: stranger.username,
+      starred: false,
+      you: false,
+      friend: false,
+      level: stranger.level,
+      playingFor: stranger.playingFor,
+      aura: { level: 6, label: auraLabel(6), progress: 0.4, next: null },
+      weekMinutes: stranger.minutes,
+      allMinutes: stranger.all,
+      clubs: [{ id: "c-loudoun", name: "Loudoun Legends", mine: false }],
+      posts: [],
+      propsPost: null,
+      view: "public",
+      relation: relationIn(stranger.id),
+    };
+  }
   const f = FRIENDS.find((x) => x.id === id) ?? FRIENDS[0];
   const lead = f.id === FRIENDS[0].id;
   return {
@@ -1026,6 +1098,8 @@ function fixtureProfile(id: string): AppProfile {
       { id: `p-${f.first.toLowerCase()}-w`, day: "2026-11-19", at: "2026-11-19T21:00:00Z", minutes: 60, kind: "training" as const, photoUrl: still("l-turn-roll-touch") },
     ],
     propsPost: { id: `p-${f.first.toLowerCase()}-y`, propped: false },
+    view: "full",
+    relation: "friends",
   };
 }
 // One player Marcus blocked, until the block is taken back in Settings.
@@ -1147,6 +1221,21 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
   // SEARCH YOUR FRIENDS (app/search.tsx): Marcus's three friends, and
   // nobody else (Kai is a clubmate, not a friend, so he is never found)
   if (at === "friends") return fixtureFriends();
+  // FIND ANYONE (Dec 7 2026): the search, the public board, the switch, and
+  // Add from search or a profile
+  if (at.startsWith("search?")) return fixtureSearch(new URLSearchParams(at.slice("search?".length)).get("q") ?? "");
+  if (at === "board") return fixturePublicBoard();
+  if (at === "discovery") {
+    if (method === "POST") discoverable = (body as { on?: boolean } | undefined)?.on === true;
+    return { available: true, on: discoverable };
+  }
+  if (at === "friend/request") {
+    const id = (body as { id?: string } | undefined)?.id ?? "";
+    const who = STRANGERS.find((x) => x.id === id) ?? (id === KAI.id ? KAI : null);
+    if (!who) return { ok: false, error: "That player is not there any more." };
+    requested.add(id);
+    return { ok: true, relation: "requested", line: requestSentLine(who.name) };
+  }
   // AN INVITE LINK, before anything is sent (app/friend/link.tsx): who it
   // is from. A club's link is the example club; anything else a teammate.
   if (at.startsWith("code?")) {
@@ -1339,7 +1428,33 @@ function fixtureAffiliateCode(body: unknown): unknown {
   return { ok: true, affiliate: FIXTURE_AFFILIATE };
 }
 
+// Invite from contacts: an example phone's contacts (made-up names), read
+// only in the example build; a real phone reads its own and sends none.
+export function fixtureContacts(): RawContact[] {
+  return [
+    { id: "c1", name: "Diego Ramos", phoneNumbers: [{ number: "(571) 555-0142", label: "mobile" }] },
+    { id: "c2", name: "Kai Thompson", phoneNumbers: [{ number: "703-555-0188", label: "iPhone" }] },
+    { id: "c3", name: "Nico Alvarez", phoneNumbers: [{ number: "+1 571 555 0107", label: "home" }] },
+    { id: "c4", name: "Mom", phoneNumbers: [{ number: "571.555.0110", label: "mobile" }] },
+    { id: "c5", name: "Jalen Reed", phoneNumbers: [{ number: "(202) 555-0163", label: "mobile" }] },
+    { id: "c6", firstName: "Andre", lastName: "Silva", phoneNumbers: [{ number: "240-555-0129", label: "mobile" }] },
+    { id: "c7", name: "Pizza place", phoneNumbers: [] },
+  ];
+}
+
+// Manage Strive Pro: a card payment running, then cancelled, then kept
+// again, held for the run so the screen shows each state.
+let fixtureProState: ProManage["state"] = "on";
+function fixtureProManage(method: string, body: unknown): unknown {
+  const what = (body as { do?: string } | null)?.do;
+  if (method === "POST" && what === "cancel") fixtureProState = "ending";
+  if (method === "POST" && what === "resume") fixtureProState = "on";
+  const manage: ProManage = { state: fixtureProState, date: "2027-01-03T17:00:00.000Z", price: "$29 a month" };
+  return method === "POST" ? { ok: true, manage } : { manage };
+}
+
 export function fixtureResponse(path: string, method: string, body?: unknown): unknown {
+  if (path.startsWith("/api/app/pro")) return fixtureProManage(method, body);
   if (path.startsWith("/api/app/affiliate")) return fixtureAffiliateCode(body);
   // "update": the server says this build is too old (the example build is
   // build 1), so the run can picture the update screen. Any other example

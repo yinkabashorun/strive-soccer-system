@@ -17,7 +17,7 @@ import { isStep, nextStepId, quizStepIds, stepPosition } from "@/quiz-steps";
 import { JOIN_STEPS, isJoinStep } from "@/join-draft";
 import { FREE_STEPS } from "@shared/free-intake";
 import { UPGRADE_CARD_PLACES, trainCover } from "@shared/upgrade-card";
-import { CLUBS_TOUR, clubsTourDue, TOUR_CLUB, TOUR_MATCHUP, TOUR_RIVAL, tourAheadLine, tourChampsNotice } from "@shared/clubs-tour";
+import { CLUBS_TOUR, clubsTourDue, TOUR_CLUB, TOUR_MATCHUP, TOUR_RIVAL, tourAheadLine, tourChampsNotice, tourMvp, clubMvpLine } from "@shared/clubs-tour";
 import { clubChampsNotice } from "@shared/notices";
 import { CLUB_CAP } from "@shared/tracker";
 import { clockFace, FREE_TOUR, TOUR_ACCEPTED, TOUR_BOARD, TOUR_FRIENDS, tourBoard, tourDue, tourPassed } from "@shared/free-tour";
@@ -647,7 +647,7 @@ describe("the first-run tour", () => {
 
 describe("the first look at Clubs", () => {
   it("is three cards: start your club, win the week, champs of the week", () => {
-    expect(CLUBS_TOUR.map((c) => c.key)).toEqual(["club", "matchup", "champs"]);
+    expect(CLUBS_TOUR.map((c) => c.key)).toEqual(["club", "matchup", "mvp", "champs"]);
     expect(CLUBS_TOUR[0].line).toContain(`Up to ${CLUB_CAP} players.`);
   });
 
@@ -663,6 +663,12 @@ describe("the first look at Clubs", () => {
     const real = clubChampsNotice({ club: TOUR_CLUB.name, clubId: TOUR_CLUB.id, other: TOUR_RIVAL.name, gap: TOUR_MATCHUP.youTo - TOUR_MATCHUP.themTo, weekMonday: "2026-11-30" });
     expect(tourChampsNotice()).toEqual({ title: real.title, body: real.body });
     expect(tourChampsNotice().title).toBe("RENEGADOS FC IS STRIVE CHAMPS OF THE WEEK");
+  });
+
+  it("names Coach Gary as the club's MVP of the week", () => {
+    expect(tourMvp()).toEqual({ title: "Gary is Renegados FC's MVP of the week", body: "6h 10m last week. Most in the club." });
+    expect(clubMvpLine({ first: "Kai", club: "Sunday Pickup", minutes: 45 }).body).toBe("45m last week. Most in the club.");
+    expect(clubMvpLine({ first: "Kai", club: "Sunday Pickup", minutes: 120 }).body).toBe("2h last week. Most in the club.");
   });
 
   it("shows once per account on this phone", () => {
@@ -1628,14 +1634,17 @@ describe("the two feeds and who sees a post", () => {
 describe("the quieter invite", () => {
   const open = buildSquad({ trained: [{ id: "a", name: "Diego R." }], joined: [], passes: [], runningUntil: null });
   it("with one or two friends the squad card is one row: how many teammates are left", () => {
-    expect(squadRow(open, 1)).toBe("Get 4 more friends in 5 days");
-    expect(squadRow(open, 2)).toBe("Get 4 more friends in 5 days");
-    const two = buildSquad({ trained: [{ id: "a", name: "Diego R." }, { id: "b", name: "Nico A." }], joined: [], passes: [], runningUntil: null });
-    expect(squadRow(two, 1)).toBe("Get 3 more friends in 5 days");
-    // a round is running: the deadline rides in the row (Dec 1 2026)
-    const now = new Date("2026-12-01T12:00:00Z").getTime();
-    const clocked = buildSquad({ trained: [{ id: "a", name: "Diego R." }], joined: [], passes: [], runningUntil: null, endsAt: "2026-12-03T16:00:00Z", endsWords: "x" });
-    expect(squadRow(clocked, 1, now)).toBe("Get 4 more friends · 2 days 4 hours left");
+    // no round running: the whole level is still to get
+    const idle = buildSquad({ trained: [], joined: [], passes: [], runningUntil: null });
+    expect(squadRow(idle, 1)).toBe("Get 5 more friends in 24 hours");
+    expect(squadRow(idle, 2)).toBe("Get 5 more friends in 24 hours");
+    // a round is running: what is left and the deadline ride in the row
+    const now = new Date("2026-12-05T12:00:00Z").getTime();
+    const two = buildSquad({ trained: [{ id: "a", name: "Diego R." }, { id: "b", name: "Nico A." }], joined: [], passes: [], runningUntil: null, endsAt: "2026-12-05T19:00:00Z", endsWords: "x" });
+    expect(squadRow(two, 1, now)).toBe("Get 3 more friends · 7 hours left");
+    // level 2: the row counts toward ten, not the five places on the card
+    const lv2 = buildSquad({ trained: [{ id: "a", name: "Diego R." }], joined: [], passes: [], runningUntil: null, level: { level: 2, need: 10, months: 2 }, endsAt: "2026-12-05T19:00:00Z", endsWords: "x" });
+    expect(squadRow(lv2, 1, now)).toBe("Get 9 more friends · 7 hours left");
     // no friends yet, or three or more: the full card, not the row
     expect(squadRow(open, 0)).toBeNull();
     expect(squadRow(open, 3)).toBeNull();
@@ -1663,5 +1672,28 @@ describe("front camera photos come out as you saw them", () => {
     expect(tookWithFrontCamera({})).toBe(false);
     expect(tookWithFrontCamera(null)).toBe(false);
     expect(tookWithFrontCamera(undefined)).toBe(false);
+  });
+});
+
+import { courseNameSize, drillTileSize, tourStage } from "@/layout-rules";
+
+describe("layout rules from build 20 (Dec 2 2026)", () => {
+  it("drill tiles are sized in points, three across", () => {
+    const t = drillTileSize(393);
+    expect(t.width).toBe(112);
+    expect(t.height).toBeGreaterThan(t.width);
+    expect(3 * t.width + 16).toBeLessThanOrEqual(393 - 40);
+  });
+  it("a long course name is set smaller so no word breaks", () => {
+    expect(courseNameSize("Dribbling Transformation")).toBe(14);
+    expect(courseNameSize("Keep It Up")).toBe(17);
+  });
+  it("the tour scene leaves room for the words above the buttons", () => {
+    const pager = 521;
+    const words = 125;
+    const stage = tourStage(pager, words);
+    expect(18 + stage + 28 + words).toBeLessThanOrEqual(pager);
+    expect(tourStage(300, 200)).toBe(180);
+    expect(tourStage(2000, 100)).toBe(360);
   });
 });

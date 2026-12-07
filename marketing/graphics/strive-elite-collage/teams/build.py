@@ -2,7 +2,8 @@
 python3 build.py teams.json  -> writes NN-slug.html beside it
 Render from the folder above: node render.mjs 2 out.png teams/NN-slug.html
 teams.json: num (file order only, never shown), name, captain, logo (path to a PNG, ideally transparent), size (name font px).
-The faded players behind the logo are fixed in logo-template.html: the same on every post."""
+players: up to two cutouts, each {src, style} (where it stands, e.g. left:-20px;bottom:330px;height:760px).
+Cutouts and team logos are gitignored (youth photos, other clubs' marks)."""
 import json, sys, re, html, random
 T = open('logo-template.html').read()
 for t in json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'teams.json')):
@@ -14,7 +15,8 @@ for t in json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'teams.json')):
         'NAME': html.escape(t['name'].upper()), 'NUM': f"{t['num']:02d}", 
         'TINT': '#8a6a24',
         'CAPTAIN': html.escape(t.get('captain', '')), 'LOGO': t.get('logo', 'logo-placeholder.svg'),
-        'SIZE': str(t.get('size', 120)), 'EMBERS': embers,
+        'SIZE': str(t.get('size', 120)),
+        'PLAYERS': ''.join(f'<img class="pl" src="{p["src"]}" style="{p.get("style", "")}">' for p in t.get('players', [])), 'EMBERS': embers,
     }.items():
         out = out.replace('{{' + k + '}}', v)
     open(f"{t['num']:02d}-{slug}.html", 'w').write(out)

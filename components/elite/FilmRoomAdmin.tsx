@@ -6,6 +6,7 @@ import { deleteFilmRoom, saveFilmRoom } from "@/lib/elite/film-room-actions";
 import { FILM_CLIPS_MAX, FILM_CLIPS_MIN, fmtWhen } from "@/lib/elite/film-room";
 import type { FilmRoomWithClips } from "@/lib/elite/film-room-data";
 import { cn } from "@/lib/utils";
+import { nyDayOf } from "@/lib/elite/time";
 
 const input =
   "w-full rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-bone placeholder:text-white/25 focus:border-accent/40 focus:outline-none";
@@ -128,7 +129,7 @@ function RoomCard({ room, past = false }: { room: FilmRoomWithClips; past?: bool
     setNote(null);
     start(async () => {
       const d = new Date(room.scheduled_at);
-      const day = d.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+      const day = nyDayOf(d);
       const time = d.toLocaleTimeString("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" });
       const res = await saveFilmRoom({ id: room.id, day, time, zoom_url: link, topic: room.topic });
       setNote(res.ok ? "Link saved." : res.error ?? "Couldn't save.");

@@ -27,6 +27,7 @@
 // reminders come back on their own.
 import { drillMinutes, isDone, type SessionGroup } from "./session-flow";
 import type { ReminderFacts } from "./notices";
+import { nyDayOf } from "./time";
 
 const NY = "America/New_York";
 
@@ -94,7 +95,7 @@ export function nyHourOf(iso: string): number | null {
 export function nyDateOf(iso: string): string | null {
   const t = new Date(iso);
   if (Number.isNaN(t.getTime())) return null;
-  return t.toLocaleDateString("en-CA", { timeZone: NY });
+  return nyDayOf(t);
 }
 
 // The median NY hour of the latest ten drills the member ticked off, or

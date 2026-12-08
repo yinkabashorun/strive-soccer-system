@@ -9,7 +9,9 @@
 import { createServiceClient } from "./supabase/server";
 import { clubByCode, inviteLandingFor, type Tracker } from "./tracker-server";
 import { clubInvitePhoto } from "./club-photo-server";
-import { clubAskLine, friendRequestLine } from "./tracker";
+import { friendRequestLine } from "./tracker";
+import { clubAskWords, clubEntryOf } from "./official-teams";
+import { teamEntryFor } from "./official-teams-server";
 import { ADD_OFFLINE } from "./friend-add";
 import { DOOR_OWN_CODE } from "./free-door";
 import { INVITE_NOT_ONE, type AppInvite, type AskedInvite } from "./friend-link";
@@ -29,7 +31,8 @@ export async function inviteFor(tracker: Tracker, asked: AskedInvite): Promise<A
     const club = await clubByCode(admin, asked.code);
     if (club && !club.archived_at) {
       const photo = await clubInvitePhoto(admin, club.id).catch(() => null);
-      return { ok: true, kind: "club", code: asked.code, id: club.id, name: club.name, body: clubAskLine(club.kind === "coach"), photo };
+      const words = clubAskWords((await teamEntryFor(club.id).catch(() => null)) ?? clubEntryOf(club.kind === "coach"), club.name);
+      return { ok: true, kind: "club", code: asked.code, id: club.id, name: club.name, body: words.line, button: words.button, photo };
     }
   }
   if (asked.kind !== "club") {

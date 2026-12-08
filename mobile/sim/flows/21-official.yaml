@@ -41,9 +41,8 @@ appId: com.strivesoccer.elite
 - takeScreenshot: t83-team-start-name
 - tapOn: "Team name"
 - inputText: "Cedar Run 11 Boys"
-- tapOn:
-    text: "Start a team"
-    index: 1
+# step 2 has one "Start a team" (its button; the heading is the team's name)
+- tapOn: "Start a team"
 - extendedWaitUntil:
     visible: "Your team is ready"
     timeout: 15000

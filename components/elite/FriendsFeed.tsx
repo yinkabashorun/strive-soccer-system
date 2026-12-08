@@ -17,6 +17,7 @@ import { usePostLauncher } from "./FreeShell";
 import { FriendAsk } from "./FriendAsk";
 import { FriendRequests } from "./FriendRequests";
 import { ClubAsk } from "./ClubAsk";
+import type { ClubEntry } from "@/lib/elite/official-teams";
 import { TeamRequests } from "./TeamRequests";
 import type { TeamAsks } from "@/lib/elite/club-teams-server";
 import { sendLink } from "./send-link";
@@ -49,7 +50,7 @@ export function FriendsFeed({
   week: { minutes: number; target: number; percent: number };
   me: { id: string; initials: string; photo: string | null };
   friendAsk: { code: string; name: string } | null;
-  clubAsk: { code: string; name: string; problem: string | null; byCoach?: boolean } | null;
+  clubAsk: { code: string; name: string; problem: string | null; byCoach?: boolean; entry?: ClubEntry } | null;
   requests?: FriendRequestView[];
   clubRequests?: ClubRequestView[];
   teamAsks?: TeamAsks;

@@ -519,6 +519,18 @@ export async function requestTeam(profileId: string, club: ClubRow): Promise<Clu
   return error ? "error" : "requested";
 }
 
+// Who lets a player onto a club before they tap: null for a crew (its
+// captain or the coaches, the caller knows which), otherwise the team's
+// own rule (teamJoinMode). One read of the team and its organization.
+export async function teamEntryFor(clubId: string): Promise<"team_instant" | "team_coach" | null> {
+  const admin = createServiceClient();
+  if (!admin) return null;
+  const team = await teamById(admin, clubId).catch(() => null);
+  if (!team) return null;
+  const org = await orgById(admin, team.org_id).catch(() => null);
+  return teamJoinMode(org ? { verified: Boolean(org.verified_at) } : null) === "instant" ? "team_instant" : "team_coach";
+}
+
 // The words after a team's code was typed: on the team now, or asked.
 export async function teamJoinLine(profileId: string, clubId: string, name: string): Promise<string | null> {
   const admin = createServiceClient();

@@ -115,11 +115,26 @@ export type Pairing = { pairs: [string, string][]; alone: string[] };
 // each club played last week. ANY CLUB PLAYS ANY CLUB, from anywhere (Coach
 // Yinka, Dec 1 2026: "remove the club teams countys, build it so any friend
 // group from anywhere can make a club"): there is no county to pair in.
-export function pairClubs(input: { clubs: { id: string }[]; monday: string; lastOpponent: ReadonlyMap<string, string> }): Pairing {
-  const all = pairList(weekOrder(input.clubs.map((c) => c.id), input.monday), input.lastOpponent);
-  const pairs = [...all.pairs];
-  if (all.forced) pairs.push(all.forced); // no other choice anywhere
-  return { pairs: sorted(pairs), alone: all.left };
+//
+// TEAMS PLAY TEAMS OF THEIR OWN CLUB (103, Dec 8 2026: teams on one club
+// code "compete for average training a week per player"). A club's `group`
+// is its organization for a team; a crew has none, and crews play crews.
+// A team that is the only one of its club this week has nobody to play.
+export function pairClubs(input: { clubs: { id: string; group?: string | null }[]; monday: string; lastOpponent: ReadonlyMap<string, string> }): Pairing {
+  const groups = new Map<string, string[]>();
+  for (const c of input.clubs) {
+    const key = c.group ?? "";
+    groups.set(key, [...(groups.get(key) ?? []), c.id]);
+  }
+  const pairs: [string, string][] = [];
+  const alone: string[] = [];
+  for (const key of [...groups.keys()].sort()) {
+    const all = pairList(weekOrder(groups.get(key)!, input.monday), input.lastOpponent);
+    pairs.push(...all.pairs);
+    if (all.forced) pairs.push(all.forced); // no other choice in this group
+    alone.push(...all.left);
+  }
+  return { pairs: sorted(pairs), alone: alone.sort() };
 }
 
 const sorted = (pairs: [string, string][]): [string, string][] =>

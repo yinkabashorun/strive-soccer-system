@@ -95,6 +95,7 @@ import {
   PROPS_LIST_MAX,
   type PropsGiver,
 } from "./tracker";
+import { clubEntryOf, type ClubEntry } from "./official-teams";
 import { TYPED, countsOnBoards, type Proof } from "./training-clock";
 import { discoverableAmong } from "./discovery-read";
 import { clubInvitePhoto, clubOwnPhotosFor, clubPhotosForCoach, endClubPhoto } from "./club-photo-server";
@@ -1528,7 +1529,7 @@ export async function answerClubRequest(input: {
 export async function clubAskFor(
   viewer: Viewer,
   code: string | null
-): Promise<{ code: string; name: string; problem: string | null; byCoach: boolean } | null> {
+): Promise<{ code: string; name: string; problem: string | null; byCoach: boolean; entry?: ClubEntry } | null> {
   if (!code) return null;
   if (viewer.demo) {
     const c = demoClubAsk(code);
@@ -1557,7 +1558,9 @@ export async function clubAskFor(
       .maybeSingle();
     if (pending) return null;
   }
-  return { code, name: club.name, problem: decision === "ok" ? null : CLUB_REFUSED[decision], byCoach: club.kind === "coach" };
+  const { teamEntryFor } = await import("./official-teams-server");
+  const squad = await teamEntryFor(club.id).catch(() => null);
+  return { code, name: club.name, problem: decision === "ok" ? null : CLUB_REFUSED[decision], byCoach: club.kind === "coach", entry: squad ?? clubEntryOf(club.kind === "coach") };
 }
 
 // This viewer's own clubs, with their rosters (first name and last

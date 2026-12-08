@@ -23,12 +23,19 @@
 import { APP_DOMAIN, APP_SCHEME } from "./app-identity";
 import { cleanReferralCode } from "./tracker";
 
-export type Invite = { code: string; kind: "friend" | "club" };
+// "team": a club's COACH LINK (103, /team?org=CODE), what a director
+// sends the club's coaches. It opens Start a team with the club code typed
+// in (mobile/app/club/team-start.tsx); it is never sent as a request.
+export type Invite = { code: string; kind: "friend" | "club" | "team" };
+
+// The screen a coach link opens.
+export const TEAM_START_ROUTE = "/club/team-start";
 
 // The screen an invite opens (mobile/app/friend/link.tsx).
 export const INVITE_ROUTE = "/friend/link";
 
 export function inviteRoute(invite: Invite): string {
+  if (invite.kind === "team") return `${TEAM_START_ROUTE}?org=${invite.code}`;
   return `${INVITE_ROUTE}?code=${invite.code}&kind=${invite.kind}`;
 }
 
@@ -67,7 +74,8 @@ export function inviteFromLink(raw: unknown): Invite | null {
   const q = noHash.indexOf("?");
   if (q === -1) return null;
   const path = noHash.slice(0, q).replace(/^\/+|\/+$/g, "");
-  if (path.toLowerCase() !== "join") return null;
+  const page = path.toLowerCase();
+  if (page !== "join" && page !== "team") return null;
   const pairs = noHash
     .slice(q + 1)
     .split("&")
@@ -76,6 +84,10 @@ export function inviteFromLink(raw: unknown): Invite | null {
       return eq === -1 ? ([part, ""] as const) : ([part.slice(0, eq), part.slice(eq + 1)] as const);
     });
   const pick = (name: string) => cleanReferralCode(decoded(pairs.find(([k]) => k === name)?.[1] ?? ""));
+  if (page === "team") {
+    const org = pick("org");
+    return org ? { code: org, kind: "team" } : null;
+  }
   const club = pick("club");
   if (club) return { code: club, kind: "club" };
   const ref = pick("ref");
@@ -134,5 +146,5 @@ export function inviteClubButton(name: string): string {
 // `body` is the website's own line for what the button does.
 export type AppInvite =
   | { ok: true; kind: "friend"; code: string; first: string; initials: string; body: string; photo?: string | null }
-  | { ok: true; kind: "club"; code: string; id: string; name: string; body: string; photo?: string | null }
+  | { ok: true; kind: "club"; code: string; id: string; name: string; body: string; photo?: string | null; button?: string }
   | { ok: false; error: string };

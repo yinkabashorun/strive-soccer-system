@@ -28,6 +28,7 @@ import {
   routeForLink,
 } from "@/lib/elite/friend-link";
 import { APP_DOMAIN, APP_LINK_PATHS, APP_SCHEME, IOS_APP_ID } from "@/lib/elite/app-identity";
+import { orgCoachLink } from "@/lib/elite/official-teams";
 import { DOOR_OWN_CODE, doorCodeFrom, friendShareText } from "@/lib/elite/free-door";
 import { clubLink, joinLink } from "@/lib/elite/tracker";
 
@@ -166,7 +167,7 @@ describe("my code", () => {
 describe("the site hands the app the invite page, and nothing else", () => {
   const app = JSON.parse(read("mobile/app.json")).expo as { scheme: string; ios: { bundleIdentifier: string; associatedDomains: string[] } };
 
-  it("applinks for /join only, to the same app the phone's build names", async () => {
+  it("applinks for /join and the coach link /team only, to the same app the phone's build names", async () => {
     const { GET } = await import("@/app/.well-known/apple-app-site-association/route");
     const file = (await GET().json()) as {
       applinks: { details: { appIDs: string[]; components: Record<string, unknown>[] }[] };
@@ -175,8 +176,8 @@ describe("the site hands the app the invite page, and nothing else", () => {
     expect(file.applinks.details).toHaveLength(1);
     expect(file.applinks.details[0].appIDs).toEqual(["LPZWVS6D54.com.strivesoccer.elite"]);
     expect(file.applinks.details[0].appIDs).toEqual([IOS_APP_ID]);
-    expect(file.applinks.details[0].components).toEqual([{ "/": "/join" }, { "/": "/join/*" }]);
-    expect([...APP_LINK_PATHS]).toEqual(["/join", "/join/*"]);
+    expect(file.applinks.details[0].components).toEqual([{ "/": "/join" }, { "/": "/join/*" }, { "/": "/team" }]);
+    expect([...APP_LINK_PATHS]).toEqual(["/join", "/join/*", "/team"]);
     // saved passwords are as they were
     expect(file.webcredentials).toEqual({ apps: [IOS_APP_ID] });
     expect(Object.keys(file).sort()).toEqual(["applinks", "webcredentials"]);
@@ -201,6 +202,12 @@ describe("what a link is, to the app", () => {
     expect(inviteFromLink(clubLink(APP, "WXYZ6789"))).toEqual({ code: "WXYZ6789", kind: "club" });
     expect(routeForLink(joinLink(APP, "ABCD2345"))).toBe("/friend/link?code=ABCD2345&kind=friend");
     expect(routeForLink(clubLink(APP, "WXYZ6789"))).toBe("/friend/link?code=WXYZ6789&kind=club");
+    // a club's coach link (103) opens Start a team with the club code in it
+    expect(inviteFromLink(orgCoachLink(APP, "CEDAR234"))).toEqual({ code: "CEDAR234", kind: "team" });
+    expect(routeForLink(orgCoachLink(APP, "CEDAR234"))).toBe("/club/team-start?org=CEDAR234");
+    expect(inviteFromLink("https://thestriveapp.com/team?ref=ABCD2345")).toBeNull();
+    expect(inviteFromLink("https://thestriveapp.com/team?org=ABCD-234")).toBeNull();
+    expect(inviteFromLink("https://evil.example/team?org=CEDAR234")).toBeNull();
     expect(inviteRoute({ code: "ABCD2345", kind: "friend" }).startsWith(INVITE_ROUTE)).toBe(true);
   });
 
@@ -385,8 +392,10 @@ describe("a link never sends a request, and never moves anyone past a gate", () 
 
   it("a new player keeps the code: the door finds it already typed, and still has to tap", () => {
     const door = code("mobile/src/CodeDoor.tsx");
-    expect(door).toContain('useState(() => heldInvite()?.code ?? "")');
-    expect(door).toContain("if (held) setCode((typed) => (typed.trim() ? typed : held.code));");
+    expect(door).toContain('useState(() => doorInvite(heldInvite())?.code ?? "")');
+    expect(door).toContain("if (own) setCode((typed) => (typed.trim() ? typed : own.code));");
+    // a coach link's club code is never typed at the door
+    expect(door).toContain('i && i.kind !== "team" ? i : null');
     // used or turned down, it is not brought up again
     expect(door.match(/dropInvite\(\);/g)).toHaveLength(2);
     // the door's effect types the code in; it does not send it

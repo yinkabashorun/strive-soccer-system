@@ -75,7 +75,22 @@ describe("who is matched with whom", () => {
 
   it("ANY CLUB PLAYS ANY CLUB, from anywhere: there is no county (Coach Yinka Dec 1 2026)", () => {
     expect(code("lib/elite/club-matchups.ts")).not.toMatch(/county/i);
-    expect(code("lib/elite/club-matchups-server.ts")).toContain('.select("id").is("archived_at", null)');
+    expect(code("lib/elite/club-matchups-server.ts")).toContain('.select("id, club_type, org_id").is("archived_at", null)');
+  });
+
+  it("TEAMS PLAY TEAMS OF THEIR OWN CLUB, crews play crews (103, Dec 8 2026)", () => {
+    const clubs = [
+      { id: "crew-a" }, { id: "crew-b" },
+      { id: "t1", group: "org:loudoun" }, { id: "t2", group: "org:loudoun" }, { id: "t3", group: "org:loudoun" }, { id: "t4", group: "org:loudoun" },
+      { id: "lone", group: "org:cedar" },
+    ];
+    for (const monday of ["2026-11-23", "2026-11-30", "2026-12-07", "2026-12-14"]) {
+      const p = pairClubs({ clubs, monday, lastOpponent: none });
+      const groupOf = new Map(clubs.map((c) => [c.id, c.group ?? ""]));
+      for (const [x, y] of p.pairs) expect(groupOf.get(x), `${x} v ${y}`).toBe(groupOf.get(y));
+      expect(p.pairs).toHaveLength(3);
+      expect(p.alone).toEqual(["lone"]); // the only team of its club
+    }
   });
 
   it("with nobody left, a club has no matchup that week", () => {
@@ -405,7 +420,7 @@ describe("where it runs and what it writes to", () => {
     expect(run).toContain('if (probe.error) return { ...NOTHING, status: "off" };');
     expect(run).toMatch(/if \(error\) return null;/);
     // every read across clubs and players pages through every row
-    expect(run).toContain("everyRow<Club>");
+    expect(run).toContain("everyRow<ClubRow>");
     expect(run).toContain("everyRow<Member>");
     expect(run).toContain("everyRow<MatchupLog>");
   });

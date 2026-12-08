@@ -478,3 +478,20 @@ describe("the server, end to end", () => {
     expect((await s.startTeam(viewer("coach"), { code: "CEDAR234", name: "08 Boys", age: "" })).ok).toBe(false);
   });
 });
+
+describe("the sheet before joining says what really happens (Dec 8 2026)", () => {
+  it("a verified club's team is joined at once; any other team asks its coach; a crew asks its captain", async () => {
+    const { clubAskWords, clubEntryOf } = await import("@/lib/elite/official-teams");
+    const instant = clubAskWords("team_instant", "Cedar Run 11 Boys");
+    expect(instant.question).toBe("Join Cedar Run 11 Boys?");
+    expect(instant.button).toBe("Join Cedar Run 11 Boys");
+    expect(instant.line).not.toMatch(/let(s)? you in/);
+    expect(instant.sent).toBe("You're on Cedar Run 11 Boys.");
+    const ask = clubAskWords("team_coach", "Cedar Run 11 Boys");
+    expect(ask.line).toMatch(/^Your coach lets you in\./);
+    expect(ask.sent).toBe("Request sent. You're on Cedar Run 11 Boys once your coach lets you in.");
+    expect(clubAskWords(clubEntryOf(false), "Renegados FC").line).toMatch(/^The club's captain lets you in\./);
+    expect(clubAskWords(clubEntryOf(true), "Renegados FC").line).toMatch(/^The coaches let you in\./);
+    for (const w of [instant, ask]) for (const line of Object.values(w)) expect(line).not.toMatch(/—|\bthey\b|\bthem\b/);
+  });
+});

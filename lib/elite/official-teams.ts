@@ -29,7 +29,7 @@
 //                 made-up "Loudoun FC" from earning or looking official.
 //   A PLAYER      is on ONE team and up to 3 crews (a crew is any club a
 //                 player starts; the 3-club rule counts crews only).
-import { CLUB_REFUSED, CLUBS_PER_PLAYER, cleanClubName, cleanReferralCode, clubLink, firstNameOf, weekOf } from "./tracker";
+import { CLUB_REFUSED, CLUBS_PER_PLAYER, cleanClubName, cleanReferralCode, clubAskLine, clubAskQuestion, clubLink, clubRequestSentLine, firstNameOf, weekOf } from "./tracker";
 import { isOffensive, OFFENSIVE_MESSAGE } from "./text-filter";
 import { countsOnBoards, type Proof } from "./training-clock";
 import { fmtDuration } from "./time-trained";
@@ -451,4 +451,25 @@ export function ordinal(n: number): string {
 // missed.
 export function placeLine(place: number, of: number): string {
   return `You're ${ordinal(place)} of ${of} on your team this week.`;
+}
+
+// WHO LETS A PLAYER IN, so the sheet before the tap says what really
+// happens (Dec 8 2026: the sheet said "The coaches let you in" on a team a
+// player joins at once). A crew: its captain, or the coaches for a club a
+// coach made. A team (103): at once on a verified club's team, otherwise
+// the team's coach.
+export type ClubEntry = "captain" | "coaches" | "team_instant" | "team_coach";
+export const clubEntryOf = (byCoach: boolean): ClubEntry => (byCoach ? "coaches" : "captain");
+
+export type ClubAskWords = { question: string; line: string; button: string; sentTitle: string; sent: string };
+export function clubAskWords(entry: ClubEntry, name: string): ClubAskWords {
+  const team = "Then you race your teammates on training every week, and the team shows on your profile.";
+  switch (entry) {
+    case "team_instant":
+      return { question: `Join ${name}?`, line: `You're on the team as soon as you tap Join. ${team}`, button: `Join ${name}`, sentTitle: "You're in", sent: `You're on ${name}.` };
+    case "team_coach":
+      return { question: clubAskQuestion(name), line: `Your coach lets you in. ${team}`, button: `Ask to join ${name}`, sentTitle: "Request sent", sent: `Request sent. You're on ${name} once your coach lets you in.` };
+    default:
+      return { question: clubAskQuestion(name), line: clubAskLine(entry === "coaches"), button: `Ask to join ${name}`, sentTitle: "Request sent", sent: clubRequestSentLine(name, entry === "coaches") };
+  }
 }

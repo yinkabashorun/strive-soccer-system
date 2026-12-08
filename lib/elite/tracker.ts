@@ -550,6 +550,7 @@ export function clubAskLine(byCoach: boolean): string {
 export function clubRequestSentLine(name: string, byCoach: boolean): string {
   return `Request sent. You're in ${name} once ${byCoach ? "the coaches let" : "the captain lets"} you in.`;
 }
+
 export const CLUB_REQUESTS_PENDING_MAX = 10;
 export const CLUB_REQUESTS_FULL_MESSAGE = "You have a lot of club requests waiting already. Give the captains a little time.";
 

@@ -6,6 +6,7 @@ players: up to two cutouts, each {src, style} (where it stands, e.g. left:-20px;
 Cutouts and team logos are gitignored (youth photos, other clubs' marks)."""
 import json, sys, re, html, random
 T = open('logo-template.html').read()
+A = open('app-template.html').read()  # slide 2: make it a club
 for t in json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'teams.json')):
     slug = re.sub(r'[^a-z0-9]+', '-', t['name'].lower()).strip('-')
     rnd = random.Random(t['num'])  # same embers every render for a team
@@ -20,4 +21,6 @@ for t in json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'teams.json')):
     }.items():
         out = out.replace('{{' + k + '}}', v)
     open(f"{t['num']:02d}-{slug}.html", 'w').write(out)
+    a = A.replace('{{NAME}}', html.escape(t['name'].upper())).replace('{{LOGO}}', t.get('logo', 'logo-placeholder.svg'))
+    open(f"{t['num']:02d}-{slug}-app.html", 'w').write(a)
     print(f"{t['num']:02d}-{slug}.html")

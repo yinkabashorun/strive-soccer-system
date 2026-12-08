@@ -98,6 +98,8 @@ import {
 import { TYPED, countsOnBoards, type Proof } from "./training-clock";
 import { discoverableAmong } from "./discovery-read";
 import { clubInvitePhoto, clubOwnPhotosFor, clubPhotosForCoach, endClubPhoto } from "./club-photo-server";
+import { teamInfoOf } from "./official-teams-db";
+import { crewIdsOf, teamJoinDecision } from "./official-teams";
 import {
   demoBlocked,
   DEMO_CLUB_ASK,
@@ -1362,12 +1364,7 @@ export async function joinClub(profileId: string, club: ClubRow): Promise<ClubJo
   const admin = createServiceClient();
   if (!admin) return "error";
   const members = await membersOf(admin, club.id);
-  const decision = clubJoinDecision({
-    clubId: club.id,
-    archived: Boolean(club.archived_at),
-    memberCount: members.length,
-    myClubIds: await clubIdsOf(admin, profileId),
-  });
+  const decision = await joinDecisionFor(admin, profileId, club, members.length);
   if (decision !== "ok") return decision;
 
   const { error } = await admin.from("elite_tracker_club_members").insert({ club_id: club.id, profile_id: profileId });
@@ -1376,6 +1373,7 @@ export async function joinClub(profileId: string, club: ClubRow): Promise<ClubJo
     const hit = limitHit(error);
     if (hit === "club_full") return "full";
     if (hit === "club_too_many") return "too_many";
+    if (hit === "team_too_many") return "on_a_team";
     if (hit === "club_removed") return "removed";
     return "error";
   }
@@ -1389,6 +1387,33 @@ export async function joinClub(profileId: string, club: ClubRow): Promise<ClubJo
   return "ok";
 }
 
+// May this player join this club? A team (103) takes one team a player and
+// its own rule; a crew counts only the player's crews toward 3. Before 103
+// is applied every club is a crew (teamInfoOf fails closed), exactly as it
+// was.
+export async function joinDecisionFor(admin: Admin, profileId: string, club: ClubRow, memberCount: number): Promise<ClubJoin> {
+  const mine = await clubIdsOf(admin, profileId);
+  const info = await teamInfoOf(admin, [club.id, ...mine]);
+  const teamIds = new Set(info.byId.keys());
+  if (teamIds.has(club.id)) {
+    return teamJoinDecision({
+      teamId: club.id,
+      archived: Boolean(club.archived_at),
+      memberCount,
+      myTeamIds: mine.filter((id) => teamIds.has(id)),
+      cap: CLUB_CAP,
+    });
+  }
+  return clubJoinDecision({ clubId: club.id, archived: Boolean(club.archived_at), memberCount, myClubIds: crewIdsOf(mine, teamIds) });
+}
+
+// The crews a player is on (what the 3-club rule counts).
+export async function crewCountOf(admin: Admin, profileId: string): Promise<number> {
+  const mine = await clubIdsOf(admin, profileId);
+  const info = await teamInfoOf(admin, mine);
+  return crewIdsOf(mine, new Set(info.byId.keys())).length;
+}
+
 // ---- Club requests (073) -------------------------------------------------
 
 // A club's link (opened signed in, or joined with at sign-up) asks to join.
@@ -1399,13 +1424,16 @@ export type ClubRequestResult = ClubJoin | "requested" | "requests_full" | "none
 export async function requestClub(profileId: string, club: ClubRow): Promise<ClubRequestResult> {
   const admin = createServiceClient();
   if (!admin) return "error";
-  const decision = clubJoinDecision({
-    clubId: club.id,
-    archived: Boolean(club.archived_at),
-    memberCount: (await membersOf(admin, club.id)).length,
-    myClubIds: await clubIdsOf(admin, profileId),
-  });
+  const decision = await joinDecisionFor(admin, profileId, club, (await membersOf(admin, club.id)).length);
   if (decision !== "ok") return decision;
+  // A TEAM (103): a verified club's team takes the player at once (and
+  // gives the member perk), any other team asks its coach. One place for
+  // both, official-teams-server.ts (loaded here when needed, so the two
+  // files never import each other at the top).
+  if ((await teamInfoOf(admin, [club.id])).byId.has(club.id)) {
+    const { requestTeam } = await import("./official-teams-server");
+    return requestTeam(profileId, club);
+  }
   const { data: ban } = await admin
     .from("elite_tracker_club_bans")
     .select("club_id")
@@ -1510,12 +1538,7 @@ export async function clubAskFor(
   if (!admin) return null;
   const club = await clubByCode(admin, code);
   if (!club) return null;
-  const decision = clubJoinDecision({
-    clubId: club.id,
-    archived: Boolean(club.archived_at),
-    memberCount: (await membersOf(admin, club.id)).length,
-    myClubIds: await clubIdsOf(admin, viewer.profile.id),
-  });
+  const decision = await joinDecisionFor(admin, viewer.profile.id, club, (await membersOf(admin, club.id)).length);
   if (decision === "already") return null;
   if (decision === "ok") {
     const { data: ban } = await admin
@@ -1556,6 +1579,8 @@ export async function myClubsFor(viewer: Viewer, today: string): Promise<MyClub[
   const ids = await clubIdsOf(admin, me.id);
   const out: MyClub[] = [];
   const { monday } = weekOf(today);
+  // which of these are teams (103); none before it is applied
+  const teamIds = new Set((await teamInfoOf(admin, ids)).byId.keys());
   for (const id of ids) {
     const [club, members] = await Promise.all([clubById(admin, id), membersOf(admin, id)]);
     if (!club) continue;
@@ -1584,6 +1609,7 @@ export async function myClubsFor(viewer: Viewer, today: string): Promise<MyClub[
       kind: club.kind,
       captain: club.captain_id === me.id && !club.archived_at,
       ended: Boolean(club.archived_at),
+      ...(teamIds.has(club.id) ? { isTeam: true } : {}),
       // a block hides each from the other here too
       members: members.filter((m) => !blockedIds.has(m.profile_id)).map((m) => ({
         id: m.profile_id,

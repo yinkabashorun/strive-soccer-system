@@ -22,7 +22,15 @@ import {
 import { PRO_PLAN } from "./pro";
 import { trackSignup } from "./firstpromoter";
 
+import { orgOfAffiliateCode } from "./official-teams-db";
+
 type Admin = NonNullable<ReturnType<typeof createServiceClient>>;
+
+// The verified club whose partner code this is (103), or null: then the
+// screens say the club's member perk, never "code". null before 103.
+async function clubOfCode(admin: Admin, code: string): Promise<string | null> {
+  return (await orgOfAffiliateCode(admin, code).catch(() => null))?.name ?? null;
+}
 
 export type AffiliateRow = {
   code: string;
@@ -71,7 +79,7 @@ export async function affiliateFor(profileId: string): Promise<AffiliateView | n
   const code = await codeOnAccount(admin, profileId);
   if (!code) return null;
   const a = await affiliateByCode(admin, code);
-  return a && a.active ? affiliateView(a) : null;
+  return a && a.active ? affiliateView(a, await clubOfCode(admin, a.code)) : null;
 }
 
 // What the screens beside the price need: the code's view, and whether to
@@ -84,7 +92,7 @@ export async function affiliateStatusFor(profileId: string): Promise<{ affiliate
   if (!acct.ready) return { affiliate: null, codeBox: false };
   if (acct.code) {
     const a = await affiliateByCode(admin, acct.code);
-    return { affiliate: a && a.active ? affiliateView(a) : null, codeBox: false };
+    return { affiliate: a && a.active ? affiliateView(a, await clubOfCode(admin, a.code)) : null, codeBox: false };
   }
   return { affiliate: null, codeBox: !(await hasPaidPro(admin, profileId)) };
 }
@@ -128,7 +136,7 @@ export async function attachAffiliate(
     current,
     hasPaid,
   });
-  if (refusal === "same") return affiliate ? { ok: true, view: affiliateView(affiliate) } : fail("failed");
+  if (refusal === "same") return affiliate ? { ok: true, view: affiliateView(affiliate, await clubOfCode(admin, affiliate.code)) } : fail("failed");
   if (refusal) return fail(refusal);
   if (!affiliate) return fail("not_found");
   // only an account with no code takes one; the database refuses the rest
@@ -142,10 +150,10 @@ export async function attachAffiliate(
   if (!data?.length) {
     // someone else's write got there first: read what the account carries
     const now = await codeOnAccount(admin, profileId);
-    return now === affiliate.code ? { ok: true, view: affiliateView(affiliate) } : fail(now ? "has_code" : "failed");
+    return now === affiliate.code ? { ok: true, view: affiliateView(affiliate, await clubOfCode(admin, affiliate.code)) } : fail(now ? "has_code" : "failed");
   }
   if (email) await trackSignup({ email, uid: profileId, code: affiliate.code }).catch(() => undefined);
-  return { ok: true, view: affiliateView(affiliate) };
+  return { ok: true, view: affiliateView(affiliate, await clubOfCode(admin, affiliate.code)) };
 }
 
 // A website visit that came through an affiliate's link (/a/CODE sets the

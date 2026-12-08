@@ -220,6 +220,12 @@ export default function RootLayout() {
               <Stack.Screen name="club/[id]/coach" />
               <Stack.Screen name="club/start" />
               <Stack.Screen name="club/join" />
+              {/* clubs and teams (103) */}
+              <Stack.Screen name="club/org-start" />
+              <Stack.Screen name="club/team-start" />
+              <Stack.Screen name="club/org/[id]" />
+              <Stack.Screen name="club/team/[id]" />
+              <Stack.Screen name="club/pin/[id]" />
               <Stack.Screen name="club/how" options={{ presentation: "modal" }} />
               <Stack.Screen name="agreement" options={{ animation: "fade", gestureEnabled: false }} />
               <Stack.Screen name="gate" options={{ animation: "fade", gestureEnabled: false }} />

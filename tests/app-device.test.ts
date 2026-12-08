@@ -634,7 +634,13 @@ describe("clubs", () => {
       "app/club/[id]/plan.tsx",
       "app/club/how.tsx",
       "app/club/join.tsx",
+      // clubs and teams (103): the director's club, the coach's team, and the pinned message
+      "app/club/org-start.tsx",
+      "app/club/org/[id].tsx",
+      "app/club/pin/[id].tsx",
       "app/club/start.tsx",
+      "app/club/team-start.tsx",
+      "app/club/team/[id].tsx",
       "src/ClubMotion.tsx",
       "src/ClubParts.tsx",
       "src/Crest.tsx",
@@ -646,7 +652,7 @@ describe("clubs", () => {
       "src/sheet.ts",
     ]);
     const layout = at("app/_layout.tsx");
-    for (const name of ["club/[id]/index", "club/[id]/manage", "club/[id]/plan", "club/[id]/near", "club/[id]/coach", "club/start", "club/join", "club/how"]) {
+    for (const name of ["club/[id]/index", "club/[id]/manage", "club/[id]/plan", "club/[id]/near", "club/[id]/coach", "club/start", "club/join", "club/how", "club/org-start", "club/team-start", "club/org/[id]", "club/team/[id]", "club/pin/[id]"]) {
       expect(layout, name).toContain(`<Stack.Screen name="${name}"`);
     }
     // only a free account is ever let onto them

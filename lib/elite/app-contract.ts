@@ -12,6 +12,7 @@ import type { QuizStepId } from "./quiz";
 import type { BoardRow, Face, Kind, LockedCard, OpenCard, PropsGiver, StripDay, TodayLine } from "./tracker";
 import type { ClubFace, ClubMemberRow, ClubWeek } from "./club-app";
 import type { PlanCard } from "./club-teams";
+import type { AppTeamBits } from "./official-teams";
 import type { MatchupView } from "./club-matchups";
 import type { Squad } from "./squad-pass";
 import type { InboxRow } from "./bell";
@@ -234,7 +235,19 @@ export const APP_API = {
   freeClubJoin: "/api/app/free/clubs/join",
   freePlans: "/api/app/free/plans",
   freePlayTerms: "/api/app/free/play-terms",
+  // clubs and teams (103): GET the Official side, POST what was tapped
+  freeOfficial: "/api/app/free/official",
+  // the club's crest, set by its director (?org=ID)
+  freeOfficialCrest: "/api/app/free/official/crest",
 } as const;
+
+// The coach's own screen for one team.
+export function appTeamManagePath(id: string): string {
+  return `${APP_API.freeOfficial}?team=${encodeURIComponent(id)}`;
+}
+export function appOrgCrestPath(id: string): string {
+  return `${APP_API.freeOfficialCrest}?org=${encodeURIComponent(id)}`;
+}
 
 // One player's profile: GET it ("me" is the caller's own), POST something
 // the caller does about that player (take them off, report their photo or
@@ -610,9 +623,29 @@ export type AppClubPage = {
   coachesLine?: string;
   // the viewer coaches this club too: the page offers the coach view
   coaching?: boolean;
+  // A team of a club (103): its club (name, crest, verified mark) and this
+  // week's pinned message from its coach. Not sent for a crew, or before 103.
+  team?: AppTeamBits;
   // the captain's side; null for everyone else
   manage: null | { requests: AppClubRequest[]; games: AppGameAsk[] };
 };
+
+// CLUBS AND TEAMS (103, lib/elite/official-teams.ts): the Official side of
+// the Clubs tab, the coach's team screen and the director's club screen.
+export type {
+  AppClubBoard,
+  AppCoachTeam,
+  AppDirectedOrg,
+  AppOfficial,
+  AppOfficialAnswer,
+  AppTeamBits,
+  AppTeamCard,
+  AppTeamManage,
+  OfficialCompetition,
+  OfficialMessage,
+  OfficialOrgFace,
+  OfficialShare,
+} from "./official-teams";
 
 // Clubs near you, for a captain: a club's crest, name, record and player
 // count, never a player. `refusal` says why a game cannot be sent now.

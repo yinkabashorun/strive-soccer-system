@@ -37,6 +37,9 @@ import { PopIn, Rise, useSeenSections } from "@/ClubMotion";
 import { FacesRow, StatsStrip } from "@/ClubParts";
 import { CLUB_MOTION, clubStats, crestRing, heroScroll, staggerMs } from "@/club-view";
 import { color } from "@/theme";
+import { OrgLine, PinnedMessage } from "@/OfficialClubs";
+import { reportTeamMessage } from "@/api/official";
+import { OFFICIAL_WORDS } from "@shared/official-teams";
 
 // One club, top to bottom (the walkthrough film's club page, film.html
 // #club, with everything the app knows about a club kept):
@@ -307,6 +310,33 @@ export default function Club() {
                 <Body dim size={13.5} style={{ marginTop: 10, textAlign: "center", marginHorizontal: 24 }}>
                   {c.coachesLine}
                 </Body>
+              </Rise>
+            ) : null}
+            {/* a team (103): its club, and this week's pinned message */}
+            {c.team ? (
+              <Rise delay={470} style={{ marginTop: 10, marginHorizontal: 20, alignItems: "center" }}>
+                <OrgLine org={c.team.org} />
+                {c.team.message ? (
+                  <View style={{ alignSelf: "stretch", marginTop: 12 }}>
+                    <PinnedMessage
+                      m={c.team.message}
+                      onReport={() =>
+                        choose({
+                          choices: [
+                            {
+                              label: OFFICIAL_WORDS.reportMessage,
+                              destructive: true,
+                              run: () =>
+                                void reportTeamMessage(c.team!.message!.id)
+                                  .then((r) => Alert.alert("", r.ok ? OFFICIAL_WORDS.reported : r.error ?? OFFLINE_MESSAGE))
+                                  .catch(() => Alert.alert("", OFFLINE_MESSAGE)),
+                            },
+                          ],
+                        })
+                      }
+                    />
+                  </View>
+                ) : null}
               </Rise>
             ) : null}
             {c.coaching ? (

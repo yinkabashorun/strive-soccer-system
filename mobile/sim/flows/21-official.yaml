@@ -1,0 +1,52 @@
+appId: com.strivesoccer.elite
+---
+# CLUBS AND TEAMS (103): a club director starts the club and sees the club
+# code land in gold; a coach types the club code, names a team, and sees the
+# team link. The example build sends nothing anywhere.
+- launchApp:
+    clearState: true
+    arguments:
+      fixtureState: officialcoach
+      fixtureRoute: club/org-start
+- extendedWaitUntil:
+    visible: "Club name"
+    timeout: 30000
+- takeScreenshot: t80-org-start-name
+- tapOn: "Club name"
+- inputText: "Loudoun FC"
+- tapOn:
+    text: "Start your club"
+    index: 1
+- extendedWaitUntil:
+    visible: "Your club is ready"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: t81-org-created
+- launchApp:
+    clearState: true
+    arguments:
+      fixtureState: officialcoach
+      fixtureRoute: club/team-start
+- extendedWaitUntil:
+    visible: "Club code"
+    timeout: 30000
+- takeScreenshot: t82-team-start-code
+- tapOn: "Club code"
+- inputText: "CEDAR234"
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "Name your team"
+    timeout: 15000
+- takeScreenshot: t83-team-start-name
+- tapOn: "Team name"
+- inputText: "Cedar Run 11 Boys"
+- tapOn:
+    text: "Start a team"
+    index: 1
+- extendedWaitUntil:
+    visible: "Your team is ready"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: t84-team-created

@@ -177,10 +177,10 @@ export const DAY_MAX_MINUTES = 480;
 export const DAY_CAP_MESSAGE = "That is more than 8 hours today. Log what you trained, a day holds 8 hours.";
 
 // Did the database refuse a write for one of the free app's limits (071)?
-export type LimitHit = "day_cap" | "club_removed" | "club_too_many" | "club_full";
+export type LimitHit = "day_cap" | "club_removed" | "club_too_many" | "team_too_many" | "club_full";
 export function limitHit(error: { message?: string } | null | undefined): LimitHit | null {
   const m = error?.message ?? "";
-  for (const k of ["day_cap", "club_removed", "club_too_many", "club_full"] as const) if (m.includes(k)) return k;
+  for (const k of ["day_cap", "club_removed", "club_too_many", "team_too_many", "club_full"] as const) if (m.includes(k)) return k;
   return null;
 }
 
@@ -555,7 +555,9 @@ export const CLUB_REQUESTS_FULL_MESSAGE = "You have a lot of club requests waiti
 
 // May this player join this club? Never past either cap, never an ended
 // club, never twice.
-export type ClubJoin = "ok" | "already" | "too_many" | "full" | "archived" | "removed";
+// "on_a_team": joining a team (103) while already on one (a player is on
+// one team and up to 3 crews).
+export type ClubJoin = "ok" | "already" | "too_many" | "full" | "archived" | "removed" | "on_a_team";
 
 export function clubJoinDecision(input: {
   clubId: string;
@@ -583,6 +585,7 @@ export const CLUB_REFUSED: Record<Exclude<ClubJoin, "ok" | "already">, string> =
   full: `That club is full. A club holds ${CLUB_CAP} players.`,
   archived: "That club has ended.",
   removed: "The captain took you off this club, so its link no longer works for you.",
+  on_a_team: "You're on a team already. Leave it to join another.",
 };
 
 
@@ -746,6 +749,9 @@ export type MyClub = {
   kind: ClubKind;
   captain: boolean; // the viewer is its captain
   ended: boolean;
+  // a team of a club organization (103); it shows under Official, never
+  // under Crews, and never counts toward the 3 crews
+  isTeam?: boolean;
   members: {
     id: string;
     name: string;

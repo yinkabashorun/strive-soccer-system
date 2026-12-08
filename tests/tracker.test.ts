@@ -734,6 +734,11 @@ describe("free accounts are invisible to everything a member query reads", () =>
     // for one of that club's listed coaches or staff; what leaves it is
     // each member's time, sessions and last day trained, never a post
     "lib/elite/club-coaches-server.ts",
+    // clubs and teams (103): which clubs are teams (read only, fails closed
+    // before 103), and the team's own writes for its coach, its director and
+    // staff; a team is a club row, its players club members
+    "lib/elite/official-teams-db.ts",
+    "lib/elite/official-teams-server.ts",
   ]);
   // (the post route stores nothing itself: it hands a checked photo to
   // savePost in tracker-server.ts)

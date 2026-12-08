@@ -89,7 +89,7 @@ describe("joining a club", () => {
     expect(mayStartClub(3)).toBe(false);
     const acts = code("lib/elite/tracker-actions.ts");
     const start = fn(acts, "export async function startClub(", "export async function leaveClub(");
-    expect(start).toContain("if (!mayStartClub((await clubIdsOf(o.admin, o.profileId)).length)) return fail(CLUB_CAP_MESSAGE);");
+    expect(start).toContain("if (!mayStartClub(await crewCountOf(o.admin, o.profileId))) return fail(CLUB_CAP_MESSAGE);");
     // the founder is the captain and the first member
     expect(start).toContain('newClub({ name, kind: "player", captainId: o.profileId, createdBy: o.profileId })');
     expect(start).toContain("await joinClub(o.profileId, club)");
@@ -357,7 +357,8 @@ describe("the word", () => {
     // "club-teams" is a file's name (lib/elite/club-teams.ts), not a word on
     // a screen.
     const real =
-      /team training|town team|club team|school team|College team|tournament team|higher team|for my team|What team do you play for|5v5: Team \d|club-teams/i;
+      // "on a team": a team of a club (103) is a real soccer team; "official-teams" is a file name
+      /team training|town team|club team|school team|College team|tournament team|higher team|for my team|What team do you play for|5v5: Team \d|club-teams|official-teams|on a team/i;
     for (const f of files) {
       const src = code(f);
       for (const m of src.matchAll(/\bteams?\b/gi)) {

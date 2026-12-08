@@ -9,6 +9,7 @@ import {
   checkinFeedbackNotice,
   clubPlanNotice,
   clubChampsNotice,
+  teamMessageNotice,
   CAPITALS_ALLOWED,
   coachAttendingNotice,
   coachMessageNotice,
@@ -135,6 +136,7 @@ const EVERY_NOTICE: Record<string, Notice> = {
   "club game on": clubPlanNotice({ planId: PLAN, club: "Sunday Pickup", clubId: CLUB, what: "Game against Renegados FC", when: "Sat, Nov 28 at 10:00 AM" }),
   "champs of the week": clubChampsNotice({ club: "Renegados FC", clubId: CLUB, other: "Sunday Pickup", gap: 12, weekMonday: "2026-11-23" }),
   "champs of the week, a long club name": clubChampsNotice({ club: "Gainesville High School Varsity Boys Soccer", clubId: CLUB, other: "Sunday Pickup", gap: 1, weekMonday: "2026-11-23" }),
+  "a team coach's pinned message": teamMessageNotice({ coachFirst: "Mike", teamId: CLUB, messageId: PLAN, preview: "Get 3 sessions in before Saturday. Weak foot every time." }),
 };
 
 const words = (n: Notice) => ({ title: n.title, body: n.body, path: n.path, key: n.key });
@@ -419,6 +421,7 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       squad_clock: "push",
       club_plan: "push",
       club_champs: "push",
+      team_message: "push",
     });
   });
 
@@ -448,6 +451,7 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       squad_clock: "friends",
       club_plan: "clubs",
       club_champs: "clubs",
+      team_message: "clubs",
     });
     for (const n of Object.values(EVERY_NOTICE)) expect(n.topic).toBe(KIND_TOPIC[n.kind as keyof typeof KIND_TOPIC]);
   });
@@ -675,6 +679,7 @@ describe("no notice is written anywhere but the one sender", () => {
       "lib/elite/coach-actions.ts",
       "lib/elite/film-room-actions.ts",
       "lib/elite/free-notices-server.ts",
+      "lib/elite/official-teams-server.ts",
       "lib/elite/reminders-server.ts",
       "lib/elite/squad-pass-server.ts",
       "lib/elite/unlock.ts",

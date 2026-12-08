@@ -636,7 +636,7 @@ describe("when a club ends, its photo goes with it", () => {
     };
     const ENDS = /archived_at: new Date\(\)\.toISOString\(\)/g;
     const enders = [...walk(join(root, "lib")), ...walk(join(root, "app"))].filter((f) => readFileSync(f, "utf8").includes("archived_at: new Date().toISOString()"));
-    expect(enders.map((f) => f.slice(root.length + 1)).sort()).toEqual(["lib/elite/tracker-actions.ts", "lib/elite/tracker-server.ts"]);
+    expect(enders.map((f) => f.slice(root.length + 1)).sort()).toEqual(["lib/elite/official-teams-server.ts", "lib/elite/tracker-actions.ts", "lib/elite/tracker-server.ts"]);
     for (const f of enders) {
       const src = readFileSync(f, "utf8").replace(/^\s*\/\/.*$/gm, "");
       const ends = src.match(ENDS)?.length ?? 0;

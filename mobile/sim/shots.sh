@@ -142,6 +142,15 @@ SHOTS='
 45-club-week-decided|locked|club/c-gainesville|13
 46-club-start|locked|club/start|10
 46b-club-coach-view|locked|club/c-cedar/coach|12
+46c-clubs-official-player|official|clubs|12
+46d-team-page|official|club/c-cedar-08|13
+46e-clubs-official-coach|officialcoach|clubs|12
+46f-team-manage|officialcoach|club/team/c-cedar-08|12
+46g-team-pin|officialcoach|club/pin/c-cedar-08|11
+46h-org-director|officialcoach|club/org/o-cedar|12
+46i-org-start|officialcoach|club/org-start|10
+46j-team-start|officialcoach|club/team-start|10
+46k-team-start-prefilled|officialcoach|club/team-start?org=CEDAR234|10
 47-train|social|-|13|film
 48-train-friends|social|friends|12
 49-train-week|social|my-week|12

@@ -30,5 +30,21 @@
     "style": "right:-20px;bottom:470px;height:680px;z-index:11"
    }
   ]
+ },
+ {
+  "num": 3,
+  "name": "MAG Coaching",
+  "logo": "logos/mag-coaching-disc.png",
+  "size": 120,
+  "players": [
+   {
+    "src": "../cutouts6/mag-red.png",
+    "style": "left:-50px;bottom:470px;height:600px;z-index:11"
+   },
+   {
+    "src": "../cutouts6/mag-blue.png",
+    "style": "right:-60px;bottom:470px;height:600px;z-index:11"
+   }
+  ]
  }
 ]

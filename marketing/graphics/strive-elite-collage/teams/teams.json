@@ -14,5 +14,21 @@
     "style": "right:-250px;bottom:470px;height:560px;z-index:11"
    }
   ]
+ },
+ {
+  "num": 2,
+  "name": "PW Nova FC",
+  "logo": "logos/pw-nova-fc.png",
+  "size": 120,
+  "players": [
+   {
+    "src": "../cutouts6/kick.png",
+    "style": "left:6px;bottom:470px;height:530px;z-index:11"
+   },
+   {
+    "src": "../cutouts6/pink.png",
+    "style": "right:-20px;bottom:470px;height:680px;z-index:11"
+   }
+  ]
  }
 ]

@@ -49,11 +49,12 @@ import {
   type OpenCard,
   type PhotoViewer,
 } from "./tracker";
-import type { AppClubNear, AppClubPage, AppClubTile, AppClubs } from "./app-contract";
+import type { AppClubNear, AppClubPage, AppClubTile, AppClubs, ClubMemberRow } from "./app-contract";
 import { clubGamesInApp, clubPageForApp, planInApp, waitingForApp } from "./club-games";
 import { clubOwnImagesFor, clubOwnPhotosFor } from "./club-photo-server";
 import { clubsCoachedBy, coachesLineFor, coachingCardsFor } from "./club-coaches-server";
 import { teamBitsFor, teamJoinLine } from "./official-teams-server";
+import { relationsFor } from "./discovery-server";
 
 // What waits on a captain for one club: players asking to join, a game
 // another club sent, and a score to enter or confirm.
@@ -161,6 +162,15 @@ async function clubPhotosFor(admin: Admin, viewer: Viewer, club: MyClub, today: 
   });
 }
 
+// The Add / Requested / Friends beside each clubmate. A coach sees none, and
+// a read that fails leaves the rows as they were (the profile still has it).
+async function withRelations(admin: NonNullable<ReturnType<typeof createServiceClient>>, viewer: Viewer, rows: ClubMemberRow[]): Promise<ClubMemberRow[]> {
+  if (viewer.role !== "player" || viewer.demo) return rows;
+  const rel = await relationsFor(admin, viewer.profile.id, rows.filter((r) => !r.you).map((r) => r.id)).catch(() => null);
+  if (!rel) return rows;
+  return rows.map((r) => (r.you ? r : { ...r, relation: rel.get(r.id) ?? "add" }));
+}
+
 // One club's page, for one of its members. Anyone else gets nothing back.
 export async function appClubPageFor(viewer: Viewer, clubId: string, today: string): Promise<AppClubPage | null> {
   const admin = createServiceClient();
@@ -211,7 +221,7 @@ export async function appClubPageFor(viewer: Viewer, clubId: string, today: stri
     membersCount: club.members.length,
     week: clubWeek(weeks),
     matchup,
-    members: clubBoard(club.members, today),
+    members: await withRelations(admin, viewer, clubBoard(club.members, today)),
     next: plans.next,
     results: plans.results,
     accepted: team.accepted,

@@ -227,6 +227,15 @@ export async function relationFor(admin: Admin, viewerId: string, targetId: stri
   return relationOf(targetId, { viewerId, friendIds: new Set(friendIds), requestedIds: requested, blocks: [] });
 }
 
+// The same, for many players at once (a club's members, Dec 9 2026): two
+// reads, not two a player. A player with neither a friendship nor a waiting
+// request reads "add".
+export async function relationsFor(admin: Admin, viewerId: string, ids: readonly string[]): Promise<Map<string, Relation>> {
+  const [friendIds, requested] = await Promise.all([friendIdsOf(admin, viewerId), requestedIdsOf(admin, viewerId)]);
+  const facts = { viewerId, friendIds: new Set(friendIds), requestedIds: requested, blocks: [] };
+  return new Map(ids.map((id) => [id, relationOf(id, facts)]));
+}
+
 const NOT_THERE = "That player is not there any more.";
 
 // "Add" beside a player. Allowed only for a player whose profile the viewer

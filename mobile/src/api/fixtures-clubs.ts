@@ -120,6 +120,9 @@ function members(seeds: Seed[], ctx: Ctx): ClubMemberRow[] {
     place: r.minutes > 0 ? i + 1 : null,
     time: r.minutes > 0 ? fmtDuration(r.minutes) : null,
     today: r.today,
+    // the example player's friends are Diego, Nico and Jalen; Kai is a
+    // clubmate not added yet, so his row carries the Add button
+    ...(r.me ? {} : { relation: r.id === "f-kai" ? ("add" as const) : ("friends" as const) }),
   }));
 }
 

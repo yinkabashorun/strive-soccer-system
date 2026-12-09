@@ -345,7 +345,9 @@ describe("the Friends tab", () => {
   const friends = code("mobile/app/(free)/friends.tsx");
   it("two feeds at the top, remembered on the phone, and the search under them on Friends", () => {
     expect(friends).toContain("{f.clubCards !== undefined ? <FeedTabs tab={tab} onPick={setTab} /> : null}");
-    expect(friends).toContain('{!clubsFeed && f.friendCount > 0 ? <SearchBar onPress={() => router.push("/search")} /> : null}');
+    expect(friends).toContain('{!clubsFeed ? <SearchBar onPress={() => router.push("/search")} /> : null}');
+    // search shows for a player with no friends yet: it finds any player
+    expect(friends).not.toContain("f.friendCount > 0 ? <SearchBar");
     expect(friends).toContain("const shown = f ? (clubsFeed ? f.clubCards ?? [] : f.cards) : [];");
     const tab = code("mobile/src/feed-tab.ts");
     expect(tab).toContain('export const FEED_TAB_KEY = "strive.feed-tab";');

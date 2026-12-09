@@ -221,9 +221,9 @@ export default function Friends() {
         </Press>
       </View>
 
-      {/* the two feeds, and the search for your friends once there is one */}
+      {/* the two feeds, and the search for any player, friends or not */}
       {f.clubCards !== undefined ? <FeedTabs tab={tab} onPick={setTab} /> : null}
-      {!clubsFeed && f.friendCount > 0 ? <SearchBar onPress={() => router.push("/search")} /> : null}
+      {!clubsFeed ? <SearchBar onPress={() => router.push("/search")} /> : null}
 
       {f.faces.length > 1 && !clubsFeed ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.faces} accessibilityLabel="Who trained today">

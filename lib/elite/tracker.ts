@@ -485,7 +485,7 @@ export function friendRequestLine(name: string): string {
 export function requestSentLine(name: string): string {
   return `Request sent. You and ${name} are friends once ${name} accepts.`;
 }
-export const FRIEND_REQUESTS_FULL_MESSAGE = "You have a lot of requests waiting already. Give your friends a little time to accept.";
+export const FRIEND_REQUESTS_FULL_MESSAGE = "You have 200 friend requests waiting. Once some get accepted, you can send more.";
 
 // "GG" for "Gary G.", "M" for "Marcus". The only picture of a person in
 // the free app: there are no profile photos.

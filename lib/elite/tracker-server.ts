@@ -594,7 +594,7 @@ export async function makeFriends(x: string, y: string): Promise<"ok" | "blocked
 // two friends. "sent" is also what a requester hears when the link's owner
 // once took them off (071): the request is quietly not stored, so a removed
 // player cannot keep asking, and is never told.
-export const FRIEND_REQUESTS_PENDING_MAX = 30;
+export const FRIEND_REQUESTS_PENDING_MAX = 200;
 export type FriendRequestResult = "sent" | "friends" | "already" | "blocked" | "too_many" | "error";
 
 export async function requestFriend(requester: string, recipient: string): Promise<FriendRequestResult> {

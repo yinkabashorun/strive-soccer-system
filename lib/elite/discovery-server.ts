@@ -52,7 +52,7 @@ export async function blocksOf(admin: Admin, profileId: string): Promise<Block[]
   return [...((one.data as Block[] | null) ?? []), ...((two.data as Block[] | null) ?? [])];
 }
 
-// The friend requests the viewer sent that are still waiting (072 holds 30
+// The friend requests the viewer sent that are still waiting (200 waiting
 // at most a player).
 export async function requestedIdsOf(admin: Admin, profileId: string): Promise<Set<string>> {
   const { data } = await admin
@@ -241,7 +241,7 @@ const NOT_THERE = "That player is not there any more.";
 // "Add" beside a player. Allowed only for a player whose profile the viewer
 // may open (tracker.ts profileView: a friend or clubmate, or a findable
 // player, never across a block). The request is the link's own
-// (requestFriend: the other player still has to accept, 30 waiting at most,
+// (requestFriend: the other player still has to accept, 200 waiting at most,
 // a take-off stands, a block refuses).
 export async function requestFriendFromApp(viewer: Viewer, targetId: unknown): Promise<AppFriendRequestAnswer> {
   const admin = createServiceClient();

@@ -47,6 +47,7 @@ import {
   crestOf,
   firstNameOf,
   mayViewPhoto,
+  mayViewProfilePhoto,
   lastTrainedLabel,
   looksLikeJpeg,
   mayGiveProps,
@@ -100,6 +101,7 @@ import { TYPED, countsOnBoards, type Proof } from "./training-clock";
 import { discoverableAmong, openPostsAmong } from "./discovery-read";
 import { clubInvitePhoto, clubOwnPhotosFor, clubPhotosForCoach, endClubPhoto } from "./club-photo-server";
 import { teamInfoOf } from "./official-teams-db";
+import { visibleComments, type CommentRow } from "./comments";
 import { crewIdsOf, teamJoinDecision } from "./official-teams";
 import {
   demoBlocked,
@@ -860,6 +862,7 @@ export type OpenCardView = Omit<OpenCard, "photoPath" | "createdAt" | "startPhot
   // anyone else
   propsBy?: PropsGiver[];
   together?: string | null; // "with Diego, Nico": teammates who added it (077)
+  comments?: number; // how many comments this viewer sees on it (105)
   // the viewer's own post, when its time counted for their club this week
   // (tracker.ts clubTimeLine): "+45m for Renegados FC this week"
   clubLine?: string | null;
@@ -1020,10 +1023,12 @@ export async function feedFor(viewer: Viewer, today: string): Promise<FeedView> 
 
   const open = [...cards, ...clubCards].filter((c): c is OpenCard => c.state === "open");
   const openIds = [...new Set(open.map((c) => c.id))];
-  const [urls, props, together] = await Promise.all([
+  const [urls, props, together, comments] = await Promise.all([
     sign([...new Set(open.flatMap((c) => (c.startPhotoPath ? [c.photoPath, c.startPhotoPath] : [c.photoPath])))]),
     propsOf(openIds),
     admin ? togetherOf(admin, openIds) : Promise.resolve(new Map<string, string[]>()),
+    // comments (105): each post's count as this viewer would see them
+    admin ? commentCountsFor(admin, me.id, openIds) : Promise.resolve(new Map<string, number>()),
   ]);
   // "with Diego, Nico": the teammates who added a post's time to their own
   // week. Named only when the viewer may see them (the viewer, their
@@ -1056,6 +1061,7 @@ export async function feedFor(viewer: Viewer, today: string): Promise<FeedView> 
           .slice(0, PROPS_LIST_MAX)
           .map((x) => ({ id: x, first: firstNameOf(names.get(x) ?? "A teammate"), name: names.get(x) ?? "A teammate", photo: photos.get(x) ?? null })),
         together: withFor(c.id),
+        comments: comments.get(c.id) ?? 0,
         starred: starred.has(c.ownerId),
         photo: photos.get(c.ownerId) ?? null,
         ...(clubLine ? { clubLine } : {}),
@@ -1131,6 +1137,90 @@ export async function postForViewer(
       reported,
     },
   };
+}
+
+// COMMENTS (105): the comments this player reported (hidden from them at
+// once), and everyone among these accounts with a block either way with
+// the viewer. Unreadable (105 not applied): nobody.
+export async function commentsReportedBy(admin: Admin, profileId: string): Promise<Set<string>> {
+  const { data, error } = await admin.from("elite_comment_reports").select("comment_id").eq("reporter_id", profileId);
+  if (error) return new Set();
+  return new Set(((data as { comment_id: string }[] | null) ?? []).map((r) => r.comment_id));
+}
+
+export async function commentBlockedAmong(admin: Admin, profileId: string, ids: string[]): Promise<Set<string>> {
+  const others = [...new Set(ids)].filter((x) => x !== profileId);
+  if (others.length === 0) return new Set();
+  const blocks = await blocksWith(admin, profileId, others);
+  const out = new Set<string>();
+  for (const b of blocks) out.add(b.blocker === profileId ? b.blocked : b.blocker);
+  return out;
+}
+
+// How many comments each of these posts has, as this viewer would see them
+// (no removed one, none by someone blocked either way, none the viewer
+// reported). One batched read per 200 posts. Unreadable: every count 0.
+export async function commentCountsFor(admin: Admin, profileId: string, logIds: readonly string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  const ids = [...new Set(logIds)];
+  if (ids.length === 0) return out;
+  const rows: CommentRow[] = [];
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await admin
+      .from("elite_log_comments")
+      .select("id, log_id, profile_id, body, created_at, removed_at")
+      .in("log_id", ids.slice(i, i + 200))
+      .is("removed_at", null)
+      .order("created_at", { ascending: true })
+      .limit(5000);
+    if (error) return out;
+    rows.push(...((data as CommentRow[] | null) ?? []));
+  }
+  if (rows.length === 0) return out;
+  const [blockedIds, reportedIds] = await Promise.all([
+    commentBlockedAmong(admin, profileId, rows.map((r) => r.profile_id)),
+    commentsReportedBy(admin, profileId),
+  ]);
+  for (const r of visibleComments(rows, { blockedIds, reportedIds })) out.set(r.log_id, (out.get(r.log_id) ?? 0) + 1);
+  return out;
+}
+
+// The post a comment is for, as this viewer may see it (105): the feed's
+// rule (friends, clubmates) OR an open profile (the owner findable and not
+// private, 104), the viewer's own post included. null when the post is not
+// there, the viewer may not see it, or there is a block either way.
+// The post itself is read by id in comments-server.ts (postById), and
+// judged here.
+export const COMMENT_POST_COLUMNS = POST_COLUMNS;
+export async function commentTargetFor(
+  admin: Admin,
+  profileId: string,
+  post: PostRow | null,
+  today: string
+): Promise<{ post: PostRow; viewer: PhotoViewer } | null> {
+  if (!post) return null;
+  const ownerId = post.profile_id;
+  const own = ownerId === profileId;
+  const [friendIds, mates, reported, blocks, open, mine] = await Promise.all([
+    friendIdsOf(admin, profileId),
+    clubmatesOf(admin, profileId),
+    reportedBy(admin, profileId),
+    own ? Promise.resolve([] as Block[]) : blocksBetween(admin, profileId, ownerId),
+    own ? Promise.resolve(new Set<string>()) : openPostsAmong(admin, [ownerId]),
+    admin.from("elite_training_logs").select(POST_COLUMNS).eq("profile_id", profileId).eq("trained_on", today),
+  ]);
+  if (blockedEitherWay(blocks, profileId, ownerId)) return null;
+  const viewer: PhotoViewer = {
+    id: profileId,
+    staff: false,
+    friendIds: new Set(friendIds),
+    clubmateIds: mates.ids,
+    unlocked: postedPhotoToday((mine.data as PostRow[] | null) ?? [], profileId, today),
+    reported,
+    openOwnerIds: open.has(ownerId) ? new Set([ownerId]) : new Set<string>(),
+  };
+  if (!mayViewProfilePhoto(post, viewer, today) && !mayViewPhoto(post, viewer, today)) return null;
+  return { post, viewer };
 }
 
 // One entry in a player's own week: the one place a log without a photo
@@ -1850,7 +1940,10 @@ export async function profileFor(viewer: Viewer, targetId: string, today: string
     openOwnerIds: openPosts ? new Set([targetId]) : new Set<string>(),
   };
   const grid = profilePosts(postRows, targetId, photoViewer, today);
-  const urls = await signPhotos(admin, grid.map((g) => g.photoPath));
+  const [urls, commentCounts] = await Promise.all([
+    signPhotos(admin, grid.map((g) => g.photoPath)),
+    commentCountsFor(admin, meId, grid.map((g) => g.id)),
+  ]);
   const top = !you && !staff ? grid.find((g) => mayGiveProps(postRows.find((r) => r.id === g.id)!, photoViewer, today)) : undefined;
   let propsPost: Profile["propsPost"] = null;
   if (top) {
@@ -1870,7 +1963,7 @@ export async function profileFor(viewer: Viewer, targetId: string, today: string
     friend: friendIds.has(targetId),
     posts: grid.flatMap(({ photoPath, ...g }) => {
       const photoUrl = urls.get(photoPath);
-      return photoUrl ? [{ ...g, photoUrl }] : [];
+      return photoUrl ? [{ ...g, photoUrl, comments: commentCounts.get(g.id) ?? 0 }] : [];
     }),
     week: card
       ? []

@@ -209,6 +209,8 @@ export const APP_API = {
   freeClockFinish: "/api/app/free/clock/finish",
   freeProps: "/api/app/free/props",
   freeReport: "/api/app/free/report",
+  freeComments: "/api/app/free/comments",
+  freeCommentReport: "/api/app/free/comments/report",
   freeBlock: "/api/app/free/block",
   freeFriend: "/api/app/free/friend",
   // retired Nov 30 2026: new friends come in by link only (friend-add.ts)
@@ -254,6 +256,14 @@ export function appOrgCrestPath(id: string): string {
 // their Playing for line).
 export function appProfilePath(id: string): string {
   return `${APP_API.freeProfile}/${encodeURIComponent(id)}`;
+}
+
+// COMMENTS (105): a post's comments, and one comment to delete.
+export function appCommentsPath(postId: string): string {
+  return `${APP_API.freeComments}?post=${encodeURIComponent(postId)}`;
+}
+export function appCommentPath(commentId: string): string {
+  return `${APP_API.freeComments}/${encodeURIComponent(commentId)}`;
 }
 
 // One club: GET its page, POST something a member or its captain does.
@@ -344,6 +354,9 @@ export type AppOpenCard = Omit<OpenCard, "photoPath" | "createdAt" | "startPhoto
   // the viewer's own friends who gave props, newest first, two at most
   propsBy?: PropsGiver[];
   together?: string | null;
+  // how many comments this viewer sees on it (105); absent from a server
+  // before it
+  comments?: number;
   // the player's own post, when its time counted for their club this week
   // (tracker.ts clubTimeLine): "+45m for Renegados FC this week"
   clubLine?: string | null;
@@ -468,7 +481,9 @@ export type AppProfile = {
   // mine: the caller is in that club too, so its page opens for them
   clubs: { id: string; name: string; mine: boolean }[];
   // at: when it was posted, so the photo can say its date and time
-  posts: { id: string; day: string; at?: string; minutes: number; kind: Kind; photoUrl: string }[];
+  // comments: how many this viewer sees on the post (105); absent from a
+  // server before it
+  posts: { id: string; day: string; at?: string; minutes: number; kind: Kind; photoUrl: string; comments?: number }[];
   // their latest post the caller may give props on
   propsPost: { id: string; propped: boolean } | null;
   // FIND ANYONE (Dec 7 2026): "public" is a findable player the caller is
@@ -663,3 +678,6 @@ export type AppClubNear = {
 
 // What a POST to a club, a plan or the play terms answers.
 export type AppClubAnswer = { ok: boolean; error?: string; needs?: "organizer" | "player"; id?: string; code?: string; line?: string };
+
+// COMMENTS ON POSTS (105): GET /api/app/free/comments?post=<id>.
+export type AppComments = { ok: true } & import("./comments").CommentsView;

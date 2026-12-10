@@ -51,6 +51,7 @@ import { personMatches } from "@shared/people-search";
 import { SEARCH_MIN_CHARS, publicBoard, type Relation } from "@shared/discovery";
 
 import { INVITE_NOT_ONE, inviteFromParams, type AppInvite } from "@shared/friend-link";
+import { cleanComment, type CommentView } from "@shared/comments";
 
 // The example player the screens are drawn with for review screenshots
 // (EXPO_PUBLIC_FIXTURES=1): the browser build (scripts/screenshots.mjs) and
@@ -735,6 +736,42 @@ const FRIENDS = [
 // 2026): Kai trains with Marcus at Renegados FC, so his posts are in the
 // Clubs feed, and he is never found by the search for friends.
 const KAI = { id: "f-kai", name: "Kai M.", first: "Kai", initials: "KM", photo: m("/drills/posters/plyo-broad-jumps.jpg") } as const;
+// COMMENTS (105): two on Diego's post, one on Marcus's own once it is up,
+// none on Nico's ("No comments yet. Be the first."). Written, deleted and
+// reported comments last for the run.
+type FixtureComment = { id: string; post: string; who: { id: string; name: string; initials: string; photo: string }; body: string; ago: string };
+const ME_WHO = { id: "me", name: "Marcus B.", initials: "MB", photo: "" };
+let fixtureComments: FixtureComment[] = [
+  { id: "c-1", post: "p-diego", who: { id: "f-nico", name: "Nico A.", initials: "NA", photo: m("/drills/posters/two-touch-ball-mastery-v1.jpg") }, body: "Wall work before school is crazy. Respect.", ago: "35m" },
+  { id: "c-2", post: "p-diego", who: { id: "f-jalen", name: "Jalen T.", initials: "JT", photo: m("/drills/posters/speed-kneel-and-drive.jpg") }, body: "Same wall tomorrow?", ago: "20m" },
+  { id: "c-3", post: "p-me", who: { id: "f-diego", name: "Diego R.", initials: "DR", photo: m("/drills/posters/weak-foot-pop-and-juggle.jpg") }, body: "Weak foot looking clean.", ago: "Just now" },
+];
+function commentCount(post: string): number {
+  return fixtureComments.filter((c) => c.post === post).length;
+}
+function fixtureCommentsFor(post: string) {
+  const owner = post === "p-me" ? "me" : post === "p-diego" ? "f-diego" : post === "p-nico" ? "f-nico" : "other";
+  const yourPost = owner === "me";
+  const comments: CommentView[] = fixtureComments
+    .filter((c) => c.post === post)
+    .map((c) => {
+      const mine = c.who.id === "me";
+      return {
+        id: c.id,
+        authorId: c.who.id,
+        name: c.who.name,
+        initials: c.who.initials,
+        photo: mine ? ME_PHOTO : c.who.photo,
+        body: c.body,
+        ago: c.ago,
+        mine,
+        canDelete: mine || yourPost,
+        canReport: !mine,
+      };
+    });
+  return { ok: true, postId: post, postOwnerId: owner, yourPost, comments };
+}
+
 // FIND ANYONE (Dec 7 2026): two findable players Marcus is neither friends
 // nor clubmates with. Search finds them, the public board ranks them, and
 // their profile opens as the public card (no photos) with Add friend.
@@ -835,6 +872,7 @@ function fixtureFeed(): AppFreeFeed {
       .slice(0, props)
       .map((x) => ({ id: x.id, first: x.first, name: x.name, photo: x.photo })),
     together: null,
+    comments: commentCount(id),
     starred: false,
     photo: f.photo,
     // timed by the clock: the start photo sits in the corner of the finish photo
@@ -845,7 +883,7 @@ function fixtureFeed(): AppFreeFeed {
   // time counted for his first club this week (tracker.ts clubTimeLine)
   const mine: AppOpenCard = {
     state: "open", id: "p-me", ownerId: "me", mine: true, name: "You", first: "You", initials: "MB", kind: "training", minutes: POST_MINUTES,
-    caption: "Weak foot only.", day: "2026-11-24", photoUrl: m("/drills/posters/weak-foot-tap-pull-push.jpg"), ago: "Just now", props: 0, propped: false, together: null, starred: false, photo: ME_PHOTO,
+    caption: "Weak foot only.", day: "2026-11-24", photoUrl: m("/drills/posters/weak-foot-tap-pull-push.jpg"), ago: "Just now", props: 0, propped: false, together: null, comments: commentCount("p-me"), starred: false, photo: ME_PHOTO,
     timed: true, startPhotoUrl: m("/drills/posters/weak-foot-outside-pull-inside-pull.jpg"), audience: "all",
     ...(l.alone ? {} : { clubLine: `+${POST_MINUTES}m for ${FIRST_CLUB} this week` }),
   };
@@ -1216,6 +1254,26 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
   }
   if (at === "open") return { open: true };
   if (at === "join") return { ok: true, signedIn: false };
+  // COMMENTS (105)
+  if (at.startsWith("comments?")) return fixtureCommentsFor(new URLSearchParams(at.slice("comments?".length)).get("post") ?? "");
+  if (at === "comments" && method === "POST") {
+    const b = (body ?? {}) as { post?: string; body?: string };
+    const cleaned = cleanComment(b.body);
+    if (!cleaned.ok) return { ok: false, error: cleaned.error };
+    const id = `c-${Date.now()}`;
+    fixtureComments = [...fixtureComments, { id, post: b.post ?? "", who: ME_WHO, body: cleaned.body, ago: "Just now" }];
+    return { ok: true, id };
+  }
+  if (at === "comments/report") {
+    const id = (body as { id?: string } | undefined)?.id;
+    fixtureComments = fixtureComments.filter((c) => c.id !== id);
+    return { ok: true };
+  }
+  if (at.startsWith("comments/") && method === "DELETE") {
+    const id = decodeURIComponent(at.slice("comments/".length));
+    fixtureComments = fixtureComments.filter((c) => c.id !== id);
+    return { ok: true };
+  }
   if (at === "intake") {
     // a player who came in by the door stays in the free app; the quiz is
     // simply answered now

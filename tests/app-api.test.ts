@@ -487,6 +487,10 @@ const ROUTES = {
   freeClockFinish: () => import("@/app/api/app/free/clock/finish/route"),
   freeProps: () => import("@/app/api/app/free/props/route"),
   freeReport: () => import("@/app/api/app/free/report/route"),
+  // comments on posts (105)
+  freeComments: () => import("@/app/api/app/free/comments/route"),
+  freeComment: () => import("@/app/api/app/free/comments/[id]/route"),
+  freeCommentReport: () => import("@/app/api/app/free/comments/report/route"),
   freeBlock: () => import("@/app/api/app/free/block/route"),
   freeFriend: () => import("@/app/api/app/free/friend/route"),
   freeFriendAsk: () => import("@/app/api/app/free/friend/ask/route"),
@@ -571,6 +575,10 @@ const TABLE: { route: keyof typeof ROUTES; method: "GET" | "POST" | "DELETE"; ac
   { route: "freeClockFinish", method: "POST", access: "free_app" },
   { route: "freeProps", method: "POST", access: "free_app" },
   { route: "freeReport", method: "POST", access: "free_app" },
+  { route: "freeComments", method: "GET", access: "free_app" },
+  { route: "freeComments", method: "POST", access: "free_app" },
+  { route: "freeComment", method: "DELETE", access: "free_app" },
+  { route: "freeCommentReport", method: "POST", access: "free_app" },
   { route: "freeBlock", method: "POST", access: "free_app" },
   { route: "freeFriend", method: "POST", access: "free_app" },
   // adding a friend in person: by exact @username, and who an invite link is from

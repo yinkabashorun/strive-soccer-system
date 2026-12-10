@@ -684,6 +684,9 @@ describe("free accounts are invisible to everything a member query reads", () =>
     "lib/elite/tracker-actions.ts",
     "app/api/elite/auth/join/route.ts",
     "lib/elite/tracker-ranking.ts", // the club ranking: club names and averages only
+    // comments on posts (105): the post a comment is for, read by its id and
+    // judged by tracker-server.ts commentTargetFor
+    "lib/elite/comments-server.ts",
     // bring your squad (086): who a player brought, and their first names
     "lib/elite/squad-pass-server.ts",
     // send to a parent (086): the player's own code for the page a parent pays from

@@ -528,7 +528,7 @@ describe("the legal pages say what the free app does", () => {
     const terms = flat("app/terms/page.tsx");
     expect(terms).toContain("A free account is for players 13 and older.");
     expect(terms).toContain("The friends you added see them, and so do our coaches.");
-    expect(terms).toContain("You can report a post or block a player at any time. We have zero tolerance for objectionable content and for abusive players: we look at every report within 24 hours");
+    expect(terms).toContain("Comments on a post follow the same rules. You can report a post or a comment, or block a player, at any time. We have zero tolerance for objectionable content and for abusive players: we look at every report within 24 hours");
   });
 });
 

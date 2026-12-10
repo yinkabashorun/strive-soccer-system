@@ -105,7 +105,9 @@ export default function PrivacyPage({
                 account is private (see Finding players below). You can
                 report a post or block a player at any time, and we can
                 remove a post. Deleting a post or your account deletes its
-                photos.
+                photos. A comment you write on a post is seen by everyone who
+                can see that post and by our coaches; it can be reported, and
+                you or the post&apos;s owner can delete it.
               </li>
               <li>
                 <strong className="text-bone">Clubs, sessions and games:</strong>{" "}

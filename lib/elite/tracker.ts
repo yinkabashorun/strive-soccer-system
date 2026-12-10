@@ -985,7 +985,7 @@ export function mayViewProfilePhoto(post: PostRow, viewer: PhotoViewer, today: s
 }
 // at: when it was posted (Nov 30 2026: "add dates and times to the training photos")
 export type GridPost = { id: string; day: string; at: string; minutes: number; kind: Kind; photoPath: string };
-export type GridPostView = Omit<GridPost, "photoPath"> & { photoUrl: string };
+export type GridPostView = Omit<GridPost, "photoPath"> & { photoUrl: string; comments?: number }; // comments: how many this viewer sees (105)
 
 export function profilePosts(rows: PostRow[], ownerId: string, viewer: PhotoViewer, today: string): GridPost[] {
   return rows

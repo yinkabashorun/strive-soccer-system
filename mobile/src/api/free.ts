@@ -3,6 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import {
   APP_API,
   appProfilePath,
+  appCommentPath,
+  appCommentsPath,
+  type AppComments,
   type AppBlocked,
   type AppDoorAnswer,
   type AppFreeFeed,
@@ -42,6 +45,7 @@ export const freeKeys = {
   you: ["free", "you"] as const,
   profiles: ["free", "profile"] as const,
   profile: (id: string) => ["free", "profile", id] as const,
+  comments: (postId: string) => ["free", "comments", postId] as const,
   blocked: ["free", "blocked"] as const,
   friends: ["free", "friends"] as const,
   search: (q: string) => ["free", "search", q] as const,
@@ -152,6 +156,29 @@ export const deleteEntry = (id: string) => api<Ok>(APP_API.freeLog, { method: "D
 export const toggleProps = (id: string, on?: boolean) =>
   api<Ok & { propped?: boolean }>(APP_API.freeProps, { method: "POST", body: on === undefined ? { id } : { id, on } });
 export const reportPost = (id: string, reason: string) => api<Ok>(APP_API.freeReport, { method: "POST", body: { id, reason } });
+// COMMENTS ON POSTS (105): only on a post this player may see; the server
+// checks it again, and the word filter, and the 30 a day.
+export function useComments(postId: string | undefined) {
+  const free = useIsFree("ready");
+  return useQuery({
+    queryKey: freeKeys.comments(postId ?? ""),
+    queryFn: () => api<AppComments>(appCommentsPath(postId as string)),
+    enabled: free && Boolean(postId),
+    retry: (count, error) => !(error instanceof ApiError && error.status === 404) && count < 2,
+  });
+}
+export const addComment = (post: string, body: string) => api<Ok & { id?: string }>(APP_API.freeComments, { method: "POST", body: { post, body } });
+export const deleteComment = (id: string) => api<Ok>(appCommentPath(id), { method: "DELETE" });
+export const reportComment = (id: string, reason: string) => api<Ok>(APP_API.freeCommentReport, { method: "POST", body: { id, reason } });
+// A post's count changes on the feed and the profiles once a comment is
+// written, deleted or reported.
+export function refreshComments(postId: string): Promise<unknown> {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: freeKeys.comments(postId) }),
+    queryClient.invalidateQueries({ queryKey: freeKeys.feed }),
+    queryClient.invalidateQueries({ queryKey: freeKeys.profiles }),
+  ]);
+}
 export const blockPlayer = (id: string) => api<Ok>(APP_API.freeBlock, { method: "POST", body: { id } });
 export const removeFriend = (id: string) => api<Ok>(appProfilePath(id), { method: "POST", body: { do: "remove" } });
 export const reportProfile = (id: string, what: "photo" | "line") => api<Ok>(appProfilePath(id), { method: "POST", body: { do: what === "photo" ? "report_photo" : "report_line" } });

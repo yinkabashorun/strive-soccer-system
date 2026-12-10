@@ -53,7 +53,8 @@ export default function ParentsPage() {
               training in a week, your player can show on the app&apos;s weekly board of top players. Every
               training photo your player posts also shows on your player's profile to any player in the app; &quot;{PRIVATE_ROW}&quot; in Settings keeps every photo with friends and
               clubs. Your player can turn the rest off in Settings with &quot;{DISCOVERY_ROW}&quot;; then only friends,
-              clubs and our coaches see your player at all.
+              clubs and our coaches see your player at all. Anyone who can see a post can comment on it; a
+              comment can be reported, and your player can delete any comment on their own post.
             </p>
             {/* Dec 7 2026 (lib/elite/club-coaches.ts, 102). Not lawyer-read,
                 like the Privacy Policy. */}

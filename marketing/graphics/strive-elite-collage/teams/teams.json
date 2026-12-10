@@ -62,5 +62,21 @@
     "style": "right:-120px;bottom:470px;height:760px;z-index:9"
    }
   ]
+ },
+ {
+  "num": 5,
+  "name": "Brexit United",
+  "logo": "logos/brexit-united.png",
+  "size": 120,
+  "players": [
+   {
+    "src": "../cutouts6/brexit-7.png",
+    "style": "left:-10px;bottom:470px;height:620px;z-index:11"
+   },
+   {
+    "src": "../cutouts6/brexit-4.png",
+    "style": "right:-150px;bottom:470px;height:620px;z-index:9"
+   }
+  ]
  }
 ]

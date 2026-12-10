@@ -91,7 +91,7 @@
    },
    {
     "src": "../cutouts6/ballers-38.png",
-    "style": "right:-30px;bottom:470px;height:700px;z-index:11;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.0)"
+    "style": "right:40px;bottom:470px;height:690px;z-index:11;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.0)"
    }
   ]
  }

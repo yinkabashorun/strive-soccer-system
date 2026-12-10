@@ -289,12 +289,10 @@ describe("the post is stored with who it is for", () => {
     expect(screen).toContain("await sendClock(kind, caption, less, audience)");
     expect(screen).toContain("await postTraining({ photo, session, caption, audience })");
     expect(screen.match(/setFeedTab\(landingTab\(audience\)\);/g)).toHaveLength(2);
-    // one row, a tap opens the iPhone's own sheet; shown to every player,
-    // the club choices only to a player in a club (Dec 10 2026)
-    expect(screen.match(/<AudienceRow audience=\{audience\} onPick=\{setAudience\} inClub=\{inClub\} \/>/g)).toHaveLength(2);
-    expect(screen.match(/useState<Audience>\([^)]*PICK_DEFAULT_AUDIENCE\)/g)).toHaveLength(2);
-    expect(screen).toContain("const inClub = (feed?.clubCount ?? 0) > 0;");
-    expect(screen).toContain("title: AUDIENCE_ROW,");
+    // every post is public (Dec 10 2026): no "Who sees it" choice
+    expect(screen).not.toContain("AudienceRow");
+    expect(screen).toContain('const AUDIENCE: Audience = "all";');
+    expect(screen.match(/const audience = AUDIENCE;/g)).toHaveLength(2);
   });
 });
 

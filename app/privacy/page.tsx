@@ -100,9 +100,9 @@ export default function PrivacyPage({
                 stored privately and shown only through short-lived links.
                 Your friends (added only by a request one of you accepts) see your first name, last
                 initial, your training time and the photos you post; our
-                coaches can see them too. A photo you post for
-                &quot;Everyone&quot; also shows on your profile to any player
-                in the app (see Finding players below). You can
+                coaches can see them too. Every photo you post also shows
+                on your profile to any player in the app, unless your
+                account is private (see Finding players below). You can
                 report a post or block a player at any time, and we can
                 remove a post. Deleting a post or your account deletes its
                 photos.
@@ -193,10 +193,8 @@ export default function PrivacyPage({
                 are in, and your weekly and all-time training time, and
                 send you a friend request. Your timed training this week can
                 put you on the app&apos;s weekly ranking of players,
-                &quot;{PUBLIC_BOARD_TITLE}&quot;. A photo you post for
-                &quot;Everyone&quot; also shows on your profile to any player
-                in the app; a photo for your friends or your clubs is seen
-                only by them. Turn on &quot;{PRIVATE_ROW}&quot; in Settings and
+                &quot;{PUBLIC_BOARD_TITLE}&quot;. Every photo you post also
+                shows on your profile to any player in the app. Turn on &quot;{PRIVATE_ROW}&quot; in Settings and
                 every photo you post goes to your friends and clubs only. You can turn
                 all of this off in Settings with &quot;{DISCOVERY_ROW}&quot;;
                 then only your friends, your clubs and our coaches see your

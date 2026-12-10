@@ -1319,7 +1319,10 @@ export function reachesAsClubmate(post: PostRow, viewer: PhotoViewer): boolean {
 // Any other player, on the profile only: a post for Everyone from an owner
 // whose posts are open (findable and not private; tracker-server.ts).
 export function reachesAsPublic(post: PostRow, viewer: PhotoViewer): boolean {
-  return Boolean(viewer.openOwnerIds?.has(post.profile_id)) && audienceOf(post) === "all";
+  // EVERY POST IS PUBLIC (Coach Yinka, Dec 10 2026: "Make all posts
+  // public"): whatever audience a post was given, it shows on an open
+  // profile. Only a private account keeps its posts to friends and clubs.
+  return Boolean(viewer.openOwnerIds?.has(post.profile_id));
 }
 
 export function mayViewPhoto(post: PostRow, viewer: PhotoViewer, today: string): boolean {
@@ -1543,7 +1546,7 @@ export const POST_RULES_LINE = "Photos of your training only. Your friends see t
 // player picks otherwise. The website posts for both; the phone, for a
 // player in a club, has the row to pick.
 export const POST_RULES_ALL = "Photos of your training only. Your friends and your clubs see them. Coaches can remove a post.";
-export const POST_RULES_PICK = "Photos of your training only. You pick who sees them, above. Everyone shows it on your profile to any player, unless your account is private. Coaches can remove a post.";
+export const POST_RULES_PICK = "Photos of your training only. Your post shows on your profile to any player, unless your account is private. Coaches can remove a post.";
 export const NO_PHOTO_LINK = "Log it without a photo";
 export const POST_REFUSED_PHOTO = "We could not read that photo. Take another one.";
 

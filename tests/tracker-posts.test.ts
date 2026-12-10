@@ -515,7 +515,7 @@ describe("the legal pages say what the free app does", () => {
     expect(privacy).toContain("the free app is for players 13 and older.");
     expect(privacy).toContain("the month and year you were born (never the day)");
     expect(privacy).toContain(
-      "Your friends (added only by a request one of you accepts) see your first name, last initial, your training time and the photos you post; our coaches can see them too. A photo you post for &quot;Everyone&quot; also shows on your profile to any player in the app (see Finding players below)."
+      "Your friends (added only by a request one of you accepts) see your first name, last initial, your training time and the photos you post; our coaches can see them too. Every photo you post also shows on your profile to any player in the app, unless your account is private (see Finding players below)."
     );
     // find anyone (Dec 7 2026): who can find you, what they see, and the switch
     expect(privacy).toContain("any player in the free app can find you by your name or your @username");

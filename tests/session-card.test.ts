@@ -264,7 +264,7 @@ describe("the buttons", () => {
     // else on the page: the simulator's first picture of this screen had "Add
     // a quote" below the two buttons, out of sight (run #60, Nov 28 2026)
     // and who sees it, the last row of the same card (Nov 30 2026), for a player in a club
-    expect(ready).toMatch(/<Card style=\{\{ marginTop: 16, padding: 0 \}\}>\s*<Note value=\{caption\} onChange=\{setCaption\} \/>\s*<Hairline \/>\s*<QuoteRow quoteId=\{quoteId\} onPick=\{setQuoteId\} \/>\s*<Hairline \/>\s*<AudienceRow audience=\{audience\} onPick=\{setAudience\} inClub=\{inClub\} \/>\s*<\/Card>/);
+    expect(ready).toMatch(/<Card style=\{\{ marginTop: 16, padding: 0 \}\}>\s*<Note value=\{caption\} onChange=\{setCaption\} \/>\s*<Hairline \/>\s*<QuoteRow quoteId=\{quoteId\} onPick=\{setQuoteId\} \/>\s*<\/Card>/);
     const at = (x: string) => ready.indexOf(x);
     expect(at("<ScaledCard")).toBeGreaterThan(-1);
     expect(at("<ScaledCard")).toBeLessThan(at("<Note value="));

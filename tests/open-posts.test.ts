@@ -62,12 +62,13 @@ describe("who opens a profile", () => {
 
 describe("which posts a stranger sees", () => {
   const open = stranger({ openOwnerIds: new Set(["t"]) });
-  it("every post but Friends only and Clubs only, only on the profile, only while the account is open", () => {
+  it("every post, whatever its audience, only on the profile, only while the account is open", () => {
     expect(mayViewProfilePhoto(post("t", "all"), open, today)).toBe(true);
     // open by default: a post with no audience (older posts) is Everyone too
     expect(mayViewProfilePhoto(post("t", null), open, today)).toBe(true);
-    // Friends only and Clubs only never open
-    for (const a of ["friends", "clubs"] as const) expect(mayViewProfilePhoto(post("t", a), open, today), String(a)).toBe(false);
+    // every post is public (Dec 10 2026: "Make all posts public"), the old
+    // Friends only and Clubs only posts included
+    for (const a of ["friends", "clubs"] as const) expect(mayViewProfilePhoto(post("t", a), open, today), String(a)).toBe(true);
     // private (or not findable): not in openOwnerIds, nothing
     expect(mayViewProfilePhoto(post("t", "all"), stranger(), today)).toBe(false);
     // never the feed, never props
@@ -77,7 +78,7 @@ describe("which posts a stranger sees", () => {
     expect(mayViewProfilePhoto(post("t", "all"), stranger({ openOwnerIds: new Set(["t"]), reported: new Set(["t-all"]) }), today)).toBe(false);
     // a friend still sees an Everyone post in the feed
     expect(mayViewPhoto(post("t", "all", { trained_on: today }), stranger({ friendIds: new Set(["t"]) }), today)).toBe(true);
-    expect(profilePosts([post("t", "all"), post("t", "friends", { id: "x" })], "t", open, today).map((g) => g.id)).toEqual(["t-all"]);
+    expect(profilePosts([post("t", "all"), post("t", "friends", { id: "x" })], "t", open, today).map((g) => g.id)).toEqual(["x", "t-all"]);
   });
 
   it("the profile reader opens posts only for a findable, not private owner", () => {

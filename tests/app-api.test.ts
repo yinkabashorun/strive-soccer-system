@@ -1167,7 +1167,12 @@ describe("the free app's bodies are checked first", () => {
     expect(ok.status).toBe(200);
     const set = s.calls.find((c) => c.fn === "setDiscoveryFor")!;
     expect((set.args[0] as { profile: { id: string } }).profile.id).toBe("u1");
-    expect(set.args[1]).toBe(false);
+    expect(set.args[1]).toEqual({ on: false, private: undefined });
+    // the Private account switch (104, Dec 10 2026)
+    s.calls.length = 0;
+    expect((await post(req("POST", { body: { private: true } }))).status).toBe(200);
+    expect(s.calls.find((c) => c.fn === "setDiscoveryFor")!.args[1]).toEqual({ on: undefined, private: true });
+    expect((await post(req("POST", { body: { private: "yes" } }))).status).toBe(400);
   });
 
   it("Add from search or a profile: the request is the caller's, and a refusal is a 400 with its line", async () => {
@@ -1341,7 +1346,9 @@ describe("the free app's bodies are checked first", () => {
     s.calls.length = 0;
     expect((await send({ ...times, kind: "training", audience: "clubs" }, both)).status).toBe(200);
     expect((s.calls[0].args[0] as { audience: string }).audience).toBe("clubs");
-    expect((await send({ ...times, kind: "training", audience: "everyone" }, both)).status).toBe(400);
+    // Everyone (Dec 10 2026) is one of them now; anything else is refused
+    expect((await send({ ...times, kind: "training", audience: "everyone" }, both)).status).toBe(200);
+    expect((await send({ ...times, kind: "training", audience: "public" }, both)).status).toBe(400);
 
     // the same finish sent again (a retry on weak signal) says nothing twice
     s.calls.length = 0;

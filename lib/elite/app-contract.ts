@@ -473,7 +473,9 @@ export type AppProfile = {
   propsPost: { id: string; propped: boolean } | null;
   // FIND ANYONE (Dec 7 2026): "public" is a findable player the caller is
   // not friends or clubmates with: the card and clubs, never a photo grid.
-  // Absent from a server before it: read as "full".
+  // "open" (Dec 10 2026): the same player with open posts: the card, the
+  // clubs and their posts for Everyone. Absent from a server before it:
+  // read as "full".
   view?: ProfileView;
   // the button on the profile: Add friend, Requested, Friends ("you" on
   // your own, "none" for a coach)
@@ -492,7 +494,9 @@ export type AppSearch = { results: AppSearchResult[]; everyone: boolean };
 export type AppPublicBoard = { available: boolean; board: BoardRow[]; hidden: boolean };
 
 // The switch in Settings. available false: not shown.
-export type AppDiscovery = { available: boolean; on: boolean };
+// privateAvailable / private (104, Dec 10 2026): the "Private account"
+// switch; absent from a server before it.
+export type AppDiscovery = { available: boolean; on: boolean; privateAvailable?: boolean; private?: boolean };
 
 export type AppFriendRequestAnswer = { ok: true; relation: Relation; line: string } | { ok: false; error: string };
 

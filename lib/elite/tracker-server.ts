@@ -97,7 +97,7 @@ import {
 } from "./tracker";
 import { clubEntryOf, type ClubEntry } from "./official-teams";
 import { TYPED, countsOnBoards, type Proof } from "./training-clock";
-import { discoverableAmong } from "./discovery-read";
+import { discoverableAmong, openPostsAmong } from "./discovery-read";
 import { clubInvitePhoto, clubOwnPhotosFor, clubPhotosForCoach, endClubPhoto } from "./club-photo-server";
 import { teamInfoOf } from "./official-teams-db";
 import { crewIdsOf, teamJoinDecision } from "./official-teams";
@@ -1804,12 +1804,15 @@ export async function profileFor(viewer: Viewer, targetId: string, today: string
   const friendIds = new Set(friendIdList);
   const clubmateIds = mates?.ids ?? new Set<string>();
   const blocks = you || staff ? [] : await blocksBetween(admin, meId, targetId);
-  const discoverable = you || staff ? false : (await discoverableAmong(admin, [targetId])).ids.has(targetId);
-  const view = profileView({ viewerId: meId, staff, targetId, friendIds: you ? new Set() : friendIds, clubmateIds, blocks, discoverable });
+  const [disc, open] = you || staff ? [null, new Set<string>()] : await Promise.all([discoverableAmong(admin, [targetId]), openPostsAmong(admin, [targetId])]);
+  const discoverable = Boolean(disc?.ids.has(targetId));
+  const openPosts = open.has(targetId);
+  const view = profileView({ viewerId: meId, staff, targetId, friendIds: you ? new Set() : friendIds, clubmateIds, blocks, discoverable, openPosts });
   if (!view) return null;
   const tracker = await getTracker(targetId);
   if (!tracker) return null;
-  // the public card: no training photo and no post is ever read for it
+  // the public card: no training photo and no post is ever read for it.
+  // "open" reads the posts, and the grid keeps only their Everyone posts.
   const card = view === "public";
 
   const [names, clubIds, logs, photos, theirs, mineToday, reported, usernames] = await Promise.all([
@@ -1844,6 +1847,7 @@ export async function profileFor(viewer: Viewer, targetId: string, today: string
     clubmateIds,
     unlocked: postedPhotoToday((mineToday.data as PostRow[] | null) ?? [], meId, today),
     reported,
+    openOwnerIds: openPosts ? new Set([targetId]) : new Set<string>(),
   };
   const grid = profilePosts(postRows, targetId, photoViewer, today);
   const urls = await signPhotos(admin, grid.map((g) => g.photoPath));

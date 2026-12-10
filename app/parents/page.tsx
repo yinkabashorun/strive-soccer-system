@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DISCOVERY_ROW } from "@/lib/elite/discovery";
+import { DISCOVERY_ROW, PRIVATE_ROW } from "@/lib/elite/discovery";
 import { Wordmark } from "@/components/elite/Wordmark";
 import { SUPPORT_EMAIL, concernMailto } from "@/lib/elite/support";
 import { PRO_PRICE_LINE, PRO_PRODUCT_NAME } from "@/lib/elite/pro";
@@ -50,8 +50,10 @@ export default function ParentsPage() {
             <p className="mt-2">
               Other players in the app can find your player by name or @username and see a short card: first
               name, last initial, profile photo, playing level, clubs, and training time. With enough timed
-              training in a week, your player can show on the app&apos;s weekly board of top players. Your
-              player can turn this off in Settings with &quot;{DISCOVERY_ROW}&quot;; then only friends,
+              training in a week, your player can show on the app&apos;s weekly board of top players. A
+              training photo your player posts for &quot;Everyone&quot; also shows on your player's profile to any
+              player in the app; &quot;{PRIVATE_ROW}&quot; in Settings keeps every photo with friends and
+              clubs. Your player can turn the rest off in Settings with &quot;{DISCOVERY_ROW}&quot;; then only friends,
               clubs and our coaches see your player at all.
             </p>
             {/* Dec 7 2026 (lib/elite/club-coaches.ts, 102). Not lawyer-read,

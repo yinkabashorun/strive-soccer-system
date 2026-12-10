@@ -1060,7 +1060,8 @@ describe("the training clock on the phone", () => {
     expect(parseClock(JSON.stringify(waiting))).toEqual(waiting);
     // a post kept by an older build has no audience: it reads as Friends and clubs
     expect(parseClock(JSON.stringify({ ...ready, post: { kind: "gym", caption: "Legs.", less: 5 } }))?.post?.audience).toBe("all");
-    expect(parseClock(JSON.stringify({ ...ready, post: { kind: "gym", caption: "Legs.", less: 5, audience: "everyone" } }))?.post?.audience).toBe("all");
+    expect(parseClock(JSON.stringify({ ...ready, post: { kind: "gym", caption: "Legs.", less: 5, audience: "everyone" } }))?.post?.audience).toBe("everyone");
+    expect(parseClock(JSON.stringify({ ...ready, post: { kind: "gym", caption: "Legs.", less: 5, audience: "public" } }))?.post?.audience).toBe("all");
     // it shows as waiting, at the time it will count
     expect(clockView(waiting, T + 500 * MIN)).toEqual({ at: "ready", minutes: 42, waiting: true });
     // a post is only ever waiting on a finished clock, and only a whole one is kept

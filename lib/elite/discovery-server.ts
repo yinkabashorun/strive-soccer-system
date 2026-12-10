@@ -22,7 +22,7 @@ import {
   FRIEND_REQUESTS_PENDING_MAX,
 } from "./tracker-server";
 import { TYPED } from "./training-clock";
-import { discoverableAmong, readDiscoverable, writeDiscoverable } from "./discovery-read";
+import { discoverableAmong, readDiscoverable, readPrivate, writeDiscoverable, writePrivate } from "./discovery-read";
 import {
   PUBLIC_BOARD_CACHE_MS,
   hiddenFromBoard,
@@ -204,18 +204,29 @@ export async function publicBoardFor(viewer: Viewer, today: string): Promise<App
 export async function discoveryFor(viewer: Viewer): Promise<AppDiscovery> {
   const admin = createServiceClient();
   if (!admin) return { available: false, on: false };
-  return readDiscoverable(admin, viewer.profile.id);
+  const [disc, priv] = await Promise.all([readDiscoverable(admin, viewer.profile.id), readPrivate(admin, viewer.profile.id)]);
+  return { ...disc, privateAvailable: priv.available, private: priv.on };
 }
 
-export async function setDiscoveryFor(viewer: Viewer, on: boolean): Promise<AppDiscovery | null> {
+// Either switch: { on } for search and the board, { private } for a
+// private account. Answers both switches as they stand after.
+export async function setDiscoveryFor(viewer: Viewer, change: { on?: boolean; private?: boolean }): Promise<AppDiscovery | null> {
   const admin = createServiceClient();
   if (!admin) return null;
-  const before = await readDiscoverable(admin, viewer.profile.id);
-  if (!before.available) return null;
-  if (!(await writeDiscoverable(admin, viewer.profile.id, on))) return null;
-  // the board stops (or starts) showing them on its next read
-  clearPublicBoardCache();
-  return { available: true, on };
+  const me = viewer.profile.id;
+  if (typeof change.on === "boolean") {
+    const before = await readDiscoverable(admin, me);
+    if (!before.available) return null;
+    if (!(await writeDiscoverable(admin, me, change.on))) return null;
+    // the board stops (or starts) showing them on its next read
+    clearPublicBoardCache();
+  }
+  if (typeof change.private === "boolean") {
+    const before = await readPrivate(admin, me);
+    if (!before.available) return null;
+    if (!(await writePrivate(admin, me, change.private))) return null;
+  }
+  return discoveryFor(viewer);
 }
 
 // ---- A friend request from search or a profile ----------------------------

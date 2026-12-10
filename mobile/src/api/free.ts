@@ -189,8 +189,8 @@ export function usePublicBoard() {
 export function useDiscovery(enabled: boolean) {
   return useQuery({ queryKey: freeKeys.discovery, queryFn: () => api<AppDiscovery>(APP_API.freeDiscovery), enabled, staleTime: 60_000 });
 }
-export async function setDiscovery(on: boolean): Promise<AppDiscovery> {
-  const saved = await api<AppDiscovery>(APP_API.freeDiscovery, { method: "POST", body: { on } });
+export async function setDiscovery(change: { on?: boolean; private?: boolean }): Promise<AppDiscovery> {
+  const saved = await api<AppDiscovery>(APP_API.freeDiscovery, { method: "POST", body: change });
   queryClient.setQueryData(freeKeys.discovery, saved);
   void queryClient.invalidateQueries({ queryKey: freeKeys.board });
   return saved;

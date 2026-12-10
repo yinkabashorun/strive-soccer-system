@@ -6,7 +6,7 @@ import { asSeen } from "@/selfie";
 import { openCamera } from "@/in-app-camera";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AUDIENCES, AUDIENCE_ROW, CAPTION_MAX, DEFAULT_AUDIENCE, KINDS, LOG_CHIPS, POST_RULES_LINE, POST_RULES_PICK, audienceLabel, chipLabel, friendsTrainedLine, type Audience, type Kind, initialsOf } from "@shared/tracker";
+import { AUDIENCE_ROW, CAPTION_MAX, DEFAULT_AUDIENCE, PICK_DEFAULT_AUDIENCE, audienceChoices, KINDS, LOG_CHIPS, POST_RULES_LINE, POST_RULES_PICK, audienceLabel, chipLabel, friendsTrainedLine, type Audience, type Kind, initialsOf } from "@shared/tracker";
 import { POST_SESSION_DETAIL, POST_SESSION_ROW } from "@shared/one-app";
 import { CARD_WORDS, cardFace, shareButtons, toInstagram, type ShareButton } from "@shared/session-card";
 import { seedDay } from "@shared/voice";
@@ -201,15 +201,16 @@ function Note({ value, onChange }: { value: string; onChange: (v: string) => voi
 
 // WHO SEES IT (Coach Yinka, Nov 30 2026): one row, "Who sees it: Friends
 // and clubs", a tap opens the iPhone's own sheet with the three choices
-// (lib/elite/tracker.ts AUDIENCES). Friends and clubs is the default. Shown
-// to a player who is in a club; with no club there is nothing to choose
-// (Friends only and Friends and clubs reach the same people).
-function AudienceRow({ audience, onPick }: { audience: Audience; onPick: (a: Audience) => void }) {
+// (lib/elite/tracker.ts AUDIENCES). Everyone is the first choice (Dec 10
+// 2026: a post for Everyone also shows on the profile to any player). Shown
+// to every player; with no club the two club choices are left out (they
+// reach the same people as Friends only).
+function AudienceRow({ audience, onPick, inClub }: { audience: Audience; onPick: (a: Audience) => void; inClub: boolean }) {
   const open = () =>
     choose({
       title: AUDIENCE_ROW,
       message: `Now: ${audienceLabel(audience)}`,
-      choices: AUDIENCES.map((a) => ({
+      choices: audienceChoices(inClub).map((a) => ({
         label: a.label,
         run: () => {
           tick();
@@ -350,7 +351,7 @@ function ClockPost({ go }: { go: boolean }) {
   const [kind, setKind] = useState<Kind>(clock?.post?.kind ?? "training");
   const [caption, setCaption] = useState(clock?.post?.caption ?? "");
   // who sees it (the row shows to a player in a club)
-  const [audience, setAudience] = useState<Audience>(clock?.post?.audience ?? DEFAULT_AUDIENCE);
+  const [audience, setAudience] = useState<Audience>(clock?.post?.audience ?? PICK_DEFAULT_AUDIENCE);
   const inClub = (feed?.clubCount ?? 0) > 0;
   // minutes taken off, when the clock ran on after training ended
   const [less, setLess] = useState(clock?.post?.less ?? 0);
@@ -649,12 +650,8 @@ function ClockPost({ go }: { go: boolean }) {
           <Note value={caption} onChange={setCaption} />
           <Hairline />
           <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
-          {inClub ? (
-            <>
-              <Hairline />
-              <AudienceRow audience={audience} onPick={setAudience} />
-            </>
-          ) : null}
+          <Hairline />
+          <AudienceRow audience={audience} onPick={setAudience} inClub={inClub} />
         </Card>
         {gym ? <Kinds kind={kind} onPick={setKind} /> : null}
         {/* Forgot to stop the clock: time comes OFF, five minutes a tap. */}
@@ -709,7 +706,7 @@ function ClockPost({ go }: { go: boolean }) {
             {CLOCK_WORDS.retake}
           </Label>
         </Press>
-        <Rules pick={inClub} />
+        <Rules pick />
       </FormScreen>
     );
   }
@@ -837,7 +834,7 @@ function SessionPost({ session }: { session: string }) {
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
   const [caption, setCaption] = useState("");
   // who sees it (the row shows to a player in a club)
-  const [audience, setAudience] = useState<Audience>(DEFAULT_AUDIENCE);
+  const [audience, setAudience] = useState<Audience>(PICK_DEFAULT_AUDIENCE);
   const inClub = (useFeed().data?.clubCount ?? 0) > 0;
   const [quoteId, setQuoteId] = useState<string | null>(null);
   const [going, setGoing] = useState<ShareButton | null>(null);
@@ -970,12 +967,8 @@ function SessionPost({ session }: { session: string }) {
         <Note value={caption} onChange={setCaption} />
         <Hairline />
         <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
-        {inClub ? (
-          <>
-            <Hairline />
-            <AudienceRow audience={audience} onPick={setAudience} />
-          </>
-        ) : null}
+        <Hairline />
+        <AudienceRow audience={audience} onPick={setAudience} inClub={inClub} />
       </Card>
       <Body dim size={13.5} style={{ marginTop: 12, textAlign: "center" }}>
         Your time is already on your week.
@@ -992,7 +985,7 @@ function SessionPost({ session }: { session: string }) {
           Take another photo
         </Label>
       </Press>
-      <Rules pick={inClub} />
+      <Rules pick />
     </FormScreen>
   );
 }

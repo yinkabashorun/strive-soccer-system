@@ -74,8 +74,9 @@ const viewer = (over: Partial<PhotoViewer> = {}): PhotoViewer => ({
 });
 
 describe("who sees a post", () => {
-  it("three choices, Friends and clubs first and the default; anything else is refused", () => {
+  it("four choices, Everyone first on the post screen; no audience is still Friends and clubs; anything else is refused", () => {
     expect(AUDIENCES.map((a) => [a.id, a.label])).toEqual([
+      ["everyone", "Everyone"],
       ["all", "Friends and clubs"],
       ["friends", "Friends only"],
       ["clubs", "Clubs only"],
@@ -84,8 +85,9 @@ describe("who sees a post", () => {
     expect(cleanAudience(undefined)).toBe("all");
     expect(cleanAudience(null)).toBe("all");
     expect(cleanAudience("")).toBe("all");
-    for (const a of ["all", "friends", "clubs"]) expect(cleanAudience(a)).toBe(a);
-    for (const bad of ["everyone", "public", "ALL", 1, {}]) expect(cleanAudience(bad), String(bad)).toBeNull();
+    for (const a of ["everyone", "all", "friends", "clubs"]) expect(cleanAudience(a)).toBe(a);
+    expect(audienceOf({ audience: "everyone" })).toBe("everyone");
+    for (const bad of ["public", "ALL", 1, {}]) expect(cleanAudience(bad), String(bad)).toBeNull();
     // a post from before 096 reads as what it was: for friends and clubs
     expect(audienceOf({})).toBe("all");
     expect(audienceOf({ audience: null })).toBe("all");
@@ -289,8 +291,10 @@ describe("the post is stored with who it is for", () => {
     expect(screen).toContain("await sendClock(kind, caption, less, audience)");
     expect(screen).toContain("await postTraining({ photo, session, caption, audience })");
     expect(screen.match(/setFeedTab\(landingTab\(audience\)\);/g)).toHaveLength(2);
-    // one row, a tap opens the iPhone's own sheet; shown to a player in a club
-    expect(screen.match(/<AudienceRow audience=\{audience\} onPick=\{setAudience\} \/>/g)).toHaveLength(2);
+    // one row, a tap opens the iPhone's own sheet; shown to every player,
+    // the club choices only to a player in a club (Dec 10 2026)
+    expect(screen.match(/<AudienceRow audience=\{audience\} onPick=\{setAudience\} inClub=\{inClub\} \/>/g)).toHaveLength(2);
+    expect(screen.match(/useState<Audience>\([^)]*PICK_DEFAULT_AUDIENCE\)/g)).toHaveLength(2);
     expect(screen).toContain("const inClub = (feed?.clubCount ?? 0) > 0;");
     expect(screen).toContain("title: AUDIENCE_ROW,");
   });

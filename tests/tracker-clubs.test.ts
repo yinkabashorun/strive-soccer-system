@@ -261,7 +261,7 @@ describe("the profile", () => {
     const prof = fn(server, "export async function profileFor(", "\n}\n");
     // one gate (tracker.ts profileView, Dec 7 2026): the whole profile, the
     // public card of a findable player, or nothing
-    const ask = prof.indexOf("const view = profileView({ viewerId: meId, staff, targetId, friendIds: you ? new Set() : friendIds, clubmateIds, blocks, discoverable });");
+    const ask = prof.indexOf("const view = profileView({ viewerId: meId, staff, targetId, friendIds: you ? new Set() : friendIds, clubmateIds, blocks, discoverable, openPosts });");
     expect(ask).toBeGreaterThan(-1);
     expect(prof.indexOf("if (!view) return null;")).toBeGreaterThan(ask);
     // the public card never reads a training photo or a post

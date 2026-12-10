@@ -264,20 +264,20 @@ describe("the buttons", () => {
     // else on the page: the simulator's first picture of this screen had "Add
     // a quote" below the two buttons, out of sight (run #60, Nov 28 2026)
     // and who sees it, the last row of the same card (Nov 30 2026), for a player in a club
-    expect(ready).toMatch(/<Card style=\{\{ marginTop: 16, padding: 0 \}\}>\s*<Note value=\{caption\} onChange=\{setCaption\} \/>\s*<Hairline \/>\s*<QuoteRow quoteId=\{quoteId\} onPick=\{setQuoteId\} \/>\s*\{inClub \? \(\s*<>\s*<Hairline \/>\s*<AudienceRow audience=\{audience\} onPick=\{setAudience\} \/>\s*<\/>\s*\) : null\}\s*<\/Card>/);
+    expect(ready).toMatch(/<Card style=\{\{ marginTop: 16, padding: 0 \}\}>\s*<Note value=\{caption\} onChange=\{setCaption\} \/>\s*<Hairline \/>\s*<QuoteRow quoteId=\{quoteId\} onPick=\{setQuoteId\} \/>\s*<Hairline \/>\s*<AudienceRow audience=\{audience\} onPick=\{setAudience\} inClub=\{inClub\} \/>\s*<\/Card>/);
     const at = (x: string) => ready.indexOf(x);
     expect(at("<ScaledCard")).toBeGreaterThan(-1);
     expect(at("<ScaledCard")).toBeLessThan(at("<Note value="));
-    for (const later of ["{gym ? <Kinds", "{lessOpen ?", "{CLOCK_WORDS.retake}", "<Rules pick={inClub} />"]) {
+    for (const later of ["{gym ? <Kinds", "{lessOpen ?", "{CLOCK_WORDS.retake}", "<Rules pick />"]) {
       expect(at(later), later).toBeGreaterThan(at("<QuoteRow quoteId="));
     }
     // a finished session's photo is laid out the same way
     const sessionScreen = post.slice(post.lastIndexOf("{made ? ("));
     expect(sessionScreen).toMatch(/<Card style=\{\{ marginTop: 16, padding: 0 \}\}>\s*<Note value=\{caption\} onChange=\{setCaption\} \/>\s*<Hairline \/>\s*<QuoteRow/);
-    expect(sessionScreen.indexOf("<QuoteRow")).toBeLessThan(sessionScreen.indexOf("<Rules pick={inClub} />"));
+    expect(sessionScreen.indexOf("<QuoteRow")).toBeLessThan(sessionScreen.indexOf("<Rules pick />"));
     // the note is just the box; who sees a post is said last, once per screen
     expect(post).toMatch(/function Note\([\s\S]{0,120}\) \{\s*return \(\s*<TextInput/);
-    expect(post.match(/<Rules pick=\{inClub\} \/>/g)?.length).toBe(2);
+    expect(post.match(/<Rules pick \/>/g)?.length).toBe(2);
     // the quote list is one piece, shared with the card screen
     expect(card).toContain("<QuoteRow");
     expect(code("mobile/src/QuoteRow.tsx")).toContain("[null, ...QUOTES].map(");

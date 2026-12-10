@@ -265,9 +265,9 @@ export default function Player() {
           ) : null}
 
           <ClubRow clubs={p.clubs} />
-          {publicCard ? (
-            // the public card: their training photos stay with their
-            // friends and clubs, and the line says how to see them
+          {publicCard || (p.view === "open" && p.posts.length === 0) ? (
+            // the public card, or open posts with none for Everyone yet:
+            // the line says how to see more
             <Body dim size={14} style={{ marginHorizontal: 20, marginTop: 22 }}>
               {publicProfileLine(p.first)}
             </Body>

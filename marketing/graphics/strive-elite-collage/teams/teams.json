@@ -71,7 +71,7 @@
   "players": [
    {
     "src": "../cutouts6/brexit-7b.png",
-    "style": "left:30px;bottom:500px;height:670px;z-index:11;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.15)"
+    "style": "left:0px;bottom:455px;height:715px;z-index:11;filter:drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.15)"
    },
    {
     "src": "../cutouts6/brexit-4.png",

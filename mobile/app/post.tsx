@@ -201,7 +201,7 @@ function Note({ value, onChange }: { value: string; onChange: (v: string) => voi
 
 // WHO SEES IT (Coach Yinka, Nov 30 2026): one row, "Who sees it: Friends
 // and clubs", a tap opens the iPhone's own sheet with the three choices
-// (lib/elite/tracker.ts AUDIENCES). Everyone is the first choice (Dec 10
+// (lib/elite/tracker.ts AUDIENCES). Everyone is the default (Dec 10
 // 2026: a post for Everyone also shows on the profile to any player). Shown
 // to every player; with no club the two club choices are left out (they
 // reach the same people as Friends only).

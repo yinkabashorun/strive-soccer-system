@@ -1346,9 +1346,7 @@ describe("the free app's bodies are checked first", () => {
     s.calls.length = 0;
     expect((await send({ ...times, kind: "training", audience: "clubs" }, both)).status).toBe(200);
     expect((s.calls[0].args[0] as { audience: string }).audience).toBe("clubs");
-    // Everyone (Dec 10 2026) is one of them now; anything else is refused
-    expect((await send({ ...times, kind: "training", audience: "everyone" }, both)).status).toBe(200);
-    expect((await send({ ...times, kind: "training", audience: "public" }, both)).status).toBe(400);
+    expect((await send({ ...times, kind: "training", audience: "everyone" }, both)).status).toBe(400);
 
     // the same finish sent again (a retry on weak signal) says nothing twice
     s.calls.length = 0;

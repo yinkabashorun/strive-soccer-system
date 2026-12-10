@@ -1240,7 +1240,7 @@ export function postedPhotoToday(rows: PostRow[], viewerId: string, today: strin
 }
 
 // WHO SEES A POST (Coach Yinka, Nov 30 2026): the player picks it on the
-// post screen, one row, "Who sees it". Friends and clubs is the default.
+// post screen, one row, "Who sees it". Everyone is the default (Dec 10 2026).
 // Stored on the post (096); a post from before it reads as "all". Only the
 // photo's reach changes: the time still counts on the boards, a club's
 // week and the matchup exactly as before.
@@ -1249,21 +1249,20 @@ export function postedPhotoToday(rows: PostRow[], viewerId: string, today: strin
 // before even adding them ... feel more like Instagram and open"): a post
 // for Everyone also shows on the player's profile to any player who opens
 // it, while the account is findable and not private (private_account, 104).
-// Only a post the player sent as Everyone is ever open: a post from before
-// Dec 10, or from a build that does not offer it, keeps the reach it was
-// posted with. Everyone is the first choice on the post screen; a post
-// that names no audience is still Friends and clubs.
+// OPEN BY DEFAULT (his word, Dec 10 2026: "It should be open mainly. They
+// should be default open"): Everyone is the stored "all", the choice every
+// post had by default, so every post that is not Friends only or Clubs only
+// is open, posts from before Dec 10 and from older builds included.
 export const AUDIENCES = [
-  { id: "everyone", label: "Everyone" },
-  { id: "all", label: "Friends and clubs" },
+  { id: "all", label: "Everyone" },
   { id: "friends", label: "Friends only" },
   { id: "clubs", label: "Clubs only" },
 ] as const;
 export type Audience = (typeof AUDIENCES)[number]["id"];
-// what a post that names no audience is (older builds, the website)
+// what a post that names no audience is: Everyone
 export const DEFAULT_AUDIENCE: Audience = "all";
 // what the post screen starts on
-export const PICK_DEFAULT_AUDIENCE: Audience = "everyone";
+export const PICK_DEFAULT_AUDIENCE: Audience = "all";
 export const AUDIENCE_ROW = "Who sees it";
 
 // What the phone or the website sent: absent is the default, anything
@@ -1273,12 +1272,12 @@ export function cleanAudience(raw: unknown): Audience | null {
   return AUDIENCES.some((a) => a.id === raw) ? (raw as Audience) : null;
 }
 export function audienceOf(post: { audience?: string | null }): Audience {
-  return post.audience === "friends" || post.audience === "clubs" || post.audience === "everyone" ? post.audience : "all";
+  return post.audience === "friends" || post.audience === "clubs" ? post.audience : "all";
 }
 // The choices on the post screen: with no club, the two club choices
 // reach the same people as Friends only, so they are left out.
 export function audienceChoices(inClub: boolean): ReadonlyArray<(typeof AUDIENCES)[number]> {
-  return inClub ? AUDIENCES : AUDIENCES.filter((a) => a.id === "everyone" || a.id === "friends");
+  return inClub ? AUDIENCES : AUDIENCES.filter((a) => a.id === "all" || a.id === "friends");
 }
 export function audienceLabel(a: Audience): string {
   return AUDIENCES.find((x) => x.id === a)?.label ?? AUDIENCES[0].label;
@@ -1320,7 +1319,7 @@ export function reachesAsClubmate(post: PostRow, viewer: PhotoViewer): boolean {
 // Any other player, on the profile only: a post for Everyone from an owner
 // whose posts are open (findable and not private; tracker-server.ts).
 export function reachesAsPublic(post: PostRow, viewer: PhotoViewer): boolean {
-  return Boolean(viewer.openOwnerIds?.has(post.profile_id)) && audienceOf(post) === "everyone";
+  return Boolean(viewer.openOwnerIds?.has(post.profile_id)) && audienceOf(post) === "all";
 }
 
 export function mayViewPhoto(post: PostRow, viewer: PhotoViewer, today: string): boolean {

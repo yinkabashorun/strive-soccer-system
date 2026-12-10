@@ -74,10 +74,9 @@ const viewer = (over: Partial<PhotoViewer> = {}): PhotoViewer => ({
 });
 
 describe("who sees a post", () => {
-  it("four choices, Everyone first on the post screen; no audience is still Friends and clubs; anything else is refused", () => {
+  it("three choices, Everyone first and the default; anything else is refused", () => {
     expect(AUDIENCES.map((a) => [a.id, a.label])).toEqual([
-      ["everyone", "Everyone"],
-      ["all", "Friends and clubs"],
+      ["all", "Everyone"],
       ["friends", "Friends only"],
       ["clubs", "Clubs only"],
     ]);
@@ -85,9 +84,8 @@ describe("who sees a post", () => {
     expect(cleanAudience(undefined)).toBe("all");
     expect(cleanAudience(null)).toBe("all");
     expect(cleanAudience("")).toBe("all");
-    for (const a of ["everyone", "all", "friends", "clubs"]) expect(cleanAudience(a)).toBe(a);
-    expect(audienceOf({ audience: "everyone" })).toBe("everyone");
-    for (const bad of ["public", "ALL", 1, {}]) expect(cleanAudience(bad), String(bad)).toBeNull();
+    for (const a of ["all", "friends", "clubs"]) expect(cleanAudience(a)).toBe(a);
+    for (const bad of ["everyone", "public", "ALL", 1, {}]) expect(cleanAudience(bad), String(bad)).toBeNull();
     // a post from before 096 reads as what it was: for friends and clubs
     expect(audienceOf({})).toBe("all");
     expect(audienceOf({ audience: null })).toBe("all");

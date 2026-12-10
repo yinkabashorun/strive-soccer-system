@@ -62,20 +62,22 @@ describe("who opens a profile", () => {
 
 describe("which posts a stranger sees", () => {
   const open = stranger({ openOwnerIds: new Set(["t"]) });
-  it("only posts sent as Everyone, only on the profile, only while the account is open", () => {
-    expect(mayViewProfilePhoto(post("t", "everyone"), open, today)).toBe(true);
-    // every post from before Dec 10 keeps the reach it was posted with
-    for (const a of ["all", "friends", "clubs", null] as const) expect(mayViewProfilePhoto(post("t", a), open, today), String(a)).toBe(false);
+  it("every post but Friends only and Clubs only, only on the profile, only while the account is open", () => {
+    expect(mayViewProfilePhoto(post("t", "all"), open, today)).toBe(true);
+    // open by default: a post with no audience (older posts) is Everyone too
+    expect(mayViewProfilePhoto(post("t", null), open, today)).toBe(true);
+    // Friends only and Clubs only never open
+    for (const a of ["friends", "clubs"] as const) expect(mayViewProfilePhoto(post("t", a), open, today), String(a)).toBe(false);
     // private (or not findable): not in openOwnerIds, nothing
-    expect(mayViewProfilePhoto(post("t", "everyone"), stranger(), today)).toBe(false);
+    expect(mayViewProfilePhoto(post("t", "all"), stranger(), today)).toBe(false);
     // never the feed, never props
-    expect(mayViewPhoto(post("t", "everyone", { trained_on: today }), open, today)).toBe(false);
+    expect(mayViewPhoto(post("t", "all", { trained_on: today }), open, today)).toBe(false);
     // a removed post, or one the viewer reported, never
-    expect(mayViewProfilePhoto(post("t", "everyone", { removed_at: "2026-12-01T00:00:00Z" }), open, today)).toBe(false);
-    expect(mayViewProfilePhoto(post("t", "everyone"), stranger({ openOwnerIds: new Set(["t"]), reported: new Set(["t-everyone"]) }), today)).toBe(false);
+    expect(mayViewProfilePhoto(post("t", "all", { removed_at: "2026-12-01T00:00:00Z" }), open, today)).toBe(false);
+    expect(mayViewProfilePhoto(post("t", "all"), stranger({ openOwnerIds: new Set(["t"]), reported: new Set(["t-all"]) }), today)).toBe(false);
     // a friend still sees an Everyone post in the feed
-    expect(mayViewPhoto(post("t", "everyone", { trained_on: today }), stranger({ friendIds: new Set(["t"]) }), today)).toBe(true);
-    expect(profilePosts([post("t", "everyone"), post("t", "all", { id: "x" })], "t", open, today).map((g) => g.id)).toEqual(["t-everyone"]);
+    expect(mayViewPhoto(post("t", "all", { trained_on: today }), stranger({ friendIds: new Set(["t"]) }), today)).toBe(true);
+    expect(profilePosts([post("t", "all"), post("t", "friends", { id: "x" })], "t", open, today).map((g) => g.id)).toEqual(["t-all"]);
   });
 
   it("the profile reader opens posts only for a findable, not private owner", () => {
@@ -107,10 +109,10 @@ describe("the private switch fails closed", () => {
 
 describe("the post screen and Settings", () => {
   it("Everyone is the first choice; with no club, the club choices are left out", () => {
-    expect(AUDIENCES[0].id).toBe("everyone");
-    expect(PICK_DEFAULT_AUDIENCE).toBe("everyone");
-    expect(audienceChoices(false).map((a) => a.id)).toEqual(["everyone", "friends"]);
-    expect(audienceChoices(true).map((a) => a.id)).toEqual(["everyone", "all", "friends", "clubs"]);
+    expect(AUDIENCES.map((a) => [a.id, a.label])).toEqual([["all", "Everyone"], ["friends", "Friends only"], ["clubs", "Clubs only"]]);
+    expect(PICK_DEFAULT_AUDIENCE).toBe("all");
+    expect(audienceChoices(false).map((a) => a.id)).toEqual(["all", "friends"]);
+    expect(audienceChoices(true).map((a) => a.id)).toEqual(["all", "friends", "clubs"]);
   });
   it("the Private account switch is in Settings, with plain words", () => {
     expect(PRIVATE_ROW).toBe("Private account");
@@ -119,10 +121,10 @@ describe("the post screen and Settings", () => {
     expect(settings).toContain("<SettingRow label={PRIVATE_ROW} detail={PRIVATE_DETAIL}");
     expect(settings).toContain("setDiscovery({ private: on })");
   });
-  it("migration 104 adds the switch and widens the audience check, and changes no row", () => {
+  it("migration 104 adds the switch, off by default, and changes no row", () => {
     const sql = code("supabase/migrations/104_open_posts.sql");
     expect(sql).toContain("add column if not exists private_account boolean not null default false");
-    expect(sql).toContain("check (audience in ('everyone', 'all', 'friends', 'clubs'))");
+    expect(sql).not.toMatch(/audience_check/);
     expect(sql).not.toMatch(/^\s*update\s/im);
   });
   it("search suggests the top players this week before anything is typed", () => {

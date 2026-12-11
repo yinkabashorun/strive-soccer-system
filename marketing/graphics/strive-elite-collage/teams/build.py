@@ -18,6 +18,7 @@ for t in json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'teams.json')):
         'CAPTAIN': html.escape(t.get('captain', '')), 'LOGO': t.get('logo', 'logo-placeholder.svg'),
         'SIZE': str(t.get('size', 120)),
         'PLAYERS': ''.join(f'<img class="pl" src="{p["src"]}" style="{p.get("style", "")}">' for p in t.get('players', [])), 'EMBERS': embers,
+        'SPONSOR': (f'<div class="sponsor"><small>TEAM SPONSOR</small><div><img src="{t["sponsor"]}"></div></div>' if t.get('sponsor') else ''),
     }.items():
         out = out.replace('{{' + k + '}}', v)
     open(f"{t['num']:02d}-{slug}.html", 'w').write(out)

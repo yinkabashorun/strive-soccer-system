@@ -91,7 +91,7 @@ export async function addCommentAs(
   logId: string,
   raw: unknown,
   today: string
-): Promise<{ ok: true; id: string } | Fail> {
+): Promise<{ ok: true; id: string; ownerId: string } | Fail> {
   const cleaned = cleanComment(raw);
   if (!cleaned.ok) return fail(cleaned.error);
   if (isOffensive(cleaned.body)) return fail(OFFENSIVE_MESSAGE);
@@ -111,7 +111,7 @@ export async function addCommentAs(
     .select("id")
     .single();
   if (error || !data) return fail(missingCommentTables(error) ? COMMENT_WORDS.notReady : COMMENT_WORDS.offline);
-  return { ok: true, id: (data as { id: string }).id };
+  return { ok: true, id: (data as { id: string }).id, ownerId: target.post.profile_id };
 }
 
 async function commentById(admin: Admin, commentId: string): Promise<(CommentRow & { ownerId: string }) | "missing" | null> {

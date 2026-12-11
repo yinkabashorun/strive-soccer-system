@@ -46,6 +46,7 @@ export const NOTICE_KINDS = [
   "friend_post",
   "friend_passed",
   "props",
+  "comment",
   "squad_pass",
   "pro_month_end",
   "squad_clock",
@@ -73,6 +74,7 @@ export const KIND_TOPIC: Record<NoticeKind, NoticeTopic> = {
   friend_post: "friends",
   friend_passed: "friends",
   props: "friends",
+  comment: "friends",
   squad_pass: "friends",
   pro_month_end: "week",
   squad_clock: "friends",
@@ -104,6 +106,9 @@ const CHANNELS: Record<NoticeKind, { push: boolean; bell: boolean }> = {
   friend_post: { push: true, bell: false },
   friend_passed: { push: true, bell: false },
   props: { push: true, bell: false },
+  // Coach Yinka Dec 11 2026 ("add every single thing"): a comment on your
+  // post, one push per post per New York day (free-notices-server.ts).
+  comment: { push: true, bell: false },
   squad_pass: { push: true, bell: false },
   // Coach Yinka Dec 1 2026: when the free month ends, ask once if they want
   // to keep it. One push per earned month, never more.
@@ -458,6 +463,21 @@ export function propsNotice(input: { first: string; postId: string }): Notice {
     path: "/log",
     key: `props:${input.postId}`,
     collapse: `props:${input.postId}`,
+  });
+}
+
+// A comment on your post. The comment itself rides on the notice (it has
+// already passed the word filter), cut to fit a lock screen.
+export const COMMENT_NOTICE_PREVIEW = 100;
+export function commentNotice(input: { first: string; postId: string; body: string }): Notice {
+  const text = (input.body ?? "").replace(/\s+/g, " ").trim();
+  const cut = text.length > COMMENT_NOTICE_PREVIEW ? `${text.slice(0, COMMENT_NOTICE_PREVIEW - 3).trimEnd()}...` : text;
+  return make("comment", {
+    title: `${input.first} commented on your post`,
+    body: cut || "On your training post.",
+    path: "/log",
+    key: `comment:${input.postId}`,
+    collapse: `comment:${input.postId}`,
   });
 }
 

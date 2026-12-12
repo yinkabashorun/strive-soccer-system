@@ -28,6 +28,7 @@ import {
   remindersPausedNotice,
   squadPassNotice,
   proMonthEndNotice,
+  trialEndNotice,
   squadClockNotice,
   squadStartNotice,
   welcomeNotice,
@@ -129,6 +130,7 @@ const EVERY_NOTICE: Record<string, Notice> = {
   "squad pass earned": squadPassNotice({ number: 1, months: 1, need: 5 }),
   "squad pass earned, level 2": squadPassNotice({ number: 3, months: 2, need: 10 }),
   "free month ended": proMonthEndNotice({ number: 1 }),
+  "trial ends tomorrow": trialEndNotice({ subscriptionId: "sub_123", days: 3 }),
   "24 hours started": squadStartNotice({ first: "Diego", endsWords: "Saturday, Dec 5 at 4:32 PM ET", paying: false, roundStart: "2026-12-04T21:32:00.000Z", need: 5, months: 1 }),
   "24 hours started, level 2": squadStartNotice({ first: "Diego", endsWords: "Saturday, Dec 5 at 4:32 PM ET", paying: false, roundStart: "2026-12-04T21:32:00.000Z", need: 10, months: 2 }),
   "24 hours, three hours left": squadClockNotice({ clock: "3 hours left", got: 3, need: 5, months: 1, paying: false, roundStart: "2026-12-04T12:00:00.000Z", stage: "last" }),
@@ -421,6 +423,7 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       comment: "push",
       squad_pass: "push",
       pro_month_end: "push",
+      trial_end: "bell+push",
       squad_clock: "push",
       club_plan: "push",
       club_champs: "push",
@@ -452,6 +455,7 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       comment: "friends",
       squad_pass: "friends",
       pro_month_end: "week",
+      trial_end: "week",
       squad_clock: "friends",
       club_plan: "clubs",
       club_champs: "clubs",
@@ -487,7 +491,7 @@ describe("the rule: inform, never order, never sell, never shout", () => {
 
   it("a tap on any of them opens a page of our own", () => {
     for (const [name, n] of Object.entries(EVERY_NOTICE)) {
-      expect(n.path, name).toMatch(/^\/($|dashboard$|messages$|film$|you$|log$|log\/week$|log\/club\/[0-9a-f-]{36}$)/);
+      expect(n.path, name).toMatch(/^\/($|dashboard$|messages$|film$|you$|log$|log\/week$|account$|log\/club\/[0-9a-f-]{36}$)/);
     }
   });
 
@@ -684,6 +688,7 @@ describe("no notice is written anywhere but the one sender", () => {
       "lib/elite/film-room-actions.ts",
       "lib/elite/free-notices-server.ts",
       "lib/elite/official-teams-server.ts",
+      "lib/elite/pro-trial-server.ts",
       "lib/elite/reminders-server.ts",
       "lib/elite/squad-pass-server.ts",
       "lib/elite/unlock.ts",

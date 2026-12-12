@@ -308,7 +308,7 @@ describe("the agreement at sign-up", () => {
   it("says the price, the card, and how to cancel, in house words", () => {
     const all = [...PRO_AGREEMENT_POINTS, PRO_UNPAID_GATE.body, PRO_ENDED_GATE.body, PAYMENTS_OFF_MESSAGE, PRO_FREE_ACCOUNT_MESSAGE].join(" ");
     expect(all).toContain("$29 a month");
-    expect(all).toContain("Cancel anytime from Account");
+    expect(all).toContain("charged every month until you cancel");
     expect(all).not.toMatch(/—/);
     const page = read("app/(public)/pro/page.tsx") + read("components/elite/ProJoinForm.tsx");
     expect(page).not.toMatch(/—|\bAI\b|automated|algorithm|guarantee|spots left|only \d/i);
@@ -484,7 +484,7 @@ describe("the Stripe webhook and Pro", () => {
 
   it("moves access only for a running or ended subscription", () => {
     expect(proAccessFor("active", false)).toBe("active");
-    expect(proAccessFor("trialing", false)).toBe("trialing");
+    expect(proAccessFor("trialing", false)).toBe("active");
     expect(proAccessFor("canceled", false)).toBe("canceled");
     expect(proAccessFor("active", true)).toBe("canceled");
     expect(proAccessFor("incomplete", false)).toBeNull();

@@ -142,8 +142,10 @@ export function memberAnswersFrom(a: FreeAnswers, age: number | null): QuizAnswe
 }
 
 // The member quiz screens still waiting for an answer, in order.
-export function owedMemberSteps(a: QuizAnswers): QuizStepId[] {
-  return QUIZ_STEPS.filter((s) => !stepReady(s.id, a)).map((s) => s.id);
+// `steps`: the quiz this member is asked (quiz.ts memberQuizSteps; Strive
+// Pro has no parent screen).
+export function owedMemberSteps(a: QuizAnswers, steps: readonly { id: QuizStepId }[] = QUIZ_STEPS): QuizStepId[] {
+  return steps.filter((s) => !stepReady(s.id, a)).map((s) => s.id);
 }
 
 // A member's own answers laid over what was carried from the free quiz:

@@ -24,6 +24,18 @@ export function priceLabel(cents: number = PRO_MONTHLY_CENTS): string {
 
 export const PRO_PRICE_LINE = `${priceLabel()} a month`;
 
+// THE 3-DAY TRIAL (Coach Yinka, Dec 12 2026: "move the quiz to before a
+// free trial and give them 3 days free", card up front). The card is taken
+// at the checkout, nothing is charged for TRIAL_DAYS days, then the month's
+// price every month until cancelled. One trial per account: an account
+// that ever had a Strive Pro card subscription starts at the price.
+export const TRIAL_DAYS = 3;
+export const TRIAL_BUTTON = `Start my ${TRIAL_DAYS} days free`;
+// under the button: what happens after, with the price the card is charged
+export function trialLine(priceLine: string = PRO_PRICE_LINE): string {
+  return `Free for ${TRIAL_DAYS} days, then ${priceLine}.`;
+}
+
 // Where things live.
 export const PRO_PAGE = "/pro";
 export const PRO_JOIN = "/pro/join";
@@ -85,7 +97,7 @@ export function proAgreementPoints(priceLine: string = PRO_PRICE_LINE): string[]
   return [
     "We store the player's profile, quiz answers and training to build each week.",
     "Some of that information is handled by the service providers named in the Privacy Policy, including automated tools that help our coaches prepare training plans. Payments are handled by Stripe.",
-    `Strive Pro is ${priceLine}, charged every month until you cancel. Cancel anytime from Account.`,
+    `Strive Pro is ${priceLine}, charged every month until you cancel.`,
     "We text the number you give us about training. Message and data rates may apply. Reply STOP to any text to end them.",
   ];
 }
@@ -110,17 +122,28 @@ export function proCheckoutParams(input: {
   // the account's affiliate code (lib/elite/affiliate.ts): the one 10%
   // coupon, every month, and the code on the session and the subscription
   affiliateCode?: string | null;
+  // the 3-day trial (TRIAL_DAYS): nothing charged for those days, the card
+  // still taken at the checkout. Only for an account that never had one.
+  trialDays?: number | null;
 }): Stripe.Checkout.SessionCreateParams {
   const base = input.appUrl.replace(/\/+$/, "");
   const inApp = input.returnTo === "app";
   const byParent = input.returnTo === "parent";
   const aff = affiliateCheckoutParts(input.affiliateCode ?? null, input.profileId);
-  const meta = { plan: PRO_PLAN, profile_id: input.profileId, ...(aff?.metadata ?? {}) };
+  const trial = input.trialDays && input.trialDays > 0 ? Math.floor(input.trialDays) : null;
+  const meta = {
+    plan: PRO_PLAN,
+    profile_id: input.profileId,
+    ...(aff?.metadata ?? {}),
+    ...(trial ? { trial_days: String(trial) } : {}),
+  };
   return {
     mode: "subscription",
     client_reference_id: input.profileId,
     metadata: meta,
-    subscription_data: { metadata: meta },
+    subscription_data: { metadata: meta, ...(trial ? { trial_period_days: trial } : {}) },
+    // card up front, on a trial too: nothing is free without a card
+    ...(trial ? { payment_method_collection: "always" as const } : {}),
     // exactly one discount, and never a promo-code box (no
     // allow_promotion_codes anywhere): codes cannot stack
     ...(aff ? { discounts: aff.discounts } : {}),
@@ -173,9 +196,13 @@ export function proActivation(session: {
 // changes it. A first "incomplete" event that lands after the checkout
 // already switched the member on, and a card that failed once (past_due,
 // Stripe retries it), leave access as it is: null.
-export function proAccessFor(stripeStatus: string, deleted: boolean): "active" | "trialing" | "canceled" | null {
+//
+// A CARD trial (Stripe "trialing", the 3 free days) is "active" on the
+// member row: on our side "trialing" means an EARNED month with no card
+// behind it (lib/elite/squad-pass.ts), and a card trial is a paid start.
+export function proAccessFor(stripeStatus: string, deleted: boolean): "active" | "canceled" | null {
   if (deleted) return "canceled";
-  if (stripeStatus === "active" || stripeStatus === "trialing") return stripeStatus;
+  if (stripeStatus === "active" || stripeStatus === "trialing") return "active";
   if (stripeStatus === "canceled" || stripeStatus === "unpaid" || stripeStatus === "incomplete_expired") return "canceled";
   return null;
 }

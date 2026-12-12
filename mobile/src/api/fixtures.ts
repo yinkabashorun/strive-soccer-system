@@ -92,7 +92,7 @@ import { cleanComment, type CommentView } from "@shared/comments";
 // email yet (093): it opens on the confirm-email screen, where 123456 is
 // the right code and anything else is wrong, then goes on to the @username
 // and photo like any new free account.
-export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour", "official", "officialcoach"] as const;
+export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour", "official", "officialcoach", "invited"] as const;
 export const FIXTURE_EMAIL_CODE = "123456";
 
 function chosenState(): string {
@@ -123,6 +123,10 @@ export function fixtureRoute(): string | null {
   const first = raw.split(/[/?]/)[0];
   return (now().free || now().train) && FREE_TABS.has(first) ? `/(free)/${raw}` : `/${raw}`;
 }
+// "Who invited you?" opens by itself only in the "invited" example state
+export function fixtureAsksInviter(): boolean {
+  return Boolean(now().invited);
+}
 const FREE_TABS = new Set(["train", "friends", "my-week", "clubs", "me"]);
 
 // Where the example account is. It starts as the run asked and, for a free
@@ -148,6 +152,9 @@ type Live = {
   alone?: boolean;
   // the first-run tour shows (src/FreeTour.tsx)
   tour?: boolean;
+  // "Who invited you?" opens by itself on Friends (app/friend/invited.tsx);
+  // only in its own state, so no other run is interrupted by it
+  invited?: boolean;
 };
 let live: Live | null = null;
 const watchers = new Set<() => void>();
@@ -155,7 +162,7 @@ const watchers = new Set<() => void>();
 function now(): Live {
   if (!live) {
     const s = chosenState();
-    const free = s === "alone" || s === "tour" || s === "clubstour" || s === "official" || s === "officialcoach" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm";
+    const free = s === "alone" || s === "tour" || s === "invited" || s === "clubstour" || s === "official" || s === "officialcoach" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm";
     live = {
       signedIn: s !== "signedout",
       free,
@@ -167,8 +174,9 @@ function now(): Live {
       posted: false,
       later: s === "free_later",
       emailDue: s === "confirm",
-      alone: s === "alone" || s === "tour",
+      alone: s === "alone" || s === "tour" || s === "invited",
       tour: s === "tour",
+      invited: s === "invited",
     };
   }
   return live;

@@ -29,6 +29,9 @@ import { useRiseOrder } from "@/seen-posts";
 import { sfx } from "@/feel";
 import { useMe } from "@/api/queries";
 import { FreeTour } from "@/FreeTour";
+import { prefsNow, setPref } from "@/prefs";
+import { FIXTURES } from "@/config";
+import { fixtureAsksInviter } from "@/api/fixtures";
 
 // Friends (the free app's first tab; the website's /log): who trained
 // today, friend requests, and the feed. Every friend's post is open the
@@ -96,6 +99,18 @@ export default function Friends() {
       void claimFirstPostInvite({ justPosted: true, ownPosts: own.size }).then((show) => show && setSquadNudge(true));
     }, [])
   );
+  // WHO INVITED YOU? (Dec 12 2026, app/friend/invited.tsx): asked once on
+  // this phone, the first time Friends opens while the server says the
+  // credit can still be given (a new account's first days, nobody named).
+  // (the example build asks only in its "invited" state, so no other run is interrupted)
+  const askInviter = Boolean(f?.askCode) && viewer?.state.kind === "free" && (!FIXTURES || fixtureAsksInviter());
+  useEffect(() => {
+    if (!askInviter) return;
+    const who = (viewer?.viewer.email ?? "").trim().toLowerCase() || "asked";
+    if (prefsNow().invitedAsked === who) return;
+    void setPref("invitedAsked", who);
+    router.push("/friend/invited");
+  }, [askInviter, viewer?.viewer.email, router]);
   // the friends board, for the one line that says where you stand this week
   const myWeek = useFreeWeek().data;
   const board = myWeek?.board ?? null;
@@ -183,16 +198,9 @@ export default function Friends() {
   ) : null;
   const listAfterFirstPost = feedCards.length > 0;
 
-  // After today's post the feed comes first: the player's own post, then a
-  // friend's, with nothing between them. The one quiet button ("Start
-  // training" again) and the first-days list sit under that first friend's
-  // post (or under the player's own, when it is the only one).
+  // The first-days list sits under the first friend's post (or under the
+  // player's own, when it is the only one), never between them.
   const extrasAfter = feedCards.length > 1 && feedCards[0].state === "open" && feedCards[0].mine ? 1 : 0;
-  const again = (
-    <View style={{ marginHorizontal: 14 }}>
-      <Button quiet label={clockLabel} onPress={post} />
-    </View>
-  );
 
   return (
     <Screen onRefresh={refreshFree} scrollRef={scroll}>
@@ -244,15 +252,12 @@ export default function Friends() {
       {/* a clock that is running or ready to post, always in sight */}
       <ClockRow />
 
-      {/* Before today's post: the Start training button first (one card when
-          the feed is empty). After it: the feed, with the quiet button under
-          the first post (or here, when there is no post to show). */}
-      {f.unlocked ? (
-        feedCards.length === 0 ? <View style={{ marginTop: 16 }}>{again}</View> : null
-      ) : feedCards.length > 0 || clubsFeed ? (
-        // friends' posts are open whether or not you have posted (Nov 30
-        // 2026); the one button to train sits above them (on the Clubs
-        // feed always the button: the big card is the Friends feed's)
+      {/* THE BUTTON TO TRAIN IS ALWAYS AT THE TOP (Coach Yinka, Dec 12 2026:
+          "after your feed is full, the post training button can be hard to
+          find and not at the top where it should be"). Before and after
+          today's post, above the feed; the big card only when the Friends
+          feed is empty. */}
+      {feedCards.length > 0 || clubsFeed || f.unlocked ? (
         <View style={{ marginHorizontal: 14, marginTop: 16 }}>
           <Button label={clockLabel} onPress={post} />
         </View>
@@ -323,7 +328,6 @@ export default function Friends() {
                   </Body>
                 </Press>
               ) : null}
-              {i === extrasAfter && f.unlocked ? again : null}
               {i === extrasAfter && listAfterFirstPost ? firstDays : null}
             </View>
           ))}

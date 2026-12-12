@@ -716,6 +716,7 @@ describe("free accounts are invisible to everything a member query reads", () =>
     // the door (090): a new free account's typed code is looked up as a
     // teammate's, and who sent them is recorded on the account's own row
     "lib/elite/free-door-server.ts",
+    "lib/elite/invited-by-server.ts",
     // the weekly club matchup (083): which clubs can be matched, and the
     // training of a matchup's stored players; what leaves it is a club's
     // name and its time per player, never a player

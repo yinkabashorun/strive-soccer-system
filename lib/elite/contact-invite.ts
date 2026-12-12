@@ -58,6 +58,9 @@ export function searchContacts(rows: InviteContact[], q: string): InviteContact[
 
 export const CONTACTS_ROW = "Invite from my contacts";
 export const CONTACTS_TITLE = "Invite your friends";
+// the first-run page (after "Who invited you?"): Skip, then Done once a friend is invited
+export const CONTACTS_SKIP = "Skip";
+export const CONTACTS_DONE = "Done";
 export const CONTACTS_BODY = "Tap Invite and your link goes to your friend in a text. You send it.";
 export const CONTACTS_PRIVATE = "Your contacts stay on your phone. We never see them.";
 export const CONTACTS_ASK_TITLE = "Find your friends in your contacts";

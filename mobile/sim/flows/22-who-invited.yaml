@@ -1,0 +1,33 @@
+# WHO INVITED YOU? (Coach Yinka, Dec 12 2026): a new player opening Friends
+# is asked once who brought them in, with Skip in the corner, then the
+# contacts page to invite friends, with its own Skip, then Friends.
+#
+# Example data only (src/api/fixtures.ts, state "invited"): nothing is sent.
+appId: com.strivesoccer.elite
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixtureState: invited
+- extendedWaitUntil:
+    visible: "Who invited you?"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: t90-who-invited
+- assertVisible: "Paste the code from my invite"
+- assertVisible: "Nobody invited me"
+# Skip in the corner goes on to inviting friends from contacts
+- tapOn: "Skip"
+- extendedWaitUntil:
+    visible: "Invite your friends"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: t91-invite-contacts
+# its own Skip, back to Friends, where the button to train is at the top
+- tapOn: "Skip"
+- extendedWaitUntil:
+    visible: "Start training"
+    timeout: 15000
+- takeScreenshot: t92-friends-after

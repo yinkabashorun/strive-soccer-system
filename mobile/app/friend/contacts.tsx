@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Linking, Share, StyleSheet, TextInput, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Contacts from "expo-contacts/legacy";
 import * as SMS from "expo-sms";
@@ -9,6 +9,7 @@ import {
   CONTACTS_ASK_BODY,
   CONTACTS_ASK_TITLE,
   CONTACTS_BODY,
+  CONTACTS_DONE,
   CONTACTS_INVITE,
   CONTACTS_INVITED,
   CONTACTS_MORE,
@@ -18,6 +19,7 @@ import {
   CONTACTS_PRIVATE,
   CONTACTS_SEARCH,
   CONTACTS_SEARCH_MORE,
+  CONTACTS_SKIP,
   CONTACTS_TITLE,
   contactRows,
   searchContacts,
@@ -28,6 +30,7 @@ import { useFeed } from "@/api/free";
 import { fixtureContacts } from "@/api/fixtures";
 import { useBelowClock } from "@/Screen";
 import { FormScreen } from "@/FormScreen";
+import { openHome } from "@/go-home";
 import { tick } from "@/feel";
 import { Body, Button, Head, Icon, Label, Press } from "@/ui";
 import { color, font } from "@/theme";
@@ -43,6 +46,10 @@ type Stage = "loading" | "ask" | "off" | "list";
 
 export default function InviteContacts() {
   const router = useRouter();
+  // ?first=1: opened right after "Who invited you?" in a new player's first
+  // run (app/friend/invited.tsx). Skip in the corner instead of Back; Done
+  // once a friend is invited. Either way back to Friends.
+  const first = useLocalSearchParams<{ first?: string }>().first === "1";
   const insets = useSafeAreaInsets();
   const belowClock = useBelowClock();
   const feed = useFeed();
@@ -131,13 +138,24 @@ export default function InviteContacts() {
     }
   }
 
+  const leave = () => {
+    if (router.canGoBack()) router.back();
+    else openHome(router);
+  };
+
   const shown = useMemo(() => searchContacts(rows, q), [rows, q]);
 
   const top = (
     <View style={{ paddingHorizontal: 20 }}>
-      <Press onPress={() => router.back()} style={{ width: 44, height: 44, justifyContent: "center" }} accessibilityLabel="Back">
-        <Icon name="back" />
-      </Press>
+      {first ? (
+        <Press onPress={leave} style={{ minHeight: 44, alignSelf: "flex-end", justifyContent: "center", paddingHorizontal: 4 }} accessibilityLabel={invited.size > 0 ? CONTACTS_DONE : CONTACTS_SKIP}>
+          <Label size={15}>{invited.size > 0 ? CONTACTS_DONE : CONTACTS_SKIP}</Label>
+        </Press>
+      ) : (
+        <Press onPress={() => router.back()} style={{ width: 44, height: 44, justifyContent: "center" }} accessibilityLabel="Back">
+          <Icon name="back" />
+        </Press>
+      )}
       <Head size={36} style={{ marginTop: 8 }}>
         {stage === "list" ? CONTACTS_TITLE : CONTACTS_ASK_TITLE}
       </Head>

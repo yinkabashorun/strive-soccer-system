@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../angles/style.css">
+<style>
+.stage{background:#030303}
+.bgp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38;filter:saturate(.5) blur(2px)}
+.glow{position:absolute;left:50%;top:560px;width:1100px;height:1100px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,#8a6a24aa 0%,#8a6a2444 30%,transparent 62%);mix-blend-mode:screen}
+.halo{position:absolute;left:50%;top:560px;width:620px;height:620px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,226,160,.38) 0%,rgba(255,200,110,.12) 40%,transparent 70%)}
+.beam{position:absolute;top:-120px;width:300px;height:1250px;background:linear-gradient(180deg,rgba(255,240,205,.30),rgba(255,240,205,0) 80%);filter:blur(16px);transform-origin:top center}
+.ring{position:absolute;left:50%;top:560px;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(200,168,88,.35)}
+.smoke{position:absolute;left:-10%;right:-10%;bottom:300px;height:480px;filter:blur(40px);opacity:.55;
+  background:radial-gradient(ellipse 40% 50% at 25% 60%,rgba(200,190,170,.35),transparent 70%),radial-gradient(ellipse 45% 50% at 75% 55%,rgba(200,190,170,.30),transparent 70%)}
+.floor{position:absolute;left:0;right:0;top:860px;height:2px;background:linear-gradient(90deg,transparent,rgba(200,168,88,.7),transparent)}
+.embers{position:absolute;inset:0}
+.embers i{position:absolute;width:4px;height:4px;border-radius:50%;background:#f2c46b;box-shadow:0 0 8px #f2b04a}
+.pl{position:absolute;z-index:7;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.08) saturate(1.02) brightness(.82)}
+.plfade{position:absolute;left:0;right:0;top:840px;height:300px;z-index:8;background:linear-gradient(to bottom,rgba(3,3,3,0),rgba(3,3,3,.92) 55%,#030303)}
+.logo-hero{position:absolute;left:50%;top:560px;transform:translate(-50%,-50%);width:440px;height:440px;object-fit:contain;z-index:10;
+  filter:drop-shadow(0 0 30px rgba(255,214,140,.45)) drop-shadow(0 30px 50px rgba(0,0,0,.95))}
+.reflect{position:absolute;left:50%;top:862px;transform:translateX(-50%) scaleY(-1);width:440px;height:440px;object-fit:contain;object-position:top;
+  opacity:.12;filter:blur(3px);-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.9),transparent 30%);z-index:4}
+.state{position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:20;font-family:'Inter';font-weight:700;font-size:20px;letter-spacing:8px;padding:10px 22px 10px 30px;
+  color:#f4ecd8;border:1px solid rgba(200,168,88,.7);background:#8a6a24cc}
+.tag{position:absolute;top:70px;left:0;right:0;text-align:center;font-family:'Inter';font-weight:600;font-size:20px;letter-spacing:10px;padding-left:10px;color:#e9d9ad;z-index:20}
+.name{position:absolute;left:30px;right:30px;top:900px;text-align:center;font-family:'Oswald';font-weight:700;font-size:120px;line-height:.92;z-index:12;
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.9))}
+.cap{position:absolute;left:0;right:0;bottom:292px;text-align:center;font-family:'Inter';font-weight:600;font-size:22px;letter-spacing:6px;color:#efe4c6;z-index:20}
+.locked{position:absolute;left:0;right:0;bottom:205px;text-align:center;z-index:20;font-family:'Oswald';font-weight:700;font-size:36px;letter-spacing:8px;padding-left:8px;color:#c8a858}
+.foot{height:160px}
+.announced{position:absolute;top:104px;left:0;right:0;text-align:center;z-index:20;font-family:'Oswald';font-weight:700;font-size:58px;letter-spacing:10px;padding-left:10px;color:#f4ecd8;text-shadow:0 0 24px rgba(232,190,90,.35),0 4px 14px rgba(0,0,0,.9)}
+.deadline{position:absolute;left:50%;bottom:172px;transform:translateX(-50%);z-index:20;white-space:nowrap;font-family:'Inter';font-weight:700;font-size:19px;letter-spacing:5px;padding:9px 20px 9px 25px;color:#f4ecd8;border:1px solid rgba(200,168,88,.75);background:rgba(200,168,88,.12)}
+.deadline b{color:#efd287}
+.sponsor{position:absolute;left:34px;bottom:30px;z-index:31;text-align:center}
+.sponsor small{display:block;font-family:'Inter';font-weight:600;font-size:15px;letter-spacing:4px;color:#c8a858;margin-bottom:8px}
+.sponsor div{background:#fff;border-radius:12px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.sponsor img{display:block;height:72px}
+</style></head><body><div class="stage">
+<img class="bgp" src="../stadium/stadium-dark.png"><div class="glow"></div>
+<div class="beam" style="left:200px;transform:rotate(-20deg)"></div><div class="beam" style="left:390px;transform:rotate(-6deg)"></div>
+<div class="beam" style="right:390px;transform:rotate(6deg)"></div><div class="beam" style="right:200px;transform:rotate(20deg)"></div>
+<div class="halo"></div>
+<div class="ring" style="width:560px;height:560px"></div><div class="ring" style="width:700px;height:700px;opacity:.5"></div>
+<div class="smoke"></div><div class="embers"><i style="left:645px;top:233px;opacity:0.53;transform:scale(1.14)"></i><i style="left:271px;top:673px;opacity:0.78;transform:scale(1.41)"></i><i style="left:729px;top:364px;opacity:0.27;transform:scale(1.04)"></i><i style="left:137px;top:455px;opacity:0.87;transform:scale(1.32)"></i><i style="left:429px;top:245px;opacity:0.52;transform:scale(0.65)"></i><i style="left:423px;top:590px;opacity:0.52;transform:scale(1.41)"></i><i style="left:328px;top:667px;opacity:0.36;transform:scale(0.83)"></i><i style="left:431px;top:336px;opacity:0.55;transform:scale(1.45)"></i><i style="left:305px;top:650px;opacity:0.65;transform:scale(0.55)"></i><i style="left:64px;top:441px;opacity:0.34;transform:scale(1.54)"></i><i style="left:370px;top:749px;opacity:0.49;transform:scale(1.49)"></i><i style="left:381px;top:762px;opacity:0.54;transform:scale(1.02)"></i><i style="left:728px;top:798px;opacity:0.46;transform:scale(1.05)"></i><i style="left:922px;top:429px;opacity:0.88;transform:scale(0.76)"></i><i style="left:92px;top:708px;opacity:0.45;transform:scale(1.17)"></i><i style="left:133px;top:746px;opacity:0.85;transform:scale(0.59)"></i><i style="left:453px;top:780px;opacity:0.86;transform:scale(1.50)"></i><i style="left:213px;top:315px;opacity:0.88;transform:scale(1.35)"></i><i style="left:512px;top:370px;opacity:0.89;transform:scale(0.71)"></i><i style="left:417px;top:643px;opacity:0.88;transform:scale(0.99)"></i><i style="left:757px;top:481px;opacity:0.34;transform:scale(1.07)"></i><i style="left:945px;top:322px;opacity:0.42;transform:scale(0.83)"></i><i style="left:736px;top:864px;opacity:0.86;transform:scale(0.69)"></i><i style="left:240px;top:691px;opacity:0.75;transform:scale(0.86)"></i><i style="left:289px;top:205px;opacity:0.60;transform:scale(0.55)"></i><i style="left:978px;top:527px;opacity:0.41;transform:scale(0.79)"></i><i style="left:474px;top:796px;opacity:0.35;transform:scale(1.51)"></i><i style="left:567px;top:447px;opacity:0.73;transform:scale(1.59)"></i><i style="left:338px;top:732px;opacity:0.56;transform:scale(1.05)"></i><i style="left:230px;top:701px;opacity:0.69;transform:scale(1.49)"></i><i style="left:199px;top:630px;opacity:0.60;transform:scale(0.88)"></i><i style="left:457px;top:701px;opacity:0.71;transform:scale(1.11)"></i><i style="left:161px;top:625px;opacity:0.79;transform:scale(1.46)"></i><i style="left:509px;top:748px;opacity:0.29;transform:scale(0.88)"></i></div><div class="floor"></div>
+<img class="pl" src="../cutouts6/rs-es.png" style="left:0px;bottom:470px;height:660px;z-index:9;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.05)"><img class="pl" src="../cutouts6/rs-odu.png" style="right:0px;bottom:470px;height:610px;z-index:9;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.15)"><div class="plfade"></div><img class="reflect" src="logos/real-sociedad-ca.png"><img class="logo-hero" src="logos/real-sociedad-ca.png">
+<div class="tag">STRIVE ELITE 5V5</div>
+<div class="announced">TEAM ANNOUNCED</div>
+<div class="name"><span class="gold">REAL SOCIEDAD C.A.</span></div>
+<div class="locked">LOCKED IN<i style="font-style:normal;margin:0 18px;opacity:.6">•</i><span style="color:#f4ecd8">$3,000</span> CASH PRIZE</div>
+<div class="foot"><div class="prize">WHO RUNS THE <b>DMV</b>?</div>
+<div class="meta">SAT, DEC 19<i>•</i>SOFIVE ROCKVILLE<i>•</i>3 TO 8 PM</div><div class="url">THESTRIVEAPP.COM/5V5</div></div>
+<img class="logo" src="../strive-logo-512.png"><div class="grain"></div>
+</div></body></html>

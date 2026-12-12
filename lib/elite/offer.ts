@@ -48,7 +48,7 @@ export const OFFER_GETS: readonly string[] = [
   "Every course is included.",
 ];
 
-export const OFFER_PRICE = `${PRO_PRICE_LINE}.`;
+export const OFFER_PRICE = `${PRO_PRICE_LINE}. Cancel anytime.`;
 export const OFFER_START = `Start ${OFFER_PRODUCT}`;
 // Right after the quiz the other choice is the free app; opened later from
 // inside the free app, it is simply going back.
@@ -61,7 +61,7 @@ export const OFFER_TERMS = `${OFFER_PRODUCT} is ${PRO_PRICE_LINE}, charged every
 // price the player will really pay, named with the code, and the same
 // number in the line under the buttons.
 export function offerPriceWith(aff: { price: string } | null): string {
-  return aff ? `${aff.price}.` : OFFER_PRICE;
+  return aff ? `${aff.price}. Cancel anytime.` : OFFER_PRICE;
 }
 export function offerTermsWith(aff: { name: string } | null): string {
   return aff

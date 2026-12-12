@@ -68,8 +68,8 @@ describe("the quiz comes first", () => {
 describe("the words", () => {
   it("the button and the line under it", () => {
     expect(TRIAL_BUTTON).toBe("Start my 3 days free");
-    expect(trialLine()).toBe("Free for 3 days, then $29 a month.");
-    expect(trialLine("$26.10 a month")).toBe("Free for 3 days, then $26.10 a month.");
+    expect(trialLine()).toBe("Free for 3 days, then $29 a month. Cancel anytime.");
+    expect(trialLine("$26.10 a month")).toBe("Free for 3 days, then $26.10 a month. Cancel anytime.");
   });
 
   it("the offer says the free days and the price after them", () => {

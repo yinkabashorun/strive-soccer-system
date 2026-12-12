@@ -131,5 +131,21 @@
     "style": "left:262px;bottom:478px;height:75px;z-index:12;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.05)"
    }
   ]
+ },
+ {
+  "num": 9,
+  "name": "DMV",
+  "logo": "logos/dmv.png",
+  "size": 140,
+  "players": [
+   {
+    "src": "../cutouts6/dmv-juggle.png",
+    "style": "left:18px;bottom:540px;height:500px;z-index:11;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.0)"
+   },
+   {
+    "src": "../cutouts6/dmv-cuse.png",
+    "style": "right:30px;bottom:470px;height:700px;z-index:11;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.05)"
+   }
+  ]
  }
 ]

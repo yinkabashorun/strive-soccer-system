@@ -140,11 +140,11 @@
   "players": [
    {
     "src": "../cutouts6/dmv-juggle.png",
-    "style": "left:18px;bottom:540px;height:500px;z-index:11;filter:drop-shadow(0 0 3px rgba(240,205,120,.85)) drop-shadow(0 0 26px rgba(232,185,80,.55)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.15) saturate(.95) brightness(.82)"
+    "style": "left:18px;bottom:540px;height:500px;z-index:11;filter:drop-shadow(0 0 2px rgba(240,205,120,.6)) drop-shadow(0 0 14px rgba(232,185,80,.28)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.15) saturate(.95) brightness(.82)"
    },
    {
     "src": "../cutouts6/dmv-cuse.png",
-    "style": "right:30px;bottom:470px;height:700px;z-index:11;filter:drop-shadow(0 0 3px rgba(240,205,120,.85)) drop-shadow(0 0 26px rgba(232,185,80,.55)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.15) saturate(.95) brightness(.82)"
+    "style": "right:30px;bottom:470px;height:700px;z-index:11;filter:drop-shadow(0 0 2px rgba(240,205,120,.6)) drop-shadow(0 0 14px rgba(232,185,80,.28)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.15) saturate(.95) brightness(.82)"
    }
   ]
  }

@@ -134,9 +134,9 @@
  },
  {
   "num": 9,
-  "name": "DMV",
+  "name": "DMV FC",
   "logo": "logos/dmv.png",
-  "size": 140,
+  "size": 130,
   "players": [
    {
     "src": "../cutouts6/dmv-juggle.png",

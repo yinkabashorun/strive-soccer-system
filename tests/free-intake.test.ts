@@ -308,7 +308,7 @@ describe("what the offer says their first week goes after", () => {
     // the price and the name each come from one place
     expect(OFFER_PRODUCT).toBe(PRO_PRODUCT_NAME);
     expect(OFFER_START).toBe(`Start ${PRO_PRODUCT_NAME}`);
-    expect(OFFER_PRICE).toBe(`${PRO_PRICE_LINE}. Cancel anytime.`);
+    expect(OFFER_PRICE).toBe(`${PRO_PRICE_LINE}.`);
     expect(OFFER_LATER_FIRST).toBe("Not now, start free");
     expect(OFFER_LATER).toBe("Not now");
     const src = read("lib/elite/offer.ts")
@@ -337,7 +337,7 @@ describe("the one upgrade prompt in the free app", () => {
     expect(c.title).toBe("A week built around your weak foot.");
     expect(c.line).toBe(UPGRADE_CARD_LINE);
     expect(c.action).toBe("Join for $29 a month");
-    expect(c.cancel).toBe("Cancel anytime.");
+    expect(c.cancel).toBe("Your first week is built the day you join.");
     expect(c.keep).toBe(TRAIN_COVER_KEEP);
   });
 

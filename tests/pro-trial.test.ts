@@ -68,15 +68,16 @@ describe("the quiz comes first", () => {
 describe("the words", () => {
   it("the button and the line under it", () => {
     expect(TRIAL_BUTTON).toBe("Start my 3 days free");
-    expect(trialLine()).toBe("Free for 3 days, then $29 a month. Cancel anytime in Settings.");
-    expect(trialLine("$26.10 a month")).toBe("Free for 3 days, then $26.10 a month. Cancel anytime in Settings.");
+    expect(trialLine()).toBe("Free for 3 days, then $29 a month.");
+    expect(trialLine("$26.10 a month")).toBe("Free for 3 days, then $26.10 a month.");
   });
 
   it("the offer says the free days and the price after them", () => {
     const t = offerTrial(null);
     expect(t.start).toBe(TRIAL_BUTTON);
     expect(t.terms).toContain("free for 3 days, then $29 a month");
-    expect(t.terms).toContain("Cancel before the 3 days end and you pay nothing.");
+    expect(t.terms).toContain("charged every month until you cancel");
+    expect(t.terms).not.toMatch(/pay nothing|Cancel before/);
     expect(offerTrial({ name: "Mike" }).terms).toContain("$26.10 a month with Mike's code");
     for (const w of [t.start, t.price, t.terms]) expect(w).not.toMatch(/[—–]/);
   });
@@ -90,14 +91,15 @@ describe("the words", () => {
 });
 
 describe("the one reminder", () => {
-  it("passes the notice rules, opens Manage Strive Pro, once per trial", () => {
+  it("passes the notice rules, opens the week, never asks to cancel", () => {
     const n = trialEndNotice({ subscriptionId: "sub_123", days: 3 });
     expect(noticeProblems(n)).toEqual([]);
-    expect(n.title).toBe("Your 3 free days end tomorrow");
+    expect(n.title).toBe("Your week is built around your game");
+    expect(`${n.title} ${n.body}`).not.toMatch(/cancel|charge|\$/i);
     expect(n.key).toBe("trial_end:sub_123");
     expect(n.bell).toBe(true);
-    expect(nativeRouteFor(n.path, "social")).toBe("/pro-manage");
-    expect(nativeRouteFor(n.path, "member")).toBe("/pro-manage");
+    expect(nativeRouteFor(n.path, "social")).not.toBe("/pro-manage");
+    expect(nativeRouteFor(n.path, "member")).not.toBe("/pro-manage");
   });
 
   it("only 18 to 30 hours before the free days end", () => {

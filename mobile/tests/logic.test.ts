@@ -603,7 +603,7 @@ describe("the one upgrade prompt: the Train tab's cover", () => {
     const c = trainCover(base)!;
     expect(c.title).toMatch(/weak foot/);
     expect(c.action).toBe("Join for $29 a month");
-    expect(c.cancel).toBe("Cancel anytime.");
+    expect(c.cancel).toBe("Your first week is built the day you join.");
     const said = JSON.stringify({ ...c, action: null });
     expect(said).not.toMatch(/\$|%|only|last chance|hurry|limited|guarantee|\bAI\b|automated|algorithm|\u2014/i);
   });

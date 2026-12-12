@@ -556,16 +556,18 @@ export function proMonthEndNotice(input: { number: number }): Notice {
   });
 }
 
-// THE ONE REMINDER BEFORE THE CARD IS CHARGED (Coach Yinka, Dec 12 2026:
-// card up front, "one reminder the day before it charges"). From the hourly
-// job, once per trial (the bell row's key is the subscription), only to a
-// trial that is still set to go on. No price on a lock screen
-// (pushTextProblems): it is on the page the tap opens, Manage Strive Pro.
+// THE ONE NUDGE BEFORE THE CARD IS CHARGED (Coach Yinka, Dec 12 2026: card
+// up front, one reminder the day before; then "how do we not prompt them to
+// cancel just like have it in settings but prompt them to buy"). It points
+// at the week they already have and opens Train, never Manage Strive Pro;
+// cancelling stays in Settings. From the hourly job, once per trial (the
+// bell row's key is the subscription), only to a trial still set to go on.
+// No price on a lock screen (pushTextProblems).
 export function trialEndNotice(input: { subscriptionId: string; days: number }): Notice {
   return make("trial_end", {
-    title: `Your ${input.days} free days end tomorrow`,
-    body: "Strive Pro keeps going after that. You can cancel anytime in Settings, under Manage Strive Pro.",
-    path: "/account",
+    title: "Your week is built around your game",
+    body: "Strive Pro builds you a new one every Monday, around what holds you back.",
+    path: "/dashboard",
     key: `trial_end:${input.subscriptionId}`,
   });
 }

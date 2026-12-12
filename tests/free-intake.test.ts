@@ -203,7 +203,7 @@ describe("a membership started from a free account's answers", () => {
   it("is one path on the server: one member row, one checkout, the same switch", () => {
     const up = read("lib/elite/free-upgrade-server.ts");
     expect(up).toContain("createProMember(admin, {");
-    expect(up).toContain('openProCheckout({ profileId, playerId, email: viewer.profile.email, returnTo: "app" })');
+    expect(up).toContain('openProCheckout({ profileId, playerId, email: viewer.profile.email, returnTo: "app", trial })');
     expect(up).toContain("if (row && !isPro(row.tier)) return");
     // the website's sign-up and checkout use the same two functions
     expect(read("app/api/elite/pro/signup/route.ts")).toContain("createProMember(admin, {");

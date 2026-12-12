@@ -12,6 +12,7 @@ import {
   PAYMENTS_OFF_MESSAGE,
   PRO_ALREADY_ACTIVE_MESSAGE,
   PRO_PLAN,
+  TRIAL_DAYS,
   proAccessFor,
   proActivation,
   proCheckoutParams,
@@ -79,7 +80,11 @@ export async function openProCheckout(input: {
   // "trialing" with no card behind it: a card may be started over it, and
   // paying turns the membership "active" with nothing lost in between.
   overEarnedMonth?: boolean;
-}): Promise<ProCheckout> {
+  // ask for the 3-day trial (TRIAL_DAYS). Given only to an account that
+  // never had a Strive Pro card subscription (proTrialEligible): asking is
+  // not enough.
+  trial?: boolean;
+}): Promise<ProCheckout & { trial?: boolean }> {
   const off: ProCheckout = { ok: false, status: 503, error: PAYMENTS_OFF_MESSAGE, reason: "payments_off" };
   if (!isStripeConfigured()) return off;
   const admin = createServiceClient();
@@ -107,6 +112,8 @@ export async function openProCheckout(input: {
   if (affiliateCode && !(await ensureAffiliateCoupon())) {
     return { ok: false, status: 502, error: "We couldn't open the checkout. Please try again in a minute." };
   }
+  // a trial that cannot be checked is not given: the checkout opens at the price
+  const trial = input.trial === true ? await proTrialEligible(input.profileId).catch(() => false) : false;
   try {
     const known = await stripeCustomerFor(input.profileId);
     // with a code, the Stripe customer carries fp_uid so FirstPromoter can
@@ -123,13 +130,34 @@ export async function openProCheckout(input: {
         customerId,
         returnTo: input.returnTo,
         cancelPath: input.cancelPath,
+        trialDays: trial ? TRIAL_DAYS : null,
       })
     );
     if (!session.url) throw new Error("no_url");
-    return { ok: true, url: session.url, sessionId: session.id };
+    return { ok: true, url: session.url, sessionId: session.id, trial };
   } catch {
     return { ok: false, status: 502, error: "We couldn't open the checkout. Please try again in a minute." };
   }
+}
+
+// ONE TRIAL PER ACCOUNT: an account that ever had a Strive Pro card
+// subscription (any status, the row every paid or trial checkout writes)
+// starts at the price. Lifetime access has nothing to try. A read that
+// fails gives no trial.
+export async function proTrialEligible(profileId: string): Promise<boolean> {
+  const admin = createServiceClient();
+  if (!admin) return false;
+  const { data, error } = await admin
+    .from("elite_subscriptions")
+    .select("id")
+    .eq("profile_id", profileId)
+    .eq("plan", PRO_PLAN)
+    .limit(1);
+  if (error) return false;
+  if ((data?.length ?? 0) > 0) return false;
+  const life = await admin.from("elite_players").select("lifetime_access").eq("profile_id", profileId).maybeSingle();
+  if (!life.error && (life.data as { lifetime_access?: boolean | null } | null)?.lifetime_access) return false;
+  return true;
 }
 
 // A checkout that came back to a page with no sign-in (the sheet over the
@@ -172,14 +200,22 @@ export async function activateProCheckout(s: Stripe.Checkout.Session): Promise<b
 
   const customer = typeof s.customer === "string" ? s.customer : s.customer?.id ?? null;
   const subscription = typeof s.subscription === "string" ? s.subscription : s.subscription?.id ?? null;
+  // A trial checkout (TRIAL_DAYS): the row says "trialing" and when the
+  // free days end, which is when the hourly job sends the one reminder the
+  // day before (remindTrialEnds). Read from Stripe; a read that fails
+  // keeps the row "trialing" with no end, and the next subscription event
+  // fills it in.
+  const trialEnd = (s.metadata as Record<string, string> | null)?.trial_days ? await trialEndOf(subscription) : null;
+  const isTrial = Boolean((s.metadata as Record<string, string> | null)?.trial_days);
   const { error } = await admin.from("elite_subscriptions").upsert(
     {
       profile_id: hit.profileId,
       stripe_customer_id: customer,
       stripe_subscription_id: subscription,
       stripe_checkout_session_id: s.id,
-      status: "active",
+      status: isTrial ? "trialing" : "active",
       plan: PRO_PLAN,
+      ...(trialEnd ? { current_period_end: trialEnd } : {}),
       updated_at: new Date().toISOString(),
     },
     { onConflict: "stripe_checkout_session_id" }
@@ -198,6 +234,17 @@ export async function activateProCheckout(s: Stripe.Checkout.Session): Promise<b
     checkoutCode: (s.metadata as Record<string, string> | null)?.affiliate_code ?? null,
   }).catch(() => undefined);
   return !upErr;
+}
+
+// When a subscription's free days end (ISO), or null.
+async function trialEndOf(subscriptionId: string | null): Promise<string | null> {
+  if (!subscriptionId || !isStripeConfigured()) return null;
+  try {
+    const sub = await stripe().subscriptions.retrieve(subscriptionId);
+    return sub.trial_end ? new Date(sub.trial_end * 1000).toISOString() : null;
+  } catch {
+    return null;
+  }
 }
 
 // The member came back from Stripe's page (success_url carries the
@@ -392,23 +439,31 @@ function periodEndOf(sub: Stripe.Subscription): string | null {
 // No running row, or Stripe not set up: "none". A Stripe that cannot be
 // reached is an error, never "none", so a member is never told there is
 // nothing to cancel when there is.
-export async function proManageStatus(profileId: string): Promise<{ ok: true; state: "on" | "ending" | "none"; date: string | null } | { ok: false }> {
+export async function proManageStatus(
+  profileId: string
+): Promise<{ ok: true; state: "on" | "ending" | "none"; date: string | null; trial?: boolean } | { ok: false }> {
   const ids = await runningSubscriptionIds(profileId);
   if (ids.length === 0) return { ok: true, state: "none", date: null };
   if (!isStripeConfigured()) return { ok: false };
   try {
     let ending: string | null = null;
     let endingSeen = false;
+    let endingTrial = false;
     for (const id of ids) {
       const sub = await stripe().subscriptions.retrieve(id);
       if (sub.status !== "active" && sub.status !== "trialing" && sub.status !== "past_due") continue;
       const date = periodEndOf(sub);
       // one that still charges wins: that is the one to cancel
-      if (!sub.cancel_at_period_end && !sub.cancel_at) return { ok: true, state: "on", date };
+      // in the 3 free days (Dec 12 2026): nothing charged yet
+      const trial = sub.status === "trialing";
+      if (!sub.cancel_at_period_end && !sub.cancel_at) return { ok: true, state: "on", date, ...(trial ? { trial } : {}) };
       endingSeen = true;
+      endingTrial = trial;
       ending = sub.cancel_at ? new Date(sub.cancel_at * 1000).toISOString() : date;
     }
-    return endingSeen ? { ok: true, state: "ending", date: ending } : { ok: true, state: "none", date: null };
+    return endingSeen
+      ? { ok: true, state: "ending", date: ending, ...(endingTrial ? { trial: true } : {}) }
+      : { ok: true, state: "none", date: null };
   } catch {
     return { ok: false };
   }

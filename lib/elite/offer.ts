@@ -11,7 +11,7 @@
 // what their first week WILL go after, named from their own lowest
 // ratings, with drills the bank really holds. No guarantee, no scarcity,
 // no countdown, no number that is not a count from the data.
-import { PRO_PRICE_LINE, PRO_PRODUCT_NAME } from "./pro";
+import { PRO_PRICE_LINE, PRO_PRODUCT_NAME, TRIAL_BUTTON, TRIAL_DAYS, trialLine } from "./pro";
 import { cardTierLabel } from "./experience";
 import { areasPhrase } from "./free-intake";
 import { possessive, proPriceLineFor } from "./affiliate";
@@ -67,6 +67,19 @@ export function offerTermsWith(aff: { name: string } | null): string {
   return aff
     ? `${OFFER_PRODUCT} is ${proPriceLineFor(true)} with ${possessive(aff.name)} code, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.`
     : OFFER_TERMS;
+}
+
+// THE 3 FREE DAYS (Dec 12 2026): for an account that can still have its
+// trial, the offer's button, the line under the price and the terms say
+// so, with the price the card is charged after (with a code, that price).
+export function offerTrial(aff: { name: string } | null): { start: string; price: string; terms: string } {
+  const price = aff ? proPriceLineFor(true) : PRO_PRICE_LINE;
+  const withCode = aff ? ` with ${possessive(aff.name)} code` : "";
+  return {
+    start: TRIAL_BUTTON,
+    price: trialLine(price),
+    terms: `${OFFER_PRODUCT} is free for ${TRIAL_DAYS} days, then ${price}${withCode}, charged every month until you cancel. Cancel before the ${TRIAL_DAYS} days end and you pay nothing. By starting you agree to the Terms of Service and the Privacy Policy.`,
+  };
 }
 
 // ---- What the server answers when a start cannot go ahead ---------------

@@ -17,6 +17,9 @@ export type ProManage = {
   date: string | null;
   // "$29 a month", or "$26.10 a month" with an affiliate's code
   price: string;
+  // in the 3 free days (Dec 12 2026): `date` is when they end, and nothing
+  // has been charged yet. Older servers never send it.
+  trial?: boolean;
 };
 
 export const PRO_MANAGE_ROW = "Manage Strive Pro";
@@ -32,6 +35,12 @@ export function manageDay(iso: string | null): string | null {
 // The line under the price.
 export function manageLine(m: ProManage): string {
   const day = manageDay(m.date);
+  if (m.state === "on" && m.trial) {
+    return day ? `Your free days end ${day}. Your first payment is that day.` : "You're in your free days.";
+  }
+  if (m.state === "ending" && m.trial) {
+    return day ? `Cancelled. You won't be charged. Strive Pro stays on until ${day}.` : "Cancelled. You won't be charged.";
+  }
   if (m.state === "on") return day ? `Your next payment is ${day}.` : "Your membership is on.";
   if (m.state === "ending") {
     return day
@@ -44,6 +53,9 @@ export function manageLine(m: ProManage): string {
 // The one question before cancelling.
 export function cancelAsk(m: ProManage): string {
   const day = manageDay(m.date);
+  if (m.trial) {
+    return `You won't be charged, and Strive Pro stays on ${day ? `until ${day}` : "until your free days end"}. Your training, your friends and your clubs all stay.`;
+  }
   const until = day ? `until ${day}` : "until the end of the month you paid for";
   return `You won't be charged again, and Strive Pro stays on ${until}. Your training, your friends and your clubs all stay.`;
 }

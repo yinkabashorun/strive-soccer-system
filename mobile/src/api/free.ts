@@ -145,7 +145,9 @@ export const saveIntake = (answers: FreeAnswers) => api<Ok>(APP_API.freeIntake, 
 // The door (app/onboarding/index.tsx, src/CodeDoor.tsx): a teammate's or a
 // club's code, typed once by a new free account.
 export const enterCode = (code: string) => api<AppDoorAnswer>(APP_API.freeCode, { method: "POST", body: { code } });
-export const startUpgrade = () => api<AppUpgradeStart>(APP_API.freeUpgrade, { method: "POST", timeoutMs: 30_000 });
+// quizFirst: this build opens the quiz before the 3 free days (Dec 12 2026)
+export const startUpgrade = () =>
+  api<AppUpgradeStart>(APP_API.freeUpgrade, { method: "POST", body: { quizFirst: true }, timeoutMs: 30_000 });
 // The box beside Join: an affiliate's code onto this account (099)
 export const sendAffiliateCode = (code: string) => api<AppAffiliateAttach>(APP_API.affiliateCode, { method: "POST", body: { code } });
 export const confirmUpgrade = () => api<{ active: boolean }>(APP_API.freeUpgradeConfirm, { method: "POST", timeoutMs: 30_000 });

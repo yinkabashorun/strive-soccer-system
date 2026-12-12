@@ -335,7 +335,10 @@ export type AppAffiliate = { code: string; name: string; regular: string; price:
 // The box beside Join: POST { code } -> the code on the account, or why not.
 export type AppAffiliateAttach = { ok: true; affiliate: AppAffiliate } | { ok: false; error: string };
 
-export type AppUpgradeStart = { ok: true; url: string } | { ok: false; error: string };
+// needsQuiz: the 3 free days come after the quiz (Dec 12 2026), and this
+// account has not answered it; the app opens it. trial: the checkout gives
+// the 3 free days.
+export type AppUpgradeStart = { ok: true; url: string; trial?: boolean } | { ok: false; error: string; needsQuiz?: boolean };
 
 // The week's set-up: the recommended target and the days.
 export type AppFreePlan = {
@@ -428,6 +431,9 @@ export type AppFreeWeek = {
     parent?: { label: string; text: string };
     affiliate?: AppAffiliate;
     codeBox?: boolean;
+    // the 3 free days (lib/elite/pro.ts TRIAL_DAYS), for an account that
+    // can still have them: the button and the line under it
+    trial?: { button: string; line: string };
   };
   // The Monday moment (lib/elite/week-recap.ts): last week in a few lines,
   // shown once a week at the top of Week. Absent or null: no card (a week

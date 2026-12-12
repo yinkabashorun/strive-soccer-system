@@ -18,11 +18,12 @@ export const POST = appRoute({ name: "onboarding", access: "player", limit: 10 }
   if (state.kind !== "onboarding") return appJson({ ok: false, error: "already_done" }, 409);
   const body = await readJson(req);
   const typed = cleanAnswers(body?.answers);
-  // Strive Pro answers the whole player quiz after paying, with no parent
-  // screen (quiz.ts memberQuizSteps, Dec 1 2026): its own answers are taken
-  // as given. Anyone else keeps the answers carried from the free quiz.
+  // Strive Pro has no parent screen (quiz.ts memberQuizSteps). Since Dec 12
+  // 2026 the quiz comes BEFORE the 3 free days, so a Strive Pro member who
+  // came from the free app keeps the answers given there, like everyone;
+  // one who joined at the price without them answers the whole quiz now.
   const tier = player?.tier ?? null;
-  const carried = tier === "pro" ? null : await memberAnswersFor(viewer.profile.id).catch(() => null);
+  const carried = await memberAnswersFor(viewer.profile.id).catch(() => null);
   const answers = carried ? mergeOwed(carried, typed) : typed;
   const missing = firstUnanswered(answers, memberQuizSteps(tier));
   if (missing !== -1) return appJson({ ok: false, error: "unanswered", step: missing }, 400);

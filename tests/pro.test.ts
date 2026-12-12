@@ -484,7 +484,7 @@ describe("the Stripe webhook and Pro", () => {
 
   it("moves access only for a running or ended subscription", () => {
     expect(proAccessFor("active", false)).toBe("active");
-    expect(proAccessFor("trialing", false)).toBe("trialing");
+    expect(proAccessFor("trialing", false)).toBe("active");
     expect(proAccessFor("canceled", false)).toBe("canceled");
     expect(proAccessFor("active", true)).toBe("canceled");
     expect(proAccessFor("incomplete", false)).toBeNull();

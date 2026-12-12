@@ -49,6 +49,7 @@ export const NOTICE_KINDS = [
   "comment",
   "squad_pass",
   "pro_month_end",
+  "trial_end",
   "squad_clock",
   "club_plan",
   "club_champs",
@@ -77,6 +78,7 @@ export const KIND_TOPIC: Record<NoticeKind, NoticeTopic> = {
   comment: "friends",
   squad_pass: "friends",
   pro_month_end: "week",
+  trial_end: "week",
   squad_clock: "friends",
   club_plan: "clubs",
   club_champs: "clubs",
@@ -113,6 +115,9 @@ const CHANNELS: Record<NoticeKind, { push: boolean; bell: boolean }> = {
   // Coach Yinka Dec 1 2026: when the free month ends, ask once if they want
   // to keep it. One push per earned month, never more.
   pro_month_end: { push: true, bell: false },
+  // the 3 free days end tomorrow (Dec 12 2026, his pick: "one reminder the
+  // day before it charges"). The bell row is the claim: once per trial.
+  trial_end: { push: true, bell: true },
   squad_clock: { push: true, bell: false },
   club_plan: { push: true, bell: false },
   club_champs: { push: true, bell: false },
@@ -548,6 +553,20 @@ export function proMonthEndNotice(input: { number: number }): Notice {
     body: "Your friends and clubs are all still here. Want to keep your weeks built around you?",
     path: "/log/week",
     key: `pro_month_end:${input.number}`,
+  });
+}
+
+// THE ONE REMINDER BEFORE THE CARD IS CHARGED (Coach Yinka, Dec 12 2026:
+// card up front, "one reminder the day before it charges"). From the hourly
+// job, once per trial (the bell row's key is the subscription), only to a
+// trial that is still set to go on. No price on a lock screen
+// (pushTextProblems): it is on the page the tap opens, Manage Strive Pro.
+export function trialEndNotice(input: { subscriptionId: string; days: number }): Notice {
+  return make("trial_end", {
+    title: `Your ${input.days} free days end tomorrow`,
+    body: "Strive Pro keeps going after that. You can cancel anytime in Settings, under Manage Strive Pro.",
+    path: "/account",
+    key: `trial_end:${input.subscriptionId}`,
   });
 }
 

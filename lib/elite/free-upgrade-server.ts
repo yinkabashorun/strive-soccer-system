@@ -20,14 +20,16 @@
 //
 // The quiz is not asked again: when the membership is on, the member's
 // intake is filled from the stored answers (memberAnswersFor), and only
-// the screens a free account was never shown are asked.
+// the screens a free account was never shown are asked. Since Dec 12 2026
+// the quiz comes BEFORE the 3 free days (TRIAL_DAYS in lib/elite/pro.ts):
+// an account that can still have its trial answers it first.
 import { createServiceClient } from "./supabase/server";
 import { isStripeConfigured } from "@/lib/stripe";
 import { recordConsent } from "./legal-server";
 import { nyToday } from "./time";
 import { ageFromBirth, cleanBirth } from "./tracker";
 import { PAYMENTS_OFF_MESSAGE } from "./pro";
-import { confirmProSession, createProMember, openProCheckout } from "./pro-server";
+import { confirmProSession, createProMember, openProCheckout, proTrialEligible } from "./pro-server";
 import { readIntake, setUpgradeCheckout } from "./free-intake-server";
 import { memberAnswersFrom } from "./free-intake";
 import { getTracker, type Tracker } from "./tracker-server";
@@ -43,9 +45,15 @@ export function ageOf(tracker: Pick<Tracker, "birth_month" | "birth_year">, toda
   return birth ? ageFromBirth(birth, today) : null;
 }
 
-export type UpgradeStart = { ok: true; url: string } | { ok: false; error: string; status: number };
+export type UpgradeStart =
+  | { ok: true; url: string; trial: boolean }
+  | { ok: false; error: string; status: number; needsQuiz?: true };
 
-export async function startProFromFree(viewer: Viewer, userAgent: string | null): Promise<UpgradeStart> {
+export async function startProFromFree(
+  viewer: Viewer,
+  userAgent: string | null,
+  opts: { quizFirst?: boolean } = {}
+): Promise<UpgradeStart> {
   if (!isStripeConfigured()) return { ok: false, error: PAYMENTS_OFF_MESSAGE, status: 503 };
   const admin = createServiceClient();
   if (!admin) return { ok: false, error: PAYMENTS_OFF_MESSAGE, status: 503 };
@@ -65,6 +73,19 @@ export async function startProFromFree(viewer: Viewer, userAgent: string | null)
   // month is started.
   if (!tracker) return { ok: false, error: UPGRADE_NEEDS_QUIZ, status: 409 };
   if (row && !isPro(row.tier)) return { ok: false, error: UPGRADE_NOT_FREE, status: 409 };
+  // THE QUIZ BEFORE THE 3 FREE DAYS (Coach Yinka, Dec 12 2026: "move the
+  // quiz to before a free trial and give them 3 days free", card up front).
+  // An account that can still have the trial answers the quiz first, so
+  // the week is built the moment the card is in. An account that already
+  // had its trial joins at the price, as before, and is asked the quiz
+  // after paying if it never answered it. A build from before Dec 12
+  // (quizFirst not sent) cannot open the quiz from here: it still gets the
+  // 3 free days, and the quiz after the card, as before.
+  const trial = await proTrialEligible(profileId).catch(() => false);
+  if (trial && opts.quizFirst) {
+    const intake = await readIntake(profileId).catch(() => null);
+    if (!intake?.answers) return { ok: false, error: UPGRADE_NEEDS_QUIZ, status: 409, needsQuiz: true };
+  }
   if (!row) {
     const made = await createProMember(admin, {
       profileId,
@@ -82,10 +103,10 @@ export async function startProFromFree(viewer: Viewer, userAgent: string | null)
   // (the line under the button says so); recorded like every acceptance.
   await recordConsent({ profileId, source: "in_app", userAgent }).catch(() => false);
 
-  const checkout = await openProCheckout({ profileId, playerId, email: viewer.profile.email, returnTo: "app" });
+  const checkout = await openProCheckout({ profileId, playerId, email: viewer.profile.email, returnTo: "app", trial });
   if (!checkout.ok) return { ok: false, error: checkout.error, status: checkout.status };
   await setUpgradeCheckout(profileId, checkout.sessionId).catch(() => undefined);
-  return { ok: true, url: checkout.url };
+  return { ok: true, url: checkout.url, trial: checkout.trial === true };
 }
 
 // The checkout's sheet closed. Ask Stripe about the checkout this account

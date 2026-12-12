@@ -111,5 +111,21 @@
     "style": "right:8px;bottom:470px;height:590px;z-index:9;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.0)"
    }
   ]
+ },
+ {
+  "num": 8,
+  "name": "Valor FC",
+  "logo": "logos/valor-fc.png",
+  "size": 120,
+  "players": [
+   {
+    "src": "../cutouts6/valor-red.png",
+    "style": "left:22px;bottom:470px;height:640px;z-index:11;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.05)"
+   },
+   {
+    "src": "../cutouts6/valor-kneel.png",
+    "style": "right:10px;bottom:470px;height:560px;z-index:11;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.1)"
+   }
+  ]
  }
 ]

@@ -102,7 +102,7 @@ describe("where it shows", () => {
   });
   it("Friends opens it once per phone, while the server says the credit can be given", () => {
     const friends = read("mobile/app/(free)/friends.tsx");
-    expect(friends).toContain('const askInviter = Boolean(f?.askCode) && viewer?.state.kind === "free";');
+    expect(friends).toContain('const askInviter = Boolean(f?.askCode) && viewer?.state.kind === "free" && (!FIXTURES || fixtureAsksInviter());');
     expect(friends).toContain('void setPref("invitedAsked", who);');
     expect(friends).toContain('router.push("/friend/invited");');
   });

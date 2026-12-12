@@ -30,6 +30,8 @@ import { sfx } from "@/feel";
 import { useMe } from "@/api/queries";
 import { FreeTour } from "@/FreeTour";
 import { prefsNow, setPref } from "@/prefs";
+import { FIXTURES } from "@/config";
+import { fixtureAsksInviter } from "@/api/fixtures";
 
 // Friends (the free app's first tab; the website's /log): who trained
 // today, friend requests, and the feed. Every friend's post is open the
@@ -100,7 +102,8 @@ export default function Friends() {
   // WHO INVITED YOU? (Dec 12 2026, app/friend/invited.tsx): asked once on
   // this phone, the first time Friends opens while the server says the
   // credit can still be given (a new account's first days, nobody named).
-  const askInviter = Boolean(f?.askCode) && viewer?.state.kind === "free";
+  // (the example build asks only in its "invited" state, so no other run is interrupted)
+  const askInviter = Boolean(f?.askCode) && viewer?.state.kind === "free" && (!FIXTURES || fixtureAsksInviter());
   useEffect(() => {
     if (!askInviter) return;
     const who = (viewer?.viewer.email ?? "").trim().toLowerCase() || "asked";

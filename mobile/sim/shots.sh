@@ -121,6 +121,7 @@ SHOTS='
 29-offer|free_offer|-|13|film
 30-tour|tour|-|12
 30b-train-cover|alone|train|11
+30c-who-invited-you|invited|-|12
 31-friends|locked|-|12|film
 31b-friends-alone|alone|-|12
 31c-friends-clubs-feed|locked|friends?feed=clubs|12

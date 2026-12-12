@@ -75,7 +75,7 @@ describe("the price: 10% off, every month", () => {
   });
   it("the offer's price and the line under its buttons say the same number", () => {
     const v = affiliateView({ code: "MIKE", name: "Coach Mike" });
-    expect(offerPriceWith(v)).toBe("$26.10 a month with Coach Mike's code.");
+    expect(offerPriceWith(v)).toBe("$26.10 a month with Coach Mike's code. Cancel anytime.");
     expect(offerTermsWith(v)).toContain("$26.10 a month with Coach Mike's code");
     expect(offerPriceWith(null)).toBe(OFFER_PRICE);
     expect(offerTermsWith(null)).toBe(OFFER_TERMS);

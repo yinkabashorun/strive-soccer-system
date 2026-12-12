@@ -33,7 +33,7 @@ export const TRIAL_DAYS = 3;
 export const TRIAL_BUTTON = `Start my ${TRIAL_DAYS} days free`;
 // under the button: what happens after, with the price the card is charged
 export function trialLine(priceLine: string = PRO_PRICE_LINE): string {
-  return `Free for ${TRIAL_DAYS} days, then ${priceLine}.`;
+  return `Free for ${TRIAL_DAYS} days, then ${priceLine}. Cancel anytime.`;
 }
 
 // Where things live.
@@ -97,7 +97,7 @@ export function proAgreementPoints(priceLine: string = PRO_PRICE_LINE): string[]
   return [
     "We store the player's profile, quiz answers and training to build each week.",
     "Some of that information is handled by the service providers named in the Privacy Policy, including automated tools that help our coaches prepare training plans. Payments are handled by Stripe.",
-    `Strive Pro is ${priceLine}, charged every month until you cancel.`,
+    `Strive Pro is ${priceLine}, charged every month until you cancel. Cancel anytime from Account.`,
     "We text the number you give us about training. Message and data rates may apply. Reply STOP to any text to end them.",
   ];
 }

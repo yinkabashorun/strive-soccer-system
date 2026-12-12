@@ -29,7 +29,7 @@ export const TRAIN_COVER_EYEBROW = "Strive Pro";
 // to cancel just like have it in settings but prompt them to buy"): what
 // joining gets them today, never cancelling. Cancel lives in Settings,
 // Manage Strive Pro. The field keeps its old name, older builds read it.
-export const TRAIN_COVER_CANCEL = "Your first week is built the day you join.";
+export const TRAIN_COVER_CANCEL = "Cancel anytime.";
 export const TRAIN_COVER_KEEP = "Your friends, your feed and your clubs stay exactly the same.";
 
 // WHAT IS BEHIND THE LOCK, SHOWN, NOT DESCRIBED (Coach Yinka, Dec 1 2026:

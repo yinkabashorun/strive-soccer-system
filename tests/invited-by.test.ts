@@ -111,9 +111,16 @@ describe("where it shows", () => {
     expect(screen).toContain("nameInviter(id)");
     expect(screen).toContain("useSearch(query)");
     expect(screen).toContain('router.replace("/friend/enter-code")');
-    expect(screen).toContain("INVITED_SKIP");
+    // Skip in the corner and at the bottom; Skip and Done go on to contacts
+    expect(screen.match(/onPress=\{leave\}/g)?.length).toBe(3);
+    expect(screen).toContain('router.replace("/friend/contacts?first=1")');
     // no clipboard permission: pasting is the keyboard's own Paste
     expect(screen).not.toMatch(/expo-clipboard|Clipboard\./);
+  });
+  it("the contacts page opened after it can be skipped, and says Done once a friend is invited", () => {
+    const page = read("mobile/app/friend/contacts.tsx");
+    expect(page).toContain('const first = useLocalSearchParams<{ first?: string }>().first === "1";');
+    expect(page).toContain("{invited.size > 0 ? CONTACTS_DONE : CONTACTS_SKIP}");
   });
   it("the invite page copies the code with Get the app", () => {
     expect(read("components/elite/GetTheApp.tsx")).toMatch(/onClick=\{\(\) => \{\s*if \(code\) void navigator\.clipboard\?\.writeText\(code\)/);

@@ -9,6 +9,7 @@ import {
   INVITED_PICK,
   INVITED_PLACEHOLDER,
   INVITED_SKIP,
+  INVITED_SKIP_SHORT,
   INVITED_TITLE,
 } from "@shared/free-door";
 import { searchQuery } from "@shared/people-search";
@@ -17,7 +18,6 @@ import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { nameInviter, refreshFree, useSearch } from "@/api/free";
 import { Avatar } from "@/Avatar";
 import { FormScreen } from "@/FormScreen";
-import { openHome } from "@/go-home";
 import { tick } from "@/feel";
 import { Body, Button, Hairline, Head, Icon, Label, Press, Skeleton } from "@/ui";
 import { color, font } from "@/theme";
@@ -29,7 +29,9 @@ import { color, font } from "@/theme";
 // @username and taps "Invited me": a friend request, and the friend gets the
 // credit for bringing them in. A player who has the code from the invite
 // pastes it on the code screen (long-press, Paste: no clipboard permission
-// asked). "Nobody invited me" closes it for good on this phone.
+// asked). Skip (in the corner and at the bottom) closes it for good on this
+// phone. Done or Skip goes on to inviting friends from contacts
+// (app/friend/contacts.tsx?first=1), which has its own Skip.
 export default function Invited() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -40,10 +42,11 @@ export default function Invited() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
+  // on to inviting friends from contacts, with Skip in its corner; the
+  // contacts page goes back to Friends (this screen is replaced, not stacked)
   const leave = () => {
     void refreshFree();
-    if (router.canGoBack()) router.back();
-    else openHome(router);
+    router.replace("/friend/contacts?first=1");
   };
 
   async function pick(id: string) {
@@ -75,7 +78,10 @@ export default function Invited() {
 
   return (
     <FormScreen safeTop contentStyle={{ paddingHorizontal: 14, paddingBottom: insets.bottom + 32 }}>
-      <View style={{ paddingHorizontal: 10, paddingTop: 18 }}>
+      <Press onPress={leave} style={styles.skip} accessibilityLabel={INVITED_SKIP_SHORT}>
+        <Label size={15}>{INVITED_SKIP_SHORT}</Label>
+      </Press>
+      <View style={{ paddingHorizontal: 10, paddingTop: 4 }}>
         <Head size={34}>{INVITED_TITLE}</Head>
         <Body dim style={{ marginTop: 8 }}>
           {INVITED_BODY}
@@ -180,5 +186,6 @@ const styles = StyleSheet.create({
   // 16 or more, so the iPhone never zooms into the field
   input: { flex: 1, minHeight: 44, color: color.bone, fontFamily: font.body, fontSize: 16 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingHorizontal: 6 },
+  skip: { alignSelf: "flex-end", minHeight: 44, minWidth: 44, paddingHorizontal: 10, justifyContent: "center", alignItems: "center" },
   pick: { minHeight: 44, minWidth: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: color.bone, alignItems: "center", justifyContent: "center" },
 });

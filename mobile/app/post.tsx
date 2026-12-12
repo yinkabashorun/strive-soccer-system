@@ -6,7 +6,7 @@ import { asSeen } from "@/selfie";
 import { openCamera } from "@/in-app-camera";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AUDIENCES, AUDIENCE_ROW, CAPTION_MAX, DEFAULT_AUDIENCE, KINDS, LOG_CHIPS, POST_RULES_LINE, POST_RULES_PICK, audienceLabel, chipLabel, friendsTrainedLine, type Audience, type Kind, initialsOf } from "@shared/tracker";
+import { CAPTION_MAX, KINDS, LOG_CHIPS, POST_RULES_LINE, POST_RULES_PICK, chipLabel, friendsTrainedLine, type Audience, type Kind, initialsOf } from "@shared/tracker";
 import { POST_SESSION_DETAIL, POST_SESSION_ROW } from "@shared/one-app";
 import { CARD_WORDS, cardFace, shareButtons, toInstagram, type ShareButton } from "@shared/session-card";
 import { seedDay } from "@shared/voice";
@@ -30,7 +30,6 @@ import { openFeed } from "@/go-home";
 import { markPosted } from "@/just-posted";
 import { setFeedTab } from "@/feed-tab";
 import { landingTab } from "@/social-view";
-import { choose } from "@/sheet";
 import { PostedMoment } from "@/PostedMoment";
 import { boardNow, postedNow } from "@/posted-now";
 import type { PostedView } from "@/social-view";
@@ -199,41 +198,11 @@ function Note({ value, onChange }: { value: string; onChange: (v: string) => voi
   );
 }
 
-// WHO SEES IT (Coach Yinka, Nov 30 2026): one row, "Who sees it: Friends
-// and clubs", a tap opens the iPhone's own sheet with the three choices
-// (lib/elite/tracker.ts AUDIENCES). Friends and clubs is the default. Shown
-// to a player who is in a club; with no club there is nothing to choose
-// (Friends only and Friends and clubs reach the same people).
-function AudienceRow({ audience, onPick }: { audience: Audience; onPick: (a: Audience) => void }) {
-  const open = () =>
-    choose({
-      title: AUDIENCE_ROW,
-      message: `Now: ${audienceLabel(audience)}`,
-      choices: AUDIENCES.map((a) => ({
-        label: a.label,
-        run: () => {
-          tick();
-          onPick(a.id);
-        },
-      })),
-    });
-  return (
-    <Press onPress={open} style={styles.audience} accessibilityRole="button" accessibilityLabel={`${AUDIENCE_ROW}: ${audienceLabel(audience)}. Change`}>
-      <Label dim size={14}>
-        {AUDIENCE_ROW}
-      </Label>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-        <Label size={14}>{audienceLabel(audience)}</Label>
-        <View style={{ transform: [{ rotate: "90deg" }] }}>
-          <Icon name="chevron" size={14} stroke={color.dim} />
-        </View>
-      </View>
-    </Press>
-  );
-}
+// EVERY POST IS PUBLIC (Coach Yinka, Dec 10 2026: "Make all posts public"):
+// there is no "Who sees it" choice. Every post is for Everyone and shows on
+// the player's profile to any player, unless the account is private.
+const AUDIENCE: Audience = "all";
 
-// What a post is and who sees it: the last thing on the page. A player in
-// a club picked who sees it in the row above.
 function Rules({ pick = false }: { pick?: boolean }) {
   return (
     <Body dim size={12} style={{ marginTop: 6 }}>
@@ -349,9 +318,8 @@ function ClockPost({ go }: { go: boolean }) {
   // a post that is waiting to be sent opens with what was chosen for it
   const [kind, setKind] = useState<Kind>(clock?.post?.kind ?? "training");
   const [caption, setCaption] = useState(clock?.post?.caption ?? "");
-  // who sees it (the row shows to a player in a club)
-  const [audience, setAudience] = useState<Audience>(clock?.post?.audience ?? DEFAULT_AUDIENCE);
-  const inClub = (feed?.clubCount ?? 0) > 0;
+  // every post is public (Dec 10 2026)
+  const audience = AUDIENCE;
   // minutes taken off, when the clock ran on after training ended
   const [less, setLess] = useState(clock?.post?.less ?? 0);
   const [lessOpen, setLessOpen] = useState((clock?.post?.less ?? 0) > 0);
@@ -435,7 +403,6 @@ function ClockPost({ go }: { go: boolean }) {
     if (!p) return;
     setKind(p.kind);
     setCaption(p.caption);
-    setAudience(p.audience ?? DEFAULT_AUDIENCE);
     setLess(p.less);
     setLessOpen(p.less > 0);
     // only when a waiting post appears, not on every keystroke
@@ -649,12 +616,6 @@ function ClockPost({ go }: { go: boolean }) {
           <Note value={caption} onChange={setCaption} />
           <Hairline />
           <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
-          {inClub ? (
-            <>
-              <Hairline />
-              <AudienceRow audience={audience} onPick={setAudience} />
-            </>
-          ) : null}
         </Card>
         {gym ? <Kinds kind={kind} onPick={setKind} /> : null}
         {/* Forgot to stop the clock: time comes OFF, five minutes a tap. */}
@@ -709,7 +670,7 @@ function ClockPost({ go }: { go: boolean }) {
             {CLOCK_WORDS.retake}
           </Label>
         </Press>
-        <Rules pick={inClub} />
+        <Rules pick />
       </FormScreen>
     );
   }
@@ -836,9 +797,8 @@ function SessionPost({ session }: { session: string }) {
   const [prefs] = usePrefs();
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
   const [caption, setCaption] = useState("");
-  // who sees it (the row shows to a player in a club)
-  const [audience, setAudience] = useState<Audience>(DEFAULT_AUDIENCE);
-  const inClub = (useFeed().data?.clubCount ?? 0) > 0;
+  // every post is public (Dec 10 2026)
+  const audience = AUDIENCE;
   const [quoteId, setQuoteId] = useState<string | null>(null);
   const [going, setGoing] = useState<ShareButton | null>(null);
   const [busy, setBusy] = useState(false);
@@ -970,12 +930,6 @@ function SessionPost({ session }: { session: string }) {
         <Note value={caption} onChange={setCaption} />
         <Hairline />
         <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
-        {inClub ? (
-          <>
-            <Hairline />
-            <AudienceRow audience={audience} onPick={setAudience} />
-          </>
-        ) : null}
       </Card>
       <Body dim size={13.5} style={{ marginTop: 12, textAlign: "center" }}>
         Your time is already on your week.
@@ -992,7 +946,7 @@ function SessionPost({ session }: { session: string }) {
           Take another photo
         </Label>
       </Press>
-      <Rules pick={inClub} />
+      <Rules pick />
     </FormScreen>
   );
 }
@@ -1011,7 +965,6 @@ const styles = StyleSheet.create({
   lessButton: { flex: 1, minHeight: 48, borderRadius: 16, backgroundColor: color.fill2, borderWidth: 1, borderColor: color.line, alignItems: "center", justifyContent: "center" },
   kinds: { flexDirection: "row", marginTop: 18, padding: 4, borderRadius: 16, backgroundColor: color.fill2, borderWidth: 1, borderColor: color.line },
   kind: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  audience: { minHeight: 48, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   kindOn: { backgroundColor: "#2b2b2b" },
   chips: { flexDirection: "row", gap: 8, marginTop: 18 },
   chip: { flex: 1, minHeight: 64, borderRadius: 18, backgroundColor: color.fill2, borderWidth: 1, borderColor: color.line, alignItems: "center", justifyContent: "center" },

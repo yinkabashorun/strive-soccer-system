@@ -485,7 +485,7 @@ export function friendRequestLine(name: string): string {
 export function requestSentLine(name: string): string {
   return `Request sent. You and ${name} are friends once ${name} accepts.`;
 }
-export const FRIEND_REQUESTS_FULL_MESSAGE = "You have a lot of requests waiting already. Give your friends a little time to accept.";
+export const FRIEND_REQUESTS_FULL_MESSAGE = "You have 200 friend requests waiting. Once some get accepted, you can send more.";
 
 // "GG" for "Gary G.", "M" for "Marcus". The only picture of a person in
 // the free app: there are no profile photos.
@@ -689,11 +689,15 @@ export type Profile = {
 //             discoverable): the card (photo, short name, @username, the
 //             star, level, Playing for, this week and all time) and their
 //             clubs, NEVER a training photo or a post
+//   "open"    the public card, plus their posts for Everyone on the grid,
+//             while the owner's posts are open (Dec 10 2026: findable and
+//             not private, 104). Builds before 28 read it as the whole
+//             profile and draw the grid, which holds only those posts.
 //   null      nothing at all
 // A block either way closes it, whatever else is true. A player who switched
 // discovery off (or before 101 is applied, when nobody reads as findable)
 // opens only for the "full" group, the rule before Dec 7.
-export type ProfileView = "full" | "public";
+export type ProfileView = "full" | "open" | "public";
 export function profileView(input: {
   viewerId: string;
   staff: boolean;
@@ -703,12 +707,15 @@ export function profileView(input: {
   blocks: Block[];
   // the owner is findable; absent reads as not (fail closed)
   discoverable?: boolean;
+  // the owner's account is not private (104); absent reads as private
+  openPosts?: boolean;
 }): ProfileView | null {
   if (input.staff) return "full";
   if (input.viewerId === input.targetId) return "full";
   if (blockedEitherWay(input.blocks, input.viewerId, input.targetId)) return null;
   if (input.friendIds.has(input.targetId) || Boolean(input.clubmateIds?.has(input.targetId))) return "full";
-  return input.discoverable === true ? "public" : null;
+  if (input.discoverable !== true) return null;
+  return input.openPosts === true ? "open" : "public";
 }
 
 export function mayViewProfile(input: Parameters<typeof profileView>[0]): boolean {
@@ -972,13 +979,13 @@ export function mayViewProfilePhoto(post: PostRow, viewer: PhotoViewer, today: s
   if (!hasPhoto(post)) return false;
   if (viewer.staff) return true;
   if (post.profile_id === viewer.id) return true;
-  if (!reachesAsFriend(post, viewer) && !reachesAsClubmate(post, viewer)) return false;
+  if (!reachesAsFriend(post, viewer) && !reachesAsClubmate(post, viewer) && !reachesAsPublic(post, viewer)) return false;
   if (viewer.reported.has(post.id)) return false;
   return post.trained_on <= today;
 }
 // at: when it was posted (Nov 30 2026: "add dates and times to the training photos")
 export type GridPost = { id: string; day: string; at: string; minutes: number; kind: Kind; photoPath: string };
-export type GridPostView = Omit<GridPost, "photoPath"> & { photoUrl: string };
+export type GridPostView = Omit<GridPost, "photoPath"> & { photoUrl: string; comments?: number }; // comments: how many this viewer sees (105)
 
 export function profilePosts(rows: PostRow[], ownerId: string, viewer: PhotoViewer, today: string): GridPost[] {
   return rows
@@ -1233,17 +1240,29 @@ export function postedPhotoToday(rows: PostRow[], viewerId: string, today: strin
 }
 
 // WHO SEES A POST (Coach Yinka, Nov 30 2026): the player picks it on the
-// post screen, one row, "Who sees it". Friends and clubs is the default.
+// post screen, one row, "Who sees it". Everyone is the default (Dec 10 2026).
 // Stored on the post (096); a post from before it reads as "all". Only the
 // photo's reach changes: the time still counts on the boards, a club's
 // week and the matchup exactly as before.
+//
+// EVERYONE (Coach Yinka, Dec 10 2026: "you should be able to see profiles
+// before even adding them ... feel more like Instagram and open"): a post
+// for Everyone also shows on the player's profile to any player who opens
+// it, while the account is findable and not private (private_account, 104).
+// OPEN BY DEFAULT (his word, Dec 10 2026: "It should be open mainly. They
+// should be default open"): Everyone is the stored "all", the choice every
+// post had by default, so every post that is not Friends only or Clubs only
+// is open, posts from before Dec 10 and from older builds included.
 export const AUDIENCES = [
-  { id: "all", label: "Friends and clubs" },
+  { id: "all", label: "Everyone" },
   { id: "friends", label: "Friends only" },
   { id: "clubs", label: "Clubs only" },
 ] as const;
 export type Audience = (typeof AUDIENCES)[number]["id"];
+// what a post that names no audience is: Everyone
 export const DEFAULT_AUDIENCE: Audience = "all";
+// what the post screen starts on
+export const PICK_DEFAULT_AUDIENCE: Audience = "all";
 export const AUDIENCE_ROW = "Who sees it";
 
 // What the phone or the website sent: absent is the default, anything
@@ -1254,6 +1273,11 @@ export function cleanAudience(raw: unknown): Audience | null {
 }
 export function audienceOf(post: { audience?: string | null }): Audience {
   return post.audience === "friends" || post.audience === "clubs" ? post.audience : "all";
+}
+// The choices on the post screen: with no club, the two club choices
+// reach the same people as Friends only, so they are left out.
+export function audienceChoices(inClub: boolean): ReadonlyArray<(typeof AUDIENCES)[number]> {
+  return inClub ? AUDIENCES : AUDIENCES.filter((a) => a.id === "all" || a.id === "friends");
 }
 export function audienceLabel(a: Audience): string {
   return AUDIENCES.find((x) => x.id === a)?.label ?? AUDIENCES[0].label;
@@ -1279,6 +1303,9 @@ export type PhotoViewer = {
   clubmateIds?: ReadonlySet<string>;
   unlocked: boolean;
   reported: ReadonlySet<string>; // post ids this viewer reported
+  // owners whose Everyone posts any player may see on their profile
+  // (findable, not private); absent reads as none. Never the feed.
+  openOwnerIds?: ReadonlySet<string>;
 };
 
 // Does this post reach this viewer as a friend, or as a clubmate? (The
@@ -1288,6 +1315,14 @@ export function reachesAsFriend(post: PostRow, viewer: PhotoViewer): boolean {
 }
 export function reachesAsClubmate(post: PostRow, viewer: PhotoViewer): boolean {
   return Boolean(viewer.clubmateIds?.has(post.profile_id)) && reachesClubs(audienceOf(post));
+}
+// Any other player, on the profile only: a post for Everyone from an owner
+// whose posts are open (findable and not private; tracker-server.ts).
+export function reachesAsPublic(post: PostRow, viewer: PhotoViewer): boolean {
+  // EVERY POST IS PUBLIC (Coach Yinka, Dec 10 2026: "Make all posts
+  // public"): whatever audience a post was given, it shows on an open
+  // profile. Only a private account keeps its posts to friends and clubs.
+  return Boolean(viewer.openOwnerIds?.has(post.profile_id));
 }
 
 export function mayViewPhoto(post: PostRow, viewer: PhotoViewer, today: string): boolean {
@@ -1511,7 +1546,7 @@ export const POST_RULES_LINE = "Photos of your training only. Your friends see t
 // player picks otherwise. The website posts for both; the phone, for a
 // player in a club, has the row to pick.
 export const POST_RULES_ALL = "Photos of your training only. Your friends and your clubs see them. Coaches can remove a post.";
-export const POST_RULES_PICK = "Photos of your training only. You pick who sees them, above. Coaches can remove a post.";
+export const POST_RULES_PICK = "Photos of your training only. Your post shows on your profile to any player, unless your account is private. Coaches can remove a post.";
 export const NO_PHOTO_LINK = "Log it without a photo";
 export const POST_REFUSED_PHOTO = "We could not read that photo. Take another one.";
 

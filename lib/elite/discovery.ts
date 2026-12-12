@@ -33,7 +33,11 @@ export const PUBLIC_BOARD_CACHE_MS = 60_000;
 // ---- The words ----------------------------------------------------------
 
 export const DISCOVERY_ROW = "Show me in search and on the leaderboard";
-export const DISCOVERY_DETAIL = "Any player can find you by name or @username and see your training time. Your posts stay with your friends and clubs.";
+export const DISCOVERY_DETAIL = "Any player can find you by name or @username, see your training time, and see your posts.";
+// PRIVATE ACCOUNT (104, Dec 10 2026): off by default. On, the posts you
+// share with Everyone go to your friends and clubs only.
+export const PRIVATE_ROW = "Private account";
+export const PRIVATE_DETAIL = "Only your friends and clubs see your posts.";
 export const DISCOVERY_SAVE_ERROR = "That could not be saved. Try again in a minute.";
 
 export const BOARD_TABS = [

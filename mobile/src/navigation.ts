@@ -133,7 +133,7 @@ const APP_ROUTES = new Set(["(tabs)", "session", "course", "drills", "drop", "ex
 // (app/search.tsx), the blocked list, adding a friend (your own QR code,
 // and the screen an invite link opens: app/friend; new friends come in by
 // link only), and the profile screens.
-const FREE_ROUTES = new Set(["(free)", "post", "card", "offer", "club", "player", "search", "friend", "blocked", "answers", "settings", "change-password", "delete-account", "profile-setup"]);
+const FREE_ROUTES = new Set(["(free)", "post", "card", "comments", "offer", "club", "player", "search", "friend", "blocked", "answers", "settings", "change-password", "delete-account", "profile-setup"]);
 // What Strive Pro adds to the free tabs, one tap from Train: the session,
 // the Monday drop, extra work, the check-in, a course, the drill bank and
 // the Inbox.

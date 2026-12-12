@@ -322,8 +322,9 @@ describe("the one notification that pulls a club together", () => {
     expect(planGame).not.toContain("noticeClubPlan");
     // five profile pushes in all: a friend's post, a friend passing you
     // (Nov 27 2026, tests/standing.test.ts), props, this one, and champs
-    // of the week (Nov 26 2026, tests/club-games.test.ts)
-    expect((code("lib/elite/free-notices-server.ts").match(/notifyProfile\(/g) ?? []).length).toBe(5);
+    // of the week (Nov 26 2026, tests/club-games.test.ts), and a comment on your
+    // post (Dec 11 2026, tests/comment-notice.test.ts)
+    expect((code("lib/elite/free-notices-server.ts").match(/notifyProfile\(/g) ?? []).length).toBe(6);
   });
 });
 

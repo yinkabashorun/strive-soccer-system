@@ -221,23 +221,25 @@ export default function Player() {
                 ) : null}
               </View>
             </View>
+            {/* Add friend, right under the name (Dec 9 2026, Coach Yinka:
+                "a clear obvious button to send friend request") */}
+            {relation === "add" || relation === "requested" ? (
+              <Press
+                onPress={() => void addFriend()}
+                disabled={relation !== "add"}
+                style={[styles.addBtn, relation === "add" ? styles.addOn : null]}
+                accessibilityRole="button"
+                accessibilityLabel={relation === "add" ? `Add ${p.first} as a friend` : `${p.first}: ${relationLabel(relation)}`}
+              >
+                {relation === "add" ? <Icon name="addFriend" size={19} stroke={color.black} /> : null}
+                <Label size={15.5} style={relation === "add" ? { color: color.black } : { color: color.dim }}>
+                  {relationLabel(relation, true)}
+                </Label>
+              </Press>
+            ) : null}
             <LevelBar aura={p.aura} />
             <TwoNumbers weekMinutes={p.weekMinutes} allMinutes={p.allMinutes} mine={p.you} count />
           </Card>
-
-          {relation === "add" || relation === "requested" ? (
-            <Press
-              onPress={() => void addFriend()}
-              disabled={relation !== "add"}
-              style={[styles.props, relation === "add" ? styles.addOn : null]}
-              accessibilityRole="button"
-              accessibilityLabel={relation === "add" ? `Add ${p.first} as a friend` : `${p.first}: ${relationLabel(relation)}`}
-            >
-              <Label size={15} style={relation === "add" ? { color: color.black } : null}>
-                {relationLabel(relation, true)}
-              </Label>
-            </Press>
-          ) : null}
 
           {p.propsPost && !p.you ? (
             <Press
@@ -263,9 +265,9 @@ export default function Player() {
           ) : null}
 
           <ClubRow clubs={p.clubs} />
-          {publicCard ? (
-            // the public card: their training photos stay with their
-            // friends and clubs, and the line says how to see them
+          {publicCard || (p.view === "open" && p.posts.length === 0) ? (
+            // the public card, or open posts with none for Everyone yet:
+            // the line says how to see more
             <Body dim size={14} style={{ marginHorizontal: 20, marginTop: 22 }}>
               {publicProfileLine(p.first)}
             </Body>
@@ -300,6 +302,18 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   propsOn: { backgroundColor: "transparent", borderColor: "transparent" },
+  addBtn: {
+    marginTop: 16,
+    minHeight: 50,
+    flexDirection: "row",
+    gap: 8,
+    borderRadius: 25,
+    borderWidth: 1,
+    borderColor: color.line,
+    backgroundColor: color.fill2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   // Add friend: white, something to do (gold is for what was earned)
   addOn: { backgroundColor: color.bone, borderColor: color.bone },
 });

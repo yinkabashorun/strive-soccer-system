@@ -3,6 +3,7 @@ import { Alert, Modal, ScrollView, StyleSheet, View, useWindowDimensions } from 
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CARD_WORDS } from "@shared/session-card";
+import { CommentButton } from "./CommentButton";
 import { Body, Button, Head, Icon, Label, Press } from "@/ui";
 import { color } from "@/theme";
 
@@ -26,8 +27,11 @@ export function PhotoViewer({
   onClose,
   onMakeCard,
   onDelete,
+  comments,
 }: {
   photo: ViewedPhoto | null;
+  // the post's comments (105): the button closes the photo and opens them
+  comments?: { postId: string; count?: number };
   onClose: () => void;
   onMakeCard?: () => void;
   // your own post only: deletes it, then the viewer closes; a string is why it failed
@@ -88,6 +92,11 @@ export function PhotoViewer({
                 <Label size={14} dim style={{ marginTop: 2 }}>
                   {photo.when}
                 </Label>
+              ) : null}
+              {comments ? (
+                <View style={{ marginTop: 10, alignSelf: "flex-start" }}>
+                  <CommentButton postId={comments.postId} count={comments.count} onOpen={close} />
+                </View>
               ) : null}
               {onMakeCard ? <Button label={CARD_WORDS.make} style={{ marginTop: 16 }} onPress={onMakeCard} /> : null}
               {onDelete ? <Button quiet label={DELETE_POST} busy={busy} style={{ marginTop: 8 }} onPress={askDelete} /> : null}

@@ -515,17 +515,20 @@ describe("the legal pages say what the free app does", () => {
     expect(privacy).toContain("the free app is for players 13 and older.");
     expect(privacy).toContain("the month and year you were born (never the day)");
     expect(privacy).toContain(
-      "Your friends (added only by a request one of you accepts) see your first name, last initial, your training time and the photos you post; our coaches can see them too. The photos you post are seen by nobody else."
+      "Your friends (added only by a request one of you accepts) see your first name, last initial, your training time and the photos you post; our coaches can see them too. Every photo you post also shows on your profile to any player in the app, unless your account is private (see Finding players below)."
     );
     // find anyone (Dec 7 2026): who can find you, what they see, and the switch
     expect(privacy).toContain("any player in the free app can find you by your name or your @username");
-    expect(privacy).toContain("The photos you post are still seen only by your friends and your clubs.");
+    // open posts (Dec 10 2026): a post for Everyone, and the private switch
+    expect(privacy).toContain("also shows on your profile to any player");
+    expect(privacy).toContain("{PRIVATE_ROW}");
+    expect(privacy).not.toContain("seen by\n                nobody else");
     expect(privacy).toContain("{DISCOVERY_ROW}");
     expect(privacy).toContain("You can report a post or block a player at any time, and we can remove a post.");
     const terms = flat("app/terms/page.tsx");
     expect(terms).toContain("A free account is for players 13 and older.");
     expect(terms).toContain("The friends you added see them, and so do our coaches.");
-    expect(terms).toContain("You can report a post or block a player at any time. We have zero tolerance for objectionable content and for abusive players: we look at every report within 24 hours");
+    expect(terms).toContain("Comments on a post follow the same rules. You can report a post or a comment, or block a player, at any time. We have zero tolerance for objectionable content and for abusive players: we look at every report within 24 hours");
   });
 });
 

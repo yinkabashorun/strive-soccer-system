@@ -4,14 +4,17 @@ import { DISCOVERY_SAVE_ERROR } from "@/lib/elite/discovery";
 
 // The caller's own switch, "Show me in search and on the leaderboard" (101).
 //   GET            { available, on }   available false: the switch is not shown
-//   POST { on }    { available, on }
+//   POST { on }    { available, on, privateAvailable, private }
+//   POST { private }  the "Private account" switch (104)
 export const dynamic = "force-dynamic";
 
 export const GET = appRoute({ name: "free-discovery", access: "free_app" }, async ({ viewer }) => discoveryFor(viewer));
 
 export const POST = appRoute({ name: "free-discovery", access: "free_app", limit: 20 }, async ({ req, viewer }) => {
   const body = await readJson(req);
-  if (typeof body?.on !== "boolean") return appJson({ error: DISCOVERY_SAVE_ERROR }, 400);
-  const saved = await setDiscoveryFor(viewer, body.on);
+  const on = typeof body?.on === "boolean" ? body.on : undefined;
+  const priv = typeof body?.private === "boolean" ? body.private : undefined;
+  if (on === undefined && priv === undefined) return appJson({ error: DISCOVERY_SAVE_ERROR }, 400);
+  const saved = await setDiscoveryFor(viewer, { on, private: priv });
   return saved ?? appJson({ error: DISCOVERY_SAVE_ERROR }, 503);
 });

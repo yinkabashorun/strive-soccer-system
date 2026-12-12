@@ -1,0 +1,80 @@
+import { useState } from "react";
+import { StyleSheet } from "react-native";
+import { relationLabel, type Relation } from "@shared/discovery";
+import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
+import { refreshFree, requestFriendById } from "@/api/free";
+import { tick } from "@/feel";
+import { Label, Press } from "@/ui";
+import { color } from "@/theme";
+
+// The Add beside a player who is not your friend yet (a club's member list,
+// Dec 9 2026): white while there is something to do, then Requested. A tap
+// changes it at once and the server's answer stands after; a refusal puts it
+// back and says why. Friends, you and a coach looking show nothing.
+export function AddFriendPill({
+  id,
+  first,
+  relation,
+  onNote,
+}: {
+  id: string;
+  first: string;
+  relation?: Relation;
+  onNote?: (line: string) => void;
+}) {
+  const [now, setNow] = useState<Relation | null>(null);
+  const r = now ?? relation;
+  if (r !== "add" && r !== "requested") return null;
+  async function add() {
+    tick();
+    setNow("requested");
+    try {
+      const res = await requestFriendById(id);
+      if (res.ok) {
+        setNow(res.relation);
+        void refreshFree();
+      } else {
+        setNow(null);
+        onNote?.(res.error);
+      }
+    } catch (e) {
+      setNow(null);
+      onNote?.(e instanceof ApiError ? e.message : OFFLINE_MESSAGE);
+    }
+  }
+  return (
+    <Press
+      disabled={r !== "add"}
+      onPress={() => void add()}
+      style={[styles.add, r === "add" ? styles.addOn : null]}
+      accessibilityRole="button"
+      accessibilityLabel={
+        r === "add"
+          ? `Add ${first} as a friend`
+          : `${first}: ${relationLabel(r)}`
+      }
+    >
+      <Label
+        size={13.5}
+        style={r === "add" ? { color: color.black } : { color: color.dim }}
+      >
+        {relationLabel(r)}
+      </Label>
+    </Press>
+  );
+}
+
+const styles = StyleSheet.create({
+  add: {
+    minHeight: 44,
+    minWidth: 82,
+    paddingHorizontal: 12,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: color.line,
+    marginRight: 14,
+  },
+  addOn: { backgroundColor: color.bone, borderColor: color.bone },
+});

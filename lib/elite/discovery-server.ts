@@ -22,7 +22,7 @@ import {
   FRIEND_REQUESTS_PENDING_MAX,
 } from "./tracker-server";
 import { TYPED } from "./training-clock";
-import { discoverableAmong, readDiscoverable, writeDiscoverable } from "./discovery-read";
+import { discoverableAmong, readDiscoverable, readPrivate, writeDiscoverable, writePrivate } from "./discovery-read";
 import {
   PUBLIC_BOARD_CACHE_MS,
   hiddenFromBoard,
@@ -52,7 +52,7 @@ export async function blocksOf(admin: Admin, profileId: string): Promise<Block[]
   return [...((one.data as Block[] | null) ?? []), ...((two.data as Block[] | null) ?? [])];
 }
 
-// The friend requests the viewer sent that are still waiting (072 holds 30
+// The friend requests the viewer sent that are still waiting (200 waiting
 // at most a player).
 export async function requestedIdsOf(admin: Admin, profileId: string): Promise<Set<string>> {
   const { data } = await admin
@@ -204,18 +204,29 @@ export async function publicBoardFor(viewer: Viewer, today: string): Promise<App
 export async function discoveryFor(viewer: Viewer): Promise<AppDiscovery> {
   const admin = createServiceClient();
   if (!admin) return { available: false, on: false };
-  return readDiscoverable(admin, viewer.profile.id);
+  const [disc, priv] = await Promise.all([readDiscoverable(admin, viewer.profile.id), readPrivate(admin, viewer.profile.id)]);
+  return { ...disc, privateAvailable: priv.available, private: priv.on };
 }
 
-export async function setDiscoveryFor(viewer: Viewer, on: boolean): Promise<AppDiscovery | null> {
+// Either switch: { on } for search and the board, { private } for a
+// private account. Answers both switches as they stand after.
+export async function setDiscoveryFor(viewer: Viewer, change: { on?: boolean; private?: boolean }): Promise<AppDiscovery | null> {
   const admin = createServiceClient();
   if (!admin) return null;
-  const before = await readDiscoverable(admin, viewer.profile.id);
-  if (!before.available) return null;
-  if (!(await writeDiscoverable(admin, viewer.profile.id, on))) return null;
-  // the board stops (or starts) showing them on its next read
-  clearPublicBoardCache();
-  return { available: true, on };
+  const me = viewer.profile.id;
+  if (typeof change.on === "boolean") {
+    const before = await readDiscoverable(admin, me);
+    if (!before.available) return null;
+    if (!(await writeDiscoverable(admin, me, change.on))) return null;
+    // the board stops (or starts) showing them on its next read
+    clearPublicBoardCache();
+  }
+  if (typeof change.private === "boolean") {
+    const before = await readPrivate(admin, me);
+    if (!before.available) return null;
+    if (!(await writePrivate(admin, me, change.private))) return null;
+  }
+  return discoveryFor(viewer);
 }
 
 // ---- A friend request from search or a profile ----------------------------
@@ -227,12 +238,21 @@ export async function relationFor(admin: Admin, viewerId: string, targetId: stri
   return relationOf(targetId, { viewerId, friendIds: new Set(friendIds), requestedIds: requested, blocks: [] });
 }
 
+// The same, for many players at once (a club's members, Dec 9 2026): two
+// reads, not two a player. A player with neither a friendship nor a waiting
+// request reads "add".
+export async function relationsFor(admin: Admin, viewerId: string, ids: readonly string[]): Promise<Map<string, Relation>> {
+  const [friendIds, requested] = await Promise.all([friendIdsOf(admin, viewerId), requestedIdsOf(admin, viewerId)]);
+  const facts = { viewerId, friendIds: new Set(friendIds), requestedIds: requested, blocks: [] };
+  return new Map(ids.map((id) => [id, relationOf(id, facts)]));
+}
+
 const NOT_THERE = "That player is not there any more.";
 
 // "Add" beside a player. Allowed only for a player whose profile the viewer
 // may open (tracker.ts profileView: a friend or clubmate, or a findable
 // player, never across a block). The request is the link's own
-// (requestFriend: the other player still has to accept, 30 waiting at most,
+// (requestFriend: the other player still has to accept, 200 waiting at most,
 // a take-off stands, a block refuses).
 export async function requestFriendFromApp(viewer: Viewer, targetId: unknown): Promise<AppFriendRequestAnswer> {
   const admin = createServiceClient();

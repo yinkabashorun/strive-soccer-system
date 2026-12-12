@@ -487,6 +487,10 @@ const ROUTES = {
   freeClockFinish: () => import("@/app/api/app/free/clock/finish/route"),
   freeProps: () => import("@/app/api/app/free/props/route"),
   freeReport: () => import("@/app/api/app/free/report/route"),
+  // comments on posts (105)
+  freeComments: () => import("@/app/api/app/free/comments/route"),
+  freeComment: () => import("@/app/api/app/free/comments/[id]/route"),
+  freeCommentReport: () => import("@/app/api/app/free/comments/report/route"),
   freeBlock: () => import("@/app/api/app/free/block/route"),
   freeFriend: () => import("@/app/api/app/free/friend/route"),
   freeFriendAsk: () => import("@/app/api/app/free/friend/ask/route"),
@@ -571,6 +575,10 @@ const TABLE: { route: keyof typeof ROUTES; method: "GET" | "POST" | "DELETE"; ac
   { route: "freeClockFinish", method: "POST", access: "free_app" },
   { route: "freeProps", method: "POST", access: "free_app" },
   { route: "freeReport", method: "POST", access: "free_app" },
+  { route: "freeComments", method: "GET", access: "free_app" },
+  { route: "freeComments", method: "POST", access: "free_app" },
+  { route: "freeComment", method: "DELETE", access: "free_app" },
+  { route: "freeCommentReport", method: "POST", access: "free_app" },
   { route: "freeBlock", method: "POST", access: "free_app" },
   { route: "freeFriend", method: "POST", access: "free_app" },
   // adding a friend in person: by exact @username, and who an invite link is from
@@ -1167,7 +1175,12 @@ describe("the free app's bodies are checked first", () => {
     expect(ok.status).toBe(200);
     const set = s.calls.find((c) => c.fn === "setDiscoveryFor")!;
     expect((set.args[0] as { profile: { id: string } }).profile.id).toBe("u1");
-    expect(set.args[1]).toBe(false);
+    expect(set.args[1]).toEqual({ on: false, private: undefined });
+    // the Private account switch (104, Dec 10 2026)
+    s.calls.length = 0;
+    expect((await post(req("POST", { body: { private: true } }))).status).toBe(200);
+    expect(s.calls.find((c) => c.fn === "setDiscoveryFor")!.args[1]).toEqual({ on: undefined, private: true });
+    expect((await post(req("POST", { body: { private: "yes" } }))).status).toBe(400);
   });
 
   it("Add from search or a profile: the request is the caller's, and a refusal is a 400 with its line", async () => {

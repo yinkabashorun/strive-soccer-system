@@ -299,6 +299,7 @@ describe("the rule is held everywhere time is added up or written", () => {
       "app/api/elite/profile/photo/route.ts",
       "app/api/elite/tracker/post/route.ts",
       "lib/elite/free-door-server.ts",
+      "lib/elite/invited-by-server.ts",
       "lib/elite/squad-pass-server.ts",
     ]);
     // the website's post route counts one only for a finished session's photo

@@ -228,6 +228,7 @@ export const APP_API = {
   freeSearch: "/api/app/free/search",
   // a friend request to one player found in search or on a profile
   freeFriendRequest: "/api/app/free/friend/request",
+  freeInvited: "/api/app/free/invited",
   // the public board: "Top players this week"
   freeBoard: "/api/app/free/board",
   // the switch: Show me in search and on the leaderboard (101)
@@ -520,6 +521,7 @@ export type AppPublicBoard = { available: boolean; board: BoardRow[]; hidden: bo
 export type AppDiscovery = { available: boolean; on: boolean; privateAvailable?: boolean; private?: boolean };
 
 export type AppFriendRequestAnswer = { ok: true; relation: Relation; line: string } | { ok: false; error: string };
+export type AppInvitedAnswer = { ok: true; line: string } | { ok: false; error: string };
 
 export type AppBlocked = { blocked: { id: string; name: string }[] };
 

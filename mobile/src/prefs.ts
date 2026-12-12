@@ -8,6 +8,8 @@ import { dropSeenKey, parseSeenWeek } from "@shared/experience";
 // clockKnown: this player has started a training clock before, so "Start
 // training" goes straight to the camera (src/clock-core.ts cameraFirst).
 // clubsTourSeen: the same for the first look at Clubs (src/ClubsTour.tsx).
+// invitedAsked: "Who invited you?" was shown on this phone, by email
+// (app/friend/invited.tsx), so it is asked once.
 // tourSeen: the account (its email) that finished or skipped the first-run
 // tour on this phone (src/FreeTour.tsx, lib/elite/free-tour.ts).
 // doorPassed: the account (its email) that went past the door's "Have a
@@ -21,9 +23,9 @@ import { dropSeenKey, parseSeenWeek } from "@shared/experience";
 // cardsSaved: the training cards (each a photo and a quote,
 // lib/elite/session-card.ts cardKey) already saved to Photos from this
 // phone, newest last, so a card is saved once and not again on every share.
-export type Prefs = { vibration: boolean; sound: boolean; autoplay: boolean; pushAsked: boolean; pushOn: boolean; firstDaysHidden: boolean; proEndedSeen: boolean; clockKnown: boolean; doorPassed: string; recapSeen: string; firstOpen: string; ratingAsked: string; cardsSaved: string[]; tourSeen: string; clubsTourSeen: string; clubsSegment: string };
+export type Prefs = { vibration: boolean; sound: boolean; autoplay: boolean; pushAsked: boolean; pushOn: boolean; firstDaysHidden: boolean; proEndedSeen: boolean; clockKnown: boolean; doorPassed: string; recapSeen: string; firstOpen: string; ratingAsked: string; cardsSaved: string[]; tourSeen: string; clubsTourSeen: string; clubsSegment: string; invitedAsked: string };
 
-export const DEFAULT_PREFS: Prefs = { vibration: true, sound: true, autoplay: true, pushAsked: false, pushOn: false, firstDaysHidden: false, proEndedSeen: false, clockKnown: false, doorPassed: "", recapSeen: "", firstOpen: "", ratingAsked: "", cardsSaved: [], tourSeen: "", clubsTourSeen: "", clubsSegment: "" };
+export const DEFAULT_PREFS: Prefs = { vibration: true, sound: true, autoplay: true, pushAsked: false, pushOn: false, firstDaysHidden: false, proEndedSeen: false, clockKnown: false, doorPassed: "", recapSeen: "", firstOpen: "", ratingAsked: "", cardsSaved: [], tourSeen: "", clubsTourSeen: "", clubsSegment: "", invitedAsked: "" };
 const KEY = "strive.prefs.v1";
 
 let cache: Prefs | null = null;

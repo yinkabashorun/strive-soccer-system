@@ -113,3 +113,27 @@ export function referralOpen(createdAt: string | null | undefined, now: number):
 }
 export const CODE_ROW = "Got a code from a friend?";
 export const CODE_ROW_NOT_NOW = "Not now";
+
+// WHO INVITED YOU? (Coach Yinka, Dec 12 2026: "How can we make it so the
+// players actually get credited", then "Yes I like it"). Of 183 accounts
+// made in the week after launch only 33 named who brought them: an iPhone
+// drops the invite link through the App Store install, and the quiet
+// "Got a code from a friend?" row on Friends was easy to miss. So a new
+// player is asked once, on its own screen, the first time Friends opens in
+// their first days: search the friend by name or @username and tap them,
+// or paste the code from the invite, or skip. Naming a friend is the same
+// as joining with that friend's link: the friend gets a request and counts
+// toward their 24-hour level once this player has a profile photo
+// (squad-pass.ts). Once only, inside REFERRAL_WINDOW_DAYS, never yourself.
+export const INVITED_TITLE = "Who invited you?";
+export const INVITED_BODY = "Find the friend who sent you Strive Soccer. They get the credit for bringing you in.";
+export const INVITED_PLACEHOLDER = "Search a name or @username";
+export const INVITED_PICK = "Invited me";
+export const INVITED_CODE = "Have the code from your invite? Paste it here";
+export const INVITED_SKIP = "Nobody invited me";
+export const INVITED_DONE = "Done";
+export const INVITED_ALREADY = "You already named who invited you.";
+export const INVITED_LATE = "It's been more than 7 days since you joined. Add your friend from search instead.";
+export function invitedLine(name: string): string {
+  return `${name} gets the credit for bringing you in.`;
+}

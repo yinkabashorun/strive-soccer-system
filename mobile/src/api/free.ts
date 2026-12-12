@@ -19,6 +19,7 @@ import {
   type AppAffiliateAttach,
   type AppDiscovery,
   type AppFriendRequestAnswer,
+  type AppInvitedAnswer,
   type AppPublicBoard,
   type AppSearch,
 } from "@shared/app-contract";
@@ -209,6 +210,8 @@ export function useSearch(raw: string) {
 }
 // "Add" beside a player in search or on a profile: a friend request
 export const requestFriendById = (id: string) => api<AppFriendRequestAnswer>(APP_API.freeFriendRequest, { method: "POST", body: { id } });
+// "Who invited you?": the friend who brought a new player in (lib/elite/free-door.ts)
+export const nameInviter = (id: string) => api<AppInvitedAnswer>(APP_API.freeInvited, { method: "POST", body: { id } });
 // THE PUBLIC BOARD, "Top players this week" (the Week tab's Everyone)
 export function usePublicBoard() {
   const free = useIsFree("ready");

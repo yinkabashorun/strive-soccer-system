@@ -21,6 +21,8 @@ for t in json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'teams.json')):
         'SPONSOR': (f'<div class="sponsor"><small>TEAM SPONSOR</small><div><img src="{t["sponsor"]}"></div></div>' if t.get('sponsor') else ''),
     }.items():
         out = out.replace('{{' + k + '}}', v)
+    if t.get('bg'):  # optional photo background in place of the default dark stadium
+        out = out.replace('<img class="bgp" src="../stadium/stadium-dark.png">', f'<img class="bgp" src="{t["bg"]}" style="{t.get("bgstyle", "")}">')
     open(f"{t['num']:02d}-{slug}.html", 'w').write(out)
     a = A.replace('{{NAME}}', html.escape(t['name'].upper())).replace('{{LOGO}}', t.get('logo', 'logo-placeholder.svg'))
     open(f"{t['num']:02d}-{slug}-app.html", 'w').write(a)

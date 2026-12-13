@@ -180,6 +180,6 @@
    }
   ],
   "bg": "../stadium/stadium-night.jpg",
-  "bgstyle": "opacity:.38;filter:saturate(.7) brightness(.75) blur(1px);-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 80%);mask-image:linear-gradient(to bottom,#000 55%,transparent 80%)"
+  "bgstyle": "opacity:.22;filter:saturate(.55) brightness(.6) blur(1px);-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 80%);mask-image:linear-gradient(to bottom,#000 55%,transparent 80%)"
  }
 ]

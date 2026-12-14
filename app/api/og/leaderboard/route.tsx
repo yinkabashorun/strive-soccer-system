@@ -18,6 +18,8 @@ export const dynamic = "force-dynamic";
 //                       "each player needs their own slide"); no slide: the
 //                       cover with all of them
 //   ?format=json        the top 10 by time, with who is featured: who to ask
+//   ?format=base64      the same picture as base64 text, for tools that can
+//                       only read text back (the image itself is unchanged)
 function keyMatches(given: string | null): boolean {
   const want = process.env.LEADERBOARD_POST_KEY ?? "";
   if (want.length < 16 || !given) return false;
@@ -42,9 +44,17 @@ export async function GET(req: Request) {
   }
   if (data.rows.length === 0) return Response.json({ error: "Nobody on the top of the board has turned on Feature me on Strive's Instagram yet." }, { status: 404, headers: { "Cache-Control": "no-store" } });
   const slide = url.searchParams.get("slide");
+  let picture: Response;
   if (slide) {
     const row = /^[1-9]$/.test(slide) ? data.rows[Number(slide) - 1] : undefined;
-    return row ? playerSlide(row, week, data.rows.length) : notFound();
+    if (!row) return notFound();
+    picture = await playerSlide(row, week, data.rows.length);
+  } else {
+    picture = await leaderboardPicture(data.rows, week);
   }
-  return leaderboardPicture(data.rows, week);
+  if (url.searchParams.get("format") !== "base64") return picture;
+  const bytes = Buffer.from(await picture.arrayBuffer());
+  return new Response(bytes.toString("base64"), {
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+  });
 }

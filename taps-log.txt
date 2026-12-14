@@ -1,0 +1,27 @@
+
+Waiting for flows to complete...
+[Passed] 04-check-in-keyboard (47s)
+[Passed] 11-inbox (1m 7s)
+[Passed] 20-clubs-tour (49s)
+[Passed] 12-one-app (3m 14s)
+[Failed] 07-free-funnel (3m 35s) (No visible element found: ".*Who sees it: Friends and clubs.*")
+[Passed] 14-share-week (43s)
+[Passed] 10-first-days-and-squad (1m 29s)
+[Passed] 18-session-card (57s)
+[Passed] 16-confirm-email (45s)
+[Passed] 08-week-and-earned (54s)
+[Passed] 17-find-friends (2m 39s)
+[Passed] 16-week-recap (1m 33s)
+[Passed] 09-clubs (3m 52s)
+[Passed] 02-username-and-photo (1m 34s)
+[Passed] 15-door (1m 3s)
+[Passed] 21-official (56s)
+[Passed] 06-courses (51s)
+[Passed] 01-sign-in-keyboard (26s)
+[Passed] 05-quiz (41s)
+[Failed] 22-who-invited (42s) (Assertion is false: "Who invited you?" is visible)
+[Passed] 03-session (2m 25s)
+[Passed] 13-profile (1m 44s)
+
+2/22 Flows Failed
+

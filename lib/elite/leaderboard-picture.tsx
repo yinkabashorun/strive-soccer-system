@@ -62,14 +62,14 @@ export async function playerSlide(row: PostRow, week: { monday: string; sunday: 
         {/* a dark fall at the top for the eyebrow and at the bottom for the
             words: thin strips, since the renderer draws a gradient over an
             image unreliably */}
-        {Array.from({ length: 20 }, (_, i) => (
-          <div key={`t${i}`} style={{ position: "absolute", left: 0, top: i * 10, width: 1080, height: 10, display: "flex", backgroundColor: `rgba(0,0,0,${(0.7 * Math.pow(1 - i / 20, 1.4)).toFixed(3)})` }} />
+        {Array.from({ length: 140 }, (_, i) => (
+          <div key={`t${i}`} style={{ position: "absolute", left: 0, top: i * 2, width: 1080, height: 2, display: "flex", backgroundColor: `rgba(0,0,0,${(0.82 * Math.pow(1 - i / 140, 1.2)).toFixed(3)})` }} />
         ))}
         {fall.map((i) => (
           <div key={`b${i}`} style={{ position: "absolute", left: 0, top: 560 + i * 11, width: 1080, height: 11, display: "flex", backgroundColor: `rgba(0,0,0,${(0.95 * Math.min(1, Math.pow(i / 46, 0.9))).toFixed(3)})` }} />
         ))}
                 <div style={{ position: "absolute", left: 56, top: 52, right: 56, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ display: "flex", fontFamily: "Inter", fontSize: 24, letterSpacing: 6, color: GOLD }}>{`TOP ${total} OF THE WEEK · ${weekLabel(week).toUpperCase()}`}</div>
+          <div style={{ display: "flex", fontFamily: "Inter", fontSize: 24, letterSpacing: 6, color: GOLD, textShadow: "0 2px 8px rgba(0,0,0,0.9)" }}>{`${postHeadline(total)} · ${weekLabel(week).toUpperCase()}`}</div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={icon} width={84} height={84} alt="" style={{ borderRadius: 42, border: "2px solid rgba(242,239,232,0.85)" }} />
         </div>
@@ -95,6 +95,12 @@ export async function playerSlide(row: PostRow, week: { monday: string; sunday: 
   return asPng(img);
 }
 
+// "TOP 5 OF THE WEEK", or with one featured player "PLAYER OF THE WEEK"
+// (never "TOP 1").
+export function postHeadline(n: number): string {
+  return n === 1 ? "PLAYER OF THE WEEK" : `TOP ${n} OF THE WEEK`;
+}
+
 // THE COVER: all of them on one slide, the first slide of the carousel.
 export async function leaderboardPicture(rows: readonly PostRow[], week: { monday: string; sunday: string }): Promise<Response> {
   const [{ oswald, inter, icon }, ...photos] = await Promise.all([loadFonts(), ...rows.map((r) => loadLogo(r.photo))]);
@@ -107,12 +113,22 @@ export async function leaderboardPicture(rows: readonly PostRow[], week: { monda
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontFamily: "Inter", fontSize: 24, letterSpacing: 6, color: GOLD }}>{`STRIVE SOCCER · ${weekLabel(week).toUpperCase()}`}</div>
-            <div style={{ display: "flex", fontFamily: "Oswald", fontSize: 92, lineHeight: 1.1, marginTop: 6 }}>{`TOP ${rows.length} OF THE WEEK`}</div>
+            <div style={{ display: "flex", fontFamily: "Oswald", fontSize: 92, lineHeight: 1.1, marginTop: 6 }}>{postHeadline(rows.length)}</div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={icon} width={96} height={96} alt="" style={{ borderRadius: 48, border: "2px solid rgba(242,239,232,0.85)" }} />
         </div>
-        {first ? (
+        {first && rest.length === 0 ? (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 40 }}>
+            <div style={{ display: "flex", position: "relative", padding: 8, borderRadius: 32, background: GOLD_METAL }}>
+              <Photo src={photos[0] ?? null} size={600} name={first.name} />
+              <Rank n={1} size={120} />
+            </div>
+            <div style={{ display: "flex", fontFamily: "Oswald", fontSize: 104, lineHeight: 1.1, marginTop: 30 }}>{first.name.toUpperCase()}</div>
+            {first.username ? <div style={{ display: "flex", fontFamily: "Inter", fontSize: 32, color: "rgba(242,239,232,0.7)", marginTop: 2 }}>{`@${first.username}`}</div> : null}
+            <div style={{ display: "flex", fontFamily: "Oswald", fontSize: 110, lineHeight: 1.1, marginTop: 14, color: GOLD }}>{timeLabel(first.minutes)}</div>
+          </div>
+        ) : first ? (
           <div style={{ display: "flex", marginTop: 28, alignItems: "center" }}>
             <div style={{ display: "flex", position: "relative", padding: 6, borderRadius: 26, background: GOLD_METAL }}>
               <Photo src={photos[0] ?? null} size={392} name={first.name} />

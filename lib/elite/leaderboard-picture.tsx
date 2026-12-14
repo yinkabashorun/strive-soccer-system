@@ -119,14 +119,14 @@ export async function leaderboardPicture(rows: readonly PostRow[], week: { monda
           <img src={icon} width={96} height={96} alt="" style={{ borderRadius: 48, border: "2px solid rgba(242,239,232,0.85)" }} />
         </div>
         {first && rest.length === 0 ? (
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 40 }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 28 }}>
             <div style={{ display: "flex", position: "relative", padding: 8, borderRadius: 32, background: GOLD_METAL }}>
-              <Photo src={photos[0] ?? null} size={600} name={first.name} />
+              <Photo src={photos[0] ?? null} size={500} name={first.name} />
               <Rank n={1} size={120} />
             </div>
-            <div style={{ display: "flex", fontFamily: "Oswald", fontSize: 104, lineHeight: 1.1, marginTop: 30 }}>{first.name.toUpperCase()}</div>
+            <div style={{ display: "flex", fontFamily: "Oswald", fontSize: 96, lineHeight: 1.1, marginTop: 22 }}>{first.name.toUpperCase()}</div>
             {first.username ? <div style={{ display: "flex", fontFamily: "Inter", fontSize: 32, color: "rgba(242,239,232,0.7)", marginTop: 2 }}>{`@${first.username}`}</div> : null}
-            <div style={{ display: "flex", fontFamily: "Oswald", fontSize: 110, lineHeight: 1.1, marginTop: 14, color: GOLD }}>{timeLabel(first.minutes)}</div>
+            <div style={{ display: "flex", fontFamily: "Oswald", fontSize: 100, lineHeight: 1.1, marginTop: 8, color: GOLD }}>{timeLabel(first.minutes)}</div>
           </div>
         ) : first ? (
           <div style={{ display: "flex", marginTop: 28, alignItems: "center" }}>

@@ -8,10 +8,15 @@ import { ReportsQueue } from "@/components/elite/ReportsQueue";
 import { ClubsAdmin } from "@/components/elite/ClubsAdmin";
 import { LineReports } from "@/components/elite/LineReports";
 import { ClubPhotoReports } from "@/components/elite/ClubPhotoReports";
+import { CommentReports } from "@/components/elite/CommentReports";
+import { reportedCommentsForCoach } from "@/lib/elite/comments-server";
+import { createServiceClient } from "@/lib/elite/supabase/server";
 import { StarToggle } from "@/components/elite/StarToggle";
 import { WaitlistAdmin } from "@/components/elite/WaitlistAdmin";
 import { TeamsAdmin } from "@/components/elite/TeamsAdmin";
 import { ClubCoachesAdmin } from "@/components/elite/ClubCoachesAdmin";
+import { OrgsAdmin } from "@/components/elite/OrgsAdmin";
+import { getOrgsOverview } from "@/lib/elite/official-teams-server";
 import { getClubCoachesOverview } from "@/lib/elite/club-coaches-server";
 import { demoTeamsOverview, getTeamsOverview } from "@/lib/elite/club-teams-coach";
 import { getLaunchNumbers } from "@/lib/elite/launch-numbers-server";
@@ -43,10 +48,14 @@ export default async function CoachFreePage() {
   const waitlist = viewer.demo ? [] : await getWaitlist();
   const teams = viewer.demo ? demoTeamsOverview() : await getTeamsOverview();
   const clubCoaches = viewer.demo ? { available: false, clubs: [] } : await getClubCoachesOverview();
+  const orgs = viewer.demo ? { available: false, orgs: [], reported: [] } : await getOrgsOverview();
   const appVersion = viewer.demo ? NO_APP_VERSION : await getAppVersion();
   const launch = await getLaunchNumbers();
+  // reported comments (105); none until 105 is applied
+  const commentAdmin = viewer.demo ? null : createServiceClient();
+  const commentReports = commentAdmin ? await reportedCommentsForCoach(commentAdmin) : [];
   const openReports =
-    data.reports.length + data.clubReports.length + data.lineReports.length + data.clubPhotoReports.length + teams.plans.filter((p) => p.reports.length > 0).length;
+    data.reports.length + data.clubReports.length + data.lineReports.length + data.clubPhotoReports.length + commentReports.length + teams.plans.filter((p) => p.reports.length > 0).length;
   const joinedOn = (iso: string) =>
     new Date(iso).toLocaleDateString("en-US", {
       month: "short",
@@ -72,7 +81,11 @@ export default async function CoachFreePage() {
 
       <ClubPhotoReports reports={data.clubPhotoReports} />
 
+      <CommentReports reports={commentReports} />
+
       <ClubsAdmin clubs={data.clubs} reports={data.clubReports} appUrl={APP_URL} />
+
+      <OrgsAdmin data={orgs} />
 
       <ClubCoachesAdmin data={clubCoaches} />
 

@@ -684,6 +684,9 @@ describe("free accounts are invisible to everything a member query reads", () =>
     "lib/elite/tracker-actions.ts",
     "app/api/elite/auth/join/route.ts",
     "lib/elite/tracker-ranking.ts", // the club ranking: club names and averages only
+    // comments on posts (105): the post a comment is for, read by its id and
+    // judged by tracker-server.ts commentTargetFor
+    "lib/elite/comments-server.ts",
     // bring your squad (086): who a player brought, and their first names
     "lib/elite/squad-pass-server.ts",
     // send to a parent (086): the player's own code for the page a parent pays from
@@ -713,6 +716,7 @@ describe("free accounts are invisible to everything a member query reads", () =>
     // the door (090): a new free account's typed code is looked up as a
     // teammate's, and who sent them is recorded on the account's own row
     "lib/elite/free-door-server.ts",
+    "lib/elite/invited-by-server.ts",
     // the weekly club matchup (083): which clubs can be matched, and the
     // training of a matchup's stored players; what leaves it is a club's
     // name and its time per player, never a player
@@ -734,6 +738,11 @@ describe("free accounts are invisible to everything a member query reads", () =>
     // for one of that club's listed coaches or staff; what leaves it is
     // each member's time, sessions and last day trained, never a post
     "lib/elite/club-coaches-server.ts",
+    // clubs and teams (103): which clubs are teams (read only, fails closed
+    // before 103), and the team's own writes for its coach, its director and
+    // staff; a team is a club row, its players club members
+    "lib/elite/official-teams-db.ts",
+    "lib/elite/official-teams-server.ts",
   ]);
   // (the post route stores nothing itself: it hands a checked photo to
   // savePost in tracker-server.ts)

@@ -634,7 +634,13 @@ describe("clubs", () => {
       "app/club/[id]/plan.tsx",
       "app/club/how.tsx",
       "app/club/join.tsx",
+      // clubs and teams (103): the director's club, the coach's team, and the pinned message
+      "app/club/org-start.tsx",
+      "app/club/org/[id].tsx",
+      "app/club/pin/[id].tsx",
       "app/club/start.tsx",
+      "app/club/team-start.tsx",
+      "app/club/team/[id].tsx",
       "src/ClubMotion.tsx",
       "src/ClubParts.tsx",
       "src/Crest.tsx",
@@ -646,7 +652,7 @@ describe("clubs", () => {
       "src/sheet.ts",
     ]);
     const layout = at("app/_layout.tsx");
-    for (const name of ["club/[id]/index", "club/[id]/manage", "club/[id]/plan", "club/[id]/near", "club/[id]/coach", "club/start", "club/join", "club/how"]) {
+    for (const name of ["club/[id]/index", "club/[id]/manage", "club/[id]/plan", "club/[id]/near", "club/[id]/coach", "club/start", "club/join", "club/how", "club/org-start", "club/team-start", "club/org/[id]", "club/team/[id]", "club/pin/[id]"]) {
       expect(layout, name).toContain(`<Stack.Screen name="${name}"`);
     }
     // only a free account is ever let onto them
@@ -918,8 +924,9 @@ describe("the social half is built like the training loop", () => {
   // the hero card only shows on an empty feed; otherwise the Start training
   // button sits above the posts.
   it("Friends puts the one button first until today's post is up, and never hides a friend's post", () => {
-    expect(friends).toMatch(/const again = \(\s*<View[^>]*>\s*<Button quiet label=\{clockLabel\} onPress=\{post\} \/>/);
-    expect(friends.match(/<Button quiet label=\{clockLabel\}/g)?.length).toBe(1);
+    // one button to train, at the top, never a quiet second copy in the feed
+    expect(friends.match(/<Button label=\{clockLabel\}/g)?.length).toBe(1);
+    expect(friends).not.toMatch(/<Button quiet label=\{clockLabel\}/);
     expect(friends).toContain("const clockLabel = useClockButton();");
     expect(friends).toContain("<Button label={clockLabel} onPress={post} />");
     expect(friends).toContain("<TodayHero label={clockLabel} onPost={post} />");
@@ -955,7 +962,13 @@ describe("the social half is built like the training loop", () => {
     expect(code(path.join(root, "src/Screen.tsx"))).toContain("ref={scrollRef}");
     // nothing stands between the player's own post and the first friend's
     expect(friends).toContain('const extrasAfter = feedCards.length > 1 && feedCards[0].state === "open" && feedCards[0].mine ? 1 : 0;');
-    expect(friends).toContain("{i === extrasAfter && f.unlocked ? again : null}");
+    // Dec 12 2026, "the post training button can be hard to find and not at
+    // the top where it should be": the button to train sits above the feed,
+    // before and after today's post, never buried inside it
+    expect(friends).not.toContain("const again = (");
+    expect(friends).not.toContain("? again :");
+    expect(friends).toContain("{feedCards.length > 0 || clubsFeed || f.unlocked ? (");
+    expect(friends.indexOf("<Button label={clockLabel} onPress={post} />")).toBeLessThan(friends.indexOf("{feedCards.map("));
   });
 
   // "Also, replicate how the be real feed works." Then, Nov 29 2026, after

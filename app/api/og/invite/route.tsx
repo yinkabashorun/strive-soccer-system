@@ -2,6 +2,7 @@ import { inviteLandingFor } from "@/lib/elite/tracker-server";
 import { cleanClubCode, cleanReferralCode, crestOf } from "@/lib/elite/tracker";
 import { invitePreview } from "@/lib/elite/invite-preview";
 import { ogPicture } from "@/lib/elite/og-picture";
+import { teamOrgBadge } from "@/lib/elite/official-teams-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,6 +17,8 @@ export async function GET(req: Request) {
   const ref = cleanReferralCode(url.searchParams.get("ref"));
   const club = cleanClubCode(url.searchParams.get("club"));
   const landing = await inviteLandingFor(ref, club).catch(() => null);
+  // a team's link (103) carries its club's crest and letters
+  const org = landing?.kind === "club" ? await teamOrgBadge(landing.clubId).catch(() => null) : null;
   const p = invitePreview(
     landing?.kind === "friend" ? { kind: "friend", first: landing.first } : landing?.kind === "club" ? { kind: "club", name: landing.name, players: landing.players } : null,
     club ?? ref
@@ -30,8 +33,8 @@ export async function GET(req: Request) {
     club:
       landing?.kind === "club"
         ? (() => {
-            const c = crestOf({ id: landing.clubId, name: landing.name });
-            return { logo: landing.photo, letters: c.letters, from: c.from, to: c.to, ink: c.ink };
+            const c = crestOf(org ? { id: org.id, name: org.name } : { id: landing.clubId, name: landing.name });
+            return { logo: org ? org.crest : landing.photo, letters: c.letters, from: c.from, to: c.to, ink: c.ink };
           })()
         : null,
   });

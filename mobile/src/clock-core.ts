@@ -21,7 +21,7 @@ export type Shot = {
 // post that could not be sent (no signal) is sent later BY THE APP, with
 // nothing for the player to do again.
 // `audience`: who sees it (lib/elite/tracker.ts AUDIENCES); absent on a
-// post kept by an older build, which reads as Friends and clubs
+// post kept by an older build, which reads as Everyone
 export type Pending = { kind: "training" | "gym"; caption: string; less: number; audience?: Audience };
 
 export type Clock = {

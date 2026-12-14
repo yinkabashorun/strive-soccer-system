@@ -130,7 +130,7 @@ describe("the phone's build", () => {
     expect(res.headers.get("content-type")).toBe("application/json");
     // passwords, and the invite page only: no other page of the site is handed to the app
     expect(await res.json()).toEqual({
-      applinks: { details: [{ appIDs: [IOS_APP_ID], components: [{ "/": "/join" }, { "/": "/join/*" }] }] },
+      applinks: { details: [{ appIDs: [IOS_APP_ID], components: [{ "/": "/join" }, { "/": "/join/*" }, { "/": "/team" }] }] },
       webcredentials: { apps: [IOS_APP_ID] },
     });
     // the sign-in fields say what they are, so the phone knows where a

@@ -13,7 +13,7 @@ export async function setDiscoverable(on: boolean): Promise<{ ok: true; on: bool
   if (typeof on !== "boolean") return { ok: false, error: DISCOVERY_SAVE_ERROR };
   const viewer = await getViewer();
   if (!viewer || viewer.demo) return { ok: false, error: DISCOVERY_SAVE_ERROR };
-  const saved = await setDiscoveryFor(viewer, on);
+  const saved = await setDiscoveryFor(viewer, { on });
   if (!saved) return { ok: false, error: DISCOVERY_SAVE_ERROR };
   revalidatePath("/log/settings");
   return { ok: true, on: saved.on };

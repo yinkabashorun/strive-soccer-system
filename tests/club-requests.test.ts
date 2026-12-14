@@ -31,7 +31,7 @@ describe("asking", () => {
     expect(ask).not.toContain("elite_tracker_club_members\").insert");
   });
   it("gives the same refusals a join would, a removal included, and caps waiting requests", () => {
-    expect(ask).toContain("clubJoinDecision(");
+    expect(ask).toContain("joinDecisionFor(");
     expect(ask).toContain('if (ban) return "removed";');
     expect(ask).toContain("CLUB_REQUESTS_PENDING_MAX");
   });

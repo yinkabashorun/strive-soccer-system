@@ -20,7 +20,7 @@ import { Body, Card, Hairline, Head, Icon, Label, Press, SettingRow } from "@/ui
 import { useBelowClock } from "@/Screen";
 import { color } from "@/theme";
 import { CLUB_GAMES_IN_APP } from "@shared/club-games";
-import { DISCOVERY_DETAIL, DISCOVERY_ROW, DISCOVERY_SAVE_ERROR } from "@shared/discovery";
+import { DISCOVERY_DETAIL, DISCOVERY_ROW, DISCOVERY_SAVE_ERROR, PRIVATE_DETAIL, PRIVATE_ROW } from "@shared/discovery";
 import { setDiscovery, useDiscovery } from "@/api/free";
 import { useState } from "react";
 
@@ -49,7 +49,12 @@ export default function Settings() {
   const [discoveryError, setDiscoveryError] = useState(false);
   const flipDiscovery = (on: boolean) => {
     setDiscoveryError(false);
-    void setDiscovery(on).catch(() => setDiscoveryError(true));
+    void setDiscovery({ on }).catch(() => setDiscoveryError(true));
+  };
+  // the Private account switch (104, Dec 10 2026)
+  const flipPrivate = (on: boolean) => {
+    setDiscoveryError(false);
+    void setDiscovery({ private: on }).catch(() => setDiscoveryError(true));
   };
 
   return (
@@ -126,6 +131,12 @@ export default function Settings() {
             <Hairline />
             {discovery.data?.available ? (
               <>
+                {discovery.data.privateAvailable ? (
+                  <>
+                    <SettingRow label={PRIVATE_ROW} detail={PRIVATE_DETAIL} value={discovery.data.private === true} onValue={flipPrivate} />
+                    <Hairline />
+                  </>
+                ) : null}
                 <SettingRow label={DISCOVERY_ROW} detail={DISCOVERY_DETAIL} value={discovery.data.on} onValue={flipDiscovery} />
                 {discoveryError ? (
                   <Body size={13} style={{ color: color.danger, paddingHorizontal: 16, paddingBottom: 14 }}>

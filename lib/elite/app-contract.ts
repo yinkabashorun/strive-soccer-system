@@ -12,6 +12,7 @@ import type { QuizStepId } from "./quiz";
 import type { BoardRow, Face, Kind, LockedCard, OpenCard, PropsGiver, StripDay, TodayLine } from "./tracker";
 import type { ClubFace, ClubMemberRow, ClubWeek } from "./club-app";
 import type { PlanCard } from "./club-teams";
+import type { AppTeamBits } from "./official-teams";
 import type { MatchupView } from "./club-matchups";
 import type { Squad } from "./squad-pass";
 import type { InboxRow } from "./bell";
@@ -208,6 +209,8 @@ export const APP_API = {
   freeClockFinish: "/api/app/free/clock/finish",
   freeProps: "/api/app/free/props",
   freeReport: "/api/app/free/report",
+  freeComments: "/api/app/free/comments",
+  freeCommentReport: "/api/app/free/comments/report",
   freeBlock: "/api/app/free/block",
   freeFriend: "/api/app/free/friend",
   // retired Nov 30 2026: new friends come in by link only (friend-add.ts)
@@ -225,6 +228,7 @@ export const APP_API = {
   freeSearch: "/api/app/free/search",
   // a friend request to one player found in search or on a profile
   freeFriendRequest: "/api/app/free/friend/request",
+  freeInvited: "/api/app/free/invited",
   // the public board: "Top players this week"
   freeBoard: "/api/app/free/board",
   // the switch: Show me in search and on the leaderboard (101)
@@ -234,13 +238,33 @@ export const APP_API = {
   freeClubJoin: "/api/app/free/clubs/join",
   freePlans: "/api/app/free/plans",
   freePlayTerms: "/api/app/free/play-terms",
+  // clubs and teams (103): GET the Official side, POST what was tapped
+  freeOfficial: "/api/app/free/official",
+  // the club's crest, set by its director (?org=ID)
+  freeOfficialCrest: "/api/app/free/official/crest",
 } as const;
+
+// The coach's own screen for one team.
+export function appTeamManagePath(id: string): string {
+  return `${APP_API.freeOfficial}?team=${encodeURIComponent(id)}`;
+}
+export function appOrgCrestPath(id: string): string {
+  return `${APP_API.freeOfficialCrest}?org=${encodeURIComponent(id)}`;
+}
 
 // One player's profile: GET it ("me" is the caller's own), POST something
 // the caller does about that player (take them off, report their photo or
 // their Playing for line).
 export function appProfilePath(id: string): string {
   return `${APP_API.freeProfile}/${encodeURIComponent(id)}`;
+}
+
+// COMMENTS (105): a post's comments, and one comment to delete.
+export function appCommentsPath(postId: string): string {
+  return `${APP_API.freeComments}?post=${encodeURIComponent(postId)}`;
+}
+export function appCommentPath(commentId: string): string {
+  return `${APP_API.freeComments}/${encodeURIComponent(commentId)}`;
 }
 
 // One club: GET its page, POST something a member or its captain does.
@@ -312,7 +336,10 @@ export type AppAffiliate = { code: string; name: string; regular: string; price:
 // The box beside Join: POST { code } -> the code on the account, or why not.
 export type AppAffiliateAttach = { ok: true; affiliate: AppAffiliate } | { ok: false; error: string };
 
-export type AppUpgradeStart = { ok: true; url: string } | { ok: false; error: string };
+// needsQuiz: the 3 free days come after the quiz (Dec 12 2026), and this
+// account has not answered it; the app opens it. trial: the checkout gives
+// the 3 free days.
+export type AppUpgradeStart = { ok: true; url: string; trial?: boolean } | { ok: false; error: string; needsQuiz?: boolean };
 
 // The week's set-up: the recommended target and the days.
 export type AppFreePlan = {
@@ -331,6 +358,9 @@ export type AppOpenCard = Omit<OpenCard, "photoPath" | "createdAt" | "startPhoto
   // the viewer's own friends who gave props, newest first, two at most
   propsBy?: PropsGiver[];
   together?: string | null;
+  // how many comments this viewer sees on it (105); absent from a server
+  // before it
+  comments?: number;
   // the player's own post, when its time counted for their club this week
   // (tracker.ts clubTimeLine): "+45m for Renegados FC this week"
   clubLine?: string | null;
@@ -402,6 +432,9 @@ export type AppFreeWeek = {
     parent?: { label: string; text: string };
     affiliate?: AppAffiliate;
     codeBox?: boolean;
+    // the 3 free days (lib/elite/pro.ts TRIAL_DAYS), for an account that
+    // can still have them: the button and the line under it
+    trial?: { button: string; line: string };
   };
   // The Monday moment (lib/elite/week-recap.ts): last week in a few lines,
   // shown once a week at the top of Week. Absent or null: no card (a week
@@ -455,12 +488,16 @@ export type AppProfile = {
   // mine: the caller is in that club too, so its page opens for them
   clubs: { id: string; name: string; mine: boolean }[];
   // at: when it was posted, so the photo can say its date and time
-  posts: { id: string; day: string; at?: string; minutes: number; kind: Kind; photoUrl: string }[];
+  // comments: how many this viewer sees on the post (105); absent from a
+  // server before it
+  posts: { id: string; day: string; at?: string; minutes: number; kind: Kind; photoUrl: string; comments?: number }[];
   // their latest post the caller may give props on
   propsPost: { id: string; propped: boolean } | null;
   // FIND ANYONE (Dec 7 2026): "public" is a findable player the caller is
   // not friends or clubmates with: the card and clubs, never a photo grid.
-  // Absent from a server before it: read as "full".
+  // "open" (Dec 10 2026): the same player with open posts: the card, the
+  // clubs and their posts for Everyone. Absent from a server before it:
+  // read as "full".
   view?: ProfileView;
   // the button on the profile: Add friend, Requested, Friends ("you" on
   // your own, "none" for a coach)
@@ -479,9 +516,12 @@ export type AppSearch = { results: AppSearchResult[]; everyone: boolean };
 export type AppPublicBoard = { available: boolean; board: BoardRow[]; hidden: boolean };
 
 // The switch in Settings. available false: not shown.
-export type AppDiscovery = { available: boolean; on: boolean };
+// privateAvailable / private (104, Dec 10 2026): the "Private account"
+// switch; absent from a server before it.
+export type AppDiscovery = { available: boolean; on: boolean; privateAvailable?: boolean; private?: boolean };
 
 export type AppFriendRequestAnswer = { ok: true; relation: Relation; line: string } | { ok: false; error: string };
+export type AppInvitedAnswer = { ok: true; line: string } | { ok: false; error: string };
 
 export type AppBlocked = { blocked: { id: string; name: string }[] };
 
@@ -610,9 +650,29 @@ export type AppClubPage = {
   coachesLine?: string;
   // the viewer coaches this club too: the page offers the coach view
   coaching?: boolean;
+  // A team of a club (103): its club (name, crest, verified mark) and this
+  // week's pinned message from its coach. Not sent for a crew, or before 103.
+  team?: AppTeamBits;
   // the captain's side; null for everyone else
   manage: null | { requests: AppClubRequest[]; games: AppGameAsk[] };
 };
+
+// CLUBS AND TEAMS (103, lib/elite/official-teams.ts): the Official side of
+// the Clubs tab, the coach's team screen and the director's club screen.
+export type {
+  AppClubBoard,
+  AppCoachTeam,
+  AppDirectedOrg,
+  AppOfficial,
+  AppOfficialAnswer,
+  AppTeamBits,
+  AppTeamCard,
+  AppTeamManage,
+  OfficialCompetition,
+  OfficialMessage,
+  OfficialOrgFace,
+  OfficialShare,
+} from "./official-teams";
 
 // Clubs near you, for a captain: a club's crest, name, record and player
 // count, never a player. `refusal` says why a game cannot be sent now.
@@ -626,3 +686,6 @@ export type AppClubNear = {
 
 // What a POST to a club, a plan or the play terms answers.
 export type AppClubAnswer = { ok: boolean; error?: string; needs?: "organizer" | "player"; id?: string; code?: string; line?: string };
+
+// COMMENTS ON POSTS (105): GET /api/app/free/comments?post=<id>.
+export type AppComments = { ok: true } & import("./comments").CommentsView;

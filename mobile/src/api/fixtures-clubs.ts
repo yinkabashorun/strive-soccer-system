@@ -19,6 +19,7 @@ import { fmtDuration } from "@shared/time-trained";
 import { clubRequestSentLine, initialsOf } from "@shared/tracker";
 import { COACH_VIEW_LINE, cleanPeriod, coachRows, coachesLine, type CoachLog } from "@shared/club-coaches";
 import { MEDIA_BASE } from "@/config";
+import { FIXTURE_TEAM_ID, fixtureTeamBits } from "./fixtures-official";
 
 // The example clubs the Clubs screens are drawn with for review
 // screenshots (EXPO_PUBLIC_FIXTURES=1), answered here in place of the
@@ -119,6 +120,9 @@ function members(seeds: Seed[], ctx: Ctx): ClubMemberRow[] {
     place: r.minutes > 0 ? i + 1 : null,
     time: r.minutes > 0 ? fmtDuration(r.minutes) : null,
     today: r.today,
+    // the example player's friends are Diego, Nico and Jalen; Kai is a
+    // clubmate not added yet, so his row carries the Add button
+    ...(r.me ? {} : { relation: r.id === "f-kai" ? ("add" as const) : ("friends" as const) }),
   }));
 }
 
@@ -502,6 +506,13 @@ export function fixtureClubs(at: string, method: string, body: unknown, ctx: Ctx
         if (more === "near") {
       if (!CLUB_GAMES_IN_APP || id !== PICKUP.id) throw notFound();
       return { near: NEAR };
+    }
+    // the example team (103, fixtures-official.ts): Renegados FC's page
+    // dressed as Cedar Run 08 Boys, with its club and pinned message
+    if (method === "GET" && id === FIXTURE_TEAM_ID) {
+      const base = page(RENEGADOS.id, ctx);
+      if (!base) throw notFound();
+      return { club: clubPageForApp({ ...base, id, name: "Cedar Run 08 Boys", captain: false, byCoach: true, manage: null, coachesLine: undefined, team: fixtureTeamBits() }) };
     }
     if (method === "GET") {
       const raw = page(id, ctx);

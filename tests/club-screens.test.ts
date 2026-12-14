@@ -169,3 +169,37 @@ describe("the house rules", () => {
     expect(page).toContain("barButton: { width: 44, height: 44");
   });
 });
+
+// Dec 9 2026, Coach Yinka: "everybodys profile should have a clear obvious
+// button to send friend request. especially in your club".
+describe("Add friend, in a club and on a profile", () => {
+  const club = code("mobile/app/club/[id]/index.tsx");
+  const pill = code("mobile/src/AddFriendPill.tsx");
+  const profile = code("mobile/app/player/[id].tsx");
+  const server = code("lib/elite/club-app-server.ts");
+
+  it("every clubmate's row carries the Add button, never your own", () => {
+    expect(club).toContain("{m.you ? null : <AddFriendPill id={m.id}");
+    expect(club).toContain("relation={m.relation}");
+  });
+
+  it("the button sends the same friend request as search and the profile, and is a real tap target", () => {
+    expect(pill).toContain("requestFriendById(id)");
+    expect(pill).toContain("minHeight: 44");
+  });
+
+  it("the server sends each clubmate's relation in two reads, and none to a coach", () => {
+    expect(server).toContain("relationsFor(admin, viewer.profile.id");
+    expect(server).toContain('if (viewer.role !== "player" || viewer.demo) return rows;');
+  });
+
+  it("the profile's Add friend sits in the top card with its icon", () => {
+    const card = profile.indexOf("<Card style={styles.card}>");
+    const add = profile.indexOf("styles.addBtn");
+    const level = profile.indexOf("<LevelBar aura={p.aura} />");
+    expect(card).toBeGreaterThan(-1);
+    expect(add).toBeGreaterThan(card);
+    expect(add).toBeLessThan(level);
+    expect(profile).toContain('<Icon name="addFriend"');
+  });
+});

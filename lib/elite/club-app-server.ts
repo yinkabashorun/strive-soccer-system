@@ -49,10 +49,12 @@ import {
   type OpenCard,
   type PhotoViewer,
 } from "./tracker";
-import type { AppClubNear, AppClubPage, AppClubTile, AppClubs } from "./app-contract";
+import type { AppClubNear, AppClubPage, AppClubTile, AppClubs, ClubMemberRow } from "./app-contract";
 import { clubGamesInApp, clubPageForApp, planInApp, waitingForApp } from "./club-games";
 import { clubOwnImagesFor, clubOwnPhotosFor } from "./club-photo-server";
 import { clubsCoachedBy, coachesLineFor, coachingCardsFor } from "./club-coaches-server";
+import { teamBitsFor, teamJoinLine } from "./official-teams-server";
+import { relationsFor } from "./discovery-server";
 
 // What waits on a captain for one club: players asking to join, a game
 // another club sent, and a score to enter or confirm.
@@ -73,7 +75,8 @@ const weekMinutesOf = (club: MyClub) => club.members.reduce((s, m) => s + (m.min
 // week, who trained today, what is next and this week's matchup.
 export async function appClubsFor(viewer: Viewer, today: string): Promise<AppClubs> {
   const admin = createServiceClient();
-  const clubs = await myClubsFor(viewer, today);
+  // CREWS ONLY: a team (103) shows under Official, never here
+  const clubs = (await myClubsFor(viewer, today)).filter((c) => !c.isTeam);
   const captains = clubs.some((c) => c.captain);
   const ids = clubs.map((c) => c.id);
   const [requests, asks, own, backdrops, coaching] = await Promise.all([
@@ -159,12 +162,22 @@ async function clubPhotosFor(admin: Admin, viewer: Viewer, club: MyClub, today: 
   });
 }
 
+// The Add / Requested / Friends beside each clubmate. A coach sees none, and
+// a read that fails leaves the rows as they were (the profile still has it).
+async function withRelations(admin: NonNullable<ReturnType<typeof createServiceClient>>, viewer: Viewer, rows: ClubMemberRow[]): Promise<ClubMemberRow[]> {
+  if (viewer.role !== "player" || viewer.demo) return rows;
+  const rel = await relationsFor(admin, viewer.profile.id, rows.filter((r) => !r.you).map((r) => r.id)).catch(() => null);
+  if (!rel) return rows;
+  return rows.map((r) => (r.you ? r : { ...r, relation: rel.get(r.id) ?? "add" }));
+}
+
 // One club's page, for one of its members. Anyone else gets nothing back.
 export async function appClubPageFor(viewer: Viewer, clubId: string, today: string): Promise<AppClubPage | null> {
   const admin = createServiceClient();
   if (!admin) return null;
   const club = (await myClubsFor(viewer, today)).find((c) => c.id === clubId);
   if (!club) return null;
+  const teamBits = club.isTeam ? await teamBitsFor(clubId, today) : null;
   const visible = new Set(club.members.map((m) => m.id));
   const [team, joined, startedAt, requests, asks, matchup, photos, own, backdrop, coachesLine, coachOf] = await Promise.all([
     clubTeamFor(viewer, clubId, club.captain),
@@ -208,7 +221,7 @@ export async function appClubPageFor(viewer: Viewer, clubId: string, today: stri
     membersCount: club.members.length,
     week: clubWeek(weeks),
     matchup,
-    members: clubBoard(club.members, today),
+    members: await withRelations(admin, viewer, clubBoard(club.members, today)),
     next: plans.next,
     results: plans.results,
     accepted: team.accepted,
@@ -221,6 +234,8 @@ export async function appClubPageFor(viewer: Viewer, clubId: string, today: stri
       : { code: club.code, link: clubLink(APP_URL, club.code), text: clubShareText({ name: club.name, code: club.code, appUrl: APP_URL }) },
     ...(coachesLine ? { coachesLine } : {}),
     ...(coachOf.ids.includes(clubId) ? { coaching: true } : {}),
+    // a team (103): its club and this week's pinned message
+    ...(teamBits ? { team: teamBits } : {}),
     manage: club.captain
       ? {
           requests: requests.filter((r) => r.clubId === clubId).map((r) => ({ id: r.id, name: r.name, initials: r.initials })),
@@ -316,5 +331,7 @@ export async function askToJoinByCode(viewer: Viewer, code: string): Promise<Ste
   }
   const asked = await confirmClub(code);
   if (!asked.ok) return asked;
-  return { ok: true, line: clubRequestSentLine(club.name, club.kind === "coach") };
+  // a team (103): on it now (a verified club's team), or asked its coach
+  const teamLine = await teamJoinLine(viewer.profile.id, club.id, club.name);
+  return { ok: true, line: teamLine ?? clubRequestSentLine(club.name, club.kind === "coach") };
 }

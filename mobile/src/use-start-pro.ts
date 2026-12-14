@@ -33,6 +33,10 @@ export function useStartPro() {
     setBusy(true);
     try {
       const res = await startUpgrade();
+      // THE QUIZ BEFORE THE 3 FREE DAYS (Coach Yinka, Dec 12 2026): an
+      // account that has not answered it opens it now; the offer after it
+      // starts the checkout, and the week is built the moment the card is in.
+      if (!res.ok && res.needsQuiz) return router.push("/onboarding");
       if (!res.ok) return setError(res.error);
       await openInSafari(res.url);
       setInSafari(true);

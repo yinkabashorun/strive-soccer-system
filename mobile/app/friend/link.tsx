@@ -145,7 +145,7 @@ function InviteAsk({ asked }: { asked: AskedInvite | null }) {
           ) : null}
           <Button
             style={{ marginTop: 24 }}
-            label={invite.kind === "club" ? inviteClubButton(invite.name) : inviteFriendButton(invite.first)}
+            label={invite.kind === "club" ? (invite.button ?? inviteClubButton(invite.name)) : inviteFriendButton(invite.first)}
             busy={busy}
             onPress={() => void send()}
           />

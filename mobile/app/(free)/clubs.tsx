@@ -11,6 +11,12 @@ import { fmtDuration } from "@shared/time-trained";
 import { OFFLINE_MESSAGE } from "@/api/client";
 import { refreshClubs, useClubs } from "@/api/clubs";
 import { useMe } from "@/api/queries";
+import { refreshOfficial, useOfficial } from "@/api/official";
+import { OfficialClubs } from "@/OfficialClubs";
+import { ClubsTabs } from "@/FeedTabs";
+import { usePrefs } from "@/prefs";
+import { choose } from "@/sheet";
+import { OFFICIAL_WORDS, clubsSegment } from "@shared/official-teams";
 import { ClubsTour } from "@/ClubsTour";
 import { Avatar, MyAvatar } from "@/Avatar";
 import { Crest } from "@/Crest";
@@ -50,9 +56,30 @@ export default function Clubs() {
   const start = () => router.push("/club/start" as Href);
   const join = () => router.push("/club/join" as Href);
   const email = useMe().data?.viewer.email;
+  // CLUBS AND TEAMS (103): "Official · Crews", only for a player on a
+  // team, a team coach or a club director (clubsSegment). Everyone else
+  // sees this tab exactly as before, with one quiet row under Crews.
+  const official = useOfficial();
+  const o = official.data;
+  const [prefs, setPref] = usePrefs();
+  const seg = clubsSegment({
+    available: Boolean(o?.available),
+    onTeam: Boolean(o?.team),
+    coaches: Boolean(o?.coaching.length),
+    directs: Boolean(o?.directing.length),
+    stored: prefs.clubsSegment,
+  });
+  const showOfficial = seg.show && seg.open === "official";
+  const forCoaches = () =>
+    choose({
+      choices: [
+        ...(o?.canStartTeam ? [{ label: OFFICIAL_WORDS.startTeam, run: () => router.push("/club/team-start" as Href) }] : []),
+        ...(o?.canStartOrg ? [{ label: OFFICIAL_WORDS.startOrg, run: () => router.push("/club/org-start" as Href) }] : []),
+      ],
+    });
 
   return (
-    <Screen onRefresh={refreshClubs}>
+    <Screen onRefresh={() => Promise.all([refreshClubs(), refreshOfficial()])}>
       {/* the first look at Clubs: three cards, once, the first time here */}
       <ClubsTour email={email} onStart={start} onCode={join} />
       <View style={{ paddingHorizontal: 20, paddingTop: PAGE_TOP }}>
@@ -61,8 +88,11 @@ export default function Clubs() {
           Every team you play for, in one place.
         </Body>
       </View>
+      {seg.show ? <ClubsTabs tab={seg.open} onPick={(t) => setPref("clubsSegment", t)} /> : null}
 
-      {!c ? (
+      {showOfficial && o ? <OfficialClubs o={o} /> : null}
+
+      {showOfficial ? null : !c ? (
         clubs.isError || clubs.isPaused ? (
           <View style={{ margin: 20 }}>
             <Body dim>{OFFLINE_MESSAGE}</Body>
@@ -116,7 +146,15 @@ export default function Clubs() {
       {/* COACH VIEW (102): the clubs this account coaches, added by Strive
           at the club's request. Not this player's own clubs: a tap opens
           the club's training time, nothing else. */}
-      {c?.coaching?.length ? (
+      {!showOfficial && o?.available && !seg.show && (o.canStartTeam || o.canStartOrg) ? (
+        <Press onPress={forCoaches} style={styles.code} accessibilityLabel={OFFICIAL_WORDS.forCoaches}>
+          <Label dim size={13.5}>
+            {OFFICIAL_WORDS.forCoaches}
+          </Label>
+        </Press>
+      ) : null}
+
+      {!showOfficial && c?.coaching?.length ? (
         <View style={{ marginTop: 26 }}>
           <Eyebrow style={{ marginHorizontal: 20, marginBottom: 10 }}>Coach view</Eyebrow>
           <View style={{ gap: 10 }}>

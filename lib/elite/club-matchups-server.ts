@@ -129,7 +129,26 @@ const NOTHING: MatchupRun = { status: "idle", matched: 0, alone: 0, decided: 0, 
 // can never eat the time of anything else on the hourly run.
 const DECIDE_BUDGET_MS = 60_000;
 
-type Club = { id: string };
+type Club = { id: string; group: string | null };
+type ClubRow = { id: string; club_type: string | null; org_id: string | null };
+
+// Every live club with its matchup group: a team's organization (103), or
+// none for a crew. A database without 103 has crews only.
+async function matchableClubs(admin: Admin): Promise<Club[]> {
+  // everyRow treats a failed read as no rows, so ask once whether 103's
+  // columns are there before reading every club with them
+  const probe = await admin.from("elite_tracker_clubs").select("id, club_type, org_id").limit(1);
+  if (probe.error) {
+    const rows = await everyRow<{ id: string }>((from, to) =>
+      admin.from("elite_tracker_clubs").select("id").is("archived_at", null).order("id").range(from, to)
+    );
+    return rows.map((r) => ({ id: r.id, group: null }));
+  }
+  const rows = await everyRow<ClubRow>((from, to) =>
+    admin.from("elite_tracker_clubs").select("id, club_type, org_id").is("archived_at", null).order("id").range(from, to)
+  );
+  return rows.map((r) => ({ id: r.id, group: r.club_type === "team" && r.org_id ? `org:${r.org_id}` : null }));
+}
 type Member = { club_id: string; profile_id: string };
 
 async function rowsOfWeek(admin: Admin, monday: string): Promise<MatchupRow[]> {
@@ -144,9 +163,7 @@ async function rowsOfWeek(admin: Admin, monday: string): Promise<MatchupRow[]> {
 // for this week, paired by the week's own order.
 async function toMatch(admin: Admin, monday: string): Promise<MatchupRow[]> {
   const [clubs, members, thisWeek, lastWeek] = await Promise.all([
-    everyRow<Club>((from, to) =>
-      admin.from("elite_tracker_clubs").select("id").is("archived_at", null).order("id").range(from, to)
-    ),
+    matchableClubs(admin),
     everyRow<Member>((from, to) =>
       admin.from("elite_tracker_club_members").select("club_id, profile_id").order("club_id").order("profile_id").range(from, to)
     ),

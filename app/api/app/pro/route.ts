@@ -19,7 +19,7 @@ async function view(profileId: string): Promise<ProManage | null> {
   const status = await proManageStatus(profileId);
   if (!status.ok) return null;
   const price = (await affiliateFor(profileId).catch(() => null))?.price ?? PRO_PRICE_LINE;
-  return { state: status.state, date: status.date, price };
+  return { state: status.state, date: status.date, price, ...(status.trial ? { trial: true } : {}) };
 }
 
 export const GET = appRoute({ name: "pro-manage", access: "player" }, async ({ viewer, player }) => {

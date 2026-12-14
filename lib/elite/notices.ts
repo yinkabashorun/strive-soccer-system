@@ -46,11 +46,14 @@ export const NOTICE_KINDS = [
   "friend_post",
   "friend_passed",
   "props",
+  "comment",
   "squad_pass",
   "pro_month_end",
+  "trial_end",
   "squad_clock",
   "club_plan",
   "club_champs",
+  "team_message",
 ] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 // A kind is a string in the database, and one this build does not know (a
@@ -72,11 +75,14 @@ export const KIND_TOPIC: Record<NoticeKind, NoticeTopic> = {
   friend_post: "friends",
   friend_passed: "friends",
   props: "friends",
+  comment: "friends",
   squad_pass: "friends",
   pro_month_end: "week",
+  trial_end: "week",
   squad_clock: "friends",
   club_plan: "clubs",
   club_champs: "clubs",
+  team_message: "clubs",
 };
 
 // Which channels a kind uses. The bell row is the record; the push is the
@@ -102,13 +108,22 @@ const CHANNELS: Record<NoticeKind, { push: boolean; bell: boolean }> = {
   friend_post: { push: true, bell: false },
   friend_passed: { push: true, bell: false },
   props: { push: true, bell: false },
+  // Coach Yinka Dec 11 2026 ("add every single thing"): a comment on your
+  // post, one push per post per New York day (free-notices-server.ts).
+  comment: { push: true, bell: false },
   squad_pass: { push: true, bell: false },
   // Coach Yinka Dec 1 2026: when the free month ends, ask once if they want
   // to keep it. One push per earned month, never more.
   pro_month_end: { push: true, bell: false },
+  // the 3 free days end tomorrow (Dec 12 2026, his pick: "one reminder the
+  // day before it charges"). The bell row is the claim: once per trial.
+  trial_end: { push: true, bell: true },
   squad_clock: { push: true, bell: false },
   club_plan: { push: true, bell: false },
   club_champs: { push: true, bell: false },
+  // a team coach's pinned message (103): one push the first time a week's
+  // message is posted, never for an edit (elite_team_messages.notified_at)
+  team_message: { push: true, bell: false },
 };
 
 // The kinds that always arrive quietly (in the list, no sound, no screen
@@ -456,6 +471,21 @@ export function propsNotice(input: { first: string; postId: string }): Notice {
   });
 }
 
+// A comment on your post. The comment itself rides on the notice (it has
+// already passed the word filter), cut to fit a lock screen.
+export const COMMENT_NOTICE_PREVIEW = 100;
+export function commentNotice(input: { first: string; postId: string; body: string }): Notice {
+  const text = (input.body ?? "").replace(/\s+/g, " ").trim();
+  const cut = text.length > COMMENT_NOTICE_PREVIEW ? `${text.slice(0, COMMENT_NOTICE_PREVIEW - 3).trimEnd()}...` : text;
+  return make("comment", {
+    title: `${input.first} commented on your post`,
+    body: cut || "On your training post.",
+    path: "/log",
+    key: `comment:${input.postId}`,
+    collapse: `comment:${input.postId}`,
+  });
+}
+
 // Bring your squad: sent once, by the insert that made the months.
 export function squadPassNotice(input: { number: number; months: number; need: number }): Notice {
   return make("squad_pass", {
@@ -526,6 +556,22 @@ export function proMonthEndNotice(input: { number: number }): Notice {
   });
 }
 
+// THE ONE NUDGE BEFORE THE CARD IS CHARGED (Coach Yinka, Dec 12 2026: card
+// up front, one reminder the day before; then "how do we not prompt them to
+// cancel just like have it in settings but prompt them to buy"). It points
+// at the week they already have and opens Train, never Manage Strive Pro;
+// cancelling stays in Settings. From the hourly job, once per trial (the
+// bell row's key is the subscription), only to a trial still set to go on.
+// No price on a lock screen (pushTextProblems).
+export function trialEndNotice(input: { subscriptionId: string; days: number }): Notice {
+  return make("trial_end", {
+    title: "Your week is built around your game",
+    body: "Strive Pro builds you a new one every Monday, around what holds you back.",
+    path: "/dashboard",
+    key: `trial_end:${input.subscriptionId}`,
+  });
+}
+
 // The only notice about clubs: a club's training session is planned, or a
 // game between two clubs is on. Once per plan for each member
 // (free-notices.ts decides who; claimed in elite_plan_notices, 087). `what`
@@ -553,6 +599,22 @@ export function clubPlanNotice(input: { planId: string; club: string; clubId: st
 // below): that is the hype he asked for, for a thing a club earned. A
 // club name so long that the line would not fit a lock screen goes in the
 // body instead, and the title is the mark alone.
+// A TEAM COACH'S PINNED MESSAGE (103): one push to the team's players the
+// first time a week's message is posted (claimed in elite_team_messages.
+// notified_at); replacing it sends nothing. Under the Clubs switch, quiet at
+// night like every free-app push. The body is the start of the message.
+export function teamMessageNotice(input: { coachFirst: string; teamId: string; messageId: string; preview: string }): Notice {
+  const who = input.coachFirst ? `Coach ${input.coachFirst}` : "Your coach";
+  return make("team_message", {
+    title: `${who} pinned a message`,
+    // the coach's own words, in quotation marks, so they read as the coach's
+    body: `\u201c${input.preview}\u201d`,
+    path: `/log/club/${input.teamId}`,
+    key: `team_message:${input.messageId}`,
+    collapse: `team_message:${input.teamId}`,
+  });
+}
+
 export const CHAMPS_TITLE_TAIL = "IS STRIVE CHAMPS OF THE WEEK";
 export const CHAMPS_TITLE_ALONE = "STRIVE CHAMPS OF THE WEEK";
 const TITLE_MAX = 60;

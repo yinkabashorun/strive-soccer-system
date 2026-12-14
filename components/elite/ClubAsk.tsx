@@ -3,7 +3,8 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { confirmClub } from "@/lib/elite/tracker-actions";
-import { FREE_HOME, clubAskLine, clubAskQuestion, clubRequestSentLine } from "@/lib/elite/tracker";
+import { FREE_HOME } from "@/lib/elite/tracker";
+import { clubAskWords, clubEntryOf, type ClubEntry } from "@/lib/elite/official-teams";
 import { TrackerSheet } from "./TrackerSheet";
 
 // "Ask to join <club>?" The one way into a club while signed in: open its
@@ -11,15 +12,17 @@ import { TrackerSheet } from "./TrackerSheet";
 // a coach made) lets the player in (073); then the club's training is in
 // their Clubs feed. A player at the cap is told plainly, with nothing to tap
 // but OK.
+const entryOf = (a: { byCoach?: boolean; entry?: ClubEntry }): ClubEntry => a.entry ?? clubEntryOf(Boolean(a.byCoach));
+
 export function ClubAsk({
   ask,
 }: {
-  ask: { code: string; name: string; problem: string | null; byCoach?: boolean } | null;
+  ask: { code: string; name: string; problem: string | null; byCoach?: boolean; entry?: ClubEntry } | null;
 }) {
   const router = useRouter();
   const [asking, setAsking] = useState(ask);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState<{ name: string; byCoach: boolean } | null>(null);
+  const [sent, setSent] = useState<{ name: string; entry: ClubEntry } | null>(null);
   const [busy, start] = useTransition();
 
   const askCode = ask?.code ?? null;
@@ -40,7 +43,7 @@ export function ClubAsk({
     start(async () => {
       const res = await confirmClub(code);
       if (!res.ok) return setError(res.error);
-      setSent(asking ? { name: asking.name, byCoach: Boolean(asking.byCoach) } : null);
+      setSent(asking ? { name: asking.name, entry: entryOf(asking) } : null);
       setAsking(null);
       router.replace(FREE_HOME);
     });
@@ -48,8 +51,8 @@ export function ClubAsk({
 
   if (sent) {
     return (
-      <TrackerSheet title="Request sent" onClose={() => setSent(null)}>
-        <p className="text-[15px] leading-relaxed text-white/70">{clubRequestSentLine(sent.name, sent.byCoach)}</p>
+      <TrackerSheet title={clubAskWords(sent.entry, sent.name).sentTitle} onClose={() => setSent(null)}>
+        <p className="text-[15px] leading-relaxed text-white/70">{clubAskWords(sent.entry, sent.name).sent}</p>
         <button
           type="button"
           onClick={() => setSent(null)}
@@ -62,7 +65,7 @@ export function ClubAsk({
   }
   if (!asking) return null;
   return (
-    <TrackerSheet title={clubAskQuestion(asking.name)} onClose={close}>
+    <TrackerSheet title={clubAskWords(entryOf(asking), asking.name).question} onClose={close}>
       {asking.problem ? (
         <>
           <p className="text-[15px] leading-relaxed text-white/70">{asking.problem}</p>
@@ -76,7 +79,7 @@ export function ClubAsk({
         </>
       ) : (
         <>
-          <p className="text-[15px] leading-relaxed text-white/70">{clubAskLine(Boolean(asking.byCoach))}</p>
+          <p className="text-[15px] leading-relaxed text-white/70">{clubAskWords(entryOf(asking), asking.name).line}</p>
           {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
           <div className="mt-5 grid grid-cols-2 gap-3">
             <button
@@ -93,7 +96,7 @@ export function ClubAsk({
               onClick={yes}
               className="flex h-14 items-center justify-center rounded-2xl bg-bone font-display text-xl font-black uppercase tracking-wide text-black disabled:opacity-60"
             >
-              Ask to join
+              {entryOf(asking) === "team_instant" ? "Join" : "Ask to join"}
             </button>
           </div>
         </>

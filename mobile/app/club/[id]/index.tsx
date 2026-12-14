@@ -21,6 +21,7 @@ import { blockPlayer, refreshFree } from "@/api/free";
 import { reportClubPhoto } from "@/club-photo";
 import { Avatar, MyAvatar, Star } from "@/Avatar";
 import { PlayerLink } from "@/ProfileParts";
+import { AddFriendPill } from "@/AddFriendPill";
 import { Crest } from "@/Crest";
 import { HERO_SHADE, Shade } from "@/Shade";
 import { recordShort } from "@/social-view";
@@ -37,6 +38,9 @@ import { PopIn, Rise, useSeenSections } from "@/ClubMotion";
 import { FacesRow, StatsStrip } from "@/ClubParts";
 import { CLUB_MOTION, clubStats, crestRing, heroScroll, staggerMs } from "@/club-view";
 import { color } from "@/theme";
+import { OrgLine, PinnedMessage } from "@/OfficialClubs";
+import { reportTeamMessage } from "@/api/official";
+import { OFFICIAL_WORDS } from "@shared/official-teams";
 
 // One club, top to bottom (the walkthrough film's club page, film.html
 // #club, with everything the app knows about a club kept):
@@ -309,6 +313,33 @@ export default function Club() {
                 </Body>
               </Rise>
             ) : null}
+            {/* a team (103): its club, and this week's pinned message */}
+            {c.team ? (
+              <Rise delay={470} style={{ marginTop: 10, marginHorizontal: 20, alignItems: "center" }}>
+                <OrgLine org={c.team.org} />
+                {c.team.message ? (
+                  <View style={{ alignSelf: "stretch", marginTop: 12 }}>
+                    <PinnedMessage
+                      m={c.team.message}
+                      onReport={() =>
+                        choose({
+                          choices: [
+                            {
+                              label: OFFICIAL_WORDS.reportMessage,
+                              destructive: true,
+                              run: () =>
+                                void reportTeamMessage(c.team!.message!.id)
+                                  .then((r) => Alert.alert("", r.ok ? OFFICIAL_WORDS.reported : r.error ?? OFFLINE_MESSAGE))
+                                  .catch(() => Alert.alert("", OFFLINE_MESSAGE)),
+                            },
+                          ],
+                        })
+                      }
+                    />
+                  </View>
+                ) : null}
+              </Rise>
+            ) : null}
             {c.coaching ? (
               <Rise delay={480}>
                 <Button quiet label={COACH_VIEW_BUTTON} style={styles.edit} onPress={() => router.push(`/club/${c.id}/coach` as Href)} />
@@ -482,8 +513,11 @@ function MemberRow({ m }: { m: ClubMemberRow }) {
   const said = [m.place ? `Number ${m.place}` : null, name, m.captain ? "captain" : null, m.starred ? STAR_LABEL : null, m.time ? `${m.time} this week` : null, m.today ? "trained today" : null]
     .filter(Boolean)
     .join(", ");
+  // the left of the row opens the profile; Add sits beside it (a press of
+  // its own, never inside the link's)
   return (
-    <PlayerLink id={m.id} you={m.you} first={firstNameOf(m.name)} said={said} style={styles.member}>
+    <View style={styles.memberRow}>
+      <PlayerLink id={m.id} you={m.you} first={firstNameOf(m.name)} said={said} style={styles.member}>
       <Label dim size={14} style={styles.place}>
         {m.place ?? ""}
       </Label>
@@ -509,7 +543,9 @@ function MemberRow({ m }: { m: ClubMemberRow }) {
         ) : null}
       </View>
       {m.time ? <Head size={22} style={m.you ? { color: color.gold } : null}>{m.time}</Head> : null}
-    </PlayerLink>
+      </PlayerLink>
+      {m.you ? null : <AddFriendPill id={m.id} first={firstNameOf(m.name)} relation={m.relation} />}
+    </View>
   );
 }
 
@@ -560,7 +596,8 @@ const styles = StyleSheet.create({
   invite: { marginHorizontal: 14, marginTop: 16 },
   inviteButton: { minHeight: 52, borderRadius: 16 },
   members: { marginHorizontal: 14, marginTop: 10, padding: 0 },
-  member: { minHeight: 62, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14 },
+  memberRow: { flexDirection: "row", alignItems: "center" },
+  member: { flex: 1, minHeight: 62, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14 },
   place: { width: 18, textAlign: "center" },
   captain: { backgroundColor: color.bone, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   section: { marginHorizontal: 20, marginTop: 28 },

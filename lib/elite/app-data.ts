@@ -152,8 +152,10 @@ export async function loadBootstrap(
   // Strive Pro is asked the whole player quiz after paying, without the
   // parent screen (quiz.ts memberQuizSteps, Dec 1 2026), whatever was
   // answered while free.
+  // Since Dec 12 2026 the quiz comes before the 3 free days, so a Strive Pro
+  // member's answers from the free app are carried too.
   const proQuiz = state.kind === "onboarding" && player?.tier === "pro";
-  const carried = state.kind === "onboarding" && !proQuiz ? await memberAnswersFor(viewer.profile.id).catch(() => null) : null;
+  const carried = state.kind === "onboarding" ? await memberAnswersFor(viewer.profile.id).catch(() => null) : null;
   const unread =
     state.kind === "ok" && player
       ? unreadCount(await getNotifications(player.id).catch(() => []))
@@ -198,7 +200,11 @@ export async function loadBootstrap(
               : {}),
           }
         : null,
-    quizOwed: proQuiz ? memberQuizSteps("pro").map((s) => s.id) : carried ? owedMemberSteps(carried) : null,
+    quizOwed: carried
+      ? owedMemberSteps(carried, memberQuizSteps(player?.tier))
+      : proQuiz
+        ? memberQuizSteps("pro").map((s) => s.id)
+        : null,
     profileSetup: await profileSetupFor(viewer),
     emailConfirm: viewer.emailDue ? { email: viewer.profile.email } : null,
   };

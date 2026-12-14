@@ -12,6 +12,7 @@ import { SETUP_REFUSED, profileSetupDue } from "./account-profile";
 import {
   clubById,
   clubIdsOf,
+  crewCountOf,
   getTracker,
   insertLog,
   joinClub,
@@ -575,7 +576,7 @@ export async function startClub(nameInput: string): Promise<ClubOk | Fail> {
     writeDemoState({ clubs: [...mine, { id, name, code, captain: true, kind: "player" }] });
     return { ok: true, code, id };
   }
-  if (!mayStartClub((await clubIdsOf(o.admin, o.profileId)).length)) return fail(CLUB_CAP_MESSAGE);
+  if (!mayStartClub(await crewCountOf(o.admin, o.profileId))) return fail(CLUB_CAP_MESSAGE);
   const club = await newClub({ name, kind: "player", captainId: o.profileId, createdBy: o.profileId });
   if (!club) return fail(OFFLINE);
   const joined = await joinClub(o.profileId, club);

@@ -90,6 +90,12 @@ export function GetTheApp({
 
         <a
           href={link}
+          // the code goes with the tap, so it can be pasted in the app
+          // ("Who invited you?" and the code screen); best-effort, the
+          // App Store still opens if the copy is refused
+          onClick={() => {
+            if (code) void navigator.clipboard?.writeText(code).catch(() => undefined);
+          }}
           className="mt-4 flex h-[58px] w-full items-center justify-center rounded-[18px] bg-bone font-display text-[23px] font-black uppercase tracking-[0.5px] text-black"
         >
           {GET_APP_BUTTON}

@@ -7,7 +7,8 @@
 //
 // Runs inside an app request (lib/elite/app-api.ts), after its gate has
 // established that the caller is a free account.
-import { PRO_PRICE_LINE } from "./pro";
+import { PRO_PRICE_LINE, TRIAL_BUTTON, trialLine } from "./pro";
+import { proTrialEligible } from "./pro-server";
 import { APP_URL } from "./app-url";
 import { createServiceClient } from "./supabase/server";
 import { getDrillBank } from "./data";
@@ -28,6 +29,7 @@ import {
   offerHeadline,
   offerPriceWith,
   offerTermsWith,
+  offerTrial,
 } from "./offer";
 import { proPriceLineFor } from "./affiliate";
 import {
@@ -105,11 +107,14 @@ function sessionsFrom(answers: FreeAnswers): number {
 }
 
 export async function offerFor(viewer: Viewer, answers: FreeAnswers, stage: FreeStage): Promise<AppOffer> {
-  const [preview, link, aff] = await Promise.all([
+  const [preview, link, aff, trial] = await Promise.all([
     previewFor(answers),
     parentLinkFor(viewer.profile.id).catch(() => null),
     affiliateStatusFor(viewer.profile.id).catch(() => ({ affiliate: null, codeBox: false })),
+    proTrialEligible(viewer.profile.id).catch(() => false),
   ]);
+  // the 3 free days, when this account can still have them (pro.ts)
+  const free3 = trial ? offerTrial(aff.affiliate) : null;
   return {
     card: { name: cardName(viewer.profile.full_name), tier: OFFER_CARD_TIER },
     headline: offerHeadline(firstNameOf(viewer.profile.full_name), preview.areas),
@@ -120,10 +125,10 @@ export async function offerFor(viewer: Viewer, answers: FreeAnswers, stage: Free
     }),
     drillLocked: OFFER_DRILL_LOCKED,
     gets: [...OFFER_GETS],
-    price: offerPriceWith(aff.affiliate),
-    start: OFFER_START,
+    price: free3?.price ?? offerPriceWith(aff.affiliate),
+    start: free3?.start ?? OFFER_START,
     later: stage === "ready" ? OFFER_LATER : OFFER_LATER_FIRST,
-    terms: offerTermsWith(aff.affiliate),
+    terms: free3?.terms ?? offerTermsWith(aff.affiliate),
     // the player is not the one who pays: the same offer, sent to a parent
     ...(link ? { parent: { label: PARENT_SEND, text: parentShareText(link) } } : {}),
     ...(aff.affiliate ? { affiliate: aff.affiliate } : {}),
@@ -199,7 +204,10 @@ export async function freeWeekFor(
     // "Send to a parent" on the Train tab's lock (made once, then kept)
     parentLinkFor(viewer.profile.id).catch(() => null),
   ]);
-  const aff = await affiliateStatusFor(viewer.profile.id).catch(() => ({ affiliate: null, codeBox: false }));
+  const [aff, trial] = await Promise.all([
+    affiliateStatusFor(viewer.profile.id).catch(() => ({ affiliate: null, codeBox: false })),
+    proTrialEligible(viewer.profile.id).catch(() => false),
+  ]);
   const week = weekProgress(logs, target, today);
   const gym = tracksGym(tracker.grade);
   const me = {
@@ -238,6 +246,9 @@ export async function freeWeekFor(
       price: aff.affiliate ? proPriceLineFor(true) : PRO_PRICE_LINE,
       ...(aff.affiliate ? { affiliate: aff.affiliate } : {}),
       ...(aff.codeBox ? { codeBox: true } : {}),
+      // the 3 free days (Dec 12 2026): the Train tab's button and the line
+      // under it; builds before this read the price and say Join as before
+      ...(trial ? { trial: { button: TRIAL_BUTTON, line: trialLine(aff.affiliate ? proPriceLineFor(true) : PRO_PRICE_LINE) } } : {}),
       // the player is not the one who pays: the Train tab's lock has "Send
       // to a parent" too (the offer's own words and link)
       ...(parentLink ? { parent: { label: PARENT_SEND, text: parentShareText(parentLink) } } : {}),

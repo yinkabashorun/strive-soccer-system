@@ -258,9 +258,12 @@ describe("the quiz a member is asked, by membership (Dec 1 2026)", () => {
     expect(pro).toEqual(QUIZ_STEPS.map((x) => x.id).filter((id) => id !== "parent"));
     expect(memberQuizSteps("elite")).toBe(QUIZ_STEPS);
     expect(firstUnanswered(emptyAnswers(), memberQuizSteps("pro"))).toBe(0);
-    // the phone is sent the Pro quiz in full, never what was carried
+    // the phone is sent what is still owed of the Pro quiz: the answers
+    // given before the 3 free days are carried (Dec 12 2026), and with none
+    // the Pro quiz in full
     const { readFileSync } = await import("node:fs");
     const data = readFileSync(new URL("../lib/elite/app-data.ts", import.meta.url), "utf8");
-    expect(data).toContain('quizOwed: proQuiz ? memberQuizSteps("pro").map((s) => s.id)');
+    expect(data).toContain("owedMemberSteps(carried, memberQuizSteps(player?.tier))");
+    expect(data).toContain('memberQuizSteps("pro").map((s) => s.id)');
   });
 });

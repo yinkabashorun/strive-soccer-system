@@ -19,6 +19,10 @@ import { holdInvite } from "@/invite";
 // link can never carry anyone past sign-in, the agreement or a gate, never
 // lands on a screen with no way back, and never sends a request by itself.
 //
+// A club's COACH LINK (thestriveapp.com/team?org=CODE, 103) is kept the
+// same way and opens Start a team with the club code typed in, for the
+// same player and at the same moment an invite would open.
+//
 // Any other link is not ours to act on: the same two answers, and nothing
 // is kept. This function must not throw (the router would take the app
 // down with it).

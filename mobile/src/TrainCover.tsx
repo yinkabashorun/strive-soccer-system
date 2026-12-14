@@ -22,9 +22,10 @@ import { color } from "@/theme";
 // way a member sees it, each part under a lock. The week (a session card
 // and the week's sessions), the courses (the real shelf, locked, from the
 // server), the drill bank (the best-looking stills, no drill named). The
-// words are the one shared rule (lib/elite/upgrade-card.ts). Join opens the
-// card checkout in Safari at once; the quiz comes after paying, as for
-// every Strive Pro member. "Send to a parent" sits under it.
+// words are the one shared rule (lib/elite/upgrade-card.ts). Since Dec 12
+// 2026 the button is "Start my 3 days free" for an account that can still
+// have its trial: the quiz first (the server says when it is owed), then
+// the offer, then the card checkout in Safari. "Send to a parent" sits under it.
 //
 // Nothing pops up and nothing can be dismissed: the player opened this tab.
 const poster = (f: string) => `${MEDIA_BASE}/drills/posters/${f}.jpg`;
@@ -66,12 +67,13 @@ export function TrainCover() {
 
   // with an affiliate's code on the account the button says the price with
   // it, and the code box sits under it (lib/elite/affiliate.ts)
-  const joinLabel = up?.affiliate?.join ?? cover?.action ?? "Join Strive Pro";
+  // the 3 free days, when this account can still have them (Dec 12 2026)
+  const joinLabel = up?.trial?.button ?? up?.affiliate?.join ?? cover?.action ?? "Join Strive Pro";
   const join = (
     <View style={{ marginTop: 18 }}>
       <Button label={joinLabel} onPress={() => void pro.start()} busy={pro.busy} />
       <Body dim size={13} style={{ marginTop: 8, textAlign: "center" }}>
-        {pro.inSafari ? SAFARI_LINE : cover?.cancel}
+        {pro.inSafari ? SAFARI_LINE : (up?.trial?.line ?? cover?.cancel)}
       </Body>
       {pro.error ? (
         <Body size={13} style={{ marginTop: 6, textAlign: "center" }}>

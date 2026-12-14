@@ -78,10 +78,32 @@ export type AffiliateView = {
   on: string;
   // "Join for $26.10 a month"
   join: string;
+  // a verified club's member perk (no code is ever shown)
+  perk?: boolean;
 };
 
-export function affiliateView(a: { code: string; name: string }): AffiliateView {
+export function clubPerkLine(club: string): string {
+  return `${club} players get ${AFFILIATE_DISCOUNT_PERCENT}% off ${PRO_PRODUCT_NAME}.`;
+}
+
+// `club`: the code is a verified club's (103), so it is a MEMBER PERK
+// (Coach Yinka, Dec 7 2026: "they just think they get 10% off for being in
+// the organization"). A player and a parent never read "code", the code
+// itself, or anything about the club being paid: "$26.10 a month for
+// Loudoun FC players" / "Loudoun FC players get 10% off Strive Pro."
+export function affiliateView(a: { code: string; name: string }, club?: string | null): AffiliateView {
   const price = proPriceLineFor(true);
+  if (club) {
+    return {
+      code: "",
+      name: club,
+      regular: proPriceLineFor(false),
+      price: `${price} for ${club} players`,
+      on: clubPerkLine(club),
+      join: `Join for ${price}`,
+      perk: true,
+    };
+  }
   return {
     code: a.code,
     name: a.name,

@@ -29,6 +29,7 @@ import {
 import type { Proof } from "./training-clock";
 import type { PlanCard } from "./club-teams";
 import type { MatchupView } from "./club-matchups";
+import type { Relation } from "./discovery";
 
 // ---- Joining by code -------------------------------------------------------
 
@@ -90,6 +91,11 @@ export type ClubMemberRow = {
   place: number | null;
   time: string | null;
   today: boolean;
+  // the Add button beside a clubmate who is not a friend yet (Dec 9 2026,
+  // Coach Yinka: "everybodys profile should have a clear obvious button to
+  // send friend request. especially in your club"). Absent from a server
+  // before it, and for a coach looking: no button.
+  relation?: Relation;
 };
 
 // The friends board's own order (most training first, one place each),

@@ -487,6 +487,10 @@ const ROUTES = {
   freeClockFinish: () => import("@/app/api/app/free/clock/finish/route"),
   freeProps: () => import("@/app/api/app/free/props/route"),
   freeReport: () => import("@/app/api/app/free/report/route"),
+  // comments on posts (105)
+  freeComments: () => import("@/app/api/app/free/comments/route"),
+  freeComment: () => import("@/app/api/app/free/comments/[id]/route"),
+  freeCommentReport: () => import("@/app/api/app/free/comments/report/route"),
   freeBlock: () => import("@/app/api/app/free/block/route"),
   freeFriend: () => import("@/app/api/app/free/friend/route"),
   freeFriendAsk: () => import("@/app/api/app/free/friend/ask/route"),
@@ -571,6 +575,10 @@ const TABLE: { route: keyof typeof ROUTES; method: "GET" | "POST" | "DELETE"; ac
   { route: "freeClockFinish", method: "POST", access: "free_app" },
   { route: "freeProps", method: "POST", access: "free_app" },
   { route: "freeReport", method: "POST", access: "free_app" },
+  { route: "freeComments", method: "GET", access: "free_app" },
+  { route: "freeComments", method: "POST", access: "free_app" },
+  { route: "freeComment", method: "DELETE", access: "free_app" },
+  { route: "freeCommentReport", method: "POST", access: "free_app" },
   { route: "freeBlock", method: "POST", access: "free_app" },
   { route: "freeFriend", method: "POST", access: "free_app" },
   // adding a friend in person: by exact @username, and who an invite link is from
@@ -1167,7 +1175,12 @@ describe("the free app's bodies are checked first", () => {
     expect(ok.status).toBe(200);
     const set = s.calls.find((c) => c.fn === "setDiscoveryFor")!;
     expect((set.args[0] as { profile: { id: string } }).profile.id).toBe("u1");
-    expect(set.args[1]).toBe(false);
+    expect(set.args[1]).toEqual({ on: false, private: undefined });
+    // the Private account switch (104, Dec 10 2026)
+    s.calls.length = 0;
+    expect((await post(req("POST", { body: { private: true } }))).status).toBe(200);
+    expect(s.calls.find((c) => c.fn === "setDiscoveryFor")!.args[1]).toEqual({ on: undefined, private: true });
+    expect((await post(req("POST", { body: { private: "yes" } }))).status).toBe(400);
   });
 
   it("Add from search or a profile: the request is the caller's, and a refusal is a 400 with its line", async () => {
@@ -1228,7 +1241,12 @@ describe("the free app's bodies are checked first", () => {
     const res = await h(req("POST", { body: { profileId: "someone-else", price: 1 } }));
     expect(await res.json()).toEqual({ ok: true, url: "https://checkout.stripe.com/c/pay/cs_test_1" });
     expect((s.calls[0].args[0] as { profile: { id: string } }).profile.id).toBe("u1");
-    expect(s.calls[0].args).toHaveLength(2); // the viewer and the phone's user agent, nothing else
+    // the viewer, the phone's user agent, and whether this build opens the
+    // quiz before the 3 free days (Dec 12 2026); nothing else
+    expect(s.calls[0].args).toHaveLength(3);
+    expect(s.calls[0].args[2]).toEqual({ quizFirst: false });
+    await h(req("POST", { body: { quizFirst: true } }));
+    expect(s.calls[1].args[2]).toEqual({ quizFirst: true });
   });
 
   it("log, props, report, block and friend need well-formed ids and choices", async () => {
@@ -1391,16 +1409,21 @@ describe("the free app's bodies are checked first", () => {
     expect(input.goals).toEqual(["Make a higher team"]);
   });
 
-  it("STRIVE PRO answers the whole player quiz after paying, and no parent screen (Dec 1 2026)", async () => {
+  it("STRIVE PRO keeps the quiz it answered before the 3 free days, and has no parent screen (Dec 12 2026)", async () => {
     const h = await handler("onboarding", "POST");
     s.player = player({ tier: "pro", subscription_status: "active", onboarded_at: null });
+    // joined at the price with no answers: the whole quiz, from the first screen
+    s.carried = null;
+    const none = await h(req("POST", { body: { answers: {} } }));
+    expect(none.status).toBe(400);
+    expect((await none.json()).step).toBe(0);
+    expect(s.calls).toEqual([]);
+    // answered as a free account before the trial: nothing is owed, no parent
     const { cleanFreeAnswers, memberAnswersFrom } = await import("@/lib/elite/free-intake");
     s.carried = memberAnswersFrom(cleanFreeAnswers(ANSWERS), 15);
-    // answers from the free quiz are not taken: the quiz is asked in full
     const short = await h(req("POST", { body: { answers: {} } }));
-    expect(short.status).toBe(400);
-    expect((await short.json()).step).toBe(0);
-    expect(s.calls).toEqual([]);
+    expect(short.status).toBe(200);
+    expect(s.calls.map((c) => c.fn)).toEqual(["completeOnboarding"]);
   });
 });
 

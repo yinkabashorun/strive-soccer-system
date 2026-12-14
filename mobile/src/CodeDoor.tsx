@@ -52,7 +52,9 @@ export function CodeDoor({ onNoCode, noCodeLabel = DOOR_NO_CODE }: { onNoCode: (
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const held = useHeldInvite();
-  const [code, setCode] = useState(() => heldInvite()?.code ?? "");
+  // a coach link's club code is for Start a team, never typed at the door
+  const doorInvite = (i: ReturnType<typeof heldInvite>) => (i && i.kind !== "team" ? i : null);
+  const [code, setCode] = useState(() => doorInvite(heldInvite())?.code ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ line: string; skipped: boolean } | null>(null);
@@ -60,7 +62,8 @@ export function CodeDoor({ onNoCode, noCodeLabel = DOOR_NO_CODE }: { onNoCode: (
   // a link opened while this screen is up: its code is typed in, unless the
   // player has typed one of their own
   useEffect(() => {
-    if (held) setCode((typed) => (typed.trim() ? typed : held.code));
+    const own = doorInvite(held);
+    if (own) setCode((typed) => (typed.trim() ? typed : own.code));
   }, [held]);
 
   // going on with no code: an invite the app was keeping is not brought up again

@@ -9,6 +9,7 @@ import {
   checkinFeedbackNotice,
   clubPlanNotice,
   clubChampsNotice,
+  teamMessageNotice,
   CAPITALS_ALLOWED,
   coachAttendingNotice,
   coachMessageNotice,
@@ -21,11 +22,13 @@ import {
   newWeekNotice,
   noticeProblems,
   propsNotice,
+  commentNotice,
   pushTextProblems,
   reminderNotice,
   remindersPausedNotice,
   squadPassNotice,
   proMonthEndNotice,
+  trialEndNotice,
   squadClockNotice,
   squadStartNotice,
   welcomeNotice,
@@ -123,9 +126,11 @@ const EVERY_NOTICE: Record<string, Notice> = {
   "friend passed you, put in": friendPassedNotice({ first: "Kai", minutes: 45, nyDate: "2026-11-24", to: passedTo(2) }),
   "friend passed you, a long one": friendPassedNotice({ first: "Kai", minutes: 90, nyDate: "2026-11-24", to: passedTo(0) }),
   props: propsNotice({ first: "Kai", postId: POST }),
+  comment: commentNotice({ first: "Kai", postId: POST, body: "That first touch was clean" }),
   "squad pass earned": squadPassNotice({ number: 1, months: 1, need: 5 }),
   "squad pass earned, level 2": squadPassNotice({ number: 3, months: 2, need: 10 }),
   "free month ended": proMonthEndNotice({ number: 1 }),
+  "trial ends tomorrow": trialEndNotice({ subscriptionId: "sub_123", days: 3 }),
   "24 hours started": squadStartNotice({ first: "Diego", endsWords: "Saturday, Dec 5 at 4:32 PM ET", paying: false, roundStart: "2026-12-04T21:32:00.000Z", need: 5, months: 1 }),
   "24 hours started, level 2": squadStartNotice({ first: "Diego", endsWords: "Saturday, Dec 5 at 4:32 PM ET", paying: false, roundStart: "2026-12-04T21:32:00.000Z", need: 10, months: 2 }),
   "24 hours, three hours left": squadClockNotice({ clock: "3 hours left", got: 3, need: 5, months: 1, paying: false, roundStart: "2026-12-04T12:00:00.000Z", stage: "last" }),
@@ -135,6 +140,7 @@ const EVERY_NOTICE: Record<string, Notice> = {
   "club game on": clubPlanNotice({ planId: PLAN, club: "Sunday Pickup", clubId: CLUB, what: "Game against Renegados FC", when: "Sat, Nov 28 at 10:00 AM" }),
   "champs of the week": clubChampsNotice({ club: "Renegados FC", clubId: CLUB, other: "Sunday Pickup", gap: 12, weekMonday: "2026-11-23" }),
   "champs of the week, a long club name": clubChampsNotice({ club: "Gainesville High School Varsity Boys Soccer", clubId: CLUB, other: "Sunday Pickup", gap: 1, weekMonday: "2026-11-23" }),
+  "a team coach's pinned message": teamMessageNotice({ coachFirst: "Mike", teamId: CLUB, messageId: PLAN, preview: "Get 3 sessions in before Saturday. Weak foot every time." }),
 };
 
 const words = (n: Notice) => ({ title: n.title, body: n.body, path: n.path, key: n.key });
@@ -414,11 +420,14 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       friend_post: "push",
       friend_passed: "push",
       props: "push",
+      comment: "push",
       squad_pass: "push",
       pro_month_end: "push",
+      trial_end: "bell+push",
       squad_clock: "push",
       club_plan: "push",
       club_champs: "push",
+      team_message: "push",
     });
   });
 
@@ -443,11 +452,14 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       friend_post: "friends",
       friend_passed: "friends",
       props: "friends",
+      comment: "friends",
       squad_pass: "friends",
       pro_month_end: "week",
+      trial_end: "week",
       squad_clock: "friends",
       club_plan: "clubs",
       club_champs: "clubs",
+      team_message: "clubs",
     });
     for (const n of Object.values(EVERY_NOTICE)) expect(n.topic).toBe(KIND_TOPIC[n.kind as keyof typeof KIND_TOPIC]);
   });
@@ -479,7 +491,7 @@ describe("the rule: inform, never order, never sell, never shout", () => {
 
   it("a tap on any of them opens a page of our own", () => {
     for (const [name, n] of Object.entries(EVERY_NOTICE)) {
-      expect(n.path, name).toMatch(/^\/($|dashboard$|messages$|film$|you$|log$|log\/week$|log\/club\/[0-9a-f-]{36}$)/);
+      expect(n.path, name).toMatch(/^\/($|dashboard$|messages$|film$|you$|log$|log\/week$|account$|log\/club\/[0-9a-f-]{36}$)/);
     }
   });
 
@@ -675,6 +687,8 @@ describe("no notice is written anywhere but the one sender", () => {
       "lib/elite/coach-actions.ts",
       "lib/elite/film-room-actions.ts",
       "lib/elite/free-notices-server.ts",
+      "lib/elite/official-teams-server.ts",
+      "lib/elite/pro-trial-server.ts",
       "lib/elite/reminders-server.ts",
       "lib/elite/squad-pass-server.ts",
       "lib/elite/unlock.ts",

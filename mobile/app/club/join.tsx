@@ -72,7 +72,7 @@ export default function JoinClub() {
         Join a club
       </Head>
       <Body dim style={{ marginTop: 10 }}>
-        Type the club code your captain sent you, or paste the whole link. The captain lets you in.
+        Type the code your captain or coach sent you, or paste the whole link.
       </Body>
       <TextInput
         style={styles.input}

@@ -74,9 +74,9 @@ const viewer = (over: Partial<PhotoViewer> = {}): PhotoViewer => ({
 });
 
 describe("who sees a post", () => {
-  it("three choices, Friends and clubs first and the default; anything else is refused", () => {
+  it("three choices, Everyone first and the default; anything else is refused", () => {
     expect(AUDIENCES.map((a) => [a.id, a.label])).toEqual([
-      ["all", "Friends and clubs"],
+      ["all", "Everyone"],
       ["friends", "Friends only"],
       ["clubs", "Clubs only"],
     ]);
@@ -289,10 +289,10 @@ describe("the post is stored with who it is for", () => {
     expect(screen).toContain("await sendClock(kind, caption, less, audience)");
     expect(screen).toContain("await postTraining({ photo, session, caption, audience })");
     expect(screen.match(/setFeedTab\(landingTab\(audience\)\);/g)).toHaveLength(2);
-    // one row, a tap opens the iPhone's own sheet; shown to a player in a club
-    expect(screen.match(/<AudienceRow audience=\{audience\} onPick=\{setAudience\} \/>/g)).toHaveLength(2);
-    expect(screen).toContain("const inClub = (feed?.clubCount ?? 0) > 0;");
-    expect(screen).toContain("title: AUDIENCE_ROW,");
+    // every post is public (Dec 10 2026): no "Who sees it" choice
+    expect(screen).not.toContain("AudienceRow");
+    expect(screen).toContain('const AUDIENCE: Audience = "all";');
+    expect(screen.match(/const audience = AUDIENCE;/g)).toHaveLength(2);
   });
 });
 
@@ -345,7 +345,9 @@ describe("the Friends tab", () => {
   const friends = code("mobile/app/(free)/friends.tsx");
   it("two feeds at the top, remembered on the phone, and the search under them on Friends", () => {
     expect(friends).toContain("{f.clubCards !== undefined ? <FeedTabs tab={tab} onPick={setTab} /> : null}");
-    expect(friends).toContain('{!clubsFeed && f.friendCount > 0 ? <SearchBar onPress={() => router.push("/search")} /> : null}');
+    expect(friends).toContain('{!clubsFeed ? <SearchBar onPress={() => router.push("/search")} /> : null}');
+    // search shows for a player with no friends yet: it finds any player
+    expect(friends).not.toContain("f.friendCount > 0 ? <SearchBar");
     expect(friends).toContain("const shown = f ? (clubsFeed ? f.clubCards ?? [] : f.cards) : [];");
     const tab = code("mobile/src/feed-tab.ts");
     expect(tab).toContain('export const FEED_TAB_KEY = "strive.feed-tab";');

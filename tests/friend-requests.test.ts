@@ -39,6 +39,11 @@ describe("sending a request", () => {
   it("caps the requests one player can have waiting", () => {
     expect(send).toContain("FRIEND_REQUESTS_PENDING_MAX");
   });
+  it("leaves room to add players from search: 200 waiting, and the message says the number", () => {
+    const src = readFileSync("lib/elite/tracker-server.ts", "utf8");
+    expect(src).toMatch(/FRIEND_REQUESTS_PENDING_MAX = 200;/);
+    expect(FRIEND_REQUESTS_FULL_MESSAGE).toContain("200");
+  });
 });
 
 describe("answering", () => {

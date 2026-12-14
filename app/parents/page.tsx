@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DISCOVERY_ROW } from "@/lib/elite/discovery";
+import { DISCOVERY_ROW, PRIVATE_ROW } from "@/lib/elite/discovery";
 import { Wordmark } from "@/components/elite/Wordmark";
 import { SUPPORT_EMAIL, concernMailto } from "@/lib/elite/support";
 import { PRO_PRICE_LINE, PRO_PRODUCT_NAME } from "@/lib/elite/pro";
@@ -50,16 +50,20 @@ export default function ParentsPage() {
             <p className="mt-2">
               Other players in the app can find your player by name or @username and see a short card: first
               name, last initial, profile photo, playing level, clubs, and training time. With enough timed
-              training in a week, your player can show on the app&apos;s weekly board of top players. Your
-              player can turn this off in Settings with &quot;{DISCOVERY_ROW}&quot;; then only friends,
-              clubs and our coaches see your player at all.
+              training in a week, your player can show on the app&apos;s weekly board of top players. Every
+              training photo your player posts also shows on your player's profile to any player in the app; &quot;{PRIVATE_ROW}&quot; in Settings keeps every photo with friends and
+              clubs. Your player can turn the rest off in Settings with &quot;{DISCOVERY_ROW}&quot;; then only friends,
+              clubs and our coaches see your player at all. Anyone who can see a post can comment on it; a
+              comment can be reported, and your player can delete any comment on their own post.
             </p>
             {/* Dec 7 2026 (lib/elite/club-coaches.ts, 102). Not lawyer-read,
                 like the Privacy Policy. */}
             <p className="mt-2">
               When a club asks us, we can add that club&apos;s coaches in the app. They see the training time,
               sessions and last day trained of the players in that club, never their training photos or posts. The
-              club&apos;s page tells your player which coaches see it.
+              club&apos;s page tells your player which coaches see it. A coach who makes your player&apos;s team sees
+              the same, and can pin one message to the team each week. A player on a team of a club we have verified
+              gets 10% off Strive Pro.
             </p>
           </Section>
 
@@ -77,7 +81,10 @@ export default function ParentsPage() {
               <li>No comments. Friends can only give props on a post.</li>
               <li>The app never reads or shares your player&apos;s location.</li>
               <li>No ads.</li>
-              <li>The app never asks for your phone&apos;s contacts.</li>
+              <li>
+                The app asks for your phone&apos;s contacts only when your player taps Invite from my contacts. Nothing
+                from your contacts is sent to Strive.
+              </li>
               <li>The two photos of a timed training are taken in the app&apos;s camera, at the time.</li>
             </ul>
             <p className="mt-2">

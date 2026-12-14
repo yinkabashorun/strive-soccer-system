@@ -68,8 +68,9 @@ export default function TermsPage({
             </p>
             <p className="mt-3">
               Post photos of your own training only. The friends you added
-              see them, and so do our coaches. You can report a post or
-              block a player at any time. We have zero tolerance for
+              see them, and so do our coaches. Comments on a post follow the
+              same rules. You can report a post or a comment, or block a
+              player, at any time. We have zero tolerance for
               objectionable content and for abusive players: we look at
               every report within 24 hours, remove what breaks these terms,
               and close the account that posted it.

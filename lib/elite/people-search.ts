@@ -24,6 +24,10 @@ export const SEARCH_NONE = "No player by that name.";
 export const SEARCH_EMPTY = "Type a name or @username to find any player.";
 export const SEARCH_FRIENDS_TITLE = "Your friends";
 export const SEARCH_ALL_TITLE = "Players";
+// Before anything is typed (Dec 10 2026): the top of this week's public
+// board, minus you and your friends.
+export const SEARCH_SUGGESTED_TITLE = "Top players this week";
+export const SUGGESTED_MAX = 10;
 
 const fold = (s: string) =>
   s

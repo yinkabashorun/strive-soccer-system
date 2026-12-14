@@ -90,7 +90,7 @@ export default async function AccountPage() {
               <span className="block text-[15px] font-semibold text-bone">{proPrice}</span>
               <span className="mt-0.5 block text-sm text-white/60">
                 {proStatus?.ok
-                  ? manageLine({ state: proStatus.state, date: proStatus.date, price: proPrice })
+                  ? manageLine({ state: proStatus.state, date: proStatus.date, price: proPrice, trial: proStatus.trial })
                   : canCancelPro
                     ? "Your membership is on."
                     : "No membership running."}

@@ -14,6 +14,7 @@ import { cardFromFeed, openCard } from "./card-source";
 import { Avatar, MyAvatar, Star } from "./Avatar";
 import { PlayerLink } from "./ProfileParts";
 import { PropsList } from "./PropsList";
+import { CommentButton } from "./CommentButton";
 import { feel, sfx, tick } from "./feel";
 import { Shade } from "./Shade";
 import { sheet } from "./sheet";
@@ -295,8 +296,9 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
           then the faces of the friends who gave props and their names */}
       {card.mine ? (
         // your own post: the props your friends gave you, gold once there are any
+        <View style={styles.actions}>
         <Press
-          style={styles.actions}
+          style={styles.ownProps}
           disabled={!canList}
           onPress={() => setListOpen(true)}
           accessibilityRole={canList ? "button" : undefined}
@@ -317,6 +319,8 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
           </Label>
           {canList ? <Icon name="chevron" size={16} stroke={color.dim} /> : null}
         </Press>
+        <CommentButton postId={card.id} count={card.comments} />
+        </View>
       ) : (
         <View style={styles.actions}>
           <Animated.View style={popped}>
@@ -351,7 +355,10 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
                 {who}
               </Body>
             </Press>
-          ) : null}
+          ) : (
+            <View style={{ flex: 1 }} />
+          )}
+          <CommentButton postId={card.id} count={card.comments} />
         </View>
       )}
       {card.caption || card.together || card.clubLine ? (
@@ -502,6 +509,7 @@ const styles = StyleSheet.create({
   timeOnPhoto: { textShadowColor: "rgba(0,0,0,0.6)", textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 12 },
   // the film's props row under the photo
   actions: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 6, paddingTop: 12 },
+  ownProps: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44 },
   givers: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10 },
   giverFace: { marginLeft: -6, borderRadius: 13, borderWidth: 2, borderColor: color.black },
   veil: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: color.black },

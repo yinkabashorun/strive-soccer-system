@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
-import { SEARCH_ALL_TITLE, SEARCH_EMPTY, SEARCH_FRIENDS_TITLE, SEARCH_NONE, SEARCH_PLACEHOLDER, matchPeople, searchQuery } from "@shared/people-search";
+import { SEARCH_ALL_TITLE, SEARCH_EMPTY, SEARCH_FRIENDS_TITLE, SEARCH_NONE, SEARCH_PLACEHOLDER, SEARCH_SUGGESTED_TITLE, SUGGESTED_MAX, matchPeople, searchQuery } from "@shared/people-search";
+import { initialsOf } from "@shared/tracker";
+import { AddFriendPill } from "@/AddFriendPill";
 import { SEARCH_MIN_CHARS, relationLabel, type Relation } from "@shared/discovery";
 import { fmtDuration } from "@shared/time-trained";
 import { OFFLINE_MESSAGE } from "@/api/client";
-import { refreshFree, requestFriendById, useFriends, useSearch } from "@/api/free";
+import { refreshFree, requestFriendById, useFriends, usePublicBoard, useSearch } from "@/api/free";
 import { Avatar } from "@/Avatar";
 import { FormScreen } from "@/FormScreen";
 import { tick } from "@/feel";
@@ -195,7 +197,47 @@ export default function Search() {
           ))}
         </View>
       )}
+      {!typed ? <Suggested exclude={new Set(all.map((f) => f.id))} onOpen={open} onNote={setNote} /> : null}
     </FormScreen>
+  );
+}
+
+// SUGGESTED (Coach Yinka, Dec 10 2026: "it needs to be easier to search ...
+// feel more like Instagram and open"): before anything is typed, the players
+// at the top of this week's public board who are not you or your friends
+// yet, each one tap from their profile or a friend request.
+function Suggested({ exclude, onOpen, onNote }: { exclude: ReadonlySet<string>; onOpen: (id: string) => void; onNote: (line: string) => void }) {
+  const board = usePublicBoard();
+  const rows = (board.data?.board ?? []).filter((r) => !r.me && !exclude.has(r.id)).slice(0, SUGGESTED_MAX);
+  if (rows.length === 0) return null;
+  return (
+    <View style={{ marginTop: 22 }} accessibilityLabel={SEARCH_SUGGESTED_TITLE}>
+      <Label dim size={13} style={{ marginLeft: 6, marginBottom: 4 }}>
+        {SEARCH_SUGGESTED_TITLE}
+      </Label>
+      {rows.map((p, i) => (
+        <View key={p.id}>
+          {i > 0 ? <Hairline /> : null}
+          <View style={styles.row}>
+            <Press
+              onPress={() => onOpen(p.id)}
+              style={styles.who}
+              accessibilityRole="button"
+              accessibilityLabel={`${p.name}, ${p.time} this week. Open ${p.name}'s profile.`}
+            >
+              <Avatar uri={p.photo ?? null} initials={initialsOf(p.name)} size={44} />
+              <View style={{ flex: 1 }}>
+                <Label numberOfLines={1}>{p.name}</Label>
+                <Body dim size={13} numberOfLines={1}>
+                  {`${p.time} this week`}
+                </Body>
+              </View>
+            </Press>
+            <AddFriendPill id={p.id} first={p.name.split(" ")[0] ?? p.name} relation="add" onNote={onNote} />
+          </View>
+        </View>
+      ))}
+    </View>
   );
 }
 

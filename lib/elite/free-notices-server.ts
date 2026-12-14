@@ -8,7 +8,7 @@ import { createServiceClient } from "./supabase/server";
 import { notifyProfile } from "./notify";
 import { isPushConfigured } from "./push";
 import { isNativePushConfigured } from "./apns";
-import { clubChampsNotice, clubPlanNotice, friendPassedNotice, friendPostNotice, propsNotice } from "./notices";
+import { clubChampsNotice, clubPlanNotice, commentNotice, friendPassedNotice, friendPostNotice, propsNotice } from "./notices";
 import { everyRow } from "./supabase/every-row";
 import { champsDue, champsOf, lastMonday, matchupMonday, type MatchupRow } from "./club-matchups";
 import { claimOutcome, maySend } from "./announce";
@@ -261,6 +261,36 @@ export async function noticeProps(input: {
   const first = noticeName((await namesOf(admin, [input.giverId])).get(input.giverId) ?? "");
   const res = await notifyProfile(input.ownerId, propsNotice({ first, postId: input.postId }));
   return res.pushed > 0;
+}
+
+// Someone commented on a post: its owner hears about it, once per post per
+// New York day (later comments that day wait for the post itself). Filed in
+// the 078 ledger under "friend_post" with its own ref, like passedKey, since
+// that table's kind check holds two values. Never to the one who commented,
+// never at night (ready()), only with a device on file, and the Friends
+// switch turns it off (notify.ts). The commenter may see the post, so the
+// two are never across a block (commentTargetFor).
+export const COMMENT_REF_PREFIX = "comment:";
+export async function noticeComment(input: {
+  commenterId: string;
+  ownerId: string;
+  postId: string;
+  body: string;
+  today: string;
+}): Promise<boolean> {
+  if (input.commenterId === input.ownerId) return false;
+  try {
+    const admin = ready();
+    if (!admin) return false;
+    if ((await withDevices(admin, [input.ownerId])).size === 0) return false;
+    const key = { ny_date: input.today, ref: `${COMMENT_REF_PREFIX}${input.postId}` };
+    if (!maySend(await claim(admin, input.ownerId, "friend_post", key, input.today))) return false;
+    const first = noticeName((await namesOf(admin, [input.commenterId])).get(input.commenterId) ?? "");
+    const res = await notifyProfile(input.ownerId, commentNotice({ first, postId: input.postId, body: input.body }));
+    return res.pushed > 0;
+  } catch {
+    return false;
+  }
 }
 
 // A club's training session was planned, or a game between two clubs is

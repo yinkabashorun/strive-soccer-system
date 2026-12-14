@@ -45,6 +45,9 @@ export function nativeRouteFor(
   if (!full) return home;
   const path = full.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
 
+  // the account page: where Strive Pro is managed (the trial's reminder)
+  if (path === "/account" && who !== "free") return "/pro-manage";
+
   if (who === "member") {
     if (topic === "coach" || WEBSITE_ONLY.some((p) => under(path, p))) return NATIVE_INBOX;
     if (path === "/" || path === "/dashboard") return home;

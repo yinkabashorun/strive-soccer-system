@@ -210,6 +210,7 @@ export function PostGrid({ posts, first, mine, lead = false }: { posts: AppProfi
       <PhotoViewer
         photo={open}
         onClose={() => setOpen(null)}
+        comments={open ? { postId: open.post.id, count: open.post.comments } : undefined}
         // your own photo makes your training card (app/card.tsx); a friend's never does
         // your own post: delete it from here too, wherever it is shown
         onDelete={

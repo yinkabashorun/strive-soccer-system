@@ -147,7 +147,8 @@ describe("who may open a profile, and how much of it", () => {
   it("the server never reads a training photo or a post for the public card", () => {
     const server = code("lib/elite/tracker-server.ts");
     const prof = server.slice(server.indexOf("export async function profileFor("), server.indexOf("const GRID_FETCH"));
-    expect(prof).toContain("const discoverable = you || staff ? false : (await discoverableAmong(admin, [targetId])).ids.has(targetId);");
+    expect(prof).toContain("await Promise.all([discoverableAmong(admin, [targetId]), openPostsAmong(admin, [targetId])])");
+    expect(prof).toContain("const discoverable = Boolean(disc?.ids.has(targetId));");
     expect(prof).toContain('const card = view === "public";');
     expect(prof).toContain("week: card");
     expect(prof).toContain("propsPost: card ? null : propsPost,");

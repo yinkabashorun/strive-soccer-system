@@ -15,4 +15,6 @@ export const APP_SCHEME = "striveelite";
 // the file the iPhone reads from the site
 // (app/.well-known/apple-app-site-association); what the app does with a
 // link is lib/elite/friend-link.ts.
-export const APP_LINK_PATHS = ["/join", "/join/*"] as const;
+// Since Dec 8 2026 also a club's coach link, /team?org=CODE (103), which
+// opens Start a team with the club code typed in.
+export const APP_LINK_PATHS = ["/join", "/join/*", "/team"] as const;

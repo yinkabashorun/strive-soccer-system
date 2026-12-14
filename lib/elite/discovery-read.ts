@@ -50,3 +50,43 @@ export async function writeDiscoverable(admin: Admin, profileId: string, on: boo
   const { data, error } = await admin.from("elite_profiles").update({ discoverable: on }).eq("id", profileId).select("id");
   return !error && (data?.length ?? 0) > 0;
 }
+
+// ---- Private account (104, Dec 10 2026) ----------------------------------
+// elite_profiles.private_account. Off (the default): the player's Everyone
+// posts show on their profile to any player. On: friends and clubs only, the
+// rule before Dec 10. FAIL CLOSED: until 104 is applied, or on any failed
+// read, every account reads as private and nothing new is opened.
+
+export function missingPrivateColumn(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  return ["42703", "PGRST204"].includes(error.code ?? "") || /private_account/i.test(error.message ?? "");
+}
+
+// Of these accounts, the findable players whose posts are open.
+export async function openPostsAmong(admin: Admin, ids: readonly string[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  const unique = [...new Set(ids)];
+  for (let i = 0; i < unique.length; i += 200) {
+    const { data, error } = await admin
+      .from("elite_profiles")
+      .select("id")
+      .in("id", unique.slice(i, i + 200))
+      .eq("role", "player")
+      .eq("discoverable", true)
+      .eq("private_account", false);
+    if (error) return new Set();
+    for (const r of (data as { id: string }[] | null) ?? []) out.add(r.id);
+  }
+  return out;
+}
+
+export async function readPrivate(admin: Admin, profileId: string): Promise<{ available: boolean; on: boolean }> {
+  const { data, error } = await admin.from("elite_profiles").select("private_account").eq("id", profileId).maybeSingle();
+  if (error || !data) return { available: false, on: true };
+  return { available: true, on: (data as { private_account: boolean | null }).private_account !== false };
+}
+
+export async function writePrivate(admin: Admin, profileId: string, on: boolean): Promise<boolean> {
+  const { data, error } = await admin.from("elite_profiles").update({ private_account: on }).eq("id", profileId).select("id");
+  return !error && (data?.length ?? 0) > 0;
+}

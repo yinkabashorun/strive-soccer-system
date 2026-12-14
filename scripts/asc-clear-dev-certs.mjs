@@ -47,18 +47,29 @@ async function main() {
   const dir = process.env.RUNNER_TEMP;
   if (!keyId || !issuerId || !dir) throw new Error("ASC_KEY_ID, ASC_ISSUER_ID and RUNNER_TEMP are needed.");
   const p8 = readFileSync(path.join(dir, "keys", `AuthKey_${keyId}.p8`), "utf8");
-  const auth = { Authorization: `Bearer ${ascToken({ keyId, issuerId, p8 })}` };
+  // a fresh token for every request, so a slow answer from Apple never
+  // leaves a later request holding an old one
+  const auth = () => ({ Authorization: `Bearer ${ascToken({ keyId, issuerId, p8 })}` });
   const api = "https://api.appstoreconnect.apple.com/v1/certificates";
 
-  const res = await fetch(`${api}?filter[certificateType]=${DEV_TYPES.join(",")}&limit=200`, { headers: auth });
+  const res = await fetch(`${api}?filter[certificateType]=${DEV_TYPES.join(",")}&limit=200`, { headers: auth() });
   if (!res.ok) throw new Error(`Listing certificates failed: ${res.status} ${await res.text()}`);
   const ids = devCertsToRevoke((await res.json()).data);
   console.log(`Development certificates on the team: ${ids.length}. Clearing them so this run can make its own.`);
+  // A revoke Apple turns down is tried once more, then left: the archive
+  // goes ahead, and only fails if Apple's certificate limit really is full
+  // (Dec 14 2026: one DELETE hung a minute and came back 401, which stopped
+  // build 28 before it ever reached the archive).
+  let left = 0;
   for (const id of ids) {
-    const del = await fetch(`${api}/${id}`, { method: "DELETE", headers: auth });
-    if (!del.ok && del.status !== 404) throw new Error(`Revoking ${id} failed: ${del.status} ${await del.text()}`);
+    let del = await fetch(`${api}/${id}`, { method: "DELETE", headers: auth() });
+    if (!del.ok && del.status !== 404) del = await fetch(`${api}/${id}`, { method: "DELETE", headers: auth() });
+    if (!del.ok && del.status !== 404) {
+      left += 1;
+      console.warn(`Could not revoke ${id} (${del.status}). Going on to the archive.`);
+    }
   }
-  console.log("Done.");
+  console.log(left ? `Done, ${left} left in place.` : "Done.");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

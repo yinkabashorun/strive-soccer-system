@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { leaderboardPicture } from "@/lib/elite/leaderboard-picture";
+import { leaderboardPicture, playerSlide } from "@/lib/elite/leaderboard-picture";
 import { leaderboardPostData } from "@/lib/elite/leaderboard-post-server";
 import { postWeek, timeLabel } from "@/lib/elite/leaderboard-post";
 import { nyToday } from "@/lib/elite/time";
@@ -14,6 +14,9 @@ export const dynamic = "force-dynamic";
 // Instagram" (106) and nobody else.
 //   ?week=current       this week so far (default: last full week)
 //   ?week=YYYY-MM-DD    the week that day is in
+//   ?slide=1 to 5       one player's own slide (Coach Yinka, Dec 14 2026:
+//                       "each player needs their own slide"); no slide: the
+//                       cover with all of them
 //   ?format=json        the top 10 by time, with who is featured: who to ask
 function keyMatches(given: string | null): boolean {
   const want = process.env.LEADERBOARD_POST_KEY ?? "";
@@ -38,5 +41,10 @@ export async function GET(req: Request) {
     );
   }
   if (data.rows.length === 0) return Response.json({ error: "Nobody on the top of the board has turned on Feature me on Strive's Instagram yet." }, { status: 404, headers: { "Cache-Control": "no-store" } });
+  const slide = url.searchParams.get("slide");
+  if (slide) {
+    const row = /^[1-9]$/.test(slide) ? data.rows[Number(slide) - 1] : undefined;
+    return row ? playerSlide(row, week, data.rows.length) : notFound();
+  }
   return leaderboardPicture(data.rows, week);
 }

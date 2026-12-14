@@ -75,7 +75,7 @@ describe("the hidden graphic link", () => {
 
   it("is a 404 for everyone without the right key, and with no key set", async () => {
     vi.doMock("@/lib/elite/leaderboard-post-server", () => ({ leaderboardPostData: vi.fn(async () => ({ rows: [], check: [] })) }));
-    vi.doMock("@/lib/elite/leaderboard-picture", () => ({ leaderboardPicture: vi.fn() }));
+    vi.doMock("@/lib/elite/leaderboard-picture", () => ({ leaderboardPicture: vi.fn(), playerSlide: vi.fn() }));
     const { GET } = await import("@/app/api/og/leaderboard/route");
     delete process.env.LEADERBOARD_POST_KEY;
     expect((await GET(new Request("https://x/api/og/leaderboard?key=anything"))).status).toBe(404);
@@ -85,6 +85,20 @@ describe("the hidden graphic link", () => {
     const ok = await GET(new Request("https://x/api/og/leaderboard?key=a-long-enough-secret-key&format=json"));
     expect(ok.status).toBe(200);
     expect(ok.headers.get("Cache-Control")).toBe("no-store");
+    delete process.env.LEADERBOARD_POST_KEY;
+  });
+
+  it("gives each featured player their own slide, and nothing past the last one", async () => {
+    const row = { rank: 1, id: "a", name: "Lane L.", username: "lane", minutes: 448, featured: true, photo: null };
+    const playerSlide = vi.fn(async () => new Response("png"));
+    vi.doMock("@/lib/elite/leaderboard-post-server", () => ({ leaderboardPostData: vi.fn(async () => ({ rows: [row], check: [] })) }));
+    vi.doMock("@/lib/elite/leaderboard-picture", () => ({ leaderboardPicture: vi.fn(), playerSlide }));
+    const { GET } = await import("@/app/api/og/leaderboard/route");
+    process.env.LEADERBOARD_POST_KEY = "a-long-enough-secret-key";
+    expect((await GET(new Request("https://x/api/og/leaderboard?key=a-long-enough-secret-key&slide=1"))).status).toBe(200);
+    expect(playerSlide).toHaveBeenCalledWith(row, expect.any(Object), 1);
+    expect((await GET(new Request("https://x/api/og/leaderboard?key=a-long-enough-secret-key&slide=2"))).status).toBe(404);
+    expect((await GET(new Request("https://x/api/og/leaderboard?key=a-long-enough-secret-key&slide=x"))).status).toBe(404);
     delete process.env.LEADERBOARD_POST_KEY;
   });
 

@@ -34,6 +34,68 @@ function Rank({ n, size }: { n: number; size: number }) {
   );
 }
 
+const FONTS = (oswald: Buffer, inter: Buffer) => [
+  { name: "Oswald", data: oswald, weight: 700 as const, style: "normal" as const },
+  { name: "Inter", data: inter, weight: 600 as const, style: "normal" as const },
+];
+const asPng = (img: ImageResponse) =>
+  new Response(img.body, { status: 200, headers: { "Content-Type": "image/png", "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } });
+
+// ONE PLAYER'S SLIDE (Coach Yinka, Dec 14 2026: "each player needs their
+// own slide"): the player's own profile photo filling the frame, the place
+// big in gold, the name, @username and the week's training time over a
+// dark fall at the bottom.
+export async function playerSlide(row: PostRow, week: { monday: string; sunday: string }, total: number): Promise<Response> {
+  const [{ oswald, inter, icon }, photo] = await Promise.all([loadFonts(), loadLogo(row.photo)]);
+  const fall = Array.from({ length: 72 }, (_, i) => i);
+  const img = new ImageResponse(
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#000", color: BONE, position: "relative" }}>
+        {photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photo} width={1080} height={1350} alt="" style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1350, objectFit: "cover" }} />
+        ) : (
+          <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1350, display: "flex", alignItems: "center", justifyContent: "center", background: "#141414", fontFamily: "Oswald", fontSize: 320, color: "rgba(242,239,232,0.25)" }}>
+            {row.name.split(/\s+/).map((w) => w[0] ?? "").join("").slice(0, 2).toUpperCase()}
+          </div>
+        )}
+        {/* a dark fall at the top for the eyebrow and at the bottom for the
+            words: thin strips, since the renderer draws a gradient over an
+            image unreliably */}
+        {Array.from({ length: 20 }, (_, i) => (
+          <div key={`t${i}`} style={{ position: "absolute", left: 0, top: i * 10, width: 1080, height: 10, display: "flex", backgroundColor: `rgba(0,0,0,${(0.7 * Math.pow(1 - i / 20, 1.4)).toFixed(3)})` }} />
+        ))}
+        {fall.map((i) => (
+          <div key={`b${i}`} style={{ position: "absolute", left: 0, top: 560 + i * 11, width: 1080, height: 11, display: "flex", backgroundColor: `rgba(0,0,0,${(0.95 * Math.min(1, Math.pow(i / 46, 0.9))).toFixed(3)})` }} />
+        ))}
+                <div style={{ position: "absolute", left: 56, top: 52, right: 56, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ display: "flex", fontFamily: "Inter", fontSize: 24, letterSpacing: 6, color: GOLD }}>{`TOP ${total} OF THE WEEK · ${weekLabel(week).toUpperCase()}`}</div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={icon} width={84} height={84} alt="" style={{ borderRadius: 42, border: "2px solid rgba(242,239,232,0.85)" }} />
+        </div>
+        <div style={{ position: "absolute", left: 56, right: 56, bottom: 56, display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", alignItems: "flex-end" }}>
+            <div style={{ display: "flex", fontFamily: "Oswald", fontSize: 230, lineHeight: 0.95, color: GOLD }}>{`#${row.rank}`}</div>
+          </div>
+          <div style={{ display: "flex", fontFamily: "Oswald", fontSize: row.name.length > 12 ? 96 : 120, lineHeight: 1.1, marginTop: 10 }}>{row.name.toUpperCase()}</div>
+          {row.username ? <div style={{ display: "flex", fontFamily: "Inter", fontSize: 34, color: "rgba(242,239,232,0.8)", marginTop: 4 }}>{`@${row.username}`}</div> : null}
+          <div style={{ display: "flex", alignItems: "baseline", marginTop: 22 }}>
+            <div style={{ display: "flex", fontFamily: "Oswald", fontSize: 110, lineHeight: 1.05, color: GOLD }}>{timeLabel(row.minutes)}</div>
+            <div style={{ display: "flex", fontFamily: "Inter", fontSize: 30, color: "rgba(242,239,232,0.75)", marginLeft: 22 }}>of timed training</div>
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 26, fontFamily: "Inter", fontSize: 24 }}>
+            <div style={{ display: "flex", color: "rgba(242,239,232,0.7)" }}>Train. Post it. Make the board.</div>
+            <div style={{ display: "flex", color: GOLD }}>Strive Soccer on the App Store</div>
+          </div>
+        </div>
+      </div>
+    ),
+    { width: 1080, height: 1350, fonts: FONTS(oswald, inter) }
+  );
+  return asPng(img);
+}
+
+// THE COVER: all of them on one slide, the first slide of the carousel.
 export async function leaderboardPicture(rows: readonly PostRow[], week: { monday: string; sunday: string }): Promise<Response> {
   const [{ oswald, inter, icon }, ...photos] = await Promise.all([loadFonts(), ...rows.map((r) => loadLogo(r.photo))]);
   const first = rows[0];

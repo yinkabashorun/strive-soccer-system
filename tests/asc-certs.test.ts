@@ -49,4 +49,10 @@ describe("clearing old development certificates before a TestFlight build", () =
     expect(src).not.toMatch(/console\.log\([^)]*(p8|token|auth)/i);
     expect(src).not.toMatch(/DISTRIBUTION/);
   });
+
+  it("a revoke Apple refuses is a warning, never a failed build", () => {
+    const src = readFileSync(path.join(root, "scripts/asc-clear-dev-certs.mjs"), "utf8");
+    expect(src).not.toMatch(/throw new Error\(`Revoking/);
+    expect(src).toMatch(/::warning::Could not revoke/);
+  });
 });

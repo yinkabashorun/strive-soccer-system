@@ -54,11 +54,21 @@ async function main() {
   if (!res.ok) throw new Error(`Listing certificates failed: ${res.status} ${await res.text()}`);
   const ids = devCertsToRevoke((await res.json()).data);
   console.log(`Development certificates on the team: ${ids.length}. Clearing them so this run can make its own.`);
+  // A revoke Apple refuses (build 28, Dec 14 2026: one DELETE answered 401 after
+  // a minute while the list call worked) must not stop the build: the clearing
+  // only matters when the team is near Apple's certificate limit. A fresh token
+  // per request, and a refused revoke is a warning, never a failed run.
+  let left = 0;
   for (const id of ids) {
-    const del = await fetch(`${api}/${id}`, { method: "DELETE", headers: auth });
-    if (!del.ok && del.status !== 404) throw new Error(`Revoking ${id} failed: ${del.status} ${await del.text()}`);
+    try {
+      const fresh = { Authorization: `Bearer ${ascToken({ keyId, issuerId, p8 })}` };
+      const del = await fetch(`${api}/${id}`, { method: "DELETE", headers: fresh });
+      if (!del.ok && del.status !== 404) { left++; console.warn(`::warning::Could not revoke ${id}: ${del.status}. The build goes on.`); }
+    } catch (e) {
+      left++; console.warn(`::warning::Could not revoke ${id}: ${e instanceof Error ? e.message : e}. The build goes on.`);
+    }
   }
-  console.log("Done.");
+  console.log(left ? `Done. ${left} left in place.` : "Done.");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

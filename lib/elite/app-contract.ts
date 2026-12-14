@@ -518,7 +518,7 @@ export type AppPublicBoard = { available: boolean; board: BoardRow[]; hidden: bo
 // The switch in Settings. available false: not shown.
 // privateAvailable / private (104, Dec 10 2026): the "Private account"
 // switch; absent from a server before it.
-export type AppDiscovery = { available: boolean; on: boolean; privateAvailable?: boolean; private?: boolean };
+export type AppDiscovery = { available: boolean; on: boolean; privateAvailable?: boolean; private?: boolean; featureAvailable?: boolean; feature?: boolean };
 
 export type AppFriendRequestAnswer = { ok: true; relation: Relation; line: string } | { ok: false; error: string };
 export type AppInvitedAnswer = { ok: true; line: string } | { ok: false; error: string };

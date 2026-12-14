@@ -90,3 +90,19 @@ export async function writePrivate(admin: Admin, profileId: string, on: boolean)
   const { data, error } = await admin.from("elite_profiles").update({ private_account: on }).eq("id", profileId).select("id");
   return !error && (data?.length ?? 0) > 0;
 }
+
+// ---- Feature me on Strive's Instagram (106, Dec 14 2026) -----------------
+// elite_profiles.feature_instagram. Off for everyone until the player turns
+// it on. FAIL CLOSED: until 106 is applied, or on any failed read, nobody is
+// featured and the switch is not offered.
+
+export async function readFeature(admin: Admin, profileId: string): Promise<{ available: boolean; on: boolean }> {
+  const { data, error } = await admin.from("elite_profiles").select("feature_instagram").eq("id", profileId).maybeSingle();
+  if (error || !data) return { available: false, on: false };
+  return { available: true, on: (data as { feature_instagram: boolean | null }).feature_instagram === true };
+}
+
+export async function writeFeature(admin: Admin, profileId: string, on: boolean): Promise<boolean> {
+  const { data, error } = await admin.from("elite_profiles").update({ feature_instagram: on }).eq("id", profileId).select("id");
+  return !error && (data?.length ?? 0) > 0;
+}

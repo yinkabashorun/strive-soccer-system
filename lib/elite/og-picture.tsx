@@ -10,7 +10,7 @@ import { ImageResponse } from "next/og";
 
 const FONT_DIR = join(process.cwd(), "lib", "elite", "fonts");
 let fonts: Promise<{ oswald: Buffer; inter: Buffer; icon: string }> | null = null;
-function loadFonts() {
+export function loadFonts() {
   fonts ??= Promise.all([
     readFile(join(FONT_DIR, "Oswald-Bold.ttf")),
     readFile(join(FONT_DIR, "Inter-SemiBold.ttf")),
@@ -41,7 +41,8 @@ const BONE = "#F2EFE8";
 // colours. Never a player's photo.
 export type OgClubBadge = { logo: string | null; letters: string; from: string; to: string; ink: string };
 
-async function loadLogo(url: string | null): Promise<string | null> {
+export async function loadLogo(url: string | null): Promise<string | null> {
+  if (url && /^data:image\/(jpeg|png|webp);base64,/.test(url)) return url;
   if (!url || !/^https:\/\//.test(url)) return null;
   try {
     const res = await fetch(url, { cache: "no-store" });

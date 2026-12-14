@@ -834,6 +834,8 @@ function fixturePublicBoard(): import("@shared/app-contract").AppPublicBoard {
   return { available: true, board: publicBoard(entries, "me", []), hidden: false };
 }
 let discoverable = true;
+// "Feature me on Strive's Instagram" (106): off until turned on
+let featured = false;
 const MY_WEEK_MINUTES = 120;
 const POST_MINUTES = 45;
 const TARGET = 240;
@@ -1299,8 +1301,10 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
   if (at.startsWith("search?")) return fixtureSearch(new URLSearchParams(at.slice("search?".length)).get("q") ?? "");
   if (at === "board") return fixturePublicBoard();
   if (at === "discovery") {
-    if (method === "POST") discoverable = (body as { on?: boolean } | undefined)?.on === true;
-    return { available: true, on: discoverable };
+    const change = (body ?? {}) as { on?: boolean; feature?: boolean };
+    if (method === "POST" && typeof change.on === "boolean") discoverable = change.on;
+    if (method === "POST" && typeof change.feature === "boolean") featured = change.feature;
+    return { available: true, on: discoverable, featureAvailable: true, feature: featured };
   }
   if (at === "friend/request") {
     const id = (body as { id?: string } | undefined)?.id ?? "";

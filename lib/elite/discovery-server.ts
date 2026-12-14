@@ -22,7 +22,7 @@ import {
   FRIEND_REQUESTS_PENDING_MAX,
 } from "./tracker-server";
 import { TYPED } from "./training-clock";
-import { discoverableAmong, readDiscoverable, readPrivate, writeDiscoverable, writePrivate } from "./discovery-read";
+import { discoverableAmong, readDiscoverable, readFeature, readPrivate, writeDiscoverable, writeFeature, writePrivate } from "./discovery-read";
 import {
   PUBLIC_BOARD_CACHE_MS,
   hiddenFromBoard,
@@ -204,13 +204,18 @@ export async function publicBoardFor(viewer: Viewer, today: string): Promise<App
 export async function discoveryFor(viewer: Viewer): Promise<AppDiscovery> {
   const admin = createServiceClient();
   if (!admin) return { available: false, on: false };
-  const [disc, priv] = await Promise.all([readDiscoverable(admin, viewer.profile.id), readPrivate(admin, viewer.profile.id)]);
-  return { ...disc, privateAvailable: priv.available, private: priv.on };
+  const [disc, priv, feature] = await Promise.all([
+    readDiscoverable(admin, viewer.profile.id),
+    readPrivate(admin, viewer.profile.id),
+    readFeature(admin, viewer.profile.id),
+  ]);
+  return { ...disc, privateAvailable: priv.available, private: priv.on, featureAvailable: feature.available, feature: feature.on };
 }
 
-// Either switch: { on } for search and the board, { private } for a
-// private account. Answers both switches as they stand after.
-export async function setDiscoveryFor(viewer: Viewer, change: { on?: boolean; private?: boolean }): Promise<AppDiscovery | null> {
+// Any switch: { on } for search and the board, { private } for a private
+// account, { feature } for the weekly top-5 post on Strive's Instagram.
+// Answers every switch as it stands after.
+export async function setDiscoveryFor(viewer: Viewer, change: { on?: boolean; private?: boolean; feature?: boolean }): Promise<AppDiscovery | null> {
   const admin = createServiceClient();
   if (!admin) return null;
   const me = viewer.profile.id;
@@ -225,6 +230,11 @@ export async function setDiscoveryFor(viewer: Viewer, change: { on?: boolean; pr
     const before = await readPrivate(admin, me);
     if (!before.available) return null;
     if (!(await writePrivate(admin, me, change.private))) return null;
+  }
+  if (typeof change.feature === "boolean") {
+    const before = await readFeature(admin, me);
+    if (!before.available) return null;
+    if (!(await writeFeature(admin, me, change.feature))) return null;
   }
   return discoveryFor(viewer);
 }

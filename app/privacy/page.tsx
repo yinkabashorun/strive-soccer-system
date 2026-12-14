@@ -7,7 +7,7 @@ import { SHEET_PARAM, shownInSheet } from "@/lib/elite/app-links";
 
 export const metadata = { title: "Privacy Policy · Strive Soccer" };
 
-const UPDATED = "December 10, 2026";
+const UPDATED = "December 14, 2026";
 const CONTACT_EMAIL = SUPPORT_EMAIL;
 
 export default function PrivacyPage({
@@ -108,6 +108,16 @@ export default function PrivacyPage({
                 photos. A comment you write on a post is seen by everyone who
                 can see that post and by our coaches; it can be reported, and
                 you or the post&apos;s owner can delete it.
+              </li>
+              <li>
+                <strong className="text-bone">The weekly top 5 on Instagram:</strong>{" "}
+                only if you turn on &ldquo;Feature me on Strive&apos;s
+                Instagram&rdquo; in Settings, and you make the week&apos;s
+                top 5 by timed training, Strive may post your profile photo,
+                first name and last initial, @username and training time on
+                its public Instagram. It is off until you turn it on, and you
+                can turn it off at any time. Under 18? Ask a parent before you
+                turn it on.
               </li>
               <li>
                 <strong className="text-bone">Clubs, sessions and games:</strong>{" "}

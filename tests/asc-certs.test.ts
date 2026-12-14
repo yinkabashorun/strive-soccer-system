@@ -50,3 +50,13 @@ describe("clearing old development certificates before a TestFlight build", () =
     expect(src).not.toMatch(/DISTRIBUTION/);
   });
 });
+
+describe("a revoke Apple turns down", () => {
+  it("is tried once more with a fresh token, then warned about, never fatal", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("scripts/asc-clear-dev-certs.mjs", "utf8");
+    expect(src).not.toMatch(/throw new Error\(`Revoking/);
+    expect(src).toMatch(/Going on to the archive/);
+    expect(src).toMatch(/headers: auth\(\)/);
+  });
+});

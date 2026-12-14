@@ -102,6 +102,8 @@ describe("the hidden graphic link", () => {
     const b64 = await GET(new Request("https://x/api/og/leaderboard?key=a-long-enough-secret-key&slide=1&format=base64"));
     expect(await b64.text()).toBe(Buffer.from("png").toString("base64"));
     expect(b64.headers.get("Cache-Control")).toBe("no-store");
+    // A player with no profile photo has no photo to hand back.
+    expect((await GET(new Request("https://x/api/og/leaderboard?key=a-long-enough-secret-key&slide=1&format=photo"))).status).toBe(404);
     delete process.env.LEADERBOARD_POST_KEY;
   });
 

@@ -11,6 +11,10 @@ import type { PostRow } from "./leaderboard-post-server";
 
 const GOLD = "#c8a858";
 const BONE = "#F2EFE8";
+// the place and the time on a player's slide, brighter and lit so they pop
+// over any photo (Coach Yinka, Dec 14 2026: "can their numbers pop more?")
+const GOLD_BRIGHT = "#F4D27A";
+const NUMBER_GLOW = "0 6px 28px rgba(0,0,0,0.95), 0 0 42px rgba(244,210,122,0.45)";
 const GOLD_METAL = "linear-gradient(135deg, #f0dca0, #c8a858 55%, #8c6d2c)";
 
 function Photo({ src, size, name }: { src: string | null; size: number; name: string }) {
@@ -75,7 +79,7 @@ export async function playerSlide(row: PostRow, week: { monday: string; sunday: 
         </div>
         <div style={{ position: "absolute", left: 56, right: 56, bottom: 56, display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", alignItems: "flex-end" }}>
-            <div style={{ display: "flex", fontFamily: "Oswald", fontSize: 230, lineHeight: 0.95, color: GOLD }}>{`#${row.rank}`}</div>
+            <div style={{ display: "flex", fontFamily: "Oswald", fontSize: 260, lineHeight: 0.95, color: GOLD_BRIGHT, textShadow: NUMBER_GLOW }}>{`#${row.rank}`}</div>
           </div>
           <div style={{ display: "flex", fontFamily: "Oswald", fontSize: row.name.length > 12 ? 96 : 120, lineHeight: 1.1, marginTop: 10 }}>{row.name.toUpperCase()}</div>
           {row.username ? <div style={{ display: "flex", fontFamily: "Inter", fontSize: 34, color: "rgba(242,239,232,0.8)", marginTop: 4 }}>{`@${row.username}`}</div> : null}
@@ -83,7 +87,7 @@ export async function playerSlide(row: PostRow, week: { monday: string; sunday: 
               does not line two sizes up on one baseline evenly (Coach Yinka,
               Dec 14 2026: "isn't even") */}
           <div style={{ display: "flex", flexDirection: "column", marginTop: 22 }}>
-            <div style={{ display: "flex", fontFamily: "Oswald", fontSize: 110, lineHeight: 1.05, color: GOLD }}>{timeLabel(row.minutes)}</div>
+            <div style={{ display: "flex", fontFamily: "Oswald", fontSize: 140, lineHeight: 1.02, color: GOLD_BRIGHT, textShadow: NUMBER_GLOW }}>{timeLabel(row.minutes)}</div>
             <div style={{ display: "flex", fontFamily: "Inter", fontSize: 26, letterSpacing: 5, color: "rgba(242,239,232,0.75)", marginTop: 4 }}>OF TIMED TRAINING</div>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: 26, fontFamily: "Inter", fontSize: 24 }}>

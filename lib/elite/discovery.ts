@@ -38,6 +38,10 @@ export const DISCOVERY_DETAIL = "Any player can find you by name or @username, s
 // share with Everyone go to your friends and clubs only.
 export const PRIVATE_ROW = "Private account";
 export const PRIVATE_DETAIL = "Only your friends and clubs see your posts.";
+// "Feature me on Strive's Instagram" (106, Dec 14 2026): the weekly top-5
+// post (lib/elite/leaderboard-post.ts). Off until the player turns it on.
+export const FEATURE_ROW = "Feature me on Strive's Instagram";
+export const FEATURE_DETAIL = "If you make the weekly top 5, Strive can post your profile photo, name, @username and training time on Instagram. Under 18? Ask a parent first.";
 export const DISCOVERY_SAVE_ERROR = "That could not be saved. Try again in a minute.";
 
 export const BOARD_TABS = [

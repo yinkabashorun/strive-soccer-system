@@ -79,9 +79,12 @@ export async function playerSlide(row: PostRow, week: { monday: string; sunday: 
           </div>
           <div style={{ display: "flex", fontFamily: "Oswald", fontSize: row.name.length > 12 ? 96 : 120, lineHeight: 1.1, marginTop: 10 }}>{row.name.toUpperCase()}</div>
           {row.username ? <div style={{ display: "flex", fontFamily: "Inter", fontSize: 34, color: "rgba(242,239,232,0.8)", marginTop: 4 }}>{`@${row.username}`}</div> : null}
-          <div style={{ display: "flex", alignItems: "baseline", marginTop: 22 }}>
+          {/* the time, then its label on its own line under it: the renderer
+              does not line two sizes up on one baseline evenly (Coach Yinka,
+              Dec 14 2026: "isn't even") */}
+          <div style={{ display: "flex", flexDirection: "column", marginTop: 22 }}>
             <div style={{ display: "flex", fontFamily: "Oswald", fontSize: 110, lineHeight: 1.05, color: GOLD }}>{timeLabel(row.minutes)}</div>
-            <div style={{ display: "flex", fontFamily: "Inter", fontSize: 30, color: "rgba(242,239,232,0.75)", marginLeft: 22 }}>of timed training</div>
+            <div style={{ display: "flex", fontFamily: "Inter", fontSize: 26, letterSpacing: 5, color: "rgba(242,239,232,0.75)", marginTop: 4 }}>OF TIMED TRAINING</div>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: 26, fontFamily: "Inter", fontSize: 24 }}>
             <div style={{ display: "flex", color: "rgba(242,239,232,0.7)" }}>Train. Post it. Make the board.</div>

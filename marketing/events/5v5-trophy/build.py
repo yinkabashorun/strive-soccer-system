@@ -58,17 +58,17 @@ def corner(x, y, sx, sy):
 
 svg = f'''<svg class="art" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">{GOLD_DEFS}
 <rect x="0" y="0" width="{W}" height="{H}" fill="#0b0b0b"/>
-<ellipse cx="384" cy="600" rx="380" ry="420" fill="url(#glow)"/>
+<ellipse cx="384" cy="640" rx="380" ry="420" fill="url(#glow)"/>
 <rect x="34" y="34" width="{W-68}" height="{H-68}" fill="none" stroke="url(#gold)" stroke-width="7"/>
 <rect x="52" y="52" width="{W-104}" height="{H-104}" fill="none" stroke="#c8a858" stroke-opacity=".55" stroke-width="1.5"/>
 {corner(66,66,1,1)}{corner(W-66,66,-1,1)}{corner(66,H-66,1,-1)}{corner(W-66,H-66,-1,-1)}
-<rect x="164" y="402" width="440" height="2" fill="url(#goldh)"/>
-{laurel(384, 1004, -1)}
-{laurel(384, 1004, 1)}
-{ball(384, 1004, 76)}
-<rect x="164" y="1168" width="440" height="2" fill="url(#goldh)"/>
-<text x="384" y="714" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="270" letter-spacing="4" fill="url(#goldt)">5V5</text>
-<text x="384" y="1237" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="54" letter-spacing="3" fill="#fff">WE RUN THE <tspan fill="url(#goldt)">DMV</tspan>.</text>
+<rect x="164" y="216" width="440" height="2" fill="url(#goldh)"/>
+{laurel(384, 940, -1)}
+{laurel(384, 940, 1)}
+{ball(384, 940, 84)}
+<rect x="164" y="1126" width="440" height="2" fill="url(#goldh)"/>
+<text x="384" y="588" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="310" letter-spacing="4" fill="url(#goldt)">5V5</text>
+<text x="384" y="1232" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="64" letter-spacing="3" fill="#fff">WE RUN THE <tspan fill="url(#goldt)">DMV</tspan>.</text>
 </svg>'''
 
 html = f'''<!doctype html><html><head><meta charset="utf-8"><style>
@@ -80,14 +80,13 @@ html,body{{margin:0;background:#0b0b0b}}
 .t{{position:absolute;left:0;right:0;text-align:center;color:#fff}}
 .logo{{position:absolute;left:50%;top:118px;width:250px;transform:translateX(-50%)}}
 .gold{{background:linear-gradient(180deg,#f0dca0 0%,#e2c47e 38%,#c8a858 62%,#8c6d2c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}}
-.eye{{top:430px;font:600 26px/1 Inter;letter-spacing:16px;padding-left:16px;color:#c8a858}}
+.eye{{top:246px;font:600 28px/1 Inter;letter-spacing:16px;padding-left:16px;color:#c8a858}}
 .v5{{top:466px;font:700 270px/1 Oswald;letter-spacing:4px}}
-.champ{{top:762px;font:700 96px/1 Oswald;letter-spacing:12px;padding-left:12px}}
+.champ{{top:636px;font:700 104px/1 Oswald;letter-spacing:12px;padding-left:12px}}
 .dmv{{top:1190px;font:700 54px/1 Oswald;letter-spacing:3px}}
 .date{{top:1384px;font:600 18px/1 Inter;letter-spacing:5px;padding-left:5px;color:#e8e8e8}}
 .yr{{top:960px;font:700 34px/1 Oswald;letter-spacing:3px;color:#fff;display:none}}
 </style></head><body><div class="p">{svg}
-<img class="logo" src="strive-logo-white.svg">
 <div class="t eye">STRIVE ELITE</div>
 <div class="t champ">CHAMPIONS</div>
 <div class="t date">DECEMBER 19, 2026 &bull; SOFIVE ROCKVILLE<br><span style="display:block;margin-top:16px;color:#c8a858">STRIVE SOCCER ON THE APP STORE</span></div>

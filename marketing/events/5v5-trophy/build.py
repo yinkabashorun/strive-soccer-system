@@ -1,5 +1,6 @@
 # Writes trophy.html: the Strive 5v5 champions trophy panel, 8 x 16 in (768 x 1536 CSS px).
 import math
+from ball import ball_svg
 G = "url(#gold)"
 W, H = 768, 1536
 
@@ -111,7 +112,7 @@ svg = f'''<svg class="art" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/s
 {laurel(384, 800, -1)}
 {laurel(384, 800, 1)}
 <circle cx="384" cy="800" r="96" fill="none" stroke="url(#gold)" stroke-width="3"/>
-{ball(384, 800, 84)}
+{ball_svg(384, 800, 86)}
 {ribbon(948)}
 
 {divider(1062, 200)}

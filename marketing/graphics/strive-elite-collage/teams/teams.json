@@ -190,7 +190,7 @@
   "players": [
    {
     "src": "../cutouts6/mino-volley.png",
-    "style": "left:-150px;bottom:640px;height:400px;z-index:11;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.0)"
+    "style": "left:-150px;bottom:720px;height:400px;z-index:11;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.0)"
    },
    {
     "src": "../cutouts6/mino-flag.png",

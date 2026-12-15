@@ -103,12 +103,12 @@
   "size": 120,
   "players": [
    {
-    "src": "../cutouts6/azul-clap.png",
-    "style": "left:60px;bottom:470px;height:700px;z-index:9;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.1)"
+    "src": "../cutouts6/azul-german.png",
+    "style": "left:30px;bottom:470px;height:680px;z-index:9;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.05)"
    },
    {
-    "src": "../cutouts6/azul-german.png",
-    "style": "right:30px;bottom:470px;height:680px;z-index:9;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.05)"
+    "src": "../cutouts6/azul-clap.png",
+    "style": "right:60px;bottom:470px;height:700px;z-index:9;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.1)"
    }
   ]
  },

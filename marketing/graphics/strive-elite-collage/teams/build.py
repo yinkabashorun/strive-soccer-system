@@ -37,7 +37,7 @@ for t in json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'teams.json')):
         out = out.replace('{{' + k + '}}', v)
     # the standard from Dec 15 2026 (his word): the night stadium behind every team; a team can still set its own bg
     STADIUM = "../stadium/stadium-night.jpg"
-    STADIUM_STYLE = ("opacity:.42;filter:saturate(.6) brightness(.8) blur(1px);"
+    STADIUM_STYLE = ("opacity:.32;filter:saturate(.6) brightness(.68) blur(1px);"
                      "-webkit-mask-image:linear-gradient(to bottom,#000 66%,transparent 86%);mask-image:linear-gradient(to bottom,#000 66%,transparent 86%)")
     out = out.replace('<img class="bgp" src="../stadium/stadium-dark.png">',
                       f'<img class="bgp" src="{t.get("bg", STADIUM)}" style="{t.get("bgstyle", STADIUM_STYLE)}">')

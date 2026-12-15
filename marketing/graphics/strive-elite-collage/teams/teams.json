@@ -181,5 +181,21 @@
   ],
   "bg": "../stadium/stadium-night.jpg",
   "bgstyle": "opacity:.22;filter:saturate(.55) brightness(.6) blur(1px);-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 80%);mask-image:linear-gradient(to bottom,#000 55%,transparent 80%)"
+ },
+ {
+  "num": 12,
+  "name": "MINOFC",
+  "logo": "logos/minofc.png",
+  "size": 120,
+  "players": [
+   {
+    "src": "../cutouts6/mino-volley.png",
+    "style": "left:-265px;bottom:500px;height:420px;z-index:9;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.0)"
+   },
+   {
+    "src": "../cutouts6/mino-flag.png",
+    "style": "right:10px;bottom:470px;height:700px;z-index:9;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.05)"
+   }
+  ]
  }
 ]

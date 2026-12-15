@@ -47,28 +47,79 @@ def skyline(y0):
 
 GOLD_DEFS = """<defs>
 <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0dca0"/><stop offset=".5" stop-color="#c8a858"/><stop offset="1" stop-color="#8c6d2c"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c8"/><stop offset=".28" stop-color="#e8ca7e"/><stop offset=".5" stop-color="#b48c3c"/><stop offset=".58" stop-color="#f0d896"/><stop offset=".8" stop-color="#c8a858"/><stop offset="1" stop-color="#8c6d2c"/></linearGradient>
 <linearGradient id="goldh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8c6d2c" stop-opacity="0"/><stop offset=".5" stop-color="#e6cf8e"/><stop offset="1" stop-color="#8c6d2c" stop-opacity="0"/></linearGradient>
-<linearGradient id="goldt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0dca0"/><stop offset=".38" stop-color="#e2c47e"/><stop offset=".62" stop-color="#c8a858"/><stop offset="1" stop-color="#8c6d2c"/></linearGradient>
-<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c8a858" stop-opacity=".16"/><stop offset="1" stop-color="#c8a858" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c8a858" stop-opacity=".22"/><stop offset="1" stop-color="#c8a858" stop-opacity="0"/></radialGradient>
+<radialGradient id="rayfade" cx=".5" cy=".5" r=".5"><stop offset=".25" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<mask id="raymask"><circle cx="384" cy="800" r="300" fill="url(#rayfade)"/></mask>
+<linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d896"/><stop offset=".5" stop-color="#c8a858"/><stop offset="1" stop-color="#8c6d2c"/></linearGradient>
 </defs>"""
 
 def corner(x, y, sx, sy):
-    # small gold corner ornament inside the frame
     return f'<path d="M{x} {y+sy*46}V{y}H{x+sx*46}" stroke="url(#gold)" stroke-width="4" fill="none"/><rect x="{x+sx*10-5}" y="{y+sy*10-5}" width="10" height="10" fill="url(#gold)" transform="rotate(45 {x+sx*10} {y+sy*10})"/>'
 
+def star(cx, cy, r, fill="url(#gold)"):
+    pts = []
+    for i in range(10):
+        rr = r if i % 2 == 0 else r * 0.42
+        a = math.radians(-90 + i * 36)
+        pts.append(f"{cx + rr*math.cos(a):.1f},{cy + rr*math.sin(a):.1f}")
+    return f'<polygon points="{" ".join(pts)}" fill="{fill}"/>'
+
+def divider(y, half=170):
+    # gold hairline, a diamond in the middle
+    return (f'<rect x="{384-half}" y="{y-1}" width="{half-18}" height="2" fill="url(#goldh)"/>'
+            f'<rect x="{384+18}" y="{y-1}" width="{half-18}" height="2" fill="url(#goldh)"/>'
+            f'<rect x="378" y="{y-6}" width="12" height="12" fill="url(#gold)" transform="rotate(45 384 {y})"/>')
+
+def rays(cx, cy):
+    out = []
+    for i in range(36):
+        a = math.radians(i * 10)
+        w = math.radians(2.2)
+        r = 320
+        p1 = (cx + r*math.cos(a-w), cy + r*math.sin(a-w)); p2 = (cx + r*math.cos(a+w), cy + r*math.sin(a+w))
+        out.append(f'<polygon points="{cx},{cy} {p1[0]:.1f},{p1[1]:.1f} {p2[0]:.1f},{p2[1]:.1f}"/>')
+    return f'<g fill="#c8a858" opacity=".13" mask="url(#raymask)">{"".join(out)}</g>'
+
+def ribbon(cy):
+    # a gold banner across the foot of the wreath, ends folded back
+    return (f'<path d="M206 {cy-12} L248 {cy-12} L248 {cy+40} L206 {cy+40} L222 {cy+14} Z" fill="#8c6d2c"/>'
+            f'<path d="M562 {cy-12} L520 {cy-12} L520 {cy+40} L562 {cy+40} L546 {cy+14} Z" fill="#8c6d2c"/>'
+            f'<path d="M236 {cy-26} Q384 {cy-44} 532 {cy-26} L532 {cy+26} Q384 {cy+8} 236 {cy+26} Z" fill="url(#ribbon)"/>'
+            f'<text x="384" y="{cy+8}" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="34" letter-spacing="8" fill="#141414">2026</text>')
+
+T = 'text-anchor="middle" font-family="Oswald" font-weight="700"'
 svg = f'''<svg class="art" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">{GOLD_DEFS}
 <rect x="0" y="0" width="{W}" height="{H}" fill="#0b0b0b"/>
-<ellipse cx="384" cy="640" rx="380" ry="420" fill="url(#glow)"/>
+<ellipse cx="384" cy="560" rx="400" ry="520" fill="url(#glow)"/>
 <rect x="34" y="34" width="{W-68}" height="{H-68}" fill="none" stroke="url(#gold)" stroke-width="7"/>
 <rect x="52" y="52" width="{W-104}" height="{H-104}" fill="none" stroke="#c8a858" stroke-opacity=".55" stroke-width="1.5"/>
 {corner(66,66,1,1)}{corner(W-66,66,-1,1)}{corner(66,H-66,1,-1)}{corner(W-66,H-66,-1,-1)}
-<rect x="164" y="216" width="440" height="2" fill="url(#goldh)"/>
-{laurel(384, 940, -1)}
-{laurel(384, 940, 1)}
-{ball(384, 940, 84)}
-<rect x="164" y="1126" width="440" height="2" fill="url(#goldh)"/>
-<text x="384" y="588" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="310" letter-spacing="4" fill="url(#goldt)">5V5</text>
-<text x="384" y="1232" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="64" letter-spacing="3" fill="#fff">WE RUN THE <tspan fill="url(#goldt)">DMV</tspan>.</text>
+
+<rect x="164" y="178" width="120" height="2" fill="url(#goldh)"/><rect x="484" y="178" width="120" height="2" fill="url(#goldh)"/>
+<text x="384" y="188" {T} font-size="30" letter-spacing="10" fill="#e8d5a0">STRIVE ELITE</text>
+
+<text x="384" y="392" {T} font-size="220" letter-spacing="10" fill="none" stroke="url(#gold)" stroke-width="3.5">5V5</text>
+
+{star(326, 436, 13)}{star(384, 428, 18)}{star(442, 436, 13)}
+<text x="384" y="572" {T} font-size="122" letter-spacing="2" fill="#000" opacity=".55" transform="translate(0 6)">CHAMPIONS</text>
+<text x="384" y="572" {T} font-size="122" letter-spacing="2" fill="url(#metal)" stroke="#fff3cc" stroke-opacity=".5" stroke-width="1.2">CHAMPIONS</text>
+{divider(616, 230)}
+
+{rays(384, 800)}
+{laurel(384, 800, -1)}
+{laurel(384, 800, 1)}
+<circle cx="384" cy="800" r="96" fill="none" stroke="url(#gold)" stroke-width="3"/>
+{ball(384, 800, 84)}
+{ribbon(948)}
+
+{divider(1062, 200)}
+<text x="384" y="1158" {T} font-size="66" letter-spacing="3" fill="#fff">WE RUN THE <tspan fill="url(#metal)">DMV</tspan>.</text>
+
+<rect x="164" y="1226" width="440" height="1.5" fill="url(#goldh)"/>
+<text x="384" y="1330" {T} font-size="78" letter-spacing="5" fill="#fff">STRIVE SOCCER</text>
+<text x="384" y="1386" text-anchor="middle" font-family="Inter" font-weight="600" font-size="26" letter-spacing="13" fill="#c8a858">ON THE APP STORE</text>
 </svg>'''
 
 html = f'''<!doctype html><html><head><meta charset="utf-8"><style>
@@ -77,21 +128,5 @@ html = f'''<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{{margin:0;background:#0b0b0b}}
 .p{{position:relative;width:{W}px;height:{H}px;overflow:hidden}}
 .art{{position:absolute;inset:0;width:{W}px;height:{H}px}}
-.t{{position:absolute;left:0;right:0;text-align:center;color:#fff}}
-.logo{{position:absolute;left:50%;top:118px;width:250px;transform:translateX(-50%)}}
-.gold{{background:linear-gradient(180deg,#f0dca0 0%,#e2c47e 38%,#c8a858 62%,#8c6d2c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}}
-.eye{{top:246px;font:600 28px/1 Inter;letter-spacing:16px;padding-left:16px;color:#c8a858}}
-.v5{{top:466px;font:700 270px/1 Oswald;letter-spacing:4px}}
-.champ{{top:636px;font:700 104px/1 Oswald;letter-spacing:12px;padding-left:12px}}
-.dmv{{top:1190px;font:700 54px/1 Oswald;letter-spacing:3px}}
-.date{{top:1290px;font:600 18px/1 Inter;letter-spacing:5px;padding-left:5px;color:#e8e8e8}}
-.app1{{top:1308px;font:700 72px/1 Oswald;letter-spacing:4px;padding-left:4px}}
-.app2{{top:1392px;font:600 26px/1 Inter;letter-spacing:12px;padding-left:12px;color:#c8a858}}
-.yr{{top:960px;font:700 34px/1 Oswald;letter-spacing:3px;color:#fff;display:none}}
-</style></head><body><div class="p">{svg}
-<div class="t eye">STRIVE ELITE</div>
-<div class="t champ">CHAMPIONS</div>
-<div class="t app1">STRIVE SOCCER</div>
-<div class="t app2">ON THE APP STORE</div>
-</div></body></html>'''
+</style></head><body><div class="p">{svg}</div></body></html>'''
 open("trophy.html", "w").write(html)

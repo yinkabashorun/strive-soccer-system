@@ -116,11 +116,11 @@ svg = f'''<svg class="art" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/s
 {ribbon(948)}
 
 {divider(1062, 200)}
-<text x="384" y="1158" {T} font-size="66" letter-spacing="3" fill="#fff">WE RUN THE <tspan fill="url(#metal)">DMV</tspan>.</text>
+<text x="384" y="1176" {T} font-size="80" letter-spacing="2" fill="#fff">WE RUN THE <tspan fill="url(#metal)">DMV</tspan>.</text>
 
-<rect x="164" y="1226" width="440" height="1.5" fill="url(#goldh)"/>
-<text x="384" y="1330" {T} font-size="78" letter-spacing="5" fill="#fff">STRIVE SOCCER</text>
-<text x="384" y="1386" text-anchor="middle" font-family="Inter" font-weight="600" font-size="26" letter-spacing="13" fill="#c8a858">ON THE APP STORE</text>
+<rect x="164" y="1240" width="440" height="1.5" fill="url(#goldh)"/>
+<text x="384" y="1330" {T} font-size="58" letter-spacing="5" fill="#fff">STRIVE SOCCER</text>
+<text x="384" y="1376" text-anchor="middle" font-family="Inter" font-weight="600" font-size="22" letter-spacing="11" fill="#c8a858">ON THE APP STORE</text>
 </svg>'''
 
 html = f'''<!doctype html><html><head><meta charset="utf-8"><style>

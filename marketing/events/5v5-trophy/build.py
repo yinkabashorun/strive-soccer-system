@@ -1,6 +1,6 @@
 # Writes trophy.html: the Strive 5v5 champions trophy panel, 8 x 16 in (768 x 1536 CSS px).
 import math
-G = "#c8a858"
+G = "url(#gold)"
 W, H = 768, 1536
 
 def laurel(cx, cy, side):
@@ -41,18 +41,32 @@ def skyline(y0):
         pts += [(x, y0-h), (nx, y0-h)]
     pts.append((690, y0))
     poly = " ".join(f"{x},{y}" for x, y in pts)
-    mon = f"376,{y0} 377,{y0-150} 384,{y0-168} 391,{y0-150} 392,{y0}"
+    mon = f"376,{y0} 377,{y0-118} 384,{y0-134} 391,{y0-118} 392,{y0}"
     dome = f'<path d="M500 {y0-60} Q528 {y0-118} 556 {y0-60} Z" fill="#c9c9c9"/><rect x="525" y="{y0-132}" width="6" height="20" fill="#c9c9c9"/>'
     return f'<polygon points="{poly}" fill="#c9c9c9"/><polygon points="{mon}" fill="#c9c9c9"/>{dome}'
 
-svg = f'''<svg class="art" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">
+GOLD_DEFS = """<defs>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0dca0"/><stop offset=".5" stop-color="#c8a858"/><stop offset="1" stop-color="#8c6d2c"/></linearGradient>
+<linearGradient id="goldh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8c6d2c" stop-opacity="0"/><stop offset=".5" stop-color="#e6cf8e"/><stop offset="1" stop-color="#8c6d2c" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c8a858" stop-opacity=".16"/><stop offset="1" stop-color="#c8a858" stop-opacity="0"/></radialGradient>
+</defs>"""
+
+def corner(x, y, sx, sy):
+    # small gold corner ornament inside the frame
+    return f'<path d="M{x} {y+sy*46}V{y}H{x+sx*46}" stroke="url(#gold)" stroke-width="4" fill="none"/><rect x="{x+sx*10-5}" y="{y+sy*10-5}" width="10" height="10" fill="url(#gold)" transform="rotate(45 {x+sx*10} {y+sy*10})"/>'
+
+svg = f'''<svg class="art" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">{GOLD_DEFS}
 <rect x="0" y="0" width="{W}" height="{H}" fill="#0b0b0b"/>
-<rect x="44" y="44" width="{W-88}" height="{H-88}" fill="none" stroke="{G}" stroke-width="7"/>
-{laurel(384, 880, -1)}
-{laurel(384, 880, 1)}
-{ball(384, 880, 80)}
-<line x1="214" y1="1166" x2="554" y2="1166" stroke="#e9e9e9" stroke-width="4" stroke-linecap="round"/>
-{skyline(1428)}
+<ellipse cx="384" cy="600" rx="380" ry="420" fill="url(#glow)"/>
+<rect x="34" y="34" width="{W-68}" height="{H-68}" fill="none" stroke="url(#gold)" stroke-width="7"/>
+<rect x="52" y="52" width="{W-104}" height="{H-104}" fill="none" stroke="#c8a858" stroke-opacity=".55" stroke-width="1.5"/>
+{corner(66,66,1,1)}{corner(W-66,66,-1,1)}{corner(66,H-66,1,-1)}{corner(W-66,H-66,-1,-1)}
+<rect x="164" y="402" width="440" height="2" fill="url(#goldh)"/>
+{laurel(384, 1004, -1)}
+{laurel(384, 1004, 1)}
+{ball(384, 1004, 76)}
+<rect x="164" y="1168" width="440" height="2" fill="url(#goldh)"/>
+<g opacity=".55" transform="translate(384 1446) scale(.82) translate(-384 -1446)">{skyline(1446)}</g>
 </svg>'''
 
 html = f'''<!doctype html><html><head><meta charset="utf-8"><style>
@@ -62,17 +76,20 @@ html,body{{margin:0;background:#0b0b0b}}
 .p{{position:relative;width:{W}px;height:{H}px;overflow:hidden}}
 .art{{position:absolute;inset:0;width:{W}px;height:{H}px}}
 .t{{position:absolute;left:0;right:0;text-align:center;color:#fff}}
-.logo{{position:absolute;left:50%;top:104px;width:360px;transform:translateX(-50%)}}
-.box{{position:absolute;left:209px;top:510px;width:350px;height:134px;border:8px solid #fff;transform:skewX(-10deg);box-sizing:border-box}}
-.v5{{top:514px;font:700 118px/1 Oswald;letter-spacing:2px;transform:skewX(-10deg)}}
-.tour{{top:676px;font:600 40px/1 Inter;letter-spacing:22px;padding-left:22px}}
-.champ{{top:1032px;color:{G};font:700 124px/1 Oswald;transform:skewX(-8deg);letter-spacing:1px}}
-.date{{top:1190px;font:700 50px/1 Oswald;letter-spacing:3px;color:#ededed}}
+.logo{{position:absolute;left:50%;top:118px;width:250px;transform:translateX(-50%)}}
+.gold{{background:linear-gradient(180deg,#f0dca0 0%,#e2c47e 38%,#c8a858 62%,#8c6d2c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}}
+.eye{{top:430px;font:600 26px/1 Inter;letter-spacing:16px;padding-left:16px;color:#c8a858}}
+.v5{{top:466px;font:700 270px/1 Oswald;letter-spacing:4px}}
+.champ{{top:762px;font:700 96px/1 Oswald;letter-spacing:12px;padding-left:12px}}
+.dmv{{top:1190px;font:700 54px/1 Oswald;letter-spacing:3px}}
+.date{{top:1262px;font:600 22px/1 Inter;letter-spacing:7px;padding-left:7px;color:#e8e8e8}}
+.yr{{top:960px;font:700 34px/1 Oswald;letter-spacing:3px;color:#fff;display:none}}
 </style></head><body><div class="p">{svg}
 <img class="logo" src="strive-logo-white.svg">
-<div class="box"></div><div class="t v5">5V5</div>
-<div class="t tour">TOURNAMENT</div>
+<div class="t eye">STRIVE ELITE</div>
+<div class="t v5 gold">5V5</div>
 <div class="t champ">CHAMPIONS</div>
-<div class="t date">DECEMBER 19, 2026</div>
+<div class="t dmv">WHO RUNS THE <span class="gold">DMV</span>?</div>
+<div class="t date">SATURDAY &bull; DECEMBER 19, 2026<br><span style="display:block;margin-top:14px">SOFIVE ROCKVILLE</span></div>
 </div></body></html>'''
 open("trophy.html", "w").write(html)

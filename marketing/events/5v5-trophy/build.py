@@ -22,22 +22,15 @@ def laurel(cx, cy, side):
     out.append(f'<ellipse cx="0" cy="-14" rx="7" ry="17" fill="{G}" transform="translate({tx:.1f} {ty:.1f}) rotate({(angs[-1] + 180) if side < 0 else angs[-1]:.1f})"/>')
     return "\n".join(out)
 
-def pent(cx, cy, r, rot=-90):
-    return " ".join(f"{cx + r*math.cos(math.radians(rot + i*72)):.1f},{cy + r*math.sin(math.radians(rot + i*72)):.1f}" for i in range(5))
+LOGO = open("strive-logo-white.svg").read()
+LOGO_PATH = LOGO[LOGO.index("<path"):LOGO.index("</svg>")]
 
 def ball(cx, cy, R):
-    s = [f'<clipPath id="bc"><circle cx="{cx}" cy="{cy}" r="{R}"/></clipPath>',
-         f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="#fff"/>', f'<g clip-path="url(#bc)">',
-         f'<polygon points="{pent(cx, cy, R*0.36)}" fill="#0b0b0b"/>']
-    for i in range(5):
-        a = math.radians(-90 + i*72)
-        px, py = cx + R*1.04*math.cos(a), cy + R*1.04*math.sin(a)
-        s.append(f'<polygon points="{pent(px, py, R*0.34, -90 + i*72 + 36)}" fill="#0b0b0b"/>')
-        qx, qy = cx + R*0.36*math.cos(a), cy + R*0.36*math.sin(a)
-        s.append(f'<line x1="{qx:.1f}" y1="{qy:.1f}" x2="{px:.1f}" y2="{py:.1f}" stroke="#0b0b0b" stroke-width="5"/>')
-    s.append('</g>')
-    s.append(f'<circle cx="{cx}" cy="{cy}" r="{R+3}" fill="none" stroke="#fff" stroke-width="6"/>')
-    return "\n".join(s)
+    # the ball from the Strive logo (traced at 2048 px: centre about 1020,432, radius about 418)
+    k = R / 418.0
+    return (f'<clipPath id="bc"><circle cx="{cx}" cy="{cy}" r="{R}"/></clipPath>'
+            f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="#0b0b0b"/>'
+            f'<g clip-path="url(#bc)"><g transform="translate({cx - 1020*k:.2f} {cy - 432*k:.2f}) scale({k:.4f})">{LOGO_PATH}</g></g>')
 
 def skyline(y0):
     # a simple DC skyline: low blocks, a dome and the Washington Monument
@@ -55,10 +48,10 @@ def skyline(y0):
 svg = f'''<svg class="art" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">
 <rect x="0" y="0" width="{W}" height="{H}" fill="#0b0b0b"/>
 <rect x="44" y="44" width="{W-88}" height="{H-88}" fill="none" stroke="{G}" stroke-width="7"/>
-{laurel(384, 900, -1)}
-{laurel(384, 900, 1)}
-{ball(384, 900, 78)}
-<line x1="214" y1="1172" x2="554" y2="1172" stroke="#e9e9e9" stroke-width="4" stroke-linecap="round"/>
+{laurel(384, 880, -1)}
+{laurel(384, 880, 1)}
+{ball(384, 880, 80)}
+<line x1="214" y1="1166" x2="554" y2="1166" stroke="#e9e9e9" stroke-width="4" stroke-linecap="round"/>
 {skyline(1428)}
 </svg>'''
 
@@ -69,15 +62,14 @@ html,body{{margin:0;background:#0b0b0b}}
 .p{{position:relative;width:{W}px;height:{H}px;overflow:hidden}}
 .art{{position:absolute;inset:0;width:{W}px;height:{H}px}}
 .t{{position:absolute;left:0;right:0;text-align:center;color:#fff}}
-.strive{{top:228px;font:900 italic 150px/1 Inter;letter-spacing:-4px}}
-.soccer{{top:378px;left:330px;text-align:left;font:800 italic 40px/1 Inter;letter-spacing:12px}}
-.box{{position:absolute;left:184px;top:470px;width:400px;height:150px;border:9px solid #fff;transform:skewX(-10deg);box-sizing:border-box}}
-.v5{{top:478px;font:900 italic 128px/1 Inter;letter-spacing:-2px}}
-.tour{{top:668px;font:700 italic 46px/1 Inter;letter-spacing:22px;padding-left:22px}}
-.champ{{top:1040px;color:{G};font:700 124px/1 Oswald;transform:skewX(-8deg);letter-spacing:1px}}
-.date{{top:1196px;font:700 50px/1 Oswald;letter-spacing:3px;color:#ededed}}
+.logo{{position:absolute;left:50%;top:104px;width:360px;transform:translateX(-50%)}}
+.box{{position:absolute;left:209px;top:510px;width:350px;height:134px;border:8px solid #fff;transform:skewX(-10deg);box-sizing:border-box}}
+.v5{{top:514px;font:700 118px/1 Oswald;letter-spacing:2px;transform:skewX(-10deg)}}
+.tour{{top:676px;font:600 40px/1 Inter;letter-spacing:22px;padding-left:22px}}
+.champ{{top:1032px;color:{G};font:700 124px/1 Oswald;transform:skewX(-8deg);letter-spacing:1px}}
+.date{{top:1190px;font:700 50px/1 Oswald;letter-spacing:3px;color:#ededed}}
 </style></head><body><div class="p">{svg}
-<div class="t strive">STRIVE</div><div class="t soccer">SOCCER</div>
+<img class="logo" src="strive-logo-white.svg">
 <div class="box"></div><div class="t v5">5V5</div>
 <div class="t tour">TOURNAMENT</div>
 <div class="t champ">CHAMPIONS</div>

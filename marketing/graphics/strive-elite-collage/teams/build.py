@@ -21,8 +21,12 @@ for t in json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'teams.json')):
         'SPONSOR': (f'<div class="sponsor"><small>TEAM SPONSOR</small><div><img src="{t["sponsor"]}"></div></div>' if t.get('sponsor') else ''),
     }.items():
         out = out.replace('{{' + k + '}}', v)
-    if t.get('bg'):  # optional photo background in place of the default dark stadium
-        out = out.replace('<img class="bgp" src="../stadium/stadium-dark.png">', f'<img class="bgp" src="{t["bg"]}" style="{t.get("bgstyle", "")}">')
+    # the standard from Dec 15 2026 (his word): the night stadium behind every team; a team can still set its own bg
+    STADIUM = "../stadium/stadium-night.jpg"
+    STADIUM_STYLE = ("opacity:.36;filter:saturate(.55) brightness(.75) blur(1px);"
+                     "-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 80%);mask-image:linear-gradient(to bottom,#000 55%,transparent 80%)")
+    out = out.replace('<img class="bgp" src="../stadium/stadium-dark.png">',
+                      f'<img class="bgp" src="{t.get("bg", STADIUM)}" style="{t.get("bgstyle", STADIUM_STYLE)}">')
     open(f"{t['num']:02d}-{slug}.html", 'w').write(out)
     a = A.replace('{{NAME}}', html.escape(t['name'].upper())).replace('{{LOGO}}', t.get('logo', 'logo-placeholder.svg'))
     open(f"{t['num']:02d}-{slug}-app.html", 'w').write(a)

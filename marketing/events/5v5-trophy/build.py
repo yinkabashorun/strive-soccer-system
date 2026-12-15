@@ -48,10 +48,10 @@ def skyline(y0):
 GOLD_DEFS = """<defs>
 <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0dca0"/><stop offset=".5" stop-color="#c8a858"/><stop offset="1" stop-color="#8c6d2c"/></linearGradient>
 <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c8"/><stop offset=".28" stop-color="#e8ca7e"/><stop offset=".5" stop-color="#b48c3c"/><stop offset=".58" stop-color="#f0d896"/><stop offset=".8" stop-color="#c8a858"/><stop offset="1" stop-color="#8c6d2c"/></linearGradient>
+<linearGradient id="goldstroke" gradientUnits="userSpaceOnUse" x1="0" y1="230" x2="0" y2="395"><stop offset="0" stop-color="#f0dca0"/><stop offset=".5" stop-color="#c8a858"/><stop offset="1" stop-color="#8c6d2c"/></linearGradient>
 <linearGradient id="goldh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8c6d2c" stop-opacity="0"/><stop offset=".5" stop-color="#e6cf8e"/><stop offset="1" stop-color="#8c6d2c" stop-opacity="0"/></linearGradient>
 <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c8a858" stop-opacity=".22"/><stop offset="1" stop-color="#c8a858" stop-opacity="0"/></radialGradient>
-<radialGradient id="rayfade" cx=".5" cy=".5" r=".5"><stop offset=".25" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<mask id="raymask"><circle cx="384" cy="800" r="300" fill="url(#rayfade)"/></mask>
+<radialGradient id="rayfill" gradientUnits="userSpaceOnUse" cx="384" cy="800" r="320"><stop offset=".25" stop-color="#c8a858" stop-opacity=".16"/><stop offset="1" stop-color="#c8a858" stop-opacity="0"/></radialGradient>
 <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d896"/><stop offset=".5" stop-color="#c8a858"/><stop offset="1" stop-color="#8c6d2c"/></linearGradient>
 </defs>"""
 
@@ -80,7 +80,7 @@ def rays(cx, cy):
         r = 320
         p1 = (cx + r*math.cos(a-w), cy + r*math.sin(a-w)); p2 = (cx + r*math.cos(a+w), cy + r*math.sin(a+w))
         out.append(f'<polygon points="{cx},{cy} {p1[0]:.1f},{p1[1]:.1f} {p2[0]:.1f},{p2[1]:.1f}"/>')
-    return f'<g fill="#c8a858" opacity=".13" mask="url(#raymask)">{"".join(out)}</g>'
+    return f'<g fill="url(#rayfill)">{"".join(out)}</g>'
 
 def ribbon(cy):
     # a gold banner across the foot of the wreath, ends folded back
@@ -100,10 +100,10 @@ svg = f'''<svg class="art" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/s
 <rect x="164" y="178" width="120" height="2" fill="url(#goldh)"/><rect x="484" y="178" width="120" height="2" fill="url(#goldh)"/>
 <text x="384" y="188" {T} font-size="30" letter-spacing="10" fill="#e8d5a0">STRIVE ELITE</text>
 
-<text x="384" y="392" {T} font-size="220" letter-spacing="10" fill="none" stroke="url(#gold)" stroke-width="3.5">5V5</text>
+<text x="384" y="392" {T} font-size="220" letter-spacing="10" fill="none" stroke="#d4b46a" stroke-width="3.5">5V5</text>
 
 {star(326, 436, 13)}{star(384, 428, 18)}{star(442, 436, 13)}
-<text x="384" y="572" {T} font-size="122" letter-spacing="2" fill="#000" opacity=".55" transform="translate(0 6)">CHAMPIONS</text>
+<text x="384" y="572" {T} font-size="122" letter-spacing="2" fill="#000" fill-opacity=".55" transform="translate(0 6)">CHAMPIONS</text>
 <text x="384" y="572" {T} font-size="122" letter-spacing="2" fill="url(#metal)" stroke="#fff3cc" stroke-opacity=".5" stroke-width="1.2">CHAMPIONS</text>
 {divider(616, 230)}
 

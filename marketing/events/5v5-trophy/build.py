@@ -89,7 +89,7 @@ html,body{{margin:0;background:#0b0b0b}}
 <div class="t eye">STRIVE ELITE</div>
 <div class="t v5 gold">5V5</div>
 <div class="t champ">CHAMPIONS</div>
-<div class="t dmv">WHO RUNS THE <span class="gold">DMV</span>?</div>
+<div class="t dmv">THEY RUN THE <span class="gold">DMV</span>.</div>
 <div class="t date">SATURDAY &bull; DECEMBER 19, 2026<br><span style="display:block;margin-top:14px">SOFIVE ROCKVILLE</span></div>
 </div></body></html>'''
 open("trophy.html", "w").write(html)

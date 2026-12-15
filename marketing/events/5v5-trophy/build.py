@@ -84,11 +84,15 @@ html,body{{margin:0;background:#0b0b0b}}
 .v5{{top:466px;font:700 270px/1 Oswald;letter-spacing:4px}}
 .champ{{top:636px;font:700 104px/1 Oswald;letter-spacing:12px;padding-left:12px}}
 .dmv{{top:1190px;font:700 54px/1 Oswald;letter-spacing:3px}}
-.date{{top:1384px;font:600 18px/1 Inter;letter-spacing:5px;padding-left:5px;color:#e8e8e8}}
+.date{{top:1290px;font:600 18px/1 Inter;letter-spacing:5px;padding-left:5px;color:#e8e8e8}}
+.app1{{top:1326px;font:700 72px/1 Oswald;letter-spacing:4px;padding-left:4px}}
+.app2{{top:1410px;font:600 26px/1 Inter;letter-spacing:12px;padding-left:12px;color:#c8a858}}
 .yr{{top:960px;font:700 34px/1 Oswald;letter-spacing:3px;color:#fff;display:none}}
 </style></head><body><div class="p">{svg}
 <div class="t eye">STRIVE ELITE</div>
 <div class="t champ">CHAMPIONS</div>
-<div class="t date">DECEMBER 19, 2026 &bull; SOFIVE ROCKVILLE<br><span style="display:block;margin-top:16px;color:#c8a858">STRIVE SOCCER ON THE APP STORE</span></div>
+<div class="t date">DECEMBER 19, 2026 &bull; SOFIVE ROCKVILLE</div>
+<div class="t app1">STRIVE SOCCER</div>
+<div class="t app2">ON THE APP STORE</div>
 </div></body></html>'''
 open("trophy.html", "w").write(html)

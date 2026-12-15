@@ -48,6 +48,7 @@ def skyline(y0):
 GOLD_DEFS = """<defs>
 <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0dca0"/><stop offset=".5" stop-color="#c8a858"/><stop offset="1" stop-color="#8c6d2c"/></linearGradient>
 <linearGradient id="goldh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8c6d2c" stop-opacity="0"/><stop offset=".5" stop-color="#e6cf8e"/><stop offset="1" stop-color="#8c6d2c" stop-opacity="0"/></linearGradient>
+<linearGradient id="goldt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0dca0"/><stop offset=".38" stop-color="#e2c47e"/><stop offset=".62" stop-color="#c8a858"/><stop offset="1" stop-color="#8c6d2c"/></linearGradient>
 <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c8a858" stop-opacity=".16"/><stop offset="1" stop-color="#c8a858" stop-opacity="0"/></radialGradient>
 </defs>"""
 
@@ -66,7 +67,8 @@ svg = f'''<svg class="art" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/s
 {laurel(384, 1004, 1)}
 {ball(384, 1004, 76)}
 <rect x="164" y="1168" width="440" height="2" fill="url(#goldh)"/>
-<g opacity=".55" transform="translate(384 1360) scale(.82) translate(-384 -1360)">{skyline(1360)}</g>
+<text x="384" y="714" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="270" letter-spacing="4" fill="url(#goldt)">5V5</text>
+<text x="384" y="1237" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="54" letter-spacing="3" fill="#fff">WE RUN THE <tspan fill="url(#goldt)">DMV</tspan>.</text>
 </svg>'''
 
 html = f'''<!doctype html><html><head><meta charset="utf-8"><style>
@@ -87,9 +89,7 @@ html,body{{margin:0;background:#0b0b0b}}
 </style></head><body><div class="p">{svg}
 <img class="logo" src="strive-logo-white.svg">
 <div class="t eye">STRIVE ELITE</div>
-<div class="t v5 gold">5V5</div>
 <div class="t champ">CHAMPIONS</div>
-<div class="t dmv">WE RUN THE <span class="gold">DMV</span>.</div>
 <div class="t date">DECEMBER 19, 2026 &bull; SOFIVE ROCKVILLE<br><span style="display:block;margin-top:16px;color:#c8a858">STRIVE SOCCER ON THE APP STORE</span></div>
 </div></body></html>'''
 open("trophy.html", "w").write(html)

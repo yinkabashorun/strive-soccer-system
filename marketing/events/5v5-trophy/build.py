@@ -66,7 +66,7 @@ svg = f'''<svg class="art" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/s
 {laurel(384, 1004, 1)}
 {ball(384, 1004, 76)}
 <rect x="164" y="1168" width="440" height="2" fill="url(#goldh)"/>
-<g opacity=".55" transform="translate(384 1446) scale(.82) translate(-384 -1446)">{skyline(1446)}</g>
+<g opacity=".55" transform="translate(384 1370) scale(.82) translate(-384 -1370)">{skyline(1370)}</g>
 </svg>'''
 
 html = f'''<!doctype html><html><head><meta charset="utf-8"><style>
@@ -81,15 +81,15 @@ html,body{{margin:0;background:#0b0b0b}}
 .eye{{top:430px;font:600 26px/1 Inter;letter-spacing:16px;padding-left:16px;color:#c8a858}}
 .v5{{top:466px;font:700 270px/1 Oswald;letter-spacing:4px}}
 .champ{{top:762px;font:700 96px/1 Oswald;letter-spacing:12px;padding-left:12px}}
-.dmv{{top:1190px;font:700 54px/1 Oswald;letter-spacing:3px}}
-.date{{top:1262px;font:600 22px/1 Inter;letter-spacing:7px;padding-left:7px;color:#e8e8e8}}
+.dmv{{top:1392px;font:700 54px/1 Oswald;letter-spacing:3px}}
+.date{{top:1192px;font:600 22px/1 Inter;letter-spacing:7px;padding-left:7px;color:#e8e8e8}}
 .yr{{top:960px;font:700 34px/1 Oswald;letter-spacing:3px;color:#fff;display:none}}
 </style></head><body><div class="p">{svg}
 <img class="logo" src="strive-logo-white.svg">
 <div class="t eye">STRIVE ELITE</div>
 <div class="t v5 gold">5V5</div>
 <div class="t champ">CHAMPIONS</div>
-<div class="t dmv">THEY RUN THE <span class="gold">DMV</span>.</div>
+<div class="t dmv">WE RUN THE <span class="gold">DMV</span>.</div>
 <div class="t date">SATURDAY &bull; DECEMBER 19, 2026<br><span style="display:block;margin-top:14px">SOFIVE ROCKVILLE</span></div>
 </div></body></html>'''
 open("trophy.html", "w").write(html)

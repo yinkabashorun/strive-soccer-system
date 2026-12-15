@@ -71,7 +71,7 @@ svg = f'''<svg class="art" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/s
 
 html = f'''<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{{font-family:Oswald;src:url(../../../app/fonts/Oswald-Bold.woff2)}}
-@page{{size:8in 16in;margin:0}}
+@page{{margin:0}}
 html,body{{margin:0;background:#0b0b0b}}
 .p{{position:relative;width:{W}px;height:{H}px;overflow:hidden}}
 .art{{position:absolute;inset:0;width:{W}px;height:{H}px}}

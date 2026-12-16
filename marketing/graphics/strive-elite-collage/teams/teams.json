@@ -199,5 +199,21 @@
   ],
   "bg": "../stadium/stadium-night.jpg",
   "bgstyle": "opacity:.36;filter:saturate(.55) brightness(.75) blur(1px);-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 80%);mask-image:linear-gradient(to bottom,#000 55%,transparent 80%)"
+ },
+ {
+  "num": 13,
+  "name": "Classic XI",
+  "logo": "logos/classic-xi.png",
+  "size": 120,
+  "players": [
+   {
+    "src": "../cutouts6/classic-dribble.png",
+    "style": "left:20px;bottom:470px;height:640px;z-index:9;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.0)"
+   },
+   {
+    "src": "../cutouts6/classic-pass.png",
+    "style": "right:10px;bottom:470px;height:640px;z-index:9;filter:drop-shadow(0 0 2px rgba(232,200,120,.6)) drop-shadow(0 26px 40px rgba(0,0,0,.92)) contrast(1.06) saturate(1.05) brightness(1.0)"
+   }
+  ]
  }
 ]

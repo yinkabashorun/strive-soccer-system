@@ -1,4 +1,5 @@
-# The affiliate sign, 12 x 18 in (1:1.5), in the Strive look. python3 build.py -> sign.html; node render.mjs out-dir
+# The affiliate sign (the white card is left empty: the printer puts the real QR code on it)
+#, 12 x 18 in (1:1.5), in the Strive look. python3 build.py -> sign.html; node render.mjs out-dir
 import segno
 URL = "https://thestriveapp.com/partners"
 W, H = 800, 1200
@@ -37,8 +38,6 @@ svg = f'''<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg"><defs>{G
 <text x="400" y="272" {T} font-size="66" letter-spacing="6" fill="url(#metal)" transform="translate(0 0)">AFFILIATE</text>
 <rect x="{qx-22}" y="{qy-22+28}" width="{QS+44}" height="{QS+44}" rx="18" fill="#fff"/>
 <rect x="{qx-30}" y="{qy-30+28}" width="{QS+60}" height="{QS+60}" rx="24" fill="none" stroke="url(#gold)" stroke-width="3"/>
-<g transform="translate({qx} {qy+28})" fill="#0b0b0b">{qr_rects}</g>
-<g transform="translate(0 28)">{logo}</g>
 <text x="400" y="{qy+QS+86}" {I} font-size="18" letter-spacing="8" fill="#c8a858">SCAN TO MAKE YOUR CODE</text>
 {divider(744)}
 <text x="400" y="806" {T} font-size="44" letter-spacing="2" fill="#fff">SHARE YOUR CODE.</text>

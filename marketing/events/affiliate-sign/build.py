@@ -25,9 +25,9 @@ qx, qy = 250, 300
 lk = 54 / 1726
 logo = (f'<circle cx="400" cy="{qy+150}" r="36" fill="#fff"/>'
         f'<g transform="translate({400-27:.1f} {qy+150-26:.1f}) scale({lk:.5f}) translate(-121 -8)">{LOGO_PATH}</g>')
-step = lambda y, n_, txt: (f'<circle cx="150" cy="{y-9}" r="20" fill="none" stroke="url(#gold)" stroke-width="2.5"/>'
-                           f'<text x="150" y="{y}" {T} font-size="24" fill="#e8d5a0">{n_}</text>'
-                           f'<text x="188" y="{y}" font-family="Inter" font-weight="600" font-size="24" fill="#f4ecd8">{txt}</text>')
+step = lambda y, n_, txt: (f'<circle cx="128" cy="{y-12}" r="28" fill="none" stroke="url(#gold)" stroke-width="3"/>'
+                           f'<text x="128" y="{y}" {T} font-size="34" fill="#e8d5a0">{n_}</text>'
+                           f'<text x="176" y="{y}" font-family="Inter" font-weight="600" font-size="34" fill="#f4ecd8">{txt}</text>')
 svg = f'''<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg"><defs>{GOLD}</defs>
 <rect width="{W}" height="{H}" fill="#0b0b0b"/><rect width="{W}" height="{H}" fill="url(#glow)"/>
 <rect x="28" y="28" width="{W-56}" height="{H-56}" fill="none" stroke="url(#gold)" stroke-width="6"/>
@@ -40,15 +40,12 @@ svg = f'''<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg"><defs>{G
 <rect x="{qx-30}" y="{qy-30+28}" width="{QS+60}" height="{QS+60}" rx="24" fill="none" stroke="url(#gold)" stroke-width="3"/>
 <text x="400" y="{qy+QS+86}" {I} font-size="18" letter-spacing="8" fill="#c8a858">SCAN TO MAKE YOUR CODE</text>
 {divider(744)}
-<text x="400" y="806" {T} font-size="44" letter-spacing="2" fill="#fff">SHARE YOUR CODE.</text>
-<text x="400" y="852" {I} font-size="24" fill="#f4ecd8">Your players get <tspan fill="#e8ca7e">10% off</tspan> Strive Pro.</text>
-<text x="400" y="888" {I} font-size="24" fill="#f4ecd8">They pay <tspan fill="#e8ca7e">$26.10</tspan> instead of $29.</text>
-<text x="400" y="940" {T} font-size="40" letter-spacing="1" fill="url(#gold)">YOU GET $7.25 EVERY MONTH</text>
-<text x="400" y="978" {I} font-size="22" fill="#f4ecd8">for each player who stays.</text>
-{divider(1012, 150)}
-{step(1058, 1, "Scan the QR code.")}
-{step(1102, 2, "Make your affiliate code.")}
-{step(1146, 3, "Get $7.25 a month for every player.")}
+<text x="400" y="812" {I} font-size="30" fill="#f4ecd8">Your players get <tspan fill="#e8ca7e">10% off</tspan> Strive Pro.</text>
+<text x="400" y="856" {I} font-size="30" fill="#f4ecd8">They pay <tspan fill="#e8ca7e">$26.10</tspan> instead of $29.</text>
+{divider(896, 150)}
+{step(962, 1, "Scan the QR code.")}
+{step(1036, 2, "Make your affiliate code.")}
+{step(1110, 3, "Get $7.25 a month per player.")}
 </svg>'''
 html = f'''<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{{font-family:Oswald;src:url(../../../app/fonts/Oswald-Bold.woff2)}}

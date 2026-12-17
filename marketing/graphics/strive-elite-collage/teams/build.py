@@ -32,6 +32,7 @@ for t in json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'teams.json')):
         'CAPTAIN': html.escape(t.get('captain', '')), 'LOGO': t.get('logo', 'logo-placeholder.svg'),
         'SIZE': str(t.get('size', 120)),
         'PLAYERS': ''.join(f'<img class="pl" src="{p["src"]}" style="{p.get("style", "")}">' + ground(p) for p in t.get('players', [])), 'EMBERS': embers,
+        'TRIBUTE': (f'<div class="tribute">{html.escape(t["tribute"].upper())} <svg viewBox="0 0 24 22"><path fill="#e3263c" d="M12 21.4 10.3 19.8C4.2 14.3 0 10.6 0 6.2 0 2.7 2.7 0 6.2 0c2 0 3.9.9 5.8 2.9C13.9.9 15.8 0 17.8 0 21.3 0 24 2.7 24 6.2c0 4.4-4.2 8.1-10.3 13.6z"/></svg></div>' if t.get('tribute') else ''),
         'SPONSOR': (f'<div class="sponsor"><small>TEAM SPONSOR</small><div><img src="{t["sponsor"]}"></div></div>' if t.get('sponsor') else ''),
     }.items():
         out = out.replace('{{' + k + '}}', v)

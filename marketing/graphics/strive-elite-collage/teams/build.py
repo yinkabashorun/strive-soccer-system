@@ -21,7 +21,9 @@ def ground(p):
     return (f'<div style="position:absolute;left:{cx - sw/2:.0f}px;top:{y - 26}px;width:{sw:.0f}px;height:52px;z-index:8;'
             f'background:radial-gradient(ellipse at center,rgba(0,0,0,.85) 0%,rgba(0,0,0,.45) 45%,transparent 72%)"></div>')
 
+TRIBUTE = 'Play for Darius'  # on every team post, his word (Dec 18 2026); a team can set its own line
 for t in json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'teams.json')):
+    t.setdefault('tribute', TRIBUTE)
     slug = re.sub(r'[^a-z0-9]+', '-', t['name'].lower()).strip('-')
     rnd = random.Random(t['num'])  # same embers every render for a team
     embers = ''.join(f'<i style="left:{rnd.randint(60,1020)}px;top:{rnd.randint(200,880)}px;opacity:{rnd.uniform(.25,.9):.2f};transform:scale({rnd.uniform(.5,1.6):.2f})"></i>' for _ in range(34))

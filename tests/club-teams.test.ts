@@ -220,10 +220,10 @@ describe("the place: a public field or park, never a home", () => {
   it("refuses anything that looks like a street address", () => {
     for (const bad of [
       "12 Oak St",
-      "2610 Bristow Rd, Bristow",
+      "4410 Bristow Rd, Bristow",
       "123 Main",
       "9 Elm Court",
-      "Field by 2610 Bristow Rd",
+      "Field by 4410 Bristow Rd",
       "The park at 15 Maple Avenue",
       "22b Baker Street",
       "7 Sunset Way",

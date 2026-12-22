@@ -23,6 +23,7 @@ import type { Person } from "./people-search";
 import type { Relation } from "./discovery";
 import type { CoachPeriod, CoachRow, CoachTotals } from "./club-coaches";
 import type { LiveCallCard, LiveCallTease } from "./live-call";
+import type { LiveQuestionsRow, LiveQuestionsView } from "./live-questions";
 import type { ProfileView } from "./tracker";
 
 export type { AppDrill, AppSession, AppWeek, AppYou, LadderRung, AreaMinutes };
@@ -185,6 +186,11 @@ export const APP_API = {
   courses: "/api/app/courses",
   // the Sunday live call (107, lib/elite/live-call.ts): members only
   live: "/api/app/live",
+  // questions for the live call (108, lib/elite/live-questions.ts): GET the
+  // list, POST { body } to ask; /vote, /report, and /<id> to delete your own
+  liveQuestions: "/api/app/live/questions",
+  liveQuestionVote: "/api/app/live/questions/vote",
+  liveQuestionReport: "/api/app/live/questions/report",
   notices: "/api/app/notices",
   noticePrefs: "/api/app/notices/prefs",
   // email confirmation (093)
@@ -260,6 +266,11 @@ export function appOrgCrestPath(id: string): string {
 // their Playing for line).
 export function appProfilePath(id: string): string {
   return `${APP_API.freeProfile}/${encodeURIComponent(id)}`;
+}
+
+// QUESTIONS FOR THE LIVE CALL (108): one of your own to delete.
+export function appLiveQuestionPath(id: string): string {
+  return `${APP_API.liveQuestions}/${encodeURIComponent(id)}`;
 }
 
 // COMMENTS (105): a post's comments, and one comment to delete.
@@ -699,4 +710,9 @@ export type AppComments = { ok: true } & import("./comments").CommentsView;
 
 // THE SUNDAY LIVE CALL (107): GET APP_API.live -> { live }. Null for a
 // membership without the call, and when no call is set.
-export type AppLive = { live: LiveCallCard | null };
+// The card carries the questions row while asking is open (108): null when
+// closed, when the membership cannot ask, or from a server before 108.
+export type AppLive = { live: (LiveCallCard & { questions?: LiveQuestionsRow | null }) | null };
+
+// QUESTIONS FOR THE LIVE CALL (108): GET APP_API.liveQuestions.
+export type AppLiveQuestions = { ok: true } & LiveQuestionsView;

@@ -1,9 +1,10 @@
 import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
-import type { LiveCallCard as Card } from "@shared/live-call";
+import type { AppLive } from "@shared/app-contract";
+import { useRouter } from "expo-router";
 import { useLive } from "@/api/queries";
 import { openLink, openZoom } from "@/links";
-import { Body, Button, Eyebrow, Head, Icon } from "@/ui";
+import { Body, Button, Eyebrow, Head, Icon, Label, Press } from "@/ui";
 import { color, radius } from "@/theme";
 import { tick } from "@/feel";
 
@@ -14,6 +15,8 @@ import { tick } from "@/feel";
 // something to open: Join on Zoom inside the join window (the server sends
 // the link only then), Watch the replay after. Nothing for a member whose
 // offer does not include the call, and nothing when no call is set.
+// While asking is open (108, lib/elite/live-questions.ts) one row under it,
+// "Ask a question" with "3 questions so far", opens the questions screen.
 export function LiveCallCard() {
   const live = useLive();
   const c = live.data;
@@ -21,8 +24,12 @@ export function LiveCallCard() {
   return <LiveCallCardView card={c} />;
 }
 
+type Card = NonNullable<AppLive["live"]>;
+
 export function LiveCallCardView({ card: c }: { card: Card }) {
+  const router = useRouter();
   const join = c.state === "join";
+  const ask = c.questions?.open ? c.questions : null;
   return (
     <View style={[styles.card, join ? styles.cardLive : null]} accessible={!c.action} accessibilityLabel={`${c.eyebrow}. ${c.title}. ${c.when}`}>
       <View style={styles.row}>
@@ -55,6 +62,25 @@ export function LiveCallCardView({ card: c }: { card: Card }) {
           }}
         />
       ) : null}
+      {ask ? (
+        <Press
+          style={styles.ask}
+          onPress={() => {
+            tick();
+            router.push("/live/questions");
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={`${ask.label}. ${ask.line}`}
+        >
+          <View style={{ flex: 1 }}>
+            <Label size={14.5}>{ask.label}</Label>
+            <Body dim size={13} style={{ marginTop: 2 }}>
+              {ask.line}
+            </Body>
+          </View>
+          <Icon name="chevron" size={18} stroke={color.faint} />
+        </Press>
+      ) : null}
     </View>
   );
 }
@@ -63,5 +89,6 @@ const styles = StyleSheet.create({
   card: { marginHorizontal: 14, marginTop: 18, padding: 18, borderRadius: radius.card, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line },
   cardLive: { borderColor: color.gold },
   row: { flexDirection: "row", alignItems: "center", gap: 14 },
+  ask: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, marginTop: 14, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.line },
   face: { width: 56, height: 56, borderRadius: 28, overflow: "hidden", backgroundColor: color.fill2, alignItems: "center", justifyContent: "center" },
 });

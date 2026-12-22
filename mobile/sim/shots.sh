@@ -107,6 +107,7 @@ SHOTS='
 17-checkin|ok|checkin|10
 18-settings|ok|settings|10
 18b-inbox|ok|inbox|11
+18c-live-questions|ok|live/questions|11
 19-change-password|ok|change-password|10
 19b-pro-manage|ok|pro-manage|10
 20-delete-account|ok|delete-account|10

@@ -53,6 +53,16 @@ import { SEARCH_MIN_CHARS, publicBoard, type Relation } from "@shared/discovery"
 import { INVITE_NOT_ONE, inviteFromParams, type AppInvite } from "@shared/friend-link";
 import { cleanComment, type CommentView } from "@shared/comments";
 import { LIVE_CALL_TIME, liveCallCard, liveCallEnd, liveCallIso, liveCallTease, type LiveCallRow } from "@shared/live-call";
+import {
+  LIVE_QUESTIONS_PER_CALL,
+  LIVE_QUESTION_WORDS,
+  cleanQuestion,
+  leftWords,
+  questionsRow,
+  questionsTitle,
+  sortQuestions,
+  type LiveQuestionView,
+} from "@shared/live-questions";
 import { nextSunday } from "@shared/film-room";
 import { nyDayOf, shiftDay } from "@shared/time";
 
@@ -1553,6 +1563,64 @@ function fixtureLiveRow(): LiveCallRow {
   };
 }
 
+// QUESTIONS FOR THE LIVE CALL (108): three from other members, one of
+// your own, as the server would send them. Asking, voting, deleting and
+// reporting change this example list only. Names are made up.
+type FixtureQuestion = LiveQuestionView & { at: number };
+let fixtureQuestions: FixtureQuestion[] | null = null;
+function fixtureQuestionList(): FixtureQuestion[] {
+  if (!fixtureQuestions) {
+    const q = (id: string, name: string, body: string, votes: number, at: number, mine = false): FixtureQuestion => ({
+      id, name, body, votes, voted: false, mine, asked: false,
+      canDelete: mine, canReport: !mine, canVote: !mine, at,
+    });
+    fixtureQuestions = [
+      q("lq-1", "Diego R.", "How did you get noticed by an academy at 16?", 6, 1),
+      q("lq-2", "Nico A.", "What did your week look like outside team training?", 4, 2),
+      q("lq-3", "Marcus B.", "How do I keep my first touch sharp in the off season?", 1, 3, true),
+      q("lq-4", "Jalen T.", "What do you eat on a game day?", 1, 4),
+    ];
+  }
+  return fixtureQuestions;
+}
+function fixtureLiveQuestions(path: string, method: string, body: unknown): unknown {
+  const list = fixtureQuestionList();
+  const b = (body ?? {}) as { body?: string; id?: string; on?: boolean };
+  if (method === "DELETE") {
+    const id = decodeURIComponent(path.split("/").pop() ?? "");
+    fixtureQuestions = list.filter((x) => x.id !== id);
+    return { ok: true };
+  }
+  if (method === "POST" && path.endsWith("/vote")) {
+    fixtureQuestions = list.map((x) => (x.id === b.id && x.canVote && x.voted !== (b.on !== false) ? { ...x, voted: b.on !== false, votes: x.votes + (b.on !== false ? 1 : -1) } : x));
+    return { ok: true };
+  }
+  if (method === "POST" && path.endsWith("/report")) {
+    fixtureQuestions = list.filter((x) => x.id !== b.id);
+    return { ok: true };
+  }
+  const mine = list.filter((x) => x.mine).length;
+  if (method === "POST") {
+    const cleaned = cleanQuestion(b.body);
+    if (!cleaned.ok) return { ok: false, error: cleaned.error };
+    if (mine >= LIVE_QUESTIONS_PER_CALL) return { ok: false, error: LIVE_QUESTION_WORDS.maxed };
+    fixtureQuestions = [...list, { id: `lq-new-${list.length + 1}`, name: "Marcus B.", body: cleaned.body, votes: 0, voted: false, mine: true, asked: false, canDelete: true, canReport: false, canVote: false, at: Date.now() }];
+    return { ok: true, id: "lq-new" };
+  }
+  const row = fixtureLiveRow();
+  const shown = sortQuestions(list.map((x) => ({ ...x, created_at: String(x.at).padStart(16, "0") })));
+  return {
+    ok: true,
+    callId: row.id,
+    title: questionsTitle(row.guest_name),
+    open: true,
+    line: LIVE_QUESTION_WORDS.intro,
+    mine,
+    left: leftWords(mine),
+    questions: shown.map(({ at: _at, created_at: _c, ...x }) => x),
+  };
+}
+
 export function fixtureResponse(path: string, method: string, body?: unknown): unknown {
   if (path.startsWith("/api/app/pro")) return fixtureProManage(method, body);
   if (path.startsWith("/api/app/affiliate")) return fixtureAffiliateCode(body);
@@ -1588,6 +1656,9 @@ export function fixtureResponse(path: string, method: string, body?: unknown): u
     return { course };
   }
   if (path.startsWith("/api/app/courses")) return fixtureShelf();
-  if (path.startsWith("/api/app/live")) return { live: liveCallCard(fixtureLiveRow(), Date.now(), MEDIA_BASE) };
+  if (path.startsWith("/api/app/live/questions")) return fixtureLiveQuestions(path, method, body);
+  if (path.startsWith("/api/app/live")) {
+    return { live: { ...liveCallCard(fixtureLiveRow(), Date.now(), MEDIA_BASE), questions: questionsRow(fixtureQuestionList().length, true) } };
+  }
   return { ok: true };
 }

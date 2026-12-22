@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   APP_API,
   appCoursePath,
+  appLiveQuestionPath,
   type AppBootstrap,
   type AppCourse,
   type AppCourseList,
@@ -11,6 +12,7 @@ import {
   type AppFirstWeek,
   type AppInbox,
   type AppLive,
+  type AppLiveQuestions,
   type AppNoticePrefs,
   type AppNoticePrefsSaved,
   type AppWeek,
@@ -39,6 +41,7 @@ export const keys = {
   noticePrefs: ["notice-prefs"] as const,
   proManage: ["pro-manage"] as const,
   live: ["live"] as const,
+  liveQuestions: ["live-questions"] as const,
 };
 
 export function useMe() {
@@ -83,6 +86,31 @@ export function useLive() {
     enabled: inApp,
     staleTime: 60_000,
   });
+}
+
+// QUESTIONS FOR THE LIVE CALL (108): this week's call's questions as this
+// member sees them, most wanted first. Read again every 30 seconds while
+// the screen is open, so votes and new questions come in during the call.
+export function useLiveQuestions() {
+  const inApp = useInApp();
+  return useQuery({
+    queryKey: keys.liveQuestions,
+    queryFn: () => api<AppLiveQuestions>(APP_API.liveQuestions),
+    enabled: inApp,
+    refetchInterval: 30_000,
+  });
+}
+type Answer = { ok: boolean; error?: string };
+export const askLiveQuestion = (body: string) => api<Answer & { id?: string }>(APP_API.liveQuestions, { method: "POST", body: { body } });
+export const voteLiveQuestion = (id: string, on: boolean) => api<Answer>(APP_API.liveQuestionVote, { method: "POST", body: { id, on } });
+export const reportLiveQuestion = (id: string) => api<Answer>(APP_API.liveQuestionReport, { method: "POST", body: { id } });
+export const deleteLiveQuestion = (id: string) => api<Answer>(appLiveQuestionPath(id), { method: "DELETE" });
+// The list and the card's count change together.
+export function refreshLiveQuestions(): Promise<unknown> {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: keys.liveQuestions }),
+    queryClient.invalidateQueries({ queryKey: keys.live }),
+  ]);
 }
 
 export function useYou() {

@@ -87,6 +87,11 @@ describe("where the card stands (Stripe, not our own row)", () => {
     const s = await proManageStatus("prof");
     expect(s).toEqual({ ok: true, state: "on", date: new Date(JAN3 * 1000).toISOString() });
   });
+  it("says the price the card was opened at: a member from before Dec 22 2026 pays $29, not $29", async () => {
+    (subs.sub_1 as Record<string, unknown>).items = { data: [{ price: { unit_amount: 2900 } }] };
+    const { proManageStatus } = await import("@/lib/elite/pro-server");
+    expect(await proManageStatus("prof")).toMatchObject({ ok: true, state: "on", monthCents: 2900 });
+  });
   it("a cancelled card reads as ending although our row still says active", async () => {
     subs.sub_1.cancel_at_period_end = true;
     const { proManageStatus } = await import("@/lib/elite/pro-server");

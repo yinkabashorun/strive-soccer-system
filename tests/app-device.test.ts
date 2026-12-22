@@ -569,7 +569,7 @@ describe("the free app", () => {
     // the price is never written on the phone: the offer's words are the
     // server's (the example data stands in for the server, and says so)
     for (const f of sources.filter((x) => rel(x) !== "src/api/fixtures.ts")) {
-      expect(code(f), rel(f)).not.toMatch(/\$29|\$\s?\d+ a month/);
+      expect(code(f), rel(f)).not.toMatch(/\$29|\$49|\$\s?\d+ a month/);
     }
   });
 

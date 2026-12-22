@@ -27,6 +27,15 @@ export function openInSafari(url: string): Promise<unknown> {
   return Linking.openURL(url).catch(() => undefined);
 }
 
+// The Sunday live call's Zoom link (lib/elite/live-call.ts): handed to the
+// phone, so the Zoom app opens it when it is installed and Safari when it
+// is not. The server sends it only inside the join window, only to a
+// member. Anything that is not https is not opened.
+export function openZoom(url: string): Promise<unknown> {
+  if (!isHttps(url)) return Promise.resolve();
+  return Linking.openURL(url).catch(() => undefined);
+}
+
 export function isHttps(url: string): boolean {
   return /^https:\/\/[^\s/]+(\/\S*)?$/i.test(url);
 }

@@ -151,15 +151,14 @@ describe("the checkout carries exactly one discount, every month", () => {
     const server = read("lib/elite/pro-server.ts");
     expect(server).toMatch(/checkoutCodeFor\(input\.profileId\)/);
     expect(server).toMatch(/affiliateCode,/);
-    // a player shown $26.10 is never charged $29: no coupon, no checkout
+    // a player shown $26.10 is never charged $49: no coupon, no checkout
     expect(server).toMatch(/affiliateCode && !\(await ensureAffiliateCoupon\(\)\)/);
   });
 });
 
 describe("the commission: a fixed $7.25 for every month the player pays", () => {
-  it("is 25% of the full $29, not of the price with the code", () => {
+  it("is a fixed $7.25 a paid month, whatever the price (25% of the old $29; his call at $29 is still open)", () => {
     expect(AFFILIATE_COMMISSION_CENTS).toBe(725);
-    expect(AFFILIATE_COMMISSION_CENTS).toBe(PRO_MONTHLY_CENTS * 0.25);
     expect(commissionFor(2610)).toBe(725);
     expect(commissionFor(2900)).toBe(725);
   });

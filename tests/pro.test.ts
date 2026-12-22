@@ -194,7 +194,7 @@ beforeEach(() => {
 
 // ---- The price -----------------------------------------------------------
 describe("the price is one number", () => {
-  it("is $29 a month, his number", () => {
+  it("is $29 a month for new members, his number (Dec 22 2026; $29 before)", () => {
     expect(PRO_MONTHLY_CENTS).toBe(2900);
     expect(priceLabel()).toBe("$29");
     expect(PRO_PRICE_LINE).toBe("$29 a month");
@@ -210,15 +210,15 @@ describe("the price is one number", () => {
 
 // ---- What each offer sees -----------------------------------------------
 describe("what Pro sees is one rule", () => {
-  it("Pro has none of the coach's own time", () => {
-    for (const f of FEATURES) expect(featureOn("pro", f), f).toBe(false);
+  it("Pro has the Sunday live call and none of the coach's own 1:1 time", () => {
+    for (const f of FEATURES) expect(featureOn("pro", f), f).toBe(f === "liveCall");
     expect(tabOn("pro", "/film")).toBe(false);
     expect(tabOn("pro", "/messages")).toBe(false);
     for (const t of ["/dashboard", "/homework", "/courses"]) expect(tabOn("pro", t), t).toBe(true);
   });
 
   it("Elite and Complete keep exactly what they had", () => {
-    for (const f of ["filmRoom", "coachChat", "monthlyCheckin", "sendClip", "progressVideo", "program"] as const) {
+    for (const f of ["filmRoom", "coachChat", "monthlyCheckin", "sendClip", "progressVideo", "program", "liveCall"] as const) {
       expect(featureOn("elite", f), f).toBe(true);
     }
     for (const f of ["filmTimeline", "coachingCalls", "parentReport"] as const) expect(featureOn("elite", f), f).toBe(false);

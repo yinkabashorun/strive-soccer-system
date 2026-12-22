@@ -22,6 +22,7 @@ import type { DoorAnswer } from "./free-door";
 import type { Person } from "./people-search";
 import type { Relation } from "./discovery";
 import type { CoachPeriod, CoachRow, CoachTotals } from "./club-coaches";
+import type { LiveCallCard, LiveCallTease } from "./live-call";
 import type { ProfileView } from "./tracker";
 
 export type { AppDrill, AppSession, AppWeek, AppYou, LadderRung, AreaMinutes };
@@ -182,6 +183,8 @@ export const APP_API = {
   username: "/api/app/profile/username",
   photo: "/api/app/profile/photo",
   courses: "/api/app/courses",
+  // the Sunday live call (107, lib/elite/live-call.ts): members only
+  live: "/api/app/live",
   notices: "/api/app/notices",
   noticePrefs: "/api/app/notices/prefs",
   // email confirmation (093)
@@ -422,9 +425,13 @@ export type AppFreeWeek = {
   // quiz: this player has not rated their game yet, so the cover opens the
   // quiz first and the offer after it.
   // price: with an affiliate's code on the account it is already the price
-  // with it ("$26.10 a month"), so every build shows what the player pays;
+  // with it ("$44.10 a month"), so every build shows what the player pays;
   // affiliate names the code, codeBox asks for one (lib/elite/affiliate.ts)
   upgrade: {
+    // the Sunday live call, teased on the locked Train tab: the guest and
+    // when, never a link (lib/elite/live-call.ts liveCallTease). Older
+    // builds ignore it.
+    live?: LiveCallTease;
     area: string | null;
     sessions: number;
     quiz?: boolean;
@@ -689,3 +696,7 @@ export type AppClubAnswer = { ok: boolean; error?: string; needs?: "organizer" |
 
 // COMMENTS ON POSTS (105): GET /api/app/free/comments?post=<id>.
 export type AppComments = { ok: true } & import("./comments").CommentsView;
+
+// THE SUNDAY LIVE CALL (107): GET APP_API.live -> { live }. Null for a
+// membership without the call, and when no call is set.
+export type AppLive = { live: LiveCallCard | null };

@@ -11,7 +11,7 @@
 // month free of strive pro"; it was three). A friend still counts on their
 // first training post, not on sign-up alone: with email confirmation dark
 // anyone could make five accounts in two minutes, and a month of Strive
-// Pro is worth $29. One constant changes the rule.
+// Pro is worth $49 to a new member. One constant changes the rule.
 //
 // Why this shape:
 //   - a teammate counts only once they TRAIN (a photo post), not when they

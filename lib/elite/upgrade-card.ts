@@ -78,7 +78,7 @@ export function trainCover(i: {
   area: string | null | undefined;
   // the sessions a week their answers give (4 in season, 6 off), 0 unknown
   sessions?: number | null;
-  // "$29 a month", from the server (lib/elite/pro.ts PRO_PRICE_LINE)
+  // "$49 a month", from the server (lib/elite/pro.ts PRO_PRICE_LINE)
   price?: string | null;
 }): TrainCover | null {
   if (i.member) return null;

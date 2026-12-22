@@ -10,6 +10,7 @@ import {
   type AppExtra,
   type AppFirstWeek,
   type AppInbox,
+  type AppLive,
   type AppNoticePrefs,
   type AppNoticePrefsSaved,
   type AppWeek,
@@ -37,6 +38,7 @@ export const keys = {
   inbox: ["inbox"] as const,
   noticePrefs: ["notice-prefs"] as const,
   proManage: ["pro-manage"] as const,
+  live: ["live"] as const,
 };
 
 export function useMe() {
@@ -68,6 +70,19 @@ export function useWeek() {
   const ticks = useTicks();
   const data = useMemo(() => (q.data ? overlay(q.data, ticks) : q.data), [q.data, ticks]);
   return { ...q, data };
+}
+
+// The Sunday live call (107): this week's call for a member whose offer
+// includes it, or null. Read again whenever Home or Train comes into view,
+// so Join shows the moment the window opens.
+export function useLive() {
+  const inApp = useInApp();
+  return useQuery({
+    queryKey: keys.live,
+    queryFn: async () => (await api<AppLive>(APP_API.live)).live,
+    enabled: inApp,
+    staleTime: 60_000,
+  });
 }
 
 export function useYou() {

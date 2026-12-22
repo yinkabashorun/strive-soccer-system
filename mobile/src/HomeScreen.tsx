@@ -23,6 +23,7 @@ import { REFUSED_LINE, UNSENT_LINE } from "@/outbox-core";
 import { useCountTo, useWhenSeen } from "@/use-when-seen";
 import { HOME_MOTION, doneKey, doneSet, newlyDone } from "@/count-up";
 import { PopIn } from "@/PopIn";
+import { LiveCallCard } from "@/LiveCallCard";
 
 // Home (approved mock v4): one photo card, one button. The day and the
 // week at the top, today's session as the card with why it matters (the
@@ -62,6 +63,7 @@ export function HomeScreen({ train = false }: { train?: boolean }) {
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: keys.week }),
+      queryClient.invalidateQueries({ queryKey: keys.live }),
       train ? queryClient.invalidateQueries({ queryKey: keys.courses }) : null,
     ]);
   const firstName = me.data?.viewer.firstName ?? "";
@@ -183,6 +185,10 @@ export function HomeScreen({ train = false }: { train?: boolean }) {
           </View>
         </View>
       ) : null}
+
+      {/* The Sunday live call (107): under today's session, for a member
+          whose offer includes it (the server sends nothing otherwise) */}
+      {w ? <LiveCallCard /> : null}
 
       {train && w && w.week > 0 && !w.onBreak && (w.focus || notSaved || unsent) ? (
         <View style={{ marginHorizontal: 20, marginTop: 18, gap: 6 }}>

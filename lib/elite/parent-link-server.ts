@@ -59,7 +59,7 @@ export async function ownerOf(code: string): Promise<Owner | null> {
 
 // regular: the full price, struck through, when the player's account
 // carries an affiliate's code; price is then the price with it, named with
-// the code ("$26.10 a month with Coach Mike's code")
+// the code ("$44.10 a month with Coach Mike's code")
 export type ParentPage = { first: string; areas: string | null; proof: string | null; price: string; regular: string | null; on: boolean };
 
 // What the parent's page shows: the player's first name, what their first

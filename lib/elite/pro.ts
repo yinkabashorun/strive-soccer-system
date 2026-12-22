@@ -3,7 +3,11 @@
 // onboarding), and the hourly plan builder gives week 1 within the hour.
 //
 // THE PRICE IS ONE NUMBER. Change PRO_MONTHLY_CENTS and every page, the
-// checkout and the tests follow. Coach Yinka's number, Nov 18 2026.
+// checkout and the tests follow. Coach Yinka's number: $29 from Nov 18
+// 2026. $49 for new members is decided (Dec 22 2026) but held: "merge but
+// keep the 29 bucks", so it stays $29 until he says. The checkout writes the
+// price inline (price_data), so a subscription keeps the price it was opened
+// at: raising this number later never changes what a member pays today.
 import type Stripe from "stripe";
 import { GUARDIAN_STATEMENT } from "./legal";
 import { FREE_AGE_STATEMENT, FREE_MIN_AGE, ageFromBirth, type Birth } from "./tracker";
@@ -16,7 +20,7 @@ export const PRO_CURRENCY = "usd";
 export const NEXT_MONTH_FREE_NOTE = "Free month: friends joined";
 export const PRO_PRODUCT_NAME = "Strive Pro";
 
-// "$29": whole dollars drop the cents, anything else keeps them.
+// "$49": whole dollars drop the cents, anything else keeps them.
 export function priceLabel(cents: number = PRO_MONTHLY_CENTS): string {
   const dollars = cents / 100;
   return Number.isInteger(dollars) ? `$${dollars}` : `$${dollars.toFixed(2)}`;
@@ -91,7 +95,7 @@ export const PRO_UNDER_18_LINE = "Under 18? A parent or guardian should review t
 // What the agreement covers, above the two boxes. Written so it reads
 // right to a player or a parent. The second line is the Privacy Policy's
 // own wording (the members' agreement uses it, lib/elite/legal.ts).
-// priceLine: "$26.10 a month" when the sign-up came through an
+// priceLine: "$44.10 a month" when the sign-up came through an
 // affiliate's link, so what is agreed to is what is charged
 export function proAgreementPoints(priceLine: string = PRO_PRICE_LINE): string[] {
   return [

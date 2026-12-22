@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// THE SUNDAY LIVE CALL AND STRIVE PRO AT $49 (Coach Yinka, Dec 22 2026).
+// THE SUNDAY LIVE CALL AND STRIVE PRO AT $29 (Coach Yinka, Dec 22 2026).
 // What is held here:
 //   - which call is this week's, when Join shows, when the replay shows
 //   - the Zoom link leaves the server only in a member's card, only inside
@@ -10,7 +10,7 @@ import { join } from "node:path";
 //   - the members' route is member-gated and gives nothing to an offer
 //     without the call
 //   - the one push an hour before: its words, once per call, never at night
-//   - the price: $49 for new members, a $29 member is still shown and
+//   - the price: $29 for new members, a $29 member is still shown and
 //     credited $29, the affiliate commission is still a fixed $7.25
 
 const ZOOM = "https://zoom.us/j/9876543210?pwd=secret";
@@ -272,22 +272,22 @@ describe("the one push, an hour before", () => {
   });
 });
 
-describe("the price: $49 for new members", () => {
-  it("is one number, and 10% off with a code is $44.10", () => {
-    expect(PRO_MONTHLY_CENTS).toBe(4900);
-    expect(PRO_PRICE_LINE).toBe("$49 a month");
-    expect(discountedCents()).toBe(4410);
-    expect(proPriceLineFor(true)).toBe("$44.10 a month");
+describe("the price: $29 for new members", () => {
+  it("is one number, and 10% off with a code is $26.10", () => {
+    expect(PRO_MONTHLY_CENTS).toBe(2900);
+    expect(PRO_PRICE_LINE).toBe("$29 a month");
+    expect(discountedCents()).toBe(2610);
+    expect(proPriceLineFor(true)).toBe("$26.10 a month");
   });
 
-  it("a member who joined at $29 is shown $29 on Manage Strive Pro, and credited a $29 month", async () => {
-    expect(managePriceLine(2900, false, PRO_PRICE_LINE)).toBe("$29 a month");
-    expect(managePriceLine(2900, true, "$44.10 a month with Coach Mike's code")).toBe("$26.10 a month");
-    expect(managePriceLine(4900, false, PRO_PRICE_LINE)).toBe(PRO_PRICE_LINE);
+  it("a member who joined at another price is shown and credited their own price", async () => {
+    expect(managePriceLine(1900, false, PRO_PRICE_LINE)).toBe("$19 a month");
+    expect(managePriceLine(1900, true, "$26.10 a month with Coach Mike's code")).toBe("$17.10 a month");
+    expect(managePriceLine(2900, false, PRO_PRICE_LINE)).toBe(PRO_PRICE_LINE);
     expect(managePriceLine(null, false, PRO_PRICE_LINE)).toBe(PRO_PRICE_LINE);
     const { subscriptionMonthCents } = await import("@/lib/elite/pro-server");
-    expect(subscriptionMonthCents({ items: { data: [{ price: { unit_amount: 2900 } }] } })).toBe(2900);
-    expect(subscriptionMonthCents({ items: { data: [] } })).toBe(4900);
+    expect(subscriptionMonthCents({ items: { data: [{ price: { unit_amount: 1900 } }] } })).toBe(1900);
+    expect(subscriptionMonthCents({ items: { data: [] } })).toBe(2900);
   });
 
   it("the checkout writes the price inline, so every existing subscription keeps its own", () => {
@@ -297,7 +297,7 @@ describe("the price: $49 for new members", () => {
     expect(pro).not.toMatch(/\bprice: ["'`]price_/);
   });
 
-  it("leaves the affiliate commission a fixed $7.25 (his call at $49 is open)", () => {
+  it("leaves the affiliate commission a fixed $7.25 (his call at $29 is open)", () => {
     expect(AFFILIATE_COMMISSION_CENTS).toBe(725);
   });
 });

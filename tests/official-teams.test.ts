@@ -203,15 +203,15 @@ describe("the money: a member perk, never a code", () => {
     const v = affiliateView({ code: "LOUDOUNFC", name: "Loudoun FC" }, "Loudoun FC");
     const said = [v.price, v.on, v.join, v.regular, v.name, v.code].join(" ");
     expect(said).not.toMatch(/code|commission|cut|\$7\.25|earn|paid to/i);
-    expect(v.price).toBe("$44.10 a month for Loudoun FC players");
+    expect(v.price).toBe("$26.10 a month for Loudoun FC players");
     expect(v.on).toBe(clubPerkLine("Loudoun FC"));
     expect(v.on).toBe("Loudoun FC players get 10% off Strive Pro.");
-    expect(v.join).toBe("Join for $44.10 a month");
+    expect(v.join).toBe("Join for $26.10 a month");
     expect(v.perk).toBe(true);
   });
   it("an individual affiliate's words are unchanged", () => {
     const v = affiliateView({ code: "MIKE", name: "Coach Mike" });
-    expect(v.price).toBe("$44.10 a month with Coach Mike's code");
+    expect(v.price).toBe("$26.10 a month with Coach Mike's code");
     expect(v.on).toBe("Coach Mike's code is on. 10% off Strive Pro, every month you stay.");
     expect(v.code).toBe("MIKE");
     expect(v.perk).toBeUndefined();

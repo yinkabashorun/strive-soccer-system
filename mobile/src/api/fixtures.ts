@@ -856,9 +856,9 @@ export const FIXTURE_OFFER: Omit<AppOffer, "later"> = {
   ],
   drillLocked: "A drill from your first week. It opens when you start.",
   gets: ["A new week every Monday, built around what you told us.", "One drill at a time, with the video.", "Every course is included."],
-  price: "$49 a month. Cancel anytime.",
+  price: "$29 a month. Cancel anytime.",
   start: "Start Strive Pro",
-  terms: "Strive Pro is $49 a month, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
+  terms: "Strive Pro is $29 a month, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
 };
 
 function fixtureFeed(): AppFreeFeed {
@@ -1025,7 +1025,7 @@ function fixtureFreeWeek(): AppFreeWeek {
     // came in by the door: nothing rated yet, so the card asks for the quiz
     upgrade: {
       ...(l.later || l.stage !== "ready" || l.alone ? { area: null, sessions: 0, quiz: true } : { area: "Weak foot", sessions: 4 }),
-      ...(affiliateNow() ? { price: "$44.10 a month", affiliate: affiliateNow()! } : { price: "$49 a month", codeBox: true }),
+      ...(affiliateNow() ? { price: "$26.10 a month", affiliate: affiliateNow()! } : { price: "$29 a month", codeBox: true }),
       parent: { label: "Send to a parent", text: "Can you look at this for me? https://thestriveapp.com/pro/for/EXAMPLE" },
       // the Sunday live call, teased: the guest, never a link
       live: liveCallTease(fixtureLiveRow()),
@@ -1202,7 +1202,7 @@ export function fixtureBootstrap(): AppBootstrap {
         ? {
             name: "Marcus B.",
             gym: true,
-            ...(l.ended ? { proEnded: true, keepPro: { price: "$49 a month" } } : {}),
+            ...(l.ended ? { proEnded: true, keepPro: { price: "$29 a month" } } : {}),
             ...(l.train ? { countdown: countdownLine(12) } : {}),
           }
         : null,
@@ -1348,8 +1348,8 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
       ...FIXTURE_OFFER,
       ...(aff
         ? {
-            price: "$44.10 a month with Coach Mike's code. Cancel anytime.",
-            terms: "Strive Pro is $44.10 a month with Coach Mike's code, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
+            price: "$26.10 a month with Coach Mike's code. Cancel anytime.",
+            terms: "Strive Pro is $26.10 a month with Coach Mike's code, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
             affiliate: aff,
           }
         : { codeBox: true }),
@@ -1495,10 +1495,10 @@ let fixtureAffiliate: AppAffiliate | null = null;
 const FIXTURE_AFFILIATE: AppAffiliate = {
   code: "MIKE",
   name: "Coach Mike",
-  regular: "$49 a month",
-  price: "$44.10 a month with Coach Mike's code",
+  regular: "$29 a month",
+  price: "$26.10 a month with Coach Mike's code",
   on: "Coach Mike's code is on. 10% off Strive Pro, every month you stay.",
-  join: "Join for $44.10 a month",
+  join: "Join for $26.10 a month",
 };
 function affiliateNow(): AppAffiliate | null {
   return fixtureAffiliate;
@@ -1531,7 +1531,7 @@ function fixtureProManage(method: string, body: unknown): unknown {
   const what = (body as { do?: string } | null)?.do;
   if (method === "POST" && what === "cancel") fixtureProState = "ending";
   if (method === "POST" && what === "resume") fixtureProState = "on";
-  const manage: ProManage = { state: fixtureProState, date: "2027-01-03T17:00:00.000Z", price: "$49 a month" };
+  const manage: ProManage = { state: fixtureProState, date: "2027-01-03T17:00:00.000Z", price: "$29 a month" };
   return method === "POST" ? { ok: true, manage } : { manage };
 }
 

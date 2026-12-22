@@ -18,7 +18,7 @@ describe("the partners page", () => {
 
   it("states the price and the rule as the program runs", () => {
     expect(PARTNER_WORDS.title).toContain("$7.25");
-    expect(PARTNER_WORDS.playerGets[0]).toContain("$44.10");
+    expect(PARTNER_WORDS.playerGets[0]).toContain("$26.10");
     expect(PARTNER_WORDS.rules.join(" ")).toContain("One code per player");
     expect(JSON.stringify(PARTNER_WORDS)).not.toContain("18 or older");
     expect(PARTNER_WORDS.calcNote).toContain("not a promise");

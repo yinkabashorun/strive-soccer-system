@@ -4,16 +4,16 @@
 //
 // THE PRICE IS ONE NUMBER. Change PRO_MONTHLY_CENTS and every page, the
 // checkout and the tests follow. Coach Yinka's number: $29 from Nov 18
-// 2026, $49 for new members from Dec 22 2026 ("Sunday 7pm, $49 for new
-// members", with the Sunday live call). The checkout writes the price
-// inline (price_data), so a subscription keeps the price it was opened at:
-// the members paying $29 today stay at $29, and only a new checkout is $49.
+// 2026. $49 for new members is decided (Dec 22 2026) but held: "merge but
+// keep the 29 bucks", so it stays $29 until he says. The checkout writes the
+// price inline (price_data), so a subscription keeps the price it was opened
+// at: raising this number later never changes what a member pays today.
 import type Stripe from "stripe";
 import { GUARDIAN_STATEMENT } from "./legal";
 import { FREE_AGE_STATEMENT, FREE_MIN_AGE, ageFromBirth, type Birth } from "./tracker";
 import { affiliateCheckoutParts } from "./affiliate-checkout";
 
-export const PRO_MONTHLY_CENTS = 4900;
+export const PRO_MONTHLY_CENTS = 2900;
 export const PRO_CURRENCY = "usd";
 // What the member reads on their Stripe receipt beside the credit that
 // makes an earned month free (lib/elite/pro-server.ts creditNextMonth).

@@ -110,6 +110,22 @@ export function TrainCover() {
           <CodeBox affiliate={up?.affiliate} codeBox={up?.codeBox} onAdded={refreshFree} />
         </Animated.View>
 
+        {/* EVERY SUNDAY, LIVE (107, Dec 22 2026): the guest and when, from
+            the server; never a link, a free player is not on the call */}
+        {up?.live ? (
+          <Animated.View entering={enter(1)}>
+            <View style={styles.live} accessible accessibilityLabel={`${up.live.label}. ${up.live.line} ${up.live.members}`}>
+              <Eyebrow>{up.live.label}</Eyebrow>
+              <Head size={22} style={{ marginTop: 6 }}>
+                {up.live.line}
+              </Head>
+              <Body dim size={14} style={{ marginTop: 6 }}>
+                {up.live.members}
+              </Body>
+            </View>
+          </Animated.View>
+        ) : null}
+
         {/* YOUR WEEK: a session card the way a member sees it, locked */}
         <Animated.View entering={enter(1)}>
           <SectionHead s={cover.week} />
@@ -211,6 +227,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   cornerLock: { position: "absolute", top: 10, right: 10 },
+  live: { marginTop: 26, padding: 18, borderRadius: 24, backgroundColor: color.fill, borderWidth: 1, borderColor: color.gold },
   session: { height: 250, borderRadius: 24, overflow: "hidden", backgroundColor: color.fill2 },
   sessionShade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.42)" },
   sessionWords: { position: "absolute", left: 18, right: 18, bottom: 18 },

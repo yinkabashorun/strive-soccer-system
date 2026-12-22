@@ -52,6 +52,9 @@ import { SEARCH_MIN_CHARS, publicBoard, type Relation } from "@shared/discovery"
 
 import { INVITE_NOT_ONE, inviteFromParams, type AppInvite } from "@shared/friend-link";
 import { cleanComment, type CommentView } from "@shared/comments";
+import { LIVE_CALL_TIME, liveCallCard, liveCallEnd, liveCallIso, liveCallTease, type LiveCallRow } from "@shared/live-call";
+import { nextSunday } from "@shared/film-room";
+import { nyDayOf, shiftDay } from "@shared/time";
 
 // The example player the screens are drawn with for review screenshots
 // (EXPO_PUBLIC_FIXTURES=1): the browser build (scripts/screenshots.mjs) and
@@ -92,7 +95,7 @@ import { cleanComment, type CommentView } from "@shared/comments";
 // email yet (093): it opens on the confirm-email screen, where 123456 is
 // the right code and anything else is wrong, then goes on to the @username
 // and photo like any new free account.
-export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour", "official", "officialcoach", "invited"] as const;
+export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour", "official", "officialcoach", "invited", "livenow"] as const;
 export const FIXTURE_EMAIL_CODE = "123456";
 
 function chosenState(): string {
@@ -853,9 +856,9 @@ export const FIXTURE_OFFER: Omit<AppOffer, "later"> = {
   ],
   drillLocked: "A drill from your first week. It opens when you start.",
   gets: ["A new week every Monday, built around what you told us.", "One drill at a time, with the video.", "Every course is included."],
-  price: "$29 a month. Cancel anytime.",
+  price: "$49 a month. Cancel anytime.",
   start: "Start Strive Pro",
-  terms: "Strive Pro is $29 a month, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
+  terms: "Strive Pro is $49 a month, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
 };
 
 function fixtureFeed(): AppFreeFeed {
@@ -1022,8 +1025,10 @@ function fixtureFreeWeek(): AppFreeWeek {
     // came in by the door: nothing rated yet, so the card asks for the quiz
     upgrade: {
       ...(l.later || l.stage !== "ready" || l.alone ? { area: null, sessions: 0, quiz: true } : { area: "Weak foot", sessions: 4 }),
-      ...(affiliateNow() ? { price: "$26.10 a month", affiliate: affiliateNow()! } : { price: "$29 a month", codeBox: true }),
+      ...(affiliateNow() ? { price: "$44.10 a month", affiliate: affiliateNow()! } : { price: "$49 a month", codeBox: true }),
       parent: { label: "Send to a parent", text: "Can you look at this for me? https://thestriveapp.com/pro/for/EXAMPLE" },
+      // the Sunday live call, teased: the guest, never a link
+      live: liveCallTease(fixtureLiveRow()),
     },
     // the Monday moment ("recap": the free account on a Monday), said by the
     // same rule the server uses; every other example member has no card
@@ -1197,7 +1202,7 @@ export function fixtureBootstrap(): AppBootstrap {
         ? {
             name: "Marcus B.",
             gym: true,
-            ...(l.ended ? { proEnded: true, keepPro: { price: "$29 a month" } } : {}),
+            ...(l.ended ? { proEnded: true, keepPro: { price: "$49 a month" } } : {}),
             ...(l.train ? { countdown: countdownLine(12) } : {}),
           }
         : null,
@@ -1343,8 +1348,8 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
       ...FIXTURE_OFFER,
       ...(aff
         ? {
-            price: "$26.10 a month with Coach Mike's code. Cancel anytime.",
-            terms: "Strive Pro is $26.10 a month with Coach Mike's code, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
+            price: "$44.10 a month with Coach Mike's code. Cancel anytime.",
+            terms: "Strive Pro is $44.10 a month with Coach Mike's code, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
             affiliate: aff,
           }
         : { codeBox: true }),
@@ -1490,10 +1495,10 @@ let fixtureAffiliate: AppAffiliate | null = null;
 const FIXTURE_AFFILIATE: AppAffiliate = {
   code: "MIKE",
   name: "Coach Mike",
-  regular: "$29 a month",
-  price: "$26.10 a month with Coach Mike's code",
+  regular: "$49 a month",
+  price: "$44.10 a month with Coach Mike's code",
   on: "Coach Mike's code is on. 10% off Strive Pro, every month you stay.",
-  join: "Join for $26.10 a month",
+  join: "Join for $44.10 a month",
 };
 function affiliateNow(): AppAffiliate | null {
   return fixtureAffiliate;
@@ -1526,8 +1531,26 @@ function fixtureProManage(method: string, body: unknown): unknown {
   const what = (body as { do?: string } | null)?.do;
   if (method === "POST" && what === "cancel") fixtureProState = "ending";
   if (method === "POST" && what === "resume") fixtureProState = "on";
-  const manage: ProManage = { state: fixtureProState, date: "2027-01-03T17:00:00.000Z", price: "$29 a month" };
+  const manage: ProManage = { state: fixtureProState, date: "2027-01-03T17:00:00.000Z", price: "$49 a month" };
   return method === "POST" ? { ok: true, manage } : { manage };
+}
+
+// THE SUNDAY LIVE CALL (107): this Sunday at 7 PM with Coach Gary, as the
+// server would send it. "livenow": the call started ten minutes ago, so the
+// card shows Join on Zoom. The Zoom link here is a made-up example.
+function fixtureLiveRow(): LiveCallRow {
+  const live = chosenState() === "livenow";
+  let day = nextSunday(nyDayOf(new Date()));
+  if (!live && liveCallEnd({ scheduled_at: liveCallIso(day, LIVE_CALL_TIME) }) <= Date.now()) day = shiftDay(day, 7);
+  return {
+    id: "live-example",
+    scheduled_at: live ? new Date(Date.now() - 10 * 60_000).toISOString() : liveCallIso(day, LIVE_CALL_TIME),
+    zoom_url: "https://zoom.us/j/1234567890",
+    guest_name: "Coach Gary",
+    guest_line: "Armenia U19",
+    guest_photo_url: "/free-demo/av-gary.jpg",
+    replay_url: null,
+  };
 }
 
 export function fixtureResponse(path: string, method: string, body?: unknown): unknown {
@@ -1565,5 +1588,6 @@ export function fixtureResponse(path: string, method: string, body?: unknown): u
     return { course };
   }
   if (path.startsWith("/api/app/courses")) return fixtureShelf();
+  if (path.startsWith("/api/app/live")) return { live: liveCallCard(fixtureLiveRow(), Date.now(), MEDIA_BASE) };
   return { ok: true };
 }

@@ -15,7 +15,7 @@ export type ProManage = {
   state: ProManageState;
   // ISO time: the next charge ("on") or the day Strive Pro stops ("ending")
   date: string | null;
-  // "$29 a month", or "$26.10 a month" with an affiliate's code
+  // "$49 a month" ($29 for a member from before Dec 22 2026), or "$44.10 a month" with an affiliate's code
   price: string;
   // in the 3 free days (Dec 12 2026): `date` is when they end, and nothing
   // has been charged yet. Older servers never send it.

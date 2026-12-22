@@ -19,6 +19,7 @@ import { manageLine } from "@/lib/elite/pro-manage";
 import { isPro } from "@/lib/elite/tiers";
 import { PRO_PRICE_LINE } from "@/lib/elite/pro";
 import { affiliateFor } from "@/lib/elite/affiliate-server";
+import { managePriceLine } from "@/lib/elite/affiliate";
 import { CancelProForm } from "@/components/elite/CancelProForm";
 
 export const metadata = { title: "Account · Strive Soccer" };
@@ -50,8 +51,12 @@ export default async function AccountPage() {
   // one says until when, and is not offered Cancel again
   const proStatus = pro ? await proManageStatus(viewer.profile.id).catch(() => ({ ok: false as const })) : null;
   const canCancelPro = pro && (proStatus?.ok ? proStatus.state === "on" : await hasRunningSubscription(viewer.profile.id));
-  // with an affiliate's code the membership is $26.10 a month
-  const proPrice = pro ? ((await affiliateFor(viewer.profile.id).catch(() => null))?.price ?? PRO_PRICE_LINE) : PRO_PRICE_LINE;
+  // with an affiliate's code the membership is $44.10 a month
+  // and a member from before Dec 22 2026 pays the $29 their card was opened at
+  const proAff = pro ? await affiliateFor(viewer.profile.id).catch(() => null) : null;
+  const proPrice = pro
+    ? managePriceLine(proStatus?.ok ? proStatus.monthCents : null, Boolean(proAff), proAff?.price ?? PRO_PRICE_LINE)
+    : PRO_PRICE_LINE;
   // What we may tell this member about, and when the one reminder comes
   // (088). Nothing to show before the migration is applied.
   const notices = isMember && !viewer.demo ? await loadNoticePrefs(viewer).catch(() => NO_NOTICE_PREFS) : NO_NOTICE_PREFS;

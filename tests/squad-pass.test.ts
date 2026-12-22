@@ -266,7 +266,7 @@ describe("on the server", () => {
 
   it("Week asks the same once, with a way to start paying and a way to say not now", () => {
     expect(KEEP_PRO_TITLE).toBe("Your free month of Strive Pro ended");
-    expect(keepProBody("$29 a month")).toBe("Your friends, your clubs and your posts are all still here. Keep your weeks built around you for $29 a month?");
+    expect(keepProBody("$49 a month")).toBe("Your friends, your clubs and your posts are all still here. Keep your weeks built around you for $49 a month?");
     expect([KEEP_PRO_BUTTON, KEEP_PRO_NOT_NOW]).toEqual(["Keep Strive Pro", "Not now"]);
     const week = read("mobile/app/(free)/my-week.tsx");
     expect(week).toContain("{ended && keep ? (");

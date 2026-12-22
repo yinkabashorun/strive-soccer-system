@@ -102,7 +102,7 @@ export async function openProCheckout(input: {
     return { ok: false, status: 409, error: PRO_ALREADY_ACTIVE_MESSAGE, reason: "active" };
   }
   // the account's affiliate code: the checkout carries its 10% or does not
-  // open (a player shown $26.10 is never charged $29)
+  // open (a player shown $44.10 is never charged $49)
   let affiliateCode: string | null;
   try {
     affiliateCode = await checkoutCodeFor(input.profileId);
@@ -345,6 +345,19 @@ async function runningSubscriptionIds(profileId: string): Promise<string[]> {
   return [...new Set(ids)];
 }
 
+// What one month of this subscription costs before any discount: the
+// price it was opened at (the checkout writes it inline, so it never moves
+// when PRO_MONTHLY_CENTS changes). The list price only when Stripe does not
+// say.
+type PricedSub = { items?: { data?: { price?: { unit_amount?: number | null } | null }[] } | null };
+export function subscriptionStatedCents(sub: PricedSub): number | null {
+  const cents = sub.items?.data?.[0]?.price?.unit_amount;
+  return typeof cents === "number" && cents > 0 ? cents : null;
+}
+export function subscriptionMonthCents(sub: PricedSub): number {
+  return subscriptionStatedCents(sub) ?? PRO_MONTHLY_CENTS;
+}
+
 // THE NEXT MONTH FREE (lib/elite/squad-pass.ts: a player who pays by card
 // and brought three teammates who train). The month's price is put on the
 // member's Stripe account as a credit, which Stripe takes off their next
@@ -369,9 +382,13 @@ export async function creditNextMonth(profileId: string, key: string): Promise<N
     const customer = typeof sub.customer === "string" ? sub.customer : sub.customer?.id;
     if (!customer) return { result: "failed" };
     // a negative amount is a credit: it comes off the next invoice. One
-    // month at the price this subscription pays (with a code, $26.10)
+    // month at the price THIS subscription pays: its own price (a member
+    // from before Dec 22 2026 pays $29, a new one $49), less 10% with a
+    // code. Never the current list price, which would credit a $29 member
+    // more than a month.
     const withCode = (sub.metadata as Record<string, string> | null)?.affiliate_code;
-    const month = withCode ? discountedCents() : PRO_MONTHLY_CENTS;
+    const base = subscriptionMonthCents(sub);
+    const month = withCode ? discountedCents(base) : base;
     const credit = await stripe().customers.createBalanceTransaction(
       customer,
       { amount: -month, currency: PRO_CURRENCY, description: NEXT_MONTH_FREE_NOTE },
@@ -441,7 +458,7 @@ function periodEndOf(sub: Stripe.Subscription): string | null {
 // nothing to cancel when there is.
 export async function proManageStatus(
   profileId: string
-): Promise<{ ok: true; state: "on" | "ending" | "none"; date: string | null; trial?: boolean } | { ok: false }> {
+): Promise<{ ok: true; state: "on" | "ending" | "none"; date: string | null; trial?: boolean; monthCents?: number } | { ok: false }> {
   const ids = await runningSubscriptionIds(profileId);
   if (ids.length === 0) return { ok: true, state: "none", date: null };
   if (!isStripeConfigured()) return { ok: false };
@@ -449,6 +466,7 @@ export async function proManageStatus(
     let ending: string | null = null;
     let endingSeen = false;
     let endingTrial = false;
+    let endingCents: number | undefined;
     for (const id of ids) {
       const sub = await stripe().subscriptions.retrieve(id);
       if (sub.status !== "active" && sub.status !== "trialing" && sub.status !== "past_due") continue;
@@ -456,13 +474,18 @@ export async function proManageStatus(
       // one that still charges wins: that is the one to cancel
       // in the 3 free days (Dec 12 2026): nothing charged yet
       const trial = sub.status === "trialing";
-      if (!sub.cancel_at_period_end && !sub.cancel_at) return { ok: true, state: "on", date, ...(trial ? { trial } : {}) };
+      // the price THIS subscription was opened at ($29 before Dec 22 2026)
+      const monthCents = subscriptionStatedCents(sub);
+      if (!sub.cancel_at_period_end && !sub.cancel_at) {
+        return { ok: true, state: "on", date, ...(trial ? { trial } : {}), ...(monthCents ? { monthCents } : {}) };
+      }
       endingSeen = true;
+      endingCents = monthCents ?? undefined;
       endingTrial = trial;
       ending = sub.cancel_at ? new Date(sub.cancel_at * 1000).toISOString() : date;
     }
     return endingSeen
-      ? { ok: true, state: "ending", date: ending, ...(endingTrial ? { trial: true } : {}) }
+      ? { ok: true, state: "ending", date: ending, ...(endingTrial ? { trial: true } : {}), ...(endingCents ? { monthCents: endingCents } : {}) }
       : { ok: true, state: "none", date: null };
   } catch {
     return { ok: false };

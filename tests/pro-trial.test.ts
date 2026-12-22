@@ -68,25 +68,25 @@ describe("the quiz comes first", () => {
 describe("the words", () => {
   it("the button and the line under it", () => {
     expect(TRIAL_BUTTON).toBe("Start my 3 days free");
-    expect(trialLine()).toBe("Free for 3 days, then $29 a month. Cancel anytime.");
-    expect(trialLine("$26.10 a month")).toBe("Free for 3 days, then $26.10 a month. Cancel anytime.");
+    expect(trialLine()).toBe("Free for 3 days, then $49 a month. Cancel anytime.");
+    expect(trialLine("$44.10 a month")).toBe("Free for 3 days, then $44.10 a month. Cancel anytime.");
   });
 
   it("the offer says the free days and the price after them", () => {
     const t = offerTrial(null);
     expect(t.start).toBe(TRIAL_BUTTON);
-    expect(t.terms).toContain("free for 3 days, then $29 a month");
+    expect(t.terms).toContain("free for 3 days, then $49 a month");
     expect(t.terms).toContain("charged every month until you cancel");
     expect(t.terms).not.toMatch(/pay nothing|Cancel before/);
-    expect(offerTrial({ name: "Mike" }).terms).toContain("$26.10 a month with Mike's code");
+    expect(offerTrial({ name: "Mike" }).terms).toContain("$44.10 a month with Mike's code");
     for (const w of [t.start, t.price, t.terms]) expect(w).not.toMatch(/[—–]/);
   });
 
   it("Manage Strive Pro in the free days", () => {
     const date = "2026-12-15T17:00:00.000Z";
-    expect(manageLine({ state: "on", date, price: "$29 a month", trial: true })).toBe("Your free days end December 15. Your first payment is that day.");
-    expect(manageLine({ state: "ending", date, price: "$29 a month", trial: true })).toBe("Cancelled. You won't be charged. Strive Pro stays on until December 15.");
-    expect(cancelAsk({ state: "on", date, price: "$29 a month", trial: true })).toContain("You won't be charged, and Strive Pro stays on until December 15.");
+    expect(manageLine({ state: "on", date, price: "$49 a month", trial: true })).toBe("Your free days end December 15. Your first payment is that day.");
+    expect(manageLine({ state: "ending", date, price: "$49 a month", trial: true })).toBe("Cancelled. You won't be charged. Strive Pro stays on until December 15.");
+    expect(cancelAsk({ state: "on", date, price: "$49 a month", trial: true })).toContain("You won't be charged, and Strive Pro stays on until December 15.");
   });
 });
 

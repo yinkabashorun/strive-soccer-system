@@ -194,10 +194,10 @@ beforeEach(() => {
 
 // ---- The price -----------------------------------------------------------
 describe("the price is one number", () => {
-  it("is $29 a month, his number", () => {
-    expect(PRO_MONTHLY_CENTS).toBe(2900);
-    expect(priceLabel()).toBe("$29");
-    expect(PRO_PRICE_LINE).toBe("$29 a month");
+  it("is $49 a month for new members, his number (Dec 22 2026; $29 before)", () => {
+    expect(PRO_MONTHLY_CENTS).toBe(4900);
+    expect(priceLabel()).toBe("$49");
+    expect(PRO_PRICE_LINE).toBe("$49 a month");
     expect(priceLabel(3450)).toBe("$34.50");
   });
 
@@ -210,15 +210,15 @@ describe("the price is one number", () => {
 
 // ---- What each offer sees -----------------------------------------------
 describe("what Pro sees is one rule", () => {
-  it("Pro has none of the coach's own time", () => {
-    for (const f of FEATURES) expect(featureOn("pro", f), f).toBe(false);
+  it("Pro has the Sunday live call and none of the coach's own 1:1 time", () => {
+    for (const f of FEATURES) expect(featureOn("pro", f), f).toBe(f === "liveCall");
     expect(tabOn("pro", "/film")).toBe(false);
     expect(tabOn("pro", "/messages")).toBe(false);
     for (const t of ["/dashboard", "/homework", "/courses"]) expect(tabOn("pro", t), t).toBe(true);
   });
 
   it("Elite and Complete keep exactly what they had", () => {
-    for (const f of ["filmRoom", "coachChat", "monthlyCheckin", "sendClip", "progressVideo", "program"] as const) {
+    for (const f of ["filmRoom", "coachChat", "monthlyCheckin", "sendClip", "progressVideo", "program", "liveCall"] as const) {
       expect(featureOn("elite", f), f).toBe(true);
     }
     for (const f of ["filmTimeline", "coachingCalls", "parentReport"] as const) expect(featureOn("elite", f), f).toBe(false);
@@ -307,7 +307,7 @@ describe("the agreement at sign-up", () => {
 
   it("says the price, the card, and how to cancel, in house words", () => {
     const all = [...PRO_AGREEMENT_POINTS, PRO_UNPAID_GATE.body, PRO_ENDED_GATE.body, PAYMENTS_OFF_MESSAGE, PRO_FREE_ACCOUNT_MESSAGE].join(" ");
-    expect(all).toContain("$29 a month");
+    expect(all).toContain("$49 a month");
     expect(all).toContain("charged every month until you cancel");
     expect(all).not.toMatch(/—/);
     const page = read("app/(public)/pro/page.tsx") + read("components/elite/ProJoinForm.tsx");
@@ -402,7 +402,7 @@ describe("Pro sign-up", () => {
 const proViewer = { profile: { id: PROFILE, email: "a@example.com" }, role: "player", playerId: "p-1", demo: false };
 
 describe("the Pro checkout", () => {
-  it("builds a $29 monthly subscription inline, tagged pro, for the profile given", () => {
+  it("builds a $49 monthly subscription inline, tagged pro, for the profile given", () => {
     const p = proCheckoutParams({ profileId: PROFILE, email: "a@example.com", appUrl: "https://thestriveapp.com/" });
     expect(p.mode).toBe("subscription");
     expect(p.client_reference_id).toBe(PROFILE);
@@ -412,7 +412,7 @@ describe("the Pro checkout", () => {
         quantity: 1,
         price_data: {
           currency: "usd",
-          unit_amount: 2900,
+          unit_amount: 4900,
           recurring: { interval: "month" },
           product_data: { name: "Strive Pro" },
         },

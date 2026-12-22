@@ -99,8 +99,8 @@ export async function affiliateStatusFor(profileId: string): Promise<{ affiliate
 
 // The code a checkout for this account carries: the account's own, when
 // its affiliate is still on. STRICT: a read that fails THROWS, so the
-// checkout refuses to open instead of quietly charging $29 to an account
-// the app just showed $26.10 (openProCheckout turns it into "try again").
+// checkout refuses to open instead of quietly charging $49 to an account
+// the app just showed $44.10 (openProCheckout turns it into "try again").
 export async function checkoutCodeFor(profileId: string): Promise<string | null> {
   const admin = createServiceClient();
   if (!admin) throw new Error("no database");

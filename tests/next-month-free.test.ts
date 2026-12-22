@@ -81,9 +81,11 @@ describe("the next month free is a credit, made once", () => {
   const stripe = code("lib/elite/pro-server.ts");
 
   it("is the month's own price, off the next charge, with the month's id as the key", () => {
-    expect(PRO_MONTHLY_CENTS).toBe(2900);
-    // one month at the price the subscription pays: with an affiliate's code, $26.10
-    expect(stripe).toContain("const month = withCode ? discountedCents() : PRO_MONTHLY_CENTS;");
+    expect(PRO_MONTHLY_CENTS).toBe(4900);
+    // one month at the price THIS subscription pays (a $29 member gets $29,
+    // never the $49 list price), less 10% with an affiliate's code
+    expect(stripe).toContain("const base = subscriptionMonthCents(sub);");
+    expect(stripe).toContain("const month = withCode ? discountedCents(base) : base;");
     expect(stripe).toContain("{ amount: -month, currency: PRO_CURRENCY, description: NEXT_MONTH_FREE_NOTE }");
     expect(stripe).toContain("{ idempotencyKey: `strive-earned-month-${key}` }");
     expect(PRO_CURRENCY).toBe("usd");

@@ -324,7 +324,7 @@ describe("what the offer says their first week goes after", () => {
 // ---- The one upgrade prompt: the Train tab's cover ---------------------------
 
 describe("the one upgrade prompt in the free app", () => {
-  const base = { member: false, area: "Weak foot", price: "$29 a month" };
+  const base = { member: false, area: "Weak foot", price: "$49 a month" };
 
   it("has one place, and it is the Train tab", () => {
     expect(UPGRADE_CARD_PLACES).toEqual(["train"]);
@@ -336,7 +336,7 @@ describe("the one upgrade prompt in the free app", () => {
     const c = trainCover({ ...base, sessions: 4 })!;
     expect(c.title).toBe("A week built around your weak foot.");
     expect(c.line).toBe(UPGRADE_CARD_LINE);
-    expect(c.action).toBe("Join for $29 a month");
+    expect(c.action).toBe("Join for $49 a month");
     expect(c.cancel).toBe("Cancel anytime.");
     expect(c.keep).toBe(TRAIN_COVER_KEEP);
   });

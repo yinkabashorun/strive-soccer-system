@@ -9,10 +9,14 @@
 //             progress video, the Film Room and the monthly check-in.
 //   complete  (retired, kept as it was) all of Elite plus the monthly film
 //             timeline, the weekly 1:1 calls card and the parent report.
-//   pro       (Nov 20 2026, $29 a month) the weekly plan built from their
-//             answers and how their training goes, the session player and
-//             timer, Extra work, the weekly check-in that feeds the next
-//             week, and the courses. None of the coach's own time.
+//   pro       (Nov 20 2026; $49 a month for new members from Dec 22 2026)
+//             the weekly plan built from their answers and how their
+//             training goes, the session player and timer, Extra work, the
+//             weekly check-in that feeds the next week, the courses, and
+//             the Sunday live call (107). None of the coach's own 1:1 time.
+//
+// The Sunday live call ("liveCall", Dec 22 2026) is on for every paying
+// member: Strive Pro, Elite (the lifetime families) and Complete.
 //
 // A row with no tier (demo data, rows from before 029) reads as complete,
 // which is what the code did before tiers existed.
@@ -27,7 +31,8 @@ export type Feature =
   | "sendClip" // Send a clip on a drill
   | "progressVideo" // the bi-weekly progress video
   | "parentReport" // the weekly parent report text and email
-  | "program"; // the 3-month program (065)
+  | "program" // the 3-month program (065)
+  | "liveCall"; // the Sunday live call on Zoom (107)
 
 export const FEATURES: readonly Feature[] = [
   "filmRoom",
@@ -39,9 +44,12 @@ export const FEATURES: readonly Feature[] = [
   "progressVideo",
   "parentReport",
   "program",
+  "liveCall",
 ];
 
 const COMPLETE_ONLY: ReadonlySet<Feature> = new Set(["filmTimeline", "coachingCalls", "parentReport"]);
+// What Strive Pro includes beyond the app itself: the Sunday live call.
+const PRO_FEATURES: ReadonlySet<Feature> = new Set(["liveCall"]);
 
 export function tierOf(raw: unknown): MembershipTier {
   return raw === "elite" || raw === "pro" || raw === "complete" ? raw : "complete";
@@ -51,8 +59,8 @@ export function featureOn(tier: MembershipTier | string | null | undefined, feat
   const t = tierOf(tier);
   if (t === "complete") return true;
   if (t === "elite") return !COMPLETE_ONLY.has(feature);
-  // pro: none of the features above, which are all the coach's own time
-  return false;
+  // pro: the Sunday live call; none of the coach's own 1:1 time
+  return PRO_FEATURES.has(feature);
 }
 
 export function isPro(tier: MembershipTier | string | null | undefined): boolean {

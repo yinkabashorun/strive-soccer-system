@@ -90,6 +90,7 @@ import { friendShareText, referralOpen } from "./free-door";
 import { parentLinkFor } from "./parent-link-server";
 import { PARENT_SEND, parentShareText } from "./parent-link";
 import { affiliateStatusFor } from "./affiliate-server";
+import { liveCallTeaseNow } from "./live-call-data";
 
 // The areas this player's first week would go after and a few of its
 // drills, from their own ratings and the filmed bank (weekPreview).
@@ -204,9 +205,11 @@ export async function freeWeekFor(
     // "Send to a parent" on the Train tab's lock (made once, then kept)
     parentLinkFor(viewer.profile.id).catch(() => null),
   ]);
-  const [aff, trial] = await Promise.all([
+  const [aff, trial, live] = await Promise.all([
     affiliateStatusFor(viewer.profile.id).catch(() => ({ affiliate: null, codeBox: false })),
     proTrialEligible(viewer.profile.id).catch(() => false),
+    // the Sunday live call on the Train tab's lock: the guest, never a link
+    liveCallTeaseNow().catch(() => null),
   ]);
   const week = weekProgress(logs, target, today);
   const gym = tracksGym(tracker.grade);
@@ -239,6 +242,7 @@ export async function freeWeekFor(
     // no answers: the player came in by the door (free-door.ts), and the
     // one card on Week opens the quiz before the offer
     upgrade: {
+      ...(live ? { live } : {}),
       area: preview?.areas[0] ?? null,
       sessions: answers ? sessionsFrom(answers) : 0,
       ...(answers ? {} : { quiz: true }),

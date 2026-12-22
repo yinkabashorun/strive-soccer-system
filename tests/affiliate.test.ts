@@ -56,18 +56,18 @@ describe("the code", () => {
 });
 
 describe("the price: 10% off, every month", () => {
-  it("is $26.10 against $29, from the one price constant", () => {
+  it("is $44.10 against $49, from the one price constant", () => {
     expect(AFFILIATE_DISCOUNT_PERCENT).toBe(10);
-    expect(discountedCents()).toBe(2610);
+    expect(discountedCents()).toBe(4410);
     expect(discountedCents(PRO_MONTHLY_CENTS)).toBe(Math.round(PRO_MONTHLY_CENTS * 0.9));
-    expect(proPriceLineFor(true)).toBe("$26.10 a month");
-    expect(proPriceLineFor(false)).toBe("$29 a month");
+    expect(proPriceLineFor(true)).toBe("$44.10 a month");
+    expect(proPriceLineFor(false)).toBe("$49 a month");
   });
   it("names the code wherever the price is shown", () => {
     const v = affiliateView({ code: "MIKE", name: "Coach Mike" });
-    expect(v.regular).toBe("$29 a month");
-    expect(v.price).toBe("$26.10 a month with Coach Mike's code");
-    expect(v.join).toBe("Join for $26.10 a month");
+    expect(v.regular).toBe("$49 a month");
+    expect(v.price).toBe("$44.10 a month with Coach Mike's code");
+    expect(v.join).toBe("Join for $44.10 a month");
     expect(v.on).toBe("Coach Mike's code is on. 10% off Strive Pro, every month you stay.");
     expect(codeOnLine("Coach James")).toBe("Coach James' code is on. 10% off Strive Pro, every month you stay.");
     expect(possessive("Mike")).toBe("Mike's");
@@ -75,8 +75,8 @@ describe("the price: 10% off, every month", () => {
   });
   it("the offer's price and the line under its buttons say the same number", () => {
     const v = affiliateView({ code: "MIKE", name: "Coach Mike" });
-    expect(offerPriceWith(v)).toBe("$26.10 a month with Coach Mike's code. Cancel anytime.");
-    expect(offerTermsWith(v)).toContain("$26.10 a month with Coach Mike's code");
+    expect(offerPriceWith(v)).toBe("$44.10 a month with Coach Mike's code. Cancel anytime.");
+    expect(offerTermsWith(v)).toContain("$44.10 a month with Coach Mike's code");
     expect(offerPriceWith(null)).toBe(OFFER_PRICE);
     expect(offerTermsWith(null)).toBe(OFFER_TERMS);
   });
@@ -151,26 +151,25 @@ describe("the checkout carries exactly one discount, every month", () => {
     const server = read("lib/elite/pro-server.ts");
     expect(server).toMatch(/checkoutCodeFor\(input\.profileId\)/);
     expect(server).toMatch(/affiliateCode,/);
-    // a player shown $26.10 is never charged $29: no coupon, no checkout
+    // a player shown $44.10 is never charged $49: no coupon, no checkout
     expect(server).toMatch(/affiliateCode && !\(await ensureAffiliateCoupon\(\)\)/);
   });
 });
 
 describe("the commission: a fixed $7.25 for every month the player pays", () => {
-  it("is 25% of the full $29, not of the price with the code", () => {
+  it("is a fixed $7.25 a paid month, whatever the price (25% of the old $29; his call at $49 is still open)", () => {
     expect(AFFILIATE_COMMISSION_CENTS).toBe(725);
-    expect(AFFILIATE_COMMISSION_CENTS).toBe(PRO_MONTHLY_CENTS * 0.25);
-    expect(commissionFor(2610)).toBe(725);
-    expect(commissionFor(2900)).toBe(725);
+    expect(commissionFor(4410)).toBe(725);
+    expect(commissionFor(4900)).toBe(725);
   });
   it("is nothing on a month that cost the player nothing (the 5-friends free month)", () => {
     expect(commissionFor(0)).toBe(0);
   });
   it("reads a paid invoice in the older and the newer Stripe shapes", () => {
     const meta = { plan: "pro", profile_id: "11111111-1111-1111-1111-111111111111" };
-    expect(paidInvoiceOf({ id: "in_1", amount_paid: 2610, status_transitions: { paid_at: 100 }, subscription_details: { metadata: meta } })).toEqual({
+    expect(paidInvoiceOf({ id: "in_1", amount_paid: 4410, status_transitions: { paid_at: 100 }, subscription_details: { metadata: meta } })).toEqual({
       id: "in_1",
-      amountPaid: 2610,
+      amountPaid: 4410,
       paidAt: 100,
       plan: "pro",
       profileId: meta.profile_id,
@@ -219,7 +218,7 @@ describe("the affiliate's page", () => {
     const w = affiliateLanding("Coach Mike");
     expect(w.eyebrow).toBe("Coach Mike sent you");
     expect(w.title).toBe("10% off Strive Pro, every month you stay.");
-    expect(w.body).toContain("$26.10 instead of $29");
+    expect(w.body).toContain("$44.10 instead of $49");
     for (const line of Object.values(w)) expect(line).not.toMatch(/—/);
   });
 });
@@ -310,15 +309,15 @@ describe("the review's fixes, pure", () => {
 
   it("a paid invoice carries the subscription's own code", async () => {
     const { paidInvoiceOf } = await import("@/lib/elite/affiliate");
-    const inv = paidInvoiceOf({ id: "in_1", amount_paid: 2610, parent: { subscription_details: { metadata: { plan: "pro", profile_id: "x", affiliate_code: "mike" } } } });
+    const inv = paidInvoiceOf({ id: "in_1", amount_paid: 4410, parent: { subscription_details: { metadata: { plan: "pro", profile_id: "x", affiliate_code: "mike" } } } });
     expect(inv.code).toBe("MIKE");
-    expect(paidInvoiceOf({ id: "in_2", amount_paid: 2900, subscription_details: { metadata: { plan: "pro" } } }).code).toBeNull();
+    expect(paidInvoiceOf({ id: "in_2", amount_paid: 4900, subscription_details: { metadata: { plan: "pro" } } }).code).toBeNull();
   });
 
   it("the agreement states the price with the code when there is one", async () => {
     const { proAgreementPoints, PRO_AGREEMENT_POINTS } = await import("@/lib/elite/pro");
-    expect(proAgreementPoints("$26.10 a month").join(" ")).toContain("Strive Pro is $26.10 a month, charged every month");
-    expect(PRO_AGREEMENT_POINTS.join(" ")).toContain("$29 a month");
+    expect(proAgreementPoints("$44.10 a month").join(" ")).toContain("Strive Pro is $44.10 a month, charged every month");
+    expect(PRO_AGREEMENT_POINTS.join(" ")).toContain("$49 a month");
   });
 });
 

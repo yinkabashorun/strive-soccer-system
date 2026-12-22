@@ -7,6 +7,7 @@ import { runClubMatchups } from "@/lib/elite/club-matchups-server";
 import { noticeClubChamps } from "@/lib/elite/free-notices-server";
 import { endDuePasses, remindSquadRounds } from "@/lib/elite/squad-pass-server";
 import { remindTrialEnds } from "@/lib/elite/pro-trial-server";
+import { remindLiveCalls } from "@/lib/elite/live-call-server";
 import { isSundayEveNY, nyHour, nyToday } from "@/lib/elite/time";
 
 export const runtime = "nodejs";
@@ -78,6 +79,9 @@ export async function GET(req: Request) {
   // The 3 free days of Strive Pro (Dec 12 2026): one reminder the day
   // before the card is charged, once per trial.
   await remindTrialEnds().catch(() => ({ sent: 0 }));
+  // The Sunday live call (107): one push an hour before, once per call to
+  // each member whose offer includes it. Never the Zoom link.
+  await remindLiveCalls().catch(() => ({ sent: 0 }));
 
   // The weekly club matchup: its own step, run last, never throwing. Then
   // CHAMPS OF THE WEEK: on Monday evening (5 to 9 PM New York) the players

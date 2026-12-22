@@ -55,9 +55,19 @@ export function discountedCents(cents: number = PRO_MONTHLY_CENTS): number {
   return Math.round((cents * (100 - AFFILIATE_DISCOUNT_PERCENT)) / 100);
 }
 
-// "$26.10 a month"
+// "$44.10 a month"
 export function proPriceLineFor(hasCode: boolean): string {
   return `${priceLabel(hasCode ? discountedCents() : PRO_MONTHLY_CENTS)} a month`;
+}
+
+// The price line on Manage Strive Pro: what THIS member's subscription
+// charges. A member who joined before Dec 22 2026 pays $29 (their checkout
+// wrote the price it was opened at), so they are never shown the $49 a new
+// member pays. `monthCents`: the subscription's own price, from Stripe;
+// `current`: the line for today's price (with a code, the code's words).
+export function managePriceLine(monthCents: number | null | undefined, hasCode: boolean, current: string): string {
+  if (!monthCents || monthCents === PRO_MONTHLY_CENTS) return current;
+  return `${priceLabel(hasCode ? discountedCents(monthCents) : monthCents)} a month`;
 }
 
 // "Coach Mike's" (a name ending in s takes the apostrophe alone)
@@ -70,13 +80,13 @@ export function possessive(name: string): string {
 export type AffiliateView = {
   code: string;
   name: string;
-  // "$29 a month", shown struck through
+  // "$49 a month", shown struck through
   regular: string;
-  // "$26.10 a month with Coach Mike's code"
+  // "$44.10 a month with Coach Mike's code"
   price: string;
   // "Coach Mike's code is on. 10% off Strive Pro, every month you stay."
   on: string;
-  // "Join for $26.10 a month"
+  // "Join for $44.10 a month"
   join: string;
   // a verified club's member perk (no code is ever shown)
   perk?: boolean;
@@ -89,7 +99,7 @@ export function clubPerkLine(club: string): string {
 // `club`: the code is a verified club's (103), so it is a MEMBER PERK
 // (Coach Yinka, Dec 7 2026: "they just think they get 10% off for being in
 // the organization"). A player and a parent never read "code", the code
-// itself, or anything about the club being paid: "$26.10 a month for
+// itself, or anything about the club being paid: "$44.10 a month for
 // Loudoun FC players" / "Loudoun FC players get 10% off Strive Pro."
 export function affiliateView(a: { code: string; name: string }, club?: string | null): AffiliateView {
   const price = proPriceLineFor(true);

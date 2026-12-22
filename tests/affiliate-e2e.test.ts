@@ -246,7 +246,7 @@ describe("every paid month is recorded once, with $7.25 or $0", () => {
   it("records each invoice once; a free month earns nothing; an account with no code is skipped", async () => {
     const { attachAffiliate, recordAffiliatePayment } = await import("@/lib/elite/affiliate-server");
     await attachAffiliate(P1, "MIKE", "typed");
-    const paid = { id: "in_1", amountPaid: 2610, paidAt: 1_800_000_000, plan: "pro", profileId: P1, code: "MIKE" as string | null };
+    const paid = { id: "in_1", amountPaid: 4410, paidAt: 1_800_000_000, plan: "pro", profileId: P1, code: "MIKE" as string | null };
     expect(await recordAffiliatePayment(paid)).toBe("recorded");
     expect(await recordAffiliatePayment(paid)).toBe("recorded");
     expect(await recordAffiliatePayment({ ...paid, id: "in_2", amountPaid: 0 })).toBe("recorded");
@@ -266,13 +266,13 @@ describe("what the screens are told", () => {
     await attachAffiliate(P1, "MIKE", "typed");
     const on = await affiliateStatusFor(P1);
     expect(on.codeBox).toBe(false);
-    expect(on.affiliate?.price).toBe("$26.10 a month with Coach Mike's code");
+    expect(on.affiliate?.price).toBe("$44.10 a month with Coach Mike's code");
     expect(await affiliateStatusFor(P2)).toEqual({ affiliate: null, codeBox: false });
   });
 });
 
 describe("the review's fixes", () => {
-  it("a read that fails never opens a $29 checkout for an account with a code", async () => {
+  it("a read that fails never opens a $49 checkout for an account with a code", async () => {
     const { attachAffiliate } = await import("@/lib/elite/affiliate-server");
     const { openProCheckout } = await import("@/lib/elite/pro-server");
     await attachAffiliate(P1, "MIKE", "typed");
@@ -282,7 +282,7 @@ describe("the review's fixes", () => {
     expect(sessions).toHaveLength(0);
   });
 
-  it("a $29 checkout paid after the code went on gets the 10% and the code from its next month", async () => {
+  it("a $49 checkout paid after the code went on gets the 10% and the code from its next month", async () => {
     const { attachAffiliate, matchSubscriptionToCode } = await import("@/lib/elite/affiliate-server");
     subs.sub_1 = { id: "sub_1", metadata: { plan: "pro", profile_id: P1 } };
     await attachAffiliate(P1, "MIKE", "typed");

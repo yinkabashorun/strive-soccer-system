@@ -1,6 +1,7 @@
 import { appJson, appRoute, readJson } from "@/lib/elite/app-api";
 import { cancelSubscriptions, proManageStatus, resumeSubscriptions } from "@/lib/elite/pro-server";
 import { affiliateFor } from "@/lib/elite/affiliate-server";
+import { managePriceLine } from "@/lib/elite/affiliate";
 import { PRO_PRICE_LINE } from "@/lib/elite/pro";
 import { isPro } from "@/lib/elite/tiers";
 import { CANCEL_FAILED, RESUME_FAILED, type ProManage } from "@/lib/elite/pro-manage";
@@ -18,7 +19,9 @@ export const dynamic = "force-dynamic";
 async function view(profileId: string): Promise<ProManage | null> {
   const status = await proManageStatus(profileId);
   if (!status.ok) return null;
-  const price = (await affiliateFor(profileId).catch(() => null))?.price ?? PRO_PRICE_LINE;
+  const aff = await affiliateFor(profileId).catch(() => null);
+  // a member from before Dec 22 2026 is shown the $29 their card pays
+  const price = managePriceLine(status.ok ? status.monthCents : null, Boolean(aff), aff?.price ?? PRO_PRICE_LINE);
   return { state: status.state, date: status.date, price, ...(status.trial ? { trial: true } : {}) };
 }
 

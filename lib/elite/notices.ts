@@ -50,6 +50,7 @@ export const NOTICE_KINDS = [
   "squad_pass",
   "pro_month_end",
   "trial_end",
+  "live_call",
   "squad_clock",
   "club_plan",
   "club_champs",
@@ -79,6 +80,7 @@ export const KIND_TOPIC: Record<NoticeKind, NoticeTopic> = {
   squad_pass: "friends",
   pro_month_end: "week",
   trial_end: "week",
+  live_call: "week",
   squad_clock: "friends",
   club_plan: "clubs",
   club_champs: "clubs",
@@ -118,6 +120,9 @@ const CHANNELS: Record<NoticeKind, { push: boolean; bell: boolean }> = {
   // the 3 free days end tomorrow (Dec 12 2026, his pick: "one reminder the
   // day before it charges"). The bell row is the claim: once per trial.
   trial_end: { push: true, bell: true },
+  // the Sunday live call starts in an hour (107, Dec 22 2026). The bell
+  // row is the claim: once per call for each member.
+  live_call: { push: true, bell: true },
   squad_clock: { push: true, bell: false },
   club_plan: { push: true, bell: false },
   club_champs: { push: true, bell: false },
@@ -569,6 +574,23 @@ export function trialEndNotice(input: { subscriptionId: string; days: number }):
     body: "Strive Pro builds you a new one every Monday, around what holds you back.",
     path: "/dashboard",
     key: `trial_end:${input.subscriptionId}`,
+  });
+}
+
+// THE SUNDAY LIVE CALL, AN HOUR BEFORE (107; Coach Yinka, Dec 22 2026).
+// To members whose offer includes the call (tiers.ts "liveCall"), from the
+// hourly job, once per call (the bell row's key is the call), never at
+// night. NEVER the Zoom link: a tap opens the app, where the card has it.
+// `at` is "7" or "7:30" (New York); `guest` is the guest's name, or Coach
+// Yinka on a call with no guest written yet.
+export function liveCallNotice(input: { callId: string; at: string; guest: string }): Notice {
+  const guest = (input.guest ?? "").replace(/\s+/g, " ").trim().slice(0, 40) || "Coach Yinka";
+  return make("live_call", {
+    title: `Live at ${input.at} with ${guest}`,
+    body: "Your Sunday call starts in an hour.",
+    path: "/dashboard",
+    key: `live_call:${input.callId}`,
+    collapse: "live_call",
   });
 }
 

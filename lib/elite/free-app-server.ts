@@ -91,6 +91,7 @@ import { parentLinkFor } from "./parent-link-server";
 import { PARENT_SEND, parentShareText } from "./parent-link";
 import { affiliateStatusFor } from "./affiliate-server";
 import { liveCallTeaseNow } from "./live-call-data";
+import { askedOnLive, liveNowTeaseFor } from "./sunday-live-server";
 
 // The areas this player's first week would go after and a few of its
 // drills, from their own ratings and the filmed bank (weekPreview).
@@ -205,12 +206,16 @@ export async function freeWeekFor(
     // "Send to a parent" on the Train tab's lock (made once, then kept)
     parentLinkFor(viewer.profile.id).catch(() => null),
   ]);
-  const [aff, trial, live] = await Promise.all([
+  const [aff, trial, liveTease, liveNow] = await Promise.all([
     affiliateStatusFor(viewer.profile.id).catch(() => ({ affiliate: null, codeBox: false })),
     proTrialEligible(viewer.profile.id).catch(() => false),
     // the Sunday live call on the Train tab's lock: the guest, never a link
     liveCallTeaseNow().catch(() => null),
+    // while a call is live in the app (109): a count and the guest's photo
+    // to blur, never the stream
+    liveNowTeaseFor(APP_URL).catch(() => null),
   ]);
+  const live = liveTease ? (liveNow ? { ...liveTease, now: liveNow } : liveTease) : null;
   const week = weekProgress(logs, target, today);
   const gym = tracksGym(tracker.grade);
   const me = {
@@ -318,10 +323,11 @@ export async function appProfileFor(viewer: Viewer, target: string, today: strin
   const id = target === "me" ? viewer.profile.id : target;
   const admin = createServiceClient();
   const staff = viewer.role !== "player";
-  const [p, mine, relation] = await Promise.all([
+  const [p, mine, relation, asked] = await Promise.all([
     profileFor(viewer, id, today),
     admin ? clubIdsOf(admin, viewer.profile.id) : Promise.resolve([] as string[]),
     admin && !staff && !viewer.demo ? relationFor(admin, viewer.profile.id, id).catch(() => null) : Promise.resolve(null),
+    askedOnLive(id).catch(() => false),
   ]);
   if (!p) return null;
   const myClubs = new Set(mine);
@@ -345,6 +351,7 @@ export async function appProfileFor(viewer: Viewer, target: string, today: strin
     propsPost: p.propsPost,
     view: p.view ?? "full",
     relation: p.you ? "you" : staff ? "none" : relation ?? (p.friend ? "friends" : "add"),
+    askedOnLive: asked,
   };
 }
 

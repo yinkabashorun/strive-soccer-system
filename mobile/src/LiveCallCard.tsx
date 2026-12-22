@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import type { AppLive } from "@shared/app-contract";
@@ -7,6 +8,8 @@ import { openLink, openZoom } from "@/links";
 import { Body, Button, Eyebrow, Head, Icon, Label, Press } from "@/ui";
 import { color, radius } from "@/theme";
 import { tick } from "@/feel";
+import { countdownTickMs, countdownWords, type LiveFace } from "@shared/sunday-live";
+import { Avatar } from "@/Avatar";
 
 // THE SUNDAY LIVE CALL, on the member's Train tab and Home (107, Coach
 // Yinka Dec 22 2026). One card, its words all from the server
@@ -26,10 +29,16 @@ export function LiveCallCard() {
 
 type Card = NonNullable<AppLive["live"]>;
 
+// Sunday Live in the app (109, @shared/sunday-live): once the stream is set
+// up the server sends `watch`, and the one button opens the screen in the
+// app instead of Zoom; before the call a countdown moves under the time, and
+// the faces of who asked sit on the questions row.
 export function LiveCallCardView({ card: c }: { card: Card }) {
   const router = useRouter();
   const join = c.state === "join";
   const ask = c.questions?.open ? c.questions : null;
+  const countdown = useCountdown(c.state === "upcoming" ? c.startsAt ?? null : null);
+  const watch = c.watch ?? null;
   return (
     <View style={[styles.card, join ? styles.cardLive : null]} accessible={!c.action} accessibilityLabel={`${c.eyebrow}. ${c.title}. ${c.when}`}>
       <View style={styles.row}>
@@ -48,9 +57,24 @@ export function LiveCallCardView({ card: c }: { card: Card }) {
           <Body dim={!join} size={13.5} style={[{ marginTop: 4 }, join ? { color: color.gold } : null]}>
             {c.when}
           </Body>
+          {countdown ? (
+            <Label size={13} style={{ marginTop: 4, color: color.gold }}>
+              {countdown}
+            </Label>
+          ) : null}
         </View>
       </View>
-      {c.action ? (
+      {watch ? (
+        <Button
+          style={{ marginTop: 14 }}
+          label={watch.label}
+          icon={<Icon name="play" size={18} fill={color.black} />}
+          onPress={() => {
+            tick();
+            router.push("/live");
+          }}
+        />
+      ) : c.action ? (
         <Button
           style={{ marginTop: 14 }}
           quiet={!join}
@@ -70,13 +94,22 @@ export function LiveCallCardView({ card: c }: { card: Card }) {
             router.push("/live/questions");
           }}
           accessibilityRole="button"
-          accessibilityLabel={`${ask.label}. ${ask.line}`}
+          accessibilityLabel={`${ask.label}. ${c.askers?.line || ask.line}`}
         >
           <View style={{ flex: 1 }}>
             <Label size={14.5}>{ask.label}</Label>
-            <Body dim size={13} style={{ marginTop: 2 }}>
-              {ask.line}
-            </Body>
+            {c.askers ? (
+              <View style={styles.askers}>
+                <Faces faces={c.askers.faces} />
+                <Body dim size={13} style={{ flex: 1 }} numberOfLines={2}>
+                  {c.askers.line}
+                </Body>
+              </View>
+            ) : (
+              <Body dim size={13} style={{ marginTop: 2 }}>
+                {ask.line}
+              </Body>
+            )}
           </View>
           <Icon name="chevron" size={18} stroke={color.faint} />
         </Press>
@@ -85,7 +118,32 @@ export function LiveCallCardView({ card: c }: { card: Card }) {
   );
 }
 
+// The countdown under the time, moved on every 15 seconds inside a day.
+function useCountdown(startsAt: string | null): string | null {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!startsAt) return;
+    const id = setInterval(() => setNow(Date.now()), countdownTickMs(startsAt));
+    return () => clearInterval(id);
+  }, [startsAt]);
+  return startsAt ? countdownWords(startsAt, now) : null;
+}
+
+// Up to five faces, each a little over the one before.
+export function Faces({ faces, size = 26 }: { faces: readonly LiveFace[]; size?: number }) {
+  return (
+    <View style={{ flexDirection: "row" }} accessible={false} importantForAccessibility="no-hide-descendants">
+      {faces.map((f, i) => (
+        <View key={f.id} style={{ marginLeft: i === 0 ? 0 : -size * 0.3, borderRadius: size / 2, borderWidth: 2, borderColor: color.fill }}>
+          <Avatar uri={f.photo} initials={f.initials} size={size} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  askers: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
   card: { marginHorizontal: 14, marginTop: 18, padding: 18, borderRadius: radius.card, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line },
   cardLive: { borderColor: color.gold },
   row: { flexDirection: "row", alignItems: "center", gap: 14 },

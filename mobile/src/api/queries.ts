@@ -13,12 +13,14 @@ import {
   type AppInbox,
   type AppLive,
   type AppLiveQuestions,
+  type AppLiveWatch,
   type AppNoticePrefs,
   type AppNoticePrefsSaved,
   type AppWeek,
   type AppYou,
 } from "@shared/app-contract";
 import type { QuizAnswers } from "@shared/quiz";
+import { LIVE_POLL_MS } from "@shared/sunday-live";
 import type { MyAnswers } from "@shared/my-answers";
 import type { ProManage } from "@shared/pro-manage";
 import type { FreeAnswers } from "@shared/free-intake";
@@ -42,6 +44,7 @@ export const keys = {
   proManage: ["pro-manage"] as const,
   live: ["live"] as const,
   liveQuestions: ["live-questions"] as const,
+  liveWatch: ["live-watch"] as const,
 };
 
 export function useMe() {
@@ -105,6 +108,23 @@ export const askLiveQuestion = (body: string) => api<Answer & { id?: string }>(A
 export const voteLiveQuestion = (id: string, on: boolean) => api<Answer>(APP_API.liveQuestionVote, { method: "POST", body: { id, on } });
 export const reportLiveQuestion = (id: string) => api<Answer>(APP_API.liveQuestionReport, { method: "POST", body: { id } });
 export const deleteLiveQuestion = (id: string) => api<Answer>(appLiveQuestionPath(id), { method: "DELETE" });
+// SUNDAY LIVE IN THE APP (109): the screen. Read every 5 seconds while the
+// call is live (the question on the call now, who is watching, the fires),
+// every 30 seconds otherwise.
+export function useLiveWatch() {
+  const inApp = useInApp();
+  return useQuery({
+    queryKey: keys.liveWatch,
+    queryFn: async () => (await api<AppLiveWatch>(APP_API.liveWatch)).view,
+    enabled: inApp,
+    refetchInterval: (q) => (q.state.data?.mode === "live" ? LIVE_POLL_MS : 30_000),
+  });
+}
+// "Still watching", every 30 seconds while the screen is open.
+export const sayStillWatching = () => api<Answer>(APP_API.liveWatch, { method: "POST", body: {} });
+// The fire taps made since the last send.
+export const sendFires = (n: number) => api<Answer>(APP_API.liveReact, { method: "POST", body: { n } });
+
 // The list and the card's count change together.
 export function refreshLiveQuestions(): Promise<unknown> {
   return Promise.all([

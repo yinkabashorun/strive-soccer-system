@@ -15,7 +15,8 @@ import { Shade } from "@/Shade";
 import { cardFromProfile, openCard } from "@/card-source";
 import { levelPill, postFullWhen, postStamp, postWhen, PROFILE_BEATS } from "@/film-motion";
 import { useCountUp } from "@/use-count-up";
-import { Body, Eyebrow, Head, Label, MetalFill, Press, Ring } from "@/ui";
+import { Body, Eyebrow, Head, Icon, Label, MetalFill, Press, Ring } from "@/ui";
+import { SUNDAY_LIVE_WORDS } from "@shared/sunday-live";
 import { color } from "@/theme";
 
 // The pieces a profile is made of, shared by the You tab (your own) and a
@@ -38,6 +39,20 @@ export function PlayerLink({ id, you, first, said, style, children }: { id: stri
     <Press style={style} onPress={() => router.push(`/player/${id}` as Href)} accessibilityRole="button" accessibilityLabel={`${said}. Open ${first}'s profile.`}>
       {children}
     </Press>
+  );
+}
+
+// "Asked on Sunday Live" (109): one quiet mark under the name when one of
+// the player's questions was asked on a live call. One mark, not one per call.
+export function AskedOnLiveMark({ on }: { on?: boolean }) {
+  if (!on) return null;
+  return (
+    <View style={styles.asked} accessible accessibilityLabel={SUNDAY_LIVE_WORDS.asked}>
+      <Icon name="play" size={10} fill={color.gold} />
+      <Label size={12} style={{ color: color.gold }}>
+        {SUNDAY_LIVE_WORDS.asked}
+      </Label>
+    </View>
   );
 }
 
@@ -276,6 +291,7 @@ const LATEST_SHADE: [number, number][] = [
 
 const styles = StyleSheet.create({
   level: { marginTop: 20 },
+  asked: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 6 },
   track: { height: 6, borderRadius: 3, backgroundColor: color.fill2, marginTop: 9, overflow: "hidden" },
   // earned by training and by nothing else: gold
   fill: { height: 6, borderRadius: 3, backgroundColor: color.gold },

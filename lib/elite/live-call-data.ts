@@ -26,20 +26,26 @@ function admin(): SupabaseClient | null {
 }
 
 const COLUMNS = "id, scheduled_at, zoom_url, guest_name, guest_line, guest_photo_url, replay_url";
+// 109's columns (Sunday Live in the app). Read with the rest when they are
+// there; a database before 109 answers "no such column" and the old set is
+// read instead.
+const STREAM_COLUMNS = `${COLUMNS}, went_live_at, ended_at, replay_playback_id`;
+function missingColumn(error: { code?: string; message?: string } | null): boolean {
+  return Boolean(error) && (["42703", "PGRST204"].includes(error?.code ?? "") || /went_live_at|ended_at|replay_playback_id/.test(error?.message ?? ""));
+}
 
 // The calls that can be this week's: anything not ended a week ago or later.
 async function recentCalls(now: number): Promise<LiveCallRow[]> {
   const db = admin();
   if (!db) return [];
-  const since = new Date(now - (LIVE_CALL_MINUTES * 60_000 + LIVE_REPLAY_DAYS * 864e5)).toISOString();
-  const { data, error } = await db
-    .from("elite_live_calls")
-    .select(COLUMNS)
-    .gte("scheduled_at", since)
-    .order("scheduled_at", { ascending: true })
-    .limit(20);
+  // a recording can run 4 hours past the start (sunday-live.ts LIVE_MAX_HOURS)
+  const since = new Date(now - (Math.max(LIVE_CALL_MINUTES, 240) * 60_000 + LIVE_REPLAY_DAYS * 864e5)).toISOString();
+  const read = (cols: string) =>
+    db.from("elite_live_calls").select(cols).gte("scheduled_at", since).order("scheduled_at", { ascending: true }).limit(20);
+  let { data, error } = await read(STREAM_COLUMNS);
+  if (missingColumn(error)) ({ data, error } = await read(COLUMNS));
   if (error || !data) return [];
-  return data as LiveCallRow[];
+  return data as unknown as LiveCallRow[];
 }
 
 export async function getCurrentLiveCall(now = Date.now()): Promise<LiveCallRow | null> {

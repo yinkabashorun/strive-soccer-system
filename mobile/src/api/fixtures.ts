@@ -52,7 +52,20 @@ import { SEARCH_MIN_CHARS, publicBoard, type Relation } from "@shared/discovery"
 
 import { INVITE_NOT_ONE, inviteFromParams, type AppInvite } from "@shared/friend-link";
 import { cleanComment, type CommentView } from "@shared/comments";
-import { LIVE_CALL_TIME, liveCallCard, liveCallEnd, liveCallIso, liveCallTease, type LiveCallRow } from "@shared/live-call";
+import { LIVE_CALL_TIME, guestWords, liveCallCard, liveCallEnd, liveCallIso, liveCallTease, type LiveCallRow } from "@shared/live-call";
+import {
+  SUNDAY_LIVE_WORDS,
+  askersLine,
+  jumpPoints,
+  liveNowTease,
+  modeLine,
+  onCallNow,
+  sundayLiveMode,
+  watchLabel,
+  watchingLine,
+  type LiveFace,
+  type SundayLiveView,
+} from "@shared/sunday-live";
 import {
   LIVE_QUESTIONS_PER_CALL,
   LIVE_QUESTION_WORDS,
@@ -105,7 +118,7 @@ import { nyDayOf, shiftDay } from "@shared/time";
 // email yet (093): it opens on the confirm-email screen, where 123456 is
 // the right code and anything else is wrong, then goes on to the @username
 // and photo like any new free account.
-export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour", "official", "officialcoach", "invited", "livenow"] as const;
+export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour", "official", "officialcoach", "invited", "livenow", "liveapp", "livereplay", "freelive"] as const;
 export const FIXTURE_EMAIL_CODE = "123456";
 
 function chosenState(): string {
@@ -175,7 +188,7 @@ const watchers = new Set<() => void>();
 function now(): Live {
   if (!live) {
     const s = chosenState();
-    const free = s === "alone" || s === "tour" || s === "invited" || s === "clubstour" || s === "official" || s === "officialcoach" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm";
+    const free = s === "alone" || s === "tour" || s === "invited" || s === "clubstour" || s === "official" || s === "officialcoach" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm" || s === "freelive";
     live = {
       signedIn: s !== "signedout",
       free,
@@ -1038,7 +1051,7 @@ function fixtureFreeWeek(): AppFreeWeek {
       ...(affiliateNow() ? { price: "$26.10 a month", affiliate: affiliateNow()! } : { price: "$29 a month", codeBox: true }),
       parent: { label: "Send to a parent", text: "Can you look at this for me? https://thestriveapp.com/pro/for/EXAMPLE" },
       // the Sunday live call, teased: the guest, never a link
-      live: liveCallTease(fixtureLiveRow()),
+      live: chosenState() === "freelive" ? { ...liveCallTease(fixtureLiveRow()), now: liveNowTease(38, "Coach Gary", `${MEDIA_BASE}/free-demo/av-gary.jpg`) } : liveCallTease(fixtureLiveRow()),
     },
     // the Monday moment ("recap": the free account on a Monday), said by the
     // same rule the server uses; every other example member has no card
@@ -1548,8 +1561,29 @@ function fixtureProManage(method: string, body: unknown): unknown {
 // THE SUNDAY LIVE CALL (107): this Sunday at 7 PM with Coach Gary, as the
 // server would send it. "livenow": the call started ten minutes ago, so the
 // card shows Join on Zoom. The Zoom link here is a made-up example.
+// Sunday Live in the app (109): "liveapp" the same call live in the app
+// (the stream set up, Watch live, the screen with the question on the call
+// now), "freelive" a free account while it is live, "livereplay" the day
+// after, the recording with its jump points. The video is one of our own
+// drill clips standing in for the stream.
 function fixtureLiveRow(): LiveCallRow {
-  const live = chosenState() === "livenow";
+  const s = chosenState();
+  const live = s === "livenow" || s === "liveapp" || s === "freelive";
+  if (s === "livereplay") {
+    const at = Date.now() - 26 * 60 * 60_000;
+    return {
+      id: "live-example",
+      scheduled_at: new Date(at).toISOString(),
+      zoom_url: "",
+      guest_name: "Coach Gary",
+      guest_line: "Armenia U19",
+      guest_photo_url: "/free-demo/av-gary.jpg",
+      replay_url: null,
+      went_live_at: new Date(at + 60_000).toISOString(),
+      ended_at: new Date(at + 65 * 60_000).toISOString(),
+      replay_playback_id: "examplereplay",
+    };
+  }
   let day = nextSunday(nyDayOf(new Date()));
   if (!live && liveCallEnd({ scheduled_at: liveCallIso(day, LIVE_CALL_TIME) }) <= Date.now()) day = shiftDay(day, 7);
   return {
@@ -1560,7 +1594,60 @@ function fixtureLiveRow(): LiveCallRow {
     guest_line: "Armenia U19",
     guest_photo_url: "/free-demo/av-gary.jpg",
     replay_url: null,
+    went_live_at: s === "liveapp" || s === "freelive" ? new Date(Date.now() - 9 * 60_000).toISOString() : null,
   };
+}
+const inAppLive = () => ["liveapp", "livereplay", "freelive"].includes(chosenState());
+
+// Faces for the room and the askers: the example friends and made-up names.
+const LIVE_FACES: LiveFace[] = [
+  { id: FRIENDS[0].id, first: FRIENDS[0].first, initials: FRIENDS[0].initials, photo: FRIENDS[0].photo, friend: true },
+  { id: FRIENDS[1].id, first: FRIENDS[1].first, initials: FRIENDS[1].initials, photo: FRIENDS[1].photo, friend: true },
+  { id: KAI.id, first: KAI.first, initials: KAI.initials, photo: KAI.photo, friend: false },
+  { id: FRIENDS[2].id, first: FRIENDS[2].first, initials: FRIENDS[2].initials, photo: FRIENDS[2].photo, friend: false },
+  { id: "f-mateo", first: "Mateo", initials: "MR", photo: null, friend: false },
+];
+
+function fixtureLiveCard(): unknown {
+  const row = fixtureLiveRow();
+  const mode = inAppLive() ? sundayLiveMode(row) : "upcoming";
+  return {
+    live: {
+      ...liveCallCard(row, Date.now(), MEDIA_BASE),
+      questions: questionsRow(fixtureQuestionList().length, true),
+      startsAt: row.scheduled_at,
+      watch: inAppLive() ? watchLabel(mode) : null,
+      askers: { faces: LIVE_FACES.slice(0, 3), line: askersLine(LIVE_FACES.slice(0, 3), 14, 16) },
+    },
+  };
+}
+
+function fixtureLiveWatch(): unknown {
+  const row = fixtureLiveRow();
+  const mode = inAppLive() ? sundayLiveMode(row) : sundayLiveMode({ ...row, went_live_at: null });
+  const list = fixtureQuestionList();
+  const asked = list.map((x, i) => ({
+    ...x,
+    first: x.name.split(" ")[0],
+    askedAt: mode === "replay" ? new Date(new Date(row.went_live_at ?? row.scheduled_at).getTime() + (6 + i * 9) * 60_000).toISOString() : x.asked ? new Date(Date.now() - 20_000).toISOString() : null,
+  }));
+  const onCall = mode === "live" ? onCallNow(asked) : null;
+  const view: SundayLiveView = {
+    callId: row.id,
+    mode,
+    title: guestWords(row),
+    eyebrow: `${SUNDAY_LIVE_WORDS.name} · 7 PM ET`,
+    line: modeLine(mode, row.scheduled_at),
+    startsAt: row.scheduled_at,
+    photo: `${MEDIA_BASE}/free-demo/av-gary.jpg`,
+    playbackUrl: mode === "live" || mode === "replay" ? `${MEDIA_BASE}/drills/speed-the-cross.mp4` : null,
+    replayLink: null,
+    watching: mode === "live" ? { faces: LIVE_FACES, line: watchingLine(LIVE_FACES, 40), count: 40 } : null,
+    onCall: onCall ? { ...onCall, label: SUNDAY_LIVE_WORDS.onCallNow } : null,
+    jumps: mode === "replay" ? jumpPoints(asked, row.went_live_at) : [],
+    fires: mode === "live" ? 120 + Math.floor(Date.now() / 5000) % 7 : 0,
+  };
+  return { ok: true, view };
 }
 
 // QUESTIONS FOR THE LIVE CALL (108): three from other members, one of
@@ -1575,7 +1662,7 @@ function fixtureQuestionList(): FixtureQuestion[] {
       canDelete: mine, canReport: !mine, canVote: !mine, at,
     });
     fixtureQuestions = [
-      q("lq-1", "Diego R.", "How did you get noticed by an academy at 16?", 6, 1),
+      { ...q("lq-1", "Diego R.", "How did you get noticed by an academy at 16?", 6, 1), asked: chosenState() === "liveapp" || chosenState() === "livereplay", photo: FRIENDS[0].photo, initials: "DR" },
       q("lq-2", "Nico A.", "What did your week look like outside team training?", 4, 2),
       q("lq-3", "Marcus B.", "How do I keep my first touch sharp in the off season?", 1, 3, true),
       q("lq-4", "Jalen T.", "What do you eat on a game day?", 1, 4),
@@ -1657,8 +1744,8 @@ export function fixtureResponse(path: string, method: string, body?: unknown): u
   }
   if (path.startsWith("/api/app/courses")) return fixtureShelf();
   if (path.startsWith("/api/app/live/questions")) return fixtureLiveQuestions(path, method, body);
-  if (path.startsWith("/api/app/live")) {
-    return { live: { ...liveCallCard(fixtureLiveRow(), Date.now(), MEDIA_BASE), questions: questionsRow(fixtureQuestionList().length, true) } };
-  }
+  if (path.startsWith("/api/app/live/watch")) return method === "GET" ? fixtureLiveWatch() : { ok: true };
+  if (path.startsWith("/api/app/live/react")) return { ok: true };
+  if (path.startsWith("/api/app/live")) return fixtureLiveCard();
   return { ok: true };
 }

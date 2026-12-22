@@ -20,6 +20,12 @@
 # themselves in (the door, the gate, Home, the week arriving, the offer and
 # the free app's first screen).
 #
+# 18d to 18g are Sunday Live in the app (109): "liveapp" the member card
+# while the call is live in the app (Watch live), the screen itself with the
+# question on the call now and who is watching (filmed: the fires float),
+# "livereplay" the recording with its jump points, "freelive" the locked
+# Train tab of a free account while a call is live (a blurred still).
+#
 # 63 is the training card a post opens (app/card.tsx), made from the
 # example still with no quote.
 #
@@ -108,6 +114,10 @@ SHOTS='
 18-settings|ok|settings|10
 18b-inbox|ok|inbox|11
 18c-live-questions|ok|live/questions|11
+18d-live-card-live|liveapp|-|11
+18e-live-watch|liveapp|live|14|film
+18f-live-replay|livereplay|live|14
+18g-free-live|freelive|train|11
 19-change-password|ok|change-password|10
 19b-pro-manage|ok|pro-manage|10
 20-delete-account|ok|delete-account|10

@@ -167,6 +167,12 @@ export type LiveQuestionView = {
   canDelete: boolean;
   canReport: boolean;
   canVote: boolean;
+  // Sunday Live in the app (109): the asker's photo when the viewer may see
+  // it (live-faces-server.ts), their initials otherwise, and when Coach
+  // Yinka marked it asked. Absent from a server before it.
+  photo?: string | null;
+  initials?: string;
+  askedAt?: string | null;
 };
 
 // The members' screen: GET /api/app/live/questions.

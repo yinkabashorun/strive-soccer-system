@@ -10,7 +10,8 @@ import { createServiceClient } from "./supabase/server";
 import { featureOn } from "./tiers";
 import { isOffensive, OFFENSIVE_MESSAGE } from "./text-filter";
 import { commentBlockedAmong, type Admin } from "./tracker-server";
-import { shortName } from "./tracker";
+import { initialsOf, shortName } from "./tracker";
+import { facesFor } from "./live-faces-server";
 import { getCurrentLiveCall } from "./live-call-data";
 import { liveQuestionNotice } from "./notices";
 import { notifyPlayer } from "./notify";
@@ -134,6 +135,15 @@ export async function questionsFor(asker: Asker, now = Date.now()): Promise<Live
   ]);
   const blockedPlayerIds = new Set([...authors.entries()].filter(([, a]) => blockedProfiles.has(a.profile_id)).map(([id]) => id));
   const shown = visibleQuestions(loaded.rows, { playerId: asker.playerId, blockedPlayerIds, reportedIds });
+  const faces = new Map(
+    (
+      await facesFor(
+        db,
+        asker.profileId,
+        shown.map((r) => ({ profileId: authors.get(r.player_id)?.profile_id ?? "", fullName: authors.get(r.player_id)?.full_name ?? "" })).filter((p) => p.profileId)
+      ).catch(() => [])
+    ).map((f) => [f.id, f.photo])
+  );
   const mine = loaded.rows.filter((r) => r.player_id === asker.playerId).length;
   return {
     callId: call.id,
@@ -156,6 +166,9 @@ export async function questionsFor(asker: Asker, now = Date.now()): Promise<Live
         canDelete: mayDeleteQuestion({ mine: isMine, asked }),
         canReport: mayReportQuestion({ mine: isMine }),
         canVote: mayVoteQuestion({ mine: isMine, hidden: r.hidden }),
+        photo: faces.get(authors.get(r.player_id)?.profile_id ?? "") ?? null,
+        initials: initialsOf(authors.get(r.player_id)?.full_name ?? ""),
+        askedAt: r.asked_at,
       };
     }),
   };

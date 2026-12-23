@@ -94,7 +94,9 @@ async function muxFetch(path: string, init: RequestInit = {}, env: Record<string
       headers: { authorization: `Basic ${auth}`, "content-type": "application/json", ...(init.headers ?? {}) },
     });
     if (!res.ok) {
-      console.error("[mux]", path, res.status);
+      // Mux's own reason (never the keys): which field it turned down.
+      const why = (await res.text().catch(() => "")).slice(0, 300);
+      console.error("[mux]", path, res.status, why);
       return null;
     }
     const json = (await res.json()) as { data?: MuxStream };
@@ -122,9 +124,21 @@ export const LIVE_STREAM_BODY = {
   reconnect_window: 60,
 } as const;
 
+// If Mux turns the full body down (an account or plan that does not take low
+// latency or a reconnect window), the stream is made with signed playback and
+// a signed recording only: the two settings the app cannot work without.
+export const LIVE_STREAM_BODY_PLAIN = {
+  playback_policies: ["signed"],
+  new_asset_settings: { playback_policies: ["signed"] },
+} as const;
+
 export async function createLiveStream(env: Record<string, string | undefined> = process.env): Promise<LiveStreamSettings | null> {
   if (!muxConfigured(env)) return null;
-  return toSettings(await muxFetch("/video/v1/live-streams", { method: "POST", body: JSON.stringify(LIVE_STREAM_BODY) }, env));
+  for (const body of [LIVE_STREAM_BODY, LIVE_STREAM_BODY_PLAIN]) {
+    const made = toSettings(await muxFetch("/video/v1/live-streams", { method: "POST", body: JSON.stringify(body) }, env));
+    if (made) return made;
+  }
+  return null;
 }
 
 export async function getLiveStream(id: string, env: Record<string, string | undefined> = process.env): Promise<(LiveStreamSettings & { status: string }) | null> {

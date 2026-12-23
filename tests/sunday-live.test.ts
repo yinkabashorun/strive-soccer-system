@@ -25,7 +25,7 @@ import {
   watchLabel,
   watchingLine,
 } from "@/lib/elite/sunday-live";
-import { missingMuxKeys, signPlaybackToken, signedPlaybackUrl, verifyMuxSignature, LIVE_STREAM_BODY } from "@/lib/elite/mux";
+import { missingMuxKeys, signPlaybackToken, signedPlaybackUrl, verifyMuxSignature, LIVE_STREAM_BODY, LIVE_STREAM_BODY_PLAIN, createLiveStream } from "@/lib/elite/mux";
 import { currentLiveCall, liveCallState } from "@/lib/elite/live-call";
 
 // SUNDAY LIVE, WATCHED IN THE APP (109; Coach Yinka, Dec 22 2026: "YES live
@@ -195,6 +195,28 @@ describe("Mux: the signed playback address", () => {
     expect(LIVE_STREAM_BODY.new_asset_settings.playback_policies).toEqual(["signed"]);
     expect(cleanStreamSettings({ id: "abc", playback_id: "def", stream_key: "k-1" })).toEqual({ id: "abc", playback_id: "def", stream_key: "k-1" });
     expect(cleanStreamSettings({ id: "abc" })).toBeNull();
+    expect(LIVE_STREAM_BODY_PLAIN.playback_policies).toEqual(["signed"]);
+    expect(LIVE_STREAM_BODY_PLAIN.new_asset_settings.playback_policies).toEqual(["signed"]);
+  });
+
+  it("a stream Mux turns down with the full settings is made again with the plain ones", async () => {
+    const env = { MUX_TOKEN_ID: "a", MUX_TOKEN_SECRET: "b", MUX_SIGNING_KEY_ID: "KEY9", MUX_SIGNING_KEY_PRIVATE: b64, MUX_WEBHOOK_SECRET: "w" };
+    const bodies: unknown[] = [];
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
+      bodies.push(JSON.parse(String(init.body)));
+      if (bodies.length === 1) return new Response(JSON.stringify({ error: { messages: ["latency_mode not allowed"] } }), { status: 400 });
+      return new Response(JSON.stringify({ data: { id: "LS1", stream_key: "sk", playback_ids: [{ id: "PB1", policy: "signed" }] } }), { status: 201 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      expect(await createLiveStream(env)).toEqual({ id: "LS1", playback_id: "PB1", stream_key: "sk" });
+      expect(bodies).toEqual([LIVE_STREAM_BODY, LIVE_STREAM_BODY_PLAIN]);
+      expect(String(quiet.mock.calls[0])).toContain("latency_mode not allowed");
+    } finally {
+      vi.unstubAllGlobals();
+      quiet.mockRestore();
+    }
   });
 });
 

@@ -7,7 +7,7 @@ import { SHEET_PARAM, shownInSheet } from "@/lib/elite/app-links";
 
 export const metadata = { title: "Privacy Policy · Strive Soccer" };
 
-const UPDATED = "December 14, 2026";
+const UPDATED = "December 22, 2026";
 const CONTACT_EMAIL = SUPPORT_EMAIL;
 
 export default function PrivacyPage({
@@ -108,6 +108,14 @@ export default function PrivacyPage({
                 photos. A comment you write on a post is seen by everyone who
                 can see that post and by our coaches; it can be reported, and
                 you or the post&apos;s owner can delete it.
+              </li>
+              <li>
+                <strong className="text-bone">Questions for the Sunday live call:</strong>{" "}
+                a question you send for the live call is seen by the other
+                members who can join that call, with your first name and last
+                initial, and by our coaches, who may read it out on the call.
+                Members can vote on a question or report it. You can delete
+                your own question until it is asked on the call.
               </li>
               <li>
                 <strong className="text-bone">The weekly top 5 on Instagram:</strong>{" "}

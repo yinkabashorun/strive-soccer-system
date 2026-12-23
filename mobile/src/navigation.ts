@@ -124,7 +124,7 @@ export function homeOf(state: AppMemberState | null | undefined): string {
 // your goals and answers (app/answers),
 // and the profile screens: changing the photo or the username from
 // Settings).
-const APP_ROUTES = new Set(["(tabs)", "session", "course", "drills", "drop", "extra", "checkin", "inbox", "answers", "settings", "change-password", "delete-account", "profile-setup"]);
+const APP_ROUTES = new Set(["(tabs)", "session", "course", "drills", "drop", "extra", "checkin", "inbox", "live", "answers", "settings", "change-password", "delete-account", "profile-setup"]);
 // The same for the free app: posting and the training card made from a
 // post (app/card.tsx), the offer (opened from the one card
 // on Week, or a locked course), the week's set-up, a club and everything
@@ -135,9 +135,9 @@ const APP_ROUTES = new Set(["(tabs)", "session", "course", "drills", "drop", "ex
 // link only), and the profile screens.
 const FREE_ROUTES = new Set(["(free)", "post", "card", "comments", "offer", "club", "player", "search", "friend", "blocked", "answers", "settings", "change-password", "delete-account", "profile-setup"]);
 // What Strive Pro adds to the free tabs, one tap from Train: the session,
-// the Monday drop, extra work, the check-in, a course, the drill bank and
-// the Inbox.
-const TRAIN_ROUTES = new Set(["session", "drop", "extra", "checkin", "course", "drills", "inbox"]);
+// the Monday drop, extra work, the check-in, a course, the drill bank, the
+// Inbox and the live call's questions (app/live, 108).
+const TRAIN_ROUTES = new Set(["session", "drop", "extra", "checkin", "course", "drills", "inbox", "live"]);
 // The offer, for a build that is still sent the stage "offer" (the server
 // has not sent it since Dec 1 2026: every free account is in the free app
 // at once, and the days it trains are never asked).

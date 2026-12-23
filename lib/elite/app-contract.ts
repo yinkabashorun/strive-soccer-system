@@ -23,6 +23,8 @@ import type { Person } from "./people-search";
 import type { Relation } from "./discovery";
 import type { CoachPeriod, CoachRow, CoachTotals } from "./club-coaches";
 import type { LiveCallCard, LiveCallTease } from "./live-call";
+import type { LiveQuestionsRow, LiveQuestionsView } from "./live-questions";
+import type { LiveCardExtra, LiveNowTease, SundayLiveView } from "./sunday-live";
 import type { ProfileView } from "./tracker";
 
 export type { AppDrill, AppSession, AppWeek, AppYou, LadderRung, AreaMinutes };
@@ -185,6 +187,15 @@ export const APP_API = {
   courses: "/api/app/courses",
   // the Sunday live call (107, lib/elite/live-call.ts): members only
   live: "/api/app/live",
+  // questions for the live call (108, lib/elite/live-questions.ts): GET the
+  // list, POST { body } to ask; /vote, /report, and /<id> to delete your own
+  liveQuestions: "/api/app/live/questions",
+  liveQuestionVote: "/api/app/live/questions/vote",
+  liveQuestionReport: "/api/app/live/questions/report",
+  // Sunday Live in the app (109, lib/elite/sunday-live.ts): GET the screen,
+  // POST "still watching"; POST { n } the fire taps
+  liveWatch: "/api/app/live/watch",
+  liveReact: "/api/app/live/react",
   notices: "/api/app/notices",
   noticePrefs: "/api/app/notices/prefs",
   // email confirmation (093)
@@ -260,6 +271,11 @@ export function appOrgCrestPath(id: string): string {
 // their Playing for line).
 export function appProfilePath(id: string): string {
   return `${APP_API.freeProfile}/${encodeURIComponent(id)}`;
+}
+
+// QUESTIONS FOR THE LIVE CALL (108): one of your own to delete.
+export function appLiveQuestionPath(id: string): string {
+  return `${APP_API.liveQuestions}/${encodeURIComponent(id)}`;
 }
 
 // COMMENTS (105): a post's comments, and one comment to delete.
@@ -431,7 +447,10 @@ export type AppFreeWeek = {
     // the Sunday live call, teased on the locked Train tab: the guest and
     // when, never a link (lib/elite/live-call.ts liveCallTease). Older
     // builds ignore it.
-    live?: LiveCallTease;
+    // now: while a call is live in the app (109, sunday-live.ts): "LIVE
+    // NOW · 38 members watching · Coach Gary" and a photo to blur. Never
+    // the stream.
+    live?: LiveCallTease & { now?: LiveNowTease };
     area: string | null;
     sessions: number;
     quiz?: boolean;
@@ -509,6 +528,9 @@ export type AppProfile = {
   // the button on the profile: Add friend, Requested, Friends ("you" on
   // your own, "none" for a coach)
   relation?: Relation;
+  // "Asked on Sunday Live" (109): one of their questions was asked on a
+  // live call. One quiet mark, not one per call. Absent before it.
+  askedOnLive?: boolean;
 };
 
 // FIND ANYONE (lib/elite/discovery.ts): one player found by name or
@@ -699,4 +721,12 @@ export type AppComments = { ok: true } & import("./comments").CommentsView;
 
 // THE SUNDAY LIVE CALL (107): GET APP_API.live -> { live }. Null for a
 // membership without the call, and when no call is set.
-export type AppLive = { live: LiveCallCard | null };
+// The card carries the questions row while asking is open (108): null when
+// closed, when the membership cannot ask, or from a server before 108.
+export type AppLive = { live: (LiveCallCard & { questions?: LiveQuestionsRow | null } & Partial<LiveCardExtra>) | null };
+
+// SUNDAY LIVE IN THE APP (109): GET APP_API.liveWatch -> { ok, view }.
+export type AppLiveWatch = { ok: true; view: SundayLiveView };
+
+// QUESTIONS FOR THE LIVE CALL (108): GET APP_API.liveQuestions.
+export type AppLiveQuestions = { ok: true } & LiveQuestionsView;

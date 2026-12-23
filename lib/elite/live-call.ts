@@ -39,7 +39,16 @@ export type LiveCallRow = {
   guest_line: string;
   guest_photo_url: string | null;
   replay_url: string | null;
+  // 109, Sunday Live in the app (sunday-live.ts): absent before it is applied
+  went_live_at?: string | null;
+  ended_at?: string | null;
+  replay_playback_id?: string | null;
 };
+
+// A recording to watch: a coach-pasted link (107) or the stream's own (109).
+export function hasReplay(c: Pick<LiveCallRow, "replay_url"> & { replay_playback_id?: string | null }): boolean {
+  return Boolean(c.replay_url || c.replay_playback_id);
+}
 
 const MIN = 60_000;
 const startOf = (c: Pick<LiveCallRow, "scheduled_at">) => new Date(c.scheduled_at).getTime();
@@ -80,23 +89,29 @@ export function liveCallIso(day: string, time: string): string {
 // THIS WEEK'S CALL: the earliest call that has not ended yet. With none
 // coming, the last one that ended inside a week and has its replay, so the
 // replay sits on the card until the next call is added.
+// Watched in the app (109): a stream still live past its hour stays this
+// week's call, and so does one whose recording Mux is still making.
+const STREAM_HOURS = 4; // sunday-live.ts LIVE_MAX_HOURS
+function streamOn(c: LiveCallRow, now: number): boolean {
+  return Boolean(c.went_live_at) && !c.ended_at && now < startOf(c) + STREAM_HOURS * 60 * MIN;
+}
 export function currentLiveCall<T extends LiveCallRow>(rows: T[], now = Date.now()): T | null {
-  const coming = rows.filter((c) => liveCallEnd(c) > now).sort((a, b) => startOf(a) - startOf(b));
+  const coming = rows.filter((c) => liveCallEnd(c) > now || streamOn(c, now)).sort((a, b) => startOf(a) - startOf(b));
   if (coming.length) return coming[0];
   const replays = rows
-    .filter((c) => c.replay_url && liveCallEnd(c) <= now && now - liveCallEnd(c) <= LIVE_REPLAY_DAYS * 24 * 60 * MIN)
+    .filter((c) => (hasReplay(c) || Boolean(c.went_live_at)) && liveCallEnd(c) <= now && now - liveCallEnd(c) <= LIVE_REPLAY_DAYS * 24 * 60 * MIN)
     .sort((a, b) => startOf(b) - startOf(a));
   return replays[0] ?? null;
 }
 
 export type LiveCallState = "upcoming" | "join" | "replay" | "ended";
 
-export function liveCallState(c: Pick<LiveCallRow, "scheduled_at" | "replay_url">, now = Date.now()): LiveCallState {
+export function liveCallState(c: Pick<LiveCallRow, "scheduled_at" | "replay_url"> & { replay_playback_id?: string | null }, now = Date.now()): LiveCallState {
   const start = startOf(c);
   const end = liveCallEnd(c);
   if (now < start - LIVE_JOIN_EARLY_MINUTES * MIN) return "upcoming";
   if (now < end) return "join";
-  return c.replay_url ? "replay" : "ended";
+  return hasReplay(c) ? "replay" : "ended";
 }
 
 export function joinOpen(c: Pick<LiveCallRow, "scheduled_at" | "replay_url">, now = Date.now()): boolean {

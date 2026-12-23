@@ -51,6 +51,7 @@ export const NOTICE_KINDS = [
   "pro_month_end",
   "trial_end",
   "live_call",
+  "live_question",
   "squad_clock",
   "club_plan",
   "club_champs",
@@ -81,6 +82,7 @@ export const KIND_TOPIC: Record<NoticeKind, NoticeTopic> = {
   pro_month_end: "week",
   trial_end: "week",
   live_call: "week",
+  live_question: "week",
   squad_clock: "friends",
   club_plan: "clubs",
   club_champs: "clubs",
@@ -123,6 +125,9 @@ const CHANNELS: Record<NoticeKind, { push: boolean; bell: boolean }> = {
   // the Sunday live call starts in an hour (107, Dec 22 2026). The bell
   // row is the claim: once per call for each member.
   live_call: { push: true, bell: true },
+  // a member's question was asked on the live call (108, Dec 22 2026): once
+  // per question, whatever the coach toggles after
+  live_question: { push: true, bell: true },
   squad_clock: { push: true, bell: false },
   club_plan: { push: true, bell: false },
   club_champs: { push: true, bell: false },
@@ -480,7 +485,14 @@ export function propsNotice(input: { first: string; postId: string }): Notice {
 // already passed the word filter), cut to fit a lock screen.
 export const COMMENT_NOTICE_PREVIEW = 100;
 export function commentNotice(input: { first: string; postId: string; body: string }): Notice {
-  const text = (input.body ?? "").replace(/\s+/g, " ").trim();
+  // A member wrote it: a lock screen still never shouts or carries a long
+  // dash or an emoji, whatever was typed.
+  const text = (input.body ?? "")
+    .replace(/!+/g, ".")
+    .replace(/[—–]/g, ",")
+    .replace(/\p{Extended_Pictographic}/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
   const cut = text.length > COMMENT_NOTICE_PREVIEW ? `${text.slice(0, COMMENT_NOTICE_PREVIEW - 3).trimEnd()}...` : text;
   return make("comment", {
     title: `${input.first} commented on your post`,
@@ -591,6 +603,30 @@ export function liveCallNotice(input: { callId: string; at: string; guest: strin
     path: "/dashboard",
     key: `live_call:${input.callId}`,
     collapse: "live_call",
+  });
+}
+
+// A MEMBER'S QUESTION WAS ASKED ON THE LIVE CALL (108; Coach Yinka, Dec 22
+// 2026). When a coach marks a question asked on the coach page, its writer
+// hears once: the key is the question, so marking it asked again after
+// taking the mark off sends nothing more. The question itself is the body,
+// cut short for a lock screen.
+export const LIVE_QUESTION_PREVIEW = 100;
+export function liveQuestionNotice(input: { questionId: string; body: string }): Notice {
+  // A member wrote it: a lock screen still never shouts or carries a long
+  // dash or an emoji, whatever was typed.
+  const text = (input.body ?? "")
+    .replace(/!+/g, ".")
+    .replace(/[—–]/g, ",")
+    .replace(/\p{Extended_Pictographic}/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const body = text.length > LIVE_QUESTION_PREVIEW ? `${text.slice(0, LIVE_QUESTION_PREVIEW - 1).trimEnd()}…` : text;
+  return make("live_question", {
+    title: "Your question was asked on the call",
+    body: body || "Your question for the Sunday call.",
+    path: "/dashboard",
+    key: `live_question:${input.questionId}`,
   });
 }
 

@@ -10,7 +10,7 @@ import { YouEarned } from "@/YouEarned";
 import { OFFLINE_MESSAGE } from "@/api/client";
 import { refreshFree, useFreeYou, useProfile } from "@/api/free";
 import { inviteShare } from "@/social-view";
-import { ClubRow, LevelBar, PostGrid, TwoNumbers } from "@/ProfileParts";
+import { AskedOnLiveMark, ClubRow, LevelBar, PostGrid, TwoNumbers } from "@/ProfileParts";
 import { MyAvatar, Star } from "@/Avatar";
 import { PAGE_TOP, Screen } from "@/Screen";
 import { MY_ANSWERS_WORDS } from "@shared/my-answers";
@@ -66,6 +66,7 @@ export default function Me() {
                 @{username}
               </Body>
             ) : null}
+            <AskedOnLiveMark on={mine.data?.askedOnLive} />
           </View>
         </View>
 

@@ -9,7 +9,7 @@ import { blockPlayer, refreshFree, removeFriend, reportProfile, requestFriendByI
 import { refreshClubs } from "@/api/clubs";
 import { Star } from "@/Avatar";
 import { feel, sfx, tick } from "@/feel";
-import { ClubRow, LevelBar, LevelRing, PostGrid, TwoNumbers } from "@/ProfileParts";
+import { AskedOnLiveMark, ClubRow, LevelBar, LevelRing, PostGrid, TwoNumbers } from "@/ProfileParts";
 import { useBelowClock } from "@/Screen";
 import { choose } from "@/sheet";
 import { Body, Button, Card, Head, Icon, Label, MetalFill, Press, Skeleton } from "@/ui";
@@ -209,6 +209,7 @@ export default function Player() {
                     @{p.username}
                   </Body>
                 ) : null}
+                <AskedOnLiveMark on={p.askedOnLive} />
                 {p.level ? (
                   <Body dim size={13.5} style={{ marginTop: 6 }}>
                     {p.level}

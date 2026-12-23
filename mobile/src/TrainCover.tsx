@@ -9,6 +9,7 @@ import { PAGE_TOP, Screen } from "@/Screen";
 import { Body, Button, Eyebrow, Head, Icon, Label, Skeleton } from "@/ui";
 import { SAFARI_LINE, useStartPro } from "@/use-start-pro";
 import { CodeBox } from "@/CodeBox";
+import { SUNDAY_LIVE_WORDS } from "@shared/sunday-live";
 import { courseNameSize, drillTileSize } from "@/layout-rules";
 import { color } from "@/theme";
 
@@ -112,7 +113,29 @@ export function TrainCover() {
 
         {/* EVERY SUNDAY, LIVE (107, Dec 22 2026): the guest and when, from
             the server; never a link, a free player is not on the call */}
-        {up?.live ? (
+        {/* LIVE NOW (109): while a call is live in the app, a blurred still
+            (the guest's photo, never the stream), the count of members
+            watching and the guest, then the same trial button */}
+        {up?.live?.now ? (
+          <Animated.View entering={enter(1)}>
+            <View style={styles.liveNow} accessible accessibilityLabel={up.live.now.line}>
+              {up.live.now.still ? <Image source={{ uri: up.live.now.still }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={24} /> : null}
+              <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.55)" }]} />
+              <View style={styles.liveNowPill}>
+                <Label size={11.5} style={{ color: "#fff", letterSpacing: 1.2 }}>
+                  {SUNDAY_LIVE_WORDS.live}
+                </Label>
+              </View>
+              <Head size={20} style={{ marginTop: 10 }}>
+                {up.live.now.line}
+              </Head>
+              <Body dim size={14} style={{ marginTop: 6 }}>
+                {up.live.members}
+              </Body>
+            </View>
+            {join}
+          </Animated.View>
+        ) : up?.live ? (
           <Animated.View entering={enter(1)}>
             <View style={styles.live} accessible accessibilityLabel={`${up.live.label}. ${up.live.line} ${up.live.members}`}>
               <Eyebrow>{up.live.label}</Eyebrow>
@@ -227,6 +250,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   cornerLock: { position: "absolute", top: 10, right: 10 },
+  liveNow: { marginTop: 26, padding: 18, minHeight: 150, borderRadius: 24, overflow: "hidden", justifyContent: "flex-end", borderWidth: 1, borderColor: "#E5322D" },
+  liveNowPill: { alignSelf: "flex-start", backgroundColor: "#E5322D", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
   live: { marginTop: 26, padding: 18, borderRadius: 24, backgroundColor: color.fill, borderWidth: 1, borderColor: color.gold },
   session: { height: 250, borderRadius: 24, overflow: "hidden", backgroundColor: color.fill2 },
   sessionShade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.42)" },

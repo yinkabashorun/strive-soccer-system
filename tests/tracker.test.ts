@@ -744,6 +744,10 @@ describe("free accounts are invisible to everything a member query reads", () =>
     // staff; a team is a club row, its players club members
     "lib/elite/official-teams-db.ts",
     "lib/elite/official-teams-server.ts",
+    // Sunday Live in the app (109): the one stream (id, playback id, stream
+    // key) is one row of the coach-only settings table; read and written by
+    // the server only, the key shown to a coach only
+    "lib/elite/sunday-live-server.ts",
   ]);
   // (the post route stores nothing itself: it hands a checked photo to
   // savePost in tracker-server.ts)

@@ -284,6 +284,6 @@ describe("the iPhone app", () => {
   });
   it("uses the same contacts permission sentence", () => {
     const cfg = JSON.parse(app("app.json")).expo;
-    expect(cfg.ios.infoPlist.NSContactsUsageDescription).toMatch(/text your friends your invite/);
+    expect(cfg.ios.infoPlist.NSContactsUsageDescription).toMatch(/scrambled numbers and emails/);
   });
 });

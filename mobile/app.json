@@ -20,7 +20,7 @@
         "CFBundleDisplayName": "Strive Soccer",
         "UISupportedInterfaceOrientations": ["UIInterfaceOrientationPortrait"],
         "NSPhotoLibraryAddUsageDescription": "Strive Soccer saves your training card and the picture of your week to your photo library when you share or save them.",
-        "NSContactsUsageDescription": "Strive Soccer shows your contacts so you can text your friends your invite. Your contacts stay on your phone.",
+        "NSContactsUsageDescription": "Strive Soccer shows your contacts so you can invite friends and find the ones already on Strive Soccer. Your contacts stay on your phone. Only scrambled numbers and emails are checked, and nothing is saved.",
         "LSApplicationQueriesSchemes": ["instagram-stories"]
       },
       "associatedDomains": ["webcredentials:thestriveapp.com", "applinks:thestriveapp.com"],

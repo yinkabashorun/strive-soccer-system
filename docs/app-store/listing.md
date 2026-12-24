@@ -108,6 +108,27 @@ app adds nothing new to the list: its posts are photos and other user
 content, its birth month and year sit under other user content (used only
 for the 13-and-older check). Tracking: No.
 
+ADDED with Suggested for you (Dec 24 2026, migration 111), FOR HIS CHECK
+before the next submission:
+
+- Coarse Location: YES, for the zip code. The player types it (optional:
+  sign-up, a one-time pop-up, Settings); it is used only to suggest
+  players within 25 miles, never shown to anyone and never used for ads.
+  Answer: Coarse Location, App Functionality, Linked to the user, not used
+  for tracking. The app never reads the phone's location.
+- Contacts: answered NOT COLLECTED, my reading, flagged for him. The phone
+  scrambles each contact's number and email (SHA-256) and sends only those
+  codes; the server compares them with its own players' in memory, answers
+  with the matching players, and stores none of them (no table, no log).
+  Apple counts data as "collected" when it is transmitted off the device and
+  kept longer than needed to serve the request in real time; nothing here is
+  kept. A stricter reading (a hash of a phone number is still the number)
+  would make it Contacts, App Functionality, not linked, no tracking. If in
+  doubt, declaring it costs nothing.
+- The permission sentence for contacts stays "Your contacts stay on your
+  phone" in meaning: names never leave the phone, only one-way codes do. His
+  call whether to reword it to say the codes are sent.
+
 ## The payment decision (DECIDED Nov 25 2026, his "Keep it": United States only, the web checkout stays)
 
 A free player's Train tab is covered by Strive Pro with its monthly price

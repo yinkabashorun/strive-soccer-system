@@ -11,6 +11,7 @@ import { AGREEMENT_REQUIRED_MESSAGE, agreementComplete } from "@/lib/elite/legal
 import { recordConsent } from "@/lib/elite/legal-server";
 import { nyToday } from "@/lib/elite/time";
 import { getTargetTable, isFreeSignupOpen, requestClubByCode, requestFriend } from "@/lib/elite/tracker-server";
+import { startZipForNewAccount } from "@/lib/elite/suggestions-server";
 import { DOOR_SEASON } from "@/lib/elite/free-door";
 import {
   BIRTH_REQUIRED_MESSAGE,
@@ -48,7 +49,7 @@ export const dynamic = "force-dynamic";
 // row from the start, so the week has one without asking anything. The
 // quiz and the offer wait behind the Train tab, covered by Strive Pro.
 //
-// POST { birth: { month, year }, firstName, lastName, email, phone?, password, ref?, club?, agreed }
+// POST { birth: { month, year }, firstName, lastName, email, phone?, zip?, password, ref?, club?, agreed }
 //   -> { ok, signedIn, next } | { error, reason? }
 export async function POST(req: Request) {
   // a whole tournament joins from one Wi-Fi (lib/rate-limit.ts)
@@ -64,6 +65,7 @@ export async function POST(req: Request) {
     lastName?: unknown;
     email?: unknown;
     phone?: unknown;
+    zip?: unknown;
     password?: unknown;
     ref?: unknown;
     src?: unknown;
@@ -210,6 +212,11 @@ export async function POST(req: Request) {
     const aff = cleanAffiliateCode(body.aff) ?? affiliateFromCookie();
     if (aff) await attachAffiliate(userId, aff, "link", fields.email).catch(() => undefined);
   }
+
+  // 4d) the zip code (111), optional: saved when typed; skipped, the app
+  // asks once in 24 hours ("Remind me tomorrow"). Best effort, never stops
+  // a sign-up, and nothing happens before 111 is applied.
+  await startZipForNewAccount(userId, body.zip).catch(() => undefined);
 
   // 5) the agreement the person just gave (version, time, where).
   await recordConsent({

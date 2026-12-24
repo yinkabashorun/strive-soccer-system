@@ -1,0 +1,35 @@
+# SUGGESTED FOR YOU (Dec 24 2026, migration 111): with fewer than 5 friends
+# the row sits right under Start training. Add turns to Requested, the x
+# hides a player for good, See all opens the full page with the contacts
+# first.
+#
+# Example data only (src/api/fixtures.ts, state "locked": three friends):
+# nothing is sent, no real player is shown.
+appId: com.strivesoccer.elite
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixtureState: locked
+- extendedWaitUntil:
+    visible: "Suggested for you"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: t95-suggested-row
+- assertVisible: ".*In your contacts.*"
+- tapOn: "Add Luca as a friend"
+- extendedWaitUntil:
+    visible: "Luca: Requested"
+    timeout: 10000
+- tapOn: "Hide Theo"
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertNotVisible: "Hide Theo"
+- takeScreenshot: t96-suggested-after
+- tapOn: "See all"
+- extendedWaitUntil:
+    visible: "People you may know"
+    timeout: 15000
+- assertVisible: "From your contacts"
+- takeScreenshot: t97-suggested-all

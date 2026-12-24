@@ -236,6 +236,7 @@ export default function RootLayout() {
               <Stack.Screen name="drills/index" />
               <Stack.Screen name="drills/[id]" />
               <Stack.Screen name="extra" options={{ presentation: "modal" }} />
+              <Stack.Screen name="friend/zip" options={{ presentation: "modal" }} />
               <Stack.Screen name="checkin" options={{ presentation: "modal" }} />
               <Stack.Screen name="inbox" />
               <Stack.Screen name="settings" />

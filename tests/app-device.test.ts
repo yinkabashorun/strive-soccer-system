@@ -955,7 +955,7 @@ describe("the social half is built like the training loop", () => {
     expect(home).toMatch(/export function openFeed\([^)]*\): void \{\s*if \(router\.canDismiss\(\)\) router\.dismissAll\(\);\s*router\.navigate\(FEED\);\s*\}/);
     // Friends takes the note once when it comes into view: the top of the page, and the posts rise in
     expect(friends).toMatch(/useFocusEffect\(\s*useCallback\(\(\) => \{\s*if \(!takePosted\(\)\) return;\s*scroll\.current\?\.scrollTo\(\{ y: 0, animated: false \}\);\s*setFresh\(Date\.now\(\)\);/);
-    expect(friends).toContain("<Screen onRefresh={refreshFree} scrollRef={scroll}>");
+    expect(friends).toContain("<Screen onRefresh={refreshAll} scrollRef={scroll}>");
     // after a post every post rises in; opening the app, the ones not seen yet do (src/seen-posts.ts)
     expect(friends).toContain("reveal={fresh && i < 4 ? i : rise.get(c.id)}");
     expect(friends).toContain('const rise = useRiseOrder(shown.filter((c) => c.state === "open").map((c) => c.id));');

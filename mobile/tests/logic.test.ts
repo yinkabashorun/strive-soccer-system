@@ -14,7 +14,7 @@ import { drillEyebrow, repsTiles } from "@/drill-view";
 import { APP_TABS, oneAppTabBar } from "@/tabs";
 import { APP_API, appCoursePath, type AppCourse } from "@shared/app-contract";
 import { isStep, nextStepId, quizStepIds, stepPosition } from "@/quiz-steps";
-import { JOIN_STEPS, isJoinStep } from "@/join-draft";
+import { JOIN_STEPS, isJoinStep, joinSteps } from "@/join-draft";
 import { FREE_STEPS } from "@shared/free-intake";
 import { UPGRADE_CARD_PLACES, trainCover } from "@shared/upgrade-card";
 import { CLUBS_TOUR, clubsTourDue, TOUR_CLUB, TOUR_MATCHUP, TOUR_RIVAL, tourAheadLine, tourChampsNotice, tourMvp, clubMvpLine } from "@shared/clubs-tour";
@@ -358,6 +358,12 @@ describe("where the app belongs", () => {
     expect(JOIN_STEPS[0]).toBe("age"); // the birthday first: nothing is typed by someone under 13
     expect(isJoinStep("agree")).toBe(true);
     expect(isJoinStep("offer")).toBe(false);
+    // the zip code (111): one optional screen before the agreement, only
+    // once the server can store it
+    expect(joinSteps(true)).toEqual(["age", "name", "contact", "zip", "agree"]);
+    expect(joinSteps(false)).toEqual(["age", "name", "contact", "agree"]);
+    expect(inArea("free", ["friend", "zip"])).toBe(true);
+    expect(inArea("free", ["friend", "suggested"])).toBe(true);
   });
 
   it("keeps account pages reachable and lets building finish", () => {

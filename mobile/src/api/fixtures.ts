@@ -25,14 +25,15 @@ import { lessonBlocks } from "@shared/app-courses";
 import type { FreeAnswers, FreeStage } from "@shared/free-intake";
 import { answerSections, isAnswerStep, stepSavable, withStep, type MyAnswers } from "@shared/my-answers";
 import { emptyAnswers } from "@shared/quiz";
-import { auraLabel, friendsBoard, type Face } from "@shared/tracker";
+import { auraLabel, friendsBoard, initialsOf, type Face } from "@shared/tracker";
 import { MEDIA_BASE } from "@/config";
 import { fixtureClubs } from "./fixtures-clubs";
 import { fixtureOfficial } from "./fixtures-official";
 import { buildSquad, countdownLine } from "@shared/squad-pass";
 import { fmtWhen } from "@shared/film-room";
 import { firstDays } from "@shared/first-days";
-import type { AppAffiliate, AppInbox } from "@shared/app-contract";
+import type { AppAffiliate, AppInbox, AppSuggestion, AppSuggestionContacts, AppSuggestions } from "@shared/app-contract";
+import { REASON_CONTACT, REASON_NEAR, REASON_TOP, ZIP_BAD, cleanZip, mutualReason } from "@shared/suggestions";
 import type { NoticePrefs } from "@shared/notice-prefs";
 import { buildNoticePrefs, withTopic } from "@shared/notice-prefs";
 import { earnedNotice, newWeekNotice, welcomeNotice, type NoticeTopic } from "@shared/notices";
@@ -118,7 +119,7 @@ import { nyDayOf, shiftDay } from "@shared/time";
 // email yet (093): it opens on the confirm-email screen, where 123456 is
 // the right code and anything else is wrong, then goes on to the @username
 // and photo like any new free account.
-export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour", "official", "officialcoach", "invited", "livenow", "liveapp", "livereplay", "freelive"] as const;
+export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour", "official", "officialcoach", "invited", "livenow", "liveapp", "livereplay", "freelive", "zipask"] as const;
 export const FIXTURE_EMAIL_CODE = "123456";
 
 function chosenState(): string {
@@ -181,6 +182,9 @@ type Live = {
   // "Who invited you?" opens by itself on Friends (app/friend/invited.tsx);
   // only in its own state, so no other run is interrupted by it
   invited?: boolean;
+  // "zipask": the zip pop-up is due on opening (lib/elite/suggestions.ts)
+  zipDue?: boolean;
+  zip?: string | null;
 };
 let live: Live | null = null;
 const watchers = new Set<() => void>();
@@ -188,7 +192,7 @@ const watchers = new Set<() => void>();
 function now(): Live {
   if (!live) {
     const s = chosenState();
-    const free = s === "alone" || s === "tour" || s === "invited" || s === "clubstour" || s === "official" || s === "officialcoach" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm" || s === "freelive";
+    const free = s === "zipask" || s === "alone" || s === "tour" || s === "invited" || s === "clubstour" || s === "official" || s === "officialcoach" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm" || s === "freelive";
     live = {
       signedIn: s !== "signedout",
       free,
@@ -203,6 +207,8 @@ function now(): Live {
       alone: s === "alone" || s === "tour" || s === "invited",
       tour: s === "tour",
       invited: s === "invited",
+      zipDue: s === "zipask",
+      zip: null,
     };
   }
   return live;
@@ -822,6 +828,44 @@ function relationIn(id: string): Relation {
 // Marcus's clubs in his own order: Renegados FC first (fixtures-clubs.ts)
 const FIRST_CLUB = "Renegados FC";
 
+// SUGGESTED FOR YOU (111): example players only, the bank's stills as
+// photos, each with the reason the server would give (lib/elite/suggestions.ts).
+const SUGGESTED = [
+  { id: "s-luca", name: "Luca P.", username: "luca.p", photo: m("/drills/posters/speed-zigzag-sprint.jpg"), reason: "contact" as const },
+  { id: "s-theo", name: "Theo W.", username: "theo.w", photo: m("/drills/posters/la-croqueta.jpg"), reason: "contact" as const },
+  { id: "s-ayo", name: "Ayo K.", username: "ayo.k10", photo: m("/drills/posters/wall-pass-touch-stepover.jpg"), reason: "mutual" as const, mutual: ["Diego", "Nico", "Jalen"] },
+  { id: "s-malik", name: "Malik J.", username: "malik.j", photo: m("/drills/posters/elastico.jpg"), reason: "mutual" as const, mutual: ["Nico"] },
+  { id: KAI.id, name: KAI.name, username: "kai.m", photo: KAI.photo, reason: "club" as const, club: "Renegados FC" },
+  { id: "s-owen", name: "Owen R.", username: "owen.r", photo: m("/drills/posters/maradona.jpg"), reason: "club" as const, club: "Gainesville HS" },
+  { id: "s-rafa", name: "Rafa L.", username: "rafa.l", photo: m("/drills/posters/mbappe-chop.jpg"), reason: "near" as const },
+  { id: "s-sam", name: "Sam O.", username: "sam.o", photo: m("/drills/posters/speed-side-bounds.jpg"), reason: "top" as const },
+];
+const suggestionHidden = new Set<string>();
+function suggestionCard(x: (typeof SUGGESTED)[number]): AppSuggestion {
+  const first = x.name.split(" ")[0];
+  const line =
+    x.reason === "contact"
+      ? REASON_CONTACT
+      : x.reason === "mutual"
+        ? mutualReason(x.mutual![0], x.mutual!.length - 1)
+        : x.reason === "club"
+          ? x.club!
+          : x.reason === "near"
+            ? REASON_NEAR
+            : REASON_TOP;
+  return { id: x.id, name: x.name, first, initials: initialsOf(x.name), username: x.username, photo: x.photo, line, reason: x.reason, relation: relationIn(x.id) };
+}
+// people you may know: everyone but the contacts (those come from the phone's
+// own contacts, below), the hidden ones gone
+function fixtureSuggestions(offset: number): AppSuggestions {
+  const all = SUGGESTED.filter((x) => x.reason !== "contact" && !suggestionHidden.has(x.id)).map(suggestionCard);
+  const page = all.slice(offset, offset + 20);
+  return { available: true, items: page, next: offset + 20 < all.length ? offset + 20 : null };
+}
+function fixtureContactMatches(): AppSuggestionContacts {
+  return { items: SUGGESTED.filter((x) => x.reason === "contact" && !suggestionHidden.has(x.id)).map(suggestionCard) };
+}
+
 // Search your friends: Marcus's three friends, and nobody else.
 function fixtureFriends(): AppFriends {
   const l = now();
@@ -1290,7 +1334,7 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
     if (where === "official/crest") return { ok: true };
     return fixtureOfficial(chosenState(), query, method, body);
   }
-  if (at === "open") return { open: true };
+  if (at === "open") return { open: true, zip: true };
   if (at === "join") return { ok: true, signedIn: false };
   // COMMENTS (105)
   if (at.startsWith("comments?")) return fixtureCommentsFor(new URLSearchParams(at.slice("comments?".length)).get("post") ?? "");
@@ -1328,6 +1372,30 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
   // Add from search or a profile
   if (at.startsWith("search?")) return fixtureSearch(new URLSearchParams(at.slice("search?".length)).get("q") ?? "");
   if (at === "board") return fixturePublicBoard();
+  // SUGGESTED FOR YOU (111)
+  if (at.startsWith("suggestions/contacts")) return fixtureContactMatches();
+  if (at.startsWith("suggestions")) {
+    if (method === "POST") {
+      const id = (body as { hide?: string } | undefined)?.hide;
+      if (id) suggestionHidden.add(id);
+      return { ok: true, stored: true };
+    }
+    return fixtureSuggestions(Number(new URLSearchParams(at.split("?")[1] ?? "").get("offset") ?? "0"));
+  }
+  if (at === "zip") {
+    const b = (body ?? {}) as { zip?: string; later?: boolean; never?: boolean; clear?: boolean };
+    if (method === "POST") {
+      if (b.zip !== undefined) {
+        const zip = cleanZip(b.zip);
+        if (!zip) return { ok: false, available: true, zip: l.zip ?? null, due: Boolean(l.zipDue), error: ZIP_BAD };
+        l.zip = zip;
+      }
+      if (b.later || b.never || b.clear || b.zip !== undefined) l.zipDue = false;
+      if (b.clear) l.zip = null;
+      return { ok: true, available: true, zip: l.zip ?? null, due: Boolean(l.zipDue) };
+    }
+    return { available: true, zip: l.zip ?? null, due: Boolean(l.zipDue) };
+  }
   if (at === "discovery") {
     const change = (body ?? {}) as { on?: boolean; feature?: boolean };
     if (method === "POST" && typeof change.on === "boolean") discoverable = change.on;
@@ -1336,7 +1404,7 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
   }
   if (at === "friend/request") {
     const id = (body as { id?: string } | undefined)?.id ?? "";
-    const who = STRANGERS.find((x) => x.id === id) ?? (id === KAI.id ? KAI : null);
+    const who = STRANGERS.find((x) => x.id === id) ?? SUGGESTED.find((x) => x.id === id) ?? (id === KAI.id ? KAI : null);
     if (!who) return { ok: false, error: "That player is not there any more." };
     requested.add(id);
     return { ok: true, relation: "requested", line: requestSentLine(who.name) };

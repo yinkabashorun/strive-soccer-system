@@ -181,6 +181,9 @@ SHOTS='
 60-search-friends|locked|search|10
 61-my-code|locked|friend/code|11
 61b-invite-contacts|locked|friend/contacts|11
+61c-suggested-all|locked|friend/suggested|11
+61d-zip-popup|zipask|-|13
+61e-zip-settings|locked|friend/zip?mode=edit|10
 62-invite-link|locked|friend/link?code=EXAMPLE2|11
 62b-public-profile|locked|player/s-luca|11
 session-card|locked|card|11

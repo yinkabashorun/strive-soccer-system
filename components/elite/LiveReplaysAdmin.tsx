@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Film } from "lucide-react";
 import { publishReplay, removeReplay } from "@/lib/elite/sunday-live-actions";
 import { REPLAY_WORDS as R } from "@/lib/elite/live-call";
 import type { CoachReplay } from "@/lib/elite/live-replays-server";
@@ -29,9 +28,6 @@ export function LiveReplaysAdmin({ initial }: { initial: CoachReplay[] }) {
 
   return (
     <section className="space-y-3">
-      <h3 className="flex items-center gap-2 font-display text-lg font-bold uppercase tracking-tight">
-        <Film className="h-4 w-4 text-accent" /> {R.coachTitle}
-      </h3>
       <p className="text-sm text-white/50">{R.coachHow}</p>
       {initial.length === 0 ? (
         <p className="text-sm text-white/50">{R.coachNone}</p>

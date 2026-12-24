@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Radio } from "lucide-react";
 import { setUpSundayLive } from "@/lib/elite/sunday-live-actions";
 import { MUX_RTMP_URL, SUNDAY_LIVE_WORDS as W } from "@/lib/elite/sunday-live";
 import type { CoachLiveStream } from "@/lib/elite/sunday-live-server";
@@ -26,8 +25,8 @@ export function LiveStreamAdmin({ initial }: { initial: CoachLiveStream }) {
 
   return (
     <section className="space-y-3">
-      <h3 className="flex items-center gap-2 font-display text-lg font-bold uppercase tracking-tight">
-        <Radio className="h-4 w-4 text-accent" /> {W.coachTitle}
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-white/60">
+        {W.coachTitle}
         {s ? (
           <span className={`ml-2 rounded-full px-2 py-0.5 text-[11px] ${s.status === "active" ? "bg-red-500/80 text-white" : "bg-white/10 text-white/60"}`}>
             {s.status === "active" ? W.coachLive : W.coachIdle}

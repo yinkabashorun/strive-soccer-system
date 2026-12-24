@@ -35,23 +35,71 @@ export default async function CoachCallsPage() {
   ]);
   const film = defaultFilmRoom(nyToday());
   const live = defaultLiveCall(nyToday());
+  const streaming = liveStream.stream?.status === "active";
   return (
-    <div className="space-y-10">
+    <div className="mx-auto max-w-3xl space-y-10">
       <header className="animate-fade-up">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">Zoom</div>
-        <h1 className="mt-1 font-display text-3xl font-black sm:text-4xl">Calls</h1>
-        <p className="mt-2 text-white/50">
-          The Sunday live call, the weekly Film Room and the monthly check-ins. Announce a Film Room or a check-in day and every active member and parent
-          gets a text, a push and a note in the app.
-        </p>
+        <h1 className="font-display text-3xl font-black sm:text-4xl">Calls</h1>
+        <p className="mt-1.5 text-white/50">Sunday Live for every Strive Pro member, 7 PM ET.</p>
       </header>
-      <AlertPhoneCard initial={alertPhone} />
-      <LiveCallAdmin calls={liveCalls} defaultDay={live.day} defaultTime={live.time} />
-      <LiveStreamAdmin initial={liveStream} />
-      <LiveReplaysAdmin initial={replays} />
-      <LiveQuestionsAdmin initial={liveQuestions} />
-      <FilmRoomAdmin rooms={rooms} defaultDay={film.day} defaultTime={film.time} />
-      <CheckinDaysAdmin days={days} defaultDay={nyToday()} />
+
+      <Section
+        title="Sunday Live"
+        badge={streaming ? <span className="rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-bold text-white">LIVE NOW</span> : null}
+      >
+        <LiveCallAdmin calls={liveCalls} defaultDay={live.day} defaultTime={live.time} />
+      </Section>
+
+      {liveQuestions.callId && (
+        <Section title="Questions">
+          <LiveQuestionsAdmin initial={liveQuestions} />
+        </Section>
+      )}
+
+      <Section title="Replays">
+        <LiveReplaysAdmin initial={replays} />
+      </Section>
+
+      <div className="space-y-3">
+        <Fold title="Stream settings" hint="Server and stream key for StreamYard">
+          <LiveStreamAdmin initial={liveStream} />
+        </Fold>
+        <Fold title="Your phone for alerts" hint="Texts when a player sends a clip">
+          <AlertPhoneCard initial={alertPhone} />
+        </Fold>
+        <Fold title="Film Room and check-in calls" hint="Only for the lifetime coaching families">
+          <div className="space-y-8">
+            <FilmRoomAdmin rooms={rooms} defaultDay={film.day} defaultTime={film.time} />
+            <CheckinDaysAdmin days={days} defaultDay={nyToday()} />
+          </div>
+        </Fold>
+      </div>
     </div>
+  );
+}
+
+function Section({ title, badge, children }: { title: string; badge?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section className="space-y-4">
+      <h2 className="flex items-center gap-2.5 font-display text-xl font-bold">
+        {title} {badge}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function Fold({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
+  return (
+    <details className="group elite-card">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4">
+        <div>
+          <div className="font-semibold text-bone">{title}</div>
+          <div className="text-xs text-white/45">{hint}</div>
+        </div>
+        <span className="text-white/40 transition group-open:rotate-180">⌄</span>
+      </summary>
+      <div className="border-t border-white/10 p-4">{children}</div>
+    </details>
   );
 }

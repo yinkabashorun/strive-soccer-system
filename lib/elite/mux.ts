@@ -147,3 +147,23 @@ export async function getLiveStream(id: string, env: Record<string, string | und
   const settings = toSettings(s);
   return settings ? { ...settings, status: s?.status ?? "idle" } : null;
 }
+
+// DELETE A RECORDING (110): DELETE /video/v1/assets/{asset_id}. Mux answers
+// 204 when it is gone; a 404 means it was already gone, which counts the same.
+// Anything else is a refusal, and the caller changes nothing.
+export type MuxDelete = "deleted" | "gone" | "refused" | "off";
+export async function deleteMuxAsset(assetId: string, env: Record<string, string | undefined> = process.env): Promise<MuxDelete> {
+  if (!muxConfigured(env)) return "off";
+  if (!/^[A-Za-z0-9]{1,100}$/.test(assetId)) return "refused";
+  const auth = Buffer.from(`${env.MUX_TOKEN_ID?.trim()}:${env.MUX_TOKEN_SECRET?.trim()}`).toString("base64");
+  try {
+    const res = await fetch(`${API}/video/v1/assets/${assetId}`, { method: "DELETE", cache: "no-store", headers: { authorization: `Basic ${auth}` } });
+    if (res.status === 404) return "gone";
+    if (res.ok) return "deleted";
+    console.error("[mux] delete asset", res.status, (await res.text().catch(() => "")).slice(0, 300));
+    return "refused";
+  } catch (e) {
+    console.error("[mux] delete asset", (e as Error).message);
+    return "refused";
+  }
+}

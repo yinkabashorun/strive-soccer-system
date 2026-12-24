@@ -58,8 +58,11 @@ describe("the screen's mode", () => {
     expect(sundayLiveMode(live, START + 100 * MIN)).toBe("live");
     const ended = { ...live, ended_at: iso(START + 70 * MIN) };
     expect(sundayLiveMode(ended, START + 80 * MIN)).toBe("processing");
-    expect(sundayLiveMode({ ...ended, replay_playback_id: "abc123" }, START + 80 * MIN)).toBe("replay");
-    expect(sundayLiveMode({ ...ended, replay_playback_id: "abc123" }, START + 9 * 864e5)).toBe("ended");
+    // 110: a recording plays only once a coach published it
+    const published = { ...ended, replay_playback_id: "abc123", replay_published_at: iso(START + 90 * MIN) };
+    expect(sundayLiveMode(published, START + 80 * MIN)).toBe("replay");
+    expect(sundayLiveMode(published, START + 9 * 864e5)).toBe("ended");
+    expect(sundayLiveMode({ ...ended, replay_playback_id: "abc123" }, START + 80 * MIN)).toBe("ended");
     // never went live: after the hour it is over
     expect(sundayLiveMode(CALL, START + 3 * 60 * MIN)).toBe("ended");
   });
@@ -76,7 +79,8 @@ describe("the screen's mode", () => {
     expect(currentLiveCall([live], START + 90 * MIN)?.id).toBe("c1");
     const done = { ...live, ended_at: iso(START + 70 * MIN) };
     expect(currentLiveCall([done], START + 2 * 60 * MIN)?.id).toBe("c1");
-    expect(liveCallState({ ...done, replay_playback_id: "abc" }, START + 2 * 60 * MIN)).toBe("replay");
+    expect(liveCallState({ ...done, replay_playback_id: "abc", replay_published_at: iso(START + 90 * MIN) }, START + 2 * 60 * MIN)).toBe("replay");
+    expect(liveCallState({ ...done, replay_playback_id: "abc" }, START + 2 * 60 * MIN)).toBe("ended");
     // a call that never went live and has no replay drops off, as before
     expect(currentLiveCall([CALL], START + 2 * 60 * MIN)).toBeNull();
   });
@@ -295,7 +299,9 @@ describe("a free player never gets the stream", () => {
     const server = read("lib/elite/sunday-live-server.ts");
     expect(server.match(/signedPlaybackUrl\(/g)?.length).toBe(2);
     expect(server).toMatch(/if \(mode === "live"\) view\.playbackUrl = signedPlaybackUrl\(stream\.playback_id\)/);
-    expect(server).toMatch(/if \(mode === "replay" && call\.replay_playback_id\) view\.playbackUrl = signedPlaybackUrl\(call\.replay_playback_id\)/);
+    expect(server).toMatch(/if \(mode === "replay"\) view\.playbackUrl = replayPlayback\(call\)/);
+    // 110: only a published recording is ever signed
+    expect(server).toMatch(/const id = publishedPlaybackId\(call\);\n  return id \? signedPlaybackUrl\(id\) : null;/);
   });
 });
 
@@ -339,7 +345,7 @@ describe("109 and the rest of the system", () => {
     expect(screen).toMatch(/entering=\{reduce \? undefined : FadeInDown/);
     expect(screen).not.toMatch(/TextInput/);
     const queries = read("mobile/src/api/queries.ts");
-    expect(queries).toMatch(/refetchInterval: \(q\) => \(q\.state\.data\?\.mode === "live" \? LIVE_POLL_MS : 30_000\)/);
+    expect(queries).toMatch(/refetchInterval: callId \? false : \(q\) => \(q\.state\.data\?\.mode === "live" \? LIVE_POLL_MS : 30_000\)/);
   });
 
   it("the profile mark is one optional field the server fills", () => {

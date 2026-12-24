@@ -25,6 +25,7 @@
 # question on the call now and who is watching (filmed: the fires float),
 # "livereplay" the recording with its jump points, "freelive" the locked
 # Train tab of a free account while a call is live (a blurred still).
+# 18h is the past shows library (110): every published replay, newest first.
 #
 # 63 is the training card a post opens (app/card.tsx), made from the
 # example still with no quote.
@@ -118,6 +119,7 @@ SHOTS='
 18e-live-watch|liveapp|live|14|film
 18f-live-replay|livereplay|live|14
 18g-free-live|freelive|train|11
+18h-live-past-shows|livereplay|live/replays|11
 19-change-password|ok|change-password|10
 19b-pro-manage|ok|pro-manage|10
 20-delete-account|ok|delete-account|10

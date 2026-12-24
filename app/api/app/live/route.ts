@@ -1,6 +1,6 @@
 import { appRoute } from "@/lib/elite/app-api";
 import { APP_URL } from "@/lib/elite/app-url";
-import { liveCallCardFor } from "@/lib/elite/live-call-data";
+import { liveCallCardFor, pastShowsFor } from "@/lib/elite/live-call-data";
 import { mayUseQuestions, questionsRowFor } from "@/lib/elite/live-questions-server";
 import { cardExtraFor } from "@/lib/elite/sunday-live-server";
 
@@ -24,9 +24,10 @@ export const dynamic = "force-dynamic";
 export const GET = appRoute({ name: "live", access: "member" }, async ({ viewer, player }) => {
   const card = player ? await liveCallCardFor(player.tier, APP_URL).catch(() => null) : null;
   if (!card || !player) return { live: card };
-  if (!mayUseQuestions(player)) return { live: { ...card, questions: null } };
+  const pastShows = (await pastShowsFor(player.tier, APP_URL).catch(() => [])).length;
+  if (!mayUseQuestions(player)) return { live: { ...card, questions: null, pastShows } };
   const me = { playerId: player.id, profileId: viewer.profile.id };
   const questions = await questionsRowFor(me).catch(() => null);
   const extra = await cardExtraFor(me, Boolean(questions?.open)).catch(() => null);
-  return { live: { ...card, questions, ...(extra ?? {}) } };
+  return { live: { ...card, questions, ...(extra ?? {}), pastShows } };
 });

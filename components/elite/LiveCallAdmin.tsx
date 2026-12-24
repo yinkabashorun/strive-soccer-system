@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, ChevronDown, Loader2, Plus, Trash2 } from "lucide-react";
-import { deleteLiveCall, saveLiveCall } from "@/lib/elite/live-call-actions";
+import { Camera, Check, ChevronDown, Loader2, Plus, Trash2 } from "lucide-react";
+import { deleteLiveCall, saveLiveCall, uploadGuestPhoto } from "@/lib/elite/live-call-actions";
+import { GUEST_PHOTO_SIDE } from "@/lib/elite/live-guest-photo";
 import { LIVE_CALL_MINUTES, guestWords, liveWhen, type LiveCallRow } from "@/lib/elite/live-call";
 import { nyDayOf } from "@/lib/elite/time";
 
@@ -134,7 +135,8 @@ function CallForm({
   const [line, setLine] = useState(call?.guest_line ?? "");
   const [photo, setPhoto] = useState(call?.guest_photo_url ?? "");
   const [replay, setReplay] = useState(call?.replay_url ?? "");
-  const [more, setMore] = useState(Boolean(call?.zoom_url || call?.guest_photo_url || call?.replay_url));
+  const [more, setMore] = useState(Boolean(call?.zoom_url || call?.replay_url));
+  const [uploading, setUploading] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -191,15 +193,56 @@ function CallForm({
           <input type="text" placeholder="e.g. Syracuse" value={line} onChange={(e) => setLine(e.target.value)} className={input} />
         </div>
       </div>
+      <div className="flex items-center gap-3">
+        <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-white/[0.06]">
+          {photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photo} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-white/30">
+              <Camera className="h-5 w-5" />
+            </div>
+          )}
+        </div>
+        <label className="cursor-pointer rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-bone hover:border-white/30">
+          {uploading ? "Adding..." : photo ? "Change guest photo" : "Add guest photo"}
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            disabled={uploading}
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (!f) return;
+              setError(null);
+              setUploading(true);
+              try {
+                const jpeg = await shrink(f);
+                const fd = new FormData();
+                fd.append("photo", jpeg, "guest.jpg");
+                const res = await uploadGuestPhoto(fd);
+                if (res.ok) setPhoto(res.path);
+                else setError(res.error);
+              } catch {
+                setError("That photo didn't work. Try another one.");
+              } finally {
+                setUploading(false);
+              }
+            }}
+          />
+        </label>
+        {photo && (
+          <button onClick={() => setPhoto("")} className="text-xs font-semibold text-white/45 hover:text-red-300">
+            Remove
+          </button>
+        )}
+      </div>
       {more ? (
         <>
           <div>
             <label className={label}>Zoom link (only if you're not streaming in the app)</label>
             <input type="url" inputMode="url" placeholder="https://zoom.us/j/..." value={zoom} onChange={(e) => setZoom(e.target.value)} className={input} />
-          </div>
-          <div>
-            <label className={label}>Guest photo on our site</label>
-            <input type="text" placeholder="/courses/strength.jpg" value={photo} onChange={(e) => setPhoto(e.target.value)} className={input} />
           </div>
           {call && (
             <div>
@@ -210,7 +253,7 @@ function CallForm({
         </>
       ) : (
         <button onClick={() => setMore(true)} className="text-xs font-semibold text-white/45 hover:text-bone">
-          + Zoom link, guest photo{call ? ", replay link" : ""}
+          + Zoom link{call ? ", replay link" : ""}
         </button>
       )}
       {error && <p className="text-sm text-red-300">{error}</p>}
@@ -220,7 +263,7 @@ function CallForm({
         </p>
       )}
       <div className="flex items-center gap-2 pt-1">
-        <button onClick={save} disabled={pending} className="btn flex-1 py-2.5 text-sm">
+        <button onClick={save} disabled={pending || uploading} className="btn flex-1 py-2.5 text-sm">
           {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : call ? "Save" : "Add the call"}
         </button>
         {call && (
@@ -237,4 +280,27 @@ function CallForm({
       <p className="text-xs text-white/35">Saving sends nothing. Members get one push an hour before the call.</p>
     </div>
   );
+}
+
+// The phone's picture, drawn at most GUEST_PHOTO_SIDE on its longest side
+// and saved as a JPEG. Drawing it again drops where and when it was taken,
+// and turns an iPhone's HEIC into a JPEG the server takes.
+async function shrink(file: File): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, bad) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = bad;
+      i.src = url;
+    });
+    const scale = Math.min(1, GUEST_PHOTO_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return await new Promise<Blob>((ok, bad) => canvas.toBlob((b) => (b ? ok(b) : bad(new Error("no photo"))), "image/jpeg", 0.86));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }

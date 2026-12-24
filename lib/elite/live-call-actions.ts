@@ -5,6 +5,8 @@ import { getViewer } from "./session";
 import { createServiceClient } from "./supabase/server";
 import { isDay, isTime } from "./film-room";
 import { cleanHttps, cleanName, cleanOwnPhoto, liveCallIso } from "./live-call";
+import { cleanJpeg } from "./tracker";
+import { GUEST_BUCKET, GUEST_PHOTO_MAX_BYTES, guestPhotoPath, guestStorageKey } from "./live-guest-photo";
 
 // The coach side of the Sunday live call (107): add a call, change it, add
 // the replay link after, delete it. Coaches only (the viewer is checked
@@ -46,7 +48,7 @@ export async function saveLiveCall(input: LiveCallInput): Promise<{ ok: true } |
   const photoRaw = (input.guest_photo_url ?? "").trim();
   const photo = cleanOwnPhoto(photoRaw);
   if (photoRaw && !photo) {
-    return { ok: false, error: "The guest photo is a picture on our own site, like /courses/strength.jpg" };
+    return { ok: false, error: "That guest photo didn't save. Add it again." };
   }
   const row = {
     scheduled_at: liveCallIso(input.day, input.time),
@@ -85,4 +87,24 @@ export async function deleteLiveCall(id: string): Promise<{ ok: boolean }> {
   await db.from("elite_live_calls").delete().eq("id", id);
   refresh();
   return { ok: true };
+}
+
+// The guest photo from the coach's phone (live-guest-photo.ts). Returns the
+// path to keep on the call; the call itself is saved by saveLiveCall.
+export async function uploadGuestPhoto(form: FormData): Promise<{ ok: true; path: string } | { ok: false; error: string }> {
+  const viewer = await requireCoach();
+  if (!viewer) return { ok: false, error: "Coaches only." };
+  const file = form.get("photo");
+  if (!(file instanceof Blob) || file.size === 0) return { ok: false, error: "Pick a photo." };
+  if (file.size > GUEST_PHOTO_MAX_BYTES) return { ok: false, error: "That photo is too big. Try another one." };
+  const clean = cleanJpeg(new Uint8Array(await file.arrayBuffer()));
+  if (!clean) return { ok: false, error: "That photo didn't work. Try another one." };
+  const db = createServiceClient();
+  if (!db) return { ok: false, error: "That didn't go through. Try again." };
+  const path = guestPhotoPath(crypto.randomUUID());
+  const key = path ? guestStorageKey(path.split("/").pop() ?? "") : null;
+  if (!path || !key) return { ok: false, error: "That didn't go through. Try again." };
+  const up = await db.storage.from(GUEST_BUCKET).upload(key, clean, { contentType: "image/jpeg", upsert: false });
+  if (up.error) return { ok: false, error: "That didn't go through. Try again." };
+  return { ok: true, path };
 }

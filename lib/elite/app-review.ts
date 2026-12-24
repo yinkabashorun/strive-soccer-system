@@ -161,6 +161,10 @@ export const SCREENS: readonly Screen[] = [
   // the affiliate program, the coach's list (Dec 1 2026): the website only
   { path: "/coach/affiliates", since: WEBSITE_ONLY },
 
+  // A Sunday Live guest photo (a picture, not a screen; the app shows it on
+  // the live card), live-guest-photo.ts.
+  { path: "/live-guests/[file]", since: IN_FIRST_BUILD },
+
   // Public pages: an ad landing page with the Meta pixel, the event page,
   // a shared week preview.
   { path: "/demo", since: WEBSITE_ONLY },

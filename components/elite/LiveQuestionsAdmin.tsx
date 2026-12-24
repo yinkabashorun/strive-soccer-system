@@ -40,12 +40,8 @@ export function LiveQuestionsAdmin({ initial }: { initial: CoachLiveQuestions })
   if (!data.callId) return null;
   return (
     <section className="space-y-3">
-      <h3 className="flex items-center gap-2 font-display text-lg font-bold uppercase tracking-tight">
-        <MessageCircleQuestion className="h-4 w-4 text-accent" /> {data.title}
-      </h3>
-      <p className="text-sm text-white/50">
-        Most wanted first. Updates every 15 seconds. Tap Asked once you ask one on the call, and the member who sent it gets one
-        notification. Hide takes a question off every member&apos;s list.
+      <p className="flex items-center gap-2 text-sm text-white/50">
+        <MessageCircleQuestion className="h-4 w-4 text-accent" /> {data.title}. Most wanted first. Tap Asked when you answer one on the call.
       </p>
       {data.questions.length === 0 && <p className="text-sm text-white/45">No questions yet.</p>}
       <ul className="space-y-2">

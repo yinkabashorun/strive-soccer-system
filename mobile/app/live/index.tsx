@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
 import Animated, { Easing, FadeInDown, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
@@ -8,7 +8,8 @@ import Svg, { Path } from "react-native-svg";
 import { LIVE_HEARTBEAT_MS, LIVE_REACT_MAX_PER_SEND, SUNDAY_LIVE_WORDS as W, othersFires, type SundayLiveView } from "@shared/sunday-live";
 import { LIVE_QUESTION_WORDS as Q, type LiveQuestionView } from "@shared/live-questions";
 import { refreshLiveQuestions, sayStillWatching, sendFires, useLiveQuestions, useLiveWatch, voteLiveQuestion } from "@/api/queries";
-import { OFFLINE_MESSAGE } from "@/api/client";
+import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
+import { REPLAY_WORDS } from "@shared/live-call";
 import { Avatar, MyAvatar } from "@/Avatar";
 import { Faces } from "@/LiveCallCard";
 import { useBelowClock } from "@/Screen";
@@ -31,12 +32,17 @@ import { color } from "@/theme";
 // After the call the same screen plays the recording, and every asked
 // question is a jump point. No open chat. Reduce Motion: nothing floats or
 // slides. Every word is the server's (@shared/sunday-live).
+// Past shows (110): opened as /live?call=<id> from the library, the same
+// screen plays that show's published replay with its jump points, and no
+// questions (they belong to this week's call).
 export default function SundayLive() {
   const router = useRouter();
   const below = useBelowClock();
   const reduce = useReducedMotion();
   const { width } = useWindowDimensions();
-  const w = useLiveWatch();
+  const params = useLocalSearchParams<{ call?: string }>();
+  const past = typeof params.call === "string" && params.call ? params.call : null;
+  const w = useLiveWatch(past);
   const v = w.data;
   const q = useLiveQuestions();
   const live = v?.mode === "live" || v?.mode === "waiting";
@@ -119,7 +125,7 @@ export default function SundayLive() {
         {!v ? (
           w.isError || w.isPaused ? (
             <View style={{ padding: 16 }}>
-              <Body dim>{OFFLINE_MESSAGE}</Body>
+              <Body dim>{past && w.error instanceof ApiError && w.error.status === 404 ? REPLAY_WORDS.gone : OFFLINE_MESSAGE}</Body>
               <Button quiet style={{ marginTop: 16 }} label="Try again" busy={w.isFetching} onPress={() => void w.refetch()} />
             </View>
           ) : (
@@ -187,7 +193,7 @@ export default function SundayLive() {
               </View>
             ) : null}
 
-            <QuestionsBlock open={Boolean(q.data?.open)} rows={q.data?.questions ?? []} />
+            {past ? null : <QuestionsBlock open={Boolean(q.data?.open)} rows={q.data?.questions ?? []} />}
           </View>
         )}
       </ScrollView>

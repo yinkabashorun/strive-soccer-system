@@ -52,7 +52,7 @@ import { SEARCH_MIN_CHARS, publicBoard, type Relation } from "@shared/discovery"
 
 import { INVITE_NOT_ONE, inviteFromParams, type AppInvite } from "@shared/friend-link";
 import { cleanComment, type CommentView } from "@shared/comments";
-import { LIVE_CALL_TIME, guestWords, liveCallCard, liveCallEnd, liveCallIso, liveCallTease, type LiveCallRow } from "@shared/live-call";
+import { LIVE_CALL_TIME, guestWords, liveCallCard, liveCallEnd, liveCallIso, liveCallTease, pastShow, type LiveCallRow, type PastShow } from "@shared/live-call";
 import {
   SUNDAY_LIVE_WORDS,
   askersLine,
@@ -1582,6 +1582,7 @@ function fixtureLiveRow(): LiveCallRow {
       went_live_at: new Date(at + 60_000).toISOString(),
       ended_at: new Date(at + 65 * 60_000).toISOString(),
       replay_playback_id: "examplereplay",
+      replay_published_at: new Date(at + 2 * 60 * 60_000).toISOString(),
     };
   }
   let day = nextSunday(nyDayOf(new Date()));
@@ -1618,11 +1619,29 @@ function fixtureLiveCard(): unknown {
       startsAt: row.scheduled_at,
       watch: inAppLive() ? watchLabel(mode) : null,
       askers: { faces: LIVE_FACES.slice(0, 3), line: askersLine(LIVE_FACES.slice(0, 3), 14, 16) },
+      pastShows: fixturePastShows().length,
     },
   };
 }
 
-function fixtureLiveWatch(): unknown {
+// PAST SHOWS (110): three published replays, as the server would send them.
+// Guests and dates are examples.
+function fixturePastShows(): PastShow[] {
+  const s = chosenState();
+  if (!["livereplay", "liveapp"].includes(s)) return [];
+  const day = 7 * 864e5;
+  const base = Date.now() - 26 * 60 * 60_000;
+  const rows: LiveCallRow[] = [
+    { ...fixtureLiveRow(), id: "live-example", scheduled_at: new Date(base).toISOString(), replay_playback_id: "examplereplay", replay_published_at: new Date(base).toISOString() },
+    { id: "live-past-2", scheduled_at: new Date(base - day).toISOString(), zoom_url: "", guest_name: "Coach Yinka", guest_line: "", guest_photo_url: null, replay_url: "https://example.com/replay" },
+    { id: "live-past-3", scheduled_at: new Date(base - 2 * day).toISOString(), zoom_url: "", guest_name: "Coach Gary", guest_line: "Fortuna Koln U19", guest_photo_url: "/free-demo/av-gary.jpg", replay_url: "https://example.com/replay" },
+  ];
+  return rows.map((r) => pastShow(r, MEDIA_BASE));
+}
+
+function fixtureLiveWatch(path = ""): unknown {
+  // a past show from the library (110): played in replay mode
+  if (/[?&]call=/.test(path)) return fixturePastWatch();
   const row = fixtureLiveRow();
   const mode = inAppLive() ? sundayLiveMode(row) : sundayLiveMode({ ...row, went_live_at: null });
   const list = fixtureQuestionList();
@@ -1646,6 +1665,26 @@ function fixtureLiveWatch(): unknown {
     onCall: onCall ? { ...onCall, label: SUNDAY_LIVE_WORDS.onCallNow } : null,
     jumps: mode === "replay" ? jumpPoints(asked, row.went_live_at) : [],
     fires: mode === "live" ? 120 + Math.floor(Date.now() / 5000) % 7 : 0,
+  };
+  return { ok: true, view };
+}
+
+function fixturePastWatch(): unknown {
+  const row = fixtureLiveRow();
+  const view: SundayLiveView = {
+    callId: row.id,
+    mode: "replay",
+    title: guestWords(row),
+    eyebrow: `${SUNDAY_LIVE_WORDS.name} · 7 PM ET`,
+    line: modeLine("replay", row.scheduled_at),
+    startsAt: row.scheduled_at,
+    photo: `${MEDIA_BASE}/free-demo/av-gary.jpg`,
+    playbackUrl: `${MEDIA_BASE}/drills/speed-the-cross.mp4`,
+    replayLink: null,
+    watching: null,
+    onCall: null,
+    jumps: [],
+    fires: 0,
   };
   return { ok: true, view };
 }
@@ -1744,7 +1783,8 @@ export function fixtureResponse(path: string, method: string, body?: unknown): u
   }
   if (path.startsWith("/api/app/courses")) return fixtureShelf();
   if (path.startsWith("/api/app/live/questions")) return fixtureLiveQuestions(path, method, body);
-  if (path.startsWith("/api/app/live/watch")) return method === "GET" ? fixtureLiveWatch() : { ok: true };
+  if (path.startsWith("/api/app/live/watch")) return method === "GET" ? fixtureLiveWatch(path) : { ok: true };
+  if (path.startsWith("/api/app/live/replays")) return { ok: true, replays: fixturePastShows() };
   if (path.startsWith("/api/app/live/react")) return { ok: true };
   if (path.startsWith("/api/app/live")) return fixtureLiveCard();
   return { ok: true };

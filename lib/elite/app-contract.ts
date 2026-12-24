@@ -22,7 +22,7 @@ import type { DoorAnswer } from "./free-door";
 import type { Person } from "./people-search";
 import type { Relation } from "./discovery";
 import type { CoachPeriod, CoachRow, CoachTotals } from "./club-coaches";
-import type { LiveCallCard, LiveCallTease } from "./live-call";
+import type { LiveCallCard, LiveCallTease, PastShow } from "./live-call";
 import type { LiveQuestionsRow, LiveQuestionsView } from "./live-questions";
 import type { LiveCardExtra, LiveNowTease, SundayLiveView } from "./sunday-live";
 import type { ProfileView } from "./tracker";
@@ -196,6 +196,8 @@ export const APP_API = {
   // POST "still watching"; POST { n } the fire taps
   liveWatch: "/api/app/live/watch",
   liveReact: "/api/app/live/react",
+  // past shows (110, lib/elite/live-call.ts): published replays, newest first
+  liveReplays: "/api/app/live/replays",
   notices: "/api/app/notices",
   noticePrefs: "/api/app/notices/prefs",
   // email confirmation (093)
@@ -276,6 +278,11 @@ export function appProfilePath(id: string): string {
 // QUESTIONS FOR THE LIVE CALL (108): one of your own to delete.
 export function appLiveQuestionPath(id: string): string {
   return `${APP_API.liveQuestions}/${encodeURIComponent(id)}`;
+}
+
+// PAST SHOWS (110): the screen for one past show.
+export function appLiveWatchPath(callId?: string | null): string {
+  return callId ? `${APP_API.liveWatch}?call=${encodeURIComponent(callId)}` : APP_API.liveWatch;
 }
 
 // COMMENTS (105): a post's comments, and one comment to delete.
@@ -723,7 +730,12 @@ export type AppComments = { ok: true } & import("./comments").CommentsView;
 // membership without the call, and when no call is set.
 // The card carries the questions row while asking is open (108): null when
 // closed, when the membership cannot ask, or from a server before 108.
-export type AppLive = { live: (LiveCallCard & { questions?: LiveQuestionsRow | null } & Partial<LiveCardExtra>) | null };
+// Past shows (110): `pastShows`, how many published replays there are.
+export type AppLive = { live: (LiveCallCard & { questions?: LiveQuestionsRow | null; pastShows?: number } & Partial<LiveCardExtra>) | null };
+
+// PAST SHOWS (110): GET APP_API.liveReplays -> { ok, replays }, newest
+// first, published only. Open one with appLiveWatchPath(id).
+export type AppLiveReplays = { ok: true; replays: PastShow[] };
 
 // SUNDAY LIVE IN THE APP (109): GET APP_API.liveWatch -> { ok, view }.
 export type AppLiveWatch = { ok: true; view: SundayLiveView };

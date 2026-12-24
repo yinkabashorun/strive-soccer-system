@@ -4,6 +4,7 @@ import {
   APP_API,
   appCoursePath,
   appLiveQuestionPath,
+  appLiveWatchPath,
   type AppBootstrap,
   type AppCourse,
   type AppCourseList,
@@ -14,6 +15,7 @@ import {
   type AppLive,
   type AppLiveQuestions,
   type AppLiveWatch,
+  type AppLiveReplays,
   type AppNoticePrefs,
   type AppNoticePrefsSaved,
   type AppWeek,
@@ -45,6 +47,7 @@ export const keys = {
   live: ["live"] as const,
   liveQuestions: ["live-questions"] as const,
   liveWatch: ["live-watch"] as const,
+  liveReplays: ["live-replays"] as const,
 };
 
 export function useMe() {
@@ -111,13 +114,26 @@ export const deleteLiveQuestion = (id: string) => api<Answer>(appLiveQuestionPat
 // SUNDAY LIVE IN THE APP (109): the screen. Read every 5 seconds while the
 // call is live (the question on the call now, who is watching, the fires),
 // every 30 seconds otherwise.
-export function useLiveWatch() {
+// `callId` (110): a past show from the library, read once (a replay does not
+// change while it plays).
+export function useLiveWatch(callId?: string | null) {
   const inApp = useInApp();
   return useQuery({
-    queryKey: keys.liveWatch,
-    queryFn: async () => (await api<AppLiveWatch>(APP_API.liveWatch)).view,
+    queryKey: callId ? [...keys.liveWatch, callId] : keys.liveWatch,
+    queryFn: async () => (await api<AppLiveWatch>(appLiveWatchPath(callId))).view,
     enabled: inApp,
-    refetchInterval: (q) => (q.state.data?.mode === "live" ? LIVE_POLL_MS : 30_000),
+    retry: callId ? false : undefined,
+    refetchInterval: callId ? false : (q) => (q.state.data?.mode === "live" ? LIVE_POLL_MS : 30_000),
+  });
+}
+// PAST SHOWS (110): published replays, newest first.
+export function useLiveReplays() {
+  const inApp = useInApp();
+  return useQuery({
+    queryKey: keys.liveReplays,
+    queryFn: async () => (await api<AppLiveReplays>(APP_API.liveReplays)).replays,
+    enabled: inApp,
+    staleTime: 60_000,
   });
 }
 // "Still watching", every 30 seconds while the screen is open.

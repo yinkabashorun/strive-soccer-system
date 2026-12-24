@@ -8,6 +8,10 @@ import {
   currentLiveCall,
   liveCallCard,
   liveCallTease,
+  pastShow,
+  publishedReplays,
+  replayStatus,
+  type PastShow,
   type LiveCallCard,
   type LiveCallRow,
   type LiveCallTease,
@@ -30,8 +34,25 @@ const COLUMNS = "id, scheduled_at, zoom_url, guest_name, guest_line, guest_photo
 // there; a database before 109 answers "no such column" and the old set is
 // read instead.
 const STREAM_COLUMNS = `${COLUMNS}, went_live_at, ended_at, replay_playback_id`;
-function missingColumn(error: { code?: string; message?: string } | null): boolean {
-  return Boolean(error) && (["42703", "PGRST204"].includes(error?.code ?? "") || /went_live_at|ended_at|replay_playback_id/.test(error?.message ?? ""));
+// 110's columns (replays published or deleted by a coach). A database before
+// 110 answers "no such column" and 109's set is read: every Mux recording then
+// reads as a draft (live-call.ts hasReplay), so nothing unpublished shows.
+const REPLAY_COLUMNS = `${STREAM_COLUMNS}, replay_asset_id, replay_published_at`;
+export function missingColumn(error: { code?: string; message?: string } | null): boolean {
+  return (
+    Boolean(error) &&
+    (["42703", "PGRST204"].includes(error?.code ?? "") || /went_live_at|ended_at|replay_playback_id|replay_asset_id|replay_published_at/.test(error?.message ?? ""))
+  );
+}
+
+type Read = (cols: string) => PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>;
+// Newest columns first, then each older set in turn.
+async function readNewest(read: Read): Promise<LiveCallRow[]> {
+  let { data, error } = await read(REPLAY_COLUMNS);
+  if (missingColumn(error)) ({ data, error } = await read(STREAM_COLUMNS));
+  if (missingColumn(error)) ({ data, error } = await read(COLUMNS));
+  if (error || !data) return [];
+  return data as LiveCallRow[];
 }
 
 // The calls that can be this week's: anything not ended a week ago or later.
@@ -40,12 +61,39 @@ async function recentCalls(now: number): Promise<LiveCallRow[]> {
   if (!db) return [];
   // a recording can run 4 hours past the start (sunday-live.ts LIVE_MAX_HOURS)
   const since = new Date(now - (Math.max(LIVE_CALL_MINUTES, 240) * 60_000 + LIVE_REPLAY_DAYS * 864e5)).toISOString();
-  const read = (cols: string) =>
-    db.from("elite_live_calls").select(cols).gte("scheduled_at", since).order("scheduled_at", { ascending: true }).limit(20);
-  let { data, error } = await read(STREAM_COLUMNS);
-  if (missingColumn(error)) ({ data, error } = await read(COLUMNS));
-  if (error || !data) return [];
-  return data as unknown as LiveCallRow[];
+  return readNewest((cols) => db.from("elite_live_calls").select(cols).gte("scheduled_at", since).order("scheduled_at", { ascending: true }).limit(20));
+}
+
+// ONE CALL by its id (a past show opened from the library). Null when it is
+// not there.
+export async function getLiveCallById(id: string): Promise<LiveCallRow | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const db = admin();
+  if (!db) return null;
+  const rows = await readNewest((cols) => db.from("elite_live_calls").select(cols).eq("id", id).limit(1));
+  return rows.find((r) => r.id === id) ?? null;
+}
+
+// Calls that are over, newest first: what the library and the coach's
+// Replays list are made from.
+async function pastCalls(now: number): Promise<LiveCallRow[]> {
+  const db = admin();
+  if (!db) return [];
+  return readNewest((cols) =>
+    db.from("elite_live_calls").select(cols).lte("scheduled_at", new Date(now).toISOString()).order("scheduled_at", { ascending: false }).limit(200)
+  );
+}
+
+// PAST SHOWS for a member (110): published replays only, newest first. Empty
+// for anyone whose offer does not include the call.
+export async function pastShowsFor(tier: string | null | undefined, base: string, now = Date.now()): Promise<PastShow[]> {
+  if (!featureOn(tier, "liveCall")) return [];
+  return publishedReplays(await pastCalls(now), now).map((c) => pastShow(c, base));
+}
+
+// THE COACH'S REPLAYS: every call with a recording or a replay link.
+export async function getReplaysForCoach(now = Date.now()): Promise<LiveCallRow[]> {
+  return (await pastCalls(now)).filter((c) => replayStatus(c) !== null);
 }
 
 export async function getCurrentLiveCall(now = Date.now()): Promise<LiveCallRow | null> {

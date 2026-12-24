@@ -43,11 +43,36 @@ export type LiveCallRow = {
   went_live_at?: string | null;
   ended_at?: string | null;
   replay_playback_id?: string | null;
+  // 110, replays the coach publishes or deletes: absent before it is applied,
+  // and absent reads as a DRAFT (never shown to a member)
+  replay_asset_id?: string | null;
+  replay_published_at?: string | null;
 };
 
-// A recording to watch: a coach-pasted link (107) or the stream's own (109).
-export function hasReplay(c: Pick<LiveCallRow, "replay_url"> & { replay_playback_id?: string | null }): boolean {
-  return Boolean(c.replay_url || c.replay_playback_id);
+// THE PUBLISHED RULE (110; Coach Yinka, Dec 24 2026: "make it so i can delete
+// or publish"). A recording Mux makes arrives as a DRAFT: members never see it,
+// and the server never signs it for them, until a coach taps Publish on
+// /coach/calls. A replay link the coach typed by hand counts as published (he
+// typed it on purpose). Before 110 is applied replay_published_at is absent,
+// so every Mux recording reads as a draft: fails closed.
+export type ReplayFacts = { replay_url?: string | null; replay_playback_id?: string | null; replay_published_at?: string | null };
+export function muxReplayPublished(c: ReplayFacts): boolean {
+  return Boolean(c.replay_playback_id && c.replay_published_at);
+}
+// The recording's playback id, only once it is published.
+export function publishedPlaybackId(c: ReplayFacts): string | null {
+  return muxReplayPublished(c) ? (c.replay_playback_id as string) : null;
+}
+// A recording to watch: a coach-pasted link (107) or the stream's own (109),
+// the stream's only once published (110).
+export function hasReplay(c: ReplayFacts): boolean {
+  return Boolean(c.replay_url) || muxReplayPublished(c);
+}
+// For the coach: is there a recording at all, and is it out.
+export type ReplayStatus = "draft" | "published" | null;
+export function replayStatus(c: ReplayFacts): ReplayStatus {
+  if (!c.replay_url && !c.replay_playback_id) return null;
+  return hasReplay(c) ? "published" : "draft";
 }
 
 const MIN = 60_000;
@@ -106,7 +131,7 @@ export function currentLiveCall<T extends LiveCallRow>(rows: T[], now = Date.now
 
 export type LiveCallState = "upcoming" | "join" | "replay" | "ended";
 
-export function liveCallState(c: Pick<LiveCallRow, "scheduled_at" | "replay_url"> & { replay_playback_id?: string | null }, now = Date.now()): LiveCallState {
+export function liveCallState(c: Pick<LiveCallRow, "scheduled_at" | "replay_url"> & ReplayFacts, now = Date.now()): LiveCallState {
   const start = startOf(c);
   const end = liveCallEnd(c);
   if (now < start - LIVE_JOIN_EARLY_MINUTES * MIN) return "upcoming";
@@ -231,6 +256,55 @@ export function liveCallTease(c: Pick<LiveCallRow, "scheduled_at" | "guest_name"
 export function liveReminderFacts(c: Pick<LiveCallRow, "id" | "scheduled_at" | "guest_name">): { callId: string; at: string; guest: string } {
   return { callId: c.id, at: hourOf(c.scheduled_at), guest: cleanName(c.guest_name) || "Coach Yinka" };
 }
+
+// ---- Past shows (110) ---------------------------------------------------
+
+// THE REPLAY LIBRARY: every published replay of a call that is over, newest
+// first, with no 7-day limit (the card keeps its week).
+export function publishedReplays<T extends LiveCallRow>(rows: readonly T[], now = Date.now()): T[] {
+  return rows.filter((c) => hasReplay(c) && liveCallEnd(c) <= now).sort((a, b) => startOf(b) - startOf(a));
+}
+
+// One row of "Past shows" on the phone.
+export type PastShow = { id: string; at: string; date: string; guest: string; line: string; photo: string | null };
+export function pastShow(c: LiveCallRow, base = ""): PastShow {
+  const photo = cleanOwnPhoto(c.guest_photo_url);
+  return {
+    id: c.id,
+    at: c.scheduled_at,
+    date: new Date(c.scheduled_at).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric", timeZone: NY }),
+    guest: cleanName(c.guest_name) || "Coach Yinka",
+    line: cleanName(c.guest_line),
+    photo: photo ? `${base.replace(/\/+$/, "")}${photo}` : null,
+  };
+}
+
+export const REPLAY_WORDS = {
+  // the members' screen and the card's row
+  title: "Past shows",
+  row: "Past shows",
+  rowLine: (n: number) => (n === 1 ? "1 show to watch" : `${n} shows to watch`),
+  empty: "No past shows yet. Every Sunday Live shows up here once it's posted.",
+  gone: "That show isn't up anymore.",
+  // the coach page
+  coachTitle: "Replays",
+  coachHow: "A recording comes in as a draft. Members only see it once you tap Publish.",
+  coachNone: "No recordings yet. Each Sunday Live shows up here after it ends.",
+  draft: "Draft",
+  published: "Published",
+  publish: "Publish",
+  unpublish: "Unpublish",
+  delete: "Delete",
+  confirmDelete: "Delete this recording? It can't be brought back.",
+  linkNote: "Your replay link shows to members. Change or clear it in the call above.",
+  linkAndRecording: "Your replay link also shows to members, published or not.",
+  deleted: "Deleted.",
+  deletedRowOnly: "Taken out of the app. This recording came in before we kept its Mux id, so it is still in your Mux account.",
+  muxRefused: "Mux didn't delete it, so nothing changed. Try again.",
+  muxOff: "The Mux keys aren't set, so the recording can't be deleted from Mux. Nothing changed.",
+  needs110: "This needs the database update for replays (migration 110). Nothing changed.",
+  noRecording: "There's no recording on this call.",
+} as const;
 
 // For the coach page: "Sunday, Jan 10 at 7:00 PM ET".
 export { fmtWhen as liveWhen };

@@ -10,8 +10,8 @@ import { unstable_noStore as noStore } from "next/cache";
 import { createServiceClient } from "./supabase/server";
 import type { Admin } from "./tracker-server";
 import { shortName, firstNameOf } from "./tracker";
-import { getCurrentLiveCall } from "./live-call-data";
-import { cleanHttps, cleanOwnPhoto, clockOf, guestWords, type LiveCallRow } from "./live-call";
+import { getCurrentLiveCall, getLiveCallById, missingColumn } from "./live-call-data";
+import { cleanHttps, cleanOwnPhoto, clockOf, guestWords, hasReplay, liveCallEnd, muxReplayPublished, publishedPlaybackId, type LiveCallRow } from "./live-call";
 import { facesFor, blockedAmong, type LivePerson } from "./live-faces-server";
 import { getLiveStream, createLiveStream, missingMuxKeys, muxConfigured, signedPlaybackUrl } from "./mux";
 import {
@@ -157,10 +157,19 @@ async function askedFor(db: Admin, room: Room, me: LiveMember): Promise<AskedQue
     });
 }
 
+// The recording a member may play: a published one only (110), signed.
+function replayPlayback(call: LiveCallRow): string | null {
+  const id = publishedPlaybackId(call);
+  return id ? signedPlaybackUrl(id) : null;
+}
+
 // THE SCREEN: GET /api/app/live/watch. The caller has checked this member's
 // offer includes the call (live-questions-server.ts mayUseQuestions).
-export async function watchViewFor(me: LiveMember, base: string, now = Date.now()): Promise<SundayLiveView> {
+// `callId` (110): a past show opened from the library. Null when that call
+// has no published replay: the route refuses it, nothing is signed.
+export async function watchViewFor(me: LiveMember, base: string, now = Date.now(), callId?: string | null): Promise<SundayLiveView | null> {
   const db = admin();
+  if (callId) return pastShowView(me, base, callId, now);
   const call = await getCurrentLiveCall(now).catch(() => null);
   const empty: SundayLiveView = {
     callId: null,
@@ -190,11 +199,11 @@ export async function watchViewFor(me: LiveMember, base: string, now = Date.now(
     line: modeLine(mode, call.scheduled_at, now),
     startsAt: call.scheduled_at,
     photo: photo ? `${base.replace(/\/+$/, "")}${photo}` : null,
-    replayLink: mode === "replay" && !call.replay_playback_id ? cleanHttps(call.replay_url) || null : null,
+    replayLink: mode === "replay" && !muxReplayPublished(call) ? cleanHttps(call.replay_url) || null : null,
   };
   if (!stream) return view;
   if (mode === "live") view.playbackUrl = signedPlaybackUrl(stream.playback_id);
-  if (mode === "replay" && call.replay_playback_id) view.playbackUrl = signedPlaybackUrl(call.replay_playback_id);
+  if (mode === "replay") view.playbackUrl = replayPlayback(call);
 
   if (mode === "live" || mode === "waiting" || mode === "replay") {
     const room = await roomOf(db, call.id, now).catch(() => null);
@@ -213,6 +222,34 @@ export async function watchViewFor(me: LiveMember, base: string, now = Date.now(
       }
     }
   }
+  return view;
+}
+
+// A PAST SHOW (110): any call that is over and has a published replay, in
+// replay mode, with its jump points. An unpublished, deleted or unknown call
+// answers null (the route says it isn't up anymore).
+async function pastShowView(me: LiveMember, base: string, callId: string, now: number): Promise<SundayLiveView | null> {
+  const db = admin();
+  const call = await getLiveCallById(callId).catch(() => null);
+  if (!db || !call || !hasReplay(call) || liveCallEnd(call) > now) return null;
+  const photo = cleanOwnPhoto(call.guest_photo_url);
+  const view: SundayLiveView = {
+    callId: call.id,
+    mode: "replay",
+    title: guestWords(call),
+    eyebrow: eyebrowOf(call),
+    line: modeLine("replay", call.scheduled_at, now),
+    startsAt: call.scheduled_at,
+    photo: photo ? `${base.replace(/\/+$/, "")}${photo}` : null,
+    playbackUrl: replayPlayback(call),
+    replayLink: muxReplayPublished(call) ? null : cleanHttps(call.replay_url) || null,
+    watching: null,
+    onCall: null,
+    jumps: [],
+    fires: 0,
+  };
+  const room = await roomOf(db, call.id, now).catch(() => null);
+  if (room) view.jumps = jumpPoints(await askedFor(db, room, me).catch(() => [] as AskedQuestion[]), call.went_live_at);
   return view;
 }
 
@@ -321,9 +358,13 @@ export async function applyMuxEvent(event: unknown): Promise<"applied" | "ignore
         ? call.went_live_at
           ? { ended_at: action.at }
           : null
-        : { replay_playback_id: action.playbackId };
+        : // 110: the newest recording replaces any before it, and comes in as a
+          // DRAFT (replay_published_at cleared) until a coach publishes it.
+          { replay_playback_id: action.playbackId, replay_asset_id: action.assetId, replay_published_at: null };
   if (!patch) return "ignored";
-  const { error } = await db.from("elite_live_calls").update(patch).eq("id", call.id);
+  let { error } = await db.from("elite_live_calls").update(patch).eq("id", call.id);
+  // before 110: the playback id alone (it reads as a draft, never shown)
+  if (missingColumn(error) && action.kind === "replay") ({ error } = await db.from("elite_live_calls").update({ replay_playback_id: action.playbackId }).eq("id", call.id));
   roomKept = null;
   return error ? "ignored" : "applied";
 }

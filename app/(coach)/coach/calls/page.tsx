@@ -13,6 +13,8 @@ import { LiveQuestionsAdmin } from "@/components/elite/LiveQuestionsAdmin";
 import { questionsForCoach } from "@/lib/elite/live-questions-server";
 import { LiveStreamAdmin } from "@/components/elite/LiveStreamAdmin";
 import { liveStreamForCoach } from "@/lib/elite/sunday-live-server";
+import { LiveReplaysAdmin } from "@/components/elite/LiveReplaysAdmin";
+import { replaysForCoach } from "@/lib/elite/live-replays-server";
 
 export const metadata = { title: "Calls · Strive Soccer" };
 
@@ -22,13 +24,14 @@ export const metadata = { title: "Calls · Strive Soccer" };
 // Virginia time.
 export default async function CoachCallsPage() {
   const viewer = await getViewer();
-  const [rooms, days, alertPhone, liveCalls, liveQuestions, liveStream] = await Promise.all([
+  const [rooms, days, alertPhone, liveCalls, liveQuestions, liveStream, replays] = await Promise.all([
     getFilmRoomsForCoach(),
     getCheckinDaysForCoach(),
     viewer ? getAlertPhone(viewer.profile.id) : Promise.resolve(""),
     getLiveCallsForCoach(),
     questionsForCoach(),
     liveStreamForCoach().catch(() => ({ configured: false, missing: [], stream: null })),
+    replaysForCoach().catch(() => []),
   ]);
   const film = defaultFilmRoom(nyToday());
   const live = defaultLiveCall(nyToday());
@@ -45,6 +48,7 @@ export default async function CoachCallsPage() {
       <AlertPhoneCard initial={alertPhone} />
       <LiveCallAdmin calls={liveCalls} defaultDay={live.day} defaultTime={live.time} />
       <LiveStreamAdmin initial={liveStream} />
+      <LiveReplaysAdmin initial={replays} />
       <LiveQuestionsAdmin initial={liveQuestions} />
       <FilmRoomAdmin rooms={rooms} defaultDay={film.day} defaultTime={film.time} />
       <CheckinDaysAdmin days={days} defaultDay={nyToday()} />

@@ -18,7 +18,7 @@
 // A playback address (signed, short-lived) is only ever handed to a member
 // whose offer includes the call; a free player sees a blurred still and a
 // count, never the stream.
-import { LIVE_CALL_MINUTES, LIVE_JOIN_EARLY_MINUTES, LIVE_REPLAY_DAYS, type LiveCallRow } from "./live-call";
+import { LIVE_CALL_MINUTES, LIVE_JOIN_EARLY_MINUTES, LIVE_REPLAY_DAYS, hasReplay, type LiveCallRow } from "./live-call";
 
 const MIN = 60_000;
 
@@ -84,6 +84,7 @@ export type LiveStreamFacts = {
   went_live_at?: string | null;
   ended_at?: string | null;
   replay_playback_id?: string | null;
+  replay_published_at?: string | null;
 };
 
 export type SundayLiveMode = "none" | "upcoming" | "waiting" | "live" | "processing" | "replay" | "ended";
@@ -105,7 +106,10 @@ export function sundayLiveMode(
   const over = Number.isFinite(ended) ? ended : Number.isFinite(wentLive) ? Math.max(start, wentLive) + LIVE_MAX_HOURS * 60 * MIN : scheduledEnd;
   if (Number.isFinite(wentLive) && now >= over) {
     if (now - over > LIVE_REPLAY_DAYS * 24 * 60 * MIN) return "ended";
-    return call.replay_playback_id || call.replay_url ? "replay" : "processing";
+    // 110: a recording the coach has not published yet is a draft. Members
+    // see the call as done (never "on its way", it may be deleted).
+    if (hasReplay(call)) return "replay";
+    return call.replay_playback_id ? "ended" : "processing";
   }
   if (now < start - LIVE_JOIN_EARLY_MINUTES * MIN) return "upcoming";
   if (now < scheduledEnd + 30 * MIN) return "waiting";
@@ -292,7 +296,7 @@ export function muxSignedPayload(timestamp: number, body: string): string {
 export type MuxEventAction =
   | { kind: "active"; streamId: string; at: string }
   | { kind: "idle"; streamId: string; at: string }
-  | { kind: "replay"; streamId: string; at: string; playbackId: string }
+  | { kind: "replay"; streamId: string; at: string; playbackId: string; assetId: string | null }
   | { kind: "ignore" };
 
 type PlaybackIdRow = { id?: unknown; policy?: unknown };
@@ -313,7 +317,9 @@ export function muxEventAction(event: unknown): MuxEventAction {
     const ids = Array.isArray(data.playback_ids) ? (data.playback_ids as PlaybackIdRow[]) : [];
     const signed = ids.find((p) => p?.policy === "signed" && typeof p.id === "string" && PLAYBACK_ID.test(p.id));
     if (!streamId || !signed) return { kind: "ignore" };
-    return { kind: "replay", streamId, at, playbackId: signed.id as string };
+    // the asset's own id (110): what a coach's Delete removes from Mux
+    const assetId = typeof data.id === "string" && /^[A-Za-z0-9]{1,100}$/.test(data.id) ? data.id : null;
+    return { kind: "replay", streamId, at, playbackId: signed.id as string, assetId };
   }
   return { kind: "ignore" };
 }

@@ -9,6 +9,7 @@ import { Body, Button, Eyebrow, Head, Icon, Label, Press } from "@/ui";
 import { color, radius } from "@/theme";
 import { tick } from "@/feel";
 import { countdownTickMs, countdownWords, type LiveFace } from "@shared/sunday-live";
+import { REPLAY_WORDS } from "@shared/live-call";
 import { Avatar } from "@/Avatar";
 
 // THE SUNDAY LIVE CALL, on the member's Train tab and Home (107, Coach
@@ -20,6 +21,8 @@ import { Avatar } from "@/Avatar";
 // offer does not include the call, and nothing when no call is set.
 // While asking is open (108, lib/elite/live-questions.ts) one row under it,
 // "Ask a question" with "3 questions so far", opens the questions screen.
+// Past shows (110): with at least one published replay, a quiet "Past shows"
+// row opens the library (app/live/replays.tsx).
 export function LiveCallCard() {
   const live = useLive();
   const c = live.data;
@@ -110,6 +113,25 @@ export function LiveCallCardView({ card: c }: { card: Card }) {
                 {ask.line}
               </Body>
             )}
+          </View>
+          <Icon name="chevron" size={18} stroke={color.faint} />
+        </Press>
+      ) : null}
+      {c.pastShows ? (
+        <Press
+          style={styles.ask}
+          onPress={() => {
+            tick();
+            router.push("/live/replays");
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={`${REPLAY_WORDS.row}. ${REPLAY_WORDS.rowLine(c.pastShows)}`}
+        >
+          <View style={{ flex: 1 }}>
+            <Label size={14.5}>{REPLAY_WORDS.row}</Label>
+            <Body dim size={13} style={{ marginTop: 2 }}>
+              {REPLAY_WORDS.rowLine(c.pastShows)}
+            </Body>
           </View>
           <Icon name="chevron" size={18} stroke={color.faint} />
         </Press>

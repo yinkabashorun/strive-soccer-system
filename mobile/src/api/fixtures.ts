@@ -1051,7 +1051,7 @@ function fixtureFreeWeek(): AppFreeWeek {
       ...(affiliateNow() ? { price: "$26.10 a month", affiliate: affiliateNow()! } : { price: "$29 a month", codeBox: true }),
       parent: { label: "Send to a parent", text: "Can you look at this for me? https://thestriveapp.com/pro/for/EXAMPLE" },
       // the Sunday live call, teased: the guest, never a link
-      live: chosenState() === "freelive" ? { ...liveCallTease(fixtureLiveRow()), now: liveNowTease(38, "Coach Gary", `${MEDIA_BASE}/free-demo/av-gary.jpg`) } : liveCallTease(fixtureLiveRow()),
+      live: chosenState() === "freelive" ? { ...liveCallTease(fixtureLiveRow()), now: liveNowTease("Coach Gary", `${MEDIA_BASE}/free-demo/av-gary.jpg`) } : liveCallTease(fixtureLiveRow()),
     },
     // the Monday moment ("recap": the free account on a Monday), said by the
     // same rule the server uses; every other example member has no card
@@ -1661,7 +1661,7 @@ function fixtureLiveWatch(path = ""): unknown {
     photo: `${MEDIA_BASE}/free-demo/av-gary.jpg`,
     playbackUrl: mode === "live" || mode === "replay" ? `${MEDIA_BASE}/drills/speed-the-cross.mp4` : null,
     replayLink: null,
-    watching: mode === "live" ? { faces: LIVE_FACES, line: watchingLine(LIVE_FACES, 40), count: 40 } : null,
+    watching: mode === "live" ? { faces: LIVE_FACES, line: watchingLine(LIVE_FACES), count: LIVE_FACES.length } : null,
     onCall: onCall ? { ...onCall, label: SUNDAY_LIVE_WORDS.onCallNow } : null,
     jumps: mode === "replay" ? jumpPoints(asked, row.went_live_at) : [],
     fires: mode === "live" ? 120 + Math.floor(Date.now() / 5000) % 7 : 0,

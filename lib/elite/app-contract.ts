@@ -455,7 +455,7 @@ export type AppFreeWeek = {
     // when, never a link (lib/elite/live-call.ts liveCallTease). Older
     // builds ignore it.
     // now: while a call is live in the app (109, sunday-live.ts): "LIVE
-    // NOW · 38 members watching · Coach Gary" and a photo to blur. Never
+    // NOW · Coach Gary" (no viewer count) and a photo to blur. Never
     // the stream.
     live?: LiveCallTease & { now?: LiveNowTease };
     area: string | null;

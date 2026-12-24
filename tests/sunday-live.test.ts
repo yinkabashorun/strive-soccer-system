@@ -106,11 +106,11 @@ describe("the words", () => {
   });
 
   it("who is watching, first names only, named the way a person says it", () => {
-    expect(watchingLine([f("Diego"), f("Kai")], 40)).toBe("Diego, Kai and 38 others are watching");
-    expect(watchingLine([f("Diego"), f("Kai")], 3)).toBe("Diego, Kai and 1 other are watching");
-    expect(watchingLine([f("Diego"), f("Kai")], 2)).toBe("Diego and Kai are watching");
-    expect(watchingLine([f("Diego")], 1)).toBe("Diego is watching");
-    expect(watchingLine([], 0)).toBe(W.firstHere);
+    expect(watchingLine([f("Diego"), f("Kai"), f("Nico"), f("Jalen"), f("Ty")])).toBe("Diego, Kai and 3 other friends are watching");
+    expect(watchingLine([f("Diego"), f("Kai"), f("Nico")])).toBe("Diego, Kai and 1 other friend are watching");
+    expect(watchingLine([f("Diego"), f("Kai")])).toBe("Diego and Kai are watching");
+    expect(watchingLine([f("Diego")])).toBe("Diego is watching");
+    expect(watchingLine([])).toBe("");
   });
 
   it("who asked", () => {
@@ -271,9 +271,9 @@ describe("Mux: the webhook", () => {
 
 describe("a free player never gets the stream", () => {
   it("the free tease is a line, a count and a photo to blur: no address, no name", () => {
-    const t = liveNowTease(38, "Coach Gary", "https://thestriveapp.com/free-demo/av-gary.jpg");
-    expect(t).toEqual({ line: "LIVE NOW · 38 members watching · Coach Gary", watching: 38, still: "https://thestriveapp.com/free-demo/av-gary.jpg" });
-    expect(liveNowTease(1, "", null).line).toBe("LIVE NOW · 1 member watching · Coach Yinka");
+    const t = liveNowTease("Coach Gary", "https://thestriveapp.com/free-demo/av-gary.jpg");
+    expect(t).toEqual({ line: "LIVE NOW · Coach Gary", watching: 0, still: "https://thestriveapp.com/free-demo/av-gary.jpg" });
+    expect(liveNowTease("", null).line).toBe("LIVE NOW · Coach Yinka");
     expect(Object.keys(t).sort()).toEqual(["line", "still", "watching"]);
   });
 
@@ -353,5 +353,14 @@ describe("109 and the rest of the system", () => {
     expect(read("lib/elite/free-app-server.ts")).toMatch(/askedOnLive: asked,/);
     expect(read("mobile/app/player/[id].tsx")).toMatch(/<AskedOnLiveMark on=\{p\.askedOnLive\} \/>/);
     expect(read("mobile/app/(free)/me.tsx")).toMatch(/<AskedOnLiveMark on=\{mine\.data\?\.askedOnLive\} \/>/);
+  });
+});
+
+describe("nobody sees how many are watching (Dec 24 2026)", () => {
+  it("the live screen names friends only, and sends no line with no friend watching", () => {
+    const server = readFileSync("lib/elite/sunday-live-server.ts", "utf8");
+    expect(server).toMatch(/faces\.filter\(\(f\) => f\.friend\)/);
+    expect(server).toMatch(/view\.watching = line \?/);
+    expect(server).not.toMatch(/watchers\.length/);
   });
 });

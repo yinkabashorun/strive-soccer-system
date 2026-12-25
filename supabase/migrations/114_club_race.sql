@@ -37,7 +37,7 @@
 -- Safe to run twice. No DROP. Additive only: no existing row changes.
 -- UNTIL THIS IS APPLIED nothing changes: the app keeps the one-on-one
 -- matchup (lib/elite/club-race-server.ts falls back to
--- club-matchups-server.ts). NOT APPLIED until Coach Yinka's word.
+-- club-matchups-server.ts). APPLIED TO PROD Dec 25 2026 on his word.
 -- =====================================================================
 
 set lock_timeout = '8s';

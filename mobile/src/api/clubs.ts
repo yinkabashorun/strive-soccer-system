@@ -12,6 +12,7 @@ import {
   type AppClubNear,
   type AppClubPage,
   type AppClubs,
+  type TopClubsBoards,
 } from "@shared/app-contract";
 import type { PlanReportReason } from "@shared/club-teams";
 import { api } from "./client";
@@ -29,6 +30,7 @@ export const clubKeys = {
   one: (id: string) => ["free", "clubs", "one", id] as const,
   near: (id: string) => ["free", "clubs", "near", id] as const,
   coach: (id: string, period: CoachPeriod) => ["free", "clubs", "coach", id, period] as const,
+  top: ["free", "clubs", "top"] as const,
 };
 
 function useInFreeApp(): boolean {
@@ -39,6 +41,12 @@ function useInFreeApp(): boolean {
 export function useClubs() {
   const free = useInFreeApp();
   return useQuery({ queryKey: clubKeys.list, queryFn: () => api<AppClubs>(APP_API.freeClubs), enabled: free });
+}
+
+// THE TOP CLUBS THIS WEEK (114): worldwide, and in the player's state
+export function useTopClubs() {
+  const free = useInFreeApp();
+  return useQuery({ queryKey: clubKeys.top, queryFn: () => api<TopClubsBoards>(APP_API.freeClubsTop), enabled: free });
 }
 
 export function useClub(id: string | undefined) {

@@ -38,7 +38,7 @@ const clean = (r: Raw): MatchupRow => ({ ...r, roster: r.roster ?? [] });
 
 // Training these players logged between two days. Paged: a busy week of
 // forty players can pass a thousand rows.
-async function trainingOf(admin: Admin, ids: string[], since: string, until: string): Promise<MatchupLog[]> {
+export async function trainingOf(admin: Admin, ids: string[], since: string, until: string): Promise<MatchupLog[]> {
   const out: MatchupLog[] = [];
   const unique = [...new Set(ids)];
   for (let i = 0; i < unique.length; i += 200) {
@@ -129,12 +129,12 @@ const NOTHING: MatchupRun = { status: "idle", matched: 0, alone: 0, decided: 0, 
 // can never eat the time of anything else on the hourly run.
 const DECIDE_BUDGET_MS = 60_000;
 
-type Club = { id: string; group: string | null };
+export type Club = { id: string; group: string | null };
 type ClubRow = { id: string; club_type: string | null; org_id: string | null };
 
 // Every live club with its matchup group: a team's organization (103), or
 // none for a crew. A database without 103 has crews only.
-async function matchableClubs(admin: Admin): Promise<Club[]> {
+export async function matchableClubs(admin: Admin): Promise<Club[]> {
   // everyRow treats a failed read as no rows, so ask once whether 103's
   // columns are there before reading every club with them
   const probe = await admin.from("elite_tracker_clubs").select("id, club_type, org_id").limit(1);
@@ -236,7 +236,9 @@ async function decideOpen(admin: Admin, monday: string): Promise<{ decided: numb
 // row in elite_cron_runs the way the plan builder does (written at the
 // start, finished at the end, so a crash shows as "started, never
 // finished").
-export async function runClubMatchups(opts: { authed: boolean; today?: string }): Promise<MatchupRun> {
+// matchNew false (the race, 114, is on): only decide the weeks of matchups
+// already made; no new matchup is made.
+export async function runClubMatchups(opts: { authed: boolean; today?: string; matchNew?: boolean }): Promise<MatchupRun> {
   const admin = createServiceClient();
   if (!admin) return { ...NOTHING, status: "off" };
   const today = opts.today ?? nyToday();
@@ -251,7 +253,7 @@ export async function runClubMatchups(opts: { authed: boolean; today?: string })
       .is("decided_at", null)
       .not("opponent_id", "is", null)
       .lt("week_monday", monday);
-    const rows = matchingDue({ today, weekHasRows: (probe.count ?? 0) > 0 }) ? await toMatch(admin, monday) : [];
+    const rows = opts.matchNew !== false && matchingDue({ today, weekHasRows: (probe.count ?? 0) > 0 }) ? await toMatch(admin, monday) : [];
     if (rows.length === 0 && !(waiting.count ?? 0)) return NOTHING;
 
     runId = await startCronRun({ job: CLUB_MATCHUPS_JOB, trigger: "cron", authed: opts.authed });

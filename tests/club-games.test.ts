@@ -234,6 +234,10 @@ describe("the free app leads with two scores", () => {
   // The training card (app/card.tsx) carried the level for a few hours on
   // Nov 28 2026; it is just the session's time and what they worked on now.
   const LEVEL_HOMES = ["mobile/app/(free)/me.tsx", "mobile/app/player/[id].tsx", "mobile/src/ProfileParts.tsx"];
+  // CLUB AURA (Coach Yinka, Dec 25 2026: "clubs should have an aura level of
+  // the average aura level of the players in the club"): a CLUB's aura, on
+  // its card, its page, its race board and the Top 10. Never a player's.
+  const CLUB_AURA_HOMES = ["mobile/app/(free)/clubs.tsx", "mobile/app/club/[id]/index.tsx", "mobile/app/club/top.tsx", "mobile/src/RaceBoard.tsx"];
 
   it("the level is drawn on You and a profile, and nowhere else in the app", () => {
     const found: string[] = [];
@@ -249,7 +253,9 @@ describe("the free app leads with two scores", () => {
     };
     walk("mobile/app");
     walk("mobile/src");
-    expect(found.sort()).toEqual([...LEVEL_HOMES].sort());
+    expect(found.sort()).toEqual([...LEVEL_HOMES, ...CLUB_AURA_HOMES].sort());
+    // and the club screens draw only the club's aura, by its own words
+    for (const f of CLUB_AURA_HOMES) expect(code(f), f).not.toMatch(/LevelBar|LevelRing|levelName/);
   });
 
   it("nothing the other screens are sent carries a level", () => {
@@ -261,7 +267,13 @@ describe("the free app leads with two scores", () => {
       const start = contract.indexOf(`export type ${name} = `);
       expect(start, name).toBeGreaterThan(-1);
       const end = contract.indexOf("\nexport type ", start + 1);
-      expect(contract.slice(start, end === -1 ? undefined : end), name).not.toMatch(/\baura\b|\blevel\b/);
+      // a club's own aura and league (114) are the club's, not a player's
+      const body = contract
+        .slice(start, end === -1 ? undefined : end)
+        .split("\n")
+        .filter((l) => !/^\s*(aura|league)\?: number(\s*\|\s*null)?;/.test(l) && !/^\s*\/\//.test(l))
+        .join("\n");
+      expect(body, name).not.toMatch(/\baura\b|\blevel\b/);
     }
   });
 
@@ -336,7 +348,10 @@ describe("champs of the week", () => {
     expect(fn).toContain("everyRow<Raw>(");
     expect(fn).toContain('.eq("week_monday", week)');
     // only who champsOf names: a loss and a draw reach nobody
-    expect(fn).toContain("const winners = champsOf(rows);");
+    expect(fn).toContain("const byClub = new Map(champsOf(rows).map((w) => [w.clubId, w]));");
+    // and 1st place of each race (114), one club told once
+    expect(fn).toContain("await raceChampsForWeek(admin, week)");
+    expect(fn).toContain("const winners = [...byClub.values()];");
     // the players counted in that matchup who are still in the club
     expect(fn).toContain("const counted = w.roster.filter((id) => still.has(id));");
     // claim first, then the one sender

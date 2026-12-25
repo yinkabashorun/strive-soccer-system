@@ -11,6 +11,7 @@ import { isNativePushConfigured } from "./apns";
 import { clubChampsNotice, clubPlanNotice, commentNotice, friendPassedNotice, friendPostNotice, propsNotice } from "./notices";
 import { everyRow } from "./supabase/every-row";
 import { champsDue, champsOf, lastMonday, matchupMonday, type MatchupRow } from "./club-matchups";
+import { raceChampsForWeek } from "./club-race-server";
 import { claimOutcome, maySend } from "./announce";
 import { blocksWith, friendIdsOf, namesOf, type Admin } from "./tracker-server";
 import { DEFAULT_AUDIENCE, reachesFriends, weekOf, type Audience } from "./tracker";
@@ -361,7 +362,11 @@ export async function noticeClubChamps(opts: { today: string; hour: number }): P
           .range(from, to)
       )
     ).map((r) => ({ ...r, roster: r.roster ?? [] }));
-    const winners = champsOf(rows);
+    // the one-on-one matchup's winners (083), and 1st place of each race
+    // (114): one club a week is told once (claimChamps), whichever it was
+    const byClub = new Map(champsOf(rows).map((w) => [w.clubId, w]));
+    for (const w of await raceChampsForWeek(admin, week).catch(() => [])) if (!byClub.has(w.clubId)) byClub.set(w.clubId, w);
+    const winners = [...byClub.values()];
     if (winners.length === 0) return { sent: 0 };
     const clubIds = [...new Set(winners.flatMap((w) => [w.clubId, w.otherId]))];
     const names = new Map((await teamRowsOf(admin, clubIds)).map((c) => [c.id, c]));

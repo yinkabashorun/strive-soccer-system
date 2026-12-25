@@ -29,6 +29,8 @@ import { CLUB_GAMES_IN_APP } from "@shared/club-games";
 import { CHAMPS_MARK } from "@shared/club-matchup-words";
 import { COACH_VIEW_BUTTON } from "@shared/club-coaches";
 import { MatchupCard } from "@/MatchupCard";
+import { LeagueChip, RaceBoard } from "@/RaceBoard";
+import { clubAuraLabel } from "@shared/club-race-words";
 import { PlanCardView } from "@/PlanCards";
 import { choose } from "@/sheet";
 import { Body, Button, Card, Eyebrow, Hairline, Head, Icon, Label, Press, SettingRow, Skeleton } from "@/ui";
@@ -298,6 +300,17 @@ export default function Club() {
                 </Body>
               ) : null}
               {c.matchup?.champs ? <Eyebrow style={{ marginTop: 8, textAlign: "center" }}>{CHAMPS_MARK}</Eyebrow> : null}
+              {/* the race (114): the club's league and its club aura */}
+              {c.clubRace ? (
+                <View style={styles.leagueRow}>
+                  <LeagueChip league={c.clubRace.league} />
+                  {c.aura ? (
+                    <Body dim size={13}>
+                      {clubAuraLabel(c.aura)}
+                    </Body>
+                  ) : null}
+                </View>
+              ) : null}
             </Rise>
             {c.captain && !c.ended ? (
               <Rise delay={420}>
@@ -393,7 +406,13 @@ export default function Club() {
             ) : null}
           </View>
 
-          {c.matchup ? (
+          {c.clubRace ? (
+            <View onLayout={sections.at("matchup")}>
+              <Rise go={sections.seen("matchup")} delay={sections.lead("matchup", 1200)}>
+                <RaceBoard race={c.clubRace} aura={c.aura} clubPhoto={clubCrestPhoto(c.clubPhoto)} />
+              </Rise>
+            </View>
+          ) : c.matchup ? (
             <View onLayout={sections.at("matchup")}>
               <Rise go={sections.seen("matchup")} delay={sections.lead("matchup", 1200)}>
                 <MatchupCard matchup={c.matchup} seen={sections.seen("matchup")} delay={sections.lead("matchup", 1450)} />
@@ -577,6 +596,7 @@ function Tile({ tile, size, onLocked }: { tile: AppClubTile; size: { width: numb
 }
 
 const styles = StyleSheet.create({
+  leagueRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 8 },
   bar: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 12, paddingTop: 6 },
   barButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center" },
   dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: color.bone },

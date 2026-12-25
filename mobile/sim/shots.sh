@@ -165,6 +165,10 @@ SHOTS='
 46i-org-start|officialcoach|club/org-start|10
 46j-team-start|officialcoach|club/team-start|10
 46k-team-start-prefilled|officialcoach|club/team-start?org=CEDAR234|10
+46l-clubs-race|clubrace|clubs|12
+46m-club-race|clubrace|club/c-renegados|13
+46n-top-clubs|clubrace|club/top|11
+46o-race-how|clubrace|club/race-how|9
 47-train|social|-|13|film
 48-train-friends|social|friends|12
 49-train-week|social|my-week|12

@@ -1,6 +1,8 @@
 import { StyleSheet, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { CHAMPS_MARK } from "@shared/club-matchup-words";
+import { TOP_CLUBS_LINK, clubAuraLabel, leagueBadge } from "@shared/club-race-words";
+import { LeagueChip, RaceBoard } from "@/RaceBoard";
 import { Image } from "expo-image";
 import { useRouter, type Href } from "expo-router";
 import type { AppClubCard, AppCoachingCard } from "@shared/app-contract";
@@ -89,6 +91,17 @@ export default function Clubs() {
         </Body>
       </View>
       {seg.show ? <ClubsTabs tab={seg.open} onPick={(t) => setPref("clubsSegment", t)} /> : null}
+
+      {/* the Top 10 clubs this week (114): shown once the race is on */}
+      {!showOfficial && c?.clubs.some((k) => k.clubRace) ? (
+        <Press onPress={() => router.push("/club/top" as Href)} style={styles.top} accessibilityLabel={TOP_CLUBS_LINK}>
+          <Icon name="grid" size={18} stroke={color.gold} />
+          <Label size={15} style={{ flex: 1 }}>
+            {TOP_CLUBS_LINK}
+          </Label>
+          <Icon name="chevron" size={16} stroke={color.faint} />
+        </Press>
+      ) : null}
 
       {showOfficial && o ? <OfficialClubs o={o} /> : null}
 
@@ -207,7 +220,7 @@ function ClubCard({ club, order, onPress }: { club: AppClubCard; order: number; 
     <Press
       onPress={onPress}
       style={styles.card}
-      accessibilityLabel={`${club.name}.${club.champs ? ` ${CHAMPS_MARK}.` : ""} ${club.weekTime} trained this week.${who ? ` Trained today: ${who}.` : ""}${club.race ? ` This week against ${club.race.other}. ${club.race.line}` : club.matchup ? ` ${club.matchup}` : ""}`}
+      accessibilityLabel={`${club.name}.${club.champs ? ` ${CHAMPS_MARK}.` : ""} ${club.weekTime} trained this week.${who ? ` Trained today: ${who}.` : ""}${club.clubRace ? ` ${leagueBadge(club.clubRace.league)}. ${club.clubRace.line}` : club.race ? ` This week against ${club.race.other}. ${club.race.line}` : club.matchup ? ` ${club.matchup}` : ""}`}
     >
       {picture ? (
         <>
@@ -226,6 +239,17 @@ function ClubCard({ club, order, onPress }: { club: AppClubCard; order: number; 
           </Body>
           {/* earned last week, so it is gold: the club won its matchup */}
           {club.champs ? <Eyebrow style={{ marginTop: 6 }}>{CHAMPS_MARK}</Eyebrow> : null}
+          {/* the race (114): its league and its club aura */}
+          {club.league ? (
+            <View style={styles.league}>
+              <LeagueChip league={club.league} />
+              {club.aura ? (
+                <Body dim size={12}>
+                  {clubAuraLabel(club.aura)}
+                </Body>
+              ) : null}
+            </View>
+          ) : null}
         </View>
         <View style={{ alignItems: "flex-end" }}>
           <Head size={30}>{week}</Head>
@@ -251,12 +275,17 @@ function ClubCard({ club, order, onPress }: { club: AppClubCard; order: number; 
         </View>
       ) : null}
 
-      {club.next || club.matchup || club.race || club.waiting ? (
+      {club.next || club.matchup || club.race || club.clubRace || club.waiting ? (
         <View style={styles.lines}>
-          {/* this week's matchup as a score: each club's time per player,
+          {/* THE RACE (114): the 5 clubs, your club in gold. Before it,
+              this week's matchup as a score: each club's time per player,
               this club's share of the two as one bar that fills, and who
               is ahead */}
-          {club.race ? (
+          {club.clubRace && club.clubRace.rows.length ? (
+            <RaceBoard race={club.clubRace} compact clubPhoto={clubCrestPhoto(club.clubPhoto)} />
+          ) : club.clubRace ? (
+            <Body size={13.5}>{club.clubRace.line}</Body>
+          ) : club.race ? (
             <View>
               <Eyebrow gold={false}>{`This week vs ${club.race.other}`}</Eyebrow>
               <View style={styles.race}>
@@ -290,6 +319,8 @@ const styles = StyleSheet.create({
   faces: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
   lines: { marginTop: 16, gap: 4 },
   race: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 6, marginBottom: 4 },
+  league: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
+  top: { marginHorizontal: 14, marginTop: 14, minHeight: 50, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, borderRadius: radius.tile, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line },
   empty: { marginHorizontal: 14, marginTop: 16, paddingVertical: 30, paddingHorizontal: 22 },
   code: { minHeight: 44, alignSelf: "center", justifyContent: "center" },
   coaching: { marginHorizontal: 14, minHeight: 76, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: radius.tile, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line },

@@ -1,0 +1,54 @@
+# THE WEEKLY CLUB RACE (114, Dec 25 2026): the Clubs tab with each club's
+# race and its league, the Top 10 clubs worldwide and in the player's state,
+# a club's race board, and "How the race works".
+#
+# Example data only (src/api/fixtures-clubs.ts, ?state=clubrace): every club
+# is made up, nothing is sent anywhere.
+appId: com.strivesoccer.elite
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixtureState: clubrace
+- extendedWaitUntil:
+    visible: "Start training"
+    timeout: 30000
+- tapOn: "Clubs"
+- extendedWaitUntil:
+    visible: "Top clubs"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: t90-clubs-race
+- tapOn: "Top clubs"
+- extendedWaitUntil:
+    visible: "Top clubs this week"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: t91-top-clubs-worldwide
+- tapOn: "VA"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: t92-top-clubs-state
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Have a club code?"
+    timeout: 15000
+- tapOn: "Renegados FC.*"
+- extendedWaitUntil:
+    visible: "Invite to the club"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "How the race works"
+    direction: DOWN
+    speed: 40
+    visibilityPercentage: 100
+    timeout: 20000
+- takeScreenshot: t93-club-race-board
+- tapOn: "How the race works"
+- extendedWaitUntil:
+    visible: "Gym time does not count."
+    timeout: 15000
+- takeScreenshot: t94-race-how
+- tapOn: "Got it"

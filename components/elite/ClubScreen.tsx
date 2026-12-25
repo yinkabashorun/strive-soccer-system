@@ -8,6 +8,8 @@ import { fmtDuration } from "@/lib/elite/time-trained";
 import { CLUB_NAME_MAX, FREE_WEEK, clubLink, lastTrainedLabel, type MyClub } from "@/lib/elite/tracker";
 import type { ClubTeamView } from "@/lib/elite/club-teams-server";
 import type { MatchupView } from "@/lib/elite/club-matchups";
+import type { RaceView } from "@/lib/elite/club-race";
+import { RaceBoard } from "./RaceBoard";
 import { MatchupCard } from "./MatchupCard";
 import { ActionSheet } from "./ActionSheet";
 import { Crest, FreeAvatar } from "./FreeAvatar";
@@ -32,6 +34,7 @@ export function ClubScreen({
   club,
   play,
   matchup,
+  race,
   weekTotal,
   heroUrl,
   appUrl,
@@ -44,6 +47,8 @@ export function ClubScreen({
   play: ClubTeamView;
   // the weekly matchup (083); null until it is applied, and nothing is drawn
   matchup: MatchupView | null;
+  // the weekly race (114): drawn in place of the matchup once it is on
+  race?: RaceView | null;
   weekTotal: number;
   heroUrl: string | null;
   appUrl: string;
@@ -133,7 +138,8 @@ export function ClubScreen({
 
       {/* the weekly matchup, right under the club's week, then the two
           records, each its own line: games, and weeks won */}
-      {matchup && <MatchupCard matchup={matchup} />}
+      {race ? <RaceBoard race={race} /> : matchup && <MatchupCard matchup={matchup} />}
+      {race && <p className="px-[18px] pt-3 text-[13px] text-white/60">{race.recordLine}</p>}
       <div className="px-[18px] pt-3 text-[13px] leading-relaxed text-white/60">
         <p>{play.recordLine}</p>
         {matchup && <p>{matchup.recordLine}</p>}

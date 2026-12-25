@@ -328,6 +328,9 @@ vi.mock("@/lib/elite/club-photo-actions", () => ({
 vi.mock("@/lib/elite/club-photo-server", () => ({
   saveClubImageAs: async (...args: unknown[]) => (s.calls.push({ fn: "saveClubImageAs", args }), s.photoSaved),
 }));
+vi.mock("@/lib/elite/club-race-server", () => ({
+  topClubsFor: async (...args: unknown[]) => (s.calls.push({ fn: "topClubsFor", args }), { available: false, state: null, worldwide: [], local: null }),
+}));
 vi.mock("@/lib/elite/club-app-server", () => ({
   appClubsFor: call("appClubsFor"),
   appClubPageFor: call("appClubPageFor"),
@@ -520,6 +523,7 @@ const ROUTES = {
   noticePrefs: () => import("@/app/api/app/notices/prefs/route"),
   // clubs, in the free app
   freeClubs: () => import("@/app/api/app/free/clubs/route"),
+  freeClubsTop: () => import("@/app/api/app/free/clubs/top/route"),
   freeClubJoin: () => import("@/app/api/app/free/clubs/join/route"),
   freeClub: () => import("@/app/api/app/free/clubs/[id]/route"),
   freeClubNear: () => import("@/app/api/app/free/clubs/[id]/near/route"),
@@ -618,6 +622,7 @@ const TABLE: { route: keyof typeof ROUTES; method: "GET" | "POST" | "DELETE"; ac
   // clubs: only ever an account in the free app
   { route: "freeClubs", method: "GET", access: "free_app" },
   { route: "freeClubs", method: "POST", access: "free_app" },
+  { route: "freeClubsTop", method: "GET", access: "free_app" },
   { route: "freeClubJoin", method: "POST", access: "free_app" },
   { route: "freeClub", method: "GET", access: "free_app" },
   { route: "freeClub", method: "POST", access: "free_app" },
@@ -1451,6 +1456,13 @@ describe("clubs: bodies are checked first, and every write is the website's own 
     const res = await go("freeClubs", "GET", undefined);
     expect(await res.json()).toEqual({ clubs: [], canStart: true });
     expect((s.calls[0].args[0] as { profile: { id: string } }).profile.id).toBe("u1");
+  });
+
+  it("the top clubs: read for the caller the token names; nothing before 114", async () => {
+    freeAccount();
+    const res = await go("freeClubsTop", "GET", undefined);
+    expect(await res.json()).toEqual({ available: false, state: null, worldwide: [], local: null });
+    expect(s.calls.find((c) => c.fn === "topClubsFor")?.args[0]).toBe("u1");
   });
 
   it("starting a club: a real name, no county, the organizer sheet first", async () => {

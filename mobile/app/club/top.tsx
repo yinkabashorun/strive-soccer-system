@@ -11,12 +11,12 @@ import {
   TOP_CLUBS_TITLE,
   TOP_CLUBS_WORLDWIDE,
   clubAuraLabel,
+  leagueBadge,
   topClubsPlayers,
 } from "@shared/club-race-words";
 import { OFFLINE_MESSAGE } from "@/api/client";
 import { useTopClubs } from "@/api/clubs";
 import { Crest } from "@/Crest";
-import { LeagueChip } from "@/RaceBoard";
 import { useBelowClock } from "@/Screen";
 import { Body, Button, Head, Icon, Label, Press, Skeleton } from "@/ui";
 import { color, radius } from "@/theme";
@@ -106,14 +106,14 @@ function TopRow({ row, onPress }: { row: TopClubRow; onPress?: () => void }) {
         {row.place}
       </Head>
       <Crest club={row} size={40} />
-      <View style={{ flex: 1, gap: 3 }}>
+      <View style={{ flex: 1, gap: 2 }}>
         <Label size={15} numberOfLines={1} style={row.you ? { color: color.gold } : undefined}>
           {row.name}
         </Label>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <LeagueChip league={row.league} />
-          <Body dim size={12}>{`${clubAuraLabel(row.aura)} · ${topClubsPlayers(row.players)}`}</Body>
-        </View>
+        <Label size={12.5} style={{ color: color.gold }}>
+          {leagueBadge(row.league)}
+        </Label>
+        <Body dim size={12}>{`${clubAuraLabel(row.aura)} · ${topClubsPlayers(row.players)}`}</Body>
       </View>
       <View style={{ alignItems: "flex-end" }}>
         <Head size={20} style={row.you ? { color: color.gold } : undefined}>

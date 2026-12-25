@@ -239,17 +239,6 @@ function ClubCard({ club, order, onPress }: { club: AppClubCard; order: number; 
           </Body>
           {/* earned last week, so it is gold: the club won its matchup */}
           {club.champs ? <Eyebrow style={{ marginTop: 6 }}>{CHAMPS_MARK}</Eyebrow> : null}
-          {/* the race (114): its league and its club aura */}
-          {club.league ? (
-            <View style={styles.league}>
-              <LeagueChip league={club.league} />
-              {club.aura ? (
-                <Body dim size={12}>
-                  {clubAuraLabel(club.aura)}
-                </Body>
-              ) : null}
-            </View>
-          ) : null}
         </View>
         <View style={{ alignItems: "flex-end" }}>
           <Head size={30}>{week}</Head>
@@ -258,6 +247,18 @@ function ClubCard({ club, order, onPress }: { club: AppClubCard; order: number; 
           </Body>
         </View>
       </View>
+
+      {/* the race (114): the club's league and its club aura */}
+      {club.league ? (
+        <View style={styles.league}>
+          <LeagueChip league={club.league} />
+          {club.aura ? (
+            <Body dim size={13}>
+              {clubAuraLabel(club.aura)}
+            </Body>
+          ) : null}
+        </View>
+      ) : null}
 
       {club.today.length ? (
         <View style={styles.today}>
@@ -319,7 +320,7 @@ const styles = StyleSheet.create({
   faces: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
   lines: { marginTop: 16, gap: 4 },
   race: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 6, marginBottom: 4 },
-  league: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
+  league: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 14 },
   top: { marginHorizontal: 14, marginTop: 14, minHeight: 50, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, borderRadius: radius.tile, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line },
   empty: { marginHorizontal: 14, marginTop: 16, paddingVertical: 30, paddingHorizontal: 22 },
   code: { minHeight: 44, alignSelf: "center", justifyContent: "center" },

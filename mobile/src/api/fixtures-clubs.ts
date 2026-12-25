@@ -231,14 +231,14 @@ function exampleTop(): TopClubsBoards {
   const clubs = [
     c("t-1", "Fairfax Flyers", 5, 2900, 14, "VA", 6.2),
     c("t-2", "Bmore Ballers", 5, 2100, 11, "MD", 5.8),
-    c("t-3", "Loudoun Legends", 4, 1980, 9, "VA", 5.1),
-    c(RENEGADOS.id, RENEGADOS.name, 3, 432, 4, "VA", 4.2),
-    c("t-5", "Haymarket 08s", 3, 600, 6, "VA", 3.9),
+    c(LOUDOUN.id, LOUDOUN.name, 4, 1980, 9, "VA", 5.1),
+    c(RENEGADOS.id, RENEGADOS.name, 3, 555, 5, "VA", 4.2),
+    c(HAYMARKET.id, HAYMARKET.name, 3, 600, 6, "VA", 3.9),
     c("t-6", "Dallas Diamonds", 4, 1200, 10, "TX", 4.8),
     c("t-7", "Brooklyn Bridge FC", 4, 900, 12, "NY", 4.4),
-    c("t-8", "Catharpin Crew", 3, 280, 4, "VA", 3.6),
+    c(CATHARPIN.id, CATHARPIN.name, 3, 280, 4, "VA", 3.6),
     c("t-9", "Silver Spring United", 2, 1500, 8, "MD", 3.3),
-    c("t-10", "Bristow Boys", 2, 400, 5, "VA", 3.1),
+    c(BRISTOW.id, BRISTOW.name, 2, 400, 5, "VA", 3.1),
     c("t-11", "Ashburn Academy", 1, 2000, 7, "VA", 2.9),
   ];
   const mine = new Set([RENEGADOS.id]);

@@ -12,6 +12,8 @@ import type {
   PlanCard,
 } from "@shared/app-contract";
 import { cardRace, clubShareText, clubWeek, splitPlans } from "@shared/club-app";
+import { matchupFromRace, raceView, topClubs, type RaceEntry, type RaceView } from "@shared/club-race";
+import type { TopClubsBoards } from "@shared/app-contract";
 import { CLUB_GAMES_IN_APP, clubPageForApp, waitingForApp } from "@shared/club-games";
 import { matchupAheadLine, matchupCardLine, matchupRecordLine, matchupResultLine, MATCHUP_NONE_LINE } from "@shared/club-matchup-words";
 import { gamesRecordLine, resultLine } from "@shared/club-teams";
@@ -51,7 +53,9 @@ const PEOPLE = {
   kai: { id: "f-kai", name: "Kai M.", photo: m("plyo-broad-jumps") },
 } as const;
 
-type Ctx = { mePhoto: string; posted: boolean };
+// race: the example run asked for the weekly club race (?state=clubrace,
+// 114); every other run keeps the one-on-one matchup it has always shown
+type Ctx = { mePhoto: string; posted: boolean; race?: boolean };
 
 const live = {
   organizerOk: false,
@@ -190,6 +194,57 @@ function matchupOn(mine: { id: string; name: string }, theirs: { id: string; nam
   };
 }
 
+// THE WEEKLY CLUB RACE (114), made up: Renegados FC in a Gold race of 5,
+// worked out by the real rules (club-race.ts raceView). Every club is made up.
+const LOUDOUN = { id: "n-loudoun", name: "Loudoun Legends" };
+const RACE_RIVALS: [{ id: string; name: string }, number][] = [
+  [LOUDOUN, 132],
+  [HAYMARKET, 99],
+  [CATHARPIN, 70],
+  [BRISTOW, 41],
+];
+function exampleRace(club: { id: string; name: string }, per: number, members: number): RaceView {
+  const MON = "2026-11-23";
+  const e = (id: string): RaceEntry => ({ week_monday: MON, club_id: id, race_id: "r-example", league: 3, roster: [`${id}-p`], aura: 4, minutes: null, players: null, place: null, move: null, decided_at: null });
+  const all: [{ id: string; name: string }, number][] = [[club, per], ...RACE_RIVALS];
+  const names = new Map(all.map(([c]) => [c.id, c.name]));
+  return raceView({
+    club: { ...club, members, league: 3 },
+    today: TODAY,
+    monday: MON,
+    mine: [e(club.id)],
+    races: all.map(([c]) => e(c.id)),
+    nameOf: (id) => names.get(id) ?? "A club",
+    logs: all.map(([c, m]) => ({ profile_id: `${c.id}-p`, trained_on: TODAY, minutes: m, kind: "training" })),
+  });
+}
+function withRace(p: AppClubPage, ctx: Ctx): AppClubPage {
+  if (!ctx.race || p.id !== RENEGADOS.id) return p;
+  const per = Math.round(p.week.minutes / p.membersCount);
+  const race = exampleRace(RENEGADOS, per, p.membersCount);
+  return { ...p, clubRace: race, aura: 4, matchup: matchupFromRace(race, p.matchup?.recordLine ?? "") };
+}
+
+// The Top 10 clubs this week, made up (?state=clubrace)
+function exampleTop(): TopClubsBoards {
+  const c = (id: string, name: string, league: number, minutes: number, players: number, state: string, aura: number) => ({ id, name, league, minutes, players, state, aura });
+  const clubs = [
+    c("t-1", "Fairfax Flyers", 5, 2900, 14, "VA", 6.2),
+    c("t-2", "Bmore Ballers", 5, 2100, 11, "MD", 5.8),
+    c(LOUDOUN.id, LOUDOUN.name, 4, 1980, 9, "VA", 5.1),
+    c(RENEGADOS.id, RENEGADOS.name, 3, 555, 5, "VA", 4.2),
+    c(HAYMARKET.id, HAYMARKET.name, 3, 600, 6, "VA", 3.9),
+    c("t-6", "Dallas Diamonds", 4, 1200, 10, "TX", 4.8),
+    c("t-7", "Brooklyn Bridge FC", 4, 900, 12, "NY", 4.4),
+    c(CATHARPIN.id, CATHARPIN.name, 3, 280, 4, "VA", 3.6),
+    c("t-9", "Silver Spring United", 2, 1500, 8, "MD", 3.3),
+    c(BRISTOW.id, BRISTOW.name, 2, 400, 5, "VA", 3.1),
+    c("t-11", "Ashburn Academy", 1, 2000, 7, "VA", 2.9),
+  ];
+  const mine = new Set([RENEGADOS.id]);
+  return { available: true, state: "VA", worldwide: topClubs({ clubs, state: null, mine }), local: topClubs({ clubs, state: "VA", mine }) };
+}
+
 function photos(ctx: Ctx): AppClubTile[] {
   const open = (id: string, first: string, file: string, time: string, mine = false): AppClubTile => ({ state: "open", id, first, mine, time, photoUrl: m(file) });
   const today: AppClubTile[] = ctx.posted
@@ -208,6 +263,11 @@ function photos(ctx: Ctx): AppClubTile[] {
 }
 
 function page(id: string, ctx: Ctx): AppClubPage | null {
+  const p = pageOf(id, ctx);
+  return p ? withRace(p, ctx) : null;
+}
+
+function pageOf(id: string, ctx: Ctx): AppClubPage | null {
   const base = { today: TODAY, ended: false, byCoach: false, county: "va-prince-william", countyName: "Prince William County", accepted: { organizer: live.organizerOk, player: live.playerOk } };
   const share = (club: { name: string }, code: string) => ({ code, link: `https://thestriveapp.com/join?club=${code}`, text: clubShareText({ name: club.name, code, appUrl: "https://thestriveapp.com" }) });
 
@@ -381,6 +441,7 @@ function card(id: string, ctx: Ctx): AppClubCard {
     matchup: p.matchup?.cardLine ?? null,
     ...(cardRace(p.matchup) ? { race: cardRace(p.matchup)! } : {}),
     ...(p.matchup?.champs ? { champs: true } : {}),
+    ...(p.clubRace ? { clubRace: p.clubRace, league: p.clubRace.league, aura: p.aura ?? undefined } : {}),
     waiting: p.manage
       ? waitingForApp({
           requests: p.manage.requests.length,
@@ -460,6 +521,7 @@ export function fixtureClubs(at: string, method: string, body: unknown, ctx: Ctx
     live.started = { name: String(b.name ?? "").trim().replace(/\s+/g, " "), county: typeof b.county === "string" ? b.county : null };
     return { ok: true, id: "c-new", code: "STRV2345" } satisfies AppClubAnswer;
   }
+  if (at === "clubs/top") return ctx.race ? exampleTop() : ({ available: false, state: null, worldwide: [], local: null } satisfies TopClubsBoards);
   if (at === "clubs/join") return { ok: true, line: clubRequestSentLine(CATHARPIN.name, false) } satisfies AppClubAnswer;
   if (at === "plans") return live.organizerOk ? ({ ok: true, id: "p-new" } satisfies AppClubAnswer) : needs("organizer");
   if (at.startsWith("plans/")) {

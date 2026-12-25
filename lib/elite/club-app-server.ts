@@ -34,7 +34,8 @@ import {
 import { clubTeamFor, nearYouFor, opponentsFor, planById, playAcceptancesOf, teamAsksFor, teamRowsOf, type TeamAsks } from "./club-teams-server";
 import { setClubCounty } from "./club-teams-actions";
 import { confirmClub, startClub } from "./tracker-actions";
-import { matchupFor } from "./club-matchups-server";
+import { clubAuraFor, clubCompetitionFor } from "./club-race-server";
+import { clubAuraLevel } from "./club-race";
 import { NEEDS_ORGANIZER_OK, PENDING_GAMES_MAX, PLAN_REFUSED, eventDay } from "./club-teams";
 import { CLUB_CODE_MESSAGE, clubBoard, clubShareText, clubWeek, clubWeeks, clubWeeksSince, cardRace, nextLine, splitPlans, trainedToday } from "./club-app";
 import {
@@ -90,10 +91,14 @@ export async function appClubsFor(viewer: Viewer, today: string): Promise<AppClu
   ]);
   const cards = await Promise.all(
     clubs.map(async (c) => {
-      const [team, matchup] = await Promise.all([
+      const [team, competition] = await Promise.all([
         clubTeamFor(viewer, c.id, c.captain),
-        admin && !c.ended ? matchupFor(admin, { id: c.id, name: c.name, members: c.members.length }, today) : Promise.resolve(null),
+        admin && !c.ended ? clubCompetitionFor(admin, { id: c.id, name: c.name, members: c.members.length }, today) : Promise.resolve(null),
       ]);
+      const matchup = competition?.matchup ?? null;
+      const race = competition?.race ?? null;
+      // the club aura only once the race is on (114)
+      const aura = admin && race ? await clubAuraFor(admin, c.members.map((m) => m.id)).catch(() => null) : null;
       const plans = splitPlans(team.plans);
       const next = plans.next.find((p) => p.status === "on" && planInApp(p.kind)) ?? null;
       return {
@@ -116,6 +121,8 @@ export async function appClubsFor(viewer: Viewer, today: string): Promise<AppClu
         matchup: matchup?.cardLine ?? null,
         ...(cardRace(matchup) ? { race: cardRace(matchup)! } : {}),
         ...(matchup?.champs ? { champs: true } : {}),
+        // the race (114): not sent before it
+        ...(race ? { clubRace: race, league: race.league, aura: clubAuraLevel(aura) } : {}),
         waiting: c.captain
           ? waitingFor(c.id, { requests, asks, toEnter: plans.results.filter((p) => p.result?.canEnter).length })
           : 0,
@@ -179,13 +186,13 @@ export async function appClubPageFor(viewer: Viewer, clubId: string, today: stri
   if (!club) return null;
   const teamBits = club.isTeam ? await teamBitsFor(clubId, today) : null;
   const visible = new Set(club.members.map((m) => m.id));
-  const [team, joined, startedAt, requests, asks, matchup, photos, own, backdrop, coachesLine, coachOf] = await Promise.all([
+  const [team, joined, startedAt, requests, asks, competition, photos, own, backdrop, coachesLine, coachOf] = await Promise.all([
     clubTeamFor(viewer, clubId, club.captain),
     membersOf(admin, clubId),
     clubStartedAt(admin, clubId),
     club.captain ? clubRequestsFor(viewer) : Promise.resolve([]),
     club.captain ? teamAsksFor(viewer, today) : Promise.resolve(null),
-    club.ended ? Promise.resolve(null) : matchupFor(admin, { id: club.id, name: club.name, members: club.members.length }, today),
+    club.ended ? Promise.resolve(null) : clubCompetitionFor(admin, { id: club.id, name: club.name, members: club.members.length }, today),
     clubPhotosFor(admin, viewer, club, today),
     // the club's own logo and backdrop, for this member only (094, 100)
     clubOwnPhotosFor(admin, viewer.profile.id, [clubId]),
@@ -195,6 +202,9 @@ export async function appClubPageFor(viewer: Viewer, clubId: string, today: stri
     coachesLineFor(admin, clubId),
     clubsCoachedBy(admin, viewer.profile.id),
   ]);
+  const matchup = competition?.matchup ?? null;
+  const race = competition?.race ?? null;
+  const aura = race ? await clubAuraFor(admin, club.members.map((m) => m.id)).catch(() => null) : null;
   // the club's weeks, from its start: this week next to its best
   const since = clubWeeksSince(startedAt ? eventDay(startedAt) : today);
   const logs = await entriesOf(admin, [...visible], since, today);
@@ -221,6 +231,8 @@ export async function appClubPageFor(viewer: Viewer, clubId: string, today: stri
     membersCount: club.members.length,
     week: clubWeek(weeks),
     matchup,
+    // the race (114) and the club's aura: not sent before it
+    ...(race ? { clubRace: race, aura: clubAuraLevel(aura) } : {}),
     members: await withRelations(admin, viewer, clubBoard(club.members, today)),
     next: plans.next,
     results: plans.results,

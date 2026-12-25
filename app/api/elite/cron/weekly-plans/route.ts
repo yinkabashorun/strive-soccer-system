@@ -3,7 +3,7 @@ import { runPlanBuilder } from "@/lib/elite/auto-plan";
 import { createServiceClient } from "@/lib/elite/supabase/server";
 import { unlockDueWeeks } from "@/lib/elite/unlock";
 import { sendTrainingReminders } from "@/lib/elite/reminders-server";
-import { runClubMatchups } from "@/lib/elite/club-matchups-server";
+import { runClubRaces } from "@/lib/elite/club-race-server";
 import { noticeClubChamps } from "@/lib/elite/free-notices-server";
 import { endDuePasses, remindSquadRounds } from "@/lib/elite/squad-pass-server";
 import { remindTrialEnds } from "@/lib/elite/pro-trial-server";
@@ -52,6 +52,11 @@ export const fetchCache = "force-no-store";
 //                           catch: it can never stop or slow the plan
 //                           builder, and running it twice changes nothing
 //                           (lib/elite/club-matchups-server.ts).
+//                           Once 114 is applied it is the weekly CLUB
+//                           RACE instead: 5 clubs a race, leagues up and
+//                           down (lib/elite/club-race-server.ts
+//                           runClubRaces, which runs the matchup exactly
+//                           as before until then).
 //
 // Hourly + an NY-hour check makes this DST-proof: no twice-a-year
 // schedule flip, the 3pm Sunday slot is 3pm in Virginia year-round.
@@ -88,7 +93,7 @@ export async function GET(req: Request) {
   // of every club that won last week hear it, once each (claimed in
   // elite_champs_notices, 090; nothing is sent until that is applied).
   const clubMatchups = async () => {
-    const matchups = await runClubMatchups({ authed }).catch(() => ({ status: "failed" as const }));
+    const matchups = await runClubRaces({ authed }).catch(() => ({ status: "failed" as const }));
     const champs = await noticeClubChamps({ today: nyToday(), hour: nyHour() }).catch(() => ({ sent: 0 }));
     return { ...matchups, champs: champs.sent };
   };

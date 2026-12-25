@@ -227,6 +227,9 @@ export default function RootLayout() {
               <Stack.Screen name="club/team/[id]" />
               <Stack.Screen name="club/pin/[id]" />
               <Stack.Screen name="club/how" options={{ presentation: "modal" }} />
+              {/* the weekly club race (114) */}
+              <Stack.Screen name="club/race-how" options={{ presentation: "modal" }} />
+              <Stack.Screen name="club/top" />
               <Stack.Screen name="agreement" options={{ animation: "fade", gestureEnabled: false }} />
               <Stack.Screen name="gate" options={{ animation: "fade", gestureEnabled: false }} />
               <Stack.Screen name="onboarding" options={{ animation: "fade", gestureEnabled: false }} />

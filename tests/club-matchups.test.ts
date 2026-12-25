@@ -365,8 +365,11 @@ describe("the words, for a 9 year old", () => {
     expect(web).toContain("{matchup.line}");
     expect(web).not.toMatch(/ahead by|won the week|per player|Every Monday/);
     // the website's club page reads the same server function as the app's
-    expect(read("app/(free)/log/club/[id]/page.tsx")).toContain("clubMatchupFor(viewer,");
-    expect(code("lib/elite/club-app-server.ts")).toContain("matchupFor(admin,");
+    // (since 114, through the race's server function, which reads the
+    // matchup until the race is on)
+    expect(read("app/(free)/log/club/[id]/page.tsx")).toContain("clubCompetitionForViewer(viewer,");
+    expect(code("lib/elite/club-app-server.ts")).toContain("clubCompetitionFor(admin,");
+    expect(code("lib/elite/club-race-server.ts")).toContain("matchupFor(admin, club, today)");
     expect(code("lib/elite/club-matchups-server.ts")).toMatch(/export async function clubMatchupFor[\s\S]{0,400}matchupFor\(admin, club, today\)/);
   });
 });
@@ -392,9 +395,12 @@ describe("where it runs and what it writes to", () => {
   });
 
   it("is its own step on the hourly run, after the plan builder, inside its own catch", () => {
-    expect(cron).toContain("const matchups = await runClubMatchups({ authed }).catch(() => ({ status: \"failed\" as const }));");
+    // since 114 through the race's run, which runs the matchup as before
+    // until the race tables are there
+    expect(cron).toContain("const matchups = await runClubRaces({ authed }).catch(() => ({ status: \"failed\" as const }));");
+    expect(code("lib/elite/club-race-server.ts")).toContain("const matchups = await runClubMatchups(opts);");
     // champs of the week is told after the matchups are settled, inside its own catch
-    expect(cron.indexOf("await runClubMatchups({ authed })")).toBeLessThan(cron.indexOf("await noticeClubChamps({ today: nyToday(), hour: nyHour() }).catch("));
+    expect(cron.indexOf("await runClubRaces({ authed })")).toBeLessThan(cron.indexOf("await noticeClubChamps({ today: nyToday(), hour: nyHour() }).catch("));
     expect(cron.indexOf("await runPlanBuilder(")).toBeLessThan(cron.lastIndexOf("await clubMatchups()"));
     // the builder never waits on it and never sees it throw
     expect(run).toMatch(/export async function runClubMatchups[\s\S]*try \{[\s\S]*\} catch \(e\) \{/);

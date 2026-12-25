@@ -119,7 +119,7 @@ import { nyDayOf, shiftDay } from "@shared/time";
 // email yet (093): it opens on the confirm-email screen, where 123456 is
 // the right code and anything else is wrong, then goes on to the @username
 // and photo like any new free account.
-export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour", "official", "officialcoach", "invited", "livenow", "liveapp", "livereplay", "freelive", "zipask"] as const;
+export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour", "official", "officialcoach", "invited", "livenow", "liveapp", "livereplay", "freelive", "zipask", "clubrace"] as const;
 export const FIXTURE_EMAIL_CODE = "123456";
 
 function chosenState(): string {
@@ -192,7 +192,7 @@ const watchers = new Set<() => void>();
 function now(): Live {
   if (!live) {
     const s = chosenState();
-    const free = s === "zipask" || s === "alone" || s === "tour" || s === "invited" || s === "clubstour" || s === "official" || s === "officialcoach" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm" || s === "freelive";
+    const free = s === "zipask" || s === "clubrace" || s === "alone" || s === "tour" || s === "invited" || s === "clubstour" || s === "official" || s === "officialcoach" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm" || s === "freelive";
     live = {
       signedIn: s !== "signedout",
       free,
@@ -1327,7 +1327,7 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
   const l = now();
   const at = path.slice("/api/app/free/".length);
   // clubs, their sessions and games, and the two one-time sheets
-  if (/^(clubs|plans|play-terms)(\/|$)/.test(at)) return fixtureClubs(at, method, body, { mePhoto: ME_PHOTO, posted: l.posted });
+  if (/^(clubs|plans|play-terms)(\/|$)/.test(at)) return fixtureClubs(at, method, body, { mePhoto: ME_PHOTO, posted: l.posted, race: chosenState() === "clubrace" });
   // clubs and teams (103): fixtures-official.ts
   if (/^official(\/|\?|$)/.test(at)) {
     const [where, query = ""] = at.split("?");

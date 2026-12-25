@@ -15,6 +15,7 @@ import type { PlanCard } from "./club-teams";
 import type { SuggestionReason } from "./suggestions";
 import type { AppTeamBits } from "./official-teams";
 import type { MatchupView } from "./club-matchups";
+import type { RaceView } from "./club-race";
 import type { Squad } from "./squad-pass";
 import type { InboxRow } from "./bell";
 import type { NoticePrefs } from "./notice-prefs";
@@ -261,6 +262,8 @@ export const APP_API = {
   zipLookup: "/api/app/zip",
   // clubs, in the free app
   freeClubs: "/api/app/free/clubs",
+  // the Top 10 clubs this week, worldwide and in the viewer's state (114)
+  freeClubsTop: "/api/app/free/clubs/top",
   freeClubJoin: "/api/app/free/clubs/join",
   freePlans: "/api/app/free/plans",
   freePlayTerms: "/api/app/free/play-terms",
@@ -636,6 +639,13 @@ export type AppClubCard = {
   // the club won last week's matchup: a gold "Strive champs of the week"
   // mark for the week after it (club-matchups.ts MatchupView.champs)
   champs?: boolean;
+  // THE WEEKLY CLUB RACE (114, club-race.ts): the 5 clubs in this week's
+  // race, the club's league and its club aura. Not sent before 114; a
+  // build from before it keeps the matchup line above (the server fills
+  // `race` and `matchup` from the race for it).
+  clubRace?: RaceView;
+  league?: number;
+  aura?: number; // club aura, a whole level (the average of its players')
   // for its captain: answers waiting on them (players asking to join, a
   // game request, a score to enter or confirm)
   waiting: number;
@@ -664,6 +674,8 @@ export type { CoachPeriod, CoachRow, CoachTotals };
 // A training photo on the club page. A locked one (a teammate's post from
 // today, before the viewer has posted a photo today) carries whose it is
 // and how long, and no photo of the post at all.
+export type { RaceView, RaceRow, TopClubRow, TopClubsBoards } from "./club-race";
+
 export type AppClubTile =
   | { state: "open"; id: string; first: string; mine: boolean; time: string; photoUrl: string }
   | { state: "locked"; id: string; first: string; initials: string; photo: string | null; time: string };
@@ -687,8 +699,15 @@ export type AppClubPage = {
   recordLine: string; // "Games won: 4. Games lost: 1. Draws: 0."
   membersCount: number;
   week: ClubWeek;
-  // the weekly matchup; null until 083 is applied (then nothing is drawn)
+  // the weekly matchup; null until 083 is applied (then nothing is drawn).
+  // Once 114 is applied it is the race seen as a matchup (this club and the
+  // club one place in front), for the builds that only draw this card.
   matchup: MatchupView | null;
+  // THE WEEKLY CLUB RACE (114): the race board. Not sent before 114.
+  clubRace?: RaceView | null;
+  // the club's aura (the average of its players' aura levels, a whole
+  // level); not sent before 114
+  aura?: number | null;
   members: ClubMemberRow[];
   next: PlanCard[]; // coming up, the soonest first
   results: PlanCard[]; // games that have started: their result, or waiting on one

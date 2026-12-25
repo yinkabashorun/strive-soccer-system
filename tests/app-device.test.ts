@@ -638,9 +638,12 @@ describe("clubs", () => {
       "app/club/org-start.tsx",
       "app/club/org/[id].tsx",
       "app/club/pin/[id].tsx",
+      // the weekly club race (114): how it works, and the Top 10 clubs
+      "app/club/race-how.tsx",
       "app/club/start.tsx",
       "app/club/team-start.tsx",
       "app/club/team/[id].tsx",
+      "app/club/top.tsx",
       "src/ClubMotion.tsx",
       "src/ClubParts.tsx",
       "src/Crest.tsx",
@@ -652,7 +655,7 @@ describe("clubs", () => {
       "src/sheet.ts",
     ]);
     const layout = at("app/_layout.tsx");
-    for (const name of ["club/[id]/index", "club/[id]/manage", "club/[id]/plan", "club/[id]/near", "club/[id]/coach", "club/start", "club/join", "club/how", "club/org-start", "club/team-start", "club/org/[id]", "club/team/[id]", "club/pin/[id]"]) {
+    for (const name of ["club/[id]/index", "club/[id]/manage", "club/[id]/plan", "club/[id]/near", "club/[id]/coach", "club/start", "club/join", "club/how", "club/org-start", "club/team-start", "club/org/[id]", "club/team/[id]", "club/pin/[id]", "club/race-how", "club/top"]) {
       expect(layout, name).toContain(`<Stack.Screen name="${name}"`);
     }
     // only a free account is ever let onto them
@@ -1362,7 +1365,9 @@ describe("the words name the person, and the scores come first", () => {
 
   it("a club's card shows the matchup as a score, and falls back to the plain line", () => {
     const clubs = code(path.join(root, "app/(free)/clubs.tsx"));
-    expect(clubs).toContain("{club.race ? (");
+    // the race (114) first; before it, the matchup score, then the line
+    expect(clubs).toContain("{club.clubRace && club.clubRace.rows.length ? (");
+    expect(clubs).toContain(") : club.race ? (");
     expect(clubs).toContain("matchupSplit(club.race.mine, club.race.theirs)");
     expect(clubs).toContain("{club.race.mineTime}");
     expect(clubs).toContain("{club.race.theirsTime}");

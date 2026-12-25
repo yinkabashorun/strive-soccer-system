@@ -752,6 +752,10 @@ describe("free accounts are invisible to everything a member query reads", () =>
     // numbers (to match scrambled contacts in memory); writes only the
     // viewer's own zip and the x
     "lib/elite/suggestions-server.ts",
+    // the weekly club race (114): reads clubs, their members and training
+    // to score races and the Top 10, and every player's logs and target for
+    // their aura level; writes only a club's league, once per decided race
+    "lib/elite/club-race-server.ts",
   ]);
   // (the post route stores nothing itself: it hands a checked photo to
   // savePost in tracker-server.ts)

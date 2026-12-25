@@ -70,7 +70,7 @@ export default function ParentsPage() {
           <Section title="How friends are made">
             <p>
               A friend is someone who sent your player a request that your player accepted, from a link, a
-              QR code or a search. A club&apos;s captain decides who gets in. Your player can remove a friend or block a player at any time. A block hides the two of
+              QR code, a search or the app&apos;s friend suggestions. A club&apos;s captain decides who gets in. Your player can remove a friend or block a player at any time. A block hides the two of
               them from each other.
             </p>
           </Section>
@@ -82,8 +82,12 @@ export default function ParentsPage() {
               <li>The app never reads or shares your player&apos;s location.</li>
               <li>No ads.</li>
               <li>
-                The app asks for your phone&apos;s contacts only when your player taps Invite from my contacts. Nothing
-                from your contacts is sent to Strive.
+                The app asks for your phone&apos;s contacts only when your player taps Invite from my contacts or
+                Find friends from my contacts. To find contacts who already use the app, the phone sends Strive
+                scrambled numbers and emails only, never a name, and Strive keeps none of them.
+              </li>
+              <li>
+                Your player may add a zip code, only so the app can suggest players nearby. Nobody else sees it.
               </li>
               <li>The two photos of a timed training are taken in the app&apos;s camera, at the time.</li>
             </ul>

@@ -12,6 +12,7 @@ import type { QuizStepId } from "./quiz";
 import type { BoardRow, Face, Kind, LockedCard, OpenCard, PropsGiver, StripDay, TodayLine } from "./tracker";
 import type { ClubFace, ClubMemberRow, ClubWeek } from "./club-app";
 import type { PlanCard } from "./club-teams";
+import type { SuggestionReason } from "./suggestions";
 import type { AppTeamBits } from "./official-teams";
 import type { MatchupView } from "./club-matchups";
 import type { Squad } from "./squad-pass";
@@ -249,6 +250,15 @@ export const APP_API = {
   freeBoard: "/api/app/free/board",
   // the switch: Show me in search and on the leaderboard (101)
   freeDiscovery: "/api/app/free/discovery",
+  // SUGGESTED FOR YOU (111, suggestions.ts): GET ?offset=, a page of the
+  // ranked list; POST { hide } the x
+  freeSuggestions: "/api/app/free/suggestions",
+  // contacts already on the app: POST { hashes } (scrambled on the phone,
+  // nothing kept)
+  freeSuggestionContacts: "/api/app/free/suggestions/contacts",
+  // the zip code (111): GET where it stands, POST { zip } | { later } | { never } | { clear }
+  freeZip: "/api/app/free/zip",
+  zipLookup: "/api/app/zip",
   // clubs, in the free app
   freeClubs: "/api/app/free/clubs",
   freeClubJoin: "/api/app/free/clubs/join",
@@ -329,7 +339,8 @@ export function appCoursePath(slug: string): string {
 export type AppDoorAnswer = DoorAnswer;
 
 // Is free sign-up open right now (the coaches' switch at /coach/free)?
-export type AppJoinOpen = { open: boolean };
+// zip: the sign-up asks the zip code (111 applied)
+export type AppJoinOpen = { open: boolean; zip?: boolean };
 
 // The offer after the quiz. Every word and the price come from the server
 // (lib/elite/offer.ts), so the phone never writes either by hand.
@@ -555,6 +566,21 @@ export type AppPublicBoard = { available: boolean; board: BoardRow[]; hidden: bo
 // privateAvailable / private (104, Dec 10 2026): the "Private account"
 // switch; absent from a server before it.
 export type AppDiscovery = { available: boolean; on: boolean; privateAvailable?: boolean; private?: boolean; featureAvailable?: boolean; feature?: boolean };
+
+// SUGGESTED FOR YOU (111, lib/elite/suggestions.ts). `line` is the gold
+// reason ("Friends with Diego and 2 more", a club's name, "Near you"); never a
+// zip, a town or a distance.
+export type AppSuggestion = Person & { first: string; line: string; reason: SuggestionReason; relation: Relation };
+// available false: discovery (101) is not on, nothing is suggested.
+// next: the offset of the next page, or null at the end.
+export type AppSuggestions = { available: boolean; items: AppSuggestion[]; next: number | null };
+export type AppSuggestionContacts = { items: AppSuggestion[] };
+// The zip code. available false: 111 is not applied, nothing is asked.
+// place: the saved zip's town, "Gainesville, VA" (older builds ignore it).
+export type AppZip = { available: boolean; zip: string | null; due: boolean; place?: string | null };
+// GET zipLookup?zip=20155 (no sign-in): is it a real zip, and where. place null: not a real zip.
+export type AppZipLookup = { zip: string; place: string | null };
+export type AppZipAnswer = AppZip & { ok: boolean; error?: string };
 
 export type AppFriendRequestAnswer = { ok: true; relation: Relation; line: string } | { ok: false; error: string };
 export type AppInvitedAnswer = { ok: true; line: string } | { ok: false; error: string };

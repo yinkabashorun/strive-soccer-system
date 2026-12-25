@@ -24,9 +24,12 @@ import { keys } from "@/api/queries";
 import { queryClient } from "@/api/queryClient";
 import { signInAfterJoin } from "@/auth/session";
 import { FormScreen } from "@/FormScreen";
+import { ZipCheckLine, useZipCheck } from "@/ZipCheck";
 import { LabeledField } from "@/LabeledField";
 import { tick } from "@/feel";
-import { JOIN_STEPS, clearJoin, isJoinStep, setJoin, useJoin, type JoinStepId } from "@/join-draft";
+import { clearJoin, isJoinStep, joinSteps, setJoin, useJoin, type JoinStepId } from "@/join-draft";
+import { useJoinOpen } from "@/api/free";
+import { ZIP_BAD, ZIP_LINE, ZIP_SKIP, ZIP_TITLE, ZIP_UNKNOWN, cleanZip } from "@shared/suggestions";
 import { openSite } from "@/links";
 import { dropInvite, heldInvite } from "@/invite";
 import { Body, Button, Head, Icon, Label, Press } from "@/ui";
@@ -58,10 +61,15 @@ export default function Join() {
   const [allYears, setAllYears] = useState(false);
   // the second box on a screen with two: the keyboard's Next key moves to it
   const second = useRef<ComponentRef<typeof TextInput>>(null);
+  // the zip screen only once the server can store a zip (111)
+  const zipAsked = useJoinOpen().data?.zip === true;
+  const STEPS = joinSteps(zipAsked);
+  // a typed zip must be a real one: its town shows under the box (src/ZipCheck.tsx)
+  const zipCheck = useZipCheck(d.zip ?? "");
 
   if (!isJoinStep(step)) return null;
   const id: JoinStepId = step;
-  const index = JOIN_STEPS.indexOf(id);
+  const index = Math.max(0, STEPS.indexOf(id));
   const today = nyToday();
 
   if (d.young) {
@@ -91,12 +99,18 @@ export default function Join() {
       return go("name");
     }
     if (id === "agree") return void create();
+    if (id === "zip") {
+      if (d.zip && !cleanZip(d.zip)) return setError(ZIP_BAD);
+      if (d.zip && zipCheck.state === "unknown") return setError(ZIP_UNKNOWN);
+      if (d.zip && zipCheck.state === "checking") return;
+      return go("agree");
+    }
     const problem =
       id === "contact"
         ? (joinProblem(d, "contact", { phone: "optional" }) ?? joinProblem(d, "password"))
         : joinProblem(d, id as JoinStep);
     if (problem) return setError(problem.message);
-    go(JOIN_STEPS[index + 1]);
+    go(STEPS[index + 1]);
   }
 
   async function create() {
@@ -119,6 +133,8 @@ export default function Join() {
           lastName: d.lastName,
           email: d.email,
           password: d.password,
+          // optional; skipped, the app asks once in 24 hours
+          ...(cleanZip(d.zip) ? { zip: cleanZip(d.zip) } : {}),
           birth: { month: d.month, year: d.year },
           agreed: { guardian: d.agreedAge, terms: d.agreedTerms },
           ...carried,
@@ -162,8 +178,8 @@ export default function Join() {
           <Press onPress={() => router.back()} style={styles.back} accessibilityLabel="Back">
             <Icon name="back" />
           </Press>
-          <View style={styles.progress} accessible accessibilityLabel={`Step ${index + 1} of ${JOIN_STEPS.length}`}>
-            <View style={[styles.progressFill, { width: `${((index + 1) / JOIN_STEPS.length) * 100}%` }]} />
+          <View style={styles.progress} accessible accessibilityLabel={`Step ${index + 1} of ${STEPS.length}`}>
+            <View style={[styles.progressFill, { width: `${((index + 1) / STEPS.length) * 100}%` }]} />
           </View>
         </View>
       }
@@ -188,6 +204,17 @@ export default function Join() {
             </View>
           ) : null}
           <Button label={id === "agree" ? "Create my account" : "Next"} busy={busy} onPress={next} />
+          {id === "zip" ? (
+            <Button
+              quiet
+              style={{ marginTop: 10 }}
+              label={ZIP_SKIP}
+              onPress={() => {
+                setJoin({ zip: "" });
+                go("agree");
+              }}
+            />
+          ) : null}
         </View>
       }
     >
@@ -233,6 +260,24 @@ export default function Join() {
             <View style={styles.fields}>
               <Field label="Email" value={d.email} onChange={(email) => setJoin({ email })} content="username" keyboard="email-address" onNext={() => second.current?.focus()} />
               <Field label="Password, at least 8 characters" value={d.password} onChange={(password) => setJoin({ password })} content={NEW_PASSWORD} secure inputRef={second} onNext={next} />
+            </View>
+          </>
+        ) : id === "zip" ? (
+          <>
+            <Question title={ZIP_TITLE} line={ZIP_LINE} />
+            <View style={styles.fields}>
+              <Field
+                label="Zip code (optional)"
+                value={d.zip}
+                onChange={(zip) => {
+                  setJoin({ zip: zip.replace(/\D/g, "").slice(0, 5) });
+                  setError(null);
+                }}
+                content="postalCode"
+                keyboard="number-pad"
+                onNext={next}
+              />
+              <ZipCheckLine state={zipCheck.state} place={zipCheck.place} />
             </View>
           </>
         ) : (
@@ -334,8 +379,8 @@ function Field({
   label: string;
   value: string;
   onChange: (v: string) => void;
-  content: "givenName" | "familyName" | "username" | "newPassword" | "password";
-  keyboard?: "email-address" | "phone-pad";
+  content: "givenName" | "familyName" | "username" | "newPassword" | "password" | "postalCode";
+  keyboard?: "email-address" | "phone-pad" | "number-pad";
   capitalize?: "none" | "words";
   secure?: boolean;
 }) {

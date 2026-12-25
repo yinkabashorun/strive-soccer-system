@@ -32,6 +32,9 @@ import { FreeTour } from "@/FreeTour";
 import { prefsNow, setPref } from "@/prefs";
 import { FIXTURES } from "@/config";
 import { fixtureAsksInviter } from "@/api/fixtures";
+import { SuggestedRow } from "@/SuggestedRow";
+import { refreshSuggestions } from "@/api/suggestions";
+import { FEED_SLOT_AFTER } from "@shared/suggestions";
 
 // Friends (the free app's first tab; the website's /log): who trained
 // today, friend requests, and the feed. Every friend's post is open the
@@ -66,6 +69,12 @@ import { fixtureAsksInviter } from "@/api/fixtures";
 // THE QUIETER INVITE: no new screen, nothing pops up. With one or two
 // friends the squad card is one row under the feed; right after a first
 // post, one line under it, "Show your squad. Send my link.", once ever.
+//
+// SUGGESTED FOR YOU (Dec 24 2026, 111): a swipe row of players to add, as
+// easy to find as the button to train. Fewer than 5 friends: right under
+// Start training, always. 5 or more: after the third post of the feed, and
+// only when someone in it is new to this phone (src/SuggestedRow.tsx,
+// lib/elite/suggestions.ts suggestionPlace).
 //
 // There is no upgrade wording on this screen.
 export default function Friends() {
@@ -132,6 +141,8 @@ export default function Friends() {
       const res = await answerFriend(id, accept);
       if (!res.ok) return setRequestError(res.error ?? "That didn't go through. Try again.");
       hide(`r:${id}`);
+      // a new friend brings new friends of friends
+      if (accept) void refreshSuggestions();
     } catch (e) {
       setRequestError(e instanceof ApiError ? e.message : OFFLINE_MESSAGE);
     }
@@ -202,8 +213,13 @@ export default function Friends() {
   // player's own, when it is the only one), never between them.
   const extrasAfter = feedCards.length > 1 && feedCards[0].state === "open" && feedCards[0].mine ? 1 : 0;
 
+  const refreshAll = () => Promise.all([refreshFree(), refreshSuggestions()]);
+  // with 5+ friends the row sits after the third post (or the last, when
+  // there are fewer)
+  const feedSlot = Math.min(FEED_SLOT_AFTER, feedCards.length) - 1;
+
   return (
-    <Screen onRefresh={refreshFree} scrollRef={scroll}>
+    <Screen onRefresh={refreshAll} scrollRef={scroll}>
       {/* the first-run tour: three cards, once, for a new free player */}
       <FreeTour free={viewer?.state.kind === "free"} email={viewer?.viewer.email} me={me ? { photo: me.photo, initials: me.initials } : null} onInvite={invite} onPost={post} />
       <View style={styles.top}>
@@ -264,6 +280,9 @@ export default function Friends() {
       ) : (
         <TodayHero label={clockLabel} onPost={post} />
       )}
+
+      {/* Suggested for you, with fewer than 5 friends: always right here */}
+      {!clubsFeed ? <SuggestedRow slot="top" friendCount={f.friendCount} /> : null}
 
       {requests.length ? (
         <Card style={{ marginHorizontal: 14, marginTop: 16, padding: 0 }}>
@@ -329,6 +348,8 @@ export default function Friends() {
                 </Press>
               ) : null}
               {i === extrasAfter && listAfterFirstPost ? firstDays : null}
+              {/* Suggested for you, with 5+ friends: only when someone is new */}
+              {i === feedSlot && !clubsFeed ? <SuggestedRow slot="feed" friendCount={f.friendCount} style={{ marginTop: 0 }} /> : null}
             </View>
           ))}
         </View>

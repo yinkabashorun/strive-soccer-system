@@ -56,7 +56,8 @@ describe("the Feature me switch", () => {
   it("says what is posted and asks under-18s to ask a parent", () => {
     expect(FEATURE_ROW).toBe("Feature me on Strive's Instagram");
     expect(FEATURE_DETAIL).toMatch(/profile photo, name, @username and training time/);
-    expect(FEATURE_DETAIL).toMatch(/Under 18\? Ask a parent first\./);
+    expect(FEATURE_DETAIL).toMatch(/Turn it off anytime\. Under 18\? Talk to a parent about it\./);
+    expect(readFileSync("supabase/migrations/113_feature_instagram_on.sql", "utf8")).toMatch(/set default true/);
   });
 
   it("is off for everyone in the migration, and in Settings in the app", () => {

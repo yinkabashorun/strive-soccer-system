@@ -11,11 +11,18 @@ import { useSyncExternalStore } from "react";
 // FOUR SCREENS (Coach Yinka, Dec 1 2026: "Drop any other unneeded friction
 // from the sign up"): the birthday, the name, the email and password on one
 // screen, and the agreement. No phone: the free app texts nobody.
-export const JOIN_STEPS = ["age", "name", "contact", "agree"] as const;
+// THE ZIP CODE (Dec 24 2026, 111): one optional screen before the agreement,
+// asked only once the server can store it (AppJoinOpen.zip), with Skip.
+export const JOIN_STEPS = ["age", "name", "contact", "zip", "agree"] as const;
 export type JoinStepId = (typeof JOIN_STEPS)[number];
 
 export function isJoinStep(v: string | undefined): v is JoinStepId {
   return (JOIN_STEPS as readonly string[]).includes(v ?? "");
+}
+
+// The screens this sign-up shows: the zip only when it can be stored.
+export function joinSteps(zipAsked: boolean): readonly JoinStepId[] {
+  return zipAsked ? JOIN_STEPS : JOIN_STEPS.filter((s) => s !== "zip");
 }
 
 export type JoinDraft = {
@@ -25,6 +32,7 @@ export type JoinDraft = {
   lastName: string;
   email: string;
   password: string;
+  zip: string;
   agreedAge: boolean;
   agreedTerms: boolean;
   young: boolean;
@@ -39,6 +47,7 @@ const EMPTY: JoinDraft = {
   lastName: "",
   email: "",
   password: "",
+  zip: "",
   agreedAge: false,
   agreedTerms: false,
   young: false,

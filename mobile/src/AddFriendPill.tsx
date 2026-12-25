@@ -16,11 +16,14 @@ export function AddFriendPill({
   first,
   relation,
   onNote,
+  wide = false,
 }: {
   id: string;
   first: string;
   relation?: Relation;
   onNote?: (line: string) => void;
+  // the full width of a suggestion's card ("Suggested for you")
+  wide?: boolean;
 }) {
   const [now, setNow] = useState<Relation | null>(null);
   const r = now ?? relation;
@@ -46,7 +49,7 @@ export function AddFriendPill({
     <Press
       disabled={r !== "add"}
       onPress={() => void add()}
-      style={[styles.add, r === "add" ? styles.addOn : null]}
+      style={[styles.add, wide ? styles.wide : null, r === "add" ? styles.addOn : null]}
       accessibilityRole="button"
       accessibilityLabel={
         r === "add"
@@ -76,5 +79,6 @@ const styles = StyleSheet.create({
     borderColor: color.line,
     marginRight: 14,
   },
+  wide: { alignSelf: "stretch", marginRight: 0, minWidth: 0 },
   addOn: { backgroundColor: color.bone, borderColor: color.bone },
 });

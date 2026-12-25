@@ -23,9 +23,15 @@ import { dropSeenKey, parseSeenWeek } from "@shared/experience";
 // cardsSaved: the training cards (each a photo and a quote,
 // lib/elite/session-card.ts cardKey) already saved to Photos from this
 // phone, newest last, so a card is saved once and not again on every share.
-export type Prefs = { vibration: boolean; sound: boolean; autoplay: boolean; pushAsked: boolean; pushOn: boolean; firstDaysHidden: boolean; proEndedSeen: boolean; clockKnown: boolean; doorPassed: string; recapSeen: string; firstOpen: string; ratingAsked: string; cardsSaved: string[]; tourSeen: string; clubsTourSeen: string; clubsSegment: string; invitedAsked: string };
+// suggestionsSeen: the players this phone has already shown in "Suggested
+// for you" (lib/elite/suggestions.ts suggestionPlace: with 5+ friends the
+// row shows in the feed only when it has someone new). suggestionsHidden:
+// the x, kept here too so it holds before 111 can store it on the server.
+// contactsMatched: the player tapped "Find friends from my contacts" (or
+// already allowed contacts), so contacts are matched again on their own.
+export type Prefs = { vibration: boolean; sound: boolean; autoplay: boolean; pushAsked: boolean; pushOn: boolean; firstDaysHidden: boolean; proEndedSeen: boolean; clockKnown: boolean; doorPassed: string; recapSeen: string; firstOpen: string; ratingAsked: string; cardsSaved: string[]; tourSeen: string; clubsTourSeen: string; clubsSegment: string; invitedAsked: string; suggestionsSeen: string[]; suggestionsHidden: string[]; contactsMatched: boolean };
 
-export const DEFAULT_PREFS: Prefs = { vibration: true, sound: true, autoplay: true, pushAsked: false, pushOn: false, firstDaysHidden: false, proEndedSeen: false, clockKnown: false, doorPassed: "", recapSeen: "", firstOpen: "", ratingAsked: "", cardsSaved: [], tourSeen: "", clubsTourSeen: "", clubsSegment: "", invitedAsked: "" };
+export const DEFAULT_PREFS: Prefs = { vibration: true, sound: true, autoplay: true, pushAsked: false, pushOn: false, firstDaysHidden: false, proEndedSeen: false, clockKnown: false, doorPassed: "", recapSeen: "", firstOpen: "", ratingAsked: "", cardsSaved: [], tourSeen: "", clubsTourSeen: "", clubsSegment: "", invitedAsked: "", suggestionsSeen: [], suggestionsHidden: [], contactsMatched: false };
 const KEY = "strive.prefs.v1";
 
 let cache: Prefs | null = null;

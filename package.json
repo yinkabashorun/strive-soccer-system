@@ -40,6 +40,7 @@
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.13",
     "typescript": "^5.6.2",
+    "us-zips": "2022.9.1",
     "vitest": "^5.0.3"
   }
 }

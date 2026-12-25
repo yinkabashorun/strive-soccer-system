@@ -7,7 +7,7 @@ import { SHEET_PARAM, shownInSheet } from "@/lib/elite/app-links";
 
 export const metadata = { title: "Privacy Policy · Strive Soccer" };
 
-const UPDATED = "December 22, 2026";
+const UPDATED = "December 25, 2026";
 const CONTACT_EMAIL = SUPPORT_EMAIL;
 
 export default function PrivacyPage({
@@ -119,13 +119,12 @@ export default function PrivacyPage({
               </li>
               <li>
                 <strong className="text-bone">The weekly top 5 on Instagram:</strong>{" "}
-                only if you turn on &ldquo;Feature me on Strive&apos;s
-                Instagram&rdquo; in Settings, and you make the week&apos;s
-                top 5 by timed training, Strive may post your profile photo,
-                first name and last initial, @username and training time on
-                its public Instagram. It is off until you turn it on, and you
-                can turn it off at any time. Under 18? Ask a parent before you
-                turn it on.
+                if you make the week&apos;s top 5 by timed training, Strive
+                may post your profile photo, first name and last initial,
+                @username and training time on its public Instagram.
+                &ldquo;Feature me on Strive&apos;s Instagram&rdquo; is on for
+                every account, and you can turn it off at any time in
+                Settings. Under 18? Talk to a parent about it.
               </li>
               <li>
                 <strong className="text-bone">Clubs, sessions and games:</strong>{" "}
@@ -225,9 +224,23 @@ export default function PrivacyPage({
                 <strong className="text-bone">Your contacts:</strong> if you
                 allow it, the iPhone app shows your phone&apos;s contacts so
                 you can text a friend your invite. Your contacts are read on
-                your phone only. We never receive, store or upload any name
-                or number from them, and the text is sent by you, from your
-                own Messages.
+                your phone, and the text is sent by you, from your own
+                Messages. If you tap &quot;Find friends from my contacts&quot;
+                (or already allowed contacts), the app also finds which of your
+                contacts already use Strive Soccer: each phone number and email
+                is scrambled on your phone (a one-way SHA-256 code) and only
+                those codes are sent to us. We compare them with our own
+                players&apos; and send back the players who match. We never
+                receive a name, never see the numbers or emails as written,
+                and keep none of the codes.
+              </li>
+              <li>
+                <strong className="text-bone">Your zip code:</strong> if you
+                add one (when you sign up, when the app asks, or in
+                Settings), we use it only to suggest players who live near
+                you (&quot;Near you&quot;). It is never shown to another
+                player, and the app never says where you live or how far
+                away anyone is. You can remove it in Settings.
               </li>
             </ul>
           </Section>

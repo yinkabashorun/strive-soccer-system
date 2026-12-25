@@ -140,7 +140,7 @@ export default function Settings() {
             <Hairline />
             {zip.data?.available ? (
               <>
-                <SettingRow label={ZIP_ROW} detail={zip.data.zip ?? ZIP_NOT_SET} onPress={() => router.push("/friend/zip?mode=edit" as Href)} />
+                <SettingRow label={ZIP_ROW} detail={zip.data.zip ? (zip.data.place ? `${zip.data.place} ${zip.data.zip}` : zip.data.zip) : ZIP_NOT_SET} onPress={() => router.push("/friend/zip?mode=edit" as Href)} />
                 <Hairline />
               </>
             ) : null}

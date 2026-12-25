@@ -72,6 +72,10 @@ export const ZIP_NEVER = "Never";
 export const ZIP_SKIP = "Skip";
 export const ZIP_REMOVE = "Remove my zip code";
 export const ZIP_BAD = "Type the 5 digits of your zip code.";
+// a 5-digit number that is not a real US zip (zip-place.ts)
+export const ZIP_UNKNOWN = "We couldn't find that zip code. Check the 5 digits and try again.";
+// while the town is being looked up
+export const ZIP_CHECKING = "Checking your zip code...";
 export const ZIP_SAVE_ERROR = "That didn't save. Try again in a minute.";
 
 // A zip code as typed: 5 digits (a ZIP+4 keeps its first five), or null.

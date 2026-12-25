@@ -258,6 +258,7 @@ export const APP_API = {
   freeSuggestionContacts: "/api/app/free/suggestions/contacts",
   // the zip code (111): GET where it stands, POST { zip } | { later } | { never } | { clear }
   freeZip: "/api/app/free/zip",
+  zipLookup: "/api/app/zip",
   // clubs, in the free app
   freeClubs: "/api/app/free/clubs",
   freeClubJoin: "/api/app/free/clubs/join",
@@ -575,7 +576,10 @@ export type AppSuggestion = Person & { first: string; line: string; reason: Sugg
 export type AppSuggestions = { available: boolean; items: AppSuggestion[]; next: number | null };
 export type AppSuggestionContacts = { items: AppSuggestion[] };
 // The zip code. available false: 111 is not applied, nothing is asked.
-export type AppZip = { available: boolean; zip: string | null; due: boolean };
+// place: the saved zip's town, "Gainesville, VA" (older builds ignore it).
+export type AppZip = { available: boolean; zip: string | null; due: boolean; place?: string | null };
+// GET zipLookup?zip=20155 (no sign-in): is it a real zip, and where. place null: not a real zip.
+export type AppZipLookup = { zip: string; place: string | null };
 export type AppZipAnswer = AppZip & { ok: boolean; error?: string };
 
 export type AppFriendRequestAnswer = { ok: true; relation: Relation; line: string } | { ok: false; error: string };

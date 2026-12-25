@@ -33,7 +33,7 @@ import { buildSquad, countdownLine } from "@shared/squad-pass";
 import { fmtWhen } from "@shared/film-room";
 import { firstDays } from "@shared/first-days";
 import type { AppAffiliate, AppInbox, AppSuggestion, AppSuggestionContacts, AppSuggestions } from "@shared/app-contract";
-import { REASON_CONTACT, REASON_NEAR, REASON_TOP, ZIP_BAD, cleanZip, mutualReason } from "@shared/suggestions";
+import { REASON_CONTACT, REASON_NEAR, REASON_TOP, ZIP_BAD, ZIP_UNKNOWN, cleanZip, mutualReason } from "@shared/suggestions";
 import type { NoticePrefs } from "@shared/notice-prefs";
 import { buildNoticePrefs, withTopic } from "@shared/notice-prefs";
 import { earnedNotice, newWeekNotice, welcomeNotice, type NoticeTopic } from "@shared/notices";
@@ -1388,13 +1388,14 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
       if (b.zip !== undefined) {
         const zip = cleanZip(b.zip);
         if (!zip) return { ok: false, available: true, zip: l.zip ?? null, due: Boolean(l.zipDue), error: ZIP_BAD };
+        if (zip === "00000") return { ok: false, available: true, zip: l.zip ?? null, due: Boolean(l.zipDue), error: ZIP_UNKNOWN };
         l.zip = zip;
       }
       if (b.later || b.never || b.clear || b.zip !== undefined) l.zipDue = false;
       if (b.clear) l.zip = null;
-      return { ok: true, available: true, zip: l.zip ?? null, due: Boolean(l.zipDue) };
+      return { ok: true, available: true, zip: l.zip ?? null, due: Boolean(l.zipDue), place: l.zip ? "Gainesville, VA" : null };
     }
-    return { available: true, zip: l.zip ?? null, due: Boolean(l.zipDue) };
+    return { available: true, zip: l.zip ?? null, due: Boolean(l.zipDue), place: l.zip ? "Gainesville, VA" : null };
   }
   if (at === "discovery") {
     const change = (body ?? {}) as { on?: boolean; feature?: boolean };
@@ -1825,6 +1826,12 @@ export function fixtureResponse(path: string, method: string, body?: unknown): u
     return chosenState() === "update"
       ? { minBuild: 2, link: "https://testflight.apple.com/join/example" }
       : { minBuild: 0, link: null };
+  }
+  // is it a real zip (app/api/app/zip): a few example towns; 00000 is not one
+  if (path.startsWith("/api/app/zip")) {
+    const zip = cleanZip(new URLSearchParams(path.split("?")[1] ?? "").get("zip"));
+    const towns: Record<string, string> = { "20155": "Gainesville, VA", "20110": "Manassas, VA", "21228": "Catonsville, MD", "20001": "Washington, DC" };
+    return zip ? { zip, place: zip === "00000" ? null : (towns[zip] ?? "Manassas, VA") } : { error: "bad_zip" };
   }
   if (path.startsWith("/api/app/free/")) return fixtureFree(path, method, body);
   if (path.startsWith("/api/app/email/")) return fixtureEmail(path, body);

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { AppState } from "react-native";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { APP_API, type AppSuggestion, type AppSuggestionContacts, type AppSuggestions, type AppZip, type AppZipAnswer } from "@shared/app-contract";
+import { APP_API, type AppSuggestion, type AppSuggestionContacts, type AppSuggestions, type AppZip, type AppZipAnswer, type AppZipLookup } from "@shared/app-contract";
 import { SUGGESTIONS_STALE_MS, suggestionsStale } from "@shared/suggestions";
 import { hasFreeApp } from "@/navigation";
 import { prefsNow, setPref } from "@/prefs";
@@ -111,4 +111,17 @@ export async function sendZip(change: { zip?: string; later?: boolean; never?: b
   queryClient.setQueryData<AppZip>(suggestionKeys.zip, { available: res.available, zip: res.zip, due: res.due });
   if (change.zip !== undefined || change.clear) void refreshSuggestions();
   return res;
+}
+
+// Is the zip being typed a real one, and where ("Gainesville, VA")? Asked
+// once the 5 digits are in; no sign-in needed (sign-up asks it first).
+// data.place null: not a real zip, so it cannot be saved.
+export function useZipPlace(zip: string | null) {
+  return useQuery({
+    queryKey: ["zip-town", zip],
+    queryFn: () => api<AppZipLookup>(`${APP_API.zipLookup}?zip=${zip}`, { open: true }),
+    enabled: zip !== null,
+    staleTime: Infinity,
+    retry: 2,
+  });
 }

@@ -6,6 +6,7 @@ import { ZIP_BAD, ZIP_LATER, ZIP_LINE, ZIP_NEVER, ZIP_REMOVE, ZIP_SAVE, ZIP_SAVE
 import { ApiError } from "@/api/client";
 import { sendZip, useZip } from "@/api/suggestions";
 import { FormScreen } from "@/FormScreen";
+import { ZipCheckLine, useZipCheck, zipSavable } from "@/ZipCheck";
 import { tick } from "@/feel";
 import { Body, Button, Head, Icon, Press } from "@/ui";
 import { color, font } from "@/theme";
@@ -24,6 +25,7 @@ export default function ZipSheet() {
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const check = useZipCheck(value);
   useEffect(() => {
     if (zip.data?.zip) setValue(zip.data.zip);
   }, [zip.data?.zip]);
@@ -46,6 +48,7 @@ export default function ZipSheet() {
   function save() {
     const z = cleanZip(value);
     if (!z) return setError(ZIP_BAD);
+    if (!zipSavable(check.state)) return;
     void run("save", { zip: z });
   }
 
@@ -71,7 +74,7 @@ export default function ZipSheet() {
                 {error}
               </Body>
             ) : null}
-            <Button label={ZIP_SAVE} busy={busy === "save"} disabled={value.length !== 5} onPress={save} />
+            <Button label={ZIP_SAVE} busy={busy === "save"} disabled={!zipSavable(check.state)} onPress={save} />
             {ask ? (
               <>
                 <Button quiet style={{ marginTop: 10 }} label={ZIP_LATER} busy={busy === "later"} onPress={() => void run("later", { later: true })} />
@@ -91,7 +94,10 @@ export default function ZipSheet() {
         </Body>
         <TextInput
           value={value}
-          onChangeText={(t) => setValue(t.replace(/\D/g, "").slice(0, 5))}
+          onChangeText={(t) => {
+            setValue(t.replace(/\D/g, "").slice(0, 5));
+            setError(null);
+          }}
           keyboardType="number-pad"
           textContentType="postalCode"
           autoComplete="postal-code"
@@ -103,6 +109,7 @@ export default function ZipSheet() {
           onSubmitEditing={save}
           style={styles.input}
         />
+        <ZipCheckLine state={check.state} place={check.place} />
       </FormScreen>
     </>
   );

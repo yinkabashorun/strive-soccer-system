@@ -92,8 +92,8 @@ export async function writePrivate(admin: Admin, profileId: string, on: boolean)
 }
 
 // ---- Feature me on Strive's Instagram (106, Dec 14 2026) -----------------
-// elite_profiles.feature_instagram. Off for everyone until the player turns
-// it on. FAIL CLOSED: until 106 is applied, or on any failed read, nobody is
+// elite_profiles.feature_instagram. ON for every account since 113 (Dec 25
+// 2026, his "On for everyone"); a player can turn it off. FAIL CLOSED: until 106 is applied, or on any failed read, nobody is
 // featured and the switch is not offered.
 
 export async function readFeature(admin: Admin, profileId: string): Promise<{ available: boolean; on: boolean }> {

@@ -7,7 +7,7 @@ import { SHEET_PARAM, shownInSheet } from "@/lib/elite/app-links";
 
 export const metadata = { title: "Privacy Policy · Strive Soccer" };
 
-const UPDATED = "December 24, 2026";
+const UPDATED = "December 25, 2026";
 const CONTACT_EMAIL = SUPPORT_EMAIL;
 
 export default function PrivacyPage({
@@ -119,13 +119,12 @@ export default function PrivacyPage({
               </li>
               <li>
                 <strong className="text-bone">The weekly top 5 on Instagram:</strong>{" "}
-                only if you turn on &ldquo;Feature me on Strive&apos;s
-                Instagram&rdquo; in Settings, and you make the week&apos;s
-                top 5 by timed training, Strive may post your profile photo,
-                first name and last initial, @username and training time on
-                its public Instagram. It is off until you turn it on, and you
-                can turn it off at any time. Under 18? Ask a parent before you
-                turn it on.
+                if you make the week&apos;s top 5 by timed training, Strive
+                may post your profile photo, first name and last initial,
+                @username and training time on its public Instagram.
+                &ldquo;Feature me on Strive&apos;s Instagram&rdquo; is on for
+                every account, and you can turn it off at any time in
+                Settings. Under 18? Talk to a parent about it.
               </li>
               <li>
                 <strong className="text-bone">Clubs, sessions and games:</strong>{" "}

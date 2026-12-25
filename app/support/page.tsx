@@ -92,6 +92,18 @@ export default function SupportPage() {
             Sign in
           </Link>
         </div>
+        {/* zip codes, towns and map points: lib/elite/zip-place.ts (CC BY 4.0 asks for this credit) */}
+        <p className="mt-4 text-xs text-white/50">
+          Zip code data from{" "}
+          <a href="https://www.geonames.org" className="tap hover:text-white">
+            GeoNames
+          </a>
+          , under the{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/" className="tap hover:text-white">
+            CC BY 4.0
+          </a>{" "}
+          license.
+        </p>
       </div>
     </div>
   );

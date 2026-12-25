@@ -14,6 +14,7 @@
 // kept after the request.
 import { createServiceClient } from "./supabase/server";
 import { everyRow } from "./supabase/every-row";
+import { placeName, zipPlace } from "./zip-place";
 import { usernamesOf } from "./account-profile-server";
 import type { Viewer } from "./session";
 import { initialsOf, shortName } from "./tracker";
@@ -36,7 +37,7 @@ import {
   type SuggestionCandidate,
   type SuggestionFacts,
 } from "./suggestions";
-import type { AppSuggestion, AppSuggestionContacts, AppSuggestions, AppZip, AppZipAnswer } from "./app-contract";
+import type { AppSuggestion, AppSuggestionContacts, AppSuggestions, AppZip, AppZipAnswer, AppZipLookup } from "./app-contract";
 
 type Admin = NonNullable<ReturnType<typeof createServiceClient>>;
 
@@ -62,11 +63,21 @@ async function readZipRow(admin: Admin, id: string): Promise<{ available: boolea
 function zipState(available: boolean, row: ZipRow | null, nowMs: number): AppZip {
   if (!available || !row) return { available: false, zip: null, due: false };
   const zip = row.zip ?? null;
+  const at = zipPlace(zip);
   return {
     available: true,
     zip,
+    place: at ? placeName(at) : null,
     due: zipPromptDue({ available: true, zip, after: row.zip_prompt_after, never: row.zip_prompt_never === true }, nowMs),
   };
+}
+
+// Is it a real zip, and where: "Gainesville, VA", or null.
+export function lookupZip(raw: unknown): AppZipLookup | null {
+  const zip = cleanZip(raw);
+  if (!zip) return null;
+  const at = zipPlace(zip);
+  return { zip, place: at ? placeName(at) : null };
 }
 
 export async function zipFor(viewer: Viewer, nowMs: number = Date.now()): Promise<AppZip> {
@@ -95,9 +106,9 @@ export async function setZipFor(viewer: Viewer, change: ZipChange, nowMs: number
   let patch: Record<string, unknown>;
   if (change.zip !== undefined) {
     const zip = cleanZip(change.zip);
-    if (!zip) {
+    if (!zip || !zipPlace(zip)) {
       const now = await zipFor(viewer, nowMs);
-      return { ...now, ok: false, error: "bad_zip" };
+      return { ...now, ok: false, error: zip ? "unknown_zip" : "bad_zip" };
     }
     patch = { zip };
   } else if (change.clear) patch = { zip: null, zip_prompt_never: true };
@@ -116,7 +127,9 @@ export async function setZipFor(viewer: Viewer, change: ZipChange, nowMs: number
 export async function startZipForNewAccount(profileId: string, raw: unknown, nowMs: number = Date.now()): Promise<void> {
   const admin = createServiceClient();
   if (!admin) return;
-  const zip = cleanZip(raw);
+  // a zip that is not a real one is not kept: the pop-up asks again tomorrow
+  const typed = cleanZip(raw);
+  const zip = typed && zipPlace(typed) ? typed : null;
   await admin
     .from("elite_profiles")
     .update(zip ? { zip } : { zip_prompt_after: snoozeUntil(nowMs) })
@@ -143,12 +156,11 @@ async function nearIndex(admin: Admin): Promise<NearCache | null> {
     admin.from("elite_profiles").select("id, zip").eq("role", "player").not("zip", "is", null).order("id").range(from, to)
   );
   const zips = new Map(rows.filter((r) => cleanZip(r.zip)).map((r) => [r.id, r.zip] as const));
+  // every zip's centre comes from the table of real zips (zip-place.ts)
   const centers = new Map<string, LatLng>();
-  const distinct = [...new Set(zips.values())];
-  for (let i = 0; i < distinct.length; i += 200) {
-    const { data, error } = await admin.from("elite_zip_centers").select("zip, lat, lng").in("zip", distinct.slice(i, i + 200));
-    if (error) return null;
-    for (const c of (data as { zip: string; lat: number; lng: number }[] | null) ?? []) centers.set(c.zip, { lat: c.lat, lng: c.lng });
+  for (const zip of new Set(zips.values())) {
+    const at = zipPlace(zip);
+    if (at) centers.set(zip, { lat: at.lat, lng: at.lng });
   }
   nearCache = { at: Date.now(), zips, centers };
   return nearCache;

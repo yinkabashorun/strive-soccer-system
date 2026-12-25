@@ -24,11 +24,12 @@ import { keys } from "@/api/queries";
 import { queryClient } from "@/api/queryClient";
 import { signInAfterJoin } from "@/auth/session";
 import { FormScreen } from "@/FormScreen";
+import { ZipCheckLine, useZipCheck } from "@/ZipCheck";
 import { LabeledField } from "@/LabeledField";
 import { tick } from "@/feel";
 import { clearJoin, isJoinStep, joinSteps, setJoin, useJoin, type JoinStepId } from "@/join-draft";
 import { useJoinOpen } from "@/api/free";
-import { ZIP_BAD, ZIP_LINE, ZIP_SKIP, ZIP_TITLE, cleanZip } from "@shared/suggestions";
+import { ZIP_BAD, ZIP_LINE, ZIP_SKIP, ZIP_TITLE, ZIP_UNKNOWN, cleanZip } from "@shared/suggestions";
 import { openSite } from "@/links";
 import { dropInvite, heldInvite } from "@/invite";
 import { Body, Button, Head, Icon, Label, Press } from "@/ui";
@@ -63,6 +64,8 @@ export default function Join() {
   // the zip screen only once the server can store a zip (111)
   const zipAsked = useJoinOpen().data?.zip === true;
   const STEPS = joinSteps(zipAsked);
+  // a typed zip must be a real one: its town shows under the box (src/ZipCheck.tsx)
+  const zipCheck = useZipCheck(d.zip ?? "");
 
   if (!isJoinStep(step)) return null;
   const id: JoinStepId = step;
@@ -98,6 +101,8 @@ export default function Join() {
     if (id === "agree") return void create();
     if (id === "zip") {
       if (d.zip && !cleanZip(d.zip)) return setError(ZIP_BAD);
+      if (d.zip && zipCheck.state === "unknown") return setError(ZIP_UNKNOWN);
+      if (d.zip && zipCheck.state === "checking") return;
       return go("agree");
     }
     const problem =
@@ -261,7 +266,18 @@ export default function Join() {
           <>
             <Question title={ZIP_TITLE} line={ZIP_LINE} />
             <View style={styles.fields}>
-              <Field label="Zip code (optional)" value={d.zip} onChange={(zip) => setJoin({ zip: zip.replace(/\D/g, "").slice(0, 5) })} content="postalCode" keyboard="number-pad" onNext={next} />
+              <Field
+                label="Zip code (optional)"
+                value={d.zip}
+                onChange={(zip) => {
+                  setJoin({ zip: zip.replace(/\D/g, "").slice(0, 5) });
+                  setError(null);
+                }}
+                content="postalCode"
+                keyboard="number-pad"
+                onNext={next}
+              />
+              <ZipCheckLine state={zipCheck.state} place={zipCheck.place} />
             </View>
           </>
         ) : (

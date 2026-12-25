@@ -724,7 +724,7 @@ friend and in no club. Build 096 must be applied on the server first.
 ## Invite from contacts (build 24)
 
 1. Friends, the add-friend button: "Invite from my contacts" is the first choice.
-2. The first time: "Show my contacts", then the iPhone asks with "Strive Soccer shows your contacts so you can text your friends your invite. Your contacts stay on your phone." Allow.
+2. The first time: "Show my contacts", then the iPhone asks with "Strive Soccer shows your contacts so you can invite friends and find the ones already on Strive Soccer. Your contacts stay on your phone. Only scrambled numbers and emails are checked, and nothing is saved." Allow.
 3. Your contacts show, A to Z, with a search box. Tap Invite: Messages opens to that one person with your link and code written in. Send it. The row says Invited.
 4. Cancel in Messages: the row still says Invite.
 5. Settings, Strive Soccer, Contacts off, then open the screen again: it says contacts are off, with Open Settings and Pick one contact (the iPhone's own picker works without permission).

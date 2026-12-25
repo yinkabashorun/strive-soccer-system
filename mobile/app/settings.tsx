@@ -23,6 +23,8 @@ import { CLUB_GAMES_IN_APP } from "@shared/club-games";
 import { DISCOVERY_DETAIL, DISCOVERY_ROW, DISCOVERY_SAVE_ERROR, FEATURE_DETAIL, FEATURE_ROW, PRIVATE_DETAIL, PRIVATE_ROW } from "@shared/discovery";
 import { setDiscovery, useDiscovery } from "@/api/free";
 import { useState } from "react";
+import { ZIP_NOT_SET, ZIP_ROW } from "@shared/suggestions";
+import { useZip } from "@/api/suggestions";
 
 // Settings: what this phone does (notifications, vibration, the timer's
 // tones, drill demos), what the account is told about (one switch per kind
@@ -56,6 +58,8 @@ export default function Settings() {
     setDiscoveryError(false);
     void setDiscovery({ feature: on }).catch(() => setDiscoveryError(true));
   };
+  // the zip code (111): only for "Near you" suggestions, never shown
+  const zip = useZip();
   // the Private account switch (104, Dec 10 2026)
   const flipPrivate = (on: boolean) => {
     setDiscoveryError(false);
@@ -134,6 +138,12 @@ export default function Settings() {
           <>
             <SettingRow label="Blocked players" onPress={() => router.push("/blocked")} />
             <Hairline />
+            {zip.data?.available ? (
+              <>
+                <SettingRow label={ZIP_ROW} detail={zip.data.zip ? (zip.data.place ? `${zip.data.place} ${zip.data.zip}` : zip.data.zip) : ZIP_NOT_SET} onPress={() => router.push("/friend/zip?mode=edit" as Href)} />
+                <Hairline />
+              </>
+            ) : null}
             {discovery.data?.available ? (
               <>
                 {discovery.data.privateAvailable ? (

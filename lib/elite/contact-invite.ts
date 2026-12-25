@@ -62,10 +62,10 @@ export const CONTACTS_TITLE = "Invite your friends";
 export const CONTACTS_SKIP = "Skip";
 export const CONTACTS_DONE = "Done";
 export const CONTACTS_BODY = "Tap Invite and your link goes to your friend in a text. You send it.";
-export const CONTACTS_PRIVATE = "Your contacts stay on your phone. We never see them.";
+export const CONTACTS_PRIVATE = "Your contacts stay on your phone. Only scrambled numbers and emails are checked, and nothing is saved.";
 export const CONTACTS_ASK_TITLE = "Find your friends in your contacts";
 export const CONTACTS_ASK_BODY =
-  "Strive Soccer shows your contacts here so you can text your friends your link. Your contacts stay on your phone. We never see them.";
+  "Strive Soccer shows your contacts here so you can text your friends your link and find the ones already here. Your contacts stay on your phone. Only scrambled numbers and emails are checked, and nothing is saved.";
 export const CONTACTS_ALLOW = "Show my contacts";
 export const CONTACTS_PICK_ONE = "Pick one contact";
 export const CONTACTS_OFF =
@@ -78,4 +78,4 @@ export const CONTACTS_INVITED = "Invited";
 export const CONTACTS_MORE = "Choose more contacts";
 
 // The usage sentence iOS shows when it asks (NSContactsUsageDescription).
-export const CONTACTS_PERMISSION = "Strive Soccer shows your contacts so you can text your friends your invite. Your contacts stay on your phone.";
+export const CONTACTS_PERMISSION = "Strive Soccer shows your contacts so you can invite friends and find the ones already on Strive Soccer. Your contacts stay on your phone. Only scrambled numbers and emails are checked, and nothing is saved.";

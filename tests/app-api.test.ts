@@ -278,6 +278,16 @@ vi.mock("@/lib/elite/free-app-server", () => ({
 }));
 // find anyone and the public board (Dec 7 2026): the rules are held in
 // tests/discovery.test.ts; here each route's own checks
+vi.mock("@/lib/elite/suggestions-server", () => ({
+  suggestionsFor: call("suggestionsFor"),
+  contactSuggestionsFor: call("contactSuggestionsFor"),
+  hideSuggestionFor: call("hideSuggestionFor"),
+  zipFor: call("zipFor"),
+  setZipFor: call("setZipFor"),
+  startZipForNewAccount: async () => undefined,
+  // 111 not applied in these tests: sign-up does not ask the zip
+  zipColumnsReady: async () => false,
+}));
 vi.mock("@/lib/elite/discovery-server", () => ({
   searchPlayersFor: call("searchPlayersFor"),
   publicBoardFor: call("publicBoardFor"),
@@ -830,10 +840,10 @@ describe("nobody is signed in yet", () => {
   it("says whether free sign-up is open, from the coaches' own switch", async () => {
     const { GET } = await PUBLIC.freeOpen();
     const ask = () => GET(new Request("https://thestriveapp.com/api/app/free/open", { headers: { "x-forwarded-for": `11.0.0.${ip++ % 250}` } }));
-    expect(await (await ask()).json()).toEqual({ open: true });
+    expect(await (await ask()).json()).toEqual({ open: true, zip: false });
     s.signupOpen = false;
     const closed = await ask();
-    expect(await closed.json()).toEqual({ open: false });
+    expect(await closed.json()).toEqual({ open: false, zip: false });
     expect(closed.headers.get("cache-control")).toContain("no-store");
     expect(s.seenTokens).toEqual([]); // no viewer is resolved
   });

@@ -5,6 +5,8 @@ import { Holding } from "@/Holding";
 import { areaFor, hasTrain } from "@/navigation";
 import { color } from "@/theme";
 import { ONE_APP_SCREENS, oneAppTabBar } from "@/tabs";
+import { ZipPrompt } from "@/ZipPrompt";
+import { useSuggestionsOnReturn } from "@/api/suggestions";
 
 // The one app's tab bar (lib/elite/one-app.ts): Friends, Week, Clubs and
 // You for a free player, and the same four with Train in front once Strive
@@ -21,6 +23,8 @@ import { ONE_APP_SCREENS, oneAppTabBar } from "@/tabs";
 export default function FreeLayout() {
   const { ready, signedIn } = useAuth();
   const me = useMe();
+  // Suggested for you: read again on coming back after a few hours
+  useSuggestionsOnReturn();
   const area = ready ? areaFor(signedIn, me.data?.state, me.data?.profileSetup) : null;
   if (area !== "free") {
     const failed = ready && signedIn && !me.data && (me.isError || me.isPaused);
@@ -34,6 +38,7 @@ export default function FreeLayout() {
   // phone never has to add a tab to a bar that is already on screen.
   const hidden = (Object.keys(ONE_APP_SCREENS) as (keyof typeof ONE_APP_SCREENS)[]).filter((k) => !bar.some((t) => t.key === k));
   return (
+    <>
     <NativeTabs key={train ? "pro" : "free"} tintColor={color.bone} iconColor={{ default: color.faint, selected: color.bone }} backgroundColor={color.black}>
       {bar.map((t) => (
         <NativeTabs.Trigger key={t.route} name={t.route} disableAutomaticContentInsets>
@@ -45,5 +50,9 @@ export default function FreeLayout() {
         <NativeTabs.Trigger key={ONE_APP_SCREENS[k].route} name={ONE_APP_SCREENS[k].route} hidden disableAutomaticContentInsets />
       ))}
     </NativeTabs>
+    {/* the zip code, asked once (111): until it is saved, or "Remind me
+        tomorrow", or "Never" */}
+    <ZipPrompt />
+    </>
   );
 }

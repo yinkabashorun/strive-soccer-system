@@ -215,8 +215,10 @@ export async function watchViewFor(me: LiveMember, base: string, now = Date.now(
       } else {
         const others = room.watchers.filter((w) => w.playerId !== me.playerId);
         const faces = await facesFor(db, me.profileId, others.map((w) => ({ profileId: w.profileId, fullName: w.fullName })));
-        const shown = pickFaces(faces, LIVE_FACES_MAX);
-        view.watching = { faces: shown, line: watchingLine(shown, faces.length), count: faces.length };
+        // friends only: nobody sees how many people are watching (Dec 24 2026)
+        const friends = faces.filter((f) => f.friend);
+        const line = watchingLine(friends);
+        view.watching = line ? { faces: pickFaces(friends, LIVE_FACES_MAX), line, count: friends.length } : null;
         const now1 = onCallNow(asked, now);
         view.onCall = now1 ? { ...now1, label: W.onCallNow } : null;
       }
@@ -312,7 +314,7 @@ export async function liveNowTeaseFor(base: string, now = Date.now()): Promise<L
   if (!call || !db || modeOf(call, now) !== "live" || !(await liveInApp(db))) return null;
   const room = await roomOf(db, call.id, now).catch(() => null);
   const photo = cleanOwnPhoto(call.guest_photo_url);
-  return liveNowTease(room?.watchers.length ?? 0, call.guest_name, photo ? `${base.replace(/\/+$/, "")}${photo}` : null);
+  return liveNowTease(call.guest_name, photo ? `${base.replace(/\/+$/, "")}${photo}` : null);
 }
 
 // "Asked on Sunday Live" on a profile: one of their questions was asked on a

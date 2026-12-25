@@ -52,7 +52,6 @@ export const SUNDAY_LIVE_WORDS = {
   processing: "The replay is on its way. It shows here in a few minutes.",
   ended: "That one is done. The next one shows here once it is set.",
   none: "There's no Sunday Live set yet.",
-  firstHere: "You're the first one here.",
   onCallNow: "ON THE CALL NOW",
   questions: "Questions",
   jumpTitle: "Jump to a question",
@@ -157,14 +156,19 @@ function namesLine(names: readonly string[], total: number): string {
   return `${shown.join(", ")} and ${others === 1 ? "1 other" : `${others} others`}`;
 }
 
-// "Diego, Kai and 38 others are watching", "Diego is watching", "Diego and
-// Kai are watching". `faces` in the order they show (friends first); `total`
-// is everyone watching but you.
-export function watchingLine(faces: readonly Pick<LiveFace, "first">[], total: number): string {
-  if (total <= 0) return SUNDAY_LIVE_WORDS.firstHere;
-  const names = faces.map((f) => f.first);
-  const single = total === 1;
-  return `${namesLine(names, total)} ${single ? "is" : "are"} watching`;
+// Only FRIENDS who are watching are ever named or counted (Coach Yinka,
+// Dec 24 2026: "I dont want them to be able to see how many viewers, but i
+// want them to see if a friend is on, or how many friends. but if 0 show
+// nothing"). "Diego is watching", "Diego and Kai are watching", "Diego, Kai
+// and 3 other friends are watching"; no friend watching = "" and the
+// server sends no line at all.
+export function watchingLine(friends: readonly Pick<LiveFace, "first">[]): string {
+  const names = friends.map((f) => f.first).filter(Boolean);
+  if (names.length === 0) return "";
+  if (names.length === 1) return `${names[0]} is watching`;
+  if (names.length === 2) return `${names[0]} and ${names[1]} are watching`;
+  const others = names.length - 2;
+  return `${names[0]}, ${names[1]} and ${others === 1 ? "1 other friend" : `${others} other friends`} are watching`;
 }
 
 // "Diego, Kai and 12 others asked questions", "Diego asked a question".
@@ -176,15 +180,12 @@ export function askersLine(faces: readonly Pick<LiveFace, "first">[], total: num
 }
 
 // The free player's line on the locked Train tab while a call is live:
-// "LIVE NOW · 38 members watching · Coach Gary". The count only, never a name.
+// "LIVE NOW · Coach Gary". No viewer count, ever (Dec 24 2026), and never a
+// name. `watching` stays in the shape for builds that read it, always 0.
 export type LiveNowTease = { line: string; watching: number; still: string | null };
-export function liveNowTease(watching: number, guest: string | null | undefined, still: string | null): LiveNowTease {
-  const n = Math.max(0, Math.floor(watching));
-  const parts: string[] = [SUNDAY_LIVE_WORDS.liveNow];
-  if (n > 0) parts.push(n === 1 ? "1 member watching" : `${n} members watching`);
+export function liveNowTease(guest: string | null | undefined, still: string | null): LiveNowTease {
   const who = (guest ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
-  parts.push(who || "Coach Yinka");
-  return { line: parts.join(" · "), watching: n, still };
+  return { line: [SUNDAY_LIVE_WORDS.liveNow, who || "Coach Yinka"].join(" · "), watching: 0, still };
 }
 
 // ---- The question on the call now ---------------------------------------

@@ -748,6 +748,10 @@ describe("free accounts are invisible to everything a member query reads", () =>
     // key) is one row of the coach-only settings table; read and written by
     // the server only, the key shown to a coach only
     "lib/elite/sunday-live-server.ts",
+    // Suggested for you (111): reads friendships, free accounts and their
+    // numbers (to match scrambled contacts in memory); writes only the
+    // viewer's own zip and the x
+    "lib/elite/suggestions-server.ts",
   ]);
   // (the post route stores nothing itself: it hands a checked photo to
   // savePost in tracker-server.ts)

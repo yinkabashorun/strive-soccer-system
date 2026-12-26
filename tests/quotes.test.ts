@@ -76,6 +76,7 @@ const BRIEF: [string, string][] = [
   ["You miss 100% of the shots you don't take.", "Wayne Gretzky"],
   ["Things turn out best for the people who make the best of the way things turn out.", "John Wooden"],
   ["Be the best version of you.", "Stephen Curry"],
+  ["I can do all things through Christ who strengthens me.", "Philippians 4:13"],
   ["Here's how I'm going to beat you. I'm going to outwork you.", "Pat Summitt"],
   ["Effortless is a myth.", "Roger Federer"],
   ["I don't believe in talent.", "Carli Lloyd"],
@@ -106,7 +107,7 @@ const BRIEF: [string, string][] = [
 
 describe("the quotes on the training card", () => {
   it("are the 26 of the brief, word for word, in its order", () => {
-    expect(QUOTES).toHaveLength(96);
+    expect(QUOTES).toHaveLength(97);
     expect(QUOTES.map((q) => [q.text, q.by])).toEqual(BRIEF);
   });
   it("each has its own id and who said it", () => {

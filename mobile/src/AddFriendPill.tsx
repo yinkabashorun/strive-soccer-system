@@ -4,6 +4,8 @@ import { relationLabel, type Relation } from "@shared/discovery";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { refreshFree, requestFriendById } from "@/api/free";
 import { tick } from "@/feel";
+import { markRequested, useRequested } from "@/requested";
+import { markSuggestionRequested } from "@/api/suggestions";
 import { Label, Press } from "@/ui";
 import { color } from "@/theme";
 
@@ -26,7 +28,8 @@ export function AddFriendPill({
   wide?: boolean;
 }) {
   const [now, setNow] = useState<Relation | null>(null);
-  const r = now ?? relation;
+  const askedBefore = useRequested(id);
+  const r = now ?? (askedBefore && relation === "add" ? "requested" : relation);
   if (r !== "add" && r !== "requested") return null;
   async function add() {
     tick();
@@ -35,6 +38,8 @@ export function AddFriendPill({
       const res = await requestFriendById(id);
       if (res.ok) {
         setNow(res.relation);
+        if (res.relation === "requested") markRequested(id);
+        if (res.relation === "requested" || res.relation === "friends") markSuggestionRequested(id, res.relation);
         void refreshFree();
       } else {
         setNow(null);

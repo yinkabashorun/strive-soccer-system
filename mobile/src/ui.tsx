@@ -326,7 +326,7 @@ export function Icon({ name, size = 22, stroke = color.bone, fill }: { name: Ico
   );
 }
 
-export type IconName = "play" | "check" | "close" | "timer" | "chevron" | "back" | "plus" | "lock" | "download" | "bell" | "bolt" | "search" | "grid" | "addFriend" | "flip" | "comment";
+export type IconName = "play" | "check" | "close" | "timer" | "chevron" | "back" | "plus" | "lock" | "download" | "bell" | "bolt" | "search" | "grid" | "addFriend" | "flip" | "comment" | "contacts" | "link" | "qr" | "hash";
 const ICONS: Record<IconName, string> = {
   // a person with a plus beside them: add a friend
   addFriend: "M15 20a6 6 0 0 0-12 0M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M16 11h6",
@@ -347,6 +347,11 @@ const ICONS: Record<IconName, string> = {
   // props (the film's own icon)
   bolt: "M13 2 4 14h7l-1 8 9-12h-7z",
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
+  // Add friends (Dec 26 2026): your contacts, your link, your QR code, a code
+  contacts: "M7 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7zM4 7h3M4 12h3M4 17h3M13 11.5a2 2 0 1 0 0-.01M10 16.5a3 3 0 0 1 6 0",
+  link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+  qr: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2",
+  hash: "M10 4 8 20M16 4l-2 16M5 9h15M4 15h15",
   // the drill bank: a shelf of drills
   grid: "M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z",
 };

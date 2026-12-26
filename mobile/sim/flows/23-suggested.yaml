@@ -32,4 +32,19 @@ appId: com.strivesoccer.elite
     visible: "People you may know"
     timeout: 15000
 - assertVisible: "From your contacts"
+# Dec 26 2026: "Requested" stays after leaving the row (it said Add again)
+- assertVisible: "Luca: Requested"
+- assertVisible: "Share link"
 - takeScreenshot: t97-suggested-all
+# back to Friends and in again from the add button at the top: still Requested
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Add a friend"
+    timeout: 10000
+- assertVisible: "Luca: Requested"
+- tapOn: "Add a friend"
+- extendedWaitUntil:
+    visible: "Add friends"
+    timeout: 15000
+- assertVisible: "QR code"
+- takeScreenshot: t97b-add-friends

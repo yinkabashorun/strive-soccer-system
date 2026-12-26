@@ -91,6 +91,16 @@ export async function hideSuggestion(id: string): Promise<void> {
   await api(APP_API.freeSuggestions, { method: "POST", body: { hide: id } }).catch(() => undefined);
 }
 
+// An Add the server took: "Requested" stays on that player in the lists
+// already on this phone (the next list from the server leaves them out).
+export function markSuggestionRequested(id: string, relation: "requested" | "friends" = "requested"): void {
+  const mark = (items: AppSuggestion[]) => items.map((x) => (x.id === id ? { ...x, relation } : x));
+  queryClient.setQueryData<{ pages: AppSuggestions[]; pageParams: unknown[] }>(suggestionKeys.list, (d) =>
+    d ? { ...d, pages: d.pages.map((p) => ({ ...p, items: mark(p.items) })) } : d
+  );
+  queryClient.setQueryData<AppSuggestionContacts>(suggestionKeys.contacts, (d) => (d ? { items: mark(d.items) } : d));
+}
+
 // The players this phone has shown in the row (with 5+ friends the row shows
 // in the feed only when someone in it is new).
 export function markSuggestionsSeen(ids: readonly string[]): void {

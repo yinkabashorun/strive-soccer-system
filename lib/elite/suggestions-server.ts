@@ -20,7 +20,7 @@ import type { Viewer } from "./session";
 import { initialsOf, shortName } from "./tracker";
 import { avatarsOf, clubmatesOf, friendIdsOf, fullNamesOf } from "./tracker-server";
 import { discoverableAmong } from "./discovery-read";
-import { blocksOf, publicBoardFor, requestedIdsOf } from "./discovery-server";
+import { blocksOf, publicBoardFor, requestedIdsOf, weekMinutesOf } from "./discovery-server";
 import { FRIEND_REQUESTS_PENDING_MAX } from "./tracker-server";
 import {
   SUGGESTIONS_MAX,
@@ -28,6 +28,8 @@ import {
   cleanHashes,
   cleanZip,
   contactKey,
+  dailyOrder,
+  isNewAccount,
   isNear,
   rankSuggestions,
   sha256Hex,
@@ -259,11 +261,22 @@ type Ingredients = {
   club?: Map<string, string>;
   near?: ReadonlySet<string>;
   top?: Map<string, { place: number; minutes: number }>;
+  // everyone else on the app (the list goes on past the people in common)
+  everyone?: Map<string, string | null>; // id -> joined
+  minutes?: Map<string, number>; // this week's timed training
+  day?: string;
 };
 
 async function rankedFor(admin: Admin, facts: Facts, ing: Ingredients) {
   const ids = [
-    ...new Set([...(ing.contacts ?? []), ...(ing.mutual?.keys() ?? []), ...(ing.club?.keys() ?? []), ...(ing.near ?? []), ...(ing.top?.keys() ?? [])]),
+    ...new Set([
+      ...(ing.contacts ?? []),
+      ...(ing.mutual?.keys() ?? []),
+      ...(ing.club?.keys() ?? []),
+      ...(ing.near ?? []),
+      ...(ing.top?.keys() ?? []),
+      ...(ing.everyone?.keys() ?? []),
+    ]),
   ].filter((id) => id !== facts.viewerId && !facts.friendIds.has(id));
   if (ids.length === 0) return { available: true, ranked: [] as ReturnType<typeof rankSuggestions<SuggestionCandidate & { fullName: string }>> };
   const [{ people, free, disc }, friendNames] = await Promise.all([whoAre(admin, ids), fullNamesOf(admin, facts.friendIdList)]);
@@ -284,7 +297,10 @@ async function rankedFor(admin: Admin, facts: Facts, ing: Ingredients) {
         club: ing.club?.get(id) ?? null,
         near: ing.near?.has(id) ?? false,
         topRank: top ? top.place : null,
-        weekMinutes: top ? top.minutes : 0,
+        weekMinutes: top ? top.minutes : ing.minutes?.get(id) ?? 0,
+        fresh: isNewAccount(ing.everyone?.get(id), Date.now()),
+        anyone: ing.everyone?.has(id) ?? false,
+        order: ing.day ? dailyOrder(id, ing.day) : 0,
       },
     ];
   });
@@ -310,6 +326,21 @@ async function cardsFor(admin: Admin, ranked: { id: string; fullName: string; li
   });
 }
 
+// ---- Everyone on the app (cached a few minutes) ----------------------------
+
+let everyoneCache: { at: number; joined: Map<string, string | null> } | null = null;
+const EVERYONE_CACHE_MS = 5 * 60_000;
+
+async function everyoneOnApp(admin: Admin): Promise<Map<string, string | null>> {
+  if (everyoneCache && Date.now() - everyoneCache.at < EVERYONE_CACHE_MS) return everyoneCache.joined;
+  const rows = await everyRow<{ profile_id: string; created_at: string | null }>((from, to) =>
+    admin.from("elite_trackers").select("profile_id, created_at").order("profile_id").range(from, to)
+  );
+  const joined = new Map(rows.map((r) => [r.profile_id, r.created_at] as const));
+  everyoneCache = { at: Date.now(), joined };
+  return joined;
+}
+
 // ---- People you may know --------------------------------------------------
 
 export async function suggestionsFor(viewer: Viewer, today: string, rawOffset: unknown, hiddenOnPhone: readonly string[] = []): Promise<AppSuggestions> {
@@ -318,15 +349,17 @@ export async function suggestionsFor(viewer: Viewer, today: string, rawOffset: u
   const me = viewer.profile.id;
   const offset = Math.max(0, Math.min(SUGGESTIONS_MAX, Number.parseInt(String(rawOffset ?? "0"), 10) || 0));
   const facts = await factsFor(admin, me, hiddenOnPhone);
-  const [mutual, mates, zip, board] = await Promise.all([
+  const [mutual, mates, zip, board, everyone, minutes] = await Promise.all([
     friendsOfFriends(admin, me, facts.friendIdList),
     clubmatesOf(admin, me),
     readZipRow(admin, me),
     publicBoardFor(viewer, today),
+    everyoneOnApp(admin).catch(() => new Map<string, string | null>()),
+    weekMinutesOf(today).catch(() => new Map<string, number>()),
   ]);
   const near = await nearIds(admin, me, zip.row?.zip ?? null);
   const top = new Map(board.board.filter((r) => r.id !== me).map((r) => [r.id, { place: r.place, minutes: r.minutes }] as const));
-  const { available, ranked } = await rankedFor(admin, facts, { mutual, club: mates.clubOf, near, top });
+  const { available, ranked } = await rankedFor(admin, facts, { mutual, club: mates.clubOf, near, top, everyone, minutes, day: today });
   if (!available) return { available: false, items: [], next: null };
   const page = ranked.slice(offset, offset + SUGGESTIONS_PAGE);
   const next = offset + SUGGESTIONS_PAGE < ranked.length ? offset + SUGGESTIONS_PAGE : null;

@@ -11,6 +11,12 @@
 //   4. near you, by zip code (within NEAR_MILES; never the zip, town or
 //      distance)
 //   5. top players this week
+//   6. players training this week ("Trained 2h 10m this week")
+//   7. new on the app (joined in the last NEW_DAYS days)
+//   8. everyone else on the app, in an order that changes each day
+// (Coach Yinka, Dec 26 2026: "the suggested list needs to be like infinite
+// and easy to refresh": 6 to 8 keep the list going past the people the
+// viewer has something in common with.)
 // Never: yourself, a friend, anyone with a friend request waiting either
 // way, anyone across a block, anyone who switched off "Show me in search"
 // (101), anyone you hid with the x, staff. No age rule (his word).
@@ -25,7 +31,11 @@ export const SUGGESTION_ROW_MAX = 15;
 // "See all" loads this many a page.
 export const SUGGESTIONS_PAGE = 20;
 // The server ranks at most this many in all for one viewer.
-export const SUGGESTIONS_MAX = 200;
+export const SUGGESTIONS_MAX = 1000;
+// "New on Strive Soccer": joined within this many days.
+export const NEW_DAYS = 14;
+// "Add all" adds this many at most in one tap.
+export const ADD_ALL_MAX = 50;
 // "Near you": the two zip codes' centres within this many miles.
 export const NEAR_MILES = 25;
 // Fewer friends than this: the row always sits under Start training.
@@ -54,6 +64,44 @@ export const HIDE_SUGGESTION = "Hide";
 export const REASON_CONTACT = "In your contacts";
 export const REASON_NEAR = "Near you";
 export const REASON_TOP = "Top player this week";
+export const REASON_NEW = "New on Strive Soccer";
+export const REASON_MORE = "Trains on Strive Soccer";
+// The screen behind the add button at the top of Friends, and See all.
+export const ADD_FRIENDS_TITLE = "Add friends";
+export const TILE_CONTACTS = "Contacts";
+export const TILE_LINK = "Share link";
+export const TILE_QR = "QR code";
+export const TILE_CODE = "Have a code?";
+export const SUGGESTIONS_END = "That's everyone for now. Pull down to see who's new.";
+export const REQUESTED_NOTE = "Requested";
+// "Add all 6" on From your contacts.
+export function addAllLabel(n: number): string {
+  return n === 1 ? "Add" : `Add all ${n}`;
+}
+// "Trained 2h 10m this week"
+export function activeReason(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = Math.round(minutes % 60);
+  const t = h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
+  return `Trained ${t} this week`;
+}
+// Is this account new on the app (joined within NEW_DAYS)?
+export function isNewAccount(joinedIso: string | null | undefined, nowMs: number): boolean {
+  if (!joinedIso) return false;
+  const t = Date.parse(joinedIso);
+  return Number.isFinite(t) && nowMs - t >= 0 && nowMs - t <= NEW_DAYS * 24 * 60 * 60 * 1000;
+}
+// The order of "everyone else": the same all day (so pages never repeat or
+// skip anyone), different tomorrow.
+export function dailyOrder(id: string, day: string): number {
+  let h = 2166136261;
+  const s = `${day}:${id}`;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
 
 // The reason under a friend of friends, named by a mutual friend.
 export function mutualReason(first: string, more: number): string {
@@ -271,8 +319,8 @@ export function cleanHashes(raw: unknown): string[] {
 
 // ---- Who is suggested, and in what order ---------------------------------
 
-export type SuggestionReason = "contact" | "mutual" | "club" | "near" | "top";
-const REASON_ORDER: SuggestionReason[] = ["contact", "mutual", "club", "near", "top"];
+export type SuggestionReason = "contact" | "mutual" | "club" | "near" | "top" | "active" | "new" | "more";
+const REASON_ORDER: SuggestionReason[] = ["contact", "mutual", "club", "near", "top", "active", "new", "more"];
 
 // One player the server read, before the rules decide.
 export type SuggestionCandidate = {
@@ -286,6 +334,9 @@ export type SuggestionCandidate = {
   near: boolean;
   topRank: number | null; // place on this week's public board, 1 is top
   weekMinutes: number;
+  fresh?: boolean; // joined within NEW_DAYS
+  anyone?: boolean; // on the app at all: "everyone else"
+  order?: number; // dailyOrder, for "everyone else"
 };
 
 export type SuggestionFacts = {
@@ -310,6 +361,9 @@ export function bestReason(c: SuggestionCandidate): SuggestionReason | null {
     if (r === "club" && c.club) return r;
     if (r === "near" && c.near) return r;
     if (r === "top" && c.topRank !== null) return r;
+    if (r === "active" && c.weekMinutes > 0) return r;
+    if (r === "new" && c.fresh) return r;
+    if (r === "more" && c.anyone) return r;
   }
   return null;
 }
@@ -319,6 +373,9 @@ export function reasonLine(c: SuggestionCandidate, r: SuggestionReason): string 
   if (r === "mutual") return mutualReason(c.mutual[0], c.mutual.length - 1);
   if (r === "club") return c.club ?? REASON_TOP;
   if (r === "near") return REASON_NEAR;
+  if (r === "active") return activeReason(c.weekMinutes);
+  if (r === "new") return REASON_NEW;
+  if (r === "more") return REASON_MORE;
   return REASON_TOP;
 }
 
@@ -346,6 +403,7 @@ export function rankSuggestions<T extends SuggestionCandidate>(candidates: reado
         b.mutual.length - a.mutual.length ||
         (a.topRank ?? 1e9) - (b.topRank ?? 1e9) ||
         b.weekMinutes - a.weekMinutes ||
+        (a.order ?? 0) - (b.order ?? 0) ||
         a.id.localeCompare(b.id)
     )
     .slice(0, max);

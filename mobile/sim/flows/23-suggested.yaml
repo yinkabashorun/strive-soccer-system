@@ -32,6 +32,13 @@ appId: com.strivesoccer.elite
     timeout: 2000
 - assertNotVisible: "Hide Theo"
 - takeScreenshot: t96-suggested-after
+# centring Luca's Add scrolled "See all" up under the clock: back to the top
+- swipe:
+    start: "50%,30%"
+    end: "50%,85%"
+- extendedWaitUntil:
+    visible: "See all"
+    timeout: 10000
 - tapOn: "See all"
 - extendedWaitUntil:
     visible: "People you may know"

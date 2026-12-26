@@ -99,11 +99,16 @@ appId: com.strivesoccer.elite
     timeout: 10000
 
 # My code: the QR code, whose it is, and the code in letters.
+# the feed's cards are tall: the row can stop under the floating tab bar, so
+# it is brought to the middle before the tap
 - scrollUntilVisible:
     element: "Show my QR code"
     direction: DOWN
     timeout: 90000
     speed: 60
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
 - tapOn: "Show my QR code"
 - extendedWaitUntil:
     visible: "Your QR code. A teammate scans it to send you a friend request."

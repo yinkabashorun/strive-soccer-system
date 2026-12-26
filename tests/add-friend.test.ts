@@ -421,8 +421,11 @@ describe("in the app", () => {
     // or QR code only. The add-friend button at the top (Nov 30 2026) offers
     // exactly those two.
     expect(friends).not.toMatch(/friend\/add/);
-    // and, from Dec 3 2026, your contacts (read on the phone, the text sent by you)
-    expect(friends).toContain("options: [CONTACTS_ROW, ADD_FRIEND_LINK, ADD_MY_CODE, \"Cancel\"]");
+    // from Dec 26 2026 the button opens the Add friends screen: contacts,
+    // the link, the QR code and a code are its four tiles
+    expect(friends).toContain('const addFriendSheet = () => router.push("/friend/suggested");');
+    const hub = code("mobile/app/friend/suggested.tsx");
+    for (const t of ["TILE_CONTACTS", "TILE_LINK", "TILE_QR", "TILE_CODE"]) expect(hub).toContain(`label={${t}}`);
     // under the squad card and the invite, never above the feed; with no
     // friends yet it is the quiet second button in the one card (Nov 30 2026)
     expect(friends.indexOf("<Press onPress={showCode}")).toBeGreaterThan(friends.indexOf("<SquadCard"));

@@ -19,7 +19,8 @@
 // own photo of the session, full bleed, with a dark fall top and bottom so
 // the words read:
 //   top     STRIVE ELITE, then the day and the player's short name
-//   quote   only when the player picked one, with who said it
+//   quote   only when the player picked one (Dec 26 2026: the words only,
+//           no name under them; who said it stays on the list in quotes.ts)
 //   bottom  "Trained today" (or "Gym today"), the session's time big, and
 //           what they worked on: the post's one line, which they can write
 //           or change on the card screen (the card's words only; the post
@@ -115,15 +116,12 @@ export function shadeAt(stops: [number, number][], at: number): number {
   return stops[stops.length - 1][1];
 }
 
-// How big the quote is set, in the picture's pixels: a short quote big, a
-// long one smaller, so the longest (160 letters) still sits above the time.
-export function quoteSize(text: string): number {
-  const n = text.length;
-  if (n <= 36) return 66;
-  if (n <= 64) return 58;
-  if (n <= 100) return 50;
-  return 44;
-}
+
+// The quote's place, size, font and colour, and the quote on a post, live
+// in ./card-look (no import of ./tracker, so the feed's reader can use them).
+export * from "./card-look";
+import { quoteStyleKey, quoted, type QuoteStyle } from "./card-look";
+
 
 // ---- what is on it -------------------------------------------------------
 
@@ -176,7 +174,7 @@ export function cardSaid(f: CardFace): string {
   return [
     "Strive Soccer",
     f.dateLine,
-    f.quote ? `${f.quote.text} ${f.quote.by}` : null,
+    f.quote ? quoted(f.quote.text) : null,
     `${f.eyebrow}, ${f.time}`,
     f.note,
     f.link,
@@ -232,8 +230,9 @@ export function instagramWay(metaAppId: string | null | undefined): "story" | "s
 // Sharing it again, or Save to Photos after a share, does not put a second
 // copy in Photos; a new quote or a changed line is a new card and is saved
 // once more.
-export function cardKey(photoKey: string, quoteId: string | null, line: string | null = null): string {
-  return `${photoKey}|${quoteId ?? "none"}|${cardLine(line) ?? ""}`;
+export function cardKey(photoKey: string, quoteId: string | null, line: string | null = null, style: QuoteStyle | null = null): string {
+  const look = quoteId && style ? `|${quoteStyleKey(style)}` : "";
+  return `${photoKey}|${quoteId ?? "none"}|${cardLine(line) ?? ""}${look}`;
 }
 
 export const SAVED_KEEP = 40;
@@ -257,6 +256,7 @@ export const CARD_WORDS = {
   quoteChange: "Change the quote",
   quoteSheet: "Pick a quote",
   quoteNone: "No quote",
+  quoteShuffle: "Shuffle",
   shareFeed: "Share to feed",
   shareFeedInstagram: "Share to feed and Instagram",
   save: "Save to Photos",

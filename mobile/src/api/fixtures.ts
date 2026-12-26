@@ -958,13 +958,17 @@ function fixtureFeed(): AppFreeFeed {
     // timed by the clock: the start photo sits in the corner of the finish photo
     timed: true,
     startPhotoUrl: m("/drills/posters/two-touch-ball-mastery-v1.jpg"),
+    // the card it was made with (115): a friend's short name, and the first
+    // friend's card carries a quote set in Classic gold at the bottom left
+    cardName: f.name,
+    ...(f.id === FRIENDS[0].id ? { corner: "bl" as const, quoteId: "mcgregor-see", quoteStyle: { x: 24, y: 150, size: 1.2, font: "classic" as const, color: "gold" as const } } : {}),
   });
   // the player's own post: in both feeds (it is for friends and clubs), its
   // time counted for his first club this week (tracker.ts clubTimeLine)
   const mine: AppOpenCard = {
     state: "open", id: "p-me", ownerId: "me", mine: true, name: "You", first: "You", initials: "MB", kind: "training", minutes: POST_MINUTES,
     caption: "Weak foot only.", day: "2026-11-24", photoUrl: m("/drills/posters/weak-foot-tap-pull-push.jpg"), ago: "Just now", props: 0, propped: false, together: null, comments: commentCount("p-me"), starred: false, photo: ME_PHOTO,
-    timed: true, startPhotoUrl: m("/drills/posters/weak-foot-outside-pull-inside-pull.jpg"), audience: "all",
+    timed: true, startPhotoUrl: m("/drills/posters/weak-foot-outside-pull-inside-pull.jpg"), audience: "all", cardName: "Marcus B.",
     ...(l.alone ? {} : { clubLine: `+${POST_MINUTES}m for ${FIRST_CLUB} this week` }),
   };
   const today: AppFeedCard[] = l.posted

@@ -50,7 +50,14 @@ appId: com.strivesoccer.elite
     visible: "Pick a quote"
     timeout: 10000
 - takeScreenshot: t91-card-quotes
-- tapOn: "Pressure is a privilege. Billie Jean King"
+# Shuffle deals three new ones (Dec 26 2026); the example build deals in the
+# list's order, so the second three start with "Some people want it to happen"
+- tapOn: "Shuffle"
+- extendedWaitUntil:
+    visible: ".*others make it happen."
+    timeout: 5000
+- takeScreenshot: t91b-card-quotes-shuffled
+- tapOn: ".*others make it happen."
 - waitForAnimationToEnd:
     timeout: 4000
 - assertVisible: "Change the quote"

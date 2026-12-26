@@ -208,12 +208,12 @@ appId: com.strivesoccer.elite
 - tapOn: "5 min more"
 - assertVisible: ".*Trained today, 4[5-9]m.*"
 - takeScreenshot: t36-clock-ready
-# a quote, one tap from the list, lands on the card
+# a quote, one tap from the three dealt, lands on the card
 - tapOn: "Add a quote"
 - extendedWaitUntil:
     visible: "Pick a quote"
     timeout: 10000
-- tapOn: "Effortless is a myth. Roger Federer"
+- tapOn: "Doubt is only removed by action."
 - waitForAnimationToEnd:
     timeout: 4000
 - assertVisible: "Change the quote"

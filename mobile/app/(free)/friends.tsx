@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from "rea
 import { ScrollView, Share, StyleSheet, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { fmtDuration } from "@shared/time-trained";
-import { ADD_FRIEND_LINK, ADD_FRIEND_TITLE, ADD_MY_CODE } from "@shared/friend-add";
+import { ADD_FRIEND_TITLE, ADD_MY_CODE } from "@shared/friend-add";
 import { CONTACTS_ROW } from "@shared/contact-invite";
 import { FRIENDS_EMPTY_LINE, FRIENDS_EMPTY_TITLE, perDayMinutes, raceShare } from "@shared/tracker";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
@@ -15,7 +15,6 @@ import { TodayHero } from "@/TodayHero";
 import { ClockRow, OPEN_CLOCK, useClockButton } from "@/ClockRow";
 import { PAGE_TOP, Screen } from "@/Screen";
 import { Body, Button, Card, Eyebrow, Hairline, Head, Icon, Label, Press, Ring, Skeleton } from "@/ui";
-import { sheet } from "@/sheet";
 import { color } from "@/theme";
 import { CODE_ROW } from "@shared/free-door";
 import { SquadCard } from "@/SquadCard";
@@ -24,6 +23,7 @@ import { StandingLine } from "@/StandingLine";
 import { takePosted } from "@/just-posted";
 import { FeedTabs, SearchBar } from "@/FeedTabs";
 import { useFeedTab } from "@/feed-tab";
+import { useGrowing } from "@/use-growing";
 import { claimFirstPostInvite } from "@/first-post-invite";
 import { useRiseOrder } from "@/seen-posts";
 import { sfx } from "@/feel";
@@ -158,10 +158,10 @@ export default function Friends() {
   // feeds, the way Instagram puts it in its header. New people only come in
   // by the link or the QR code, so those are the two choices.
   const enterCode = () => router.push("/friend/enter-code");
-  const addFriendSheet = () =>
-    sheet({ title: ADD_FRIEND_TITLE, options: [CONTACTS_ROW, ADD_FRIEND_LINK, ADD_MY_CODE, "Cancel"], cancelButtonIndex: 3 }, (i) =>
-      i === 0 ? showContacts() : i === 1 ? invite() : i === 2 ? showCode() : undefined
-    );
+  // ADD FRIENDS (Dec 26 2026, his "not instagram level"): a whole screen,
+  // not a menu: search, Contacts, Share link, QR code, Have a code?, and the
+  // suggestions that never run dry (app/friend/suggested.tsx).
+  const addFriendSheet = () => router.push("/friend/suggested");
   const invite = () => f && void Share.share(inviteShare(f)).catch(() => undefined);
   // the feed on screen: Friends, or Clubs (a server from before Clubs sends none)
   const clubsFeed = tab === "clubs" && f?.clubCards !== undefined;
@@ -169,6 +169,8 @@ export default function Friends() {
   // opening the app to the feed: posts this phone hasn't shown yet rise in
   // one after the other (src/seen-posts.ts); a locked post never counts
   const rise = useRiseOrder(shown.filter((c) => c.state === "open").map((c) => c.id));
+  // a long feed draws a few cards first (src/use-growing.ts)
+  const drawnUpTo = useGrowing(shown.length);
 
   if (!f) {
     return (
@@ -193,7 +195,7 @@ export default function Friends() {
 
   const cards = shown.filter((c) => !gone.has(c.id));
   const requests = clubsFeed ? [] : f.requests.filter((r) => !gone.has(`r:${r.id}`));
-  const feedCards = cards;
+  const feedCards = cards.slice(0, drawnUpTo);
   const me = f.faces.find((x) => x.you);
   const inClub = (f.clubCount ?? 0) > 0;
   // NO FRIENDS YET: one card, "Bring your teammates in", with the link and

@@ -16,6 +16,8 @@
 //
 // With no database configured (a local build), the example data in
 // tracker-demo.ts stands in so the screens can be seen.
+import { everyRow } from "./supabase/every-row";
+import { NO_LOOK, quoteLookColumns, type QuoteLook } from "./card-look";
 import { createServiceClient, isSupabaseConfigured } from "./supabase/server";
 import { avatarUrlsOf, clearProfilePhoto, usernamesOf } from "./account-profile-server";
 import type { Viewer } from "./session";
@@ -368,13 +370,14 @@ export async function emailHasFreeAccount(email: string): Promise<boolean> {
 
 // The ids of this player's own friends: every pair they are one side of.
 export async function friendIdsOf(admin: Admin, profileId: string): Promise<string[]> {
+  // every page: a player past 1,000 friends kept the rest invisible
   const [left, right] = await Promise.all([
-    admin.from("elite_tracker_friends").select("b").eq("a", profileId),
-    admin.from("elite_tracker_friends").select("a").eq("b", profileId),
+    everyRow<{ b: string }>((from, to) => admin.from("elite_tracker_friends").select("b").eq("a", profileId).order("b").range(from, to)),
+    everyRow<{ a: string }>((from, to) => admin.from("elite_tracker_friends").select("a").eq("b", profileId).order("a").range(from, to)),
   ]);
   const ids = new Set<string>();
-  for (const r of (left.data as { b: string }[] | null) ?? []) ids.add(r.b);
-  for (const r of (right.data as { a: string }[] | null) ?? []) ids.add(r.a);
+  for (const r of left) ids.add(r.b);
+  for (const r of right) ids.add(r.a);
   ids.delete(profileId);
   return [...ids];
 }
@@ -799,7 +802,7 @@ export async function blocksWith(admin: Admin, profileId: string, ids: string[])
 
 // audience (096): who the post is for; the app is deployed only once 096
 // is applied, so the column is always there to read
-const POST_COLUMNS = "id, profile_id, trained_on, minutes, kind, created_at, photo_path, caption, removed_at, proof, start_photo_path, audience";
+export const POST_COLUMNS = "id, profile_id, trained_on, minutes, kind, created_at, photo_path, caption, removed_at, proof, start_photo_path, audience, inset_corner, lead, quote_id, quote_style";
 
 // First name and last initial for a list of accounts.
 export async function namesOf(admin: Admin, ids: string[]): Promise<Map<string, string>> {
@@ -1302,6 +1305,7 @@ export async function attachSessionPhoto(input: {
   caption: string | null;
   audience?: Audience;
   photo: Uint8Array;
+  look?: QuoteLook; // the quote on its card (115)
 }): Promise<"ok" | "missing" | "posted" | "error"> {
   const admin = createServiceClient();
   const path = postPath(input.profileId, input.logId);
@@ -1319,7 +1323,7 @@ export async function attachSessionPhoto(input: {
   if (up.error) return "error";
   const { data: changed, error } = await admin
     .from("elite_training_logs")
-    .update({ photo_path: path, caption: input.caption, audience: input.audience ?? DEFAULT_AUDIENCE })
+    .update({ photo_path: path, caption: input.caption, audience: input.audience ?? DEFAULT_AUDIENCE, ...quoteLookColumns(input.look ?? NO_LOOK) })
     .eq("id", input.logId)
     .eq("profile_id", input.profileId)
     .is("photo_path", null)

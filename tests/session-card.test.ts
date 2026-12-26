@@ -110,8 +110,8 @@ describe("what is on the card", () => {
     expect(card).toContain("maxLength={CAPTION_MAX}");
     expect(card).toContain("note: line, quoteId });");
     // the line is part of which version of the card this is
-    expect(card).toContain("shareCard({ view: cardRef, photoKey: startBig ? `${src.key}:start` : src.key, quoteId, line, instagram: which === \"instagram\" })");
-    expect(code("mobile/src/card-share.ts")).toContain("const key = cardKey(o.photoKey, o.quoteId, o.line);");
+    expect(card).toContain("shareCard({ view: cardRef, photoKey: startBig ? `${src.key}:start` : src.key, quoteId, line, style: quoteStyle, corner, instagram: which === \"instagram\" })");
+    expect(code("mobile/src/card-share.ts")).toContain("const key = cardKey(o.photoKey, o.quoteId, o.line, o.style ?? null)");
     // the shared typing page, with the room for the clock left outside what scrolls
     expect(card).toMatch(/<FormScreen safeTop\b/);
     // nothing is sent anywhere from the card screen but the picture itself
@@ -229,8 +229,8 @@ describe("the buttons", () => {
     // THE CLOCK'S POST: the post goes up, and only then is the card's picture
     // made, from the card on this screen, with the minutes the server counted
     const clock = post.slice(post.indexOf("async function post(button: ShareButton)"), post.indexOf("async function addTyped()"));
-    const sent = clock.indexOf("await sendClock(kind, caption, less, audience)");
-    const shared = clock.indexOf("await shareCard({ view: cardRef, photoKey: `clock:${snap.startedMs}`, quoteId, line: caption, instagram: toInstagram(button) })");
+    const sent = clock.indexOf("await sendClock(kind, caption, less, audience, { corner, lead: startBig && startPhoto ? \"start\" : \"finish\", quoteId, quoteStyle })");
+    const shared = clock.indexOf("await shareCard({ view: cardRef, photoKey: `clock:${snap.startedMs}`, quoteId, line: caption, style: quoteStyle, corner, instagram: toInstagram(button) })");
     expect(sent).toBeGreaterThan(-1);
     expect(shared).toBeGreaterThan(sent);
     expect(clock).toContain("setHeld({ ...snap, minutes: res.minutes });");
@@ -242,8 +242,8 @@ describe("the buttons", () => {
     expect(clock).toContain("if (snap && res.minutes > 0 && (drawn.current || FIXTURES)) {");
     // A FINISHED SESSION'S PHOTO: the same order, with the session's own minutes read back from the feed
     const session = post.slice(post.indexOf("async function send(button: ShareButton)"));
-    const up = session.indexOf("await postTraining({ photo, session, caption, audience })");
-    const made = session.indexOf("await shareCard({ view: cardRef, photoKey: `post:${post.id}`, quoteId, line: caption, instagram: toInstagram(button) })");
+    const up = session.indexOf("await postTraining({ photo, session, caption, audience, quoteId, quoteStyle })");
+    const made = session.indexOf("await shareCard({ view: cardRef, photoKey: `post:${post.id}`, quoteId, line: caption, style: quoteStyle, instagram: toInstagram(button) })");
     expect(up).toBeGreaterThan(-1);
     expect(made).toBeGreaterThan(up);
     expect(session).toContain("const post = sessionPostFrom(await fetchFeedNow().catch(() => undefined), id);");
@@ -258,13 +258,13 @@ describe("the buttons", () => {
     // before the tap it is the phone's own count; once the post is up, the server's
     expect(ready).toContain("minutes: held?.minutes ?? counted,");
     expect(ready).toContain("note: caption,");
-    expect(ready).toContain("<QuoteRow quoteId={quoteId} onPick={setQuoteId} />");
+    expect(ready).toContain("<QuoteRow quoteId={quoteId} onPick={setQuoteId} look={quoteStyle} onLook={setQuoteStyle} />");
     expect(ready).toContain("<Note value={caption} onChange={setCaption} />");
     // WHAT GOES ON THE CARD SITS RIGHT UNDER IT, in one card, before anything
     // else on the page: the simulator's first picture of this screen had "Add
     // a quote" below the two buttons, out of sight (run #60, Nov 28 2026)
     // and who sees it, the last row of the same card (Nov 30 2026), for a player in a club
-    expect(ready).toMatch(/<Card style=\{\{ marginTop: 16, padding: 0 \}\}>\s*<Note value=\{caption\} onChange=\{setCaption\} \/>\s*<Hairline \/>\s*<QuoteRow quoteId=\{quoteId\} onPick=\{setQuoteId\} \/>\s*<\/Card>/);
+    expect(ready).toMatch(/<Card style=\{\{ marginTop: 16, padding: 0 \}\}>\s*<Note value=\{caption\} onChange=\{setCaption\} \/>\s*<Hairline \/>\s*<QuoteRow quoteId=\{quoteId\} onPick=\{setQuoteId\} look=\{quoteStyle\} onLook=\{setQuoteStyle\} \/>\s*<\/Card>/);
     const at = (x: string) => ready.indexOf(x);
     expect(at("<ScaledCard")).toBeGreaterThan(-1);
     expect(at("<ScaledCard")).toBeLessThan(at("<Note value="));
@@ -272,7 +272,7 @@ describe("the buttons", () => {
       expect(at(later), later).toBeGreaterThan(at("<QuoteRow quoteId="));
     }
     // a finished session's photo is laid out the same way
-    const sessionScreen = post.slice(post.lastIndexOf("{made ? ("));
+    const sessionScreen = post.slice(post.lastIndexOf("{made || minutes > 0 ? ("));
     expect(sessionScreen).toMatch(/<Card style=\{\{ marginTop: 16, padding: 0 \}\}>\s*<Note value=\{caption\} onChange=\{setCaption\} \/>\s*<Hairline \/>\s*<QuoteRow/);
     expect(sessionScreen.indexOf("<QuoteRow")).toBeLessThan(sessionScreen.indexOf("<Rules pick />"));
     // the note is just the box; who sees a post is said last, once per screen
@@ -280,7 +280,11 @@ describe("the buttons", () => {
     expect(post.match(/<Rules pick \/>/g)?.length).toBe(2);
     // the quote list is one piece, shared with the card screen
     expect(card).toContain("<QuoteRow");
-    expect(code("mobile/src/QuoteRow.tsx")).toContain("[null, ...QUOTES].map(");
+    expect(code("mobile/src/QuoteRow.tsx")).toContain("rows.map(");
+    expect(code("mobile/src/QuoteRow.tsx")).toContain("dealQuotes(");
+    // Dec 26 2026 ("remove the author from each quote"): the words only, on
+    // the card, in the list and read aloud; who said it stays in quotes.ts
+    for (const f of ["mobile/src/QuoteRow.tsx", "mobile/src/SessionCard.tsx"]) expect(code(f)).not.toMatch(/\.by\b/);
   });
   // His screenshot of the three lines under the card, Nov 28 2026: "this is
   // unclear". The time is on the card; the one line left says what it does.
@@ -466,7 +470,8 @@ describe("both photos on the training card, swapped with a tap", () => {
   it("the card draws the other photo small in the corner and a tap on it swaps", () => {
     const card = read("mobile/src/SessionCard.tsx");
     expect(card).toMatch(/inset\?: string \| null/);
-    expect(card).toMatch(/onPress=\{onSwap\}/);
+    expect(card).toMatch(/onDeactivate: \(e\) => !e\.canceled && onSwap\?\.\(\)/);
+    expect(card).toContain("onAccessibilityTap={onSwap}");
     expect(card).toMatch(/Swap the two photos on your card/);
   });
   it("the post screen and a card made later both pass the start photo and swap it", () => {
@@ -477,5 +482,97 @@ describe("both photos on the training card, swapped with a tap", () => {
       expect(src).toMatch(/key=\{startBig \? "start-big" : "finish-big"\}/);
     }
     expect(read("mobile/src/card-source.ts")).toMatch(/startPhoto: card\.startPhotoUrl/);
+  });
+});
+
+// THE QUOTE AS THE PLAYER SETS IT (Dec 26 2026: "move the quote as theyd
+// like and make it smaller or bigger ... adjust the font as theyd like")
+import { QUOTE_FONTS, QUOTE_SIZE_MAX, QUOTE_SIZE_MIN, cardKey as keyOf, defaultQuoteStyle, placeQuote, quoteFont } from "@/lib/elite/session-card";
+describe("the quote's place, size, font and colour", () => {
+  it("starts where the quote always sat, in the house font, white", () => {
+    expect(defaultQuoteStyle()).toEqual({ x: 24, y: 110, size: 1, font: "bold", color: "white" });
+    expect(defaultQuoteStyle(true).y).toBe(180);
+  });
+  it("can never be dragged off the card or pinched to nothing", () => {
+    const far = placeQuote({ ...defaultQuoteStyle(), x: 5000, y: -5000, size: 99 });
+    expect(far.size).toBe(QUOTE_SIZE_MAX);
+    expect(far.x).toBeLessThan(360);
+    expect(far.y).toBeGreaterThanOrEqual(-120 * QUOTE_SIZE_MAX * 0.8);
+    expect(placeQuote({ ...defaultQuoteStyle(), size: 0 }).size).toBe(QUOTE_SIZE_MIN);
+    expect(placeQuote({ ...defaultQuoteStyle(), size: Number.NaN }).size).toBe(1);
+  });
+  it("an unknown font or colour falls back, never breaks the card", () => {
+    expect(quoteFont("nope").id).toBe("bold");
+    expect(placeQuote({ ...defaultQuoteStyle(), font: "nope" as never, color: "pink" as never })).toMatchObject({ font: "bold", color: "white" });
+  });
+  it("every font is loaded by the app, with its licence beside it", () => {
+    const layout = code("mobile/app/_layout.tsx");
+    for (const f of QUOTE_FONTS) expect(layout, f.family).toContain(`"${f.family}": require("../assets/fonts/${f.family}.ttf")`);
+  });
+  it("a moved or restyled quote is a new card, saved once more", () => {
+    const a = keyOf("post:1", "jordan-happen", null, defaultQuoteStyle());
+    const b = keyOf("post:1", "jordan-happen", null, { ...defaultQuoteStyle(), y: 300 });
+    expect(a).not.toBe(b);
+    expect(keyOf("post:1", null, null, defaultQuoteStyle())).toBe(keyOf("post:1", null, null));
+  });
+  it("the card draws the quote where it was put, with drag and pinch, and the outlined wordmark", () => {
+    const card = code("mobile/src/SessionCard.tsx");
+    expect(card).toContain("usePanGesture(");
+    expect(card).toContain("usePinchGesture(");
+    expect(card).toMatch(/fill=\{color\.gold\} stroke=\{color\.gold\} strokeWidth=\{px\(4\)\}[\s\S]{0,200}fill=\{color\.bone\}/);
+    for (const f of ["mobile/app/post.tsx", "mobile/app/card.tsx"]) expect(code(f)).toContain("style: quoteStyle");
+  });
+});
+
+// THE SMALL PHOTO'S CORNER (Dec 26 2026: "control where the small photo is
+// ... everything must also look the same / intergrate to the actual feed")
+import { cleanCorner, cleanLead, nearestCorner } from "@/lib/elite/photo-corner";
+describe("the small photo's corner, on the card and on the feed", () => {
+  it("lands in the corner nearest where it was let go", () => {
+    expect(nearestCorner(30, 30, 360, 640)).toBe("tl");
+    expect(nearestCorner(300, 30, 360, 640)).toBe("tr");
+    expect(nearestCorner(30, 600, 360, 640)).toBe("bl");
+    expect(nearestCorner(300, 600, 360, 640)).toBe("br");
+  });
+  it("an older build, or anything odd, reads as before: top right, the finish photo big", () => {
+    expect(cleanCorner(undefined)).toBe("tr");
+    expect(cleanCorner("middle")).toBe("tr");
+    expect(cleanLead(null)).toBe("finish");
+    expect(cleanLead("start")).toBe("start");
+  });
+  it("the post carries the corner and the big photo up, and the feed draws them", () => {
+    expect(code("mobile/src/clock-core.ts")).toContain("corner: p.corner ?? DEFAULT_CORNER");
+    expect(code("app/api/app/free/clock/finish/route.ts")).toContain('corner: cleanCorner(form.get("corner"))');
+    expect(code("lib/elite/tracker-server.ts")).toContain("start_photo_path, audience, inset_corner, lead");
+    const feed = code("mobile/src/FeedCards.tsx");
+    expect(feed).toContain('useState(card.lead === "start")');
+    expect(feed).toContain("insetCorner={card.corner}");
+    expect(code("mobile/src/SessionCard.tsx")).toContain("nearestCorner(");
+  });
+});
+
+// THE FEED IS THE CARD (Dec 26 2026: "make sure now all the posts on the feed
+// are the same cards as the ones that will be saved to your phone") and the
+// quote between quotation marks ("add quotations to the begining and end")
+import { cleanQuoteLook, quoteLookColumns, quoted } from "@/lib/elite/card-look";
+describe("the quote on the post, and the feed drawn as the card", () => {
+  it("a quote is shown between quotation marks", () => {
+    expect(quoted("Doubt is only removed by action.")).toBe("\u201cDoubt is only removed by action.\u201d");
+    expect(code("mobile/src/SessionCard.tsx")).toContain("{quoted(text)}");
+  });
+  it("only a quote on the list is stored, with a look that stays on the card", () => {
+    expect(cleanQuoteLook("nope", null)).toEqual({ quoteId: null, quoteStyle: null });
+    expect(quoteLookColumns(cleanQuoteLook("nope", null))).toEqual({});
+    const l = cleanQuoteLook("mcgregor-see", JSON.stringify({ x: 9999, y: 50, size: 1.5, font: "classic", color: "gold" }));
+    expect(l.quoteId).toBe("mcgregor-see");
+    expect(l.quoteStyle).toMatchObject({ size: 1.5, font: "classic", color: "gold" });
+    expect(l.quoteStyle!.x).toBeLessThan(360);
+    expect(cleanQuoteLook("mcgregor-see", "{not json").quoteStyle).toBeNull();
+  });
+  it("the feed draws every post as its card, and the caption is said once, on it", () => {
+    const feed = code("mobile/src/FeedCards.tsx");
+    expect(feed).toContain("<ScaledCard");
+    expect(feed).toContain("quoteStyle={card.quoteStyle ?? null}");
+    expect(feed).not.toContain("{card.caption ? <Body>{card.caption}</Body> : null}");
   });
 });

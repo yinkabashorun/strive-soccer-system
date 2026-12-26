@@ -384,7 +384,9 @@ describe("reporting a post", () => {
   it("only a post you can see, never your own, once per player, and the coaches hear once per post", () => {
     const acts = code("lib/elite/tracker-actions.ts");
     const fn = acts.slice(acts.indexOf("export async function reportPost("), acts.indexOf("type Coach ="));
-    expect(fn).toContain("found.post.profile_id === o.profileId || !mayViewPhoto(found.post, found.viewer, today)");
+    // a post this player may see (the feed, or an open profile), never their own
+    expect(fn).toContain("const found = await commentTargetFor(o.admin, o.profileId, (row as PostRow | null) ?? null, today);");
+    expect(fn).toContain("if (!found || found.post.profile_id === o.profileId) return fail(NOT_THERE);");
     expect(fn).toContain('onConflict: "log_id,reporter_id", ignoreDuplicates: true');
     expect(fn).toMatch(/if \(!count\) \{/);
     expect(read("supabase/migrations/069_free_training_log.sql")).toContain("unique (log_id, reporter_id)");
@@ -437,10 +439,12 @@ describe("blocking", () => {
     }
   });
 
-  it("blocking ends the friendship, and only a current friend can be blocked", () => {
+  it("blocking ends the friendship and any waiting request, and any player can be blocked", () => {
     const acts = code("lib/elite/tracker-actions.ts");
     const fn = acts.slice(acts.indexOf("export async function blockPlayer("), acts.indexOf("export async function unblockPlayer("));
-    expect(fn).toContain('if (!friends && !(await shareAClub(o.admin, o.profileId, friendId))) return fail("Nobody to block.");');
+    // since Dec 7 a stranger reaches you (search, open profiles, comments), so any real player can be blocked
+    expect(fn).toContain('.from("elite_trackers").select("profile_id").eq("profile_id", friendId).maybeSingle();');
+    expect(fn).toContain('.from("elite_tracker_friend_requests").delete().eq("requester", friendId).eq("recipient", o.profileId)');
     expect(fn).toContain('.upsert({ blocker: o.profileId, blocked: friendId }');
     expect(fn).toContain('.from("elite_tracker_friends").delete().eq("a", pair.a).eq("b", pair.b)');
     // the one who blocked takes it back; the row named is always their own

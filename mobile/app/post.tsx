@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { DEFAULT_CORNER, type Corner } from "@shared/photo-corner";
 import { Alert, Linking, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
@@ -8,7 +9,7 @@ import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CAPTION_MAX, KINDS, LOG_CHIPS, POST_RULES_LINE, POST_RULES_PICK, chipLabel, friendsTrainedLine, type Audience, type Kind, initialsOf } from "@shared/tracker";
 import { POST_SESSION_DETAIL, POST_SESSION_ROW } from "@shared/one-app";
-import { CARD_WORDS, cardFace, shareButtons, toInstagram, type ShareButton } from "@shared/session-card";
+import { CARD_WORDS, cardFace, shareButtons, toInstagram, type QuoteStyle, type ShareButton } from "@shared/session-card";
 import { seedDay } from "@shared/voice";
 import { CLOCK_MIN_SECONDS, CLOCK_WORDS, TYPED_LINE, clockFace, lessApplied, lessMax } from "@shared/training-clock";
 import { useMe } from "@/api/queries";
@@ -122,9 +123,13 @@ async function takePhoto(): Promise<Shoot> {
 }
 
 export default function Post() {
-  const { session: sessionParam, go } = useLocalSearchParams<{ session?: string; go?: string }>();
+  const { session: sessionParam, go, min } = useLocalSearchParams<{ session?: string; go?: string; min?: string }>();
   const session = typeof sessionParam === "string" && /^\d{1,3}-\d{1,2}$/.test(sessionParam) ? sessionParam : null;
-  return session ? <SessionPost session={session} /> : <ClockPost go={go === "1"} />;
+  // min: the minutes the finished session added, on this phone, so the photo
+  // is the card (and its quote can be placed) before the post is up; the
+  // server's own count replaces it once it is
+  const sessionMinutes = Math.max(0, Math.min(600, Math.round(Number(min) || 0)));
+  return session ? <SessionPost session={session} minutes={sessionMinutes} /> : <ClockPost go={go === "1"} />;
 }
 
 // How long the screen is given to finish opening before the camera is put
@@ -325,6 +330,7 @@ function ClockPost({ go }: { go: boolean }) {
   const [lessOpen, setLessOpen] = useState((clock?.post?.less ?? 0) > 0);
   // the quote on the card, and which of the two buttons was tapped
   const [quoteId, setQuoteId] = useState<string | null>(null);
+  const [quoteStyle, setQuoteStyle] = useState<QuoteStyle | null>(null);
   const [going, setGoing] = useState<ShareButton | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -338,6 +344,8 @@ function ClockPost({ go }: { go: boolean }) {
   // the card leads with the start photo instead of the finish photo: a tap
   // on the small photo swaps the two, the way a post does on the feed
   const [startBig, setStartBig] = useState(false);
+  // where the small photo sits on the card; the post keeps it for the feed
+  const [corner, setCorner] = useState<Corner>(DEFAULT_CORNER);
   // the post is up: the moment that says so, before the feed
   const [landed, setLanded] = useState<PostedView | null>(null);
   const cardRef = useRef<CardView>(null);
@@ -436,7 +444,7 @@ function ClockPost({ go }: { go: boolean }) {
     // the friends board as it stands before this post, so a friend this
     // post passes can be named in the moment that follows
     const before = boardNow();
-    const res = await sendClock(kind, caption, less, audience);
+    const res = await sendClock(kind, caption, less, audience, { corner, lead: startBig && startPhoto ? "start" : "finish", quoteId, quoteStyle });
     if (!res.ok) {
       setHeld(null);
       setBusy(false);
@@ -451,7 +459,7 @@ function ClockPost({ go }: { go: boolean }) {
     if (snap && res.minutes > 0 && (drawn.current || FIXTURES)) {
       setHeld({ ...snap, minutes: res.minutes });
       await drawnNow();
-      const kept = await shareCard({ view: cardRef, photoKey: `clock:${snap.startedMs}`, quoteId, line: caption, instagram: toInstagram(button) });
+      const kept = await shareCard({ view: cardRef, photoKey: `clock:${snap.startedMs}`, quoteId, line: caption, style: quoteStyle, corner, instagram: toInstagram(button) });
       if (kept === "refused") tellNotSaved();
     }
     // THE MOMENT (src/PostedMoment.tsx): the ring fills, the minutes count
@@ -610,12 +618,16 @@ function ClockPost({ go }: { go: boolean }) {
             onReady={(ok) => {
               drawn.current = ok;
             }}
+            quoteStyle={quoteStyle}
+            onQuoteStyle={busy ? undefined : setQuoteStyle}
+            insetCorner={corner}
+            onInsetCorner={busy ? undefined : setCorner}
           />
         ) : null}
         <Card style={{ marginTop: 16, padding: 0 }}>
           <Note value={caption} onChange={setCaption} />
           <Hairline />
-          <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
+          <QuoteRow quoteId={quoteId} onPick={setQuoteId} look={quoteStyle} onLook={setQuoteStyle} />
         </Card>
         {gym ? <Kinds kind={kind} onPick={setKind} /> : null}
         {/* Forgot to stop the clock: time comes OFF, five minutes a tap. */}
@@ -787,7 +799,7 @@ function ClockPost({ go }: { go: boolean }) {
 
 // ---- a finished Strive Pro session: one photo and the line ----------------
 
-function SessionPost({ session }: { session: string }) {
+function SessionPost({ session, minutes }: { session: string; minutes: number }) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const router = useRouter();
@@ -800,6 +812,7 @@ function SessionPost({ session }: { session: string }) {
   // every post is public (Dec 10 2026)
   const audience = AUDIENCE;
   const [quoteId, setQuoteId] = useState<string | null>(null);
+  const [quoteStyle, setQuoteStyle] = useState<QuoteStyle | null>(null);
   const [going, setGoing] = useState<ShareButton | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -812,6 +825,8 @@ function SessionPost({ session }: { session: string }) {
   const [landed, setLanded] = useState<PostedView | null>(null);
   const cardRef = useRef<CardView>(null);
   const cardDrawn = useRef<((ok: boolean) => void) | null>(null);
+  // the photo is already on the card (shown before the post): no wait for it
+  const drawnOk = useRef(false);
 
   async function shoot() {
     setError(null);
@@ -820,13 +835,14 @@ function SessionPost({ session }: { session: string }) {
     if (!shot) return;
     if ("off" in shot) return setCameraOff(true);
     if ("failed" in shot) return setError(shot.failed);
+    drawnOk.current = false;
     setPhoto(shot.photo);
   }
 
   // The card's photo is on it (true), or could not be (false, also after a
   // few seconds of waiting): a picture is never taken before it is drawn.
   function whenDrawn(): Promise<boolean> {
-    if (FIXTURES) return Promise.resolve(true);
+    if (FIXTURES || drawnOk.current) return Promise.resolve(true);
     return new Promise((done) => {
       const giveUp = setTimeout(() => done(false), 4000);
       cardDrawn.current = (ok) => {
@@ -843,7 +859,7 @@ function SessionPost({ session }: { session: string }) {
     setGoing(button);
     setBusy(true);
     try {
-      const id = await postTraining({ photo, session, caption, audience });
+      const id = await postTraining({ photo, session, caption, audience, quoteId, quoteStyle });
       // THE CARD, with the session's own minutes read back from the feed:
       // the photo on screen becomes the card, its picture is made and saved
       // to Photos, and the second button sends it on to Instagram
@@ -855,7 +871,7 @@ function SessionPost({ session }: { session: string }) {
         setMade(post);
         if (await drawn) {
           await drawnNow();
-          const kept = await shareCard({ view: cardRef, photoKey: `post:${post.id}`, quoteId, line: caption, instagram: toInstagram(button) });
+          const kept = await shareCard({ view: cardRef, photoKey: `post:${post.id}`, quoteId, line: caption, style: quoteStyle, instagram: toInstagram(button) });
           if (kept === "refused") tellNotSaved();
         }
       }
@@ -912,14 +928,27 @@ function SessionPost({ session }: { session: string }) {
         </Footer>
       }
     >
-      {made ? (
+      {made || minutes > 0 ? (
         <ScaledCard
           height={height * 0.31}
           maxWidth={width - 40}
           cardRef={cardRef}
-          face={cardFace({ day: made.day, today: seedDay(), name: you?.name ?? me.data?.free?.name ?? "", minutes: made.minutes, kind: made.kind, note: caption, quoteId })}
+          face={cardFace({
+            day: made?.day ?? seedDay(),
+            today: seedDay(),
+            name: you?.name ?? me.data?.free?.name ?? "",
+            minutes: made?.minutes ?? minutes,
+            kind: made?.kind ?? "training",
+            note: caption,
+            quoteId,
+          })}
           photo={photo.uri}
-          onReady={(ok) => cardDrawn.current?.(ok)}
+          onReady={(ok) => {
+            drawnOk.current = ok;
+            cardDrawn.current?.(ok);
+          }}
+          quoteStyle={quoteStyle}
+          onQuoteStyle={busy ? undefined : setQuoteStyle}
         />
       ) : (
         <View style={styles.preview}>
@@ -929,7 +958,7 @@ function SessionPost({ session }: { session: string }) {
       <Card style={{ marginTop: 16, padding: 0 }}>
         <Note value={caption} onChange={setCaption} />
         <Hairline />
-        <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
+        <QuoteRow quoteId={quoteId} onPick={setQuoteId} look={quoteStyle} onLook={setQuoteStyle} />
       </Card>
       <Body dim size={13.5} style={{ marginTop: 12, textAlign: "center" }}>
         Your time is already on your week.

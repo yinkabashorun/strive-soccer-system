@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, type Compone
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, TextInput, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { color } from "./theme";
+import { useCardDragging } from "./card-drag";
 
 // Every screen with something to type sits in this, so the keyboard behaves
 // the same everywhere, the way an iPhone app is expected to:
@@ -77,6 +78,7 @@ export function FormScreen({
 }) {
   const insets = useSafeAreaInsets();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const cardDragging = useCardDragging();
   const scrolled = useRef(0);
   const hasFooter = Boolean(footer);
   useEffect(() => {
@@ -112,6 +114,7 @@ export function FormScreen({
 
   const page = (
     <ScrollView
+      scrollEnabled={!cardDragging}
       ref={scroll}
       onScroll={(e) => {
         scrolled.current = e.nativeEvent.contentOffset.y;

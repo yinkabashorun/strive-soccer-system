@@ -962,16 +962,22 @@ describe("friends", () => {
     expect(new Set(rows.map((r) => r.place)).size).toBe(rows.length);
   });
 
-  it("lists the top ten, and you are always on it with your real place", () => {
+  it("lists the top 5, then the friend right above you and you, with your real place", () => {
     const friends = Array.from({ length: 14 }, (_, i) => entry(`f${i}`, `Friend ${String(i).padStart(2, "0")}`, 600 - i * 10));
     const rows = friendsBoard([...friends, entry("me", "Anthony E.", 5)], "me");
-    expect(BOARD_CAP).toBe(10);
-    expect(rows).toHaveLength(11);
-    expect(rows.slice(0, 10).every((r) => !r.me)).toBe(true);
-    expect(rows[10]).toMatchObject({ me: true, place: 15 });
-    // inside the top ten you are not listed twice
+    expect(BOARD_CAP).toBe(5);
+    expect(rows).toHaveLength(7);
+    expect(rows.slice(0, 6).every((r) => !r.me)).toBe(true);
+    // the next friend up, so the standing line names the right one
+    expect(rows[5]).toMatchObject({ id: "f13", place: 14 });
+    expect(rows[6]).toMatchObject({ me: true, place: 15 });
+    // 6th: right under the top 5, nobody added in between
+    const sixth = friendsBoard([...friends, entry("me", "Anthony E.", 555)], "me");
+    expect(sixth).toHaveLength(6);
+    expect(sixth[5]).toMatchObject({ me: true, place: 6 });
+    // inside the top 5 you are not listed twice
     const inTop = friendsBoard([...friends, entry("me", "Anthony E.", 595)], "me");
-    expect(inTop).toHaveLength(10);
+    expect(inTop).toHaveLength(5);
     expect(inTop.filter((r) => r.me)).toHaveLength(1);
     expect(inTop[1]).toMatchObject({ me: true, place: 2 });
   });
@@ -1013,7 +1019,9 @@ describe("friends", () => {
       expect(m[1]).toMatch(/^\.eq\("(a|b)", profileId\)/);
     }
     // no page of all accounts is read there (that is the coach's file)
-    expect(server).not.toMatch(/\.range\(from, to\)|everyRow/);
+    // (friendIdsOf pages through the viewer's OWN pairs, every page tied to
+    // profileId by the check above)
+    expect(server.replace(idsOf, "")).not.toMatch(/\.range\(from, to\)|everyRow\(/);
     // the one file that reads every account is the coach's, used by the coach page alone
     const importers = ["app", "lib", "components"]
       .flatMap((d) => walk(join(root, d)))

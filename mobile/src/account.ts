@@ -4,6 +4,7 @@ import { clearClockStore } from "./clock";
 import { clearOutbox, sendOutbox } from "./outbox";
 import { turnOffNotifications } from "./push";
 import { setPref } from "./prefs";
+import { clearRequested } from "./requested";
 
 // Signing out leaves nothing of the account on this phone: the phone comes
 // off the account's notifications (a phone follows whoever is signed in on
@@ -18,6 +19,7 @@ export async function signOutEverywhere(): Promise<void> {
   await clearCache();
   await clearOutbox();
   await clearClockStore();
+  clearRequested();
 }
 
 // After the account was deleted on the server there is nothing to take the
@@ -29,4 +31,5 @@ export async function leaveDeletedAccount(): Promise<void> {
   await clearCache();
   await clearOutbox();
   await clearClockStore();
+  clearRequested();
 }

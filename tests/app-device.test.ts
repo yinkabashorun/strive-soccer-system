@@ -933,7 +933,9 @@ describe("the social half is built like the training loop", () => {
     expect(friends).toContain("const clockLabel = useClockButton();");
     expect(friends).toContain("<Button label={clockLabel} onPress={post} />");
     expect(friends).toContain("<TodayHero label={clockLabel} onPost={post} />");
-    expect(friends).toContain("const feedCards = cards;");
+    // every post is kept (nothing hidden); a long feed is only drawn a few at a time
+    expect(friends).toContain("const feedCards = cards.slice(0, drawnUpTo);");
+    expect(friends).toContain("const drawnUpTo = useGrowing(shown.length);");
     expect(friends).not.toMatch(/heroCard/);
     expect(hero).toContain("<Button label={label} onPress={onPost} />");
     expect(hero.match(/<Button\b/g)?.length).toBe(1);
@@ -994,8 +996,10 @@ describe("the social half is built like the training loop", () => {
     expect(open).toContain("const big = swapped && card.startPhotoUrl ? card.startPhotoUrl : card.photoUrl;");
     expect(open).toContain("const small = swapped ? card.photoUrl : card.startPhotoUrl;");
     expect(open).toMatch(/setSwapped\(\(v\) => !v\);/);
-    expect(open).toContain('"The start photo. Swap the two photos"');
-    expect(open).toContain("{small ? (");
+    // (Dec 26 2026) the post is drawn as its card: the small photo in the
+    // corner it was put in, a tap on it swaps (src/SessionCard.tsx InsetPhoto)
+    expect(open).toContain("onSwap={small ? swap : undefined}");
+    expect(open).toContain("insetCorner={card.corner}");
     // the player's own post says how many friends gave props, never a button
     // to give them, and a double tap on their own photo gives nothing
     // (the words themselves: mobile/tests/logic.test.ts, ownPropsLine)
@@ -1036,8 +1040,8 @@ describe("the social half is built like the training loop", () => {
   it("adding a friend is one tap from the top of Friends", () => {
     const friends = code(path.join(root, "app/(free)/friends.tsx"));
     expect(friends).toContain('<Press onPress={addFriendSheet} accessibilityLabel={ADD_FRIEND_TITLE} style={styles.addFriend}>');
-    expect(friends).toContain("options: [CONTACTS_ROW, ADD_FRIEND_LINK, ADD_MY_CODE, \"Cancel\"]");
-    expect(friends).toContain("i === 0 ? showContacts() : i === 1 ? invite() : i === 2 ? showCode() : undefined");
+    // Dec 26 2026 ("not instagram level"): a whole screen, not a menu
+    expect(friends).toContain('const addFriendSheet = () => router.push("/friend/suggested");');
     expect(friends.indexOf("addFriendSheet} accessibilityLabel")).toBeLessThan(friends.indexOf("<FeedTabs"));
   });
 
@@ -1392,7 +1396,7 @@ describe("the headline face is never cut off", () => {
     const n = Number(/export const HEAD_LINE = ([\d.]+);/.exec(theme)?.[1]);
     expect(n).toBeGreaterThanOrEqual(1.12);
     expect(ui).toMatch(/fontFamily: font\.head, fontSize: size, lineHeight: Math\.ceil\(size \* HEAD_LINE\)/);
-    expect(card).toContain("lineHeight: px(quoteSize(q.text) * HEAD_LINE)");
+    expect(card).toContain("lineHeight: size * HEAD_LINE");
   });
   it("every Oswald style with its own line height keeps the same room", () => {
     for (const f of sources) {

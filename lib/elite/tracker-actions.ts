@@ -11,7 +11,6 @@ import { textCoaches } from "./coach-alerts";
 import { SETUP_REFUSED, profileSetupDue } from "./account-profile";
 import {
   clubById,
-  clubIdsOf,
   crewCountOf,
   getTracker,
   insertLog,
@@ -23,6 +22,8 @@ import {
   membersOf,
   newClub,
   postForViewer,
+  commentTargetFor,
+  POST_COLUMNS,
   clearAvatar,
   profileFor,
   trackerFor,
@@ -59,8 +60,8 @@ import {
   cleanTarget,
   friendPair,
   mayGiveProps,
+  type PostRow,
   mayLog,
-  mayViewPhoto,
   oldEnough,
   ownsPostPath,
   ownsStartPath,
@@ -361,15 +362,9 @@ export async function removeFriend(friendId: string): Promise<{ ok: true } | Fai
   return { ok: true };
 }
 
-async function shareAClub(admin: Admin, x: string, y: string): Promise<boolean> {
-  const [mine, theirs] = await Promise.all([clubIdsOf(admin, x), clubIdsOf(admin, y)]);
-  return mine.some((id) => theirs.includes(id));
-}
-
-// Block a friend: the friendship ends for both, each stops seeing
-// anything of the other, and the link cannot make them friends again
-// while the block stands. Only someone who is a friend right now can be
-// blocked (nobody else is ever shown to a player). They are not told.
+// Block a player: a friendship ends for both, each stops seeing anything of
+// the other, and no link or request joins them while the block stands. Any
+// player can be blocked. They are not told.
 export async function blockPlayer(friendId: string): Promise<{ ok: true } | Fail> {
   if (typeof friendId !== "string" || !friendId) return fail("Nobody to block.");
   const o = await owner();
@@ -380,19 +375,19 @@ export async function blockPlayer(friendId: string): Promise<{ ok: true } | Fail
   }
   const pair = friendPair(o.profileId, friendId);
   if (!pair) return fail("Nobody to block.");
-  const { data: friends } = await o.admin
-    .from("elite_tracker_friends")
-    .select("a")
-    .eq("a", pair.a)
-    .eq("b", pair.b)
-    .maybeSingle();
-  // a friend, or anyone on one of your clubs (the two places a player is shown)
-  if (!friends && !(await shareAClub(o.admin, o.profileId, friendId))) return fail("Nobody to block.");
+  // Any player can be blocked: since Dec 7 a stranger reaches you through
+  // search, public profiles, comments and suggestions, so the block cannot
+  // wait for a friendship or a shared club. Only a real account, never you.
+  const { data: there } = await o.admin.from("elite_trackers").select("profile_id").eq("profile_id", friendId).maybeSingle();
+  if (!there) return fail("Nobody to block.");
   const { error } = await o.admin
     .from("elite_tracker_blocks")
     .upsert({ blocker: o.profileId, blocked: friendId }, { onConflict: "blocker,blocked", ignoreDuplicates: true });
   if (error) return fail(OFFLINE);
   await o.admin.from("elite_tracker_friends").delete().eq("a", pair.a).eq("b", pair.b);
+  // a request waiting either way goes too
+  await o.admin.from("elite_tracker_friend_requests").delete().eq("requester", o.profileId).eq("recipient", friendId);
+  await o.admin.from("elite_tracker_friend_requests").delete().eq("requester", friendId).eq("recipient", o.profileId);
   touch();
   return { ok: true };
 }
@@ -482,10 +477,12 @@ export async function reportPost(logId: string, reasonInput: string): Promise<{ 
     return { ok: true };
   }
   const today = nyToday();
-  const found = await postForViewer(o.admin, o.profileId, logId, today);
-  if (!found || found.post.profile_id === o.profileId || !mayViewPhoto(found.post, found.viewer, today)) {
-    return fail(NOT_THERE);
-  }
+  // Any post this player may see can be reported: a friend's or clubmate's
+  // on the feed, and since Dec 10 a stranger's on an open profile (the same
+  // rule comments use, commentTargetFor: never across a block).
+  const { data: row } = await o.admin.from("elite_training_logs").select(POST_COLUMNS).eq("id", logId).maybeSingle();
+  const found = await commentTargetFor(o.admin, o.profileId, (row as PostRow | null) ?? null, today);
+  if (!found || found.post.profile_id === o.profileId) return fail(NOT_THERE);
   const { count } = await o.admin
     .from("elite_post_reports")
     .select("id", { count: "exact", head: true })

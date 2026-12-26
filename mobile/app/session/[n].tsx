@@ -239,7 +239,7 @@ function Player({ week, session }: { week: AppWeek; session: AppSession }) {
         // session that added no time has nothing to post.
         onPost={
           hasTrain(me.data?.state) && finish.added >= 1
-            ? () => router.replace(`/post?session=${week.week}-${session.n}` as Href)
+            ? () => router.replace(`/post?session=${week.week}-${session.n}&min=${finish.added}` as Href)
             : undefined
         }
       />

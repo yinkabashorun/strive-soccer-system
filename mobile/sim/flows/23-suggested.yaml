@@ -18,6 +18,11 @@ appId: com.strivesoccer.elite
     timeout: 3000
 - takeScreenshot: t95-suggested-row
 - assertVisible: ".*In your contacts.*"
+# the card's Add sits under the tab bar on a small screen: bring it up first
+- scrollUntilVisible:
+    element: "Add Luca as a friend"
+    centerElement: true
+    timeout: 15000
 - tapOn: "Add Luca as a friend"
 - extendedWaitUntil:
     visible: "Luca: Requested"
@@ -27,9 +32,40 @@ appId: com.strivesoccer.elite
     timeout: 2000
 - assertNotVisible: "Hide Theo"
 - takeScreenshot: t96-suggested-after
+# centring Luca's Add scrolled "See all" up under the clock: back to the top
+- swipe:
+    start: "50%,30%"
+    end: "50%,85%"
+- extendedWaitUntil:
+    visible: "See all"
+    timeout: 10000
 - tapOn: "See all"
 - extendedWaitUntil:
     visible: "People you may know"
     timeout: 15000
 - assertVisible: "From your contacts"
+# Dec 26 2026: "Requested" stays after leaving the row (it said Add again)
+- assertVisible: "Luca: Requested"
+- assertVisible: "Share link"
 - takeScreenshot: t97-suggested-all
+# back to Friends and in again from the add button at the top: still Requested
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Luca: Requested"
+    timeout: 10000
+# up to the top, where the add button is
+- swipe:
+    start: "50%,30%"
+    end: "50%,85%"
+- swipe:
+    start: "50%,30%"
+    end: "50%,85%"
+- extendedWaitUntil:
+    visible: "Add a friend"
+    timeout: 10000
+- tapOn: "Add a friend"
+- extendedWaitUntil:
+    visible: "Add friends"
+    timeout: 15000
+- assertVisible: "QR code"
+- takeScreenshot: t97b-add-friends

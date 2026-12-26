@@ -9,8 +9,10 @@ appId: com.strivesoccer.elite
     clearState: true
     arguments:
       fixtureState: invited
+# the title is drawn in capitals, so it is matched as a pattern, where a bare
+# "?" would mean something else
 - extendedWaitUntil:
-    visible: "Who invited you?"
+    visible: "Who invited you\\?"
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000

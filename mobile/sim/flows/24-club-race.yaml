@@ -32,8 +32,9 @@ appId: com.strivesoccer.elite
     timeout: 3000
 - takeScreenshot: t92-top-clubs-state
 - tapOn: "Back"
+# back on the Clubs tab ("Have a club code?" sits below the race cards)
 - extendedWaitUntil:
-    visible: "Have a club code?"
+    visible: "Top clubs"
     timeout: 15000
 - tapOn: "Renegados FC.*"
 - extendedWaitUntil:

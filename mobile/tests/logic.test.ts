@@ -1056,13 +1056,17 @@ describe("the training clock on the phone", () => {
       less: "10",
       // who sees it (Nov 30 2026): a post kept without one is Friends and clubs
       audience: "all",
+      // the small photo's corner and the big photo (Dec 26 2026, 115): as before
+      corner: "tr",
+      lead: "finish",
     });
+    expect(clockFields(ready, T + 48 * MIN, { kind: "training", caption: "", less: 0, corner: "bl", lead: "start" })).toMatchObject({ corner: "bl", lead: "start" });
     expect(clockFields(ready, T + 48 * MIN, { kind: "training", caption: "", less: 0, audience: "clubs" })?.audience).toBe("clubs");
     expect(clockFields(running, T, { kind: "training", caption: "", less: 0 })).toBeNull();
   });
 
   it("a post that could not be sent stays with the clock, through the app being closed", () => {
-    const waiting: Clock = { ...ready, post: { kind: "gym", caption: "Legs.", less: 5, audience: "friends" } };
+    const waiting: Clock = { ...ready, post: { kind: "gym", caption: "Legs.", less: 5, audience: "friends", corner: "bl", lead: "start" } };
     expect(parseClock(JSON.stringify(waiting))).toEqual(waiting);
     // a post kept by an older build has no audience: it reads as Friends and clubs
     expect(parseClock(JSON.stringify({ ...ready, post: { kind: "gym", caption: "Legs.", less: 5 } }))?.post?.audience).toBe("all");

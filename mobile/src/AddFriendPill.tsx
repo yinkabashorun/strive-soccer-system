@@ -4,6 +4,7 @@ import { relationLabel, type Relation } from "@shared/discovery";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { refreshFree, requestFriendById } from "@/api/free";
 import { tick } from "@/feel";
+import { noteFriendAnswer, seenRelation, useRequested } from "@/requested";
 import { Label, Press } from "@/ui";
 import { color } from "@/theme";
 
@@ -17,6 +18,7 @@ export function AddFriendPill({
   relation,
   onNote,
   wide = false,
+  fetchedAt = 0,
 }: {
   id: string;
   first: string;
@@ -24,9 +26,14 @@ export function AddFriendPill({
   onNote?: (line: string) => void;
   // the full width of a suggestion's card ("Suggested for you")
   wide?: boolean;
+  // when the list holding this relation was read (React Query's
+  // dataUpdatedAt): a list read after the ask is believed, so a declined
+  // request reads Add again
+  fetchedAt?: number;
 }) {
   const [now, setNow] = useState<Relation | null>(null);
-  const r = now ?? relation;
+  useRequested(id);
+  const r = now ?? (relation ? seenRelation(id, relation, fetchedAt) : relation);
   if (r !== "add" && r !== "requested") return null;
   async function add() {
     tick();
@@ -35,6 +42,7 @@ export function AddFriendPill({
       const res = await requestFriendById(id);
       if (res.ok) {
         setNow(res.relation);
+        noteFriendAnswer(id, res.relation);
         void refreshFree();
       } else {
         setNow(null);

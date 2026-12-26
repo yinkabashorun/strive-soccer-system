@@ -174,6 +174,12 @@ export default function RootLayout() {
     "Oswald-Bold": require("../assets/fonts/Oswald-Bold.ttf"),
     "Inter-Medium": require("../assets/fonts/Inter-Medium.ttf"),
     "Inter-SemiBold": require("../assets/fonts/Inter-SemiBold.ttf"),
+    // the quote's fonts on the training card (Dec 26 2026, lib/elite/session-card.ts QUOTE_FONTS)
+    "PlayfairDisplay-BoldItalic": require("../assets/fonts/PlayfairDisplay-BoldItalic.ttf"),
+    "Anton-Regular": require("../assets/fonts/Anton-Regular.ttf"),
+    "BebasNeue-Regular": require("../assets/fonts/BebasNeue-Regular.ttf"),
+    "Montserrat-ExtraBold": require("../assets/fonts/Montserrat-ExtraBold.ttf"),
+    "CormorantGaramond-BoldItalic": require("../assets/fonts/CormorantGaramond-BoldItalic.ttf"),
   });
 
   useEffect(() => {

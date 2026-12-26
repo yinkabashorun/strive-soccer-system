@@ -1,4 +1,5 @@
 import { noticeFriendPost } from "@/lib/elite/free-notices-server";
+import { cleanQuoteLook } from "@/lib/elite/session-card";
 import { OFFENSIVE_MESSAGE, isOffensive } from "@/lib/elite/text-filter";
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
@@ -104,7 +105,9 @@ export async function POST(req: Request) {
     // again here in case its last tick's own write did not land)
     if (!(await settleSessionLog(ref))) return no(POST_SESSION_NOT_READY, 409);
     const logId = sessionLogId(ref.playerId, ref.week, ref.session);
-    const put = await attachSessionPhoto({ profileId: viewer.profile.id, logId, caption, audience, photo });
+    // the quote on the card it was posted with (115): checked, or dropped
+    const look = cleanQuoteLook(form.get("quote"), form.get("quoteStyle"));
+    const put = await attachSessionPhoto({ profileId: viewer.profile.id, logId, caption, audience, photo, look });
     if (put === "missing") return no(POST_SESSION_NOT_READY, 409);
     if (put === "posted") return no("You already posted this session.", 409);
     if (put === "error") return no("Your post wasn't saved. Check your connection and try again.", 502);

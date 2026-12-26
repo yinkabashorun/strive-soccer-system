@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
-import { Image } from "expo-image";
 import { useRouter, type Href } from "expo-router";
-import { CARD_WORDS } from "@shared/session-card";
-import { fmtDuration } from "@shared/time-trained";
+import { CARD_POINTS, CARD_WORDS, cardFace } from "@shared/session-card";
+import { seedDay } from "@shared/voice";
 import { REPORT_REASONS, STAR_LABEL, propsWho, lockedHeadline, lockedHeadlineLines, friendsTrainedLine, type LockedCard } from "@shared/tracker";
 import type { AppOpenCard } from "@shared/app-contract";
 import { NOT_TIMED } from "@shared/training-clock";
@@ -14,9 +13,9 @@ import { cardFromFeed, openCard } from "./card-source";
 import { Avatar, MyAvatar, Star } from "./Avatar";
 import { PlayerLink } from "./ProfileParts";
 import { PropsList } from "./PropsList";
+import { ScaledCard } from "./SessionCard";
 import { CommentButton } from "./CommentButton";
 import { feel, sfx, tick } from "./feel";
-import { Shade } from "./Shade";
 import { sheet } from "./sheet";
 import { Body, Head, Icon, Label, MetalFill, Press } from "./ui";
 import { color, radius } from "./theme";
@@ -77,7 +76,10 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
   const { props, set } = usePropsTap(card.id, { count: card.props, on: card.propped });
   const [error, setError] = useState<string | null>(null);
   // the start photo and the finish photo, swapped by a tap on the small one
-  const [swapped, setSwapped] = useState(false);
+  // (115) the post opens the way its card was made: the same photo big
+  const [swapped, setSwapped] = useState(card.lead === "start");
+  // the card is drawn once the width of the feed is known
+  const [cardW, setCardW] = useState(0);
   const [listOpen, setListOpen] = useState(false);
   const pop = useSharedValue(1);
   const popped = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
@@ -182,14 +184,15 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
     );
   }
 
-  const time = fmtDuration(card.minutes);
   const big = swapped && card.startPhotoUrl ? card.startPhotoUrl : card.photoUrl;
   const small = swapped ? card.photoUrl : card.startPhotoUrl;
   const swap = () => {
     tick();
     setSwapped((v) => !v);
   };
-  const kindLine = [card.kind === "gym" ? "Gym" : "Training", card.timed === false ? NOT_TIMED : null].filter(Boolean).join(" · ");
+  // the card as it was saved: the poster's short name, the day, the time,
+  // what they worked on and the quote (lib/elite/session-card.ts cardFace)
+  const face = cardFace({ day: card.day, today: seedDay(), name: card.cardName ?? card.name, minutes: card.minutes, kind: card.kind, note: card.caption ?? null, quoteId: card.quoteId ?? null });
 
   // YOUR OWN POST IS A FULL POST, the way Instagram and TikTok show yours
   // at the top of the feed the moment it is up (Coach Yinka, Nov 29 2026:
@@ -254,44 +257,37 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
           <View style={styles.dot} />
         </Press>
       </View>
-      {/* the big photo: on a friend's, a double tap gives props */}
-      <Pressable
-        onPress={card.mine ? undefined : tapPhoto}
-        style={styles.photo}
-        accessibilityHint={card.mine || props.on ? undefined : `Double tap the photo to give ${card.first} props`}
-      >
-        <Image
-          source={{ uri: big }}
-          style={StyleSheet.absoluteFill}
-          contentFit="cover"
-          transition={200}
-          accessibilityLabel={`${card.mine ? "Your" : `${card.first}'s`} ${card.kind === "gym" ? "gym" : "training"} photo`}
-        />
-        <Shade id={`post-${card.id}`} stops={POST_SHADE} />
-        {small ? (
-          <Press
-            onPress={swap}
-            style={styles.startInset}
-            accessibilityRole="button"
-            accessibilityLabel={swapped ? "The finish photo. Swap the two photos" : "The start photo. Swap the two photos"}
+      {/* THE CARD (Coach Yinka, Dec 26 2026: "make sure now all the posts on
+          the feed are the same cards as the ones that will be saved to your
+          phone"): the post is drawn as its training card, with the quote, the
+          small photo's corner and the big photo it was made with (115). What
+          they worked on is on the card, so it is not said again under it. On
+          a friend's, a double tap gives props; a tap on the small photo swaps. */}
+      <View onLayout={(e) => setCardW(Math.round(e.nativeEvent.layout.width))} style={styles.cardSlot}>
+        {cardW ? (
+          <Pressable
+            // the card and its small photo are read on their own, not as one button
+            accessible={false}
+            onPress={card.mine ? undefined : tapPhoto}
+            accessibilityHint={card.mine || props.on ? undefined : `Double tap the card to give ${card.first} props`}
           >
-            <Image source={{ uri: small }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
-          </Press>
+            <ScaledCard
+              height={(cardW * CARD_POINTS.height) / CARD_POINTS.width}
+              maxWidth={cardW}
+              face={face}
+              photo={big}
+              inset={small ?? null}
+              insetCorner={card.corner}
+              onSwap={small ? swap : undefined}
+              quoteStyle={card.quoteStyle ?? null}
+            />
+            {/* the feed just opened because the player posted: a friend's card
+                comes out of the dark as it rises */}
+            {reveal !== undefined && !reduce && !card.mine ? <Veil delay={260 + reveal * 110} /> : null}
+            {stamp ? <PropsStamp key={stamp} still={reduce} /> : null}
+          </Pressable>
         ) : null}
-        {/* the film's on-photo time: the kind small in gold, the time big */}
-        <View style={styles.onPhoto}>
-          <Label size={12} style={{ color: color.gold, letterSpacing: 2, textTransform: "uppercase" }}>
-            {kindLine}
-          </Label>
-          <Head size={40} style={styles.timeOnPhoto}>
-            {time}
-          </Head>
-        </View>
-        {/* the feed just opened because the player posted: a friend's photo
-            comes out of the dark as it rises */}
-        {reveal !== undefined && !reduce && !card.mine ? <Veil delay={260 + reveal * 110} /> : null}
-        {stamp ? <PropsStamp key={stamp} still={reduce} /> : null}
-      </Pressable>
+      </View>
       {/* THE FILM'S PROPS ROW: the pill with the bolt (metal gold once given),
           then the faces of the friends who gave props and their names */}
       {card.mine ? (
@@ -361,9 +357,14 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
           <CommentButton postId={card.id} count={card.comments} />
         </View>
       )}
-      {card.caption || card.together || card.clubLine ? (
+      {card.timed === false || card.together || card.clubLine ? (
         <View style={styles.under}>
-          {card.caption ? <Body>{card.caption}</Body> : null}
+          {/* time typed in, not timed by the clock (training-clock.ts) */}
+          {card.timed === false ? (
+            <Body dim size={13}>
+              {NOT_TIMED}
+            </Body>
+          ) : null}
           {card.together ? (
             <Body dim size={13}>
               {card.together}
@@ -441,12 +442,6 @@ function PostedGlow() {
   return <Animated.View pointerEvents="none" style={[styles.mineGlow, style]} />;
 }
 
-// Dark only under the words on the photo: the rest of it is left as taken.
-const POST_SHADE: [number, number][] = [
-  [0.55, 0],
-  [1, 0.78],
-];
-
 // A friend's photo coming out of the dark: what posting opened.
 function Veil({ delay }: { delay: number }) {
   const dark = useSharedValue(0.62);
@@ -494,25 +489,21 @@ const styles = StyleSheet.create({
   locked: { marginHorizontal: 14, borderRadius: radius.card, backgroundColor: "#1c1b17", borderWidth: 1, borderColor: color.line, alignItems: "center", justifyContent: "center", paddingHorizontal: 30 },
   // no box around a post: who and when sit on the page, the photo carries it
   open: { marginHorizontal: 10 },
+  cardSlot: { width: "100%", minHeight: 200 },
   who: { flexDirection: "row", alignItems: "center", gap: 10, paddingLeft: 6, minHeight: 56 },
   whoLink: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44 },
   more: { width: 44, height: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 3.5 },
   dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: color.dim },
-  photo: { width: "100%", aspectRatio: 4 / 5, borderRadius: 26, overflow: "hidden", backgroundColor: color.fill2 },
   // your own post: a small card, the photo on the left
   mineGlow: { position: "absolute", left: 6, right: 6, top: -4, bottom: -4, borderRadius: 30, borderWidth: 1.5, borderColor: color.gold },
   stamp: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
-  onPhoto: { position: "absolute", left: 16, bottom: 14 },
-  // the start photo, small, in the corner of the finish photo
-  startInset: { position: "absolute", left: 12, top: 12, width: "28%", aspectRatio: 4 / 5, borderRadius: 14, overflow: "hidden", borderWidth: 2, borderColor: color.black, backgroundColor: color.fill2 },
   under: { gap: 4, paddingHorizontal: 8, paddingTop: 10 },
-  timeOnPhoto: { textShadowColor: "rgba(0,0,0,0.6)", textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 12 },
   // the film's props row under the photo
   actions: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 6, paddingTop: 12 },
   ownProps: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44 },
   givers: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10 },
   giverFace: { marginLeft: -6, borderRadius: 13, borderWidth: 2, borderColor: color.black },
-  veil: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: color.black },
+  veil: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, borderRadius: 22, backgroundColor: color.black },
   burst: { position: "absolute", left: "50%", top: "50%", width: 0, height: 0 },
   // the film's flecks: 8 px metal squares, corners 2
   fleck: { position: "absolute", left: -4, top: -4, width: 8, height: 8, borderRadius: 2, overflow: "hidden" },

@@ -133,11 +133,20 @@ async function syncByEmail(
     .eq("email", email)
     .maybeSingle();
 
-  await supabase.from("elite_subscriptions").insert({
-    profile_id: profile?.id ?? null,
-    ...patch,
-    current_period_end: null,
-  });
+  // Stripe sends an event again when it is not sure we got it: one row per
+  // subscription, written over, never a second copy (Dec 26 2026 review).
+  const existing = patch.stripe_subscription_id
+    ? await supabase.from("elite_subscriptions").select("id").eq("stripe_subscription_id", patch.stripe_subscription_id).limit(1).maybeSingle()
+    : { data: null };
+  if (existing.data) {
+    await supabase.from("elite_subscriptions").update({ ...patch, updated_at: new Date().toISOString() }).eq("stripe_subscription_id", patch.stripe_subscription_id as string);
+  } else {
+    await supabase.from("elite_subscriptions").insert({
+      profile_id: profile?.id ?? null,
+      ...patch,
+      current_period_end: null,
+    });
+  }
 
   // reflect on the player's status for quick reads
   if (profile?.id) {

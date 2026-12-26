@@ -101,9 +101,6 @@ export function SessionCard({ face, photo, inset, onSwap, onReady, cardRef }: Pr
           <Text allowFontScaling={false} style={[styles.quoteText, { fontSize: px(quoteSize(q.text)), lineHeight: px(quoteSize(q.text) * HEAD_LINE) }]}>
             {q.text}
           </Text>
-          <Text allowFontScaling={false} style={styles.by}>
-            {q.by}
-          </Text>
         </View>
       ) : null}
 
@@ -185,7 +182,6 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: px(2) },
     textShadowRadius: px(18),
   },
-  by: { fontFamily: font.label, fontSize: px(28), letterSpacing: px(3), textTransform: "uppercase", color: color.gold, marginTop: px(18) },
   bottom: { position: "absolute", left: px(72), right: px(72), bottom: px(230) },
   eyebrow: {
     fontFamily: font.label,

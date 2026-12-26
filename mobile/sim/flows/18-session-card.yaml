@@ -51,13 +51,13 @@ appId: com.strivesoccer.elite
     timeout: 10000
 - takeScreenshot: t91-card-quotes
 # Shuffle deals three new ones (Dec 26 2026); the example build deals in the
-# list's order, so the second three start with Michael Jordan
+# list's order, so the second three start with "Some people want it to happen"
 - tapOn: "Shuffle"
 - extendedWaitUntil:
-    visible: ".*others make it happen. Michael Jordan"
+    visible: ".*others make it happen."
     timeout: 5000
 - takeScreenshot: t91b-card-quotes-shuffled
-- tapOn: ".*others make it happen. Michael Jordan"
+- tapOn: ".*others make it happen."
 - waitForAnimationToEnd:
     timeout: 4000
 - assertVisible: "Change the quote"

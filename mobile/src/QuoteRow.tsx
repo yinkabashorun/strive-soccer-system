@@ -5,7 +5,7 @@ import { FIXTURES } from "@/config";
 import { QUOTES, dealQuotes, newQuoteDeck, quoteById, type Quote, type QuoteDeck } from "@shared/quotes";
 import { CARD_WORDS } from "@shared/session-card";
 import { tick } from "@/feel";
-import { Body, Button, Eyebrow, Hairline, Head, Icon, Label, Press, SettingRow } from "@/ui";
+import { Body, Button, Hairline, Head, Icon, Label, Press, SettingRow } from "@/ui";
 import { color } from "@/theme";
 
 // "Add a quote" (Coach Yinka, Nov 28 2026: "an option to add a quote to
@@ -45,7 +45,7 @@ export function QuoteRow({ quoteId, onPick }: { quoteId: string | null; onPick: 
   const rows: (Quote | null)[] = [null, ...(quote && !hand.some((q) => q.id === quote.id) ? [quote] : []), ...hand];
   return (
     <>
-      <SettingRow label={quote ? CARD_WORDS.quoteChange : CARD_WORDS.quoteRow} detail={quote ? quote.by : undefined} onPress={show} />
+      <SettingRow label={quote ? CARD_WORDS.quoteChange : CARD_WORDS.quoteRow} onPress={show} />
       <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setOpen(false)}>
         <View style={{ flex: 1, backgroundColor: color.fill }}>
           <View style={styles.head}>
@@ -70,13 +70,12 @@ export function QuoteRow({ quoteId, onPick }: { quoteId: string | null; onPick: 
                     style={styles.option}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: on }}
-                    accessibilityLabel={q ? `${q.text} ${q.by}` : CARD_WORDS.quoteNone}
+                    accessibilityLabel={q ? q.text : CARD_WORDS.quoteNone}
                   >
                     <View style={{ flex: 1 }}>
                       {q ? (
                         <>
                           <Body size={15}>{q.text}</Body>
-                          <Eyebrow style={{ marginTop: 6 }}>{q.by}</Eyebrow>
                         </>
                       ) : (
                         <Label>{CARD_WORDS.quoteNone}</Label>

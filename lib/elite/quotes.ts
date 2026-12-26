@@ -90,6 +90,7 @@ export const QUOTES: readonly Quote[] = [
   { id: "gretzky-shots", text: "You miss 100% of the shots you don't take.", by: "Wayne Gretzky" },
   { id: "wooden-best", text: "Things turn out best for the people who make the best of the way things turn out.", by: "John Wooden" },
   { id: "curry-version", text: "Be the best version of you.", by: "Stephen Curry" },
+  { id: "player-luckier", text: "The more I practice, the luckier I get.", by: "Gary Player" },
   { id: "philippians-strength", text: "I can do all things through Christ who strengthens me.", by: "Philippians 4:13" },
   { id: "summitt-outwork", text: "Here's how I'm going to beat you. I'm going to outwork you.", by: "Pat Summitt" },
   { id: "federer-effortless", text: "Effortless is a myth.", by: "Roger Federer" },

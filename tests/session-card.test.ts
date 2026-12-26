@@ -282,6 +282,9 @@ describe("the buttons", () => {
     expect(card).toContain("<QuoteRow");
     expect(code("mobile/src/QuoteRow.tsx")).toContain("rows.map(");
     expect(code("mobile/src/QuoteRow.tsx")).toContain("dealQuotes(");
+    // Dec 26 2026 ("remove the author from each quote"): the words only, on
+    // the card, in the list and read aloud; who said it stays in quotes.ts
+    for (const f of ["mobile/src/QuoteRow.tsx", "mobile/src/SessionCard.tsx"]) expect(code(f)).not.toMatch(/\.by\b/);
   });
   // His screenshot of the three lines under the card, Nov 28 2026: "this is
   // unclear". The time is on the card; the one line left says what it does.

@@ -19,7 +19,8 @@
 // own photo of the session, full bleed, with a dark fall top and bottom so
 // the words read:
 //   top     STRIVE ELITE, then the day and the player's short name
-//   quote   only when the player picked one, with who said it
+//   quote   only when the player picked one (Dec 26 2026: the words only,
+//           no name under them; who said it stays on the list in quotes.ts)
 //   bottom  "Trained today" (or "Gym today"), the session's time big, and
 //           what they worked on: the post's one line, which they can write
 //           or change on the card screen (the card's words only; the post
@@ -176,7 +177,7 @@ export function cardSaid(f: CardFace): string {
   return [
     "Strive Soccer",
     f.dateLine,
-    f.quote ? `${f.quote.text} ${f.quote.by}` : null,
+    f.quote ? f.quote.text : null,
     `${f.eyebrow}, ${f.time}`,
     f.note,
     f.link,

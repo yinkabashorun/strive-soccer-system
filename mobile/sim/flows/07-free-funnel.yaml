@@ -213,7 +213,7 @@ appId: com.strivesoccer.elite
 - extendedWaitUntil:
     visible: "Pick a quote"
     timeout: 10000
-- tapOn: "Doubt is only removed by action. Conor McGregor"
+- tapOn: "Doubt is only removed by action."
 - waitForAnimationToEnd:
     timeout: 4000
 - assertVisible: "Change the quote"

@@ -1,0 +1,29 @@
+
+Waiting for flows to complete...
+[Passed] 04-check-in-keyboard (41s)
+[Passed] 11-inbox (1m 4s)
+[Passed] 23-suggested (1m 8s)
+[Passed] 20-clubs-tour (50s)
+[Passed] 12-one-app (3m 22s)
+[Passed] 07-free-funnel (3m 54s)
+[Passed] 14-share-week (48s)
+[Passed] 10-first-days-and-squad (1m 36s)
+[Passed] 18-session-card (52s)
+[Passed] 16-confirm-email (36s)
+[Passed] 08-week-and-earned (57s)
+[Passed] 17-find-friends (4m)
+[Passed] 16-week-recap (46s)
+[Passed] 09-clubs (1m 45s)
+[Passed] 02-username-and-photo (41s)
+[Passed] 15-door (43s)
+[Passed] 21-official (1m 35s)
+[Passed] 06-courses (58s)
+[Passed] 01-sign-in-keyboard (32s)
+[Passed] 05-quiz (46s)
+[Passed] 22-who-invited (21s)
+[Passed] 03-session (3m 6s)
+[Passed] 13-profile (2m 22s)
+[Passed] 24-club-race (1m 4s)
+
+24/24 Flows Passed in 34m 28s
+

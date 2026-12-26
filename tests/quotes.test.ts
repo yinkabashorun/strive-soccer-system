@@ -41,6 +41,27 @@ const BRIEF: [string, string][] = [
   ["Shoot for the moon. Even if you miss, you'll land among the stars.", "Les Brown"],
   ["Dreams without goals are just dreams.", "Denzel Washington"],
   ["It's not over until I win.", "Les Brown"],
+  ["Hard work beats talent when talent doesn't work hard.", "Tim Notke"],
+  ["I will not be outworked.", "Will Smith"],
+  ["Hard work outweighs talent, every time.", "Kobe Bryant"],
+  ["Rest at the end, not in the middle.", "Kobe Bryant"],
+  ["Great things come from hard work and perseverance. No excuses.", "Kobe Bryant"],
+  ["Dedication sees dreams come true.", "Kobe Bryant"],
+  ["Talent without work is nothing.", "Cristiano Ronaldo"],
+  ["Discipline is the bridge between goals and accomplishment.", "Jim Rohn"],
+  ["Discipline is freedom.", "Jocko Willink"],
+  ["Don't count on motivation. Count on discipline.", "Jocko Willink"],
+  ["Who's gonna carry the boats?", "David Goggins"],
+  ["You've got to be willing to sacrifice what you are for what you will become.", "Eric Thomas"],
+  ["I trained four years to run nine seconds.", "Usain Bolt"],
+  ["To give anything less than your best is to sacrifice the gift.", "Steve Prefontaine"],
+  ["Perfection is not attainable, but if we chase perfection we can catch excellence.", "Vince Lombardi"],
+  ["I fear not the man who has practiced 10,000 kicks once, but I fear the man who has practiced one kick 10,000 times.", "Bruce Lee"],
+  ["You don't have to be great to start, but you have to start to be great.", "Zig Ziglar"],
+  ["The worst thing I can be is the same as everybody else. I hate that.", "Arnold Schwarzenegger"],
+  ["Mediocre people don't like high achievers, and high achievers don't like mediocre people.", "Nick Saban"],
+  ["Comfort is a greater threat to progress than hardship.", "Denzel Washington"],
+  ["Stay hungry, stay foolish.", "Steve Jobs"],
   ["Here's how I'm going to beat you. I'm going to outwork you.", "Pat Summitt"],
   ["Effortless is a myth.", "Roger Federer"],
   ["I don't believe in talent.", "Carli Lloyd"],
@@ -71,7 +92,7 @@ const BRIEF: [string, string][] = [
 
 describe("the quotes on the training card", () => {
   it("are the 26 of the brief, word for word, in its order", () => {
-    expect(QUOTES).toHaveLength(61);
+    expect(QUOTES).toHaveLength(82);
     expect(QUOTES.map((q) => [q.text, q.by])).toEqual(BRIEF);
   });
   it("each has its own id and who said it", () => {

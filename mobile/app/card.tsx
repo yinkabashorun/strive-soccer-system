@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { DEFAULT_CORNER, type Corner } from "@shared/photo-corner";
 import { Linking, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -65,7 +66,8 @@ export default function CardScreen() {
   const [note, setNote] = useState<{ text: string; settings?: boolean } | null>(null);
   const cardRef = useRef<CardView>(null);
   // the start photo leads instead of the finish photo (a tap on the small one)
-  const [startBig, setStartBig] = useState(false);
+  const [startBig, setStartBig] = useState(() => src?.lead === "start" && Boolean(src?.startPhoto));
+  const [corner, setCorner] = useState<Corner>(() => src?.corner ?? DEFAULT_CORNER);
 
   const leave = () => {
     forgetCardSource();
@@ -93,7 +95,7 @@ export default function CardScreen() {
     // a card is never made without its photo on it (the example build makes none)
     if (!FIXTURES && drawn !== true) return setNote({ text: CARD_WORDS.failed });
     setBusy(which);
-    const kept = await shareCard({ view: cardRef, photoKey: startBig ? `${src.key}:start` : src.key, quoteId, line, style: quoteStyle, instagram: which === "instagram" });
+    const kept = await shareCard({ view: cardRef, photoKey: startBig ? `${src.key}:start` : src.key, quoteId, line, style: quoteStyle, corner, instagram: which === "instagram" });
     setBusy(null);
     if (kept === "refused") return setNote({ text: CARD_WORDS.notSaved, settings: true });
     if (kept === "failed") return setNote({ text: CARD_WORDS.failed });
@@ -138,6 +140,11 @@ export default function CardScreen() {
                 }
           }
           onReady={setDrawn}
+          insetCorner={corner}
+          onInsetCorner={(c) => {
+            setCorner(c);
+            setNote(null);
+          }}
           quoteStyle={quoteStyle}
           onQuoteStyle={(st) => {
             setQuoteStyle(st);

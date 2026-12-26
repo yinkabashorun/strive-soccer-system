@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type ComponentRef, type RefObject } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
-import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures } from "react-native-gesture-handler";
+import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from "react-native-gesture-handler";
 import Svg, { Text as SvgText } from "react-native-svg";
+import { DEFAULT_CORNER, cornerLabel, nearestCorner, type Corner } from "@shared/photo-corner";
 import {
   CARD_POINT,
   CARD_POINTS,
+  CARD_WORDS_TOP,
   QUOTE_BOX_W,
   cardSaid,
   cardShade,
@@ -16,6 +18,7 @@ import {
   type CardFace,
   type QuoteStyle,
 } from "@shared/session-card";
+import { tick } from "@/feel";
 import { Shade } from "@/Shade";
 import { HEAD_LINE, color, font } from "@/theme";
 
@@ -59,9 +62,13 @@ type Props = {
   quoteStyle?: QuoteStyle | null;
   onQuoteStyle?: (st: QuoteStyle) => void;
   editScale?: number;
+  // the small photo's corner (Dec 26 2026); with onInsetCorner it can be
+  // dragged, and it lands in the nearest corner (lib/elite/photo-corner.ts)
+  insetCorner?: Corner;
+  onInsetCorner?: (c: Corner) => void;
 };
 
-export function SessionCard({ face, photo, inset, onSwap, onReady, cardRef, quoteStyle, onQuoteStyle, editScale = 1 }: Props) {
+export function SessionCard({ face, photo, inset, onSwap, onReady, cardRef, quoteStyle, onQuoteStyle, editScale = 1, insetCorner = DEFAULT_CORNER, onInsetCorner }: Props) {
   const q = face.quote;
   // the screen keeps the look from the first time a quote is on the card, so
   // a font, a colour or a swap of the photos never jumps the quote back
@@ -109,16 +116,7 @@ export function SessionCard({ face, photo, inset, onSwap, onReady, cardRef, quot
       </View>
 
       {inset && insetState !== "failed" ? (
-        <Pressable
-          onPress={onSwap}
-          disabled={!onSwap}
-          hitSlop={px(60)}
-          style={styles.inset}
-          accessibilityRole="button"
-          accessibilityLabel="Swap the two photos on your card"
-        >
-          <Image source={{ uri: inset }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" onLoad={() => insetDone(true)} onError={() => insetDone(false)} />
-        </Pressable>
+        <InsetPhoto uri={inset} corner={insetCorner} onCorner={onInsetCorner} onSwap={onSwap} onDone={insetDone} editScale={editScale} />
       ) : null}
 
       {q ? (
@@ -153,6 +151,77 @@ export function SessionCard({ face, photo, inset, onSwap, onReady, cardRef, quot
       </View>
     </View>
   );
+}
+
+// THE SMALL PHOTO (Dec 26 2026: "control where the small photo is. like
+// swipe it to the top right, or any other corner"): it follows the finger,
+// and on letting go lands in the nearest corner. A tap still swaps the two.
+const INSET_W = px(280);
+const INSET_H = px(350);
+const INSET_SIDE = px(72);
+const INSET_EDGE = px(120);
+function insetAt(c: Corner): { x: number; y: number } {
+  const right = CARD_POINTS.width - INSET_SIDE - INSET_W;
+  // a bottom corner sits just above the session's time, so it never covers it
+  const bottom = CARD_WORDS_TOP * CARD_POINTS.height - INSET_H - px(40);
+  return { x: c === "tl" || c === "bl" ? INSET_SIDE : right, y: c === "tl" || c === "tr" ? INSET_EDGE : bottom };
+}
+function InsetPhoto({
+  uri,
+  corner,
+  onCorner,
+  onSwap,
+  onDone,
+  editScale,
+}: {
+  uri: string;
+  corner: Corner;
+  onCorner?: (c: Corner) => void;
+  onSwap?: () => void;
+  onDone: (ok: boolean) => void;
+  editScale: number;
+}) {
+  const [drag, setDrag] = useState<{ dx: number; dy: number } | null>(null);
+  // the last move, read when the finger lifts
+  const moved = useRef<{ dx: number; dy: number } | null>(null);
+  const at = insetAt(corner);
+  const pan = usePanGesture({
+    enabled: Boolean(onCorner),
+    runOnJS: true,
+    minDistance: 4,
+    onUpdate: (e) => {
+      const d = { dx: e.translationX / (editScale || 1), dy: e.translationY / (editScale || 1) };
+      moved.current = d;
+      setDrag(d);
+    },
+    onDeactivate: () => {
+      const d = moved.current ?? { dx: 0, dy: 0 };
+      moved.current = null;
+      const next = nearestCorner(at.x + d.dx + INSET_W / 2, at.y + d.dy + INSET_H / 2, CARD_POINTS.width, CARD_POINTS.height);
+      setDrag(null);
+      if (next !== corner) {
+        tick();
+        onCorner?.(next);
+      }
+    },
+    onFinalize: () => setDrag(null),
+  });
+  // a tap swaps the two photos; a drag moves it (one detector holds both,
+  // so the drag is never eaten by a press)
+  const tap = useTapGesture({ enabled: Boolean(onSwap), runOnJS: true, onDeactivate: (e) => !e.canceled && onSwap?.() });
+  const both = useSimultaneousGestures(pan, tap);
+  const photo = (
+    <View
+      style={[styles.inset, { left: at.x + (drag?.dx ?? 0), top: at.y + (drag?.dy ?? 0) }]}
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={onCorner ? `Swap the two photos on your card. Drag to move it, now ${cornerLabel(corner)}.` : "Swap the two photos on your card"}
+      onAccessibilityTap={onSwap}
+    >
+      <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" pointerEvents="none" onLoad={() => onDone(true)} onError={() => onDone(false)} />
+    </View>
+  );
+  return onCorner || onSwap ? <GestureDetector gesture={both}>{photo}</GestureDetector> : photo;
 }
 
 // STRIVE SOCCER on the card (Coach Yinka, Dec 26 2026: "the font is all
@@ -227,8 +296,10 @@ function CardQuote({ text, style, onChange, editScale }: { text: string; style: 
             textTransform: f.upper ? "uppercase" : "none",
             fontSize: size,
             lineHeight: size * HEAD_LINE,
-            color: style.color === "gold" ? color.gold : color.bone,
+            color: style.color === "gold" ? color.gold : style.color === "black" ? color.black : color.bone,
           },
+          // black type gets a soft light glow, not a dark shadow, so it reads on a dark photo
+          style.color === "black" ? { textShadowColor: "rgba(255,255,255,0.35)" } : null,
         ]}
       >
         {text}
@@ -271,8 +342,6 @@ const styles = StyleSheet.create({
   // the other photo, small in the top corner, like a post on the feed
   inset: {
     position: "absolute",
-    top: px(120),
-    right: px(72),
     width: px(280),
     height: px(350),
     borderRadius: px(30),

@@ -145,9 +145,9 @@ function QuoteLook({ look, onLook }: { look: QuoteStyle; onLook: (st: QuoteStyle
             style={[styles.swatchRing, look.color === c ? styles.swatchOn : null]}
             accessibilityRole="radio"
             accessibilityState={{ selected: look.color === c }}
-            accessibilityLabel={c === "gold" ? "Gold quote" : "White quote"}
+            accessibilityLabel={c === "gold" ? "Gold quote" : c === "black" ? "Black quote" : "White quote"}
           >
-            <View style={[styles.swatch, { backgroundColor: c === "gold" ? color.gold : color.bone }]} />
+            <View style={[styles.swatch, { backgroundColor: c === "gold" ? color.gold : c === "black" ? color.black : color.bone }, c === "black" ? styles.swatchDark : null]} />
           </Press>
         ))}
       </ScrollView>
@@ -166,6 +166,7 @@ const styles = StyleSheet.create({
   swatchRing: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "transparent" },
   swatchOn: { borderColor: color.bone },
   swatch: { width: 28, height: 28, borderRadius: 14 },
+  swatchDark: { borderWidth: 1, borderColor: color.line },
   hint: { paddingHorizontal: 20, marginTop: 10 },
   close: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: 20, paddingRight: 8, paddingTop: 14, paddingBottom: 8 },

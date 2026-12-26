@@ -11,6 +11,7 @@
 // What this file will never grow: a streak, a count of days missed, a
 // score, or a board of all players. The one number is time trained, and
 // the only people a player is ever shown next to are their own friends.
+import { cleanCorner, cleanLead, type Corner, type Lead } from "./photo-corner";
 import { isOffensive } from "./text-filter";
 import { fmtDuration } from "./time-trained";
 import { shiftDay } from "./time";
@@ -1216,6 +1217,8 @@ export type PostRow = {
   removed_at: string | null; // a coach took the post down
   proof?: Proof | null; // how the time is known (training-clock.ts); absent reads as counted
   start_photo_path?: string | null; // a clock entry's start photo
+  inset_corner?: string | null; // the small photo's corner (115)
+  lead?: string | null; // which photo is big (115)
 };
 
 // TRAINING THAT COUNTS BEYOND THE PLAYER'S OWN WEEK: training (never gym)
@@ -1357,6 +1360,9 @@ export type OpenCard = {
   createdAt: string;
   photoPath: string;
   startPhotoPath?: string | null; // the photo that started the clock
+  // where the small photo sits and which photo is big, as the card had them (115)
+  corner?: Corner;
+  lead?: Lead;
   starred?: boolean;
   photo?: string | null; // the poster's profile photo
   // the Clubs feed: the club the poster shares with the viewer (the first
@@ -1449,6 +1455,7 @@ export function buildFeed(input: {
         createdAt: r.created_at,
         photoPath: r.photo_path as string,
         startPhotoPath: r.start_photo_path ?? null,
+        ...(r.start_photo_path ? { corner: cleanCorner(r.inset_corner), lead: cleanLead(r.lead) } : {}),
         ...(feed === "clubs" ? { club: input.clubOf?.get(r.profile_id) ?? null } : {}),
         ...(mine ? { audience: audienceOf(r) } : {}),
       };

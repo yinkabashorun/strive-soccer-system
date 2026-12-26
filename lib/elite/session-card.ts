@@ -135,22 +135,25 @@ export function quoteSize(text: string): number {
 // kept in the card's own points (360 x 640), so the screen and the saved
 // picture are the same card.
 
-export type QuoteFontId = "bold" | "classic" | "marker" | "script" | "heavy" | "tall";
+export type QuoteFontId = "bold" | "classic" | "tall" | "bebas" | "modern" | "elegant";
 export type QuoteFont = { id: QuoteFontId; label: string; family: string; upper: boolean; scale: number };
 
+// Dec 26 2026, his "remove the bubble ass font. it needs to be proper /
+// premium popular fonts": Marker, Script and Heavy are gone; Bebas Neue,
+// Montserrat and Cormorant Garamond are in.
 // family is the name the app loads the font under (mobile/app/_layout.tsx);
 // scale evens out how big each face looks at the same size.
 export const QUOTE_FONTS: readonly QuoteFont[] = [
   { id: "bold", label: "Bold", family: "Oswald-Bold", upper: true, scale: 1 },
   { id: "classic", label: "Classic", family: "PlayfairDisplay-BoldItalic", upper: false, scale: 0.95 },
-  { id: "marker", label: "Marker", family: "PermanentMarker-Regular", upper: false, scale: 0.92 },
-  { id: "script", label: "Script", family: "Caveat-Bold", upper: false, scale: 1.25 },
-  { id: "heavy", label: "Heavy", family: "ArchivoBlack-Regular", upper: true, scale: 0.78 },
   { id: "tall", label: "Tall", family: "Anton-Regular", upper: true, scale: 1.05 },
+  { id: "bebas", label: "Bebas", family: "BebasNeue-Regular", upper: true, scale: 1.2 },
+  { id: "modern", label: "Modern", family: "Montserrat-ExtraBold", upper: true, scale: 0.82 },
+  { id: "elegant", label: "Elegant", family: "CormorantGaramond-BoldItalic", upper: false, scale: 1.15 },
 ];
 
-export type QuoteColor = "white" | "gold";
-export const QUOTE_COLORS: readonly QuoteColor[] = ["white", "gold"];
+export type QuoteColor = "white" | "gold" | "black";
+export const QUOTE_COLORS: readonly QuoteColor[] = ["white", "gold", "black"];
 
 // x, y: the quote box's top left, in card points. size: how much bigger or
 // smaller than the quote's own size (quoteSize).
@@ -183,7 +186,7 @@ export function placeQuote(st: QuoteStyle, boxH = 120): QuoteStyle {
     x: clamp(Number.isFinite(st.x) ? st.x : 0, -w * 0.8, 360 - w * 0.2),
     y: clamp(Number.isFinite(st.y) ? st.y : 0, -h * 0.8, 640 - h * 0.2),
     font: quoteFont(st.font).id,
-    color: st.color === "gold" ? "gold" : "white",
+    color: (QUOTE_COLORS as readonly string[]).includes(st.color) ? st.color : "white",
   };
 }
 

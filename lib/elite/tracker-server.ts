@@ -799,7 +799,7 @@ export async function blocksWith(admin: Admin, profileId: string, ids: string[])
 
 // audience (096): who the post is for; the app is deployed only once 096
 // is applied, so the column is always there to read
-const POST_COLUMNS = "id, profile_id, trained_on, minutes, kind, created_at, photo_path, caption, removed_at, proof, start_photo_path, audience";
+const POST_COLUMNS = "id, profile_id, trained_on, minutes, kind, created_at, photo_path, caption, removed_at, proof, start_photo_path, audience, inset_corner, lead";
 
 // First name and last initial for a list of accounts.
 export async function namesOf(admin: Admin, ids: string[]): Promise<Map<string, string>> {

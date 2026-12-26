@@ -110,8 +110,8 @@ describe("what is on the card", () => {
     expect(card).toContain("maxLength={CAPTION_MAX}");
     expect(card).toContain("note: line, quoteId });");
     // the line is part of which version of the card this is
-    expect(card).toContain("shareCard({ view: cardRef, photoKey: startBig ? `${src.key}:start` : src.key, quoteId, line, style: quoteStyle, instagram: which === \"instagram\" })");
-    expect(code("mobile/src/card-share.ts")).toContain("const key = cardKey(o.photoKey, o.quoteId, o.line, o.style ?? null);");
+    expect(card).toContain("shareCard({ view: cardRef, photoKey: startBig ? `${src.key}:start` : src.key, quoteId, line, style: quoteStyle, corner, instagram: which === \"instagram\" })");
+    expect(code("mobile/src/card-share.ts")).toContain("const key = cardKey(o.photoKey, o.quoteId, o.line, o.style ?? null)");
     // the shared typing page, with the room for the clock left outside what scrolls
     expect(card).toMatch(/<FormScreen safeTop\b/);
     // nothing is sent anywhere from the card screen but the picture itself
@@ -229,8 +229,8 @@ describe("the buttons", () => {
     // THE CLOCK'S POST: the post goes up, and only then is the card's picture
     // made, from the card on this screen, with the minutes the server counted
     const clock = post.slice(post.indexOf("async function post(button: ShareButton)"), post.indexOf("async function addTyped()"));
-    const sent = clock.indexOf("await sendClock(kind, caption, less, audience)");
-    const shared = clock.indexOf("await shareCard({ view: cardRef, photoKey: `clock:${snap.startedMs}`, quoteId, line: caption, style: quoteStyle, instagram: toInstagram(button) })");
+    const sent = clock.indexOf("await sendClock(kind, caption, less, audience, { corner, lead: startBig && startPhoto ? \"start\" : \"finish\" })");
+    const shared = clock.indexOf("await shareCard({ view: cardRef, photoKey: `clock:${snap.startedMs}`, quoteId, line: caption, style: quoteStyle, corner, instagram: toInstagram(button) })");
     expect(sent).toBeGreaterThan(-1);
     expect(shared).toBeGreaterThan(sent);
     expect(clock).toContain("setHeld({ ...snap, minutes: res.minutes });");
@@ -470,7 +470,8 @@ describe("both photos on the training card, swapped with a tap", () => {
   it("the card draws the other photo small in the corner and a tap on it swaps", () => {
     const card = read("mobile/src/SessionCard.tsx");
     expect(card).toMatch(/inset\?: string \| null/);
-    expect(card).toMatch(/onPress=\{onSwap\}/);
+    expect(card).toMatch(/onDeactivate: \(e\) => !e\.canceled && onSwap\?\.\(\)/);
+    expect(card).toContain("onAccessibilityTap={onSwap}");
     expect(card).toMatch(/Swap the two photos on your card/);
   });
   it("the post screen and a card made later both pass the start photo and swap it", () => {
@@ -520,5 +521,32 @@ describe("the quote's place, size, font and colour", () => {
     expect(card).toContain("usePinchGesture(");
     expect(card).toMatch(/fill=\{color\.gold\} stroke=\{color\.gold\} strokeWidth=\{px\(4\)\}[\s\S]{0,200}fill=\{color\.bone\}/);
     for (const f of ["mobile/app/post.tsx", "mobile/app/card.tsx"]) expect(code(f)).toContain("style: quoteStyle");
+  });
+});
+
+// THE SMALL PHOTO'S CORNER (Dec 26 2026: "control where the small photo is
+// ... everything must also look the same / intergrate to the actual feed")
+import { cleanCorner, cleanLead, nearestCorner } from "@/lib/elite/photo-corner";
+describe("the small photo's corner, on the card and on the feed", () => {
+  it("lands in the corner nearest where it was let go", () => {
+    expect(nearestCorner(30, 30, 360, 640)).toBe("tl");
+    expect(nearestCorner(300, 30, 360, 640)).toBe("tr");
+    expect(nearestCorner(30, 600, 360, 640)).toBe("bl");
+    expect(nearestCorner(300, 600, 360, 640)).toBe("br");
+  });
+  it("an older build, or anything odd, reads as before: top right, the finish photo big", () => {
+    expect(cleanCorner(undefined)).toBe("tr");
+    expect(cleanCorner("middle")).toBe("tr");
+    expect(cleanLead(null)).toBe("finish");
+    expect(cleanLead("start")).toBe("start");
+  });
+  it("the post carries the corner and the big photo up, and the feed draws them", () => {
+    expect(code("mobile/src/clock-core.ts")).toContain("corner: p.corner ?? DEFAULT_CORNER");
+    expect(code("app/api/app/free/clock/finish/route.ts")).toContain('corner: cleanCorner(form.get("corner"))');
+    expect(code("lib/elite/tracker-server.ts")).toContain("start_photo_path, audience, inset_corner, lead");
+    const feed = code("mobile/src/FeedCards.tsx");
+    expect(feed).toContain('useState(card.lead === "start")');
+    expect(feed).toContain("insetCornerStyle(card.corner)");
+    expect(code("mobile/src/SessionCard.tsx")).toContain("nearestCorner(");
   });
 });

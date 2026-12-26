@@ -13,6 +13,7 @@
 // finish sent twice (a retry on weak signal) writes one entry. NOT server
 // actions: called only by the app's clock routes, with the signed-in
 // account's id and photos the route already checked.
+import { DEFAULT_CORNER, type Corner, type Lead } from "./photo-corner";
 import { createHash } from "node:crypto";
 import { createServiceClient } from "./supabase/server";
 import { DEFAULT_AUDIENCE, POST_BUCKET, limitHit, postPath, startPhotoPath, type Audience, type Kind } from "./tracker";
@@ -81,6 +82,8 @@ export async function saveClockPost(input: {
   kind: Kind;
   caption: string | null;
   audience?: Audience; // who sees it (096); the column's default is "all"
+  corner?: Corner; // the small photo's corner on the card (115)
+  lead?: Lead; // which photo is the big one (115)
   startPhoto: Uint8Array;
   finishPhoto: Uint8Array;
   times: { started: number; ended: number; sent: number }; // the phone's own clock, in ms
@@ -144,6 +147,8 @@ export async function saveClockPost(input: {
     start_photo_path: startPath,
     caption: input.caption,
     audience: input.audience ?? DEFAULT_AUDIENCE,
+    ...(input.corner && input.corner !== DEFAULT_CORNER ? { inset_corner: input.corner } : {}),
+    ...(input.lead === "start" ? { lead: "start" } : {}),
     proof: "clock",
     started_at: startedAt,
     ended_at: endedAt,

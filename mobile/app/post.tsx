@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { DEFAULT_CORNER, type Corner } from "@shared/photo-corner";
 import { Alert, Linking, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
@@ -339,6 +340,8 @@ function ClockPost({ go }: { go: boolean }) {
   // the card leads with the start photo instead of the finish photo: a tap
   // on the small photo swaps the two, the way a post does on the feed
   const [startBig, setStartBig] = useState(false);
+  // where the small photo sits on the card; the post keeps it for the feed
+  const [corner, setCorner] = useState<Corner>(DEFAULT_CORNER);
   // the post is up: the moment that says so, before the feed
   const [landed, setLanded] = useState<PostedView | null>(null);
   const cardRef = useRef<CardView>(null);
@@ -437,7 +440,7 @@ function ClockPost({ go }: { go: boolean }) {
     // the friends board as it stands before this post, so a friend this
     // post passes can be named in the moment that follows
     const before = boardNow();
-    const res = await sendClock(kind, caption, less, audience);
+    const res = await sendClock(kind, caption, less, audience, { corner, lead: startBig && startPhoto ? "start" : "finish" });
     if (!res.ok) {
       setHeld(null);
       setBusy(false);
@@ -452,7 +455,7 @@ function ClockPost({ go }: { go: boolean }) {
     if (snap && res.minutes > 0 && (drawn.current || FIXTURES)) {
       setHeld({ ...snap, minutes: res.minutes });
       await drawnNow();
-      const kept = await shareCard({ view: cardRef, photoKey: `clock:${snap.startedMs}`, quoteId, line: caption, style: quoteStyle, instagram: toInstagram(button) });
+      const kept = await shareCard({ view: cardRef, photoKey: `clock:${snap.startedMs}`, quoteId, line: caption, style: quoteStyle, corner, instagram: toInstagram(button) });
       if (kept === "refused") tellNotSaved();
     }
     // THE MOMENT (src/PostedMoment.tsx): the ring fills, the minutes count
@@ -613,6 +616,8 @@ function ClockPost({ go }: { go: boolean }) {
             }}
             quoteStyle={quoteStyle}
             onQuoteStyle={setQuoteStyle}
+            insetCorner={corner}
+            onInsetCorner={busy ? undefined : setCorner}
           />
         ) : null}
         <Card style={{ marginTop: 16, padding: 0 }}>

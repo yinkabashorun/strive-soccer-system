@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { cleanCorner, type Corner } from "@shared/photo-corner";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { Image } from "expo-image";
@@ -77,7 +78,8 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
   const { props, set } = usePropsTap(card.id, { count: card.props, on: card.propped });
   const [error, setError] = useState<string | null>(null);
   // the start photo and the finish photo, swapped by a tap on the small one
-  const [swapped, setSwapped] = useState(false);
+  // (115) the post opens the way its card was made: the same photo big
+  const [swapped, setSwapped] = useState(card.lead === "start");
   const [listOpen, setListOpen] = useState(false);
   const pop = useSharedValue(1);
   const popped = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
@@ -271,7 +273,7 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
         {small ? (
           <Press
             onPress={swap}
-            style={styles.startInset}
+            style={[styles.startInset, insetCornerStyle(card.corner)]}
             accessibilityRole="button"
             accessibilityLabel={swapped ? "The finish photo. Swap the two photos" : "The start photo. Swap the two photos"}
           >
@@ -490,6 +492,16 @@ function Fleck({ i, angle, far, p }: { i: number; angle: number; far: number; p:
   );
 }
 
+// The small photo in the corner its card put it in (115, lib/elite/photo-corner.ts).
+function insetCornerStyle(c: Corner | undefined) {
+  const at = cleanCorner(c);
+  return {
+    ...(at === "tl" || at === "bl" ? { left: 12 } : { right: 12 }),
+    // a bottom corner sits above the time on the photo, as on the card
+    ...(at === "tl" || at === "tr" ? { top: 12 } : { bottom: 84 }),
+  };
+}
+
 const styles = StyleSheet.create({
   locked: { marginHorizontal: 14, borderRadius: radius.card, backgroundColor: "#1c1b17", borderWidth: 1, borderColor: color.line, alignItems: "center", justifyContent: "center", paddingHorizontal: 30 },
   // no box around a post: who and when sit on the page, the photo carries it
@@ -504,7 +516,7 @@ const styles = StyleSheet.create({
   stamp: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
   onPhoto: { position: "absolute", left: 16, bottom: 14 },
   // the start photo, small, in the corner of the finish photo
-  startInset: { position: "absolute", left: 12, top: 12, width: "28%", aspectRatio: 4 / 5, borderRadius: 14, overflow: "hidden", borderWidth: 2, borderColor: color.black, backgroundColor: color.fill2 },
+  startInset: { position: "absolute", width: "28%", aspectRatio: 4 / 5, borderRadius: 14, overflow: "hidden", borderWidth: 2, borderColor: color.black, backgroundColor: color.fill2 },
   under: { gap: 4, paddingHorizontal: 8, paddingTop: 10 },
   timeOnPhoto: { textShadowColor: "rgba(0,0,0,0.6)", textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 12 },
   // the film's props row under the photo

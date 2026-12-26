@@ -1,4 +1,5 @@
 import type { Href, useRouter } from "expo-router";
+import type { Corner, Lead } from "@shared/photo-corner";
 import type { AppFreeFeed, AppOpenCard } from "@shared/app-contract";
 import type { Kind } from "@shared/tracker";
 import { queryClient } from "./api/queryClient";
@@ -21,7 +22,8 @@ import { MEDIA_BASE } from "./config";
 // src/card-share.ts). This is "Make my card" on a post already on the feed.
 //   startPhoto the photo that started the clock, when there is one: it sits
 //           small on the card and a tap swaps it with the big one
-export type CardSource = { key: string; photo: string; startPhoto?: string | null; day: string; minutes: number; kind: Kind; note: string | null };
+//   corner, lead  where the small photo sat and which photo was big on the post (115)
+export type CardSource = { key: string; photo: string; startPhoto?: string | null; day: string; minutes: number; kind: Kind; note: string | null; corner?: Corner; lead?: Lead };
 
 let source: CardSource | null = null;
 
@@ -42,8 +44,8 @@ export function openCard(router: Nav, next: CardSource): void {
 }
 
 // "Make my card" on one of your own posts in the feed.
-export function cardFromFeed(card: Pick<AppOpenCard, "id" | "photoUrl" | "startPhotoUrl" | "day" | "minutes" | "kind" | "caption">): CardSource {
-  return { key: `post:${card.id}`, photo: card.photoUrl, startPhoto: card.startPhotoUrl ?? null, day: card.day, minutes: card.minutes, kind: card.kind, note: card.caption ?? null };
+export function cardFromFeed(card: Pick<AppOpenCard, "id" | "photoUrl" | "startPhotoUrl" | "day" | "minutes" | "kind" | "caption" | "corner" | "lead">): CardSource {
+  return { key: `post:${card.id}`, photo: card.photoUrl, startPhoto: card.startPhotoUrl ?? null, day: card.day, minutes: card.minutes, kind: card.kind, note: card.caption ?? null, corner: card.corner, lead: card.lead };
 }
 
 // "Make my card" on one of your own photos on You. A profile's grid carries
@@ -51,7 +53,7 @@ export function cardFromFeed(card: Pick<AppOpenCard, "id" | "photoUrl" | "startP
 export function cardFromProfile(post: { id: string; day: string; minutes: number; kind: Kind; photoUrl: string }): CardSource {
   const feed = queryClient.getQueryData<AppFreeFeed>(freeKeys.feed);
   const same = feed?.cards.find((c): c is AppOpenCard => c.state === "open" && c.mine && c.id === post.id);
-  return { key: `post:${post.id}`, photo: post.photoUrl, startPhoto: same?.startPhotoUrl ?? null, day: post.day, minutes: post.minutes, kind: post.kind, note: same?.caption ?? null };
+  return { key: `post:${post.id}`, photo: post.photoUrl, startPhoto: same?.startPhotoUrl ?? null, day: post.day, minutes: post.minutes, kind: post.kind, note: same?.caption ?? null, corner: same?.corner, lead: same?.lead };
 }
 
 // A finished session's photo was just posted: its time is the session's,

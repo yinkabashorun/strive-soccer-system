@@ -176,10 +176,10 @@ export default function RootLayout() {
     "Inter-SemiBold": require("../assets/fonts/Inter-SemiBold.ttf"),
     // the quote's fonts on the training card (Dec 26 2026, lib/elite/session-card.ts QUOTE_FONTS)
     "PlayfairDisplay-BoldItalic": require("../assets/fonts/PlayfairDisplay-BoldItalic.ttf"),
-    "PermanentMarker-Regular": require("../assets/fonts/PermanentMarker-Regular.ttf"),
-    "Caveat-Bold": require("../assets/fonts/Caveat-Bold.ttf"),
-    "ArchivoBlack-Regular": require("../assets/fonts/ArchivoBlack-Regular.ttf"),
     "Anton-Regular": require("../assets/fonts/Anton-Regular.ttf"),
+    "BebasNeue-Regular": require("../assets/fonts/BebasNeue-Regular.ttf"),
+    "Montserrat-ExtraBold": require("../assets/fonts/Montserrat-ExtraBold.ttf"),
+    "CormorantGaramond-BoldItalic": require("../assets/fonts/CormorantGaramond-BoldItalic.ttf"),
   });
 
   useEffect(() => {

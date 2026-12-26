@@ -36,6 +36,8 @@ export async function shareCard(o: {
   line: string | null;
   // where the quote sits and how it looks: a moved quote is a new card
   style?: QuoteStyle | null;
+  // the small photo's corner: a moved photo is a new card too
+  corner?: string;
   instagram: boolean;
 }): Promise<Shared> {
   if (FIXTURES) return "saved";
@@ -45,7 +47,7 @@ export async function shareCard(o: {
   } catch {
     return "failed";
   }
-  const key = cardKey(o.photoKey, o.quoteId, o.line, o.style ?? null);
+  const key = cardKey(o.photoKey, o.quoteId, o.line, o.style ?? null) + (o.corner && o.corner !== "tr" ? `|${o.corner}` : "");
   const kept = await saveOnce(key, file);
   if (o.instagram) {
     if (instagramWay(META_APP_ID) === "story" && META_APP_ID) await shareToStory(file, META_APP_ID).catch(() => shareMore(file));

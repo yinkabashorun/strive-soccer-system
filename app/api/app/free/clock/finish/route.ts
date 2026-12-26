@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { cleanCorner, cleanLead } from "@/lib/elite/photo-corner";
 import { appJson, appRoute } from "@/lib/elite/app-api";
 import { noticeFriendPassed, noticeFriendPost } from "@/lib/elite/free-notices-server";
 import { countTeammate } from "@/lib/elite/squad-pass-server";
@@ -67,6 +68,10 @@ export const POST = appRoute({ name: "free-clock-finish", access: "free_app", li
     kind,
     caption,
     audience,
+    // where the small photo sat on the card, and which photo was big (115);
+    // an older build sends neither: top right, the finish photo big
+    corner: cleanCorner(form.get("corner")),
+    lead: cleanLead(form.get("lead")),
     startPhoto,
     finishPhoto,
     times,

@@ -1353,7 +1353,7 @@ describe("the free app's bodies are checked first", () => {
     expect(await ok.json()).toEqual({ ok: true, id: "c1", minutes: 45 });
     const saved = s.calls[0].args[0] as Record<string, unknown>;
     expect(s.calls[0].fn).toBe("saveClockPost");
-    expect(Object.keys(saved).sort()).toEqual(["audience", "caption", "finishPhoto", "kind", "less", "profileId", "startPhoto", "times", "weekTarget"]);
+    expect(Object.keys(saved).sort()).toEqual(["audience", "caption", "corner", "finishPhoto", "kind", "lead", "less", "profileId", "startPhoto", "times", "weekTarget"]);
     // who sees it (096): absent (an older build) is Friends and clubs
     expect(saved.audience).toBe("all");
     expect(saved.less).toBe(0);

@@ -23,8 +23,9 @@ import { personMatches, searchQuery } from "./people-search";
 export const SEARCH_MIN_CHARS = 2;
 // At most this many players come back for one search.
 export const SEARCH_RESULTS_MAX = 20;
-// The public board lists this many, plus the player's own place below.
-export const PUBLIC_BOARD_CAP = 50;
+// The public board lists this many, plus the player's own place below (top 5,
+// his Dec 26 2026 word, the same as the friends board).
+export const PUBLIC_BOARD_CAP = 5;
 // Every account starts findable (101: discoverable default true).
 export const DISCOVERY_DEFAULT = true;
 // The public board is worked out at most this often, then kept (ms).

@@ -454,7 +454,11 @@ export function shortName(fullName: string): string {
 // place. Only the top ten are listed, and you are always on it.
 export type BoardEntry = { id: string; name: string; minutes: number; starred?: boolean; photo?: string | null };
 export type BoardRow = BoardEntry & { place: number; time: string; me: boolean };
-export const BOARD_CAP = 10;
+// TOP 5 (Coach Yinka, Dec 26 2026: "keep leaderboards as top 5 for now for
+// friends and everyone"). Below 5th, the player's own row comes after, with
+// the one player right above them, so "1 session away from beating Nico"
+// always names the next player up.
+export const BOARD_CAP = 5;
 export const BOARD_TITLE = "This week with your friends";
 // Friends with no friends yet (the voice guide, moment 7): the website's
 // feed and the app's Friends tab say the same two lines.
@@ -472,8 +476,10 @@ export function friendsBoard(entries: BoardEntry[], meId: string, cap: number = 
   // the same number (Coach Yinka saw two 5s on the same board).
   const rows = sorted.map((e, i) => ({ ...e, place: i + 1, time: fmtDuration(e.minutes), me: e.id === meId }));
   const top = rows.slice(0, cap);
-  const mine = rows.find((r) => r.me);
-  return mine && !top.includes(mine) ? [...top, mine] : top;
+  const at = rows.findIndex((r) => r.me);
+  if (at < 0 || at < cap) return top;
+  // the player to pass next, then you
+  return at - 1 >= cap ? [...top, rows[at - 1], rows[at]] : [...top, rows[at]];
 }
 
 export function addFriendQuestion(name: string): string {

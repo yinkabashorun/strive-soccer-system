@@ -962,16 +962,22 @@ describe("friends", () => {
     expect(new Set(rows.map((r) => r.place)).size).toBe(rows.length);
   });
 
-  it("lists the top ten, and you are always on it with your real place", () => {
+  it("lists the top 5, then the friend right above you and you, with your real place", () => {
     const friends = Array.from({ length: 14 }, (_, i) => entry(`f${i}`, `Friend ${String(i).padStart(2, "0")}`, 600 - i * 10));
     const rows = friendsBoard([...friends, entry("me", "Anthony E.", 5)], "me");
-    expect(BOARD_CAP).toBe(10);
-    expect(rows).toHaveLength(11);
-    expect(rows.slice(0, 10).every((r) => !r.me)).toBe(true);
-    expect(rows[10]).toMatchObject({ me: true, place: 15 });
-    // inside the top ten you are not listed twice
+    expect(BOARD_CAP).toBe(5);
+    expect(rows).toHaveLength(7);
+    expect(rows.slice(0, 6).every((r) => !r.me)).toBe(true);
+    // the next friend up, so the standing line names the right one
+    expect(rows[5]).toMatchObject({ id: "f13", place: 14 });
+    expect(rows[6]).toMatchObject({ me: true, place: 15 });
+    // 6th: right under the top 5, nobody added in between
+    const sixth = friendsBoard([...friends, entry("me", "Anthony E.", 555)], "me");
+    expect(sixth).toHaveLength(6);
+    expect(sixth[5]).toMatchObject({ me: true, place: 6 });
+    // inside the top 5 you are not listed twice
     const inTop = friendsBoard([...friends, entry("me", "Anthony E.", 595)], "me");
-    expect(inTop).toHaveLength(10);
+    expect(inTop).toHaveLength(5);
     expect(inTop.filter((r) => r.me)).toHaveLength(1);
     expect(inTop[1]).toMatchObject({ me: true, place: 2 });
   });

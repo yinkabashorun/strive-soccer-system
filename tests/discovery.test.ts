@@ -194,13 +194,14 @@ describe("the public board", () => {
     expect(rows[0].place).toBe(1); // no gap left where a blocked player was
   });
 
-  it("top 50, and the viewer's own row under it when lower down", () => {
+  it("top 5, then the player right above the viewer and the viewer", () => {
     const entries = Array.from({ length: 70 }, (_, i) => e(`p${String(i).padStart(2, "0")}`, 1000 - i));
     entries.push(e(ME, 5, { name: "Marcus B." }));
     const rows = publicBoard(entries, ME, []);
-    expect(PUBLIC_BOARD_CAP).toBe(50);
-    expect(rows).toHaveLength(51);
-    expect(rows[50]).toMatchObject({ id: ME, me: true, place: 71 });
+    expect(PUBLIC_BOARD_CAP).toBe(5);
+    expect(rows).toHaveLength(7);
+    expect(rows[5]).toMatchObject({ id: "p69", place: 70 });
+    expect(rows[6]).toMatchObject({ id: ME, me: true, place: 71 });
   });
 
   it("a viewer who switched discovery off is not on it, and is told why", () => {

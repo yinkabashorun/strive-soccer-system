@@ -62,6 +62,15 @@ const BRIEF: [string, string][] = [
   ["Mediocre people don't like high achievers, and high achievers don't like mediocre people.", "Nick Saban"],
   ["Comfort is a greater threat to progress than hardship.", "Denzel Washington"],
   ["Stay hungry, stay foolish.", "Steve Jobs"],
+  ["It ain't about how hard you hit. It's about how hard you can get hit and keep moving forward.", "Rocky Balboa"],
+  ["You are in danger of living a life so comfortable and soft that you will die without ever realizing your true potential.", "David Goggins"],
+  ["Somebody may beat me, but they are going to have to bleed to do it.", "Steve Prefontaine"],
+  ["Do not pray for an easy life, pray for the strength to endure a difficult one.", "Bruce Lee"],
+  ["The moment you give up is the moment you let someone else win.", "Kobe Bryant"],
+  ["The more difficult the victory, the greater the happiness in winning.", "Pelé"],
+  ["You have to be able to accept failure to get better.", "LeBron James"],
+  ["Strength and growth come only through continuous effort and struggle.", "Napoleon Hill"],
+  ["The marathon continues.", "Nipsey Hussle"],
   ["Here's how I'm going to beat you. I'm going to outwork you.", "Pat Summitt"],
   ["Effortless is a myth.", "Roger Federer"],
   ["I don't believe in talent.", "Carli Lloyd"],
@@ -92,7 +101,7 @@ const BRIEF: [string, string][] = [
 
 describe("the quotes on the training card", () => {
   it("are the 26 of the brief, word for word, in its order", () => {
-    expect(QUOTES).toHaveLength(82);
+    expect(QUOTES).toHaveLength(91);
     expect(QUOTES.map((q) => [q.text, q.by])).toEqual(BRIEF);
   });
   it("each has its own id and who said it", () => {

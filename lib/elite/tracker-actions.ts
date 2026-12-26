@@ -11,7 +11,6 @@ import { textCoaches } from "./coach-alerts";
 import { SETUP_REFUSED, profileSetupDue } from "./account-profile";
 import {
   clubById,
-  clubIdsOf,
   crewCountOf,
   getTracker,
   insertLog,
@@ -63,7 +62,6 @@ import {
   mayGiveProps,
   type PostRow,
   mayLog,
-  mayViewPhoto,
   oldEnough,
   ownsPostPath,
   ownsStartPath,
@@ -364,15 +362,9 @@ export async function removeFriend(friendId: string): Promise<{ ok: true } | Fai
   return { ok: true };
 }
 
-async function shareAClub(admin: Admin, x: string, y: string): Promise<boolean> {
-  const [mine, theirs] = await Promise.all([clubIdsOf(admin, x), clubIdsOf(admin, y)]);
-  return mine.some((id) => theirs.includes(id));
-}
-
-// Block a friend: the friendship ends for both, each stops seeing
-// anything of the other, and the link cannot make them friends again
-// while the block stands. Only someone who is a friend right now can be
-// blocked (nobody else is ever shown to a player). They are not told.
+// Block a player: a friendship ends for both, each stops seeing anything of
+// the other, and no link or request joins them while the block stands. Any
+// player can be blocked. They are not told.
 export async function blockPlayer(friendId: string): Promise<{ ok: true } | Fail> {
   if (typeof friendId !== "string" || !friendId) return fail("Nobody to block.");
   const o = await owner();

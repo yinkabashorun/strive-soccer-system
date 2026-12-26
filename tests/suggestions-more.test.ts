@@ -39,7 +39,7 @@ describe("the list goes on past the people in common", () => {
       facts
     );
     expect(ranked.map((r) => r.id)).toEqual(["m", "a", "n", "z"]);
-    expect(ranked.map((r) => r.line)).toEqual(["Friends with Diego", "Trained 2h 10m this week", "New on Strive Soccer", "Trains on Strive Soccer"]);
+    expect(ranked.map((r) => r.line)).toEqual(["Friends with Diego", "Training this week", "New on Strive Soccer", "Trains on Strive Soccer"]);
   });
   it("someone already asked, a friend or nobody on the app is never suggested", () => {
     expect(rankSuggestions([base("asked", { anyone: true }), base("x")], facts)).toEqual([]);
@@ -54,8 +54,8 @@ describe("the list goes on past the people in common", () => {
     expect(today).not.toBe(tomorrow);
   });
   it("the words", () => {
-    expect(activeReason(45)).toBe("Trained 45m this week");
-    expect(activeReason(120)).toBe("Trained 2h this week");
+    // never the hours (his Dec 26 word)
+    expect(activeReason()).toBe("Training this week");
     expect(addAllLabel(6)).toBe("Add all 6");
     const now = Date.parse("2026-12-26T12:00:00Z");
     expect(isNewAccount("2026-12-20T12:00:00Z", now)).toBe(true);

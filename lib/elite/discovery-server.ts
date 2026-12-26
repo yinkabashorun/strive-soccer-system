@@ -200,7 +200,7 @@ export async function publicBoardFor(viewer: Viewer, today: string): Promise<App
 }
 
 // Every player's timed training this week, in minutes (the board's own read,
-// cached): "Trained 2h 10m this week" on a suggestion.
+// cached): who is "Training this week" on a suggestion (the hours are never shown).
 export async function weekMinutesOf(today: string): Promise<Map<string, number>> {
   const admin = createServiceClient();
   if (!admin) return new Map();

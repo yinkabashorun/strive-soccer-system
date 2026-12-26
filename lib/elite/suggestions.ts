@@ -11,7 +11,7 @@
 //   4. near you, by zip code (within NEAR_MILES; never the zip, town or
 //      distance)
 //   5. top players this week
-//   6. players training this week ("Trained 2h 10m this week")
+//   6. players training this week ("Training this week", never the hours)
 //   7. new on the app (joined in the last NEW_DAYS days)
 //   8. everyone else on the app, in an order that changes each day
 // (Coach Yinka, Dec 26 2026: "the suggested list needs to be like infinite
@@ -80,12 +80,12 @@ export const REQUESTED_NOTE = "Requested";
 export function addAllLabel(n: number): string {
   return n === 1 ? "Add" : `Add all ${n}`;
 }
-// "Trained 2h 10m this week"
-export function activeReason(minutes: number): string {
-  const h = Math.floor(minutes / 60);
-  const m = Math.round(minutes % 60);
-  const t = h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
-  return `Trained ${t} this week`;
+// A player training this week, said WITHOUT the hours (Coach Yinka, Dec 26
+// 2026: "Don't show how many hours the strangers trained bc it won't be a
+// lot"): a stranger's small number reads as a reason not to add them.
+export const REASON_ACTIVE = "Training this week";
+export function activeReason(): string {
+  return REASON_ACTIVE;
 }
 // Is this account new on the app (joined within NEW_DAYS)?
 export function isNewAccount(joinedIso: string | null | undefined, nowMs: number): boolean {
@@ -375,7 +375,7 @@ export function reasonLine(c: SuggestionCandidate, r: SuggestionReason): string 
   if (r === "mutual") return mutualReason(c.mutual[0], c.mutual.length - 1);
   if (r === "club") return c.club ?? REASON_TOP;
   if (r === "near") return REASON_NEAR;
-  if (r === "active") return activeReason(c.weekMinutes);
+  if (r === "active") return activeReason();
   if (r === "new") return REASON_NEW;
   if (r === "more") return REASON_MORE;
   return REASON_TOP;

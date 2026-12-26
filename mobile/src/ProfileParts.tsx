@@ -9,7 +9,7 @@ import type { AppProfile } from "@shared/app-contract";
 import { Avatar } from "@/Avatar";
 import { Crest } from "@/Crest";
 import { PhotoViewer, type ViewedPhoto } from "@/PhotoViewer";
-import { deleteEntry, refreshFree } from "@/api/free";
+import { deleteEntry, refreshFree, reportPost } from "@/api/free";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { Shade } from "@/Shade";
 import { cardFromProfile, openCard } from "@/card-source";
@@ -235,6 +235,20 @@ export function PostGrid({ posts, first, mine, lead = false }: { posts: AppProfi
                   const res = await deleteEntry(open.post.id);
                   if (!res.ok) return res.error ?? "That didn't go through. Try again.";
                   await refreshFree();
+                  return null;
+                } catch (e) {
+                  return e instanceof ApiError ? e.message : OFFLINE_MESSAGE;
+                }
+              }
+            : undefined
+        }
+        onReport={
+          !mine && open
+            ? async (reason) => {
+                try {
+                  const res = await reportPost(open.post.id, reason);
+                  if (!res.ok) return res.error ?? "That didn't go through. Try again.";
+                  void refreshFree();
                   return null;
                 } catch (e) {
                   return e instanceof ApiError ? e.message : OFFLINE_MESSAGE;

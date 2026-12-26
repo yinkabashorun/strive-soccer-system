@@ -42,8 +42,15 @@ export async function deleteOwnAccount(password: string): Promise<{ error: strin
   // never charged again for an account that no longer exists. Stopped
   // before anything is deleted, while the subscription rows still point
   // at it. (Elite billing is the coach's, as before: the text below.)
-  if (viewer.playerId && isPro(await memberTier(viewer.playerId))) {
-    await cancelSubscriptions(user.id, "now").catch(() => undefined);
+  // Every running Strive Pro card subscription on this account is stopped,
+  // whatever the member row says today. If Stripe cannot be told, NOTHING is
+  // deleted: an account gone with a card still charging could never cancel.
+  const stop = await cancelSubscriptions(user.id, "now").catch(() => ({ ok: false }));
+  if (!stop.ok) {
+    return {
+      error:
+        "We couldn't stop your Strive Pro payments just now, so nothing was deleted. Try again in a minute, or email us and we will do it for you the same day.",
+    };
   }
 
   // Files first: once the account is gone nothing points at them.

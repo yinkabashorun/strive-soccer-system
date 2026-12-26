@@ -1013,7 +1013,9 @@ describe("friends", () => {
       expect(m[1]).toMatch(/^\.eq\("(a|b)", profileId\)/);
     }
     // no page of all accounts is read there (that is the coach's file)
-    expect(server).not.toMatch(/\.range\(from, to\)|everyRow/);
+    // (friendIdsOf pages through the viewer's OWN pairs, every page tied to
+    // profileId by the check above)
+    expect(server.replace(idsOf, "")).not.toMatch(/\.range\(from, to\)|everyRow\(/);
     // the one file that reads every account is the coach's, used by the coach page alone
     const importers = ["app", "lib", "components"]
       .flatMap((d) => walk(join(root, d)))

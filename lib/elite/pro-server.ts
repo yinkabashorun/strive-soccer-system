@@ -18,6 +18,7 @@ import {
   proCheckoutParams,
 } from "./pro";
 import { APP_URL } from "./app-url";
+import { textCoaches } from "./coach-alerts";
 import { paymentMayMove } from "./lifetime";
 import { normalizePhone } from "./sms";
 import { affiliateCustomerFor, checkoutCodeFor, ensureAffiliateCoupon, matchSubscriptionToCode } from "./affiliate-server";
@@ -205,6 +206,11 @@ export async function activateProCheckout(s: Stripe.Checkout.Session): Promise<b
   // day before (remindTrialEnds). Read from Stripe; a read that fails
   // keeps the row "trialing" with no end, and the next subscription event
   // fills it in.
+  // TWO CHECKOUTS, ONE PLAYER (Dec 26 2026 review): a player can open the
+  // Train tab's checkout and send a parent the link, and both get paid. The
+  // second card subscription is stopped at once so it never charges again,
+  // and the coaches are told to refund its first payment by hand.
+  if (subscription && (await stopDuplicate(hit.profileId, subscription, customer, s.id))) return true;
   const trialEnd = (s.metadata as Record<string, string> | null)?.trial_days ? await trialEndOf(subscription) : null;
   const isTrial = Boolean((s.metadata as Record<string, string> | null)?.trial_days);
   const { error } = await admin.from("elite_subscriptions").upsert(
@@ -234,6 +240,29 @@ export async function activateProCheckout(s: Stripe.Checkout.Session): Promise<b
     checkoutCode: (s.metadata as Record<string, string> | null)?.affiliate_code ?? null,
   }).catch(() => undefined);
   return !upErr;
+}
+
+// True when this account already had another running Strive Pro card
+// subscription and this one was the duplicate (stopped now).
+async function stopDuplicate(profileId: string, subscriptionId: string, customerId: string | null, sessionId: string): Promise<boolean> {
+  const others = (await runningSubscriptionIds(profileId)).filter((id) => id !== subscriptionId);
+  if (others.length === 0 || !isStripeConfigured()) return false;
+  try {
+    await stripe().subscriptions.cancel(subscriptionId);
+  } catch {
+    return false;
+  }
+  const admin = createServiceClient();
+  if (admin) {
+    await admin.from("elite_subscriptions").upsert(
+      { profile_id: profileId, stripe_customer_id: customerId, stripe_subscription_id: subscriptionId, stripe_checkout_session_id: sessionId, status: "canceled", plan: PRO_PLAN, updated_at: new Date().toISOString() },
+      { onConflict: "stripe_checkout_session_id" }
+    ).then(() => undefined, () => undefined);
+  }
+  await textCoaches(
+    `Strive Pro was paid twice for one account. The second subscription (${subscriptionId}) is cancelled. Refund its first payment in Stripe.`
+  ).catch(() => 0);
+  return true;
 }
 
 // When a subscription's free days end (ISO), or null.
@@ -330,6 +359,15 @@ export async function stripeCustomerFor(profileId: string): Promise<string | nul
 }
 
 // The account's subscriptions that are still running.
+async function subscriptionEnded(id: string): Promise<boolean> {
+  try {
+    const sub = await stripe().subscriptions.retrieve(id);
+    return sub.status === "canceled" || sub.status === "incomplete_expired";
+  } catch {
+    return false;
+  }
+}
+
 async function runningSubscriptionIds(profileId: string): Promise<string[]> {
   const admin = createServiceClient();
   if (!admin) return [];
@@ -434,8 +472,11 @@ export async function cancelSubscriptions(
         if (end) endsAt = new Date(end * 1000).toISOString();
       }
       stopped++;
-    } catch {
-      ok = false;
+    } catch (e) {
+      // already ended at Stripe (cancelled there, or gone): nothing to stop
+      const code = (e as { code?: string } | null)?.code;
+      const done = code === "resource_missing" || (await subscriptionEnded(id));
+      if (!done) ok = false;
     }
   }
   return { ok, stopped, endsAt };

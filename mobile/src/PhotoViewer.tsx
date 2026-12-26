@@ -3,6 +3,8 @@ import { Alert, Modal, ScrollView, StyleSheet, View, useWindowDimensions } from 
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CARD_WORDS } from "@shared/session-card";
+import { REPORT_REASONS } from "@shared/tracker";
+import { sheet } from "./sheet";
 import { CommentButton } from "./CommentButton";
 import { Body, Button, Head, Icon, Label, Press } from "@/ui";
 import { color } from "@/theme";
@@ -21,12 +23,15 @@ export type ViewedPhoto = { uri: string; said: string; time: string; kind: "trai
 export const DELETE_POST = "Delete my post";
 export const DELETE_ASK = "Delete your post?";
 export const DELETE_BODY = "The photo is deleted and the time comes off your week.";
+export const REPORT_POST = "Report this post";
+export const REPORTED_POST = "Thanks. A coach looks at it, and it's gone from what you see.";
 
 export function PhotoViewer({
   photo,
   onClose,
   onMakeCard,
   onDelete,
+  onReport,
   comments,
 }: {
   photo: ViewedPhoto | null;
@@ -36,12 +41,16 @@ export function PhotoViewer({
   onMakeCard?: () => void;
   // your own post only: deletes it, then the viewer closes; a string is why it failed
   onDelete?: () => Promise<string | null>;
+  // someone else's post (a profile is open to anyone since Dec 10): report it
+  // with one of the feed's reasons; a string is why it failed
+  onReport?: (reason: string) => Promise<string | null>;
 }) {
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const close = () => {
     setError(null);
+    setReported(false);
     onClose();
   };
   const askDelete = () =>
@@ -60,6 +69,22 @@ export function PhotoViewer({
         },
       },
     ]);
+  const [reported, setReported] = useState(false);
+  const askReport = () => {
+    const labels = REPORT_REASONS.map((r) => r.label);
+    sheet(
+      { title: "What is wrong with it?", message: "A coach looks at it. Nobody is told who reported it.", options: [...labels, "Cancel"], cancelButtonIndex: labels.length },
+      (i) => {
+        const reason = REPORT_REASONS[i];
+        if (!reason || !onReport) return;
+        setBusy(true);
+        setError(null);
+        void onReport(reason.id)
+          .then((why) => (why ? setError(why) : setReported(true)))
+          .finally(() => setBusy(false));
+      }
+    );
+  };
   const { width, height } = useWindowDimensions();
   return (
     <Modal visible={photo !== null} transparent={false} animationType="fade" presentationStyle="fullScreen" statusBarTranslucent onRequestClose={close}>
@@ -100,6 +125,12 @@ export function PhotoViewer({
               ) : null}
               {onMakeCard ? <Button label={CARD_WORDS.make} style={{ marginTop: 16 }} onPress={onMakeCard} /> : null}
               {onDelete ? <Button quiet label={DELETE_POST} busy={busy} style={{ marginTop: 8 }} onPress={askDelete} /> : null}
+              {onReport && !reported ? <Button quiet label={REPORT_POST} busy={busy} style={{ marginTop: 8 }} onPress={askReport} /> : null}
+              {reported ? (
+                <Body size={13.5} dim style={{ marginTop: 8 }}>
+                  {REPORTED_POST}
+                </Body>
+              ) : null}
               {error ? (
                 <Body size={13.5} style={{ marginTop: 8, color: color.danger }}>
                   {error}

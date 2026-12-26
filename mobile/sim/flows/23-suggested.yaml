@@ -18,6 +18,11 @@ appId: com.strivesoccer.elite
     timeout: 3000
 - takeScreenshot: t95-suggested-row
 - assertVisible: ".*In your contacts.*"
+# the card's Add sits under the tab bar on a small screen: bring it up first
+- scrollUntilVisible:
+    element: "Add Luca as a friend"
+    centerElement: true
+    timeout: 15000
 - tapOn: "Add Luca as a friend"
 - extendedWaitUntil:
     visible: "Luca: Requested"
@@ -39,9 +44,18 @@ appId: com.strivesoccer.elite
 # back to Friends and in again from the add button at the top: still Requested
 - tapOn: "Back"
 - extendedWaitUntil:
+    visible: "Luca: Requested"
+    timeout: 10000
+# up to the top, where the add button is
+- swipe:
+    start: "50%,30%"
+    end: "50%,85%"
+- swipe:
+    start: "50%,30%"
+    end: "50%,85%"
+- extendedWaitUntil:
     visible: "Add a friend"
     timeout: 10000
-- assertVisible: "Luca: Requested"
 - tapOn: "Add a friend"
 - extendedWaitUntil:
     visible: "Add friends"

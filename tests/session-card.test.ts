@@ -518,7 +518,7 @@ describe("the quote's place, size, font and colour", () => {
     const card = code("mobile/src/SessionCard.tsx");
     expect(card).toContain("usePanGesture(");
     expect(card).toContain("usePinchGesture(");
-    expect(card).toMatch(/fill=\{color\.black\}\s*stroke=\{color\.gold\}/);
+    expect(card).toMatch(/fill=\{color\.gold\} stroke=\{color\.gold\} strokeWidth=\{px\(4\)\}[\s\S]{0,200}fill=\{color\.bone\}/);
     for (const f of ["mobile/app/post.tsx", "mobile/app/card.tsx"]) expect(code(f)).toContain("style: quoteStyle");
   });
 });

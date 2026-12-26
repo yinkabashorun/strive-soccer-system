@@ -155,22 +155,19 @@ export function SessionCard({ face, photo, inset, onSwap, onReady, cardRef, quot
   );
 }
 
-// STRIVE SOCCER on the card (Coach Yinka, Dec 26 2026: "black text with a
-// gold outline"): drawn as outlined letters, since a plain text can't be.
+// STRIVE SOCCER on the card (Coach Yinka, Dec 26 2026: "the font is all
+// white, the same thick font. with a nice slim gold outline"): drawn as
+// outlined letters, since a plain text can't be.
 const BRAND_SIZE = px(66);
 function Wordmark() {
   return (
     <Svg width={px(600)} height={px(84)} accessibilityElementsHidden importantForAccessibility="no">
-      <SvgText
-        x={px(3)}
-        y={px(68)}
-        fontFamily={font.head}
-        fontSize={BRAND_SIZE}
-        letterSpacing={px(6)}
-        fill={color.black}
-        stroke={color.gold}
-        strokeWidth={px(3.2)}
-      >
+      {/* the gold drawn first and the white on top, so the outline sits
+          outside the letters and the letters keep their full weight */}
+      <SvgText x={px(4)} y={px(68)} fontFamily={font.head} fontSize={BRAND_SIZE} letterSpacing={px(6)} fill={color.gold} stroke={color.gold} strokeWidth={px(4)} strokeLinejoin="round">
+        STRIVE SOCCER
+      </SvgText>
+      <SvgText x={px(4)} y={px(68)} fontFamily={font.head} fontSize={BRAND_SIZE} letterSpacing={px(6)} fill={color.bone}>
         STRIVE SOCCER
       </SvgText>
     </Svg>

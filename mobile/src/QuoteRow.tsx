@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Modal, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { QUOTES, quoteById } from "@shared/quotes";
+import { FIXTURES } from "@/config";
+import { QUOTES, dealQuotes, newQuoteDeck, quoteById, type Quote, type QuoteDeck } from "@shared/quotes";
 import { CARD_WORDS } from "@shared/session-card";
 import { tick } from "@/feel";
-import { Body, Eyebrow, Hairline, Head, Icon, Label, Press, SettingRow } from "@/ui";
+import { Body, Button, Eyebrow, Hairline, Head, Icon, Label, Press, SettingRow } from "@/ui";
 import { color } from "@/theme";
 
 // "Add a quote" (Coach Yinka, Nov 28 2026: "an option to add a quote to
@@ -12,13 +13,39 @@ import { color } from "@/theme";
 // for word) with "No quote" first. One tap picks and closes. Used where a
 // card is put together: the post screen before a post goes up, and the card
 // screen for a card made later.
+//
+// Dec 26 2026 (his "shuffled fully ... get a new 3 infinitely"): the sheet
+// deals three quotes from a full shuffle (lib/elite/quotes.ts dealQuotes),
+// and Shuffle deals the next three, for as long as the player likes. The deck
+// lives for as long as the app is open, so reopening the sheet goes on where
+// it left off instead of starting over.
+// (the example build deals in the list's own order, so the simulator's taps
+// know which three are on screen)
+let deck: QuoteDeck | null = null;
+function nextHand(): Quote[] {
+  const d = dealQuotes(deck ?? (FIXTURES ? { order: QUOTES.map((q) => q.id), at: 0 } : newQuoteDeck()));
+  deck = d.deck;
+  return d.hand;
+}
+
 export function QuoteRow({ quoteId, onPick }: { quoteId: string | null; onPick: (id: string | null) => void }) {
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
+  const [hand, setHand] = useState<Quote[]>([]);
   const quote = quoteById(quoteId);
+  function show() {
+    setHand(nextHand());
+    setOpen(true);
+  }
+  function shuffle() {
+    tick();
+    setHand(nextHand());
+  }
+  // the pick stays on the list with its tick while new ones are dealt
+  const rows: (Quote | null)[] = [null, ...(quote && !hand.some((q) => q.id === quote.id) ? [quote] : []), ...hand];
   return (
     <>
-      <SettingRow label={quote ? CARD_WORDS.quoteChange : CARD_WORDS.quoteRow} detail={quote ? quote.by : undefined} onPress={() => setOpen(true)} />
+      <SettingRow label={quote ? CARD_WORDS.quoteChange : CARD_WORDS.quoteRow} detail={quote ? quote.by : undefined} onPress={show} />
       <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setOpen(false)}>
         <View style={{ flex: 1, backgroundColor: color.fill }}>
           <View style={styles.head}>
@@ -28,7 +55,7 @@ export function QuoteRow({ quoteId, onPick }: { quoteId: string | null; onPick: 
             </Press>
           </View>
           <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-            {[null, ...QUOTES].map((q, i) => {
+            {rows.map((q, i) => {
               const id = q?.id ?? null;
               const on = id === quoteId;
               return (
@@ -60,6 +87,12 @@ export function QuoteRow({ quoteId, onPick }: { quoteId: string | null; onPick: 
                 </View>
               );
             })}
+            <Button
+              label={CARD_WORDS.quoteShuffle}
+              onPress={shuffle}
+              icon={<Icon name="flip" size={18} stroke={color.black} />}
+              style={{ marginHorizontal: 20, marginTop: 20 }}
+            />
           </ScrollView>
         </View>
       </Modal>

@@ -280,7 +280,8 @@ describe("the buttons", () => {
     expect(post.match(/<Rules pick \/>/g)?.length).toBe(2);
     // the quote list is one piece, shared with the card screen
     expect(card).toContain("<QuoteRow");
-    expect(code("mobile/src/QuoteRow.tsx")).toContain("[null, ...QUOTES].map(");
+    expect(code("mobile/src/QuoteRow.tsx")).toContain("rows.map(");
+    expect(code("mobile/src/QuoteRow.tsx")).toContain("dealQuotes(");
   });
   // His screenshot of the three lines under the card, Nov 28 2026: "this is
   // unclear". The time is on the card; the one line left says what it does.

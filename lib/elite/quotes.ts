@@ -124,3 +124,39 @@ export function quoteById(id: string | null | undefined): Quote | null {
   if (!id) return null;
   return QUOTES.find((q) => q.id === id) ?? null;
 }
+
+// THE SHUFFLE (Coach Yinka, Dec 26 2026: "they should be shuffled fully and
+// have options to shuffle them and get a new 3 infinitely"). The sheet shows
+// QUOTES_AT_ONCE quotes, dealt from a full shuffle of the list: no quote comes
+// back until every other one has been shown, then the list is shuffled again,
+// with the three just shown kept to the end so they never come straight back.
+export const QUOTES_AT_ONCE = 3;
+
+export type QuoteDeck = { order: readonly string[]; at: number };
+
+export function shuffled<T>(items: readonly T[], rand: () => number = Math.random): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+export function newQuoteDeck(rand: () => number = Math.random): QuoteDeck {
+  return { order: shuffled(QUOTES.map((q) => q.id), rand), at: 0 };
+}
+
+// The next three, and the deck after them.
+export function dealQuotes(deck: QuoteDeck, rand: () => number = Math.random): { hand: Quote[]; deck: QuoteDeck } {
+  let { order, at } = deck;
+  if (at + QUOTES_AT_ONCE > order.length) {
+    const left = order.slice(at);
+    const justShown = order.slice(Math.max(0, at - QUOTES_AT_ONCE), at);
+    const rest = QUOTES.map((q) => q.id).filter((id) => !left.includes(id) && !justShown.includes(id));
+    order = [...left, ...shuffled(rest, rand), ...shuffled(justShown.filter((id) => !left.includes(id)), rand)];
+    at = 0;
+  }
+  const ids = order.slice(at, at + QUOTES_AT_ONCE);
+  return { hand: ids.map((id) => quoteById(id)).filter((q): q is Quote => q !== null), deck: { order, at: at + QUOTES_AT_ONCE } };
+}

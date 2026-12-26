@@ -257,6 +257,7 @@ export const CARD_WORDS = {
   quoteChange: "Change the quote",
   quoteSheet: "Pick a quote",
   quoteNone: "No quote",
+  quoteShuffle: "Shuffle",
   shareFeed: "Share to feed",
   shareFeedInstagram: "Share to feed and Instagram",
   save: "Save to Photos",

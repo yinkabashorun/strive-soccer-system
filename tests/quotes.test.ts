@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { QUOTES, quoteById } from "@/lib/elite/quotes";
+import { QUOTES, QUOTES_AT_ONCE, dealQuotes, newQuoteDeck, quoteById } from "@/lib/elite/quotes";
 
 // The quotes a player can put on the training card (lib/elite/quotes.ts).
 // A quote is someone else's words: the wording, who said it and the order
@@ -131,5 +131,39 @@ describe("the quotes on the training card", () => {
     expect(quoteById(null)).toBeNull();
     expect(quoteById("")).toBeNull();
     expect(quoteById("made-up")).toBeNull();
+  });
+});
+
+// THE SHUFFLE (Dec 26 2026: "shuffled fully ... get a new 3 infinitely")
+describe("dealing quotes three at a time", () => {
+  let seed = 7;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  it("shows every quote once before any comes back, three at a time", () => {
+    let deck = newQuoteDeck(rand);
+    const seen: string[] = [];
+    while (seen.length + QUOTES_AT_ONCE <= QUOTES.length) {
+      const d = dealQuotes(deck, rand);
+      expect(d.hand).toHaveLength(QUOTES_AT_ONCE);
+      seen.push(...d.hand.map((q) => q.id));
+      deck = d.deck;
+    }
+    expect(new Set(seen).size).toBe(seen.length);
+  });
+  it("never runs out, and a hand never holds the same quote twice or repeats the one before", () => {
+    let deck = newQuoteDeck(rand);
+    let last: string[] = [];
+    for (let i = 0; i < 500; i++) {
+      const d = dealQuotes(deck, rand);
+      const ids = d.hand.map((q) => q.id);
+      expect(ids).toHaveLength(QUOTES_AT_ONCE);
+      expect(new Set(ids).size).toBe(QUOTES_AT_ONCE);
+      for (const id of ids) expect(last).not.toContain(id);
+      last = ids;
+      deck = d.deck;
+    }
+  });
+  it("is a real shuffle, not the list's order", () => {
+    expect(newQuoteDeck(rand).order).not.toEqual(QUOTES.map((q) => q.id));
+    expect([...newQuoteDeck(rand).order].sort()).toEqual(QUOTES.map((q) => q.id).sort());
   });
 });

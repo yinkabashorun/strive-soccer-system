@@ -994,8 +994,10 @@ describe("the social half is built like the training loop", () => {
     expect(open).toContain("const big = swapped && card.startPhotoUrl ? card.startPhotoUrl : card.photoUrl;");
     expect(open).toContain("const small = swapped ? card.photoUrl : card.startPhotoUrl;");
     expect(open).toMatch(/setSwapped\(\(v\) => !v\);/);
-    expect(open).toContain('"The start photo. Swap the two photos"');
-    expect(open).toContain("{small ? (");
+    // (Dec 26 2026) the post is drawn as its card: the small photo in the
+    // corner it was put in, a tap on it swaps (src/SessionCard.tsx InsetPhoto)
+    expect(open).toContain("onSwap={small ? swap : undefined}");
+    expect(open).toContain("insetCorner={card.corner}");
     // the player's own post says how many friends gave props, never a button
     // to give them, and a double tap on their own photo gives nothing
     // (the words themselves: mobile/tests/logic.test.ts, ownPropsLine)

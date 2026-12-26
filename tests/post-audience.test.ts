@@ -265,7 +265,7 @@ describe("the post is stored with who it is for", () => {
 
   it("every writer of a post names it, and every reader reads it", () => {
     const srv = code("lib/elite/tracker-server.ts");
-    expect(srv).toMatch(/const POST_COLUMNS = "[^"]*, audience, inset_corner, lead";/);
+    expect(srv).toMatch(/const POST_COLUMNS = "[^"]*, audience, inset_corner, lead, quote_id, quote_style";/);
     expect(fn(srv, "export async function savePost(", "\n}\n")).toContain("audience: input.audience ?? DEFAULT_AUDIENCE,");
     expect(fn(srv, "export async function attachSessionPhoto(", "\n}\n")).toContain("audience: input.audience ?? DEFAULT_AUDIENCE");
     expect(code("lib/elite/training-clock-server.ts")).toContain("audience: input.audience ?? DEFAULT_AUDIENCE,");
@@ -287,7 +287,7 @@ describe("the post is stored with who it is for", () => {
     expect(core).toContain("audience: p.audience ?? DEFAULT_AUDIENCE,");
     const screen = code("mobile/app/post.tsx");
     expect(screen).toContain("await sendClock(kind, caption, less, audience, { corner,");
-    expect(screen).toContain("await postTraining({ photo, session, caption, audience })");
+    expect(screen).toContain("await postTraining({ photo, session, caption, audience, quoteId, quoteStyle })");
     expect(screen.match(/setFeedTab\(landingTab\(audience\)\);/g)).toHaveLength(2);
     // every post is public (Dec 10 2026): no "Who sees it" choice
     expect(screen).not.toContain("AudienceRow");

@@ -373,7 +373,7 @@ describe("the iPhone app", () => {
     expect(addTyped).toContain("logTraining(minutes, kind)");
     // and the clock's post sends no length at all
     expect(code("mobile/src/clock-core.ts")).toMatch(
-      /return \{\s*started: String\(c\.start\.atMs\),\s*ended: String\(c\.finish\.atMs\),\s*sent: String\(sentMs\),\s*kind: p\.kind,\s*caption: p\.caption\.trim\(\),\s*less: String\(p\.less\),\s*audience: p\.audience \?\? DEFAULT_AUDIENCE,\s*corner: p\.corner \?\? DEFAULT_CORNER,\s*lead: p\.lead \?\? "finish",\s*\};/
+      /return \{\s*started: String\(c\.start\.atMs\),\s*ended: String\(c\.finish\.atMs\),\s*sent: String\(sentMs\),\s*kind: p\.kind,\s*caption: p\.caption\.trim\(\),\s*less: String\(p\.less\),\s*audience: p\.audience \?\? DEFAULT_AUDIENCE,\s*corner: p\.corner \?\? DEFAULT_CORNER,\s*lead: p\.lead \?\? "finish",\s*\.\.\.\(p\.quoteId \? \{ quote: p\.quoteId, quoteStyle: JSON\.stringify\(p\.quoteStyle \?\? null\) \} : \{\}\),\s*\};/
     );
   });
 
@@ -462,7 +462,7 @@ describe("the iPhone app", () => {
 
   it("typed time is marked wherever it is shown", () => {
     expect(code("mobile/app/(free)/my-week.tsx")).toContain("e.timed === false ? NOT_TIMED : null");
-    expect(code("mobile/src/FeedCards.tsx")).toContain("card.timed === false ? NOT_TIMED : null");
+    expect(code("mobile/src/FeedCards.tsx")).toMatch(/card\.timed === false \? \(\s*<Body dim size=\{13\}>\s*\{NOT_TIMED\}/);
     expect(code("components/elite/MyWeek.tsx")).toContain("l.timed === false");
     expect(code("components/elite/FriendsFeed.tsx")).toContain("card.timed === false");
     // the website has no clock, and says so before a length is posted

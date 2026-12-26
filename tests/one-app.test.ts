@@ -168,7 +168,7 @@ describe("a finished session counts once on the week", () => {
   it("posting it adds a photo to that same entry: the time is never sent, never counted twice", () => {
     const route = src("app/api/elite/tracker/post/route.ts");
     expect(route).toMatch(/settleSessionLog\(ref\)/);
-    expect(route).toMatch(/attachSessionPhoto\(\{ profileId: viewer\.profile\.id, logId, caption, audience, photo \}\)/);
+    expect(route).toMatch(/attachSessionPhoto\(\{ profileId: viewer\.profile\.id, logId, caption, audience, photo, look \}\)/);
     const attach = src("lib/elite/tracker-server.ts");
     const fn = attach.slice(attach.indexOf("export async function attachSessionPhoto"), attach.indexOf("// Every photo an account ever posted"));
     expect(fn).not.toMatch(/minutes/);

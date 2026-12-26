@@ -15,6 +15,7 @@ import {
   placeQuote,
   quoteFont,
   quoteSize,
+  quoted,
   type CardFace,
   type QuoteStyle,
 } from "@shared/session-card";
@@ -302,7 +303,7 @@ function CardQuote({ text, style, onChange, editScale }: { text: string; style: 
           style.color === "black" ? { textShadowColor: "rgba(255,255,255,0.35)" } : null,
         ]}
       >
-        {text}
+        {quoted(text)}
       </Text>
     </View>
   );

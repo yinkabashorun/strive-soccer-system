@@ -3,7 +3,7 @@ import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FIXTURES } from "@/config";
 import { QUOTES, dealQuotes, newQuoteDeck, quoteById, type Quote, type QuoteDeck } from "@shared/quotes";
-import { CARD_WORDS, QUOTE_COLORS, QUOTE_FONTS, QUOTE_HINT, quoteFont, type QuoteStyle } from "@shared/session-card";
+import { CARD_WORDS, QUOTE_COLORS, QUOTE_FONTS, QUOTE_HINT, quoteFont, quoted, type QuoteStyle } from "@shared/session-card";
 import { tick } from "@/feel";
 import { Body, Button, Hairline, Head, Icon, Label, Press, SettingRow } from "@/ui";
 import { color } from "@/theme";
@@ -87,7 +87,7 @@ export function QuoteRow({
                     <View style={{ flex: 1 }}>
                       {q ? (
                         <>
-                          <Body size={15}>{q.text}</Body>
+                          <Body size={15}>{quoted(q.text)}</Body>
                         </>
                       ) : (
                         <Label>{CARD_WORDS.quoteNone}</Label>

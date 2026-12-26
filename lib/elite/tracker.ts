@@ -11,6 +11,7 @@
 // What this file will never grow: a streak, a count of days missed, a
 // score, or a board of all players. The one number is time trained, and
 // the only people a player is ever shown next to are their own friends.
+import { cleanQuoteLook, type QuoteStyle } from "./card-look";
 import { cleanCorner, cleanLead, type Corner, type Lead } from "./photo-corner";
 import { isOffensive } from "./text-filter";
 import { fmtDuration } from "./time-trained";
@@ -1219,6 +1220,8 @@ export type PostRow = {
   start_photo_path?: string | null; // a clock entry's start photo
   inset_corner?: string | null; // the small photo's corner (115)
   lead?: string | null; // which photo is big (115)
+  quote_id?: string | null; // the quote on its card (115)
+  quote_style?: unknown;
 };
 
 // TRAINING THAT COUNTS BEYOND THE PLAYER'S OWN WEEK: training (never gym)
@@ -1363,6 +1366,10 @@ export type OpenCard = {
   // where the small photo sits and which photo is big, as the card had them (115)
   corner?: Corner;
   lead?: Lead;
+  // the quote on its card (115), and the poster's short name the card shows
+  quoteId?: string | null;
+  quoteStyle?: QuoteStyle | null;
+  cardName?: string;
   starred?: boolean;
   photo?: string | null; // the poster's profile photo
   // the Clubs feed: the club the poster shares with the viewer (the first
@@ -1456,10 +1463,18 @@ export function buildFeed(input: {
         photoPath: r.photo_path as string,
         startPhotoPath: r.start_photo_path ?? null,
         ...(r.start_photo_path ? { corner: cleanCorner(r.inset_corner), lead: cleanLead(r.lead) } : {}),
+        ...cardLookOf(r),
+        cardName: name,
         ...(feed === "clubs" ? { club: input.clubOf?.get(r.profile_id) ?? null } : {}),
         ...(mine ? { audience: audienceOf(r) } : {}),
       };
     });
+}
+
+// The quote a post's card was made with, read back (115).
+function cardLookOf(r: { quote_id?: string | null; quote_style?: unknown }): { quoteId?: string; quoteStyle?: QuoteStyle | null } {
+  const l = cleanQuoteLook(r.quote_id ?? null, r.quote_style ?? null);
+  return l.quoteId ? { quoteId: l.quoteId, quoteStyle: l.quoteStyle } : {};
 }
 
 // CLUB TIME ON YOUR OWN POST (Nov 30 2026): a small gold line under the

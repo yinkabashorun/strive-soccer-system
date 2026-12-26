@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
+import type { QuoteStyle } from "@shared/session-card";
 import type { Corner, Lead } from "@shared/photo-corner";
 import { AppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -239,7 +240,7 @@ async function settleSent(startedMs: number, out: ClockSent): Promise<void> {
 // Post it: both photos and the phone's times in one request. The server
 // works out how long it counts. What the player chose is stored FIRST, so
 // with no signal the post is kept exactly as it is and sends itself later.
-export async function sendClock(kind: Kind, caption: string, less: number, audience: Audience = DEFAULT_AUDIENCE, look: { corner?: Corner; lead?: Lead } = {}): Promise<ClockSent> {
+export async function sendClock(kind: Kind, caption: string, less: number, audience: Audience = DEFAULT_AUDIENCE, look: { corner?: Corner; lead?: Lead; quoteId?: string | null; quoteStyle?: QuoteStyle | null } = {}): Promise<ClockSent> {
   if (!clock || !clock.finish) return { ok: false, final: true, reason: null, message: "There is no training to post." };
   if (sending) return { ok: false, final: false, reason: null, message: CLOCK_WORDS.kept };
   const post: Pending = { kind, caption: caption.trim(), less, audience, ...look };

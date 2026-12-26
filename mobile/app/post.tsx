@@ -440,7 +440,7 @@ function ClockPost({ go }: { go: boolean }) {
     // the friends board as it stands before this post, so a friend this
     // post passes can be named in the moment that follows
     const before = boardNow();
-    const res = await sendClock(kind, caption, less, audience, { corner, lead: startBig && startPhoto ? "start" : "finish" });
+    const res = await sendClock(kind, caption, less, audience, { corner, lead: startBig && startPhoto ? "start" : "finish", quoteId, quoteStyle });
     if (!res.ok) {
       setHeld(null);
       setBusy(false);
@@ -852,7 +852,7 @@ function SessionPost({ session }: { session: string }) {
     setGoing(button);
     setBusy(true);
     try {
-      const id = await postTraining({ photo, session, caption, audience });
+      const id = await postTraining({ photo, session, caption, audience, quoteId, quoteStyle });
       // THE CARD, with the session's own minutes read back from the feed:
       // the photo on screen becomes the card, its picture is made and saved
       // to Photos, and the second button sends it on to Instagram

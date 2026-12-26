@@ -17,3 +17,17 @@ do $$ begin
   alter table public.elite_training_logs
     add constraint elite_training_logs_lead_check check (lead in ('finish', 'start'));
 exception when duplicate_object then null; end $$;
+
+-- THE QUOTE ON THE POST (Dec 26 2026: "make sure now all the posts on the
+-- feed are the same cards as the ones that will be saved to your phone"):
+-- the quote picked for the training card (an id from lib/elite/quotes.ts)
+-- and where it sat, how big, its font and colour, so the feed draws the same
+-- card (lib/elite/session-card.ts cleanQuoteLook). Empty: no quote.
+alter table public.elite_training_logs
+  add column if not exists quote_id text,
+  add column if not exists quote_style jsonb;
+
+do $$ begin
+  alter table public.elite_training_logs
+    add constraint elite_training_logs_quote_id_check check (quote_id is null or char_length(quote_id) between 3 and 60);
+exception when duplicate_object then null; end $$;

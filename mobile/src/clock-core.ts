@@ -1,4 +1,5 @@
 import { CLOCK_CAP_MINUTES, CLOCK_LESS_STEP, CLOCK_LIVE_SECONDS, CLOCK_WORDS, clockState, lessApplied, lessMax } from "@shared/training-clock";
+import { cleanQuoteLook, type QuoteStyle } from "@shared/session-card";
 import { DEFAULT_AUDIENCE, audienceOf, type Audience } from "@shared/tracker";
 import { DEFAULT_CORNER, cleanCorner, cleanLead, type Corner, type Lead } from "@shared/photo-corner";
 
@@ -25,7 +26,8 @@ export type Shot = {
 // post kept by an older build, which reads as Everyone
 // corner, lead: the small photo's corner and which photo is big, as the
 // card showed them (115, lib/elite/photo-corner.ts); absent reads as before
-export type Pending = { kind: "training" | "gym"; caption: string; less: number; audience?: Audience; corner?: Corner; lead?: Lead };
+// quoteId, quoteStyle: the quote on its card, so the feed draws the same card
+export type Pending = { kind: "training" | "gym"; caption: string; less: number; audience?: Audience; corner?: Corner; lead?: Lead; quoteId?: string | null; quoteStyle?: QuoteStyle | null };
 
 export type Clock = {
   owner: string; // whose clock it is: a phone follows whoever is signed in
@@ -47,7 +49,13 @@ function pending(raw: unknown): Pending | null {
     audience: audienceOf({ audience: typeof r.audience === "string" ? r.audience : null }),
     corner: cleanCorner(r.corner),
     lead: cleanLead(r.lead),
+    ...lookOf(r.quoteId, r.quoteStyle),
   };
+}
+
+function lookOf(id: unknown, style: unknown): { quoteId?: string; quoteStyle?: QuoteStyle | null } {
+  const l = cleanQuoteLook(id, style);
+  return l.quoteId ? { quoteId: l.quoteId, quoteStyle: l.quoteStyle } : {};
 }
 
 function shot(raw: unknown): Shot | null {
@@ -152,6 +160,7 @@ export function clockFields(c: Clock, sentMs: number, p: Pending): Record<string
     audience: p.audience ?? DEFAULT_AUDIENCE,
     corner: p.corner ?? DEFAULT_CORNER,
     lead: p.lead ?? "finish",
+    ...(p.quoteId ? { quote: p.quoteId, quoteStyle: JSON.stringify(p.quoteStyle ?? null) } : {}),
   };
 }
 

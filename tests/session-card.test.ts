@@ -229,7 +229,7 @@ describe("the buttons", () => {
     // THE CLOCK'S POST: the post goes up, and only then is the card's picture
     // made, from the card on this screen, with the minutes the server counted
     const clock = post.slice(post.indexOf("async function post(button: ShareButton)"), post.indexOf("async function addTyped()"));
-    const sent = clock.indexOf("await sendClock(kind, caption, less, audience, { corner, lead: startBig && startPhoto ? \"start\" : \"finish\" })");
+    const sent = clock.indexOf("await sendClock(kind, caption, less, audience, { corner, lead: startBig && startPhoto ? \"start\" : \"finish\", quoteId, quoteStyle })");
     const shared = clock.indexOf("await shareCard({ view: cardRef, photoKey: `clock:${snap.startedMs}`, quoteId, line: caption, style: quoteStyle, corner, instagram: toInstagram(button) })");
     expect(sent).toBeGreaterThan(-1);
     expect(shared).toBeGreaterThan(sent);
@@ -242,7 +242,7 @@ describe("the buttons", () => {
     expect(clock).toContain("if (snap && res.minutes > 0 && (drawn.current || FIXTURES)) {");
     // A FINISHED SESSION'S PHOTO: the same order, with the session's own minutes read back from the feed
     const session = post.slice(post.indexOf("async function send(button: ShareButton)"));
-    const up = session.indexOf("await postTraining({ photo, session, caption, audience })");
+    const up = session.indexOf("await postTraining({ photo, session, caption, audience, quoteId, quoteStyle })");
     const made = session.indexOf("await shareCard({ view: cardRef, photoKey: `post:${post.id}`, quoteId, line: caption, style: quoteStyle, instagram: toInstagram(button) })");
     expect(up).toBeGreaterThan(-1);
     expect(made).toBeGreaterThan(up);
@@ -546,7 +546,33 @@ describe("the small photo's corner, on the card and on the feed", () => {
     expect(code("lib/elite/tracker-server.ts")).toContain("start_photo_path, audience, inset_corner, lead");
     const feed = code("mobile/src/FeedCards.tsx");
     expect(feed).toContain('useState(card.lead === "start")');
-    expect(feed).toContain("insetCornerStyle(card.corner)");
+    expect(feed).toContain("insetCorner={card.corner}");
     expect(code("mobile/src/SessionCard.tsx")).toContain("nearestCorner(");
+  });
+});
+
+// THE FEED IS THE CARD (Dec 26 2026: "make sure now all the posts on the feed
+// are the same cards as the ones that will be saved to your phone") and the
+// quote between quotation marks ("add quotations to the begining and end")
+import { cleanQuoteLook, quoteLookColumns, quoted } from "@/lib/elite/card-look";
+describe("the quote on the post, and the feed drawn as the card", () => {
+  it("a quote is shown between quotation marks", () => {
+    expect(quoted("Doubt is only removed by action.")).toBe("\u201cDoubt is only removed by action.\u201d");
+    expect(code("mobile/src/SessionCard.tsx")).toContain("{quoted(text)}");
+  });
+  it("only a quote on the list is stored, with a look that stays on the card", () => {
+    expect(cleanQuoteLook("nope", null)).toEqual({ quoteId: null, quoteStyle: null });
+    expect(quoteLookColumns(cleanQuoteLook("nope", null))).toEqual({});
+    const l = cleanQuoteLook("mcgregor-see", JSON.stringify({ x: 9999, y: 50, size: 1.5, font: "classic", color: "gold" }));
+    expect(l.quoteId).toBe("mcgregor-see");
+    expect(l.quoteStyle).toMatchObject({ size: 1.5, font: "classic", color: "gold" });
+    expect(l.quoteStyle!.x).toBeLessThan(360);
+    expect(cleanQuoteLook("mcgregor-see", "{not json").quoteStyle).toBeNull();
+  });
+  it("the feed draws every post as its card, and the caption is said once, on it", () => {
+    const feed = code("mobile/src/FeedCards.tsx");
+    expect(feed).toContain("<ScaledCard");
+    expect(feed).toContain("quoteStyle={card.quoteStyle ?? null}");
+    expect(feed).not.toContain("{card.caption ? <Body>{card.caption}</Body> : null}");
   });
 });

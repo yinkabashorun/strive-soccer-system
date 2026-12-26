@@ -126,78 +126,11 @@ export function quoteSize(text: string): number {
   return 44;
 }
 
-// ---- the quote, as the player sets it --------------------------------------
-//
-// Coach Yinka, Dec 26 2026: "on the card they need to be able to move the
-// quote as theyd like and make it smaller or bigger. also they should be able
-// to adjust the font as theyd like". The quote is dragged and pinched right
-// on the card; a row of fonts and two colours sit under it. Where it sits is
-// kept in the card's own points (360 x 640), so the screen and the saved
-// picture are the same card.
+// The quote's place, size, font and colour, and the quote on a post, live
+// in ./card-look (no import of ./tracker, so the feed's reader can use them).
+export * from "./card-look";
+import { quoteStyleKey, quoted, type QuoteStyle } from "./card-look";
 
-export type QuoteFontId = "bold" | "classic" | "tall" | "bebas" | "modern" | "elegant";
-export type QuoteFont = { id: QuoteFontId; label: string; family: string; upper: boolean; scale: number };
-
-// Dec 26 2026, his "remove the bubble ass font. it needs to be proper /
-// premium popular fonts": Marker, Script and Heavy are gone; Bebas Neue,
-// Montserrat and Cormorant Garamond are in.
-// family is the name the app loads the font under (mobile/app/_layout.tsx);
-// scale evens out how big each face looks at the same size.
-export const QUOTE_FONTS: readonly QuoteFont[] = [
-  { id: "bold", label: "Bold", family: "Oswald-Bold", upper: true, scale: 1 },
-  { id: "classic", label: "Classic", family: "PlayfairDisplay-BoldItalic", upper: false, scale: 0.95 },
-  { id: "tall", label: "Tall", family: "Anton-Regular", upper: true, scale: 1.05 },
-  { id: "bebas", label: "Bebas", family: "BebasNeue-Regular", upper: true, scale: 1.2 },
-  { id: "modern", label: "Modern", family: "Montserrat-ExtraBold", upper: true, scale: 0.82 },
-  { id: "elegant", label: "Elegant", family: "CormorantGaramond-BoldItalic", upper: false, scale: 1.15 },
-];
-
-export type QuoteColor = "white" | "gold" | "black";
-export const QUOTE_COLORS: readonly QuoteColor[] = ["white", "gold", "black"];
-
-// x, y: the quote box's top left, in card points. size: how much bigger or
-// smaller than the quote's own size (quoteSize).
-export type QuoteStyle = { x: number; y: number; size: number; font: QuoteFontId; color: QuoteColor };
-
-export const QUOTE_SIZE_MIN = 0.5;
-export const QUOTE_SIZE_MAX = 2.4;
-// the quote box is this wide, in card points (the card less its margins)
-export const QUOTE_BOX_W = 360 - (2 * 72) / CARD_POINT;
-
-export function defaultQuoteStyle(withInset = false): QuoteStyle {
-  return { x: 72 / CARD_POINT, y: (withInset ? 540 : 330) / CARD_POINT, size: 1, font: "bold", color: "white" };
-}
-
-export function quoteFont(id: QuoteFontId | string | null | undefined): QuoteFont {
-  return QUOTE_FONTS.find((f) => f.id === id) ?? QUOTE_FONTS[0];
-}
-
-const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
-
-// Keep the quote on the card: at least a fifth of it stays inside every edge,
-// so a quote can never be dragged off and lost.
-export function placeQuote(st: QuoteStyle, boxH = 120): QuoteStyle {
-  const size = clamp(Number.isFinite(st.size) ? st.size : 1, QUOTE_SIZE_MIN, QUOTE_SIZE_MAX);
-  const w = QUOTE_BOX_W * size;
-  const h = boxH * size;
-  return {
-    ...st,
-    size,
-    x: clamp(Number.isFinite(st.x) ? st.x : 0, -w * 0.8, 360 - w * 0.2),
-    y: clamp(Number.isFinite(st.y) ? st.y : 0, -h * 0.8, 640 - h * 0.2),
-    font: quoteFont(st.font).id,
-    color: (QUOTE_COLORS as readonly string[]).includes(st.color) ? st.color : "white",
-  };
-}
-
-// A short text for the card's key (a moved or restyled quote is a new card
-// and is saved to Photos once more).
-export function quoteStyleKey(st: QuoteStyle | null | undefined): string {
-  if (!st) return "";
-  return `${Math.round(st.x)},${Math.round(st.y)},${st.size.toFixed(2)},${st.font},${st.color}`;
-}
-
-export const QUOTE_HINT = "Drag the quote to move it. Pinch to make it bigger or smaller.";
 
 // ---- what is on it -------------------------------------------------------
 
@@ -250,7 +183,7 @@ export function cardSaid(f: CardFace): string {
   return [
     "Strive Soccer",
     f.dateLine,
-    f.quote ? f.quote.text : null,
+    f.quote ? quoted(f.quote.text) : null,
     `${f.eyebrow}, ${f.time}`,
     f.note,
     f.link,

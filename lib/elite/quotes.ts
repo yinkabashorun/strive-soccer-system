@@ -23,6 +23,12 @@ export const QUOTES: readonly Quote[] = [
   { id: "messi-dream", text: "You have to fight to reach your dream. You have to sacrifice and work hard for it.", by: "Lionel Messi" },
   { id: "thomas-breathe", text: "When you want to succeed as bad as you want to breathe, then you'll be successful.", by: "Eric Thomas" },
   { id: "tyson-discipline", text: "Discipline is doing what you hate to do, but doing it like you love it.", by: "Mike Tyson" },
+  // his Stoic picks, the same day
+  { id: "epictetus-demand", text: "How long are you going to wait before you demand the best for yourself?", by: "Epictetus" },
+  { id: "epictetus-master", text: "No man is free who is not master of himself.", by: "Epictetus" },
+  { id: "seneca-imagination", text: "We suffer more often in imagination than in reality.", by: "Seneca" },
+  { id: "seneca-begin", text: "Begin at once to live.", by: "Seneca" },
+  { id: "seneca-associate", text: "Associate with those who will make a better man of you.", by: "Seneca" },
   { id: "summitt-outwork", text: "Here's how I'm going to beat you. I'm going to outwork you.", by: "Pat Summitt" },
   { id: "federer-effortless", text: "Effortless is a myth.", by: "Roger Federer" },
   { id: "lloyd-talent", text: "I don't believe in talent.", by: "Carli Lloyd" },

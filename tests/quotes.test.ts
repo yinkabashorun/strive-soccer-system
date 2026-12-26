@@ -14,6 +14,11 @@ const BRIEF: [string, string][] = [
   ["You have to fight to reach your dream. You have to sacrifice and work hard for it.", "Lionel Messi"],
   ["When you want to succeed as bad as you want to breathe, then you'll be successful.", "Eric Thomas"],
   ["Discipline is doing what you hate to do, but doing it like you love it.", "Mike Tyson"],
+  ["How long are you going to wait before you demand the best for yourself?", "Epictetus"],
+  ["No man is free who is not master of himself.", "Epictetus"],
+  ["We suffer more often in imagination than in reality.", "Seneca"],
+  ["Begin at once to live.", "Seneca"],
+  ["Associate with those who will make a better man of you.", "Seneca"],
   ["Here's how I'm going to beat you. I'm going to outwork you.", "Pat Summitt"],
   ["Effortless is a myth.", "Roger Federer"],
   ["I don't believe in talent.", "Carli Lloyd"],
@@ -44,7 +49,7 @@ const BRIEF: [string, string][] = [
 
 describe("the quotes on the training card", () => {
   it("are the 26 of the brief, word for word, in its order", () => {
-    expect(QUOTES).toHaveLength(34);
+    expect(QUOTES).toHaveLength(39);
     expect(QUOTES.map((q) => [q.text, q.by])).toEqual(BRIEF);
   });
   it("each has its own id and who said it", () => {

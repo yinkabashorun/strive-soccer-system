@@ -27,6 +27,7 @@ import {
   squadPrize,
   type SquadPrize,
   SQUAD_HOURS,
+  SQUAD_REWARD_ON,
   currentLevel,
   monthsEarned,
   passEndsAt,
@@ -84,6 +85,7 @@ const isRunning = (p: Pass, now: number) => Boolean(p.started_at && p.ends_at &&
 // the count and the (player, number) pair the key of a month, so nothing is
 // ever counted or earned twice.
 export async function countTeammate(friendId: string): Promise<void> {
+  if (!SQUAD_REWARD_ON) return;
   const admin = createServiceClient();
   if (!admin) return;
   const { data: me } = await admin.from("elite_trackers").select("referred_by").eq("profile_id", friendId).maybeSingle();
@@ -387,6 +389,7 @@ export async function endDuePasses(): Promise<{ ended: number }> {
 // PM and 7:00 AM New York: a reminder due then is not sent at all. A player
 // with nothing to win (lifetime access) hears nothing.
 export async function remindSquadRounds(at: Date = new Date()): Promise<{ sent: number }> {
+  if (!SQUAD_REWARD_ON) return { sent: 0 };
   const admin = createServiceClient();
   if (!admin) return { sent: 0 };
   if (isQuietTime(nyClock(at))) return { sent: 0 };

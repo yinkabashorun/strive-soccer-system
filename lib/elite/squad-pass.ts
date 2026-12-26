@@ -39,6 +39,23 @@ const PRO_PRODUCT_NAME = TIER_LABEL.pro;
 
 // The first level's size, kept for anything that still names "five".
 export const TEAMMATES_PER_PASS = 5;
+
+// DROPPED Dec 26 2026 (Coach Yinka: "just drop that part the whole friends =
+// strive pro thing just drop it"). Off: no friend is counted, no round or
+// reminder is sent, and the card is gone. A month earned before this stays
+// on the account and can still be started (squadCard). Everything below
+// stays as written, so switching it back on is this one line.
+export const SQUAD_REWARD_ON = false;
+
+// The card a player sees, with the reward switched off: only an earned
+// month still waiting to be started, with nothing to earn on it. Null
+// otherwise, so no screen shows the offer.
+export function squadCard(squad: Squad | null | undefined): Squad | undefined {
+  if (!squad) return undefined;
+  if (SQUAD_REWARD_ON) return squad;
+  if (squad.ready <= 0) return undefined;
+  return { ...squad, slots: [], canEarnMore: false, endsAt: null, waiting: null, got: 0 };
+}
 export const PASS_DAYS = 30;
 // An account can earn this many months in all (1 + 2 + 3, the three levels).
 export const PASS_MAX = 6;

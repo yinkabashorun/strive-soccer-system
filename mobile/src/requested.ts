@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from "react";
+import type { Relation } from "@shared/discovery";
+import { markSuggestionRequested } from "@/api/suggestions";
 
 // WHO THIS PHONE ASKED (Coach Yinka, Dec 26 2026: "after i click add it shows
 // i request but if i click off and then go back it says add again like
@@ -31,4 +33,18 @@ function subscribe(l: () => void): () => void {
 export function useRequested(id: string): boolean {
   useSyncExternalStore(subscribe, () => version);
   return asked.has(id);
+}
+
+// The ONE place an answer to "Add" is noted, from every Add in the app (a
+// suggestion, Add all, search, a profile): this phone remembers it, and the
+// suggestion lists already loaded say Requested (or drop to Friends).
+export function noteFriendAnswer(id: string, relation: Relation): void {
+  if (relation === "requested") markRequested(id);
+  if (relation === "requested" || relation === "friends") markSuggestionRequested(id, relation);
+}
+
+// A relation as this phone knows it: "add" from a list read before the tap
+// reads "requested" once the request went.
+export function seenRelation(id: string, relation: Relation): Relation {
+  return relation === "add" && asked.has(id) ? "requested" : relation;
 }

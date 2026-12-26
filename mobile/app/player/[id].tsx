@@ -15,6 +15,7 @@ import { choose } from "@/sheet";
 import { Body, Button, Card, Head, Icon, Label, MetalFill, Press, Skeleton } from "@/ui";
 import { color } from "@/theme";
 import { usePropsTap } from "@/use-props";
+import { noteFriendAnswer, seenRelation, useRequested } from "@/requested";
 
 // A player's profile, opened from their face anywhere in the free app (the
 // row of faces, a post, the boards, a club, search): who they are, the level
@@ -47,7 +48,8 @@ export default function Player() {
   const gone = q.error instanceof ApiError && q.error.status === 404;
   // the Add friend button: changes at once on a tap, the server's answer after
   const [asked, setAsked] = useState<Relation | null>(null);
-  const relation: Relation = asked ?? p?.relation ?? (p?.you ? "you" : p?.friend ? "friends" : "none");
+  useRequested(p?.id ?? "");
+  const relation: Relation = asked ?? (p?.relation ? seenRelation(p.id, p.relation) : null) ?? (p?.you ? "you" : p?.friend ? "friends" : "none");
   const publicCard = p?.view === "public";
 
   async function addFriend() {
@@ -59,6 +61,7 @@ export default function Player() {
       const res = await requestFriendById(p.id);
       if (res.ok) {
         setAsked(res.relation);
+        noteFriendAnswer(p.id, res.relation);
         setNote(res.line);
         void refreshFree();
       } else {

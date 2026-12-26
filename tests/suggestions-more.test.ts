@@ -73,8 +73,11 @@ describe("Requested stays Requested", () => {
   it("every Add the server took is kept for the app's life and every Add button reads it", () => {
     const pill = read("mobile/src/AddFriendPill.tsx");
     expect(pill).toContain("useRequested(id)");
-    expect(pill).toContain("markRequested(id)");
-    expect(pill).toContain("markSuggestionRequested(id, res.relation)");
+    expect(pill).toContain("noteFriendAnswer(id, res.relation)");
+    // search, a profile and Add all note it the same way
+    expect(read("mobile/app/search.tsx")).toContain("noteFriendAnswer(id, res.relation)");
+    expect(read("mobile/app/player/[id].tsx")).toContain("noteFriendAnswer(p.id, res.relation)");
+    expect(read("mobile/app/friend/suggested.tsx")).toContain("noteFriendAnswer(x.id, res.relation)");
     const api = read("mobile/src/api/suggestions.ts");
     expect(api).toContain("export function markSuggestionRequested");
   });

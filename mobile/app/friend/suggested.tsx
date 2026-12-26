@@ -23,11 +23,11 @@ import {
 import { SEARCH_PLACEHOLDER } from "@shared/people-search";
 import { OFFLINE_MESSAGE } from "@/api/client";
 import { refreshFree, requestFriendById, useFeed } from "@/api/free";
-import { hideSuggestion, markSuggestionRequested, refreshSuggestions } from "@/api/suggestions";
+import { hideSuggestion, refreshSuggestions } from "@/api/suggestions";
 import { useSuggestionList } from "@/SuggestedRow";
 import { AddFriendPill } from "@/AddFriendPill";
 import { Avatar } from "@/Avatar";
-import { markRequested, wasRequested } from "@/requested";
+import { noteFriendAnswer, wasRequested } from "@/requested";
 import { inviteShare } from "@/social-view";
 import { useBelowClock } from "@/Screen";
 import { tick } from "@/feel";
@@ -87,8 +87,7 @@ export default function AddFriends() {
           setNote(res.error);
           break;
         }
-        if (res.relation === "requested") markRequested(x.id);
-        if (res.relation === "requested" || res.relation === "friends") markSuggestionRequested(x.id, res.relation);
+        noteFriendAnswer(x.id, res.relation);
       } catch {
         setNote(OFFLINE_MESSAGE);
         break;

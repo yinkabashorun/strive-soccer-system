@@ -4,8 +4,7 @@ import { relationLabel, type Relation } from "@shared/discovery";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { refreshFree, requestFriendById } from "@/api/free";
 import { tick } from "@/feel";
-import { markRequested, useRequested } from "@/requested";
-import { markSuggestionRequested } from "@/api/suggestions";
+import { noteFriendAnswer, useRequested } from "@/requested";
 import { Label, Press } from "@/ui";
 import { color } from "@/theme";
 
@@ -38,8 +37,7 @@ export function AddFriendPill({
       const res = await requestFriendById(id);
       if (res.ok) {
         setNow(res.relation);
-        if (res.relation === "requested") markRequested(id);
-        if (res.relation === "requested" || res.relation === "friends") markSuggestionRequested(id, res.relation);
+        noteFriendAnswer(id, res.relation);
         void refreshFree();
       } else {
         setNow(null);

@@ -8,7 +8,7 @@ import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CAPTION_MAX, KINDS, LOG_CHIPS, POST_RULES_LINE, POST_RULES_PICK, chipLabel, friendsTrainedLine, type Audience, type Kind, initialsOf } from "@shared/tracker";
 import { POST_SESSION_DETAIL, POST_SESSION_ROW } from "@shared/one-app";
-import { CARD_WORDS, cardFace, shareButtons, toInstagram, type ShareButton } from "@shared/session-card";
+import { CARD_WORDS, cardFace, shareButtons, toInstagram, type QuoteStyle, type ShareButton } from "@shared/session-card";
 import { seedDay } from "@shared/voice";
 import { CLOCK_MIN_SECONDS, CLOCK_WORDS, TYPED_LINE, clockFace, lessApplied, lessMax } from "@shared/training-clock";
 import { useMe } from "@/api/queries";
@@ -325,6 +325,7 @@ function ClockPost({ go }: { go: boolean }) {
   const [lessOpen, setLessOpen] = useState((clock?.post?.less ?? 0) > 0);
   // the quote on the card, and which of the two buttons was tapped
   const [quoteId, setQuoteId] = useState<string | null>(null);
+  const [quoteStyle, setQuoteStyle] = useState<QuoteStyle | null>(null);
   const [going, setGoing] = useState<ShareButton | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -451,7 +452,7 @@ function ClockPost({ go }: { go: boolean }) {
     if (snap && res.minutes > 0 && (drawn.current || FIXTURES)) {
       setHeld({ ...snap, minutes: res.minutes });
       await drawnNow();
-      const kept = await shareCard({ view: cardRef, photoKey: `clock:${snap.startedMs}`, quoteId, line: caption, instagram: toInstagram(button) });
+      const kept = await shareCard({ view: cardRef, photoKey: `clock:${snap.startedMs}`, quoteId, line: caption, style: quoteStyle, instagram: toInstagram(button) });
       if (kept === "refused") tellNotSaved();
     }
     // THE MOMENT (src/PostedMoment.tsx): the ring fills, the minutes count
@@ -610,12 +611,14 @@ function ClockPost({ go }: { go: boolean }) {
             onReady={(ok) => {
               drawn.current = ok;
             }}
+            quoteStyle={quoteStyle}
+            onQuoteStyle={setQuoteStyle}
           />
         ) : null}
         <Card style={{ marginTop: 16, padding: 0 }}>
           <Note value={caption} onChange={setCaption} />
           <Hairline />
-          <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
+          <QuoteRow quoteId={quoteId} onPick={setQuoteId} look={quoteStyle} onLook={setQuoteStyle} />
         </Card>
         {gym ? <Kinds kind={kind} onPick={setKind} /> : null}
         {/* Forgot to stop the clock: time comes OFF, five minutes a tap. */}
@@ -800,6 +803,7 @@ function SessionPost({ session }: { session: string }) {
   // every post is public (Dec 10 2026)
   const audience = AUDIENCE;
   const [quoteId, setQuoteId] = useState<string | null>(null);
+  const [quoteStyle, setQuoteStyle] = useState<QuoteStyle | null>(null);
   const [going, setGoing] = useState<ShareButton | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -855,7 +859,7 @@ function SessionPost({ session }: { session: string }) {
         setMade(post);
         if (await drawn) {
           await drawnNow();
-          const kept = await shareCard({ view: cardRef, photoKey: `post:${post.id}`, quoteId, line: caption, instagram: toInstagram(button) });
+          const kept = await shareCard({ view: cardRef, photoKey: `post:${post.id}`, quoteId, line: caption, style: quoteStyle, instagram: toInstagram(button) });
           if (kept === "refused") tellNotSaved();
         }
       }
@@ -920,6 +924,8 @@ function SessionPost({ session }: { session: string }) {
           face={cardFace({ day: made.day, today: seedDay(), name: you?.name ?? me.data?.free?.name ?? "", minutes: made.minutes, kind: made.kind, note: caption, quoteId })}
           photo={photo.uri}
           onReady={(ok) => cardDrawn.current?.(ok)}
+          quoteStyle={quoteStyle}
+          onQuoteStyle={setQuoteStyle}
         />
       ) : (
         <View style={styles.preview}>
@@ -929,7 +935,7 @@ function SessionPost({ session }: { session: string }) {
       <Card style={{ marginTop: 16, padding: 0 }}>
         <Note value={caption} onChange={setCaption} />
         <Hairline />
-        <QuoteRow quoteId={quoteId} onPick={setQuoteId} />
+        <QuoteRow quoteId={quoteId} onPick={setQuoteId} look={quoteStyle} onLook={setQuoteStyle} />
       </Card>
       <Body dim size={13.5} style={{ marginTop: 12, textAlign: "center" }}>
         Your time is already on your week.

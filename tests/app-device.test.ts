@@ -1392,7 +1392,7 @@ describe("the headline face is never cut off", () => {
     const n = Number(/export const HEAD_LINE = ([\d.]+);/.exec(theme)?.[1]);
     expect(n).toBeGreaterThanOrEqual(1.12);
     expect(ui).toMatch(/fontFamily: font\.head, fontSize: size, lineHeight: Math\.ceil\(size \* HEAD_LINE\)/);
-    expect(card).toContain("lineHeight: px(quoteSize(q.text) * HEAD_LINE)");
+    expect(card).toContain("lineHeight: size * HEAD_LINE");
   });
   it("every Oswald style with its own line height keeps the same room", () => {
     for (const f of sources) {

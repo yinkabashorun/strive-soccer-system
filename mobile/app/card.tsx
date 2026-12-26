@@ -3,7 +3,7 @@ import { Linking, StyleSheet, TextInput, View, useWindowDimensions } from "react
 import { useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CAPTION_MAX } from "@shared/tracker";
-import { CARD_WORDS, cardButtons, cardFace, cardTitle, type CardButton } from "@shared/session-card";
+import { CARD_WORDS, cardButtons, cardFace, cardTitle, type CardButton, type QuoteStyle } from "@shared/session-card";
 import { seedDay } from "@shared/voice";
 import { useMe } from "@/api/queries";
 import { useFreeYou } from "@/api/free";
@@ -55,6 +55,7 @@ export default function CardScreen() {
   const instagram = useInstagram();
   const [src] = useState(() => cardSource() ?? (FIXTURES ? exampleCardSource(seedDay()) : null));
   const [quoteId, setQuoteId] = useState<string | null>(null);
+  const [quoteStyle, setQuoteStyle] = useState<QuoteStyle | null>(null);
   // what they worked on: starts as the post's one line
   const [line, setLine] = useState(() => src?.note ?? "");
   // the photo is drawn on the card (true), could not be loaded (false), or
@@ -92,7 +93,7 @@ export default function CardScreen() {
     // a card is never made without its photo on it (the example build makes none)
     if (!FIXTURES && drawn !== true) return setNote({ text: CARD_WORDS.failed });
     setBusy(which);
-    const kept = await shareCard({ view: cardRef, photoKey: startBig ? `${src.key}:start` : src.key, quoteId, line, instagram: which === "instagram" });
+    const kept = await shareCard({ view: cardRef, photoKey: startBig ? `${src.key}:start` : src.key, quoteId, line, style: quoteStyle, instagram: which === "instagram" });
     setBusy(null);
     if (kept === "refused") return setNote({ text: CARD_WORDS.notSaved, settings: true });
     if (kept === "failed") return setNote({ text: CARD_WORDS.failed });
@@ -137,6 +138,11 @@ export default function CardScreen() {
                 }
           }
           onReady={setDrawn}
+          quoteStyle={quoteStyle}
+          onQuoteStyle={(st) => {
+            setQuoteStyle(st);
+            setNote(null);
+          }}
         />
 
         <Card style={{ marginHorizontal: 20, marginTop: 18, padding: 0 }}>
@@ -158,6 +164,11 @@ export default function CardScreen() {
             quoteId={quoteId}
             onPick={(id) => {
               setQuoteId(id);
+              setNote(null);
+            }}
+            look={quoteStyle}
+            onLook={(st) => {
+              setQuoteStyle(st);
               setNote(null);
             }}
           />

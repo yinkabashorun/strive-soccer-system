@@ -1,7 +1,21 @@
-import { useRef, useState, type ComponentRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type ComponentRef, type RefObject } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
-import { CARD_POINT, CARD_POINTS, cardSaid, cardShade, quoteSize, type CardFace } from "@shared/session-card";
+import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures } from "react-native-gesture-handler";
+import Svg, { Text as SvgText } from "react-native-svg";
+import {
+  CARD_POINT,
+  CARD_POINTS,
+  QUOTE_BOX_W,
+  cardSaid,
+  cardShade,
+  defaultQuoteStyle,
+  placeQuote,
+  quoteFont,
+  quoteSize,
+  type CardFace,
+  type QuoteStyle,
+} from "@shared/session-card";
 import { Shade } from "@/Shade";
 import { HEAD_LINE, color, font } from "@/theme";
 
@@ -38,10 +52,23 @@ type Props = {
   onSwap?: () => void;
   onReady?: (drawn: boolean) => void;
   cardRef?: RefObject<CardView | null>;
+  // where the quote sits, how big, which font and colour (Dec 26 2026);
+  // with onQuoteStyle the quote can be dragged and pinched on the card.
+  // editScale: how much the screen has shrunk the card (ScaledCard), so a
+  // finger's move is turned back into the card's own points.
+  quoteStyle?: QuoteStyle | null;
+  onQuoteStyle?: (st: QuoteStyle) => void;
+  editScale?: number;
 };
 
-export function SessionCard({ face, photo, inset, onSwap, onReady, cardRef }: Props) {
+export function SessionCard({ face, photo, inset, onSwap, onReady, cardRef, quoteStyle, onQuoteStyle, editScale = 1 }: Props) {
   const q = face.quote;
+  // the screen keeps the look from the first time a quote is on the card, so
+  // a font, a colour or a swap of the photos never jumps the quote back
+  const withInset = Boolean(inset);
+  useEffect(() => {
+    if (q && !quoteStyle && onQuoteStyle) onQuoteStyle(defaultQuoteStyle(withInset));
+  }, [q, quoteStyle, onQuoteStyle, withInset]);
   // what has finished loading: the big photo (true drawn, false failed) and the inset
   const big = useRef<boolean | null>(null);
   const [insetState, setInsetState] = useState<"loading" | "drawn" | "failed">("loading");
@@ -75,9 +102,7 @@ export function SessionCard({ face, photo, inset, onSwap, onReady, cardRef }: Pr
       <Shade id={q ? "card-shade-quote" : "card-shade"} stops={cardShade(Boolean(q))} />
 
       <View style={styles.top}>
-        <Text allowFontScaling={false} style={styles.brand}>
-          STRIVE <Text style={{ color: color.gold }}>SOCCER</Text>
-        </Text>
+        <Wordmark />
         <Text allowFontScaling={false} style={styles.date}>
           {face.dateLine}
         </Text>
@@ -97,11 +122,12 @@ export function SessionCard({ face, photo, inset, onSwap, onReady, cardRef }: Pr
       ) : null}
 
       {q ? (
-        <View style={[styles.quote, inset && insetState !== "failed" ? { top: px(540) } : null]}>
-          <Text allowFontScaling={false} style={[styles.quoteText, { fontSize: px(quoteSize(q.text)), lineHeight: px(quoteSize(q.text) * HEAD_LINE) }]}>
-            {q.text}
-          </Text>
-        </View>
+        <CardQuote
+          text={q.text}
+          style={quoteStyle ?? defaultQuoteStyle(Boolean(inset && insetState !== "failed"))}
+          onChange={onQuoteStyle}
+          editScale={editScale}
+        />
       ) : null}
 
       <View style={styles.bottom}>
@@ -129,6 +155,92 @@ export function SessionCard({ face, photo, inset, onSwap, onReady, cardRef }: Pr
   );
 }
 
+// STRIVE SOCCER on the card (Coach Yinka, Dec 26 2026: "black text with a
+// gold outline"): drawn as outlined letters, since a plain text can't be.
+const BRAND_SIZE = px(66);
+function Wordmark() {
+  return (
+    <Svg width={px(600)} height={px(84)} accessibilityElementsHidden importantForAccessibility="no">
+      <SvgText
+        x={px(3)}
+        y={px(68)}
+        fontFamily={font.head}
+        fontSize={BRAND_SIZE}
+        letterSpacing={px(6)}
+        fill={color.black}
+        stroke={color.gold}
+        strokeWidth={px(3.2)}
+      >
+        STRIVE SOCCER
+      </SvgText>
+    </Svg>
+  );
+}
+
+// The quote, where the player put it. Drag moves it; pinch makes it bigger
+// or smaller. A light tap at the start and the end of a move.
+function CardQuote({ text, style, onChange, editScale }: { text: string; style: QuoteStyle; onChange?: (st: QuoteStyle) => void; editScale: number }) {
+  const f = quoteFont(style.font);
+  const at = useRef<QuoteStyle>(style);
+  at.current = style;
+  const start = useRef<QuoteStyle>(style);
+  const lines = Math.ceil(text.length / 26);
+  const boxH = (quoteSize(text) * HEAD_LINE * lines) / CARD_POINT;
+  const pan = usePanGesture({
+    enabled: Boolean(onChange),
+    // starts at the first move, ahead of the page's own scroll
+    minDistance: 1,
+    runOnJS: true,
+    onBegin: () => {
+      start.current = at.current;
+    },
+    onUpdate: (e) => {
+      const k = editScale || 1;
+      onChange?.(placeQuote({ ...start.current, x: start.current.x + e.translationX / k, y: start.current.y + e.translationY / k, size: at.current.size }, boxH));
+    },
+  });
+  const pinch = usePinchGesture({
+    enabled: Boolean(onChange),
+    runOnJS: true,
+    onBegin: () => {
+      start.current = at.current;
+    },
+    onUpdate: (e) => {
+      const size = start.current.size * e.scale;
+      // grow around the middle of the quote, not its corner
+      const w0 = QUOTE_BOX_W * start.current.size;
+      const dx = (QUOTE_BOX_W * size - w0) / 2;
+      const dy = (boxH * size - boxH * start.current.size) / 2;
+      onChange?.(placeQuote({ ...at.current, size, x: start.current.x - dx, y: start.current.y - dy }, boxH));
+    },
+  });
+  const both = useSimultaneousGestures(pan, pinch);
+  const size = (quoteSize(text) * style.size * f.scale) / CARD_POINT;
+  const box = (
+    <View
+      style={[styles.quote, { left: style.x, top: style.y, width: QUOTE_BOX_W * style.size }]}
+      accessibilityLabel={onChange ? `${text}. Drag to move, pinch to resize.` : undefined}
+    >
+      <Text
+        allowFontScaling={false}
+        style={[
+          styles.quoteText,
+          {
+            fontFamily: f.family,
+            textTransform: f.upper ? "uppercase" : "none",
+            fontSize: size,
+            lineHeight: size * HEAD_LINE,
+            color: style.color === "gold" ? color.gold : color.bone,
+          },
+        ]}
+      >
+        {text}
+      </Text>
+    </View>
+  );
+  return onChange ? <GestureDetector gesture={both}>{box}</GestureDetector> : box;
+}
+
 // The card as a screen shows it: the same 360 x 640 card, scaled down to
 // fit a height and a width, with rounded corners. The post screen shows it
 // before the post goes up; the card screen shows it and captures it.
@@ -147,7 +259,7 @@ export function ScaledCard({ height, maxWidth, ...card }: Props & { height: numb
           transform: [{ scale }],
         }}
       >
-        <SessionCard {...card} />
+        <SessionCard {...card} editScale={scale} />
       </View>
     </View>
   );
@@ -157,9 +269,8 @@ const styles = StyleSheet.create({
   frame: { alignSelf: "center", borderRadius: 22, overflow: "hidden", backgroundColor: color.fill2 },
   card: { width: CARD_POINTS.width, height: CARD_POINTS.height, backgroundColor: color.black, overflow: "hidden" },
   top: { position: "absolute", top: px(150), left: px(72), right: px(72) },
-  brand: { fontFamily: font.head, fontSize: px(54), lineHeight: px(64), letterSpacing: px(4), color: color.bone },
   date: { fontFamily: font.label, fontSize: px(30), marginTop: px(10), letterSpacing: px(1), color: "rgba(242,239,232,0.82)" },
-  quote: { position: "absolute", top: px(330), left: px(72), right: px(72) },
+  quote: { position: "absolute" },
   // the other photo, small in the top corner, like a post on the feed
   inset: {
     position: "absolute",

@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { cardKey, instagramWay, rememberSaved, savedAlready } from "@shared/session-card";
+import { cardKey, instagramWay, rememberSaved, savedAlready, type QuoteStyle } from "@shared/session-card";
 import { makeCardFile, saveCard, shareMore, shareToStory } from "@/card-native";
 import { FIXTURES, META_APP_ID } from "@/config";
 import { loadPrefs, setPref } from "@/prefs";
@@ -34,6 +34,8 @@ export async function shareCard(o: {
   photoKey: string;
   quoteId: string | null;
   line: string | null;
+  // where the quote sits and how it looks: a moved quote is a new card
+  style?: QuoteStyle | null;
   instagram: boolean;
 }): Promise<Shared> {
   if (FIXTURES) return "saved";
@@ -43,7 +45,7 @@ export async function shareCard(o: {
   } catch {
     return "failed";
   }
-  const key = cardKey(o.photoKey, o.quoteId, o.line);
+  const key = cardKey(o.photoKey, o.quoteId, o.line, o.style ?? null);
   const kept = await saveOnce(key, file);
   if (o.instagram) {
     if (instagramWay(META_APP_ID) === "story" && META_APP_ID) await shareToStory(file, META_APP_ID).catch(() => shareMore(file));

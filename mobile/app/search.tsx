@@ -11,7 +11,7 @@ import { refreshFree, requestFriendById, useFriends, usePublicBoard, useSearch }
 import { Avatar } from "@/Avatar";
 import { FormScreen } from "@/FormScreen";
 import { tick } from "@/feel";
-import { noteFriendAnswer, seenRelation } from "@/requested";
+import { noteFriendAnswer, seenRelation, useRequestedVersion } from "@/requested";
 import { Body, Hairline, Icon, Label, Press, Skeleton } from "@/ui";
 import { color, font } from "@/theme";
 
@@ -31,6 +31,8 @@ export default function Search() {
   const [query, setQuery] = useState("");
   const typed = searchQuery(query).length >= SEARCH_MIN_CHARS;
   const found = useSearch(query);
+  // an Add made on another screen shows here too
+  useRequestedVersion();
   // a tap on Add changes that row at once; the server's answer stands after
   const [changed, setChanged] = useState<Record<string, Relation>>({});
   const [note, setNote] = useState<string | null>(null);
@@ -116,7 +118,7 @@ export default function Search() {
               {SEARCH_ALL_TITLE}
             </Label>
             {found.data.results.map((p, i) => {
-              const relation = changed[p.id] ?? seenRelation(p.id, p.relation);
+              const relation = changed[p.id] ?? seenRelation(p.id, p.relation, found.dataUpdatedAt);
               const label = relationLabel(relation);
               return (
                 <View key={p.id}>

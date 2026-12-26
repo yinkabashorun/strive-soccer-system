@@ -37,9 +37,12 @@ export function useSuggestions() {
   const free = useInFreeApp();
   return useInfiniteQuery({
     queryKey: suggestionKeys.list,
-    queryFn: ({ pageParam }) => api<AppSuggestions>(`${APP_API.freeSuggestions}?offset=${pageParam}${hiddenParam()}`),
-    initialPageParam: 0,
-    getNextPageParam: (last) => last.next ?? undefined,
+    // later pages carry the first page's day, so a scroll across midnight
+    // doesn't reshuffle the list (lib/elite/suggestions-server.ts dayOf)
+    queryFn: ({ pageParam }) =>
+      api<AppSuggestions>(`${APP_API.freeSuggestions}?offset=${pageParam.offset}${pageParam.day ? `&day=${pageParam.day}` : ""}${hiddenParam()}`),
+    initialPageParam: { offset: 0, day: "" },
+    getNextPageParam: (last, pages) => (last.next == null ? undefined : { offset: last.next, day: pages[0]?.day ?? last.day ?? "" }),
     enabled: free,
     staleTime: SUGGESTIONS_STALE_MS,
   });

@@ -29,7 +29,15 @@ export function useSuggestionList() {
   const hidden = useMemo(() => new Set(p.suggestionsHidden), [p.suggestionsHidden]);
   const fromContacts = (contacts.data?.items ?? []).filter((x) => !hidden.has(x.id));
   const contactIds = new Set(fromContacts.map((x) => x.id));
-  const mayKnow = (list.data?.pages ?? []).flatMap((pg) => pg.items).filter((x) => !hidden.has(x.id) && !contactIds.has(x.id));
+  // one card per player even if two pages ever overlap
+  const seenIds = new Set<string>(contactIds);
+  const mayKnow = (list.data?.pages ?? [])
+    .flatMap((pg) => pg.items)
+    .filter((x) => {
+      if (hidden.has(x.id) || seenIds.has(x.id)) return false;
+      seenIds.add(x.id);
+      return true;
+    });
   const available = list.data?.pages[0]?.available ?? false;
   async function ask() {
     tick();
@@ -38,14 +46,15 @@ export function useSuggestionList() {
       void refreshSuggestions();
     }
   }
-  return { list, contacts, fromContacts, mayKnow, available, allowed, contactsDone: allowed && contacts.isSuccess, ask };
+  const fetchedAt = Math.min(list.dataUpdatedAt || 0, allowed ? contacts.dataUpdatedAt || 0 : Infinity);
+  return { list, contacts, fromContacts, mayKnow, available, allowed, contactsDone: allowed && contacts.isSuccess, ask, fetchedAt };
 }
 
 const CARD_W = 158;
 
 // One suggestion: the photo big, the name, the @username, the gold reason,
 // Add (then Requested), and the x that hides this player for good.
-export function SuggestionCard({ s, onHide }: { s: AppSuggestion; onHide: (id: string) => void }) {
+export function SuggestionCard({ s, onHide, fetchedAt = 0 }: { s: AppSuggestion; onHide: (id: string) => void; fetchedAt?: number }) {
   const router = useRouter();
   return (
     <View style={styles.card}>
@@ -71,7 +80,7 @@ export function SuggestionCard({ s, onHide }: { s: AppSuggestion; onHide: (id: s
           {s.line}
         </Label>
       </Press>
-      <AddFriendPill id={s.id} first={s.first} relation={s.relation} wide />
+      <AddFriendPill id={s.id} first={s.first} relation={s.relation} fetchedAt={fetchedAt} wide />
     </View>
   );
 }
@@ -132,7 +141,7 @@ export function SuggestedRow({ slot, friendCount, style }: { slot: RowPlace; fri
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row} accessibilityLabel={SUGGESTED_TITLE}>
         {!s.allowed ? <ContactsCard onAsk={() => void s.ask()} /> : null}
         {items.map((x) => (
-          <SuggestionCard key={x.id} s={x} onHide={(id) => void hideSuggestion(id)} />
+          <SuggestionCard key={x.id} s={x} fetchedAt={s.fetchedAt} onHide={(id) => void hideSuggestion(id)} />
         ))}
       </ScrollView>
     </View>

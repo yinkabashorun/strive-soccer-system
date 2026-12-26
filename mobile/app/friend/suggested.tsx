@@ -21,7 +21,7 @@ import {
   addAllLabel,
 } from "@shared/suggestions";
 import { SEARCH_PLACEHOLDER } from "@shared/people-search";
-import { OFFLINE_MESSAGE } from "@/api/client";
+import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { refreshFree, requestFriendById, useFeed } from "@/api/free";
 import { hideSuggestion, refreshSuggestions } from "@/api/suggestions";
 import { useSuggestionList } from "@/SuggestedRow";
@@ -88,8 +88,8 @@ export default function AddFriends() {
           break;
         }
         noteFriendAnswer(x.id, res.relation);
-      } catch {
-        setNote(OFFLINE_MESSAGE);
+      } catch (e) {
+        setNote(e instanceof ApiError ? e.message : OFFLINE_MESSAGE);
         break;
       }
     }
@@ -228,7 +228,7 @@ export default function AddFriends() {
                     </Label>
                   </View>
                 </Press>
-                <AddFriendPill id={p.id} first={p.first} relation={p.relation} onNote={setNote} />
+                <AddFriendPill id={p.id} first={p.first} relation={p.relation} fetchedAt={s.fetchedAt} onNote={setNote} />
                 <Press onPress={() => void hideSuggestion(p.id)} style={styles.x} accessibilityRole="button" accessibilityLabel={`${HIDE_SUGGESTION} ${p.first}`}>
                   <Icon name="close" size={16} stroke={color.faint} />
                 </Press>

@@ -49,7 +49,7 @@ export default function Player() {
   // the Add friend button: changes at once on a tap, the server's answer after
   const [asked, setAsked] = useState<Relation | null>(null);
   useRequested(p?.id ?? "");
-  const relation: Relation = asked ?? (p?.relation ? seenRelation(p.id, p.relation) : null) ?? (p?.you ? "you" : p?.friend ? "friends" : "none");
+  const relation: Relation = asked ?? (p?.relation ? seenRelation(p.id, p.relation, q.dataUpdatedAt) : null) ?? (p?.you ? "you" : p?.friend ? "friends" : "none");
   const publicCard = p?.view === "public";
 
   async function addFriend() {

@@ -34,8 +34,10 @@ export const SUGGESTIONS_PAGE = 20;
 export const SUGGESTIONS_MAX = 1000;
 // "New on Strive Soccer": joined within this many days.
 export const NEW_DAYS = 14;
-// "Add all" adds this many at most in one tap.
-export const ADD_ALL_MAX = 50;
+// "Add all" adds this many at most in one tap: under the friend request
+// route's own limit (app/api/app/free/friend/request, 20 a window), so one
+// tap never runs into "too many".
+export const ADD_ALL_MAX = 15;
 // "Near you": the two zip codes' centres within this many miles.
 export const NEAR_MILES = 25;
 // Fewer friends than this: the row always sits under Start training.

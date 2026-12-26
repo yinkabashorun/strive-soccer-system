@@ -576,7 +576,8 @@ export type AppDiscovery = { available: boolean; on: boolean; privateAvailable?:
 export type AppSuggestion = Person & { first: string; line: string; reason: SuggestionReason; relation: Relation };
 // available false: discovery (101) is not on, nothing is suggested.
 // next: the offset of the next page, or null at the end.
-export type AppSuggestions = { available: boolean; items: AppSuggestion[]; next: number | null };
+// day: the day the ranking was made on; a phone sends it back with later pages
+export type AppSuggestions = { available: boolean; items: AppSuggestion[]; next: number | null; day?: string };
 export type AppSuggestionContacts = { items: AppSuggestion[] };
 // The zip code. available false: 111 is not applied, nothing is asked.
 // place: the saved zip's town, "Gainesville, VA" (older builds ignore it).

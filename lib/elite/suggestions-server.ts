@@ -21,7 +21,6 @@ import { initialsOf, shortName } from "./tracker";
 import { avatarsOf, clubmatesOf, friendIdsOf, fullNamesOf } from "./tracker-server";
 import { discoverableAmong } from "./discovery-read";
 import { blocksOf, publicBoardFor, requestedIdsOf, weekMinutesOf } from "./discovery-server";
-import { FRIEND_REQUESTS_PENDING_MAX } from "./tracker-server";
 import {
   SUGGESTIONS_MAX,
   SUGGESTIONS_PAGE,
@@ -205,7 +204,7 @@ async function friendsOfFriends(admin: Admin, me: string, friendIds: readonly st
 // ---- What stands between the viewer and everyone -------------------------
 
 async function incomingRequestIds(admin: Admin, me: string): Promise<Set<string>> {
-  const { data } = await admin.from("elite_tracker_friend_requests").select("requester").eq("recipient", me).limit(FRIEND_REQUESTS_PENDING_MAX);
+  const { data } = await admin.from("elite_tracker_friend_requests").select("requester").eq("recipient", me).limit(2000);
   return new Set(((data as { requester: string }[] | null) ?? []).map((r) => r.requester));
 }
 
@@ -215,7 +214,16 @@ async function hiddenIdsOf(admin: Admin, me: string): Promise<Set<string>> {
   return new Set(((data as { hidden_id: string }[] | null) ?? []).map((r) => r.hidden_id));
 }
 
-type Facts = SuggestionFacts & { friendIdList: string[] };
+// sentIds: players this viewer asked, still waiting. They stay in the ranking
+// (shown as Requested) and the x'd players hold their place too, so a player
+// who adds or hides on page 1 doesn't shift page 2 and skip anyone.
+type Facts = SuggestionFacts & { friendIdList: string[]; sentIds: Set<string> };
+
+// The facts the ranking is built from: only what can never be shown (friends,
+// someone who asked the viewer, a block) is left out of it.
+function rankingFacts(f: Facts): Facts {
+  return { ...f, pendingIds: new Set([...f.pendingIds].filter((id) => !f.sentIds.has(id))), hiddenIds: new Set() };
+}
 
 async function factsFor(admin: Admin, me: string, extraHidden: readonly string[] = []): Promise<Facts> {
   const [friendIds, sent, incoming, blocks, hidden] = await Promise.all([
@@ -233,6 +241,7 @@ async function factsFor(admin: Admin, me: string, extraHidden: readonly string[]
     friendIdList: friendIds,
     friendIds: new Set(friendIds),
     pendingIds: new Set([...sent, ...incoming]),
+    sentIds: new Set([...sent].filter((id) => !incoming.has(id))),
     blockedIds,
     hiddenIds: hidden,
   };
@@ -307,7 +316,7 @@ async function rankedFor(admin: Admin, facts: Facts, ing: Ingredients) {
   return { available: disc.available, ranked: rankSuggestions(candidates, facts, SUGGESTIONS_MAX) };
 }
 
-async function cardsFor(admin: Admin, ranked: { id: string; fullName: string; line: string; reason: AppSuggestion["reason"] }[]): Promise<AppSuggestion[]> {
+async function cardsFor(admin: Admin, ranked: { id: string; fullName: string; line: string; reason: AppSuggestion["reason"] }[], sent: ReadonlySet<string> = new Set()): Promise<AppSuggestion[]> {
   const ids = ranked.map((r) => r.id);
   const [photos, usernames] = await Promise.all([avatarsOf(admin, ids), usernamesOf(admin, ids)]);
   return ranked.map((r) => {
@@ -321,7 +330,7 @@ async function cardsFor(admin: Admin, ranked: { id: string; fullName: string; li
       photo: photos.get(r.id) ?? null,
       line: r.line,
       reason: r.reason,
-      relation: "add",
+      relation: sent.has(r.id) ? "requested" : "add",
     };
   });
 }
@@ -343,7 +352,15 @@ async function everyoneOnApp(admin: Admin): Promise<Map<string, string | null>> 
 
 // ---- People you may know --------------------------------------------------
 
-export async function suggestionsFor(viewer: Viewer, today: string, rawOffset: unknown, hiddenOnPhone: readonly string[] = []): Promise<AppSuggestions> {
+// day: the New York day the phone's first page was ranked on, sent back with
+// every later page, so a scroll across midnight doesn't reshuffle the list
+function dayOf(raw: unknown, today: string): string {
+  if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return today;
+  const gap = Math.abs(Date.parse(`${raw}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`));
+  return gap <= 86_400_000 ? raw : today;
+}
+
+export async function suggestionsFor(viewer: Viewer, today: string, rawOffset: unknown, hiddenOnPhone: readonly string[] = [], rawDay: unknown = null): Promise<AppSuggestions> {
   const admin = createServiceClient();
   if (!admin || viewer.profile.role !== "player") return { available: false, items: [], next: null };
   const me = viewer.profile.id;
@@ -359,11 +376,12 @@ export async function suggestionsFor(viewer: Viewer, today: string, rawOffset: u
   ]);
   const near = await nearIds(admin, me, zip.row?.zip ?? null);
   const top = new Map(board.board.filter((r) => r.id !== me).map((r) => [r.id, { place: r.place, minutes: r.minutes }] as const));
-  const { available, ranked } = await rankedFor(admin, facts, { mutual, club: mates.clubOf, near, top, everyone, minutes, day: today });
+  const { available, ranked } = await rankedFor(admin, rankingFacts(facts), { mutual, club: mates.clubOf, near, top, everyone, minutes, day: dayOf(rawDay, today) });
   if (!available) return { available: false, items: [], next: null };
-  const page = ranked.slice(offset, offset + SUGGESTIONS_PAGE);
+  // the page by position in the steady ranking; the x'd players are then left out
+  const page = ranked.slice(offset, offset + SUGGESTIONS_PAGE).filter((r) => !facts.hiddenIds.has(r.id));
   const next = offset + SUGGESTIONS_PAGE < ranked.length ? offset + SUGGESTIONS_PAGE : null;
-  return { available: true, items: await cardsFor(admin, page), next };
+  return { available: true, items: await cardsFor(admin, page, facts.sentIds), next, day: dayOf(rawDay, today) };
 }
 
 // ---- Contacts already on the app --------------------------------------------
@@ -408,9 +426,9 @@ export async function contactSuggestionsFor(viewer: Viewer, rawHashes: unknown):
   }
   if (matched.size === 0) return { items: [] };
   const facts = await factsFor(admin, me);
-  const { available, ranked } = await rankedFor(admin, facts, { contacts: matched });
+  const { available, ranked } = await rankedFor(admin, rankingFacts(facts), { contacts: matched });
   if (!available) return { items: [] };
-  return { items: await cardsFor(admin, ranked) };
+  return { items: await cardsFor(admin, ranked.filter((r) => !facts.hiddenIds.has(r.id)), facts.sentIds) };
 }
 
 // ---- The x ------------------------------------------------------------------

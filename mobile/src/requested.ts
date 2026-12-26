@@ -10,13 +10,16 @@ import { markSuggestionRequested } from "@/api/suggestions";
 // here for as long as the app is open, and every Add button reads it: the
 // row on Friends, See all, a club's members, a profile. The server leaves a
 // player with a request waiting out of the next list it sends.
-const asked = new Set<string>();
+// id -> when this phone asked. A list read more than ASK_TRUST_MS after the
+// ask is the server's word again (a request declined, a friend removed).
+const asked = new Map<string, number>();
+const ASK_TRUST_MS = 15_000;
 const listeners = new Set<() => void>();
 let version = 0;
 
 export function markRequested(id: string): void {
   if (asked.has(id)) return;
-  asked.add(id);
+  asked.set(id, Date.now());
   version++;
   for (const l of listeners) l();
 }
@@ -44,7 +47,24 @@ export function noteFriendAnswer(id: string, relation: Relation): void {
 }
 
 // A relation as this phone knows it: "add" from a list read before the tap
-// reads "requested" once the request went.
-export function seenRelation(id: string, relation: Relation): Relation {
-  return relation === "add" && asked.has(id) ? "requested" : relation;
+// reads "requested" once the request went. fetchedAt: when that list was
+// read; a list read well after the ask is believed (a declined request reads
+// Add again), and one with no time is treated as read before.
+export function seenRelation(id: string, relation: Relation, fetchedAt = 0): Relation {
+  const at = asked.get(id);
+  if (relation !== "add" || at === undefined) return relation;
+  return fetchedAt > at + ASK_TRUST_MS ? relation : "requested";
+}
+
+// Signing out (src/account.ts): the next account starts with nothing asked.
+export function clearRequested(): void {
+  if (asked.size === 0) return;
+  asked.clear();
+  version++;
+  for (const l of listeners) l();
+}
+
+// Any screen showing many Add buttons re-reads when an Add happens elsewhere.
+export function useRequestedVersion(): number {
+  return useSyncExternalStore(subscribe, () => version);
 }

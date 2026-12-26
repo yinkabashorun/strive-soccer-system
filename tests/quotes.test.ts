@@ -6,6 +6,14 @@ import { QUOTES, quoteById } from "@/lib/elite/quotes";
 // are Coach Yinka's brief of Nov 28 2026, held here word for word so
 // nobody "improves" one.
 const BRIEF: [string, string][] = [
+  ["If you can see it, and you have the courage to speak it, it will happen.", "Conor McGregor"],
+  ["Doubt is only removed by action.", "Conor McGregor"],
+  ["Don't quit. Suffer now and live the rest of your life as a champion.", "Muhammad Ali"],
+  ["Some people want it to happen, some wish it would happen, others make it happen.", "Michael Jordan"],
+  ["Success is no accident. It is hard work, perseverance, learning, studying, sacrifice and most of all, love of what you are doing.", "Pelé"],
+  ["You have to fight to reach your dream. You have to sacrifice and work hard for it.", "Lionel Messi"],
+  ["When you want to succeed as bad as you want to breathe, then you'll be successful.", "Eric Thomas"],
+  ["Discipline is doing what you hate to do, but doing it like you love it.", "Mike Tyson"],
   ["Here's how I'm going to beat you. I'm going to outwork you.", "Pat Summitt"],
   ["Effortless is a myth.", "Roger Federer"],
   ["I don't believe in talent.", "Carli Lloyd"],
@@ -36,7 +44,7 @@ const BRIEF: [string, string][] = [
 
 describe("the quotes on the training card", () => {
   it("are the 26 of the brief, word for word, in its order", () => {
-    expect(QUOTES).toHaveLength(26);
+    expect(QUOTES).toHaveLength(34);
     expect(QUOTES.map((q) => [q.text, q.by])).toEqual(BRIEF);
   });
   it("each has its own id and who said it", () => {

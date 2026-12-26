@@ -13,6 +13,16 @@
 export type Quote = { id: string; text: string; by: string };
 
 export const QUOTES: readonly Quote[] = [
+  // Coach Yinka, Dec 26 2026 ("i like more ones like conor mcgregor"): his
+  // picks, his wording, first on the list.
+  { id: "mcgregor-see", text: "If you can see it, and you have the courage to speak it, it will happen.", by: "Conor McGregor" },
+  { id: "mcgregor-doubt", text: "Doubt is only removed by action.", by: "Conor McGregor" },
+  { id: "ali-champion", text: "Don't quit. Suffer now and live the rest of your life as a champion.", by: "Muhammad Ali" },
+  { id: "jordan-happen", text: "Some people want it to happen, some wish it would happen, others make it happen.", by: "Michael Jordan" },
+  { id: "pele-accident", text: "Success is no accident. It is hard work, perseverance, learning, studying, sacrifice and most of all, love of what you are doing.", by: "Pelé" },
+  { id: "messi-dream", text: "You have to fight to reach your dream. You have to sacrifice and work hard for it.", by: "Lionel Messi" },
+  { id: "thomas-breathe", text: "When you want to succeed as bad as you want to breathe, then you'll be successful.", by: "Eric Thomas" },
+  { id: "tyson-discipline", text: "Discipline is doing what you hate to do, but doing it like you love it.", by: "Mike Tyson" },
   { id: "summitt-outwork", text: "Here's how I'm going to beat you. I'm going to outwork you.", by: "Pat Summitt" },
   { id: "federer-effortless", text: "Effortless is a myth.", by: "Roger Federer" },
   { id: "lloyd-talent", text: "I don't believe in talent.", by: "Carli Lloyd" },

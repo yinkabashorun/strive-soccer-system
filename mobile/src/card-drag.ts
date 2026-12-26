@@ -3,7 +3,8 @@ import { useSyncExternalStore } from "react";
 // WHILE A FINGER MOVES SOMETHING ON THE CARD (the quote, the small photo),
 // the page under it does not scroll: the scroll and the drag fought for the
 // same finger (Dec 26 2026 review). The card says when a drag starts and
-// ends; every typing page (src/FormScreen.tsx) reads it.
+// ends; every typing page (src/FormScreen.tsx) reads it, and a gesture that
+// never became active never holds the page (dragLock below).
 let dragging = 0;
 const listeners = new Set<() => void>();
 

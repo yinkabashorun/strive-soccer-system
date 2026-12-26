@@ -71,6 +71,11 @@ const BRIEF: [string, string][] = [
   ["You have to be able to accept failure to get better.", "LeBron James"],
   ["Strength and growth come only through continuous effort and struggle.", "Napoleon Hill"],
   ["The marathon continues.", "Nipsey Hussle"],
+  ["Playing football is very simple, but playing simple football is the hardest thing there is.", "Johan Cruyff"],
+  ["I learned all about life with a ball at my feet.", "Ronaldinho"],
+  ["You miss 100% of the shots you don't take.", "Wayne Gretzky"],
+  ["Things turn out best for the people who make the best of the way things turn out.", "John Wooden"],
+  ["Be the best version of you.", "Stephen Curry"],
   ["Here's how I'm going to beat you. I'm going to outwork you.", "Pat Summitt"],
   ["Effortless is a myth.", "Roger Federer"],
   ["I don't believe in talent.", "Carli Lloyd"],
@@ -101,7 +106,7 @@ const BRIEF: [string, string][] = [
 
 describe("the quotes on the training card", () => {
   it("are the 26 of the brief, word for word, in its order", () => {
-    expect(QUOTES).toHaveLength(91);
+    expect(QUOTES).toHaveLength(96);
     expect(QUOTES.map((q) => [q.text, q.by])).toEqual(BRIEF);
   });
   it("each has its own id and who said it", () => {

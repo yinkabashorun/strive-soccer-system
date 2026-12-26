@@ -17,7 +17,7 @@ const MAX_BYTES = CONTACT_HASHES_MAX * 68 + 1024;
 // And a ceiling a day, so nobody can walk a block of phone numbers through
 // here (Dec 26 2026 review). A real phone matches a few times a day; past
 // this the phone keeps the matches it already has.
-export const CONTACT_READS_A_DAY = 30;
+const CONTACT_READS_A_DAY = 30;
 
 export const POST = appRoute({ name: "free-suggestions-contacts", access: "free_app", limit: 6, windowMs: 15 * 60_000 }, async ({ req, viewer }) => {
   if (!rateLimit(`contacts-day:${viewer.profile.id}`, CONTACT_READS_A_DAY, 24 * 60 * 60_000)) {

@@ -116,15 +116,6 @@ export function shadeAt(stops: [number, number][], at: number): number {
   return stops[stops.length - 1][1];
 }
 
-// How big the quote is set, in the picture's pixels: a short quote big, a
-// long one smaller, so the longest (160 letters) still sits above the time.
-export function quoteSize(text: string): number {
-  const n = text.length;
-  if (n <= 36) return 66;
-  if (n <= 64) return 58;
-  if (n <= 100) return 50;
-  return 44;
-}
 
 // The quote's place, size, font and colour, and the quote on a post, live
 // in ./card-look (no import of ./tracker, so the feed's reader can use them).

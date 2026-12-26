@@ -266,6 +266,8 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
       <View onLayout={(e) => setCardW(Math.round(e.nativeEvent.layout.width))} style={styles.cardSlot}>
         {cardW ? (
           <Pressable
+            // the card and its small photo are read on their own, not as one button
+            accessible={false}
             onPress={card.mine ? undefined : tapPhoto}
             accessibilityHint={card.mine || props.on ? undefined : `Double tap the card to give ${card.first} props`}
           >

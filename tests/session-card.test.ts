@@ -272,7 +272,7 @@ describe("the buttons", () => {
       expect(at(later), later).toBeGreaterThan(at("<QuoteRow quoteId="));
     }
     // a finished session's photo is laid out the same way
-    const sessionScreen = post.slice(post.lastIndexOf("{made ? ("));
+    const sessionScreen = post.slice(post.lastIndexOf("{made || minutes > 0 ? ("));
     expect(sessionScreen).toMatch(/<Card style=\{\{ marginTop: 16, padding: 0 \}\}>\s*<Note value=\{caption\} onChange=\{setCaption\} \/>\s*<Hairline \/>\s*<QuoteRow/);
     expect(sessionScreen.indexOf("<QuoteRow")).toBeLessThan(sessionScreen.indexOf("<Rules pick />"));
     // the note is just the box; who sees a post is said last, once per screen

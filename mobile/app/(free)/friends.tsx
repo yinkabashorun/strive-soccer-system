@@ -23,6 +23,7 @@ import { StandingLine } from "@/StandingLine";
 import { takePosted } from "@/just-posted";
 import { FeedTabs, SearchBar } from "@/FeedTabs";
 import { useFeedTab } from "@/feed-tab";
+import { useGrowing } from "@/use-growing";
 import { claimFirstPostInvite } from "@/first-post-invite";
 import { useRiseOrder } from "@/seen-posts";
 import { sfx } from "@/feel";
@@ -168,6 +169,8 @@ export default function Friends() {
   // opening the app to the feed: posts this phone hasn't shown yet rise in
   // one after the other (src/seen-posts.ts); a locked post never counts
   const rise = useRiseOrder(shown.filter((c) => c.state === "open").map((c) => c.id));
+  // a long feed draws a few cards first (src/use-growing.ts)
+  const drawnUpTo = useGrowing(shown.length);
 
   if (!f) {
     return (
@@ -192,7 +195,7 @@ export default function Friends() {
 
   const cards = shown.filter((c) => !gone.has(c.id));
   const requests = clubsFeed ? [] : f.requests.filter((r) => !gone.has(`r:${r.id}`));
-  const feedCards = cards;
+  const feedCards = cards.slice(0, drawnUpTo);
   const me = f.faces.find((x) => x.you);
   const inClub = (f.clubCount ?? 0) > 0;
   // NO FRIENDS YET: one card, "Bring your teammates in", with the link and

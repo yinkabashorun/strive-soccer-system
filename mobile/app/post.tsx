@@ -123,9 +123,13 @@ async function takePhoto(): Promise<Shoot> {
 }
 
 export default function Post() {
-  const { session: sessionParam, go } = useLocalSearchParams<{ session?: string; go?: string }>();
+  const { session: sessionParam, go, min } = useLocalSearchParams<{ session?: string; go?: string; min?: string }>();
   const session = typeof sessionParam === "string" && /^\d{1,3}-\d{1,2}$/.test(sessionParam) ? sessionParam : null;
-  return session ? <SessionPost session={session} /> : <ClockPost go={go === "1"} />;
+  // min: the minutes the finished session added, on this phone, so the photo
+  // is the card (and its quote can be placed) before the post is up; the
+  // server's own count replaces it once it is
+  const sessionMinutes = Math.max(0, Math.min(600, Math.round(Number(min) || 0)));
+  return session ? <SessionPost session={session} minutes={sessionMinutes} /> : <ClockPost go={go === "1"} />;
 }
 
 // How long the screen is given to finish opening before the camera is put
@@ -615,7 +619,7 @@ function ClockPost({ go }: { go: boolean }) {
               drawn.current = ok;
             }}
             quoteStyle={quoteStyle}
-            onQuoteStyle={setQuoteStyle}
+            onQuoteStyle={busy ? undefined : setQuoteStyle}
             insetCorner={corner}
             onInsetCorner={busy ? undefined : setCorner}
           />
@@ -795,7 +799,7 @@ function ClockPost({ go }: { go: boolean }) {
 
 // ---- a finished Strive Pro session: one photo and the line ----------------
 
-function SessionPost({ session }: { session: string }) {
+function SessionPost({ session, minutes }: { session: string; minutes: number }) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const router = useRouter();
@@ -821,6 +825,8 @@ function SessionPost({ session }: { session: string }) {
   const [landed, setLanded] = useState<PostedView | null>(null);
   const cardRef = useRef<CardView>(null);
   const cardDrawn = useRef<((ok: boolean) => void) | null>(null);
+  // the photo is already on the card (shown before the post): no wait for it
+  const drawnOk = useRef(false);
 
   async function shoot() {
     setError(null);
@@ -829,13 +835,14 @@ function SessionPost({ session }: { session: string }) {
     if (!shot) return;
     if ("off" in shot) return setCameraOff(true);
     if ("failed" in shot) return setError(shot.failed);
+    drawnOk.current = false;
     setPhoto(shot.photo);
   }
 
   // The card's photo is on it (true), or could not be (false, also after a
   // few seconds of waiting): a picture is never taken before it is drawn.
   function whenDrawn(): Promise<boolean> {
-    if (FIXTURES) return Promise.resolve(true);
+    if (FIXTURES || drawnOk.current) return Promise.resolve(true);
     return new Promise((done) => {
       const giveUp = setTimeout(() => done(false), 4000);
       cardDrawn.current = (ok) => {
@@ -921,16 +928,27 @@ function SessionPost({ session }: { session: string }) {
         </Footer>
       }
     >
-      {made ? (
+      {made || minutes > 0 ? (
         <ScaledCard
           height={height * 0.31}
           maxWidth={width - 40}
           cardRef={cardRef}
-          face={cardFace({ day: made.day, today: seedDay(), name: you?.name ?? me.data?.free?.name ?? "", minutes: made.minutes, kind: made.kind, note: caption, quoteId })}
+          face={cardFace({
+            day: made?.day ?? seedDay(),
+            today: seedDay(),
+            name: you?.name ?? me.data?.free?.name ?? "",
+            minutes: made?.minutes ?? minutes,
+            kind: made?.kind ?? "training",
+            note: caption,
+            quoteId,
+          })}
           photo={photo.uri}
-          onReady={(ok) => cardDrawn.current?.(ok)}
+          onReady={(ok) => {
+            drawnOk.current = ok;
+            cardDrawn.current?.(ok);
+          }}
           quoteStyle={quoteStyle}
-          onQuoteStyle={setQuoteStyle}
+          onQuoteStyle={busy ? undefined : setQuoteStyle}
         />
       ) : (
         <View style={styles.preview}>

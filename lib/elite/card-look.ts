@@ -98,7 +98,10 @@ export function cleanQuoteLook(id: unknown, style: unknown): QuoteLook {
   const num = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite(v) ? v : d);
   const base = defaultQuoteStyle();
   const st = r
-    ? placeQuote({ x: num(r.x, base.x), y: num(r.y, base.y), size: num(r.size, 1), font: quoteFont(typeof r.font === "string" ? r.font : null).id, color: (typeof r.color === "string" ? r.color : "white") as QuoteColor })
+    ? placeQuote(
+        { x: num(r.x, base.x), y: num(r.y, base.y), size: num(r.size, 1), font: quoteFont(typeof r.font === "string" ? r.font : null).id, color: (typeof r.color === "string" ? r.color : "white") as QuoteColor },
+        quoteBoxH(q.text)
+      )
     : null;
   return { quoteId: q.id, quoteStyle: st };
 }
@@ -106,6 +109,27 @@ export function cleanQuoteLook(id: unknown, style: unknown): QuoteLook {
 // The columns a post is written with (nothing when there is no quote).
 export function quoteLookColumns(l: QuoteLook): Record<string, unknown> {
   return l.quoteId ? { quote_id: l.quoteId, quote_style: l.quoteStyle } : {};
+}
+
+// How big the quote is set, in the picture's pixels: a short quote big, a
+// long one smaller, so the longest (160 letters) still sits above the time.
+export function quoteSize(text: string): number {
+  const n = text.length;
+  if (n <= 36) return 66;
+  if (n <= 64) return 58;
+  if (n <= 100) return 50;
+  return 44;
+}
+
+// The quote's line height, the app's headline line (mobile/src/theme.ts
+// HEAD_LINE, held equal by a test).
+export const QUOTE_LINE = 1.18;
+
+// How tall the quote's box is on the card, in card points at size 1: the
+// ONE measure the phone (moving it) and the server (keeping it on the card)
+// both use, so a quote saved is a quote shown where it was put.
+export function quoteBoxH(text: string): number {
+  return (quoteSize(text) * QUOTE_LINE * Math.ceil(text.length / 26)) / CARD_POINT;
 }
 
 export const QUOTE_HINT = "Drag the quote to move it. Pinch to make it bigger or smaller.";

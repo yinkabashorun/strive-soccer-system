@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ComponentRef, type RefObject } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
+import { dragLock } from "./card-drag";
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from "react-native-gesture-handler";
 import Svg, { Text as SvgText } from "react-native-svg";
 import { DEFAULT_CORNER, cornerLabel, nearestCorner, type Corner } from "@shared/photo-corner";
@@ -15,6 +16,7 @@ import {
   placeQuote,
   quoteFont,
   quoteSize,
+  quoteBoxH,
   quoted,
   type CardFace,
   type QuoteStyle,
@@ -186,10 +188,13 @@ function InsetPhoto({
   // the last move, read when the finger lifts
   const moved = useRef<{ dx: number; dy: number } | null>(null);
   const at = insetAt(corner);
+  const lock = useRef(dragLock()).current;
+  useEffect(() => lock.off, [lock]);
   const pan = usePanGesture({
     enabled: Boolean(onCorner),
     runOnJS: true,
     minDistance: 4,
+    onActivate: lock.on,
     onUpdate: (e) => {
       const d = { dx: e.translationX / (editScale || 1), dy: e.translationY / (editScale || 1) };
       moved.current = d;
@@ -205,18 +210,22 @@ function InsetPhoto({
         onCorner?.(next);
       }
     },
-    onFinalize: () => setDrag(null),
+    onFinalize: () => {
+      setDrag(null);
+      lock.off();
+    },
   });
   // a tap swaps the two photos; a drag moves it (one detector holds both,
   // so the drag is never eaten by a press)
-  const tap = useTapGesture({ enabled: Boolean(onSwap), runOnJS: true, onDeactivate: (e) => !e.canceled && onSwap?.() });
+  // a flick that moves the photo is a drag, never also a swap
+  const tap = useTapGesture({ enabled: Boolean(onSwap), maxDistance: 8, runOnJS: true, onDeactivate: (e) => !e.canceled && onSwap?.() });
   const both = useSimultaneousGestures(pan, tap);
   const photo = (
     <View
       style={[styles.inset, { left: at.x + (drag?.dx ?? 0), top: at.y + (drag?.dy ?? 0) }]}
       accessible
       accessibilityRole="button"
-      accessibilityLabel={onCorner ? `Swap the two photos on your card. Drag to move it, now ${cornerLabel(corner)}.` : "Swap the two photos on your card"}
+      accessibilityLabel={onCorner ? `Swap the two photos on your card. Drag to move it, now ${cornerLabel(corner)}.` : "Swap the two photos"}
       onAccessibilityTap={onSwap}
     >
       <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" pointerEvents="none" onLoad={() => onDone(true)} onError={() => onDone(false)} />
@@ -250,35 +259,61 @@ function CardQuote({ text, style, onChange, editScale }: { text: string; style: 
   const f = quoteFont(style.font);
   const at = useRef<QuoteStyle>(style);
   at.current = style;
-  const start = useRef<QuoteStyle>(style);
-  const lines = Math.ceil(text.length / 26);
-  const boxH = (quoteSize(text) * HEAD_LINE * lines) / CARD_POINT;
+  // Each gesture applies only its own change since its last frame, to the
+  // quote as it stands now: a drag and a pinch at once never undo each other
+  // (one shared starting point made the quote jump).
+  const lastPan = useRef({ x: 0, y: 0 });
+  const lastScale = useRef(1);
+  const panLock = useRef(dragLock()).current;
+  const pinchLock = useRef(dragLock()).current;
+  useEffect(
+    () => () => {
+      panLock.off();
+      pinchLock.off();
+    },
+    [panLock, pinchLock]
+  );
+  const boxH = quoteBoxH(text);
   const pan = usePanGesture({
     enabled: Boolean(onChange),
     // starts at the first move, ahead of the page's own scroll
     minDistance: 1,
     runOnJS: true,
     onBegin: () => {
-      start.current = at.current;
+      lastPan.current = { x: 0, y: 0 };
     },
+    onActivate: panLock.on,
+    onFinalize: panLock.off,
     onUpdate: (e) => {
       const k = editScale || 1;
-      onChange?.(placeQuote({ ...start.current, x: start.current.x + e.translationX / k, y: start.current.y + e.translationY / k, size: at.current.size }, boxH));
+      const dx = (e.translationX - lastPan.current.x) / k;
+      const dy = (e.translationY - lastPan.current.y) / k;
+      lastPan.current = { x: e.translationX, y: e.translationY };
+      const now = at.current;
+      const next = placeQuote({ ...now, x: now.x + dx, y: now.y + dy }, boxH);
+      at.current = next;
+      onChange?.(next);
     },
   });
   const pinch = usePinchGesture({
     enabled: Boolean(onChange),
     runOnJS: true,
     onBegin: () => {
-      start.current = at.current;
+      lastScale.current = 1;
     },
+    onActivate: pinchLock.on,
+    onFinalize: pinchLock.off,
     onUpdate: (e) => {
-      const size = start.current.size * e.scale;
+      const ratio = e.scale / (lastScale.current || 1);
+      lastScale.current = e.scale;
+      const now = at.current;
+      const size = now.size * ratio;
       // grow around the middle of the quote, not its corner
-      const w0 = QUOTE_BOX_W * start.current.size;
-      const dx = (QUOTE_BOX_W * size - w0) / 2;
-      const dy = (boxH * size - boxH * start.current.size) / 2;
-      onChange?.(placeQuote({ ...at.current, size, x: start.current.x - dx, y: start.current.y - dy }, boxH));
+      const dx = (QUOTE_BOX_W * size - QUOTE_BOX_W * now.size) / 2;
+      const dy = (boxH * size - boxH * now.size) / 2;
+      const next = placeQuote({ ...now, size, x: now.x - dx, y: now.y - dy }, boxH);
+      at.current = next;
+      onChange?.(next);
     },
   });
   const both = useSimultaneousGestures(pan, pinch);

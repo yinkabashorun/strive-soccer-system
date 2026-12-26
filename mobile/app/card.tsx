@@ -55,8 +55,9 @@ export default function CardScreen() {
   const you = useFreeYou().data;
   const instagram = useInstagram();
   const [src] = useState(() => cardSource() ?? (FIXTURES ? exampleCardSource(seedDay()) : null));
-  const [quoteId, setQuoteId] = useState<string | null>(null);
-  const [quoteStyle, setQuoteStyle] = useState<QuoteStyle | null>(null);
+  // the quote the post already carries, where it sat (115)
+  const [quoteId, setQuoteId] = useState<string | null>(() => src?.quoteId ?? null);
+  const [quoteStyle, setQuoteStyle] = useState<QuoteStyle | null>(() => src?.quoteStyle ?? null);
   // what they worked on: starts as the post's one line
   const [line, setLine] = useState(() => src?.note ?? "");
   // the photo is drawn on the card (true), could not be loaded (false), or

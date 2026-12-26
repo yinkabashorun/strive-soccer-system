@@ -933,7 +933,9 @@ describe("the social half is built like the training loop", () => {
     expect(friends).toContain("const clockLabel = useClockButton();");
     expect(friends).toContain("<Button label={clockLabel} onPress={post} />");
     expect(friends).toContain("<TodayHero label={clockLabel} onPost={post} />");
-    expect(friends).toContain("const feedCards = cards;");
+    // every post is kept (nothing hidden); a long feed is only drawn a few at a time
+    expect(friends).toContain("const feedCards = cards.slice(0, drawnUpTo);");
+    expect(friends).toContain("const drawnUpTo = useGrowing(shown.length);");
     expect(friends).not.toMatch(/heroCard/);
     expect(hero).toContain("<Button label={label} onPress={onPost} />");
     expect(hero.match(/<Button\b/g)?.length).toBe(1);

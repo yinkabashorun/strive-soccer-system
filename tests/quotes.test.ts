@@ -19,6 +19,28 @@ const BRIEF: [string, string][] = [
   ["We suffer more often in imagination than in reality.", "Seneca"],
   ["Begin at once to live.", "Seneca"],
   ["Associate with those who will make a better man of you.", "Seneca"],
+  ["He who is not courageous enough to take risks will accomplish nothing in life.", "Muhammad Ali"],
+  ["Don't count the days. Make the days count.", "Muhammad Ali"],
+  ["Champions aren't made in gyms. Champions are made from something they have deep inside them.", "Muhammad Ali"],
+  ["We're not here to take part. We're here to take over.", "Conor McGregor"],
+  ["Excellence is not a skill. Excellence is an attitude.", "Conor McGregor"],
+  ["There's no talent here, this is hard work. This is an obsession.", "Conor McGregor"],
+  ["I am cocky in prediction. I am confident in preparation.", "Conor McGregor"],
+  ["Precision beats power, and timing beats speed.", "Conor McGregor"],
+  ["Whatever the mind can conceive and believe, it can achieve.", "Napoleon Hill"],
+  ["Whether you think you can, or you think you can't, you're right.", "Henry Ford"],
+  ["Believe you can and you're halfway there.", "Unknown"],
+  ["It always seems impossible until it's done.", "Unknown"],
+  ["You must expect great things of yourself before you can do them.", "Michael Jordan"],
+  ["Never say never, because limits, like fears, are often just an illusion.", "Michael Jordan"],
+  ["Lions don't compare themselves to humans.", "Zlatan Ibrahimović"],
+  ["I don't need a trophy to tell me I'm the best.", "Zlatan Ibrahimović"],
+  ["Your love makes me strong, your hate makes me unstoppable.", "Cristiano Ronaldo"],
+  ["Anything is possible.", "Kevin Garnett"],
+  ["Success is not an accident, success is actually a choice.", "Stephen Curry"],
+  ["Shoot for the moon. Even if you miss, you'll land among the stars.", "Les Brown"],
+  ["Dreams without goals are just dreams.", "Denzel Washington"],
+  ["It's not over until I win.", "Les Brown"],
   ["Here's how I'm going to beat you. I'm going to outwork you.", "Pat Summitt"],
   ["Effortless is a myth.", "Roger Federer"],
   ["I don't believe in talent.", "Carli Lloyd"],
@@ -49,7 +71,7 @@ const BRIEF: [string, string][] = [
 
 describe("the quotes on the training card", () => {
   it("are the 26 of the brief, word for word, in its order", () => {
-    expect(QUOTES).toHaveLength(39);
+    expect(QUOTES).toHaveLength(61);
     expect(QUOTES.map((q) => [q.text, q.by])).toEqual(BRIEF);
   });
   it("each has its own id and who said it", () => {

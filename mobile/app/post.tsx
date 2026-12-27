@@ -27,7 +27,8 @@ import { loadPrefs, usePrefs } from "@/prefs";
 import { AskNotifications } from "@/AskNotifications";
 import { sessionPostFrom } from "@/card-source";
 import { shareCard } from "@/card-share";
-import { openFeed } from "@/go-home";
+import { KID_POST_RULE, KID_SAVE_POST } from "@shared/kid-mode";
+import { openFeed, openKidHome } from "@/go-home";
 import { markPosted } from "@/just-posted";
 import { setFeedTab } from "@/feed-tab";
 import { landingTab } from "@/social-view";
@@ -210,9 +211,11 @@ function Note({ value, onChange }: { value: string; onChange: (v: string) => voi
 const AUDIENCE: Audience = "all";
 
 function Rules({ pick = false }: { pick?: boolean }) {
+  // kid mode (116): a kid's photos are seen by the account alone
+  const kid = useMe().data?.kid === true;
   return (
     <Body dim size={12} style={{ marginTop: 6 }}>
-      {pick ? POST_RULES_PICK : POST_RULES_LINE}
+      {kid ? KID_POST_RULE : pick ? POST_RULES_PICK : POST_RULES_LINE}
     </Body>
   );
 }
@@ -237,7 +240,9 @@ function Footer({ error, calm, children }: { error: string | null; calm?: boolea
 // Instagram is on the phone. Both put the post up and save the card to
 // Photos; the second opens Instagram with the card.
 function ShareButtons({ instagram, busy, going, onShare }: { instagram: boolean; busy: boolean; going: ShareButton | null; onShare: (b: ShareButton) => void }) {
-  const label: Record<ShareButton, string> = { feed: CARD_WORDS.shareFeed, feedInstagram: CARD_WORDS.shareFeedInstagram };
+  // kid mode (116): nothing goes to a feed, so the button says what it does
+  const kid = useMe().data?.kid === true;
+  const label: Record<ShareButton, string> = { feed: kid ? KID_SAVE_POST : CARD_WORDS.shareFeed, feedInstagram: CARD_WORDS.shareFeedInstagram };
   return (
     <View style={{ gap: 10 }}>
       {shareButtons({ instagram }).map((b, i) => (
@@ -478,7 +483,10 @@ function ClockPost({ go }: { go: boolean }) {
   // to say when a friend posts; then STRAIGHT TO THE FRIENDS FEED.
   const toFeed = () => {
     markPosted();
-    openFeed(router);
+    // kid mode (116): no Friends tab, no Pass the ball, no notifications
+    // ask about friends; the post lands on their own You (only they see it)
+    if (me.data?.kid === true) openKidHome(router);
+    else openFeed(router);
   };
   const afterPass = () => (prefs.pushAsked ? toFeed() : setAsking(true));
 
@@ -500,7 +508,7 @@ function ClockPost({ go }: { go: boolean }) {
 
   if (asking) return <AskNotifications onDone={toFeed} />;
   if (passing) return <PassBallScreen onDone={afterPass} />;
-  if (landed) return <PostedMoment view={landed} initials={initialsOf(you?.name ?? me.data?.free?.name ?? "")} onDone={() => setPassing(true)} />;
+  if (landed) return <PostedMoment view={landed} initials={initialsOf(you?.name ?? me.data?.free?.name ?? "")} onDone={() => (me.data?.kid === true ? toFeed() : setPassing(true))} />;
 
   // ---- said how long, without the clock ----
   if (typed) {
@@ -745,7 +753,8 @@ function ClockPost({ go }: { go: boolean }) {
         </View>
         {cameraOff ? <CameraOff /> : null}
         {error ? <Body style={{ color: color.danger, marginTop: 12, textAlign: "center" }}>{error}</Body> : null}
-        {pro ? <EliteDrills /> : null}
+        {/* every drill is free in kid mode (116) */}
+        {pro || me.data?.kid === true ? <EliteDrills /> : null}
         <Press onPress={stop} disabled={busy} style={[styles.link, { alignSelf: "center", marginTop: 14 }]} accessibilityLabel={CLOCK_WORDS.cancel}>
           <Label dim size={14}>
             {CLOCK_WORDS.cancel}
@@ -898,12 +907,15 @@ function SessionPost({ session, minutes }: { session: string; minutes: number })
   // to say when a friend posts; then STRAIGHT TO THE FRIENDS FEED.
   const toFeed = () => {
     markPosted();
-    openFeed(router);
+    // kid mode (116): no Friends tab, no Pass the ball, no notifications
+    // ask about friends; the post lands on their own You (only they see it)
+    if (me.data?.kid === true) openKidHome(router);
+    else openFeed(router);
   };
   if (asking) return <AskNotifications onDone={toFeed} />;
   if (passing) return <PassBallScreen onDone={() => (prefs.pushAsked ? toFeed() : setAsking(true))} />;
   if (landed) {
-    return <PostedMoment view={landed} initials={initialsOf(you?.name ?? me.data?.free?.name ?? "")} onDone={() => setPassing(true)} />;
+    return <PostedMoment view={landed} initials={initialsOf(you?.name ?? me.data?.free?.name ?? "")} onDone={() => (me.data?.kid === true ? toFeed() : setPassing(true))} />;
   }
 
   if (!photo) {

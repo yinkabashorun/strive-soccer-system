@@ -7,6 +7,7 @@ import { KEEP_PRO_BUTTON, KEEP_PRO_NOT_NOW, KEEP_PRO_SAFARI, KEEP_PRO_TITLE, PRO
 import { NOT_TIMED } from "@shared/training-clock";
 import { ClockRow } from "@/ClockRow";
 import { OFFLINE_MESSAGE } from "@/api/client";
+import { KidWeek } from "@/KidScreens";
 import { useMe } from "@/api/queries";
 import { hasTrain } from "@/navigation";
 import { barShare, inviteShare, standingLine } from "@/social-view";
@@ -44,7 +45,14 @@ import { color } from "@/theme";
 // No upgrade prompt here (Dec 1 2026): the free app's one prompt is the
 // Strive Pro cover on the Train tab (app/(free)/train.tsx). The days a player
 // trains are never asked; a split set before then is still shown.
-export default function MyWeek() {
+// KID MODE (116, lib/elite/kid-mode.ts): a kid account's own Week,
+// with nothing social on it (src/KidScreens.tsx).
+export default function MyWeekTab() {
+  const kid = useMe().data?.kid === true;
+  return kid ? <KidWeek /> : <MyWeek />;
+}
+
+function MyWeek() {
   const week = useFreeWeek();
   const w = week.data;
   const me = useMe();

@@ -757,6 +757,11 @@ describe("free accounts are invisible to everything a member query reads", () =>
     // to score races and the Top 10, and every player's logs and target for
     // their aura level; writes only a club's league, once per decided race
     "lib/elite/club-race-server.ts",
+    // kid mode (116): reads a kid account's columns (kid-columns.ts is
+    // shared by tracker-server.ts), makes a kid account, and reads a kid
+    // account's own week, all time and photos
+    "lib/elite/kid-server.ts",
+    "lib/elite/kid-join-server.ts",
   ]);
   // (the post route stores nothing itself: it hands a checked photo to
   // savePost in tracker-server.ts)

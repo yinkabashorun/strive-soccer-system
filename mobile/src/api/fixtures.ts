@@ -32,13 +32,14 @@ import { fixtureOfficial } from "./fixtures-official";
 import { buildSquad, countdownLine } from "@shared/squad-pass";
 import { fmtWhen } from "@shared/film-room";
 import { firstDays } from "@shared/first-days";
-import type { AppAffiliate, AppInbox, AppSuggestion, AppSuggestionContacts, AppSuggestions } from "@shared/app-contract";
+import type { AppKidHome, AppAffiliate, AppInbox, AppSuggestion, AppSuggestionContacts, AppSuggestions } from "@shared/app-contract";
 import { REASON_CONTACT, REASON_NEAR, REASON_TOP, ZIP_BAD, ZIP_UNKNOWN, cleanZip, mutualReason } from "@shared/suggestions";
 import type { NoticePrefs } from "@shared/notice-prefs";
 import { buildNoticePrefs, withTopic } from "@shared/notice-prefs";
 import { earnedNotice, newWeekNotice, welcomeNotice, type NoticeTopic } from "@shared/notices";
 import { reminderChoice } from "@shared/reminders";
 import { oneAppTabs } from "@shared/one-app";
+import { kidTabs } from "@shared/kid-mode";
 import { weekCard, weekRecap } from "@shared/week-recap";
 import { shareText } from "@shared/share-link";
 import { DOOR_NO_MATCH, doorCodeFrom, friendShareText } from "@shared/free-door";
@@ -119,7 +120,7 @@ import { nyDayOf, shiftDay } from "@shared/time";
 // email yet (093): it opens on the confirm-email screen, where 123456 is
 // the right code and anything else is wrong, then goes on to the @username
 // and photo like any new free account.
-export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour", "official", "officialcoach", "invited", "livenow", "liveapp", "livereplay", "freelive", "zipask", "clubrace"] as const;
+export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour", "official", "officialcoach", "invited", "livenow", "liveapp", "livereplay", "freelive", "zipask", "clubrace", "kid"] as const;
 export const FIXTURE_EMAIL_CODE = "123456";
 
 function chosenState(): string {
@@ -185,6 +186,9 @@ type Live = {
   // "zipask": the zip pop-up is due on opening (lib/elite/suggestions.ts)
   zipDue?: boolean;
   zip?: string | null;
+  // "kid": a kid account (kid mode, 116), made by a parent: Train, Week and
+  // You, nothing social
+  kid?: boolean;
 };
 let live: Live | null = null;
 const watchers = new Set<() => void>();
@@ -192,7 +196,7 @@ const watchers = new Set<() => void>();
 function now(): Live {
   if (!live) {
     const s = chosenState();
-    const free = s === "zipask" || s === "clubrace" || s === "alone" || s === "tour" || s === "invited" || s === "clubstour" || s === "official" || s === "officialcoach" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm" || s === "freelive";
+    const free = s === "kid" || s === "zipask" || s === "clubrace" || s === "alone" || s === "tour" || s === "invited" || s === "clubstour" || s === "official" || s === "officialcoach" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm" || s === "freelive";
     live = {
       signedIn: s !== "signedout",
       free,
@@ -209,6 +213,7 @@ function now(): Live {
       invited: s === "invited",
       zipDue: s === "zipask",
       zip: null,
+      kid: s === "kid",
     };
   }
   return live;
@@ -729,7 +734,8 @@ export const FIXTURE_COURSES: AppCourse[] = [
 
 // The shelf, as the server would cut it from those courses.
 export function fixtureShelf(): AppCourseList {
-  const locked = now().free;
+  // a kid account gets every course open (kid mode, 116)
+  const locked = now().free && !now().kid;
   return {
     locked,
     courses: FIXTURE_COURSES.map((c) => ({ slug: c.slug, name: c.name, subtitle: c.subtitle, cover: c.cover, locked })),
@@ -1278,8 +1284,9 @@ export function fixtureBootstrap(): AppBootstrap {
           }
         : null,
     quizOwed: null,
-    tabs:
-      l.free || l.train
+    tabs: l.kid
+      ? kidTabs()
+      : l.free || l.train
         ? oneAppTabs(l.train)
         : [
             { key: "home", label: "Home" },
@@ -1293,7 +1300,8 @@ export function fixtureBootstrap(): AppBootstrap {
     // and a new free account until it has picked them. Everyone else has a
     // photo (a drill still standing in for one), so every card and every
     // face is drawn with it.
-    profileSetup: {
+    // a kid account owes no photo and no @username
+    profileSetup: l.kid ? null : {
       username: l.username,
       hasPhoto: photo !== null,
       photoUrl: photo,
@@ -1301,6 +1309,39 @@ export function fixtureBootstrap(): AppBootstrap {
       ideas: l.owed.includes("username") ? ["marcus.b", "marcusbryant", "marcus_b"] : [],
     },
     emailConfirm: l.emailDue ? { email: l.email ?? "marcus@example.com" } : null,
+    kid: l.kid === true,
+  };
+}
+
+// A kid account's own Train, Week and You (kid mode, 116): Sam B., made by
+// a parent. Example numbers only.
+function fixtureKidHome(): AppKidHome {
+  const minutes = 95 + (now().posted ? POST_MINUTES : 0);
+  const days = ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29"];
+  const letters = ["M", "T", "W", "T", "F", "S", "S"];
+  const trained = [true, false, true, false, false, false, false];
+  return {
+    name: "Sam B.",
+    label: "Nov 23 to Nov 29",
+    minutes,
+    target: TARGET,
+    percent: Math.min(100, Math.round((minutes / TARGET) * 100)),
+    strip: days.map((day, i) => ({ day, letter: letters[i], trained: trained[i], planned: false, today: i === 1, minutes: trained[i] ? (i === 0 ? 50 : 45) : 0 })),
+    entries: [
+      { id: "k1", day: days[0], label: "Monday", minutes: 50, photo: true },
+      { id: "k2", day: days[2], label: "Wednesday", minutes: 45, photo: true },
+    ],
+    allMinutes: 380 + (now().posted ? POST_MINUTES : 0),
+    posts: [
+      { id: "k1", day: days[0], at: `${days[0]}T21:10:00Z`, minutes: 50, photoUrl: ME_PHOTO },
+      { id: "k2", day: days[2], at: `${days[2]}T21:40:00Z`, minutes: 45, photoUrl: ME_PHOTO },
+    ],
+    pro: {
+      title: "A week built for your player",
+      body: "Strive Pro builds a new week every Monday around what your player needs. A parent can add it.",
+      button: "See Strive Pro",
+      price: "$29 a month",
+    },
   };
 }
 
@@ -1338,7 +1379,8 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
     if (where === "official/crest") return { ok: true };
     return fixtureOfficial(chosenState(), query, method, body);
   }
-  if (at === "open") return { open: true, zip: true };
+  if (at === "open") return { open: true, zip: true, kids: true };
+  if (at === "kid") return fixtureKidHome();
   if (at === "join") return { ok: true, signedIn: false };
   // COMMENTS (105)
   if (at.startsWith("comments?")) return fixtureCommentsFor(new URLSearchParams(at.slice("comments?".length)).get("post") ?? "");

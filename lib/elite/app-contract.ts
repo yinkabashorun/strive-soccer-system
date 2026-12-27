@@ -107,6 +107,10 @@ export type AppBootstrap = {
   // no email sender is set up or 093 is not applied. Optional so an older
   // server's answer still reads as "nothing owed".
   emailConfirm?: null | { email: string };
+  // KID MODE (116, lib/elite/kid-mode.ts): a player under 13 whose parent
+  // made the account. Three tabs, Train, Week and You, and nothing social.
+  // Optional so an older server's answer reads as "not a kid".
+  kid?: boolean;
 };
 
 // What sending, checking and changing the code answer (email-confirm.ts).
@@ -209,6 +213,8 @@ export const APP_API = {
   // the free app
   freeOpen: "/api/app/free/open",
   freeJoin: "/api/app/free/join",
+  // kid mode (116): a kid account's own Train, Week and You in one read
+  freeKid: "/api/app/free/kid",
   freeIntake: "/api/app/free/intake",
   // the door (free-door.ts): a teammate's or a club's code, typed once
   freeCode: "/api/app/free/code",
@@ -345,7 +351,25 @@ export type AppDoorAnswer = DoorAnswer;
 
 // Is free sign-up open right now (the coaches' switch at /coach/free)?
 // zip: the sign-up asks the zip code (111 applied)
-export type AppJoinOpen = { open: boolean; zip?: boolean };
+// kids: a player under 13 is sent to a parent to finish (116). Absent or
+// false: anyone under 13 is refused, as before.
+export type AppJoinOpen = { open: boolean; zip?: boolean; kids?: boolean };
+
+// A kid account's own screens (lib/elite/kid-server.ts): this week, the
+// days, all time and the training photos, seen by this account alone.
+export type AppKidHome = {
+  name: string;
+  label: string;
+  minutes: number;
+  target: number;
+  percent: number;
+  strip: { day: string; letter: string; trained: boolean; planned: boolean; today: boolean; minutes: number }[];
+  entries: { id: string; day: string; label: string; minutes: number; photo: boolean }[];
+  allMinutes: number;
+  posts: { id: string; day: string; at: string; minutes: number; photoUrl: string }[];
+  // the one quiet card on Week: Strive Pro, which a parent adds
+  pro: { title: string; body: string; button: string; price: string } | null;
+};
 
 // The offer after the quiz. Every word and the price come from the server
 // (lib/elite/offer.ts), so the phone never writes either by hand.

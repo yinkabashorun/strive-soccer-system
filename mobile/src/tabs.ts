@@ -1,3 +1,4 @@
+import { kidTabs } from "@shared/kid-mode";
 import { oneAppTabs, type OneAppTabKey } from "@shared/one-app";
 
 // The tabs this build of the app has screens for, in the order the server
@@ -31,4 +32,9 @@ export const ONE_APP_SCREENS: Record<OneAppTabKey, { route: string; sf: string; 
 // The tab bar for a free player (train: false) or a Pro member (true).
 export function oneAppTabBar(train: boolean) {
   return oneAppTabs(train).map((t) => ({ ...t, ...ONE_APP_SCREENS[t.key] }));
+}
+
+// KID MODE (116, lib/elite/kid-mode.ts): Train, Week and You. Nothing social.
+export function kidTabBar() {
+  return kidTabs().map((t) => ({ ...t, ...ONE_APP_SCREENS[t.key] }));
 }

@@ -243,12 +243,12 @@ describe("the phone", () => {
   it("draws the tab bar from the one rule, and Train is the member's own Home", () => {
     expect(src("mobile/src/tabs.ts")).toContain('from "@shared/one-app"');
     expect(src("mobile/app/(free)/_layout.tsx")).toContain("oneAppTabBar(train)");
-    expect(src("mobile/app/(free)/train.tsx")).toContain("hasTrain(me.data?.state) ? <HomeScreen train /> : <TrainCover />");
+    expect(src("mobile/app/(free)/train.tsx")).toContain("if (hasTrain(me.data?.state)) return <HomeScreen train />;");
     expect(src("mobile/app/(tabs)/index.tsx")).toContain("<HomeScreen />");
   });
 
   it("the Strive Pro cover is never shown to a member: Strive Pro opens Train", () => {
-    expect(src("mobile/app/(free)/train.tsx")).toContain("hasTrain(me.data?.state) ? <HomeScreen train /> : <TrainCover />");
+    expect(src("mobile/app/(free)/train.tsx")).toContain("if (hasTrain(me.data?.state)) return <HomeScreen train />;");
     expect(src("mobile/src/TrainCover.tsx")).toContain("trainCover({ member: false,");
   });
 });

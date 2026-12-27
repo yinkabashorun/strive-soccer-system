@@ -13,6 +13,8 @@ import { nyToday } from "@/lib/elite/time";
 import { getTargetTable, isFreeSignupOpen, requestClubByCode, requestFriend } from "@/lib/elite/tracker-server";
 import { startZipForNewAccount } from "@/lib/elite/suggestions-server";
 import { DOOR_SEASON } from "@/lib/elite/free-door";
+import { kidModeReady } from "@/lib/elite/kid-server";
+import { joinKid } from "@/lib/elite/kid-join-server";
 import {
   BIRTH_REQUIRED_MESSAGE,
   JOIN_AGE_COOKIE,
@@ -50,6 +52,7 @@ export const dynamic = "force-dynamic";
 // quiz and the offer wait behind the Train tab, covered by Strive Pro.
 //
 // POST { birth: { month, year }, firstName, lastName, email, phone?, zip?, password, ref?, club?, agreed }
+// Kid mode (116): POST { birth (under 13), kid: true, kidFirst, kidInitial, parentName, email, password, agreed: { parent } }
 //   -> { ok, signedIn, next } | { error, reason? }
 export async function POST(req: Request) {
   // a whole tournament joins from one Wi-Fi (lib/rate-limit.ts)
@@ -71,7 +74,12 @@ export async function POST(req: Request) {
     src?: unknown;
     club?: unknown;
     birth?: { month?: unknown; year?: unknown };
-    agreed?: { guardian?: unknown; terms?: unknown };
+    // kid mode (116): a parent finishing the sign-up for a player under 13
+    kid?: unknown;
+    kidFirst?: unknown;
+    kidInitial?: unknown;
+    parentName?: unknown;
+    agreed?: { guardian?: unknown; terms?: unknown; parent?: unknown };
     // an affiliate's code from the link that brought them (the app holds
     // it; the website keeps it in a cookie, lib/elite/affiliate.ts)
     aff?: unknown;
@@ -94,7 +102,15 @@ export async function POST(req: Request) {
     .split(/;\s*/)
     .some((c) => c.startsWith(`${JOIN_AGE_COOKIE}=`));
   const birth = cleanBirth(body.birth ?? {}, today);
-  if (flagged || (birth && !oldEnough(birth, today))) {
+  const young = Boolean(birth && !oldEnough(birth, today));
+  if (flagged || young) {
+    // KID MODE (116, lib/elite/kid-mode.ts): a player under 13 whose PARENT
+    // is finishing the sign-up gets a kid account, once the database can
+    // hold one. Anyone else under 13, and anyone who answered under 13
+    // earlier in this visit and now says older, is refused as before.
+    if (young && birth && body.kid === true && (await kidModeReady())) {
+      return joinKid(body as Parameters<typeof joinKid>[0], birth, req.headers.get("user-agent"));
+    }
     return NextResponse.json({ error: UNDER_AGE_LINE, reason: "age" }, { status: 403 });
   }
   if (!birth) return NextResponse.json({ error: BIRTH_REQUIRED_MESSAGE }, { status: 400 });

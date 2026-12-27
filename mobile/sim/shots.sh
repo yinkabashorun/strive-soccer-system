@@ -190,6 +190,14 @@ SHOTS='
 61e-zip-settings|locked|friend/zip?mode=edit|10
 62-invite-link|locked|friend/link?code=EXAMPLE2|11
 62b-public-profile|locked|player/s-luca|11
+63-kid-train|kid|-|12
+63b-kid-week|kid|my-week|11
+63c-kid-you|kid|me|11
+63d-kid-settings|kid|settings|10
+64-join-kid-intro|signedout|join/kid-intro|9
+64b-join-kid-name|signedout|join/kid|9
+64c-join-kid-parent|signedout|join/kid-parent|9
+64d-join-kid-agree|signedout|join/kid-agree|9
 session-card|locked|card|11
 '
 

@@ -4,7 +4,7 @@ import { useAuth } from "@/auth/session";
 import { Holding } from "@/Holding";
 import { areaFor, hasTrain } from "@/navigation";
 import { color } from "@/theme";
-import { ONE_APP_SCREENS, oneAppTabBar } from "@/tabs";
+import { ONE_APP_SCREENS, kidTabBar, oneAppTabBar } from "@/tabs";
 import { ZipPrompt } from "@/ZipPrompt";
 import { useSuggestionsOnReturn } from "@/api/suggestions";
 
@@ -31,7 +31,9 @@ export default function FreeLayout() {
     return <Holding failed={failed} busy={me.isFetching} retry={() => void me.refetch()} />;
   }
   const train = hasTrain(me.data?.state);
-  const bar = oneAppTabBar(train);
+  // kid mode (116): Train, Week and You, nothing social
+  const kid = me.data?.kid === true;
+  const bar = kid ? kidTabBar() : oneAppTabBar(train);
   // Every screen of the group has its trigger, so the bar is told about
   // each one; a tab this person does not have is hidden, never left out.
   // The bar is built again when Train arrives or goes (the key), so the
@@ -39,7 +41,7 @@ export default function FreeLayout() {
   const hidden = (Object.keys(ONE_APP_SCREENS) as (keyof typeof ONE_APP_SCREENS)[]).filter((k) => !bar.some((t) => t.key === k));
   return (
     <>
-    <NativeTabs key={train ? "pro" : "free"} tintColor={color.bone} iconColor={{ default: color.faint, selected: color.bone }} backgroundColor={color.black}>
+    <NativeTabs key={`${kid ? "kid" : "all"}-${train ? "pro" : "free"}`} tintColor={color.bone} iconColor={{ default: color.faint, selected: color.bone }} backgroundColor={color.black}>
       {bar.map((t) => (
         <NativeTabs.Trigger key={t.route} name={t.route} disableAutomaticContentInsets>
           <NativeTabs.Trigger.Icon sf={{ default: t.sf as never, selected: t.sfSelected as never }} />
@@ -52,7 +54,7 @@ export default function FreeLayout() {
     </NativeTabs>
     {/* the zip code, asked once (111): until it is saved, or "Remind me
         tomorrow", or "Never" */}
-    <ZipPrompt />
+    {kid ? null : <ZipPrompt />}
     </>
   );
 }

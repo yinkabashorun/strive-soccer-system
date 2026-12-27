@@ -49,11 +49,13 @@ function Gatekeeper() {
   const area = ready ? areaFor(signedIn, me.data?.state, me.data?.profileSetup, me.data?.emailConfirm) : null;
   // Strive Pro is on for someone who lives in the free tabs (one-app.ts)
   const train = hasTrain(me.data?.state);
+  // kid mode (116): a kid account's screens only, nothing social
+  const kid = me.data?.kid === true;
 
   useEffect(() => {
     if (!area) return;
-    if (!inArea(area, segments, train)) router.replace(areaHome(area, train) as Href);
-  }, [area, segments, router, train]);
+    if (!inArea(area, segments, train, kid)) router.replace(areaHome(area, train, kid) as Href);
+  }, [area, segments, router, train, kid]);
 
   // where the app is, for an error report (src/report-error.ts)
   useEffect(() => {
@@ -80,7 +82,7 @@ function Gatekeeper() {
   // read (the holding screen says so). A few seconds at most, whatever
   // happens: the launch screen must never be where the app gets stuck.
   const unreadable = ready && signedIn && !me.data && (me.isError || me.isPaused);
-  const settled = unreadable || (area !== null && inArea(area, segments, train));
+  const settled = unreadable || (area !== null && inArea(area, segments, train, kid));
   useEffect(() => {
     if (settled) return void SplashScreen.hideAsync().catch(() => undefined);
     const id = setTimeout(() => void SplashScreen.hideAsync().catch(() => undefined), LAUNCH_SCREEN_MAX_MS);
@@ -91,11 +93,11 @@ function Gatekeeper() {
   // the screen the run asked for, once, after the gate above has settled.
   const fixtureOpened = useRef(false);
   useEffect(() => {
-    if (!FIXTURES || fixtureOpened.current || !area || !inArea(area, segments, train)) return;
+    if (!FIXTURES || fixtureOpened.current || !area || !inArea(area, segments, train, kid)) return;
     fixtureOpened.current = true;
     const route = fixtureRoute();
     if (route) router.push(route as Href);
-  }, [area, segments, router, train]);
+  }, [area, segments, router, train, kid]);
 
   // A tapped notification opens the screen it is about (ONE map from the
   // address the notice carries to a screen here: src/navigation.ts
@@ -112,7 +114,7 @@ function Gatekeeper() {
   where.current = area;
   const waiting = useRef<TappedNotice | null>(null);
   const lastTap = useRef<string | null>(null);
-  const inside = (area === "app" || area === "free") && inArea(area, segments, train);
+  const inside = (area === "app" || area === "free") && inArea(area, segments, train, kid);
   const withTrain = useRef(false);
   withTrain.current = train;
   const settledIn = useRef(false);

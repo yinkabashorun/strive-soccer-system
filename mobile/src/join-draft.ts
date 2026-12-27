@@ -14,14 +14,30 @@ import { useSyncExternalStore } from "react";
 // THE ZIP CODE (Dec 24 2026, 111): one optional screen before the agreement,
 // asked only once the server can store it (AppJoinOpen.zip), with Skip.
 export const JOIN_STEPS = ["age", "name", "contact", "zip", "agree"] as const;
-export type JoinStepId = (typeof JOIN_STEPS)[number];
+// KID MODE (116, lib/elite/kid-mode.ts): under 13, a parent finishes it.
+// Four screens: hand the phone to a parent, the player's first name and
+// last initial, the parent's name, email and password, the parent's box.
+export const KID_STEPS = ["kid-intro", "kid", "kid-parent", "kid-agree"] as const;
+export type KidStepId = (typeof KID_STEPS)[number];
+export type JoinStepId = (typeof JOIN_STEPS)[number] | KidStepId;
 
 export function isJoinStep(v: string | undefined): v is JoinStepId {
-  return (JOIN_STEPS as readonly string[]).includes(v ?? "");
+  return (JOIN_STEPS as readonly string[]).includes(v ?? "") || isKidStep(v);
+}
+
+export function isKidStep(v: string | undefined): v is KidStepId {
+  return (KID_STEPS as readonly string[]).includes(v ?? "");
+}
+
+// The server names a kid screen by the shared rule's name (kid-mode.ts
+// KidJoinStep); the screen it lives on here.
+export function kidScreenOf(step: unknown): KidStepId | null {
+  return step === "kid" ? "kid" : step === "parent" ? "kid-parent" : step === "agree" ? "kid-agree" : null;
 }
 
 // The screens this sign-up shows: the zip only when it can be stored.
-export function joinSteps(zipAsked: boolean): readonly JoinStepId[] {
+export function joinSteps(zipAsked: boolean, kid = false): readonly JoinStepId[] {
+  if (kid) return KID_STEPS;
   return zipAsked ? JOIN_STEPS : JOIN_STEPS.filter((s) => s !== "zip");
 }
 
@@ -36,6 +52,12 @@ export type JoinDraft = {
   agreedAge: boolean;
   agreedTerms: boolean;
   young: boolean;
+  // kid mode (116): the player's first name and last initial, the parent's
+  // own name, and the parent's one box
+  kidFirst: string;
+  kidInitial: string;
+  parentName: string;
+  agreedParent: boolean;
   // a typed detail the server turned down, and the screen it is on
   problem: { step: JoinStepId; message: string } | null;
 };
@@ -51,6 +73,10 @@ const EMPTY: JoinDraft = {
   agreedAge: false,
   agreedTerms: false,
   young: false,
+  kidFirst: "",
+  kidInitial: "",
+  parentName: "",
+  agreedParent: false,
   problem: null,
 };
 

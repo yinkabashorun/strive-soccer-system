@@ -13,6 +13,7 @@ import { PlayerLink } from "@/ProfileParts";
 import { LockedPost, OpenPost } from "@/FeedCards";
 import { TodayHero } from "@/TodayHero";
 import { ClockRow, OPEN_CLOCK, useClockButton } from "@/ClockRow";
+import { BallCard } from "@/Ball";
 import { PAGE_TOP, Screen } from "@/Screen";
 import { Body, Button, Card, Eyebrow, Hairline, Head, Icon, Label, Press, Ring, Skeleton } from "@/ui";
 import { color } from "@/theme";
@@ -282,6 +283,10 @@ export default function Friends() {
       ) : (
         <TodayHero label={clockLabel} onPost={post} />
       )}
+
+      {/* PASS THE BALL (Dec 27 2026): who passed it to you, and once you
+          posted today, one friend to pass it to */}
+      {!clubsFeed ? <BallCard /> : null}
 
       {/* Suggested for you, with fewer than 5 friends: always right here */}
       {!clubsFeed ? <SuggestedRow slot="top" friendCount={f.friendCount} /> : null}

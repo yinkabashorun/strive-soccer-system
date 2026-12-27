@@ -253,3 +253,11 @@ export const getWeekCard = () => api<AppWeekCard>(APP_API.freeWeekCard, { timeou
 export function rereadMe(): Promise<unknown> {
   return queryClient.invalidateQueries({ queryKey: keys.me });
 }
+
+// PASS THE BALL (Dec 27 2026, lib/elite/ball.ts): today's ball, and a pass.
+export const ballKey = ["free", "ball"] as const;
+export function useBall() {
+  const free = useIsFree("ready");
+  return useQuery({ queryKey: ballKey, queryFn: () => api<import("@shared/app-contract").AppBall>(APP_API.freeBall), enabled: free, staleTime: 30_000 });
+}
+export const passBallTo = (to: string) => api<Ok>(APP_API.freeBall, { method: "POST", body: { to } });

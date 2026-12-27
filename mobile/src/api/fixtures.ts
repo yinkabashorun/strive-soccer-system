@@ -1374,6 +1374,20 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
   if (at === "friends") return fixtureFriends();
   // FIND ANYONE (Dec 7 2026): the search, the public board, the switch, and
   // Add from search or a profile
+  if (at.startsWith("ball")) {
+    if (method === "POST") return { ok: true };
+    return {
+      ok: true,
+      from: { id: "f-diego", name: "Diego R.", photo: null },
+      canPass: true,
+      passedTo: null,
+      chain: 3,
+      friends: [
+        { id: "f-jalen", name: "Jalen T.", photo: null },
+        { id: "f-kai", name: "Kai M.", photo: null },
+      ],
+    };
+  }
   if (at.startsWith("search?")) return fixtureSearch(new URLSearchParams(at.slice("search?".length)).get("q") ?? "");
   if (at === "board") return fixturePublicBoard();
   // SUGGESTED FOR YOU (111)

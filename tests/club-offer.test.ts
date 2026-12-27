@@ -264,3 +264,11 @@ describe("the switch at the top of the Team tab (Dec 27 2026)", () => {
     expect(src).toMatch(/showCrews = !role \|\| side === "crews"/);
   });
 });
+
+describe("start your organization, from Crews (Dec 27 2026)", () => {
+  it("one quiet line at the bottom of Crews, only for an account in no organization", () => {
+    const src = readFileSync("mobile/app/(free)/clubs.tsx", "utf8");
+    expect(src).toMatch(/\{!role \? \(\s*<Press onPress=\{\(\) => router\.push\("\/club\/org-start"/);
+    expect(src).toContain("Run a soccer club?");
+  });
+});

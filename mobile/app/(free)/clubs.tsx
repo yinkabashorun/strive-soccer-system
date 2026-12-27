@@ -179,6 +179,17 @@ export default function Clubs() {
       ) : null}
         </>
       ) : null}
+
+      {/* START YOUR ORGANIZATION (his word, Dec 27 2026): one quiet line
+          at the very bottom, for an account in no organization; everything
+          about organizations stays out of sight until then. */}
+      {!role ? (
+        <Press onPress={() => router.push("/club/org-start" as Href)} style={styles.orgStart} accessibilityLabel="Run a soccer club? Start your organization">
+          <Label dim size={13.5}>
+            Run a soccer club? <Label size={13.5}>Start your organization</Label>
+          </Label>
+        </Press>
+      ) : null}
     </Screen>
   );
 }
@@ -325,6 +336,7 @@ const styles = StyleSheet.create({
   league: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 14 },
   top: { marginHorizontal: 14, marginTop: 14, minHeight: 50, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, borderRadius: radius.tile, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line },
   empty: { marginHorizontal: 14, marginTop: 16, paddingVertical: 30, paddingHorizontal: 22 },
+  orgStart: { minHeight: 44, alignSelf: "center", justifyContent: "center", marginTop: 30, paddingHorizontal: 20 },
   code: { minHeight: 44, alignSelf: "center", justifyContent: "center" },
   coaching: { marginHorizontal: 14, minHeight: 76, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: radius.tile, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line },
 });

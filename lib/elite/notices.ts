@@ -23,7 +23,7 @@ import { isQuietTime } from "./free-notices";
 import { fmtDuration } from "./time-trained";
 import { champsBeatLine } from "./club-matchup-words";
 import { pickLine } from "./voice";
-import { nudgeBodies } from "./nudge";
+import { ballBodies, hasBallTitle } from "./ball";
 import { areaWords } from "./free-intake";
 import { ATTRIBUTES } from "./quiz";
 
@@ -46,7 +46,7 @@ export const NOTICE_KINDS = [
   "reminders_paused",
   "friend_post",
   "friend_passed",
-  "nudge",
+  "ball_pass",
   "props",
   "comment",
   "squad_pass",
@@ -78,7 +78,7 @@ export const KIND_TOPIC: Record<NoticeKind, NoticeTopic> = {
   coach_attending: "coach",
   friend_post: "friends",
   friend_passed: "friends",
-  nudge: "friends",
+  ball_pass: "friends",
   props: "friends",
   comment: "friends",
   squad_pass: "friends",
@@ -114,9 +114,9 @@ const CHANNELS: Record<NoticeKind, { push: boolean; bell: boolean }> = {
   reminders_paused: { push: true, bell: false },
   friend_post: { push: true, bell: false },
   friend_passed: { push: true, bell: false },
-  // a friend nudged you (Coach Yinka, Dec 27 2026): one per friend a day,
-  // three a day at most (nudge.ts, nudge-server.ts)
-  nudge: { push: true, bell: false },
+  // a friend passed you the ball (Coach Yinka, Dec 27 2026): one pass a
+  // player a day, three balls a day at most (ball.ts, ball-server.ts)
+  ball_pass: { push: true, bell: false },
   props: { push: true, bell: false },
   // Coach Yinka Dec 11 2026 ("add every single thing"): a comment on your
   // post, one push per post per New York day (free-notices-server.ts).
@@ -477,15 +477,16 @@ export function friendPassedNotice(input: { first: string; minutes: number; nyDa
   });
 }
 
-// A friend nudged you (nudge.ts). Opens Friends, where Start training is
-// at the top. Never says what the reader did not do.
-export function nudgeNotice(input: { first: string; fromId: string; nyDate: string; to?: string }): Notice {
-  return make("nudge", {
-    title: `${input.first} nudged you`,
-    body: pickLine(nudgeBodies(input.first), `nudge:${input.to ?? ""}:${input.nyDate}`),
+// A friend passed you the ball (ball.ts). Opens Friends, where the ball
+// card and Start training are at the top. Never says what the reader did
+// not do.
+export function ballPassNotice(input: { first: string; fromId: string; nyDate: string; to?: string }): Notice {
+  return make("ball_pass", {
+    title: hasBallTitle(input.first),
+    body: pickLine(ballBodies(), `ball:${input.to ?? ""}:${input.nyDate}`),
     path: "/log",
-    key: `nudge:${input.fromId}:${input.nyDate}`,
-    collapse: "nudge",
+    key: `ball:${input.fromId}:${input.nyDate}`,
+    collapse: "ball_pass",
   });
 }
 

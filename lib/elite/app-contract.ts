@@ -247,9 +247,8 @@ export const APP_API = {
   // a friend request to one player found in search or on a profile
   freeFriendRequest: "/api/app/free/friend/request",
   freeInvited: "/api/app/free/invited",
-  // NUDGE A FRIEND (Dec 27 2026, nudge.ts): GET who can be nudged today,
-  // POST { to } one nudge
-  freeNudge: "/api/app/free/nudge",
+  // PASS THE BALL (Dec 27 2026, ball.ts): GET today's ball, POST { to } a pass
+  freeBall: "/api/app/free/ball",
   // the public board: "Top players this week"
   freeBoard: "/api/app/free/board",
   // the switch: Show me in search and on the leaderboard (101)
@@ -792,6 +791,5 @@ export type AppLiveWatch = { ok: true; view: SundayLiveView };
 // QUESTIONS FOR THE LIVE CALL (108): GET APP_API.liveQuestions.
 export type AppLiveQuestions = { ok: true } & LiveQuestionsView;
 
-// Nudge a friend (nudge.ts): friends with no training today, and who this
-// player already nudged.
-export type AppNudges = { ok: true; friends: import("./nudge").NudgeFriend[]; sentToday: number };
+// Pass the ball (ball.ts).
+export type AppBall = { ok: true } & import("./ball").BallView;

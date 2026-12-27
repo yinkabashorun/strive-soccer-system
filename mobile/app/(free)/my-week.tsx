@@ -26,7 +26,6 @@ import { useCountTo, useWhenSeen } from "@/use-when-seen";
 import { BOARD_MOTION, boardCountDelay, boardRowDelay, placeRose } from "@/count-up";
 import { weekAtTarget } from "@/rating-ask";
 import { ShareWeekRow } from "@/ShareWeekRow";
-import { NudgeCard } from "@/Nudge";
 import { useStartPro } from "@/use-start-pro";
 import { shareWeekShown } from "@/share-week";
 import { Body, Button, Card, Hairline, Head, Label, Press, Ring, Skeleton } from "@/ui";
@@ -335,9 +334,6 @@ export default function MyWeek() {
       {/* Share my week: one quiet row, under the board so the board keeps
           the first screen. There once the player has trained this week. */}
       {shareWeekShown(w.minutes) ? <ShareWeekRow /> : null}
-
-      {/* Nudge your friends (Dec 27 2026): friends with no training today */}
-      <NudgeCard />
 
       {entries.length ? (
         <View style={{ marginHorizontal: 20, marginTop: 26 }}>

@@ -254,11 +254,10 @@ export function rereadMe(): Promise<unknown> {
   return queryClient.invalidateQueries({ queryKey: keys.me });
 }
 
-// NUDGE A FRIEND (Dec 27 2026, lib/elite/nudge.ts): the friends with no
-// training today, and one nudge to one of them.
-export const nudgeKey = ["free", "nudges"] as const;
-export function useNudges() {
+// PASS THE BALL (Dec 27 2026, lib/elite/ball.ts): today's ball, and a pass.
+export const ballKey = ["free", "ball"] as const;
+export function useBall() {
   const free = useIsFree("ready");
-  return useQuery({ queryKey: nudgeKey, queryFn: () => api<import("@shared/app-contract").AppNudges>(APP_API.freeNudge), enabled: free, staleTime: 30_000 });
+  return useQuery({ queryKey: ballKey, queryFn: () => api<import("@shared/app-contract").AppBall>(APP_API.freeBall), enabled: free, staleTime: 30_000 });
 }
-export const sendNudge = (to: string) => api<Ok>(APP_API.freeNudge, { method: "POST", body: { to } });
+export const passBallTo = (to: string) => api<Ok>(APP_API.freeBall, { method: "POST", body: { to } });

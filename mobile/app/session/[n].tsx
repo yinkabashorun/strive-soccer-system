@@ -6,6 +6,7 @@ import { whyNotifications, type NoticeWho } from "@shared/notices";
 import { featureOn } from "@shared/tiers";
 import { hasTrain } from "@/navigation";
 import { useKeepAwake } from "expo-keep-awake";
+import { PassBallScreen } from "@/Ball";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
   Easing,
@@ -76,7 +77,7 @@ export default function SessionPlayer() {
   return <Player week={week} session={session} />;
 }
 
-type Phase = "count" | "drill" | "finish";
+type Phase = "count" | "drill" | "finish" | "pass";
 type FinishFacts = { added: number; weekDone: boolean; left: number };
 
 // Said only after a session that added no time: how time trained counts.
@@ -219,6 +220,15 @@ function Player({ week, session }: { week: AppWeek; session: AppSession }) {
     );
   }
 
+  function leaveSession() {
+    router.back();
+    // the last session of the week, finished and closed: one of the good
+    // moments to ask for a rating, once the session has gone
+    if (finish?.weekDone) setTimeout(() => void askForRating("member_week_done"), 1200);
+  }
+
+  if (phase === "pass") return <PassBallScreen onDone={leaveSession} />;
+
   if (phase === "finish" && finish) {
     return (
       <Finish
@@ -230,10 +240,11 @@ function Player({ week, session }: { week: AppWeek; session: AppSession }) {
         // only what this player will really be told about
         who={{ coachTime: featureOn(me.data?.player?.tier, "coachChat"), friends: hasTrain(me.data?.state) }}
         onHome={() => {
-          router.back();
-          // the last session of the week, finished and closed: one of the
-          // good moments to ask for a rating, once the session has gone
-          if (finish.weekDone) setTimeout(() => void askForRating("member_week_done"), 1200);
+          // a player with friends in the app is asked to pass the ball first
+          // (src/Ball.tsx PassBallScreen; it moves straight on when there is
+          // nobody to pass to)
+          if (hasTrain(me.data?.state)) setPhase("pass");
+          else leaveSession();
         }}
         // a member with friends in the app (one-app.ts): one quiet row. A
         // session that added no time has nothing to post.

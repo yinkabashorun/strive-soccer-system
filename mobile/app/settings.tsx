@@ -88,8 +88,8 @@ export default function Settings() {
           detail={
             free
               ? CLUB_GAMES_IN_APP
-                ? "A friend posts or gives you props, or your club plans a session or a game. Nothing else."
-                : "A friend posts or gives you props, your club plans a session, or your club wins the week. Nothing else."
+                ? "A friend posts or gives you props, or your crew plans a session or a game. Nothing else."
+                : "A friend posts or gives you props, your crew plans a session, or your crew wins the week. Nothing else."
               : whatNotifications({ coachTime: featureOn(me.data?.player?.tier, "coachChat"), friends: hasTrain(me.data?.state) })
           }
           value={p.pushOn}

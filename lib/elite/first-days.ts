@@ -48,7 +48,7 @@ export function firstDays(facts: FirstFacts, now: number): FirstDays | null {
       note: friends > 0 && friends < FIRST_FRIENDS ? `${friends} of ${FIRST_FRIENDS}` : null,
       done: friends >= FIRST_FRIENDS,
     },
-    { key: "club", label: "Join a club or start one", note: null, done: facts.clubs > 0 },
+    { key: "club", label: "Join a crew or start one", note: null, done: facts.clubs > 0 },
     { key: "props", label: "Give a friend props", note: null, done: facts.gaveProps },
   ];
   const done = steps.filter((s) => s.done).length;

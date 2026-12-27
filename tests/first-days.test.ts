@@ -24,7 +24,7 @@ describe("your first days", () => {
     expect(list.steps.map((s) => s.label)).toEqual([
       "Post your first training",
       `Add ${FIRST_FRIENDS} friends`,
-      "Join a club or start one",
+      "Join a crew or start one",
       "Give a friend props",
     ]);
     expect(list).toMatchObject({ done: 0, total: 4 });

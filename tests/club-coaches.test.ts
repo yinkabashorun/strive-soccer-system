@@ -198,7 +198,7 @@ describe("adding a coach", () => {
     expect(CLUB_COACHES_MAX).toBe(5);
     expect(coachAddDecision({ ...ok, count: 4 })).toBe("ok");
     expect(coachAddDecision({ ...ok, count: 5 })).toBe("full");
-    expect(COACH_ADD_REFUSED.full).toBe("A club has 5 coaches at most. Remove one first.");
+    expect(COACH_ADD_REFUSED.full).toBe("A crew has 5 coaches at most. Remove one first.");
   });
   it("no account, a staff account, already a coach, or a club that ended is refused", () => {
     expect(coachAddDecision({ ...ok, target: null })).toBe("no_account");
@@ -219,9 +219,9 @@ describe("adding a coach", () => {
 describe("what the players are told", () => {
   it("names each coach by first name", () => {
     expect(coachesLine([])).toBeNull();
-    expect(coachesLine(["Mike Stone"])).toBe("Coach Mike sees this club's training time.");
-    expect(coachesLine(["Mike Stone", "Dana Reyes"])).toBe("Coaches Mike and Dana see this club's training time.");
-    expect(coachesLine(["Mike Stone", "Dana Reyes", "Sam Kerr"])).toBe("Coaches Mike, Dana and Sam see this club's training time.");
+    expect(coachesLine(["Mike Stone"])).toBe("Coach Mike sees this crew's training time.");
+    expect(coachesLine(["Mike Stone", "Dana Reyes"])).toBe("Coaches Mike and Dana see this crew's training time.");
+    expect(coachesLine(["Mike Stone", "Dana Reyes", "Sam Kerr"])).toBe("Coaches Mike, Dana and Sam see this crew's training time.");
   });
 });
 
@@ -341,11 +341,11 @@ describe("the coach view on the server", () => {
     expect(await s.coachesLineFor(admin as never, "club-a")).toBeNull();
     expect((await s.coachesOfClub(admin as never, "club-a")).available).toBe(false);
     const added = await s.addClubCoach(as("staff", "admin") as never, "club-a", "dana@club.com");
-    expect(added).toEqual({ ok: false, error: "Club coaches are not switched on yet." });
+    expect(added).toEqual({ ok: false, error: "Crew coaches are not switched on yet." });
   });
 
   it("the club's players are told who sees its training time", async () => {
-    expect(await (await server()).coachesLineFor(admin as never, "club-a")).toBe("Coach Mike sees this club's training time.");
+    expect(await (await server()).coachesLineFor(admin as never, "club-a")).toBe("Coach Mike sees this crew's training time.");
     expect(await (await server()).coachesLineFor(admin as never, "club-b")).toBeNull();
   });
 
@@ -362,7 +362,7 @@ describe("the coach view on the server", () => {
     expect(await s.addClubCoach(as("staff", "admin") as never, "club-a", "dana@club.com")).toEqual({ ok: false, error: COACH_ADD_REFUSED.already });
     expect(await s.addClubCoach(as("staff", "admin") as never, "club-a", "y@strive.com")).toEqual({ ok: false, error: COACH_ADD_REFUSED.staff_account });
     expect(await s.addClubCoach(as("staff", "admin") as never, "club-a", "nobody@x.com")).toEqual({ ok: false, error: COACH_ADD_REFUSED.no_account });
-    expect(await s.coachesLineFor(admin as never, "club-a")).toBe("Coaches Mike and Dana see this club's training time.");
+    expect(await s.coachesLineFor(admin as never, "club-a")).toBe("Coaches Mike and Dana see this crew's training time.");
     for (const id of ["c3", "c4", "c5"]) db.tables.elite_club_coaches.push({ club_id: "club-a", profile_id: id, created_at: "2026-12-02" });
     expect(await s.addClubCoach(as("staff", "admin") as never, "club-a", "quinn")).toEqual({ ok: false, error: COACH_ADD_REFUSED.full });
     expect(await s.removeClubCoach(as("cap") as never, "club-a", "coachA")).toEqual({ ok: false, error: COACH_ADD_REFUSED.not_staff });

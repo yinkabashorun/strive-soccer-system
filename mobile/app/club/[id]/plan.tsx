@@ -97,7 +97,7 @@ export default function Plan() {
         <Eyebrow style={{ marginTop: 14 }}>Sent</Eyebrow>
         <Head size={36} style={{ marginTop: 10 }}>{`Your game is with ${other.name}'s captain`}</Head>
         <Body dim style={{ marginTop: 12 }}>
-          {`${other.name}'s captain accepts or passes. Until then only your club sees it. When the captain accepts, both clubs see it and every player can tap I'm in.`}
+          {`${other.name}'s captain accepts or passes. Until then only your crew sees it. When the captain accepts, both crews see it and every player can tap I'm in.`}
         </Body>
         <Button style={{ marginTop: 24 }} label="Done" onPress={() => router.back()} />
       </FormScreen>
@@ -109,7 +109,7 @@ export default function Plan() {
       {back}
       <Eyebrow style={{ marginTop: 14 }}>{game ? "Plan a game" : "Plan a session"}</Eyebrow>
       <Head size={36} style={{ marginTop: 10 }}>
-        {game ? (other ? `Game against ${other.name}` : "Game against a club") : "Club training"}
+        {game ? (other ? `Game against ${other.name}` : "Game against a crew") : "Crew training"}
       </Head>
       {!c ? (
         club.isError || club.isPaused ? (
@@ -223,7 +223,7 @@ export default function Plan() {
           )}
 
           <Body dim size={13} style={{ marginTop: 18 }}>
-            {`${organizedBy(c.name)}. ${game ? "The other club's captain accepts or passes." : "Only your club's members see it."}`}
+            {`${organizedBy(c.name)}. ${game ? "The other crew's captain accepts or passes." : "Only your crew's members see it."}`}
           </Body>
           {error ? (
             <Body size={13.5} style={{ color: color.danger, marginTop: 12 }}>

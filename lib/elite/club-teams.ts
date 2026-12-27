@@ -112,8 +112,8 @@ export const COUNTY_GROUPS: { state: County["state"]; label: string; counties: C
   { state: "DC", label: "DC", counties: COUNTIES.filter((x) => x.state === "DC") },
 ];
 
-export const COUNTY_MESSAGE = "Pick your club's county from the list.";
-export const OPEN_NEEDS_COUNTY_MESSAGE = "Pick your club's county first. Clubs only play clubs in the same county.";
+export const COUNTY_MESSAGE = "Pick your crew's county from the list.";
+export const OPEN_NEEDS_COUNTY_MESSAGE = "Pick your crew's county first. Crews only play crews in the same county.";
 
 // ---- Clubs as the rules see them --------------------------------------------
 
@@ -268,13 +268,13 @@ export type PlanRefusal =
   | "too_many";
 
 export const PLAN_REFUSED: Record<PlanRefusal, string> = {
-  not_captain: "Only the club's captain can plan for the club.",
-  ended: "That club has ended.",
-  self: "A club cannot play itself.",
-  no_county: "Pick your club's county first. Clubs only play clubs in the same county.",
-  not_open: "That club is not taking games right now.",
-  other_county: "Clubs only play clubs in the same county.",
-  too_many: `Your club has ${PENDING_GAMES_MAX} game requests waiting. Wait for an answer or cancel one first.`,
+  not_captain: "Only the crew's captain can plan for the crew.",
+  ended: "That crew has ended.",
+  self: "A crew cannot play itself.",
+  no_county: "Pick your crew's county first. Crews only play crews in the same county.",
+  not_open: "That crew is not taking games right now.",
+  other_county: "Crews only play crews in the same county.",
+  too_many: `Your crew has ${PENDING_GAMES_MAX} game requests waiting. Wait for an answer or cancel one first.`,
 };
 
 // May the captain of `from` send `to` a game? Same county, the other club
@@ -416,15 +416,15 @@ export function planDayAt(startsAt: string): string {
 
 // What a plan is, in a few words, as one of its clubs reads it.
 export function planWhat(plan: { kind: PlanKind; title: string | null }, otherClub: string | null): string {
-  if (plan.kind === "training") return plan.title ?? "Club training";
+  if (plan.kind === "training") return plan.title ?? "Crew training";
   return otherClub ? `Game against ${otherClub}` : "Game";
 }
 
 // The small line over a card: what it is and who it is for.
 export function planLabel(card: Pick<PlanCard, "kind" | "status" | "result">): string {
-  if (card.kind === "training") return "Club training · Members only";
+  if (card.kind === "training") return "Crew training · Members only";
   if (card.status === "pending") return "Game · Waiting on the other captain";
-  return card.result?.state === "confirmed" ? "Game · Final" : "Game · Club vs club";
+  return card.result?.state === "confirmed" ? "Game · Final" : "Game · Crew vs crew";
 }
 
 // The two clubs of a card as one club's members read it: their own first.
@@ -624,7 +624,7 @@ export const PLAN_REPORT_REASONS = [
 export type PlanReportReason = (typeof PLAN_REPORT_REASONS)[number]["id"];
 // The one text the coaches get for a reported session or game.
 export function planReportText(kind: PlanKind, url: string): string {
-  return `A ${kind === "game" ? "game" : "club training session"} in the free app was reported. Look at it here: ${url}`;
+  return `A ${kind === "game" ? "game" : "crew training session"} in the free app was reported. Look at it here: ${url}`;
 }
 
 export function cleanPlanReason(raw: unknown): PlanReportReason | null {
@@ -823,13 +823,13 @@ export function rosterProblemText(p: RosterProblem, nameOf: (id: string) => stri
     case "too_many":
       return `A roster holds ${p.max} players at most.`;
     case "not_member":
-      return "Pick players from your club.";
+      return "Pick players from your crew.";
     case "no_birth":
       return `${nameOf(p.id)} has no birth date on file, so we cannot check the age limit.`;
     case "too_old":
       return `${nameOf(p.id)} is over the age limit (${p.max} and under).`;
     case "taken":
-      return `${nameOf(p.id)} is already on another club's roster for this event.`;
+      return `${nameOf(p.id)} is already on another crew's roster for this event.`;
   }
 }
 
@@ -919,4 +919,4 @@ export const NEEDS_ORGANIZER_OK = "needs_organizer_ok";
 export const NEEDS_PLAYER_OK = "needs_player_ok";
 
 export const OPEN_TO_GAMES_LINE =
-  "Captains of other clubs in your county see your club's name, record and how many players it has, and can send you a game. Never a player's name.";
+  "Captains of other crews in your county see your crew's name, record and how many players it has, and can send you a game. Never a player's name.";

@@ -131,22 +131,22 @@ export function mayReportClubPhoto(input: { captainId: string | null; memberIds:
 
 export const CLUB_PHOTO_WORDS = {
   // the logo on the captain's Edit club screen
-  row: "Club logo",
-  rowNone: "Add your club's logo.",
-  rowSet: "Change the club logo, or take it off.",
-  saving: "Saving the club logo.",
+  row: "Crew logo",
+  rowNone: "Add your crew's logo.",
+  rowSet: "Change the crew logo, or take it off.",
+  saving: "Saving the crew logo.",
   // the picker
-  title: "Your club's logo",
-  line: "Only the players in your club see the club logo. A coach can take it down.",
+  title: "Your crew's logo",
+  line: "Only the players in your crew see the crew logo. A coach can take it down.",
   take: "Take a photo",
   choose: "Choose from photos",
-  remove: "Remove the club logo",
-  removeAsk: "Remove the club logo?",
-  removeBody: "Your club goes back to its crest. You can add a new logo any time.",
+  remove: "Remove the crew logo",
+  removeAsk: "Remove the crew logo?",
+  removeBody: "Your crew goes back to its crest. You can add a new logo any time.",
   // a member, from the club page's menu: the report covers the logo and
   // the backdrop together
-  report: "Report the club's pictures",
-  reportAsk: "Report the club's pictures?",
+  report: "Report the crew's pictures",
+  reportAsk: "Report the crew's pictures?",
   reportBody: "For a logo or backdrop that should not be in the app. A coach looks and can take both down. Nobody is told who reported it.",
   reportSend: "Send it to the coaches",
   reportSent: "Sent to the coaches. Thank you.",
@@ -156,36 +156,36 @@ export const CLUB_PHOTO_WORDS = {
   libraryFailed: "Your photos didn't open. Try again.",
   refused: AVATAR_MESSAGE,
   tooBig: "That photo is too big. Try another one.",
-  notSaved: "The club logo wasn't saved. Check your connection and try again.",
-  captainOnly: "Only the club's captain can change the club's logo and backdrop.",
-  notReady: "Club pictures are not ready yet. Try again later.",
-  gone: "That club picture is not there any more.",
+  notSaved: "The crew logo wasn't saved. Check your connection and try again.",
+  captainOnly: "Only the crew's captain can change the crew's logo and backdrop.",
+  notReady: "Crew pictures are not ready yet. Try again later.",
+  gone: "That crew picture is not there any more.",
   tooMany: "That is a lot of photos in a few minutes. Wait a little and try again.",
 } as const;
 
 // The backdrop (100): a wide photo behind the top of the club's page.
 export const CLUB_BACKDROP_WORDS = {
   row: "Backdrop",
-  none: "No backdrop. The top of your club's page is black.",
+  none: "No backdrop. The top of your crew's page is black.",
   add: "Add a backdrop",
   change: "Change backdrop",
   saving: "Saving the backdrop.",
-  title: "Your club's backdrop",
-  line: "A wide photo across the top of your club's page. Only the players in your club see it.",
+  title: "Your crew's backdrop",
+  line: "A wide photo across the top of your crew's page. Only the players in your crew see it.",
   remove: "Remove the backdrop",
   removeAsk: "Remove the backdrop?",
-  removeBody: "The top of your club's page goes back to black. You can add a new backdrop any time.",
+  removeBody: "The top of your crew's page goes back to black. You can add a new backdrop any time.",
   notSaved: "The backdrop wasn't saved. Check your connection and try again.",
 } as const;
 
 // The captain's Edit club screen, opened from the club's page.
 export const CLUB_EDIT_WORDS = {
-  button: "Edit club",
-  title: "Edit club",
+  button: "Edit crew",
+  title: "Edit crew",
   addLogo: "Add a logo",
   changeLogo: "Change logo",
   logoHint: "A square picture works best. Your crest shows until you add one.",
-  name: "Club name",
+  name: "Crew name",
   saveName: "Save the name",
   saved: "Saved.",
 } as const;
@@ -200,7 +200,7 @@ export function clubImageWords(slot: ClubImageSlot) {
 // The one text the coaches get for a reported club photo, the first time
 // that photo is reported. Plain, no sign-off.
 export function clubPhotoReportText(club: string, url: string): string {
-  return `A club photo in the free app was reported (${club}). Look at it here: ${url}`;
+  return `A crew photo in the free app was reported (${club}). Look at it here: ${url}`;
 }
 
 // ---- The coach queue -------------------------------------------------------------

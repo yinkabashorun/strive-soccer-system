@@ -256,7 +256,7 @@ describe("on the server", () => {
     expect(n).toMatchObject({
       kind: "pro_month_end",
       title: "Your free month of Strive Pro ended",
-      body: "Your friends and clubs are all still here. Want to keep your weeks built around you?",
+      body: "Your friends and crews are all still here. Want to keep your weeks built around you?",
       path: "/log/week",
       key: "pro_month_end:2",
       push: true,

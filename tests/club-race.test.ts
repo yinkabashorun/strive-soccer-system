@@ -232,13 +232,13 @@ describe("what a club page shows", () => {
     const v = view({ today: MON, mine: [d("a", 200, 1, 1)], races: [d("a", 200, 1, 1), d("b", 100, 2, 0), d("c", 0, 3, -1)], logs: [] });
     expect(v.state).toBe("over");
     expect(v.champs).toBe(true);
-    expect(v.line).toBe("Your club won the race and moved up to Diamond.");
+    expect(v.line).toBe("Your crew won the race and moved up to Diamond.");
     expect(v.recordLine).toBe("Races won: 1.");
   });
 
   it("no race: still small, or starting Monday", () => {
-    expect(view({ mine: [], races: [], club: { id: "a", name: "R", members: 2, league: 1 } }).line).toBe("Races start when your club has 3 players.");
-    expect(view({ mine: [], races: [] }).line).toBe("Your club's first race starts Monday.");
+    expect(view({ mine: [], races: [], club: { id: "a", name: "R", members: 2, league: 1 } }).line).toBe("Races start when your crew has 3 players.");
+    expect(view({ mine: [], races: [] }).line).toBe("Your crew's first race starts Monday.");
   });
 
   it("is shown as a matchup to the builds that only know the matchup card", () => {
@@ -300,7 +300,7 @@ describe("the words", () => {
     expect([1, 2, 3, 4, 5].map(leagueName)).toEqual(["Bronze", "Silver", "Gold", "Diamond", "Champion"]);
     expect(raceUpLine({ league: 1, places: 2 })).toBe("Top 2 move up to Silver.");
     expect(raceDownLine(1)).toBeNull();
-    expect(RACE_HOW_LINES).toContain("The top 2 clubs move up a league. Last place drops a league.");
+    expect(RACE_HOW_LINES).toContain("The top 2 crews move up a league. Last place drops a league.");
   });
 });
 

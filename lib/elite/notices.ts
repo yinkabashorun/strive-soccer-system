@@ -586,7 +586,7 @@ export function squadStartNotice(input: { first: string; endsWords: string; payi
 export function proMonthEndNotice(input: { number: number }): Notice {
   return make("pro_month_end", {
     title: "Your free month of Strive Pro ended",
-    body: "Your friends and clubs are all still here. Want to keep your weeks built around you?",
+    body: "Your friends and crews are all still here. Want to keep your weeks built around you?",
     path: "/log/week",
     key: `pro_month_end:${input.number}`,
   });
@@ -716,7 +716,7 @@ export const TOPIC_CHOICE: Record<NoticeTopic, { label: string; detail: string }
   week: { label: "Your week", detail: "A new week, and one reminder at your usual time." },
   coach: { label: "Your coach", detail: "Messages, Film Room and check-in calls." },
   friends: { label: "Friends", detail: "A friend posted or passed you, props, your earned month." },
-  clubs: { label: "Clubs", detail: "Your club's sessions and games, and a week your club wins." },
+  clubs: { label: "Crews", detail: "Your crew's sessions and games, and a week your crew wins." },
 };
 
 // The topics an account is offered a switch for. A member: the week, and
@@ -744,13 +744,13 @@ export type NoticeWho = { coachTime: boolean; friends: boolean };
 
 export function whyNotifications(who: NoticeWho): string {
   if (who.coachTime) return "So you know the moment your new week is here, your coach messages you, or a Film Room is announced. Nothing else.";
-  if (who.friends) return "So you know when your new week is here, when a friend posts, and what your club plans. Nothing else.";
+  if (who.friends) return "So you know when your new week is here, when a friend posts, and what your crew plans. Nothing else.";
   return "So you know the moment your new week is here, and when today's session is ready. Nothing else.";
 }
 
 export function whatNotifications(who: NoticeWho): string {
   if (who.coachTime) return "Your new week, your coach, a Film Room. Nothing else.";
-  if (who.friends) return "Your new week, a friend's post or props, and what your club plans. Nothing else.";
+  if (who.friends) return "Your new week, a friend's post or props, and what your crew plans. Nothing else.";
   return "Your new week, and one reminder on a day you have a session left. Nothing else.";
 }
 

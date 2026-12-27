@@ -41,7 +41,7 @@ export function PlanCardView({ card, perspective }: { card: PlanCard; perspectiv
           {label}
         </span>
         {card.kind === "training" ? (
-          <span className="mt-1.5 block font-display text-[24px] font-black uppercase leading-[1]">{card.title ?? "Club training"}</span>
+          <span className="mt-1.5 block font-display text-[24px] font-black uppercase leading-[1]">{card.title ?? "Crew training"}</span>
         ) : (
           <span className="mt-2.5 flex items-center gap-2.5">
             <Crest club={ours} size={36} />

@@ -173,7 +173,7 @@ export function ClubScreen({
             }
           >
             <IconPlus size={18} />
-            {copied ? "Link copied" : play.canPlan ? "Invite" : "Invite to the club"}
+            {copied ? "Link copied" : play.canPlan ? "Invite" : "Invite to the crew"}
           </button>
         </div>
       )}
@@ -241,21 +241,21 @@ export function ClubScreen({
           label={club.name}
           onClose={() => setSheet(null)}
           rows={[
-            ...(!club.ended ? [{ label: "Send the club's link", icon: <IconLink />, onClick: () => { setSheet(null); invite(); } }] : []),
+            ...(!club.ended ? [{ label: "Send the crew's link", icon: <IconLink />, onClick: () => { setSheet(null); invite(); } }] : []),
             ...(club.captain
               ? [
-                  { label: "Rename the club", icon: <IconPencil />, onClick: () => { setName(club.name); setSheet("rename"); } },
+                  { label: "Rename the crew", icon: <IconPencil />, onClick: () => { setName(club.name); setSheet("rename"); } },
                   { label: "Take a player off", icon: <IconPerson />, onClick: () => setSheet("remove") },
                   ...(!club.ended
                     ? [{ label: "Make a new link", icon: <IconLink />, disabled: busy, onClick: () => act(() => newClubLink(club.id), () => { setSheet(null); router.refresh(); }) }]
                     : []),
-                  { label: "End the club", icon: <IconBlock />, red: true, onClick: () => setSheet("end") },
+                  { label: "End the crew", icon: <IconBlock />, red: true, onClick: () => setSheet("end") },
                 ]
-              : [{ label: "Report this club", icon: <IconFlag />, red: true, onClick: () => setSheet("report") }]),
+              : [{ label: "Report this crew", icon: <IconFlag />, red: true, onClick: () => setSheet("report") }]),
             ...(club.members.some((m) => !m.you)
               ? [{ label: "Block a player", icon: <IconBlock />, red: true, onClick: () => setSheet("block") }]
               : []),
-            { label: "Leave the club", icon: <IconExit />, red: true, onClick: () => setSheet("leave") },
+            { label: "Leave the crew", icon: <IconExit />, red: true, onClick: () => setSheet("leave") },
           ]}
           note="To stop seeing a player, block that player."
         />
@@ -304,18 +304,18 @@ export function ClubScreen({
               disabled: busy,
               onClick: () => act(() => removeClubMember(club.id, m.id), () => { setSheet(null); router.refresh(); }),
             }))}
-          note="The club's link will not let them back in. Anyone who is their friend stays their friend; to cut one off, block them."
+          note="The crew's link will not let them back in. Anyone who is their friend stays their friend; to cut one off, block them."
         />
       )}
 
       {sheet === "rename" && (
-        <ActionSheet label="Rename the club" title="Rename the club" onClose={() => setSheet("menu")}>
+        <ActionSheet label="Rename the crew" title="Rename the crew" onClose={() => setSheet("menu")}>
           <div className="px-[22px] pb-2">
             <input
               value={name}
               onChange={(e) => setName(e.target.value.slice(0, CLUB_NAME_MAX))}
               maxLength={CLUB_NAME_MAX}
-              aria-label="Club name"
+              aria-label="Crew name"
               className="h-12 w-full rounded-xl border border-white/10 bg-black px-4 text-[16px] text-bone focus:border-white/30 focus:outline-none"
             />
             {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
@@ -333,31 +333,31 @@ export function ClubScreen({
 
       {sheet === "end" && (
         <ActionSheet
-          label="End the club"
-          title="End the club?"
+          label="End the crew"
+          title="End the crew?"
           onClose={() => setSheet("menu")}
-          rows={[{ label: "End the club", icon: <IconBlock />, red: true, disabled: busy, onClick: () => act(() => endMyClub(club.id), () => router.push(FREE_WEEK)) }]}
+          rows={[{ label: "End the crew", icon: <IconBlock />, red: true, disabled: busy, onClick: () => act(() => endMyClub(club.id), () => router.push(FREE_WEEK)) }]}
           note="Nobody new can join. The friends everyone made stay friends."
         />
       )}
 
       {sheet === "leave" && (
         <ActionSheet
-          label="Leave the club"
+          label="Leave the crew"
           title={`Leave ${club.name}?`}
           onClose={() => setSheet("menu")}
-          rows={[{ label: "Leave the club", icon: <IconExit />, red: true, disabled: busy, onClick: () => act(() => leaveClub(club.id), () => router.push(FREE_WEEK)) }]}
-          note="You can ask to join again with the club's code."
+          rows={[{ label: "Leave the crew", icon: <IconExit />, red: true, disabled: busy, onClick: () => act(() => leaveClub(club.id), () => router.push(FREE_WEEK)) }]}
+          note="You can ask to join again with the crew's code."
         />
       )}
 
       {sheet === "report" && (
         <ActionSheet
-          label="Report this club"
-          title="Report this club?"
+          label="Report this crew"
+          title="Report this crew?"
           onClose={() => setSheet("menu")}
           rows={[{ label: "Send it to the coaches", icon: <IconFlag />, red: true, disabled: busy, onClick: () => act(() => reportClub(club.id), () => setSheet("sent")) }]}
-          note="For a name that should not be in the app. A coach looks at it and can rename or close the club. Nobody is told who reported it."
+          note="For a name that should not be in the app. A coach looks at it and can rename or close the crew. Nobody is told who reported it."
         />
       )}
 

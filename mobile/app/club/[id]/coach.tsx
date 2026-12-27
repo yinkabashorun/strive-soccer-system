@@ -61,7 +61,7 @@ export default function CoachView() {
       {!v ? (
         view.isError || view.isPaused ? (
           <View style={{ marginTop: 20 }}>
-            <Body dim>{view.error instanceof ApiError && (view.error.status === 403 || view.error.status === 404) ? "This view is for the club's coaches." : OFFLINE_MESSAGE}</Body>
+            <Body dim>{view.error instanceof ApiError && (view.error.status === 403 || view.error.status === 404) ? "This view is for the crew's coaches." : OFFLINE_MESSAGE}</Body>
             <Button quiet style={{ marginTop: 16 }} label="Try again" busy={view.isFetching} onPress={() => void view.refetch()} />
           </View>
         ) : (

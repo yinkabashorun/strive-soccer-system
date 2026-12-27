@@ -96,7 +96,7 @@ describe("the numbers", () => {
 
 describe("the film's pieces, where the film put them", () => {
   it("the tab: the big title and the line under it", () => {
-    expect(tab).toContain("<Head size={46}>Clubs</Head>");
+    expect(tab).toContain("<Head size={46}>Crews</Head>");
     expect(tab).toContain("Every team you play for, in one place.");
   });
 
@@ -117,7 +117,7 @@ describe("the film's pieces, where the film put them", () => {
       "<View style={[styles.hero, { height: heroH }]}>",
       "<StatsStrip stats={stats}",
       "<FacesRow members={c.members}",
-      'label="Invite to the club"',
+      'label="Invite to the crew"',
       "<MatchupCard matchup={c.matchup}",
       "Training this week",
     ].map(at);

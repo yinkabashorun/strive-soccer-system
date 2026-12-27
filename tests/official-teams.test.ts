@@ -490,7 +490,7 @@ describe("the sheet before joining says what really happens (Dec 8 2026)", () =>
     const ask = clubAskWords("team_coach", "Cedar Run 11 Boys");
     expect(ask.line).toMatch(/^Your coach lets you in\./);
     expect(ask.sent).toBe("Request sent. You're on Cedar Run 11 Boys once your coach lets you in.");
-    expect(clubAskWords(clubEntryOf(false), "Renegados FC").line).toMatch(/^The club's captain lets you in\./);
+    expect(clubAskWords(clubEntryOf(false), "Renegados FC").line).toMatch(/^The crew's captain lets you in\./);
     expect(clubAskWords(clubEntryOf(true), "Renegados FC").line).toMatch(/^The coaches let you in\./);
     for (const w of [instant, ask]) for (const line of Object.values(w)) expect(line).not.toMatch(/—|\bthey\b|\bthem\b/);
   });

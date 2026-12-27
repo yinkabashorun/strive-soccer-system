@@ -60,7 +60,7 @@ export default function StartClub() {
     return (
       <FormScreen safeTop contentStyle={{ paddingTop: 8, paddingHorizontal: 20, paddingBottom: insets.bottom + 40 }}>
         {back}
-        <Eyebrow style={{ marginTop: 14 }}>Your club is ready</Eyebrow>
+        <Eyebrow style={{ marginTop: 14 }}>Your crew is ready</Eyebrow>
         <Head size={36} style={{ marginTop: 10 }}>
           {made.name}
         </Head>
@@ -77,10 +77,10 @@ export default function StartClub() {
         </Card>
         <Button
           style={{ marginTop: 20 }}
-          label="Send the club's code"
+          label="Send the crew's code"
           onPress={() => void Share.share({ message: clubShareText({ name: made.name, code: made.code, appUrl: API_BASE }) }).catch(() => undefined)}
         />
-        <Button quiet style={{ marginTop: 10 }} label="Open my club" onPress={() => router.replace(`/club/${made.id}` as Href)} />
+        <Button quiet style={{ marginTop: 10 }} label="Open my crew" onPress={() => router.replace(`/club/${made.id}` as Href)} />
       </FormScreen>
     );
   }
@@ -89,29 +89,29 @@ export default function StartClub() {
     <FormScreen safeTop contentStyle={{ paddingTop: 8, paddingHorizontal: 20, paddingBottom: insets.bottom + 40 }}>
       {back}
       <Head size={40} style={{ marginTop: 8 }}>
-        Start a club
+        Start a crew
       </Head>
       <Body dim style={{ marginTop: 10 }}>
-        {`Your team, your pickup crew, your friends from anywhere. You're the captain. You let each player in, and you all see each other's training in the Clubs feed. You can be in ${CLUBS_PER_PLAYER} clubs.`}
+        {`Your pickup squad, your friends from anywhere. You're the captain. You let each player in, and you all see each other's training in the Crews feed. You can be in ${CLUBS_PER_PLAYER} crews.`}
       </Body>
       <TextInput
         style={styles.input}
         value={name}
         onChangeText={(t) => setName(t.slice(0, CLUB_NAME_MAX))}
         maxLength={CLUB_NAME_MAX}
-        placeholder="Club name"
+        placeholder="Crew name"
         placeholderTextColor={color.faint}
         autoCapitalize="words"
         autoCorrect={false}
         returnKeyType="done"
-        accessibilityLabel="Club name"
+        accessibilityLabel="Crew name"
       />
       {error ? (
         <Body size={13.5} style={{ color: color.danger, marginTop: 14 }}>
           {error}
         </Body>
       ) : null}
-      <Button style={{ marginTop: 20 }} label="Start the club" busy={busy} disabled={!name.trim()} onPress={() => void start()} />
+      <Button style={{ marginTop: 20 }} label="Start the crew" busy={busy} disabled={!name.trim()} onPress={() => void start()} />
     </FormScreen>
   );
 }

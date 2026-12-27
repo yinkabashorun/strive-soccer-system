@@ -29,7 +29,7 @@ import { CHAMPS_MARK, champsBeatLine, everyMatchupSentence } from "@/lib/elite/c
 //
 //   GAMES BETWEEN CLUBS ARE OUT OF THE IPHONE APP ("2 YES"). One constant,
 //   lib/elite/club-games.ts. Off: the app is sent nothing of games, its
-//   routes refuse what a game needs, the phone draws none of it. A club's
+//   routes refuse what a game needs, the phone draws none of it. A crew's
 //   own training sessions and the weekly matchup stay. The website is
 //   unchanged. On: everything comes back as it was (a switch, never a
 //   deletion).
@@ -174,8 +174,8 @@ describe("every reader goes through the switch", () => {
     expect(code("mobile/app/club/start.tsx").replace(/\/\/.*$/gm, "")).not.toMatch(/game|county/i);
     // what Notifications says it is for names no game while games are out
     const settings = code("mobile/app/settings.tsx");
-    expect(settings).toContain('"A friend posts or gives you props, your club plans a session, or your club wins the week. Nothing else."');
-    expect(settings.indexOf("? CLUB_GAMES_IN_APP")).toBeLessThan(settings.indexOf("or your club plans a session or a game."));
+    expect(settings).toContain('"A friend posts or gives you props, your crew plans a session, or your crew wins the week. Nothing else."');
+    expect(settings.indexOf("? CLUB_GAMES_IN_APP")).toBeLessThan(settings.indexOf("or your crew plans a session or a game."));
   });
 
   it("the phone reads the constant from the shared file, never a copy of its own", () => {

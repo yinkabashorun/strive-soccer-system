@@ -85,7 +85,7 @@ export default function Clubs() {
       {/* the first look at Clubs: three cards, once, the first time here */}
       <ClubsTour email={email} onStart={start} onCode={join} />
       <View style={{ paddingHorizontal: 20, paddingTop: PAGE_TOP }}>
-        <Head size={46}>Clubs</Head>
+        <Head size={46}>Crews</Head>
         <Body dim size={13.5}>
           Every team you play for, in one place.
         </Body>
@@ -121,13 +121,13 @@ export default function Clubs() {
         <PopIn>
           <Card style={styles.empty}>
             <Head size={28} style={{ textAlign: "center" }}>
-              Your club lives here
+              Your crew lives here
             </Head>
             <Body dim style={{ textAlign: "center", marginTop: 10 }}>
-              {`Your team. Your pickup crew. The players you train with. Start a club, or join one with your captain's code. You can be in ${CLUBS_PER_PLAYER} clubs.`}
+              {`Your pickup squad. Your friends from anywhere. The players you train with. Start a crew, or join one with your captain's code. You can be in ${CLUBS_PER_PLAYER} crews.`}
             </Body>
-            <Button style={{ marginTop: 20 }} label="Start a club" onPress={start} />
-            <Button quiet style={{ marginTop: 10 }} label="Have a club code?" onPress={join} />
+            <Button style={{ marginTop: 20 }} label="Start a crew" onPress={start} />
+            <Button quiet style={{ marginTop: 10 }} label="Have a crew code?" onPress={join} />
           </Card>
         </PopIn>
       ) : (
@@ -141,15 +141,15 @@ export default function Clubs() {
           </View>
           <View style={{ marginHorizontal: 14, marginTop: 20, gap: 10 }}>
             {c.canStart ? (
-              <Button quiet label="Start a club" onPress={start} />
+              <Button quiet label="Start a crew" onPress={start} />
             ) : (
               <Body dim size={13.5} style={{ textAlign: "center" }}>
                 {CLUB_CAP_MESSAGE}
               </Body>
             )}
-            <Press onPress={join} style={styles.code} accessibilityLabel="Have a club code?">
+            <Press onPress={join} style={styles.code} accessibilityLabel="Have a crew code?">
               <Label dim size={14}>
-                Have a club code?
+                Have a crew code?
               </Label>
             </Press>
           </View>
@@ -184,7 +184,7 @@ export default function Clubs() {
 function CoachingCard({ club, onPress }: { club: AppCoachingCard; onPress: () => void }) {
   const players = `${club.members} ${club.members === 1 ? "player" : "players"}`;
   return (
-    <Press onPress={onPress} style={styles.coaching} accessibilityLabel={`${COACH_VIEW_CARD(club.name)}. ${players}. Opens the club's training time.`}>
+    <Press onPress={onPress} style={styles.coaching} accessibilityLabel={`${COACH_VIEW_CARD(club.name)}. ${players}. Opens the crew's training time.`}>
       <Crest club={club} size={48} ring={crestRing(club.byCoach)} photo={clubCrestPhoto(club.clubPhoto)} />
       <View style={{ flex: 1 }}>
         <Label numberOfLines={2}>{COACH_VIEW_CARD(club.name)}</Label>
@@ -225,7 +225,7 @@ function ClubCard({ club, order, onPress }: { club: AppClubCard; order: number; 
       {picture ? (
         <>
           <Image source={{ uri: picture }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} cachePolicy="disk" />
-          <Shade id={`club-${club.id}`} stops={CLUB_SHADE} />
+          <Shade id={`crew-${club.id}`} stops={CLUB_SHADE} />
         </>
       ) : null}
       <View style={styles.head}>
@@ -279,7 +279,7 @@ function ClubCard({ club, order, onPress }: { club: AppClubCard; order: number; 
       {club.next || club.matchup || club.race || club.clubRace || club.waiting ? (
         <View style={styles.lines}>
           {/* THE RACE (114): the 5 clubs, your club in gold. Before it,
-              this week's matchup as a score: each club's time per player,
+              this week's matchup as a score: each crew's time per player,
               this club's share of the two as one bar that fills, and who
               is ahead */}
           {club.clubRace && club.clubRace.rows.length ? (

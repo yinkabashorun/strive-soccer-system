@@ -25,7 +25,7 @@ export type OneAppTab = { key: OneAppTabKey; label: string };
 export const FREE_APP_TABS: readonly OneAppTab[] = [
   { key: "friends", label: "Friends" },
   { key: "week", label: "Week" },
-  { key: "clubs", label: "Clubs" },
+  { key: "clubs", label: "Crews" },
   { key: "you", label: "You" },
 ];
 

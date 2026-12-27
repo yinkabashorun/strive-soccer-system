@@ -59,7 +59,7 @@ export function ClubsSection({
   return (
     <section className="mt-1">
       <div className="flex items-center justify-between pr-2">
-        <h2 className="px-[18px] pb-2 pt-[22px] text-[11px] font-bold uppercase tracking-[2.4px] text-white/60">Your clubs</h2>
+        <h2 className="px-[18px] pb-2 pt-[22px] text-[11px] font-bold uppercase tracking-[2.4px] text-white/60">Your crews</h2>
         <span className="flex">
           <Link href="/log/events" className="mt-3 inline-flex min-h-[44px] items-center gap-1 px-2.5 text-[13px] font-semibold text-white/70">
             Strive events
@@ -67,7 +67,7 @@ export function ClubsSection({
           </Link>
           {ranking.rows.length > 0 && (
             <Link href="/log/clubs" className="mt-3 inline-flex min-h-[44px] items-center gap-1 px-2.5 text-[13px] font-semibold text-white/70">
-              Top clubs
+              Top crews
               <IconChevron size={16} />
             </Link>
           )}
@@ -98,7 +98,7 @@ export function ClubsSection({
               className="flex h-full min-h-[150px] w-full flex-col items-center justify-center gap-2.5 rounded-[20px] border-[1.5px] border-dashed border-[#2c2c2c] text-[14px] font-semibold text-white/60"
             >
               <IconPlus />
-              Start a club
+              Start a crew
             </button>
           ) : (
             <p className="flex h-full min-h-[150px] items-center rounded-[20px] border-[1.5px] border-dashed border-[#2c2c2c] p-[14px] text-[13px] leading-snug text-white/60">
@@ -109,7 +109,7 @@ export function ClubsSection({
       </ul>
 
       {sheet?.kind === "start" && (
-        <ActionSheet label="Start a club" title="Start a club" onClose={() => open(null)}>
+        <ActionSheet label="Start a crew" title="Start a crew" onClose={() => open(null)}>
           <div className="px-[22px] pb-2">
             <p className="text-[14px] leading-relaxed text-white/70">
               Your club team, a tournament team, the players you train with. Send the club&apos;s link; you let in
@@ -119,8 +119,8 @@ export function ClubsSection({
               value={name}
               onChange={(e) => setName(e.target.value.slice(0, CLUB_NAME_MAX))}
               maxLength={CLUB_NAME_MAX}
-              aria-label="Club name"
-              placeholder="Club name"
+              aria-label="Crew name"
+              placeholder="Crew name"
               className="mt-3 h-12 w-full rounded-xl border border-white/10 bg-black px-4 text-[16px] text-bone placeholder:text-white/50 focus:border-white/30 focus:outline-none"
             />
             {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
@@ -138,7 +138,7 @@ export function ClubsSection({
               }
               className="mt-3 flex h-12 w-full items-center justify-center rounded-xl bg-bone text-[15px] font-bold text-black disabled:opacity-50"
             >
-              Start the club
+              Start the crew
             </button>
           </div>
         </ActionSheet>
@@ -155,7 +155,7 @@ export function ClubsSection({
               onClick={() => share(sheet.code)}
               className="mt-3 flex h-12 w-full items-center justify-center rounded-xl bg-bone text-[15px] font-bold text-black"
             >
-              {copied ? "Link copied" : "Send the club's link"}
+              {copied ? "Link copied" : "Send the crew's link"}
             </button>
           </div>
         </ActionSheet>

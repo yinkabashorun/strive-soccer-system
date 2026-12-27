@@ -28,7 +28,7 @@ import { POST_INSTAGRAM_BUTTON, shareButtons } from "@/lib/elite/session-card";
 //   - joining a club makes no friends (tests/tracker-clubs.test.ts holds the
 //     write side); clubmates see each other's posts that are for clubs
 //   - "Who sees it" on a post: Friends and clubs (default), Friends only,
-//     Clubs only; the time counts on every board as before
+//     Crews only; the time counts on every board as before
 //   - search finds your ACCEPTED FRIENDS only; new people come in by link
 //   - "Share to feed and Instagram" held off on a new post
 
@@ -78,7 +78,7 @@ describe("who sees a post", () => {
     expect(AUDIENCES.map((a) => [a.id, a.label])).toEqual([
       ["all", "Everyone"],
       ["friends", "Friends only"],
-      ["clubs", "Clubs only"],
+      ["clubs", "Crews only"],
     ]);
     expect(DEFAULT_AUDIENCE).toBe("all");
     expect(cleanAudience(undefined)).toBe("all");
@@ -167,7 +167,7 @@ describe("the two feeds", () => {
   ]);
 
   it("two tabs, Friends first", () => {
-    expect(FEED_TABS.map((t) => t.label)).toEqual(["Friends", "Clubs"]);
+    expect(FEED_TABS.map((t) => t.label)).toEqual(["Friends", "Crews"]);
   });
 
   it("Friends: friends' posts for friends, and your own for friends", () => {

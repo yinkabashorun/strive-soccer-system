@@ -772,7 +772,7 @@ describe("clubs", () => {
   it("a captain's tools sit behind one row, and a member is shown none of them", () => {
     const page = at("app/club/[id]/index.tsx");
     expect(page.match(/label="Manage"/g)?.length).toBe(1);
-    // (Nov 29 2026: Invite to the club is a button high on the page, as in
+    // (Nov 29 2026: Invite to the crew is a button high on the page, as in
     // the walkthrough film, so Manage is the only row left at the bottom)
     expect(page).toMatch(/\{c\.captain \? \(\s*<Card style=\{styles\.rows\}>\s*<SettingRow label="Manage"/);
     // nothing planned: the captain is offered to plan, everyone else nothing
@@ -797,7 +797,7 @@ describe("clubs", () => {
     expect(nav).toContain("export function pushRoute(");
     expect(at("app/_layout.tsx")).toContain("pushRoute(where.current,");
     // the notification's words say what the notification is for
-    expect(at("app/settings.tsx")).toContain("or your club plans a session or a game. Nothing else.");
+    expect(at("app/settings.tsx")).toContain("or your crew plans a session or a game. Nothing else.");
   });
 
   it("the example clubs are made up, and every picture is a drill still", () => {

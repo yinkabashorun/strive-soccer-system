@@ -51,16 +51,16 @@ export default function JoinClub() {
     return (
       <FormScreen safeTop contentStyle={{ paddingTop: 8, paddingHorizontal: 20, paddingBottom: insets.bottom + 40 }}>
         {back}
-        <Eyebrow style={{ marginTop: 14 }}>{done.id ? "Your club" : "Asked"}</Eyebrow>
+        <Eyebrow style={{ marginTop: 14 }}>{done.id ? "Your crew" : "Asked"}</Eyebrow>
         <Head size={32} style={{ marginTop: 10 }}>
           {done.line}
         </Head>
         {done.id ? null : (
           <Body dim style={{ marginTop: 12 }}>
-            The club shows up on your Clubs tab the moment you are let in.
+            The crew shows up on your Crews tab the moment you are let in.
           </Body>
         )}
-        <Button style={{ marginTop: 24 }} label={done.id ? "Open the club" : "Done"} onPress={() => (done.id ? router.replace(`/club/${done.id}` as Href) : router.back())} />
+        <Button style={{ marginTop: 24 }} label={done.id ? "Open the crew" : "Done"} onPress={() => (done.id ? router.replace(`/club/${done.id}` as Href) : router.back())} />
       </FormScreen>
     );
   }
@@ -69,7 +69,7 @@ export default function JoinClub() {
     <FormScreen safeTop contentStyle={{ paddingTop: 8, paddingHorizontal: 20, paddingBottom: insets.bottom + 40 }}>
       {back}
       <Head size={40} style={{ marginTop: 8 }}>
-        Join a club
+        Join a crew
       </Head>
       <Body dim style={{ marginTop: 10 }}>
         Type the code your captain or coach sent you, or paste the whole link.
@@ -78,14 +78,14 @@ export default function JoinClub() {
         style={styles.input}
         value={code}
         onChangeText={setCode}
-        placeholder="Club code"
+        placeholder="Crew code"
         placeholderTextColor={color.faint}
         autoCapitalize="characters"
         autoCorrect={false}
         spellCheck={false}
         returnKeyType="go"
         onSubmitEditing={() => void ask()}
-        accessibilityLabel="Club code"
+        accessibilityLabel="Crew code"
       />
       {error ? (
         <Body size={13.5} style={{ color: color.danger, marginTop: 14 }}>

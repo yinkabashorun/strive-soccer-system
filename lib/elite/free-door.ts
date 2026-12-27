@@ -61,7 +61,7 @@ export function doorCodeFrom(raw: unknown): DoorCode | null {
   if (ref) return { code: ref, kind: "friend" };
   // a whole invite pasted with no link in it: the code after "code:"
   const said = cleanReferralCode(/\bcode:\s*([A-Za-z0-9]+)/i.exec(text)?.[1]);
-  if (said) return { code: said, kind: /\bclub code:/i.test(text) ? "club" : null };
+  if (said) return { code: said, kind: /\b(club|crew) code:/i.test(text) ? "club" : null };
   const bare = cleanReferralCode(text);
   return bare ? { code: bare, kind: null } : null;
 }

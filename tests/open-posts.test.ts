@@ -67,7 +67,7 @@ describe("which posts a stranger sees", () => {
     // open by default: a post with no audience (older posts) is Everyone too
     expect(mayViewProfilePhoto(post("t", null), open, today)).toBe(true);
     // every post is public (Dec 10 2026: "Make all posts public"), the old
-    // Friends only and Clubs only posts included
+    // Friends only and Crews only posts included
     for (const a of ["friends", "clubs"] as const) expect(mayViewProfilePhoto(post("t", a), open, today), String(a)).toBe(true);
     // private (or not findable): not in openOwnerIds, nothing
     expect(mayViewProfilePhoto(post("t", "all"), stranger(), today)).toBe(false);
@@ -110,7 +110,7 @@ describe("the private switch fails closed", () => {
 
 describe("the post screen and Settings", () => {
   it("Everyone is the first choice; with no club, the club choices are left out", () => {
-    expect(AUDIENCES.map((a) => [a.id, a.label])).toEqual([["all", "Everyone"], ["friends", "Friends only"], ["clubs", "Clubs only"]]);
+    expect(AUDIENCES.map((a) => [a.id, a.label])).toEqual([["all", "Everyone"], ["friends", "Friends only"], ["clubs", "Crews only"]]);
     expect(PICK_DEFAULT_AUDIENCE).toBe("all");
     expect(audienceChoices(false).map((a) => a.id)).toEqual(["all", "friends"]);
     expect(audienceChoices(true).map((a) => a.id)).toEqual(["all", "friends", "clubs"]);

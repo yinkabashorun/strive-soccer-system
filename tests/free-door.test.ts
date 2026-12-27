@@ -54,7 +54,7 @@ describe("what a typed or pasted code is", () => {
     expect(FRIEND_SHARE_FIRST_LINES.map((l) => `${l}\nMy code: ABCD2345\nhttps://thestriveapp.com/join?ref=ABCD2345`)).toContain(friend);
     expect(doorCodeFrom(friend)).toEqual({ code: "ABCD2345", kind: "friend" });
     const club = clubShareText({ name: "Sunday Pickup", code: "WXYZ6789", appUrl: APP });
-    expect(club).toContain("Club code: WXYZ6789");
+    expect(club).toContain("Crew code: WXYZ6789");
     expect(doorCodeFrom(club)).toEqual({ code: "WXYZ6789", kind: "club" });
     // every first line the rotation can send, with the link and without it
     // (cut off by whatever carried it), still reads as the code
@@ -72,6 +72,7 @@ describe("what a typed or pasted code is", () => {
     expect([...seen].sort()).toEqual([...FRIEND_SHARE_FIRST_LINES].sort());
     // the words alone, with the link cut off by whatever carried them
     expect(doorCodeFrom("Join Sunday Pickup on Strive Elite.\nClub code: WXYZ6789")).toEqual({ code: "WXYZ6789", kind: "club" });
+    expect(doorCodeFrom("Join Sunday Pickup on Strive Soccer.\nCrew code: WXYZ6789")).toEqual({ code: "WXYZ6789", kind: "club" });
     expect(doorCodeFrom("Train with me on Strive Elite.\nMy code: abcd2345")).toEqual({ code: "ABCD2345", kind: null });
   });
 
@@ -270,6 +271,6 @@ describe("the invites carry the code to type", () => {
 
   it("a club's invite already does", () => {
     const text = clubShareText({ name: "Renegados FC", code: "WXYZ6789", appUrl: APP, day: "2026-11-28" });
-    expect(clubShareFirstLines("Renegados FC").map((l) => `${l}\nClub code: WXYZ6789\nhttps://thestriveapp.com/join?club=WXYZ6789`)).toContain(text);
+    expect(clubShareFirstLines("Renegados FC").map((l) => `${l}\nCrew code: WXYZ6789\nhttps://thestriveapp.com/join?club=WXYZ6789`)).toContain(text);
   });
 });

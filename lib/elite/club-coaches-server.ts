@@ -240,7 +240,7 @@ export async function addClubCoach(adder: Viewer, clubId: string, handle: unknow
   const parsed = parseCoachHandle(handle);
   if (!parsed) return { ok: false, error: "Type the coach's email or @username." };
   const club = await clubById(admin, clubId);
-  if (!club) return { ok: false, error: "That club is not there any more." };
+  if (!club) return { ok: false, error: "That crew is not there any more." };
   const existing = await coachesOfClub(admin, clubId);
   if (!existing.available) return { ok: false, error: COACHES_OFF };
   let target: { id: string; role: string; full_name: string } | null = null;

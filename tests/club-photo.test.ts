@@ -540,7 +540,7 @@ describe("a member reports it, a coach removes it", () => {
 
   it("the text to the coaches names the club and never the reporter", () => {
     const text = clubPhotoReportText("Renegados FC", "https://thestriveapp.com/coach/free");
-    expect(text).toBe("A club photo in the free app was reported (Renegados FC). Look at it here: https://thestriveapp.com/coach/free");
+    expect(text).toBe("A crew photo in the free app was reported (Renegados FC). Look at it here: https://thestriveapp.com/coach/free");
     const actions = code("lib/elite/club-photo-actions.ts");
     expect(actions).toContain("if (res.first) await textCoaches(clubPhotoReportText(club.name,");
     expect(actions).not.toMatch(/textCoaches\([^)]*profileId/);
@@ -609,7 +609,7 @@ describe("a member reports it, a coach removes it", () => {
   });
 });
 
-// ---- A club that ends ---------------------------------------------------------------------
+// ---- A crew that ends ---------------------------------------------------------------------
 
 describe("when a club ends, its photo goes with it", () => {
   it("the file and the pointer are removed, and its reports are closed", async () => {
@@ -747,11 +747,11 @@ describe("the two native screens", () => {
     expect(code("lib/elite/club-app-server.ts")).toContain("photo: null,");
   });
 
-  it("the captain opens Edit club from the club's page and from Manage", () => {
+  it("the captain opens Edit crew from the club's page and from Manage", () => {
     expect(page).toMatch(/c\.captain && !c\.ended \? \([\s\S]{0,120}label=\{CLUB_EDIT_WORDS\.button\}/);
     expect(page).toContain("router.push(`/club/${c.id}/edit` as Href)");
     expect(manage).toContain("router.push(`/club/${c.id}/edit` as Href)");
-    // the pictures are changed in Edit club only
+    // the pictures are changed in Edit crew only
     expect(manage).not.toMatch(/pickClubPhoto|saveClubPhoto|removeClubPhoto/);
   });
 
@@ -762,7 +762,7 @@ describe("the two native screens", () => {
     expect(phone).toContain('body: { do: "report_photo" }');
   });
 
-  it("Edit club: the logo, the backdrop (only where one can be kept) and the name, for the captain only", () => {
+  it("Edit crew: the logo, the backdrop (only where one can be kept) and the name, for the captain only", () => {
     const edit = read("mobile/app/club/[id]/edit.tsx");
     expect(edit).toContain("const notCaptain = Boolean(c && (!c.captain || c.ended));");
     expect(edit).toContain("{clubPhotoOffered(c) ? (");
@@ -829,16 +829,16 @@ describe("the website", () => {
 describe("the words", () => {
   const lines: string[] = [...Object.values(CLUB_PHOTO_WORDS), ...Object.values(CLUB_BACKDROP_WORDS), ...Object.values(CLUB_EDIT_WORDS)];
   it("are the owner's: short, plain, and they name the club photo", () => {
-    expect(CLUB_PHOTO_WORDS.row).toBe("Club logo");
-    expect(CLUB_PHOTO_WORDS.title).toBe("Your club's logo");
+    expect(CLUB_PHOTO_WORDS.row).toBe("Crew logo");
+    expect(CLUB_PHOTO_WORDS.title).toBe("Your crew's logo");
     expect(CLUB_PHOTO_WORDS.take).toBe("Take a photo");
     expect(CLUB_PHOTO_WORDS.choose).toBe("Choose from photos");
-    expect(CLUB_PHOTO_WORDS.remove).toBe("Remove the club logo");
-    expect(CLUB_PHOTO_WORDS.report).toBe("Report the club's pictures");
-    expect(CLUB_PHOTO_WORDS.line).toBe("Only the players in your club see the club logo. A coach can take it down.");
+    expect(CLUB_PHOTO_WORDS.remove).toBe("Remove the crew logo");
+    expect(CLUB_PHOTO_WORDS.report).toBe("Report the crew's pictures");
+    expect(CLUB_PHOTO_WORDS.line).toBe("Only the players in your crew see the crew logo. A coach can take it down.");
     expect(CLUB_BACKDROP_WORDS.row).toBe("Backdrop");
     expect(CLUB_BACKDROP_WORDS.add).toBe("Add a backdrop");
-    expect(CLUB_EDIT_WORDS.button).toBe("Edit club");
+    expect(CLUB_EDIT_WORDS.button).toBe("Edit crew");
     for (const l of lines) expect(l.length, l).toBeLessThanOrEqual(130);
   });
   it("never use a dash, an exclamation mark, an emoji, they / them / their, or a word for a machine", () => {

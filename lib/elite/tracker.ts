@@ -531,7 +531,7 @@ export function cleanClubName(raw: unknown): string | null {
   return name;
 }
 
-export const CLUB_NAME_MESSAGE = "Give the club a name of up to 40 letters, with no links and nothing offensive.";
+export const CLUB_NAME_MESSAGE = "Give the crew a name of up to 40 letters, with no links and nothing offensive.";
 
 // A club's code has the same shape as a player's link code.
 export const cleanClubCode = (raw: unknown): string | null => cleanReferralCode(raw);
@@ -553,14 +553,14 @@ export function clubAskQuestion(name: string): string {
 // Since 073 a club's link sends a request; the captain (or the coaches, for
 // a club a coach made) lets the player in.
 export function clubAskLine(byCoach: boolean): string {
-  return `${byCoach ? "The coaches let you in" : "The club's captain lets you in"}. Then you see the club's training in your Clubs feed, and the club shows on your profile.`;
+  return `${byCoach ? "The coaches let you in" : "The crew's captain lets you in"}. Then you see the crew's training in your Crews feed, and the crew shows on your profile.`;
 }
 export function clubRequestSentLine(name: string, byCoach: boolean): string {
   return `Request sent. You're in ${name} once ${byCoach ? "the coaches let" : "the captain lets"} you in.`;
 }
 
 export const CLUB_REQUESTS_PENDING_MAX = 10;
-export const CLUB_REQUESTS_FULL_MESSAGE = "You have a lot of club requests waiting already. Give the captains a little time.";
+export const CLUB_REQUESTS_FULL_MESSAGE = "You have a lot of crew requests waiting already. Give the captains a little time.";
 
 // May this player join this club? Never past either cap, never an ended
 // club, never twice.
@@ -587,13 +587,13 @@ export function mayStartClub(myClubCount: number): boolean {
 }
 
 // What a player at the cap is told, on Start a club and on a join link.
-export const CLUB_CAP_MESSAGE = `You're in ${CLUBS_PER_PLAYER} clubs. Leave one to join another.`;
+export const CLUB_CAP_MESSAGE = `You're in ${CLUBS_PER_PLAYER} crews. Leave one to join another.`;
 
 export const CLUB_REFUSED: Record<Exclude<ClubJoin, "ok" | "already">, string> = {
   too_many: CLUB_CAP_MESSAGE,
-  full: `That club is full. A club holds ${CLUB_CAP} players.`,
-  archived: "That club has ended.",
-  removed: "The captain took you off this club, so its link no longer works for you.",
+  full: `That crew is full. A crew holds ${CLUB_CAP} players.`,
+  archived: "That crew has ended.",
+  removed: "The captain took you off this crew, so its link no longer works for you.",
   on_a_team: "You're on a team already. Leave it to join another.",
 };
 
@@ -638,21 +638,21 @@ export function mayBeCaptain(
   return typeof toId === "string" && toId.length > 0 && !club.archived_at && memberIds.includes(toId);
 }
 
-export const CAPTAIN_ONLY_MEMBER = "Pick a player who is in the club.";
+export const CAPTAIN_ONLY_MEMBER = "Pick a player who is in the crew.";
 export const CAPTAIN_SAME = "That player is already the captain.";
 export const HAND_OVER_ROW = "Make someone else captain";
-export const HAND_OVER_DETAIL = "The new captain lets players in and runs the club. You stay in it.";
+export const HAND_OVER_DETAIL = "The new captain lets players in and runs the crew. You stay in it.";
 export const HAND_OVER_SHEET_TITLE = "Make someone else captain";
-export const HAND_OVER_SHEET_BODY = "The new captain lets players in, plans sessions and can take players off. You stay in the club as a player.";
+export const HAND_OVER_SHEET_BODY = "The new captain lets players in, plans sessions and can take players off. You stay in the crew as a player.";
 export function handOverAsk(name: string, club: string): string {
   return `Make ${name} the captain of ${club}?`;
 }
-export const HAND_OVER_ASK_BODY = "You stop being the captain. Only the new captain can hand the club back.";
+export const HAND_OVER_ASK_BODY = "You stop being the captain. Only the new captain can hand the crew back.";
 export const HAND_OVER_CONFIRM = "Make captain";
 
 // The one text the coaches get for a reported club name.
 export function clubReportText(club: string, url: string): string {
-  return `A club name in the free app was reported: "${club}". Look at it here: ${url}`;
+  return `A crew name in the free app was reported: "${club}". Look at it here: ${url}`;
 }
 
 // A player's profile, as their friends and coaches see it: their photo
@@ -929,7 +929,7 @@ export function clubPlaceLine(place: number | null, total: number): { big: strin
   return { big: `#${place}`, small: `of ${total} ${total === 1 ? "club" : "clubs"}` };
 }
 
-export const RANKING_TITLE = "This week's club ranking";
+export const RANKING_TITLE = "This week's crew ranking";
 
 // ---- The star -------------------------------------------------------------
 
@@ -1268,7 +1268,7 @@ export function postedPhotoToday(rows: PostRow[], viewerId: string, today: strin
 export const AUDIENCES = [
   { id: "all", label: "Everyone" },
   { id: "friends", label: "Friends only" },
-  { id: "clubs", label: "Clubs only" },
+  { id: "clubs", label: "Crews only" },
 ] as const;
 export type Audience = (typeof AUDIENCES)[number]["id"];
 // what a post that names no audience is: Everyone
@@ -1408,7 +1408,7 @@ export type FeedCard = OpenCard | LockedCard;
 export type FeedKind = "friends" | "clubs";
 export const FEED_TABS: { id: FeedKind; label: string }[] = [
   { id: "friends", label: "Friends" },
-  { id: "clubs", label: "Clubs" },
+  { id: "clubs", label: "Crews" },
 ];
 
 export function inFeed(r: PostRow, viewer: PhotoViewer, feed: FeedKind): boolean {
@@ -1573,7 +1573,7 @@ export const POST_RULES_LINE = "Photos of your training only. Your friends see t
 // Who sees it (Nov 30 2026): a post is for friends and clubs unless the
 // player picks otherwise. The website posts for both; the phone, for a
 // player in a club, has the row to pick.
-export const POST_RULES_ALL = "Photos of your training only. Your friends and your clubs see them. Coaches can remove a post.";
+export const POST_RULES_ALL = "Photos of your training only. Your friends and your crews see them. Coaches can remove a post.";
 export const POST_RULES_PICK = "Photos of your training only. Your post shows on your profile to any player, unless your account is private. Coaches can remove a post.";
 export const NO_PHOTO_LINK = "Log it without a photo";
 export const POST_REFUSED_PHOTO = "We could not read that photo. Take another one.";
@@ -1870,7 +1870,7 @@ export const FREE_AGREEMENT_POINTS: string[] = [
   // LEGAL_VERSION is not bumped for it, as on Nov 20: it is free-app
   // conduct, and every captain and player also accepts it on its own
   // one-time sheet before planning or saying they're in.
-  "Club sessions and games in the app are organized by players, not by Strive. Strive provides the app only and does not run, supervise or insure them. You take part at your own risk, and a parent or guardian should know where a player under 18 is playing.",
+  "Crew sessions and games in the app are organized by players, not by Strive. Strive provides the app only and does not run, supervise or insure them. You take part at your own risk, and a parent or guardian should know where a player under 18 is playing.",
   "Some of that information is handled by the service providers named in the Privacy Policy.",
   "A coach may text or call the number you give us. Message and data rates may apply. Reply STOP to any text to end them.",
 ];

@@ -513,7 +513,7 @@ export async function reportPost(logId: string, reasonInput: string): Promise<{ 
 
 // id: the new club, so a caller can go on to set its county.
 type ClubOk = { ok: true; code: string; id: string };
-const NOT_A_CLUB = "That club is not there any more.";
+const NOT_A_CLUB = "That crew is not there any more.";
 
 // "Ask to join" on "Ask to join <club>?", from a club's link opened while
 // signed in: a request the captain (or the coaches) answers (073).
@@ -555,7 +555,7 @@ export async function answerClubRequest(clubId: string, requesterId: string, acc
     requesterId,
     accept: accept === true,
   });
-  if (res === "not_yours") return fail("Only the club's captain can do that.");
+  if (res === "not_yours") return fail("Only the crew's captain can do that.");
   if (res === "none") return fail("That request is gone.");
   if (res === "error") return fail(OFFLINE);
   if (res !== "ok" && res !== "already") return fail(CLUB_REFUSED[res]);
@@ -631,7 +631,7 @@ async function captainOf(clubId: string): Promise<{ o: Extract<Owner, { kind: "o
   if (o.kind === "demo") return "demo";
   const club = typeof clubId === "string" && clubId ? await clubById(o.admin, clubId) : null;
   if (!club) return fail(NOT_A_CLUB);
-  if (!isCaptain(club, o.profileId)) return fail("Only the club's captain can do that.");
+  if (!isCaptain(club, o.profileId)) return fail("Only the crew's captain can do that.");
   return { o, club };
 }
 
@@ -656,7 +656,7 @@ export async function removeClubMember(clubId: string, memberId: string): Promis
   if (c === "demo") return { ok: true };
   if ("ok" in c) return c;
   if (typeof memberId !== "string" || !mayRemoveMember(c.club, c.o.profileId, memberId)) {
-    return fail("Only the club's captain can do that.");
+    return fail("Only the crew's captain can do that.");
   }
   const { error } = await c.o.admin
     .from("elite_tracker_club_members")

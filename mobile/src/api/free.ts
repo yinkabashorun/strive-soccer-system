@@ -253,3 +253,12 @@ export const getWeekCard = () => api<AppWeekCard>(APP_API.freeWeekCard, { timeou
 export function rereadMe(): Promise<unknown> {
   return queryClient.invalidateQueries({ queryKey: keys.me });
 }
+
+// NUDGE A FRIEND (Dec 27 2026, lib/elite/nudge.ts): the friends with no
+// training today, and one nudge to one of them.
+export const nudgeKey = ["free", "nudges"] as const;
+export function useNudges() {
+  const free = useIsFree("ready");
+  return useQuery({ queryKey: nudgeKey, queryFn: () => api<import("@shared/app-contract").AppNudges>(APP_API.freeNudge), enabled: free, staleTime: 30_000 });
+}
+export const sendNudge = (to: string) => api<Ok>(APP_API.freeNudge, { method: "POST", body: { to } });

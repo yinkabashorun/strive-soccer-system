@@ -703,6 +703,7 @@ describe("free accounts are invisible to everything a member query reads", () =>
     "lib/elite/waitlist-server.ts",
     // the daily pull (078): who posted today, for a friend's notification
     "lib/elite/free-notices-server.ts",
+    "lib/elite/nudge-server.ts",
     // the one profile photo of every account (081): it lives in the
     // tracker-posts bucket, and before 081 a free account's pointer is
     // still read from elite_trackers

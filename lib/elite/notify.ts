@@ -74,7 +74,7 @@ export function pushOf(notice: Notice, at: Date = new Date()): PushPayload {
 
 // The topics a person turned off. Anything that cannot be read (088 not
 // applied, a failed request) is "nothing turned off".
-async function topicsOff(db: SupabaseClient, profileId: string | null): Promise<string[]> {
+export async function topicsOff(db: SupabaseClient, profileId: string | null): Promise<string[]> {
   if (!profileId) return [];
   try {
     const { data, error } = await db.from("elite_profiles").select("notify_off").eq("id", profileId).maybeSingle();

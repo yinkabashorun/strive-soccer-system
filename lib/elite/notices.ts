@@ -23,6 +23,7 @@ import { isQuietTime } from "./free-notices";
 import { fmtDuration } from "./time-trained";
 import { champsBeatLine } from "./club-matchup-words";
 import { pickLine } from "./voice";
+import { nudgeBodies } from "./nudge";
 import { areaWords } from "./free-intake";
 import { ATTRIBUTES } from "./quiz";
 
@@ -45,6 +46,7 @@ export const NOTICE_KINDS = [
   "reminders_paused",
   "friend_post",
   "friend_passed",
+  "nudge",
   "props",
   "comment",
   "squad_pass",
@@ -76,6 +78,7 @@ export const KIND_TOPIC: Record<NoticeKind, NoticeTopic> = {
   coach_attending: "coach",
   friend_post: "friends",
   friend_passed: "friends",
+  nudge: "friends",
   props: "friends",
   comment: "friends",
   squad_pass: "friends",
@@ -111,6 +114,9 @@ const CHANNELS: Record<NoticeKind, { push: boolean; bell: boolean }> = {
   reminders_paused: { push: true, bell: false },
   friend_post: { push: true, bell: false },
   friend_passed: { push: true, bell: false },
+  // a friend nudged you (Coach Yinka, Dec 27 2026): one per friend a day,
+  // three a day at most (nudge.ts, nudge-server.ts)
+  nudge: { push: true, bell: false },
   props: { push: true, bell: false },
   // Coach Yinka Dec 11 2026 ("add every single thing"): a comment on your
   // post, one push per post per New York day (free-notices-server.ts).
@@ -468,6 +474,18 @@ export function friendPassedNotice(input: { first: string; minutes: number; nyDa
     path: "/log",
     key: `friend_passed:${input.nyDate}`,
     collapse: "friend_passed",
+  });
+}
+
+// A friend nudged you (nudge.ts). Opens Friends, where Start training is
+// at the top. Never says what the reader did not do.
+export function nudgeNotice(input: { first: string; fromId: string; nyDate: string; to?: string }): Notice {
+  return make("nudge", {
+    title: `${input.first} nudged you`,
+    body: pickLine(nudgeBodies(input.first), `nudge:${input.to ?? ""}:${input.nyDate}`),
+    path: "/log",
+    key: `nudge:${input.fromId}:${input.nyDate}`,
+    collapse: "nudge",
   });
 }
 

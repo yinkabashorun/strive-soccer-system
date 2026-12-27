@@ -8,6 +8,7 @@ import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { blockPlayer, refreshFree, removeFriend, reportProfile, requestFriendById, useProfile } from "@/api/free";
 import { refreshClubs } from "@/api/clubs";
 import { Star } from "@/Avatar";
+import { NudgeButton } from "@/Nudge";
 import { feel, sfx, tick } from "@/feel";
 import { AskedOnLiveMark, ClubRow, LevelBar, LevelRing, PostGrid, TwoNumbers } from "@/ProfileParts";
 import { useBelowClock } from "@/Screen";
@@ -241,6 +242,8 @@ export default function Player() {
                 </Label>
               </Press>
             ) : null}
+            {/* Nudge (Dec 27 2026) */}
+            {p.friend && !p.you ? <NudgeButton id={p.id} first={p.first} /> : null}
             <LevelBar aura={p.aura} />
             <TwoNumbers weekMinutes={p.weekMinutes} allMinutes={p.allMinutes} mine={p.you} count />
           </Card>

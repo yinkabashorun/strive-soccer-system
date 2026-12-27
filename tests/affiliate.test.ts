@@ -144,7 +144,10 @@ describe("the checkout carries exactly one discount, every month", () => {
     };
     walk("lib");
     walk("app");
-    expect(hits.filter((h) => h !== OLD_COACHING_CHECKOUT)).toEqual([]);
+    // the Club Pass (club-pass-server.ts) is a club's own plan, never Strive
+    // Pro: its season and founding codes are Stripe codes Coach Yinka hands out
+    expect(hits.filter((h) => h !== OLD_COACHING_CHECKOUT && h !== "lib/elite/club-pass-server.ts")).toEqual([]);
+    expect(read("lib/elite/club-pass-server.ts")).not.toMatch(/PRO_PLAN|proCheckoutParams/);
     expect(read(OLD_COACHING_CHECKOUT)).not.toMatch(/PRO_PLAN|proCheckoutParams/);
   });
   it("every Strive Pro checkout reads the account's code: the one path, openProCheckout", () => {

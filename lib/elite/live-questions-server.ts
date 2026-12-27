@@ -7,7 +7,7 @@
 // and asking says questions aren't ready yet.
 import { unstable_noStore as noStore } from "next/cache";
 import { createServiceClient } from "./supabase/server";
-import { featureOn } from "./tiers";
+import { liveCallOn } from "./tiers";
 import { isOffensive, OFFENSIVE_MESSAGE } from "./text-filter";
 import { commentBlockedAmong, type Admin } from "./tracker-server";
 import { initialsOf, shortName } from "./tracker";
@@ -46,9 +46,9 @@ export type Asker = { playerId: string; profileId: string };
 
 // The members who may ask: an offer with the call, a membership that is on.
 export function mayUseQuestions(
-  player: { tier?: string | null; subscription_status?: string | null; lifetime_access?: boolean | null } | null | undefined
+  player: { tier?: string | null; subscription_status?: string | null; lifetime_access?: boolean | null; club_covered_org?: string | null } | null | undefined
 ): boolean {
-  if (!player || !featureOn(player.tier, "liveCall")) return false;
+  if (!player || !liveCallOn(player)) return false;
   return player.subscription_status === "active" || player.subscription_status === "trialing" || player.lifetime_access === true;
 }
 

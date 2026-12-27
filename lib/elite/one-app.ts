@@ -18,6 +18,7 @@
 // a free player and a Pro member, never one fewer.
 import { isPro } from "./tiers";
 import { FREE_MIN_AGE } from "./tracker";
+import { orgTabLabel, type OrgRole } from "./club-offer";
 
 export type OneAppTabKey = "train" | "friends" | "week" | "clubs" | "you";
 export type OneAppTab = { key: OneAppTabKey; label: string };
@@ -33,11 +34,14 @@ export const TRAIN_TAB: OneAppTab = { key: "train", label: "Train" };
 
 // The same bar for everyone. `pro` (Strive Pro is on) decides what is
 // inside Train, never whether it is there.
-export function oneAppTabs(_pro?: boolean): OneAppTab[] {
+// `org` (club-offer.ts, Dec 27 2026): the fourth tab is Crews for
+// everyone, Team for a team's player, Organization for a director or a
+// coach. Never "Clubs".
+export function oneAppTabs(_pro?: boolean, org?: OrgRole): OneAppTab[] {
   // FRIENDS FIRST, TRAIN SECOND (Coach Yinka, Dec 1 2026: "put friends
   // first tab, then training second")
   const [friends, ...rest] = FREE_APP_TABS;
-  return [friends, TRAIN_TAB, ...rest];
+  return [friends, TRAIN_TAB, ...rest].map((t) => (t.key === "clubs" ? { ...t, label: orgTabLabel(org ?? null) } : t));
 }
 
 // Is a free player's Train covered by Strive Pro?

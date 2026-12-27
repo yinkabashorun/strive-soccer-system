@@ -112,6 +112,11 @@ export type AppBootstrap = {
   // made the account. Three tabs, Train, Week and You, and nothing social.
   // Optional so an older server's answer reads as "not a kid".
   kid?: boolean;
+  // IN AN ORGANIZATION (club-offer.ts orgRoleOf, Dec 27 2026): "staff"
+  // directs a club or coaches one of its teams (the fourth tab is
+  // Organization), "player" is on a team (Team). Absent or null: the
+  // organization side is hidden and the tab is Crews.
+  org?: "staff" | "player" | null;
 };
 
 // What sending, checking and changing the code answer (email-confirm.ts).

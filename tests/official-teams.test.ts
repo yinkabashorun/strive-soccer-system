@@ -219,7 +219,7 @@ describe("the money: a member perk, never a code", () => {
     expect(v.perk).toBeUndefined();
   });
   it("only the director and staff read what a club earns", () => {
-    expect(ORG_EARNS_LINE).toContain("$7.25");
+    expect(ORG_EARNS_LINE).toContain("$5 every month");
     for (const f of ["mobile/src/OfficialClubs.tsx", "mobile/app/club/[id]/index.tsx", "mobile/src/TrainCover.tsx", "mobile/src/CodeBox.tsx", "app/parents/page.tsx"]) {
       expect(read(f), f).not.toMatch(/ORG_EARNS_LINE|earnsLine|\$7\.25/);
     }

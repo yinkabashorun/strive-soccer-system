@@ -3,6 +3,8 @@ import type Stripe from "stripe";
 import { isStripeConfigured, stripe } from "@/lib/stripe";
 import { createServiceClient } from "@/lib/elite/supabase/server";
 import { PRO_PLAN } from "@/lib/elite/pro";
+import { CLUB_PASS_PLAN } from "@/lib/elite/club-offer";
+import { activateClubPass, syncClubPass } from "@/lib/elite/club-pass-server";
 import { activateProCheckout, syncProAccess } from "@/lib/elite/pro-server";
 import { paidInvoiceOf } from "@/lib/elite/affiliate";
 import { recordAffiliatePayment } from "@/lib/elite/affiliate-server";
@@ -47,6 +49,11 @@ export async function POST(req: Request) {
           await activateProCheckout(s);
           break;
         }
+        // THE CLUB PASS (118, club-offer.ts): a club's plan, never a member's
+        if (s.metadata?.plan === CLUB_PASS_PLAN) {
+          if ((await activateClubPass(s)) === "failed") throw new Error("club pass not recorded");
+          break;
+        }
         const email = s.customer_details?.email ?? s.customer_email ?? null;
         if (supabase && email) {
           await syncByEmail(supabase, email, {
@@ -62,6 +69,10 @@ export async function POST(req: Request) {
       case "customer.subscription.created":
       case "customer.subscription.deleted": {
         const sub = event.data.object as Stripe.Subscription;
+        if ((sub.metadata as Record<string, string> | null)?.plan === CLUB_PASS_PLAN) {
+          if ((await syncClubPass(sub, event.type === "customer.subscription.deleted")) === "failed") throw new Error("club pass not recorded");
+          break;
+        }
         const status =
           event.type === "customer.subscription.deleted"
             ? "canceled"

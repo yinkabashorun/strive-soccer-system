@@ -33,6 +33,7 @@ import { CLUB_REFUSED, CLUBS_PER_PLAYER, cleanClubName, cleanReferralCode, clubA
 import { isOffensive, OFFENSIVE_MESSAGE } from "./text-filter";
 import { countsOnBoards, type Proof } from "./training-clock";
 import { fmtDuration } from "./time-trained";
+import { CLUB_COMMISSION_CENTS, dollarsOf, type AppOrgDashboard, type AppOrgTeamRow } from "./club-offer";
 
 // ---- The numbers ----------------------------------------------------------
 
@@ -339,7 +340,7 @@ export const OFFICIAL_WORDS = {
 
 // For the director and staff only (never a player or a parent): what a
 // verified club earns.
-export const ORG_EARNS_LINE = "After Strive verifies your club, your club earns $7.25 per paid month per team player.";
+export const ORG_EARNS_LINE = `Once Strive checks your club, your club earns ${dollarsOf(CLUB_COMMISSION_CENTS)} every month for each family that pays.`;
 
 // The coach link's page and preview (/team?org=CODE).
 export const OFFICIAL_LINK_LINE = "Coaches: make your team with this club code.";
@@ -394,6 +395,8 @@ export type AppCoachTeam = {
   waiting: number; // players asking to join
   messageSet: boolean;
   share: OfficialShare;
+  // this week on the team (club-offer.ts): who trained, the drills
+  facts?: AppOrgTeamRow;
 };
 
 // A club this account directs.
@@ -403,6 +406,9 @@ export type AppDirectedOrg = OfficialOrgFace & {
   teams: { id: string; name: string; ageGroup: string | null; players: number }[];
   competition: OfficialCompetition;
   earnsLine: string; // the director sees what a verified club earns
+  // the director's view (club-offer.ts, Dec 27 2026): optional, so a
+  // build before it reads the old shape
+  dashboard?: AppOrgDashboard;
 };
 
 export type AppOfficial = {

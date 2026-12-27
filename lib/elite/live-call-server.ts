@@ -7,7 +7,7 @@
 // 9:30 PM and 7:00 AM New York. Under the "Your week" switch. Never the Zoom
 // link: the card in the app has it.
 import { createServiceClient } from "./supabase/server";
-import { featureOn } from "./tiers";
+import { liveCallOn } from "./tiers";
 import { withoutPlayersOnBreak } from "./health";
 import { liveCallNotice } from "./notices";
 import { notifyPlayer } from "./notify";
@@ -30,13 +30,14 @@ export async function remindLiveCalls(at: Date = new Date()): Promise<{ sent: nu
   const due = (calls as Pick<LiveCallRow, "id" | "scheduled_at" | "guest_name">[]).filter((c) => liveReminderDue(c.scheduled_at, at.getTime()));
   if (due.length === 0) return { sent: 0 };
 
-  const { data: players } = await db
-    .from("elite_players")
-    .select("id, tier")
-    .in("subscription_status", ["active", "trialing"]);
+  // club_covered_org (118): a member a club's Club Pass switched on is not
+  // told about the Sunday call. Before 118 the column is not there.
+  let read = await db.from("elite_players").select("id, tier, club_covered_org").in("subscription_status", ["active", "trialing"]);
+  if (read.error) read = (await db.from("elite_players").select("id, tier").in("subscription_status", ["active", "trialing"])) as typeof read;
+  const players = read.data;
   const members = await withoutPlayersOnBreak(
     db,
-    ((players as { id: string; tier?: string | null }[] | null) ?? []).filter((p) => featureOn(p.tier, "liveCall"))
+    ((players as { id: string; tier?: string | null; club_covered_org?: string | null }[] | null) ?? []).filter((p) => liveCallOn(p))
   );
 
   let sent = 0;

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { unstable_noStore as noStore } from "next/cache";
 import { createServiceClient } from "./supabase/server";
-import { featureOn } from "./tiers";
+import { liveCallOn, type LiveCallWho } from "./tiers";
 import {
   LIVE_CALL_MINUTES,
   LIVE_REPLAY_DAYS,
@@ -86,8 +86,8 @@ async function pastCalls(now: number): Promise<LiveCallRow[]> {
 
 // PAST SHOWS for a member (110): published replays only, newest first. Empty
 // for anyone whose offer does not include the call.
-export async function pastShowsFor(tier: string | null | undefined, base: string, now = Date.now()): Promise<PastShow[]> {
-  if (!featureOn(tier, "liveCall")) return [];
+export async function pastShowsFor(tier: LiveCallWho, base: string, now = Date.now()): Promise<PastShow[]> {
+  if (!liveCallOn(tier)) return [];
   return publishedReplays(await pastCalls(now), now).map((c) => pastShow(c, base));
 }
 
@@ -102,8 +102,8 @@ export async function getCurrentLiveCall(now = Date.now()): Promise<LiveCallRow 
 
 // A MEMBER'S CARD. Null for anyone whose offer does not include the call
 // (a free player, a membership without it) and when no call is set.
-export async function liveCallCardFor(tier: string | null | undefined, base: string, now = Date.now()): Promise<LiveCallCard | null> {
-  if (!featureOn(tier, "liveCall")) return null;
+export async function liveCallCardFor(tier: LiveCallWho, base: string, now = Date.now()): Promise<LiveCallCard | null> {
+  if (!liveCallOn(tier)) return null;
   const call = await getCurrentLiveCall(now);
   return call ? liveCallCard(call, now, base) : null;
 }

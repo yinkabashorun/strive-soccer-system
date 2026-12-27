@@ -8,6 +8,8 @@ import { noticeClubChamps } from "@/lib/elite/free-notices-server";
 import { endDuePasses, remindSquadRounds } from "@/lib/elite/squad-pass-server";
 import { remindTrialEnds } from "@/lib/elite/pro-trial-server";
 import { remindLiveCalls } from "@/lib/elite/live-call-server";
+import { syncClubCoverage } from "@/lib/elite/club-pass-server";
+import { notifyMondayAwards } from "@/lib/elite/team-awards-server";
 import { isSundayEveNY, nyHour, nyToday } from "@/lib/elite/time";
 
 export const runtime = "nodejs";
@@ -78,6 +80,12 @@ export async function GET(req: Request) {
   // Earned months of Strive Pro whose time is up are closed (086): the
   // account is a free account again, nothing of its own is lost.
   await endDuePasses().catch(() => ({ ended: 0 }));
+  // THE CLUB PASS (118): every player on a paid club's teams has Strive
+  // Pro, and a player off its teams, or a club that stopped paying, is back
+  // on free (club-pass-server.ts). Nothing happens until 118 is applied.
+  await syncClubCoverage().catch(() => ({ covered: 0, uncovered: 0 }));
+  // THE MONDAY AWARDS (club-offer.ts): each winner hears once a week.
+  await notifyMondayAwards().catch(() => ({ sent: 0 }));
   // A player whose 24 hours are running short of the level's friends hears
   // it once, 3 hours out (097; nothing is sent until that is applied).
   await remindSquadRounds().catch(() => ({ sent: 0 }));

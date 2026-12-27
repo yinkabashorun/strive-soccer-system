@@ -70,3 +70,16 @@ export async function orgOfAffiliateCode(admin: Admin, code: string): Promise<{ 
   const r = data as { id: string; name: string; verified_at: string | null };
   return { id: r.id, name: r.name };
 }
+
+// THE CLUB PASS (118, lib/elite/club-offer.ts): the organization's plan, or
+// null when it has none or 118 is not applied (fail closed: no plan).
+export type OrgPlan = { plan: string | null; plan_status: string | null; plan_renews_at: string | null; stripe_customer_id: string | null; stripe_subscription_id: string | null };
+export async function orgPlanOf(admin: Admin, orgId: string): Promise<OrgPlan | null> {
+  const { data, error } = await admin
+    .from("elite_orgs")
+    .select("plan, plan_status, plan_renews_at, stripe_customer_id, stripe_subscription_id")
+    .eq("id", orgId)
+    .maybeSingle();
+  if (error) return null;
+  return (data as OrgPlan | null) ?? null;
+}

@@ -58,6 +58,7 @@ export const NOTICE_KINDS = [
   "club_plan",
   "club_champs",
   "team_message",
+  "team_award",
 ] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 // A kind is a string in the database, and one this build does not know (a
@@ -90,6 +91,7 @@ export const KIND_TOPIC: Record<NoticeKind, NoticeTopic> = {
   club_plan: "clubs",
   club_champs: "clubs",
   team_message: "clubs",
+  team_award: "clubs",
 };
 
 // Which channels a kind uses. The bell row is the record; the push is the
@@ -140,6 +142,10 @@ const CHANNELS: Record<NoticeKind, { push: boolean; bell: boolean }> = {
   // a team coach's pinned message (103): one push the first time a week's
   // message is posted, never for an edit (elite_team_messages.notified_at)
   team_message: { push: true, bell: false },
+  // THE MONDAY AWARDS (club-offer.ts): one push a winner a week, claimed in
+  // elite_champs_notices with the team, so a team's champions who also win
+  // an award still hear once
+  team_award: { push: true, bell: false },
 };
 
 // The kinds that always arrive quietly (in the list, no sound, no screen
@@ -689,6 +695,16 @@ export function teamMessageNotice(input: { coachFirst: string; teamId: string; m
     path: `/log/club/${input.teamId}`,
     key: `team_message:${input.messageId}`,
     collapse: `team_message:${input.teamId}`,
+  });
+}
+
+export function teamAwardNotice(input: { team: string; teamId: string; award: string; line: string; weekMonday: string; profileId: string }): Notice {
+  return make("team_award", {
+    title: `${input.award} on ${input.team}`,
+    body: `${input.line}. Keep it going this week.`,
+    path: `/log/club/${input.teamId}`,
+    key: `team_award:${input.teamId}:${input.weekMonday}:${input.profileId}`,
+    collapse: `team_award:${input.teamId}`,
   });
 }
 

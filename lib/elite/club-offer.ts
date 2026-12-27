@@ -19,6 +19,7 @@
 // $19 and $5 are MY numbers, not stamped. The tiers and their prices are
 // his (Dec 27 2026, "I love this", names set 3).
 import { fmtDuration } from "./time-trained";
+import { countsOnBoards, type Proof } from "./training-clock";
 
 // ---- The money ----------------------------------------------------------
 
@@ -262,6 +263,32 @@ function face(p: AwardPlayer) {
   return { id: p.id, name: p.name };
 }
 
+// The award facts for each player of a team, from last week's entries
+// (timed training only, never gym or a typed length) and the coach's
+// drills that week. `monday`/`sunday` are last week's.
+export type AwardLog = { profile_id: string; trained_on: string; minutes: number; kind: string; proof?: Proof | null };
+export function awardPlayersFrom(i: {
+  logs: readonly AwardLog[];
+  members: readonly string[];
+  names: ReadonlyMap<string, string>;
+  monday: string;
+  sunday: string;
+  drillCount: number;
+  doneBy: ReadonlyMap<string, number>;
+}): AwardPlayer[] {
+  return i.members.map((id) => {
+    let minutes = 0;
+    const days = new Set<string>();
+    for (const l of i.logs) {
+      if (l.profile_id !== id || l.kind !== "training" || !countsOnBoards(l.proof ?? null)) continue;
+      if (l.trained_on < i.monday || l.trained_on > i.sunday) continue;
+      minutes += Math.max(0, l.minutes);
+      if (l.minutes > 0) days.add(l.trained_on);
+    }
+    return { id, name: i.names.get(id) ?? "", minutes, days: days.size, allDrills: i.drillCount > 0 && (i.doneBy.get(id) ?? 0) >= i.drillCount };
+  });
+}
+
 // The one notification a winner gets (notices.ts teamAwardNotice).
 export function awardWords(team: string, award: Award): string {
   return `${award.title} on ${team}. ${award.line}.`;
@@ -310,3 +337,50 @@ export const CLUB_OFFER_WORDS = {
   paid: "Your Club Pass is on. Every player on your teams has Strive Pro.",
   canceled: "Your Club Pass ended. Your teams, your coaches and every player's training are all still here.",
 } as const;
+
+// ---- What the app is sent: the director's view -----------------------------
+
+export type AppOrgTeamRow = OrgTeamFacts & { line: string; trainedLine: string; drillsLine: string };
+export type AppOrgDashboard = {
+  plan: ClubPlan | null;
+  planLine: string; // "Free · Club Price", "Core · 2 of 3 teams"
+  button: { label: string; action: "upgrade" | "manage" } | null; // the director only
+  week: OrgWeek & { trainedLine: string; drillsLine: string };
+  needs: NeedRow[];
+  teams: AppOrgTeamRow[];
+  awards: { teamId: string; team: string; awards: Award[] }[];
+  money: { line: string; detail: string | null } | null; // the director only
+  upgradeUrl: string | null; // /clubs?org=ID, opened in Safari
+};
+
+export function orgDashboardOf(i: {
+  director: boolean;
+  plan: ClubPlan | null;
+  verified: boolean;
+  renewsAt: string | null;
+  teams: readonly OrgTeamFacts[];
+  awards: { teamId: string; team: string; awards: Award[] }[];
+  families: number;
+  earnedCents: number;
+  upgradeUrl: string;
+}): AppOrgDashboard {
+  const week = orgWeek(i.teams);
+  const limit = teamLimit(i.plan, i.teams.length);
+  return {
+    plan: i.plan,
+    planLine: planHeaderLine(i.plan, i.teams.length, i.verified),
+    button: i.director ? (i.plan ? { label: CLUB_OFFER_WORDS.managePlan, action: "manage" } : { label: CLUB_OFFER_WORDS.giveEveryone, action: "upgrade" }) : null,
+    week: { ...week, trainedLine: `${week.trained} of ${week.players}`, drillsLine: `${week.drillsTeams} of ${week.teams}` },
+    needs: needsYou({ teams: i.teams, limit }).filter((n) => i.director || n.action !== "plan"),
+    teams: i.teams.map((t) => ({ ...t, line: teamRowLine(t), trainedLine: trainedLine(t.trained, t.players), drillsLine: drillsDoneLine(t) })),
+    awards: i.awards.filter((a) => a.awards.length),
+    money: !i.director
+      ? null
+      : i.plan
+        ? { line: `${CLUB_PLAN_FACTS[i.plan].name}, ${dollarsOf(CLUB_PLAN_FACTS[i.plan].cents)} a month`, detail: renewsLine(i.renewsAt) }
+        : i.verified
+          ? { line: earnedLine(i.families, i.earnedCents), detail: CLUB_OFFER_WORDS.clubPriceLine(clubPriceLine()) }
+          : { line: "Free", detail: CLUB_OFFER_WORDS.notVerified },
+    upgradeUrl: i.director ? i.upgradeUrl : null,
+  };
+}

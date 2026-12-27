@@ -32,6 +32,7 @@ import { shortName, tracksGym } from "./tracker";
 import { owedMemberSteps } from "./free-intake";
 import { memberAnswersFor } from "./free-upgrade-server";
 import { earnedDaysLeft, hadEarnedMonth, squadFor } from "./squad-pass-server";
+import { orgRoleFor } from "./club-pass-server";
 import { oneAppTabs, proEnded } from "./one-app";
 import { memberQuizSteps } from "./quiz";
 import { PRO_PRICE_LINE } from "./pro";
@@ -181,6 +182,8 @@ export async function loadBootstrap(
   // KID MODE (116, lib/elite/kid-mode.ts): Train, Week and You, nothing
   // social, and no photo or @username owed
   const kid = inFreeApp && tracker?.kid === true;
+  // the organization side is hidden unless the account is in one
+  const org = inFreeApp && !kid ? await orgRoleFor(viewer.profile.id).catch(() => null) : null;
   return {
     viewer: {
       name: viewer.profile.full_name,
@@ -206,7 +209,7 @@ export async function loadBootstrap(
     tabs: kid
       ? kidTabs()
       : inFreeApp
-      ? oneAppTabs(social)
+      ? oneAppTabs(social, org)
       : memberTabs(player?.tier).map((t) => ({ key: TAB_KEY[t.href] ?? t.href, label: t.label })),
     unread,
     free:
@@ -229,6 +232,7 @@ export async function loadBootstrap(
     profileSetup: kid ? null : await profileSetupFor(viewer),
     emailConfirm: viewer.emailDue ? { email: viewer.profile.email } : null,
     kid,
+    org,
   };
 }
 

@@ -321,10 +321,11 @@ describe("past shows: the library and the watch route", () => {
     expect((await pastShowsFor("pro", "", START + 864e5)).map((s) => s.id)).toEqual([ID1]);
     // the same gate as the card: every paying offer has the call today, and
     // the route itself is members only (a free player never reaches it)
-    expect(read("lib/elite/live-call-data.ts")).toMatch(/pastShowsFor[\s\S]{0,200}if \(!featureOn\(tier, "liveCall"\)\) return \[\];/);
+    expect(read("lib/elite/live-call-data.ts")).toMatch(/pastShowsFor[\s\S]{0,200}if \(!liveCallOn\(tier\)\) return \[\];/);
     const route = read("app/api/app/live/replays/route.ts");
     expect(route).toMatch(/access: "member"/);
-    expect(route).toMatch(/pastShowsFor\(player\.tier, APP_URL\)/);
+    // the player itself: a club's Club Pass member has no Sunday call (tiers.ts liveCallOn)
+    expect(route).toMatch(/pastShowsFor\(player, APP_URL\)/);
   });
 
   it("before 110 the library is empty of recordings (fails closed)", async () => {

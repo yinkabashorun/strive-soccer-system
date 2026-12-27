@@ -63,6 +63,20 @@ export function featureOn(tier: MembershipTier | string | null | undefined, feat
   return PRO_FEATURES.has(feature);
 }
 
+// THE SUNDAY CALL AND THE CLUB PASS (Dec 27 2026, Coach Yinka: "The Sunday
+// live needs to be seperate from the clubs bc they may not want outside
+// influence"): a member the club's Club Pass switched on (118
+// club_covered_org) has Strive Pro without the Sunday call. A tier string
+// alone reads as before.
+export type LiveCallWho = { tier?: string | null; club_covered_org?: string | null } | string | null | undefined;
+export function liveCallOn(who: LiveCallWho): boolean {
+  if (who && typeof who === "object") {
+    if (who.club_covered_org) return false;
+    return featureOn(who.tier, "liveCall");
+  }
+  return featureOn(who, "liveCall");
+}
+
 export function isPro(tier: MembershipTier | string | null | undefined): boolean {
   return tierOf(tier) === "pro";
 }

@@ -35,7 +35,9 @@ import {
 import { CLUB_REQUESTS_PENDING_MAX, POST_BUCKET, clubLink, initialsOf, looksLikeJpeg, newReferralCode, weekOf } from "./tracker";
 import { CLUB_PHOTO_MAX_BYTES } from "./club-photo";
 import { endClubPhoto } from "./club-photo-server";
-import { missingOfficial, orgByCode, orgById, teamInfoOf, ORG_COLUMNS, type OrgRow } from "./official-teams-db";
+import { missingOfficial, orgByCode, orgById, orgPlanOf, teamInfoOf, ORG_COLUMNS, type OrgRow } from "./official-teams-db";
+import { drillsDoneLine, planOn, teamLimit, teamRowLine, trainedLine } from "./club-offer";
+import { orgDashboardFor, teamFactsOf } from "./org-dashboard-server";
 import {
   OFFICIAL_WORDS,
   ORG_EARNS_LINE,
@@ -256,6 +258,7 @@ export async function appOfficialFor(viewer: Viewer, today: string): Promise<App
       admin.from("elite_tracker_club_requests").select("club_id", { count: "exact", head: true }).eq("club_id", t.id),
       admin.from("elite_team_messages").select("id").eq("team_id", t.id).eq("week_monday", teamMessageWeek(today)).is("removed_at", null).maybeSingle(),
     ]);
+    const [f] = await teamFactsOf(admin, [t], today).catch(() => []);
     coaching.push({
       id: t.id,
       name: t.name,
@@ -265,6 +268,7 @@ export async function appOfficialFor(viewer: Viewer, today: string): Promise<App
       waiting: waiting.count ?? 0,
       messageSet: Boolean(msg.data),
       share: teamShare(t),
+      ...(f ? { facts: { ...f, line: teamRowLine(f), trainedLine: trainedLine(f.trained, f.players), drillsLine: drillsDoneLine(f) } } : {}),
     });
   }
 
@@ -281,6 +285,7 @@ export async function appOfficialFor(viewer: Viewer, today: string): Promise<App
       teams: teams.map((t, i) => ({ id: t.id, name: t.name, ageGroup: t.age_group, players: weeks[i].players })),
       competition: { on, line: orgCompetitionLine(teams.length), rows: on ? orgRanking(weeks) : [] },
       earnsLine: ORG_EARNS_LINE,
+      dashboard: await orgDashboardFor(admin, o, teams, true, today),
     });
   }
 
@@ -451,6 +456,9 @@ export async function startTeam(viewer: Viewer, input: { code: string; name: unk
   if (decision === "no_org") return fail(OFFICIAL_WORDS.orgCodeNone);
   if (decision === "org_ended") return fail(OFFICIAL_WORDS.orgEnded);
   if (decision === "too_many") return fail(OFFICIAL_WORDS.teamTooMany);
+  // THE CLUB PASS (118): a paid club makes teams up to its plan (club-offer.ts)
+  const limit = teamLimit(planOn(await orgPlanOf(admin, org!.id)), (await teamsOfOrg(admin, org!.id)).length);
+  if (!limit.ok) return fail(limit.line);
   let made: TeamRow | null = null;
   for (let attempt = 0; attempt < 4 && !made; attempt++) {
     const { data, error } = await admin
@@ -773,6 +781,13 @@ export async function verifyOrg(staff: Viewer, orgId: string): Promise<AppOffici
   if (!admin) return fail(OFFLINE);
   const org = await orgById(admin, orgId);
   if (!org || org.archived_at) return fail("That club is not there any more.");
+  return verifyOrgRow(admin, org, staff.profile.id);
+}
+
+// The verify itself, for staff (above) and for a paid Club Pass (118,
+// club-pass-server.ts: "paying verifies the club"). `by` is the staff
+// account, or null when the payment did it.
+export async function verifyOrgRow(admin: Admin, org: OrgRow, by: string | null): Promise<AppOfficialAnswer> {
   let code = org.affiliate_code;
   let line: string | undefined;
   if (code) {
@@ -790,7 +805,7 @@ export async function verifyOrg(staff: Viewer, orgId: string): Promise<AppOffici
         kind: "coach",
         email,
         profile_id: org.director_profile_id,
-        created_by: staff.profile.id,
+        created_by: by,
       });
       if (!error) code = tryCode;
       else if (error.code !== "23505") return fail(OFFLINE);
@@ -801,7 +816,7 @@ export async function verifyOrg(staff: Viewer, orgId: string): Promise<AppOffici
       line = fp.done === "added" ? "Added to FirstPromoter. The director gets an email to set up how the club gets paid." : "Saved here. Add the director to FirstPromoter by hand.";
     } else line = "Saved here. The director has no email, so add the club to FirstPromoter by hand.";
   }
-  const { error } = await admin.from("elite_orgs").update({ verified_at: new Date().toISOString(), verified_by: staff.profile.id, affiliate_code: code }).eq("id", org.id);
+  const { error } = await admin.from("elite_orgs").update({ ...(org.verified_at ? {} : { verified_at: new Date().toISOString(), verified_by: by }), affiliate_code: code }).eq("id", org.id);
   return error ? fail(OFFLINE) : { ok: true, code: code ?? undefined, line };
 }
 

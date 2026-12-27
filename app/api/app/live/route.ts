@@ -22,9 +22,9 @@ import { cardExtraFor } from "@/lib/elite/sunday-live-server";
 export const dynamic = "force-dynamic";
 
 export const GET = appRoute({ name: "live", access: "member" }, async ({ viewer, player }) => {
-  const card = player ? await liveCallCardFor(player.tier, APP_URL).catch(() => null) : null;
+  const card = player ? await liveCallCardFor(player, APP_URL).catch(() => null) : null;
   if (!card || !player) return { live: card };
-  const pastShows = (await pastShowsFor(player.tier, APP_URL).catch(() => [])).length;
+  const pastShows = (await pastShowsFor(player, APP_URL).catch(() => [])).length;
   if (!mayUseQuestions(player)) return { live: { ...card, questions: null, pastShows } };
   const me = { playerId: player.id, profileId: viewer.profile.id };
   const questions = await questionsRowFor(me).catch(() => null);

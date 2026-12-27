@@ -10,6 +10,6 @@ import { pastShowsFor } from "@/lib/elite/live-call-data";
 export const dynamic = "force-dynamic";
 
 export const GET = appRoute({ name: "live-replays", access: "member" }, async ({ player }) => {
-  const replays = player ? await pastShowsFor(player.tier, APP_URL).catch(() => []) : [];
+  const replays = player ? await pastShowsFor(player, APP_URL).catch(() => []) : [];
   return { ok: true, replays };
 });

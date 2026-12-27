@@ -84,6 +84,7 @@ import { shareText } from "./share-link";
 import { shareLinkFor } from "./share-link-server";
 import type { Viewer } from "./session";
 import { squadFor } from "./squad-pass-server";
+import { squadCard } from "./squad-pass";
 import { relationFor } from "./discovery-server";
 import { firstDays } from "./first-days";
 import { friendShareText, referralOpen } from "./free-door";
@@ -160,7 +161,7 @@ export async function freeFeedFor(viewer: Viewer, tracker: Tracker, today: strin
     feedFor(viewer, today),
     friendRequestsFor(viewer),
     getWeekLogs(viewer.profile.id, today),
-    squadFor(viewer.profile.id).catch(() => undefined),
+    squadFor(viewer.profile.id).then(squadCard).catch(() => undefined),
     firstDaysFacts(viewer.profile.id).catch(() => null),
   ]);
   const week = weekProgress(logs, tracker.target_minutes ?? 0, today);

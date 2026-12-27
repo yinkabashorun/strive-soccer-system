@@ -150,7 +150,10 @@ afterEach(() => vi.useRealTimers());
 
 const clockPushes = () => pushes.filter((p) => p.title.endsWith("on your 24 hours"));
 
-describe("the 24-hour levels, end to end", () => {
+// The reward is switched off (Dec 26 2026, SQUAD_REWARD_ON). These run again
+// the day it is switched back on.
+import { SQUAD_REWARD_ON } from "@/lib/elite/squad-pass";
+describe.skipIf(!SQUAD_REWARD_ON)("the 24-hour levels, end to end", () => {
   it("the whole way: joined, counted on the photo, the clock, the reminder, the month earned, started, and ended", async () => {
     // a friend who joined and has no photo yet: shown, not counted, no clock
     join("diego", "Diego Ramos");

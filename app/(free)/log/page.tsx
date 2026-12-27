@@ -18,6 +18,7 @@ import {
   weekProgress,
 } from "@/lib/elite/tracker";
 import { squadFor } from "@/lib/elite/squad-pass-server";
+import { squadCard } from "@/lib/elite/squad-pass";
 
 export const metadata = { title: "Today · Strive Soccer" };
 export const dynamic = "force-dynamic";
@@ -73,7 +74,7 @@ export default async function FriendsPage({
       clubRequests={clubRequests}
       teamAsks={teamAsks}
       inviteLink={joinLink(APP_URL, tracker.referral_code)}
-      squad={await squadFor(viewer.profile.id).catch(() => null)}
+      squad={await squadFor(viewer.profile.id).then(squadCard).catch(() => null)}
       firstDays={first ? firstDays({ joinedAt: tracker.created_at, friends: feed.friendCount, ...first }, Date.now()) : null}
     />
   );

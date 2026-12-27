@@ -638,6 +638,7 @@ describe("clubs", () => {
       "app/club/[id]/manage.tsx",
       "app/club/[id]/near.tsx",
       "app/club/[id]/plan.tsx",
+      "app/club/drills.tsx",
       "app/club/how.tsx",
       "app/club/join.tsx",
       // clubs and teams (103): the director's club, the coach's team, and the pinned message
@@ -647,6 +648,7 @@ describe("clubs", () => {
       // the weekly club race (114): how it works, and the Top 10 clubs
       "app/club/race-how.tsx",
       "app/club/start.tsx",
+      "app/club/team-drills/[id].tsx",
       "app/club/team-start.tsx",
       "app/club/team/[id].tsx",
       "app/club/top.tsx",

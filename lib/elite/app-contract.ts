@@ -14,6 +14,7 @@ import type { ClubFace, ClubMemberRow, ClubWeek } from "./club-app";
 import type { PlanCard } from "./club-teams";
 import type { SuggestionReason } from "./suggestions";
 import type { AppTeamBits } from "./official-teams";
+import type { AppTeamDrillsCoach } from "./team-drills";
 import type { MatchupView } from "./club-matchups";
 import type { RaceView } from "./club-race";
 import type { Squad } from "./squad-pass";
@@ -279,9 +280,14 @@ export const APP_API = {
   freeOfficial: "/api/app/free/official",
   // the club's crest, set by its director (?org=ID)
   freeOfficialCrest: "/api/app/free/official/crest",
+  freeTeamDrills: "/api/app/free/team-drills",
 } as const;
 
 // The coach's own screen for one team.
+// Team drills (117): the coach's week of one team, and the bank to pick from.
+export function appTeamDrillsCoachPath(id: string, bank = false): string {
+  return `${APP_API.freeTeamDrills}?team=${encodeURIComponent(id)}${bank ? "&bank=1" : ""}`;
+}
 export function appTeamManagePath(id: string): string {
   return `${APP_API.freeOfficial}?team=${encodeURIComponent(id)}`;
 }
@@ -695,8 +701,11 @@ export type AppClubCoachView = {
   line: string; // "Training on their own, timed in the app. Practice is not counted."
   totals: CoachTotals;
   rows: CoachRow[];
+  // a team (117) with drills picked this week: who finished them
+  teamDrills?: AppTeamDrillsCoach;
 };
 export type { CoachPeriod, CoachRow, CoachTotals };
+export type { AppTeamDrill, AppTeamDrills, AppTeamDrillsCoach } from "./team-drills";
 
 // A training photo on the club page. A locked one (a teammate's post from
 // today, before the viewer has posted a photo today) carries whose it is

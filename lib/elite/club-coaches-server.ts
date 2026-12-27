@@ -18,6 +18,7 @@ import { avatarsOf, blocksWith, clubById, fullNamesOf, membersOf } from "./track
 import { clubPhotosForCoach } from "./club-photo-server";
 import { TYPED } from "./training-clock";
 import { teamInfoOf } from "./official-teams-db";
+import { teamDrillsCompletion } from "./team-drills-server";
 import {
   COACH_ADD_REFUSED,
   COACH_VIEW_LINE,
@@ -187,7 +188,9 @@ export async function clubCoachViewFor(
     period,
     today,
   });
-  return { id: club.id, name: club.name, period, line: COACH_VIEW_LINE, totals, rows };
+  // a team (117): this week's drills and who finished them
+  const teamDrills = await teamDrillsCompletion(viewer, club.id).catch(() => null);
+  return { id: club.id, name: club.name, period, line: COACH_VIEW_LINE, totals, rows, ...(teamDrills ? { teamDrills } : {}) };
 }
 
 // ---- Staff: who coaches which club (/coach/free) ---------------------------

@@ -17,6 +17,7 @@ import { FIXTURES } from "@/config";
 import { areaFor, areaHome, inArea, localRoute, pushRoute, tappedNotice, type Area, type TappedNotice, hasTrain } from "@/navigation";
 import { clearBadge, keepTokenFresh } from "@/push";
 import { loadOutbox } from "@/outbox";
+import { loadTeamOutbox } from "@/team-outbox";
 import { loadClock } from "@/clock";
 import { loadPrefs } from "@/prefs";
 import { UpdateGate } from "@/UpdateGate";
@@ -75,6 +76,8 @@ function Gatekeeper() {
     // a training clock kept on this phone, and a post still waiting to be
     // sent: read back, and the post tried, the moment the free app opens
     if (area === "free") void loadClock();
+    // a team drill done with no signal (117, src/team-outbox.ts)
+    if (area === "free") void loadTeamOutbox();
   }, [area, train]);
 
   // The launch screen stays up until the first screen is the right one:

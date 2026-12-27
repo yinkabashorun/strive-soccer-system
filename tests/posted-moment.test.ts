@@ -208,7 +208,7 @@ describe("the app's sounds", () => {
     // nothing plays on scrolling, on a tab, on opening a screen or on an undo
     // Nov 29 2026: the Week tab's board plays "passed" when the player's own
     // row climbs past a friend in front of them (never on opening the tab)
-    const users = ["mobile/app/session/[n].tsx", "mobile/src/PostedMoment.tsx", "mobile/src/FeedCards.tsx", "mobile/app/(free)/friends.tsx", "mobile/app/player/[id].tsx", "mobile/app/(free)/my-week.tsx"];
+    const users = ["mobile/app/session/[n].tsx", "mobile/src/PostedMoment.tsx", "mobile/src/FeedCards.tsx", "mobile/app/(free)/friends.tsx", "mobile/app/player/[id].tsx", "mobile/app/(free)/my-week.tsx", "mobile/app/club/drills.tsx"];
     const walk = (dir: string): string[] =>
       require("node:fs")
         .readdirSync(path.join(root, dir))

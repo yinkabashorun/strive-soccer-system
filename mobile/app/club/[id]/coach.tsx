@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { CoachPeriod, CoachRow } from "@shared/app-contract";
 import { COACH_PERIODS, COACH_VIEW_EMPTY, sessionsWord } from "@shared/club-coaches";
+import { TEAM_DRILLS_WORDS } from "@shared/team-drills";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { useCoachView } from "@/api/clubs";
 import { Avatar } from "@/Avatar";
-import { Body, Button, Card, Hairline, Head, Icon, Label, Press, Skeleton } from "@/ui";
+import { Body, Button, Card, Eyebrow, Hairline, Head, Icon, Label, Press, Skeleton } from "@/ui";
 import { useBelowClock } from "@/Screen";
 import { color } from "@/theme";
 
@@ -107,6 +108,30 @@ export default function CoachView() {
             <Stat big={v.totals.perPlayer} small="per player" />
           </View>
 
+          {/* a team (117): this week's drills and who did them */}
+          {v.teamDrills ? (
+            <Card style={{ marginTop: 18 }}>
+              <Eyebrow>{TEAM_DRILLS_WORDS.title}</Eyebrow>
+              <Body size={14} style={{ marginTop: 6 }}>
+                {v.teamDrills.line}
+              </Body>
+              {v.teamDrills.drills.map((d) => (
+                <View key={d.id} style={styles.drillRow} accessible accessibilityLabel={`${d.title}. ${TEAM_DRILLS_WORDS.finished(d.finished, v.teamDrills!.players)}`}>
+                  <Label numberOfLines={1} style={{ flex: 1 }}>
+                    {d.title}
+                  </Label>
+                  <Label size={13.5} dim>
+                    {TEAM_DRILLS_WORDS.finished(d.finished, v.teamDrills!.players)}
+                  </Label>
+                </View>
+              ))}
+              <Press onPress={() => router.push(`/club/team-drills/${v.id}` as Href)} style={styles.drillRow} accessibilityLabel={TEAM_DRILLS_WORDS.coachRow}>
+                <Label style={{ flex: 1, color: color.gold }}>See every player</Label>
+                <Icon name="chevron" />
+              </Press>
+            </Card>
+          ) : null}
+
           {v.rows.length === 0 ? (
             <Body dim style={{ marginTop: 28, textAlign: "center" }}>
               {COACH_VIEW_EMPTY}
@@ -174,4 +199,5 @@ const styles = StyleSheet.create({
   rowTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   track: { height: 6, borderRadius: 3, backgroundColor: color.line, overflow: "hidden", marginTop: 6, marginBottom: 4 },
   bar: { height: 6, borderRadius: 3, backgroundColor: color.gold },
+  drillRow: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
 });

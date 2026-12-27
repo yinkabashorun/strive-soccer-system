@@ -461,7 +461,7 @@ describe("the tabs", () => {
   // app still opens on Friends
   it("are five for a free player: Friends, Train, Week, Clubs, You (Friends first, Dec 1 2026)", () => {
     const free = oneAppTabBar(false);
-    expect(free.map((t) => t.label)).toEqual(["Friends", "Train", "Week", "Clubs", "You"]);
+    expect(free.map((t) => t.label)).toEqual(["Friends", "Train", "Week", "Crews", "You"]);
     expect(free.map((t) => t.route)).toEqual(["friends", "train", "my-week", "clubs", "me"]);
     expect(areaHome("free")).toBe("/(free)/friends");
   });
@@ -485,7 +485,7 @@ describe("one app: Strive Pro adds a tab and takes nothing away", () => {
   it("their bar is the free bar: every tab, same order, same screen; Strive Pro opens Train", () => {
     const free = oneAppTabBar(false);
     const withPro = oneAppTabBar(true);
-    expect(withPro.map((t) => t.label)).toEqual(["Friends", "Train", "Week", "Clubs", "You"]);
+    expect(withPro.map((t) => t.label)).toEqual(["Friends", "Train", "Week", "Crews", "You"]);
     expect(withPro).toEqual(free);
     // an iPhone tab bar holds five: a sixth would hide a tab under "More"
     expect(withPro.length).toBeLessThanOrEqual(5);
@@ -672,9 +672,9 @@ describe("the first look at Clubs", () => {
   });
 
   it("names Coach Gary as the club's MVP of the week", () => {
-    expect(tourMvp()).toEqual({ title: "Gary is Renegados FC's MVP of the week", body: "6h 10m last week. Most in the club." });
-    expect(clubMvpLine({ first: "Kai", club: "Sunday Pickup", minutes: 45 }).body).toBe("45m last week. Most in the club.");
-    expect(clubMvpLine({ first: "Kai", club: "Sunday Pickup", minutes: 120 }).body).toBe("2h last week. Most in the club.");
+    expect(tourMvp()).toEqual({ title: "Gary is Renegados FC's MVP of the week", body: "6h 10m last week. Most in the crew." });
+    expect(clubMvpLine({ first: "Kai", club: "Sunday Pickup", minutes: 45 }).body).toBe("45m last week. Most in the crew.");
+    expect(clubMvpLine({ first: "Kai", club: "Sunday Pickup", minutes: 120 }).body).toBe("2h last week. Most in the crew.");
   });
 
   it("shows once per account on this phone", () => {
@@ -1623,12 +1623,12 @@ describe("the film's moments", () => {
 // TWO FEEDS, WHO SEES IT, AND THE QUIETER INVITE (Coach Yinka, Nov 30 2026)
 describe("the two feeds and who sees a post", () => {
   it("under your own post: who can see it now, by who it is for", () => {
-    expect(ownPropsLine(0, false, "all", true)).toBe("Your friends and your clubs can see it now.");
+    expect(ownPropsLine(0, false, "all", true)).toBe("Your friends and your crews can see it now.");
     expect(ownPropsLine(0, false, "all", false)).toBe("Your friends can see it now.");
-    expect(ownPropsLine(0, true, "all", true)).toBe("Your clubs can see it now.");
+    expect(ownPropsLine(0, true, "all", true)).toBe("Your crews can see it now.");
     expect(ownPropsLine(0, false, "friends", true)).toBe("Your friends can see it now.");
-    expect(ownPropsLine(0, false, "clubs", true)).toBe("Your clubs can see it now.");
-    expect(ownPropsLine(0, false, "clubs", false)).toBe("Join a club to share your training.");
+    expect(ownPropsLine(0, false, "clubs", true)).toBe("Your crews can see it now.");
+    expect(ownPropsLine(0, false, "clubs", false)).toBe("Join a crew to share your training.");
     expect(ownPropsLine(0, true, "friends", true)).toBe("Add a friend to share your training.");
     expect(ownPropsLine(3, true, "clubs", false)).toBe("Props from 3 friends");
   });

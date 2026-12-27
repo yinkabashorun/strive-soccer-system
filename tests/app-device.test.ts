@@ -497,13 +497,13 @@ describe("the free app", () => {
     const tabs = code(path.join(root, "src/tabs.ts"));
     for (const p of pages) expect(tabs, names(p)).toContain(`route: "${names(p)}"`);
     // which of them a person sees is the shared rule's, never this app's
-    expect(tabs).toContain("oneAppTabs(train)");
-    expect(layout).toContain("oneAppTabBar(train)");
+    expect(tabs).toContain("oneAppTabs(train, org)");
+    expect(layout).toContain("oneAppTabBar(train, org)");
     // a tab they do not have is hidden, and the bar is built again when
     // Train arrives or goes
     // kid mode (116): a kid's bar is its own, built again the same way
-    expect(layout).toMatch(/<NativeTabs key=\{`\$\{kid \? "kid" : "all"\}-\$\{train \? "pro" : "free"\}`\}/);
-    expect(layout).toContain("kid ? kidTabBar() : oneAppTabBar(train)");
+    expect(layout).toMatch(/<NativeTabs key=\{`\$\{kid \? "kid" : "all"\}-\$\{train \? "pro" : "free"\}-\$\{org \?\? "crews"\}`\}/);
+    expect(layout).toContain("kid ? kidTabBar() : oneAppTabBar(train, org)");
     expect(layout).toMatch(/name=\{ONE_APP_SCREENS\[k\]\.route\} hidden/);
     expect(code(path.join(root, "app/_layout.tsx"))).toContain('<Stack.Screen name="(free)"');
   });
@@ -900,7 +900,8 @@ describe("the offer", () => {
     expect(links).toMatch(/export function openInSafari\(url: string\)[^}]*if \(!isHttps\(url\)\) return Promise\.resolve\(\);[^}]*Linking\.openURL\(url\)/);
     // Safari is for the purchase only: every other page of ours stays in the sheet
     const users = sources.filter((f) => code(f).includes("openInSafari(")).map(rel);
-    expect(users.sort()).toEqual(["src/links.ts", "src/use-start-pro.ts"]);
+    // and the club director's "Give every player Strive Pro" / "Manage plan" (the Club Pass, a purchase too)
+    expect(users.sort()).toEqual(["src/OrgTab.tsx", "src/links.ts", "src/use-start-pro.ts"]);
   });
 });
 

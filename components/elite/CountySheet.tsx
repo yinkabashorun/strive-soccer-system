@@ -30,11 +30,11 @@ export function CountySheet({
   return (
     <ActionSheet label="County and games" title="County and games" onClose={onClose}>
       <div className="px-[22px] pb-2">
-        <label className="block text-[13px] font-semibold text-white/70" htmlFor="club-county">
+        <label className="block text-[13px] font-semibold text-white/70" htmlFor="crew-county">
           Your club&apos;s county
         </label>
         <select
-          id="club-county"
+          id="crew-county"
           value={pick}
           onChange={(e) => {
             setPick(e.target.value);

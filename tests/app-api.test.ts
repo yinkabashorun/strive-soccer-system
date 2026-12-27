@@ -138,7 +138,7 @@ function call(fn: string) {
     }
     if (fn === "planTraining" || fn === "planGame") return s.organizerOk ? { ok: true, id: "plan1" } : { ok: false, error: "needs_organizer_ok" };
     if (fn === "setImIn") return s.playerOk ? { ok: true } : { ok: false, error: "needs_player_ok" };
-    if (fn === "enterScore") return { ok: false, error: "Only a captain of either club enters the score, once the game has started." };
+    if (fn === "enterScore") return { ok: false, error: "Only a captain of either crew enters the score, once the game has started." };
     return { ok: true };
   };
 }
@@ -1553,7 +1553,7 @@ describe("clubs: bodies are checked first, and every write is the website's own 
     ]);
   });
 
-  // THE CLUB PHOTO (094). The club comes from the address, the caller from
+  // THE CLUB PHOTO (094). The crew comes from the address, the caller from
   // the token, the file is a small whole JPEG, and whether the caller is
   // this club's captain is the server function's own check.
   it("the club photo: a well-formed club, a small whole JPEG, stored for the caller the token names", async () => {
@@ -1605,9 +1605,9 @@ describe("clubs: bodies are checked first, and every write is the website's own 
       expect(body.error).toMatch(/\s/); // a sentence for the player, never a code
     }
     resetRateLimits();
-    expect((await (await send(jpeg())).json()).error).toBe("The club logo wasn't saved. Check your connection and try again.");
+    expect((await (await send(jpeg())).json()).error).toBe("The crew logo wasn't saved. Check your connection and try again.");
     s.photoSaved = "not_captain";
-    expect((await (await send(jpeg())).json()).error).toBe("Only the club's captain can change the club's logo and backdrop.");
+    expect((await (await send(jpeg())).json()).error).toBe("Only the crew's captain can change the crew's logo and backdrop.");
 
     // taking it off: the website's own action, with the club from the address
     s.calls.length = 0;
@@ -1702,7 +1702,7 @@ describe("clubs: bodies are checked first, and every write is the website's own 
     expect((await post({ do: "report", reason: "because" })).status).toBe(400);
     expect(s.calls).toEqual([]);
 
-    // GAMES BETWEEN CLUBS ARE NOT IN THE APP. A club's own training session:
+    // GAMES BETWEEN CLUBS ARE NOT IN THE APP. A crew's own training session:
     // I'm in, out, calling it off and a report work; what only a game has is
     // refused. A game made on the website: nothing at all can be done to it.
     const tried = (list: string[]) => Promise.all(list.map(async (what) => [what, (await post(what === "score" ? { do: what, club: 3, opponent: 1 } : what === "report" ? { do: what, reason: "place" } : { do: what })).status] as const));

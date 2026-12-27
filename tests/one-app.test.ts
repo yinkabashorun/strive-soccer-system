@@ -21,7 +21,7 @@ describe("the tabs", () => {
   // Dec 1 2026 (Coach Yinka: "the training tab should be covered with
   // strive pro"): a free player has Train too, covered by Strive Pro.
   it("a free player and a Pro member have the same five tabs, Friends first, Train second (Dec 1 2026)", () => {
-    expect(oneAppTabs(false).map((t) => t.label)).toEqual(["Friends", "Train", "Week", "Clubs", "You"]);
+    expect(oneAppTabs(false).map((t) => t.label)).toEqual(["Friends", "Train", "Week", "Crews", "You"]);
     expect(oneAppTabs(true)).toEqual(oneAppTabs(false));
     expect(oneAppTabs(true)).toEqual([FREE_APP_TABS[0], TRAIN_TAB, ...FREE_APP_TABS.slice(1)]);
     // an iPhone tab bar shows five; a sixth would be hidden under "More"
@@ -242,7 +242,7 @@ describe("the website", () => {
 describe("the phone", () => {
   it("draws the tab bar from the one rule, and Train is the member's own Home", () => {
     expect(src("mobile/src/tabs.ts")).toContain('from "@shared/one-app"');
-    expect(src("mobile/app/(free)/_layout.tsx")).toContain("oneAppTabBar(train)");
+    expect(src("mobile/app/(free)/_layout.tsx")).toContain("oneAppTabBar(train, org)");
     expect(src("mobile/app/(free)/train.tsx")).toContain("if (hasTrain(me.data?.state)) return <HomeScreen train />;");
     expect(src("mobile/app/(tabs)/index.tsx")).toContain("<HomeScreen />");
   });
@@ -313,6 +313,6 @@ describe("every member has the whole app", () => {
 
   it("once made, they are a free player who upgraded: in, and social, with Train in front", () => {
     expect(memberState({ role: "player", playerId: "p", isFree: true, hasFreeApp: true, consentDue: false, player: proOn })).toEqual({ kind: "ok", social: true });
-    expect(oneAppTabs(true).map((t) => t.label)).toEqual(["Friends", "Train", "Week", "Clubs", "You"]);
+    expect(oneAppTabs(true).map((t) => t.label)).toEqual(["Friends", "Train", "Week", "Crews", "You"]);
   });
 });

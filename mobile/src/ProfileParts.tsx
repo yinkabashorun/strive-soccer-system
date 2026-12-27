@@ -153,7 +153,7 @@ export function ClubRow({ clubs }: { clubs: AppProfile["clubs"] }) {
             </>
           );
           return c.mine ? (
-            <Press key={c.id} style={styles.club} onPress={() => router.push(`/club/${c.id}` as Href)} accessibilityRole="button" accessibilityLabel={`${c.name}. Open the club.`}>
+            <Press key={c.id} style={styles.club} onPress={() => router.push(`/club/${c.id}` as Href)} accessibilityRole="button" accessibilityLabel={`${c.name}. Open the crew.`}>
               {inside}
             </Press>
           ) : (

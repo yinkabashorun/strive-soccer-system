@@ -111,12 +111,12 @@ export default function Manage() {
   const takeOff = () =>
     choose({
       title: "Take a player off",
-      message: "The club's code won't let that player back in. The friends that player made here stay friends.",
+      message: "The crew's code won't let that player back in. The friends that player made here stay friends.",
       choices: others.map((m) => ({
         label: m.name,
         destructive: true,
         run: () =>
-          Alert.alert(`Take ${m.name} off ${c.name}?`, `This is for good: the club's code won't let ${m.name} back in.`, [
+          Alert.alert(`Take ${m.name} off ${c.name}?`, `This is for good: the crew's code won't let ${m.name} back in.`, [
             { text: "Cancel", style: "cancel" },
             { text: `Take ${m.name} off`, style: "destructive", onPress: () => void act("remove", () => removeMember(c.id, m.id)) },
           ]),
@@ -142,7 +142,7 @@ export default function Manage() {
 
 
   const newCode = () =>
-    Alert.alert("Make a new code?", "The old code and the old link stop working for everyone. Your members stay in the club.", [
+    Alert.alert("Make a new code?", "The old code and the old link stop working for everyone. Your members stay in the crew.", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Make a new code",
@@ -156,9 +156,9 @@ export default function Manage() {
     ]);
 
   const end = () =>
-    Alert.alert("End the club?", "Nobody new can join. The friends everyone made stay friends.", [
+    Alert.alert("End the crew?", "Nobody new can join. The friends everyone made stay friends.", [
       { text: "Cancel", style: "cancel" },
-      { text: "End the club", style: "destructive", onPress: () => void act("end", () => endClub(c.id), () => router.back()) },
+      { text: "End the crew", style: "destructive", onPress: () => void act("end", () => endClub(c.id), () => router.back()) },
     ]);
 
   return (
@@ -184,7 +184,7 @@ export default function Manage() {
               <View style={[styles.ask, { alignItems: "flex-start", paddingVertical: 14 }]}>
                 <Avatar initials={r.initials} size={40} />
                 <View style={{ flex: 1 }}>
-                  <Label>{`${r.name} wants to join your club`}</Label>
+                  <Label>{`${r.name} wants to join your crew`}</Label>
                   <View style={styles.answers}>
                     <Answer label="Decline" says={`Decline ${r.name}`} onPress={() => void act(`r${r.id}`, () => answerJoinRequest(c.id, r.id, false))} />
                     <Answer main label="Let in" says={`Let ${r.name} in`} onPress={() => void act(`r${r.id}`, () => answerJoinRequest(c.id, r.id, true))} />
@@ -231,11 +231,11 @@ export default function Manage() {
 
       {c.ended ? null : (
         <Section title="Plan">
-          <SettingRow label="Plan a session" detail="Training for your club. Only your members see it." onPress={() => router.push(`/club/${c.id}/plan` as Href)} />
+          <SettingRow label="Plan a session" detail="Training for your crew. Only your members see it." onPress={() => router.push(`/club/${c.id}/plan` as Href)} />
           {CLUB_GAMES_IN_APP ? (
             <>
               <Hairline />
-              <SettingRow label="Plan a game" detail="Against a club in your county that is open to games." onPress={() => router.push(`/club/${c.id}/near` as Href)} />
+              <SettingRow label="Plan a game" detail="Against a crew in your county that is open to games." onPress={() => router.push(`/club/${c.id}/near` as Href)} />
             </>
           ) : null}
         </Section>
@@ -243,7 +243,7 @@ export default function Manage() {
 
       <View style={{ marginTop: 26 }}>
         <Label dim size={13} style={{ marginBottom: 8, marginLeft: 4 }}>
-          The club
+          The crew
         </Label>
         {/* How the club looks (its logo, its backdrop, its name) is one
             screen of its own, the same one the club's page opens. */}
@@ -281,7 +281,7 @@ export default function Manage() {
           )}
           {others.length ? (
             <>
-              <SettingRow label="Take a player off" detail="For good: the club's code won't let that player back in." onPress={takeOff} />
+              <SettingRow label="Take a player off" detail="For good: the crew's code won't let that player back in." onPress={takeOff} />
               <Hairline />
             </>
           ) : null}
@@ -291,7 +291,7 @@ export default function Manage() {
               <Hairline />
             </>
           ) : null}
-          {c.ended ? null : <SettingRow label="End the club" danger onPress={end} />}
+          {c.ended ? null : <SettingRow label="End the crew" danger onPress={end} />}
         </Card>
       </View>
     </FormScreen>
@@ -309,7 +309,7 @@ function ScoreToAnswer({ card, clubId, act }: { card: PlanCard; clubId: string; 
     <View style={[styles.ask, { alignItems: "flex-start", paddingVertical: 14 }]}>
       <Crest club={theirs} size={40} />
       <View style={{ flex: 1 }}>
-        <Label>{`Your club ${score[0]}, ${theirs.name} ${score[1]}`}</Label>
+        <Label>{`Your crew ${score[0]}, ${theirs.name} ${score[1]}`}</Label>
         {card.result?.line ? (
           <Body dim size={13}>
             {card.result.line}
@@ -340,7 +340,7 @@ function ScoreToEnter({ card, clubId, busy, act }: { card: PlanCard; clubId: str
         {`${card.when}. The other captain confirms it.`}
       </Body>
       <View style={styles.scores}>
-        <Stepper label="Your club" value={mine} onChange={setMine} />
+        <Stepper label="Your crew" value={mine} onChange={setMine} />
         <Stepper label={theirs.name} value={other} onChange={setOther} />
       </View>
       <Button quiet style={{ marginTop: 12 }} label="Save the score" busy={busy} onPress={() => void act(`s${card.id}`, () => enterScore(card.id, organized ? mine : other, organized ? other : mine))} />

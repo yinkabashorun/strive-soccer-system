@@ -1,5 +1,9 @@
 import { kidTabs } from "@shared/kid-mode";
 import { oneAppTabs, type OneAppTabKey } from "@shared/one-app";
+import type { OrgRole } from "@shared/club-offer";
+
+// the Team and Organization tab's icon (a crew keeps the shield)
+const ORG_ICON = { sf: "sportscourt", sfSelected: "sportscourt.fill" };
 
 // The tabs this build of the app has screens for, in the order the server
 // lists them, keyed by the names the server's memberTabs uses (home, week,
@@ -30,8 +34,10 @@ export const ONE_APP_SCREENS: Record<OneAppTabKey, { route: string; sf: string; 
 };
 
 // The tab bar for a free player (train: false) or a Pro member (true).
-export function oneAppTabBar(train: boolean) {
-  return oneAppTabs(train).map((t) => ({ ...t, ...ONE_APP_SCREENS[t.key] }));
+// `org` (Dec 27 2026, lib/elite/club-offer.ts): the fourth tab says Crews,
+// Team for a team's player, or Organization for a director or a coach.
+export function oneAppTabBar(train: boolean, org: OrgRole = null) {
+  return oneAppTabs(train, org).map((t) => ({ ...t, ...ONE_APP_SCREENS[t.key], ...(t.key === "clubs" && org ? ORG_ICON : {}) }));
 }
 
 // KID MODE (116, lib/elite/kid-mode.ts): Train, Week and You. Nothing social.

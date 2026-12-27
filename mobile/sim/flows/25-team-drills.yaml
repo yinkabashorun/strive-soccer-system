@@ -1,0 +1,55 @@
+appId: com.strivesoccer.elite
+---
+# TEAM DRILLS (117): a team player sees "From Coach Dana" at the top of
+# Train, runs the coach's drills one at a time and taps Done on each; the
+# coach picks one more drill from the bank and saves the week. The example
+# build sends nothing anywhere.
+- launchApp:
+    clearState: true
+    arguments:
+      fixtureState: official
+      fixtureRoute: train
+- extendedWaitUntil:
+    visible: "From Coach Dana"
+    timeout: 30000
+- takeScreenshot: t90-train-team-drills
+- tapOn: "Start"
+- extendedWaitUntil:
+    visible: "Weak foot tap, pull, push"
+    timeout: 15000
+- takeScreenshot: t91-team-drill
+- tapOn: "Done"
+- tapOn: "Done"
+- tapOn: "Done"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "Coach's drills done"
+    timeout: 15000
+- takeScreenshot: t92-team-drills-done
+- launchApp:
+    clearState: true
+    arguments:
+      fixtureState: officialcoach
+      fixtureRoute: club/team-drills/c-cedar-08
+- extendedWaitUntil:
+    visible: "This week's drills"
+    timeout: 30000
+- takeScreenshot: t93-coach-week
+- tapOn: "Add drills"
+- extendedWaitUntil:
+    visible: "Pick drills"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Figure-8 dribble"
+    direction: DOWN
+- tapOn: "Figure-8 dribble"
+- scrollUntilVisible:
+    element:
+      text: "Save this week's drills"
+    direction: DOWN
+- tapOn: "Save this week's drills"
+- extendedWaitUntil:
+    visible: "Saved. Your players see these drills on Train."
+    timeout: 15000
+- takeScreenshot: t94-coach-saved

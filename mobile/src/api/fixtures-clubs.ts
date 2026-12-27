@@ -214,7 +214,7 @@ function exampleRace(club: { id: string; name: string }, per: number, members: n
     monday: MON,
     mine: [e(club.id)],
     races: all.map(([c]) => e(c.id)),
-    nameOf: (id) => names.get(id) ?? "A club",
+    nameOf: (id) => names.get(id) ?? "A crew",
     logs: all.map(([c, m]) => ({ profile_id: `${c.id}-p`, trained_on: TODAY, minutes: m, kind: "training" })),
   });
 }
@@ -437,7 +437,7 @@ function card(id: string, ctx: Ctx): AppClubCard {
     ...(p.clubPhoto ? { clubPhoto: p.clubPhoto } : {}),
     ...(p.clubBackdrop ? { clubBackdrop: p.clubBackdrop } : {}),
     today: p.members.filter((x) => x.today).map((x) => ({ id: x.id, first: x.you ? "You" : x.name.split(" ")[0], initials: x.initials, photo: x.photo, you: x.you })),
-    next: next ? `${next.kind === "training" ? next.title ?? "Club training" : `Game against ${(next.opponent ?? next.organizer).name}`} · ${next.when}` : null,
+    next: next ? `${next.kind === "training" ? next.title ?? "Crew training" : `Game against ${(next.opponent ?? next.organizer).name}`} · ${next.when}` : null,
     matchup: p.matchup?.cardLine ?? null,
     ...(cardRace(p.matchup) ? { race: cardRace(p.matchup)! } : {}),
     ...(p.matchup?.champs ? { champs: true } : {}),

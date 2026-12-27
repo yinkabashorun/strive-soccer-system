@@ -340,7 +340,7 @@ describe("the choices: what a person may be told about", () => {
     const free = buildNoticePrefs({ member: false, free: true, coachTime: false, off: ["clubs"], reminderHour: undefined });
     expect(free.topics.map((t) => [t.label, t.on])).toEqual([
       ["Friends", true],
-      ["Clubs", false],
+      ["Crews", false],
     ]);
     // a free account has no session reminder
     expect(free.reminder).toBeNull();

@@ -680,6 +680,10 @@ describe("the free log stays what it is", () => {
 describe("free accounts are invisible to everything a member query reads", () => {
   const ALLOWED = new Set([
     "lib/elite/tracker-server.ts",
+    // the club offer (Dec 27 2026): a club's teams, its coverage and its awards
+    "lib/elite/club-pass-server.ts",
+    "lib/elite/org-dashboard-server.ts",
+    "lib/elite/team-awards-server.ts",
     "lib/elite/tracker-coach.ts",
     "lib/elite/tracker-actions.ts",
     "app/api/elite/auth/join/route.ts",
@@ -704,6 +708,8 @@ describe("free accounts are invisible to everything a member query reads", () =>
     // the daily pull (078): who posted today, for a friend's notification
     "lib/elite/free-notices-server.ts",
     "lib/elite/ball-server.ts",
+    // team drills (117): a finished week on the player's week, read for the tracker's target
+    "lib/elite/team-drills-server.ts",
     // the one profile photo of every account (081): it lives in the
     // tracker-posts bucket, and before 081 a free account's pointer is
     // still read from elite_trackers

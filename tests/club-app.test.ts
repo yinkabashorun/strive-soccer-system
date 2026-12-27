@@ -83,7 +83,7 @@ describe("joining by code", () => {
       "We need you in Renegados FC. Get on Strive Soccer.",
     ]);
     const text = clubShareText({ name: "Renegados FC", code: "ABCD2345", appUrl: "https://thestriveapp.com", day: "2026-11-28" });
-    expect(clubShareFirstLines("Renegados FC").map((l) => `${l}\nClub code: ABCD2345\nhttps://thestriveapp.com/join?club=ABCD2345`)).toContain(text);
+    expect(clubShareFirstLines("Renegados FC").map((l) => `${l}\nCrew code: ABCD2345\nhttps://thestriveapp.com/join?club=ABCD2345`)).toContain(text);
     expect(clubShareText({ name: "Renegados FC", code: "ABCD2345", appUrl: "https://thestriveapp.com", day: "2026-11-28" })).toBe(text);
     for (let d = 1; d <= 28; d++) {
       expect(clubCodeFrom(clubShareText({ name: "Renegados FC", code: "ABCD2345", appUrl: "https://thestriveapp.com", day: `2026-11-${String(d).padStart(2, "0")}` }))).toBe("ABCD2345");
@@ -177,7 +177,7 @@ describe("this week and the best week", () => {
     expect(clubWeek({ minutes: 840, best: 1140 })).toMatchObject({ time: "14h", bestLine: "Best week 19h.", record: false });
     const beaten = clubWeek({ minutes: 1200, best: 1140 });
     expect(beaten).toMatchObject({ time: "20h", record: true });
-    expect(beaten.bestLine).toBe("Your club's best week yet. The one before was 19h.");
+    expect(beaten.bestLine).toBe("Your crew's best week yet. The one before was 19h.");
     for (const w of [clubWeek({ minutes: 0, best: 1140 }), clubWeek({ minutes: 1140, best: 1140 }), beaten]) {
       expect(w.bestLine ?? "").not.toMatch(/behind|missed|short|only|to go|left/i);
     }
@@ -208,7 +208,7 @@ const card = (over: Partial<PlanCard> = {}): PlanCard => ({
 describe("what is next", () => {
   const game = card({ id: "g1", kind: "game", opponent: { id: "c2", name: "Sunday Pickup" } });
   it("one line for a club's card", () => {
-    expect(nextLine(card(), "c1")).toBe("Club training · Tue, Nov 24, 6:00 PM");
+    expect(nextLine(card(), "c1")).toBe("Crew training · Tue, Nov 24, 6:00 PM");
     expect(nextLine(card({ title: "Finishing night" }), "c1")).toBe("Finishing night · Tue, Nov 24, 6:00 PM");
     expect(nextLine(game, "c1")).toBe("Game against Sunday Pickup · Tue, Nov 24, 6:00 PM");
     expect(nextLine(game, "c2")).toBe("Game against Renegados FC · Tue, Nov 24, 6:00 PM");
@@ -222,7 +222,7 @@ describe("what is next", () => {
     expect(split.results.map((p) => p.id)).toEqual(["g2"]);
   });
   it("the label, the sides and the score are one rule for the website and the app", () => {
-    expect(planLabel(card())).toBe("Club training · Members only");
+    expect(planLabel(card())).toBe("Crew training · Members only");
     expect(planLabel(card({ kind: "game", status: "pending" }))).toBe("Game · Waiting on the other captain");
     expect(planSides(game, "c2")).toEqual({ ours: game.opponent, theirs: game.organizer });
     const scored = { ...game, result: { state: "confirmed" as const, score: [3, 1] as [number, number], line: null, canEnter: false, canAnswer: false } };
@@ -276,7 +276,7 @@ describe("the one notification that pulls a club together", () => {
     const training = clubPlanNotice({ planId: "p1", club: "Renegados FC", clubId: "c1", what: planWhat({ kind: "training", title: null }, null), when });
     expect({ title: training.title, body: training.body, path: training.path }).toEqual({
       title: "Renegados FC",
-      body: "Club training Tue, Nov 24 at 6:00 PM.",
+      body: "Crew training Tue, Nov 24 at 6:00 PM.",
       path: "/log/club/c1",
     });
     // its own topic, so "Clubs" in Settings switches it and nothing else
@@ -401,8 +401,8 @@ describe("the app's club routes use the website's rules, never their own", () =>
   it("a club's card carries this week's matchup as a score, only while one is on", () => {
     const side = (id: string, name: string, minutes: number) => ({ id, name, minutes, time: `${minutes}m` });
     const base = { last: null, cardLine: "This week: Renegados FC vs Haymarket 08s.", recordLine: "Weeks won: 3. Weeks lost: 1. Draws: 0.", champs: false };
-    const on = { ...base, state: "on" as const, mine: side("c1", "Renegados FC", 52), theirs: side("c2", "Haymarket 08s", 40), line: "Your club is ahead by 12 minutes per player." };
-    expect(cardRace(on)).toEqual({ other: "Haymarket 08s", mine: 52, theirs: 40, mineTime: "52m", theirsTime: "40m", line: "Your club is ahead by 12 minutes per player." });
+    const on = { ...base, state: "on" as const, mine: side("c1", "Renegados FC", 52), theirs: side("c2", "Haymarket 08s", 40), line: "Your crew is ahead by 12 minutes per player." };
+    expect(cardRace(on)).toEqual({ other: "Haymarket 08s", mine: 52, theirs: 40, mineTime: "52m", theirsTime: "40m", line: "Your crew is ahead by 12 minutes per player." });
     // a decided week, no matchup, and no matchup table at all: the card keeps its plain line
     expect(cardRace({ ...on, state: "over" })).toBeNull();
     expect(cardRace({ ...base, state: "none", mine: null, theirs: null, line: "No matchup this week." })).toBeNull();

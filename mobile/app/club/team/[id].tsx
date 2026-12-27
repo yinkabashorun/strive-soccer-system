@@ -3,6 +3,7 @@ import { Alert, Share, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { OFFICIAL_WORDS } from "@shared/official-teams";
+import { TEAM_DRILLS_WORDS } from "@shared/team-drills";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { answerTeamRequest, endTeam, newTeamCode, refreshOfficial, removeTeamPlayer, useTeamManage } from "@/api/official";
 import { Avatar } from "@/Avatar";
@@ -108,6 +109,15 @@ export default function TeamManage() {
           <Label>{OFFICIAL_WORDS.pinTitle}</Label>
           <Body dim size={13} numberOfLines={2}>
             {t.message ? t.message.body : OFFICIAL_WORDS.messageNone}
+          </Body>
+        </View>
+        <Icon name="chevron" />
+      </Press>
+      <Press onPress={() => router.push(`/club/team-drills/${t.id}` as Href)} style={styles.row} accessibilityLabel={TEAM_DRILLS_WORDS.coachRow}>
+        <View style={{ flex: 1 }}>
+          <Label>{TEAM_DRILLS_WORDS.coachRow}</Label>
+          <Body dim size={13} numberOfLines={2}>
+            {TEAM_DRILLS_WORDS.coachLine}
           </Body>
         </View>
         <Icon name="chevron" />

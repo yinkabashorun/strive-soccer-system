@@ -10,7 +10,7 @@ import { FreeTopBar } from "@/components/elite/FreeTopBar";
 import { OfficialSection } from "@/components/elite/OfficialSection";
 import { appOfficialFor } from "@/lib/elite/official-teams-server";
 
-export const metadata = { title: "Top clubs · Strive Soccer" };
+export const metadata = { title: "Top crews · Strive Soccer" };
 export const dynamic = "force-dynamic";
 
 // Top clubs (the mock, screen 8): every club of three or more across the
@@ -32,13 +32,13 @@ export default async function TopClubsPage() {
       {/* clubs and teams (103): your team, your club's race, the teams you coach */}
       <OfficialSection o={official} />
       <div className="px-[18px] pt-2">
-        <h1 className="font-display text-[44px] font-black uppercase leading-[0.9]">Top clubs</h1>
+        <h1 className="font-display text-[44px] font-black uppercase leading-[0.9]">Top crews</h1>
         <p className="mt-1.5 text-[13px] text-white/60">This week, by training per player. Starts again Monday.</p>
       </div>
 
       {rows.length === 0 ? (
         <p className="px-8 py-12 text-center text-[14px] text-white/60">
-          No club has {RANKING_MIN_MEMBERS} players yet. Start one from My week and send its link.
+          No crew has {RANKING_MIN_MEMBERS} players yet. Start one from My week and send its link.
         </p>
       ) : (
         <>
@@ -58,7 +58,7 @@ export default async function TopClubsPage() {
                 </span>
                 <span className="mt-0.5 block min-h-[32px] text-[13px] font-bold leading-[1.2]">
                   {r.name}
-                  {r.mine && <span className="block text-[11px] text-accent">Your club</span>}
+                  {r.mine && <span className="block text-[11px] text-accent">Your crew</span>}
                 </span>
                 <b className="mt-1.5 block font-display text-[25px] font-black leading-none">{fmtDuration(r.average)}</b>
                 <span className="text-[11px] text-white/60">per player</span>
@@ -73,7 +73,7 @@ export default async function TopClubsPage() {
                 <span className="min-w-0">
                   <span className={"block truncate text-[15px] font-semibold " + (r.mine ? "text-accent" : "")}>{r.name}</span>
                   <span className="mt-0.5 block text-[12px] text-white/60">
-                    {r.members} players{r.mine ? ". Your club" : ""}
+                    {r.members} players{r.mine ? ". Your crew" : ""}
                   </span>
                 </span>
                 <span className="ml-auto text-right font-display text-[22px] font-black leading-none">

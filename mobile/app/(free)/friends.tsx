@@ -364,17 +364,17 @@ export default function Friends() {
         // the Clubs feed with no club yet: where clubs are
         <Card style={styles.empty}>
           <Head size={28} style={{ textAlign: "center" }}>
-            No club yet
+            No crew yet
           </Head>
           <Body dim style={{ textAlign: "center", marginTop: 10 }}>
-            Join your team's club or start one. Your club's training shows up here.
+            Join a crew or start one. Your crew's training shows up here.
           </Body>
-          <Button quiet style={{ marginTop: 20 }} label="Go to Clubs" onPress={() => router.navigate("/clubs")} />
+          <Button quiet style={{ marginTop: 20 }} label="Go to Crews" onPress={() => router.navigate("/clubs")} />
         </Card>
       ) : (clubsFeed ? inClub : f.friendCount > 0) && cards.length === 0 ? (
         <Card style={styles.empty}>
           <Head size={28} style={{ textAlign: "center" }}>
-            {clubsFeed ? "Nobody in your clubs has posted this week" : "Nobody has posted this week"}
+            {clubsFeed ? "Nobody in your crews has posted this week" : "Nobody has posted this week"}
           </Head>
           <Body dim style={{ textAlign: "center", marginTop: 10 }}>
             Be the first. Start the clock and train.

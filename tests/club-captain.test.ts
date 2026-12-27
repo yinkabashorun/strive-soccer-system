@@ -109,6 +109,6 @@ describe("the words", () => {
       expect(line).not.toMatch(/[—–]/);
       expect(line).not.toMatch(/\b(AI|automated|algorithm)\b/i);
     }
-    expect(HAND_OVER_SHEET_BODY).toContain("You stay in the club as a player.");
+    expect(HAND_OVER_SHEET_BODY).toContain("You stay in the crew as a player.");
   });
 });

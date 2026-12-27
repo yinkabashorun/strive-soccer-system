@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { TeamDrillsCard } from "@/TeamDrillsCard";
 import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { useFocusEffect, useRouter, type Href } from "expo-router";
@@ -130,6 +131,13 @@ export function HomeScreen({ train = false }: { train?: boolean }) {
           </Ring>
         </Press>
       </View>
+
+      {/* the team's coach's drills this week (117), above today's session */}
+      {train ? (
+        <View style={{ marginHorizontal: 14, marginTop: 18 }}>
+          <TeamDrillsCard />
+        </View>
+      ) : null}
 
       {!w ? (
         <View style={{ marginHorizontal: 14, marginTop: 18, gap: 14 }}>

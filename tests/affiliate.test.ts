@@ -144,7 +144,10 @@ describe("the checkout carries exactly one discount, every month", () => {
     };
     walk("lib");
     walk("app");
-    expect(hits.filter((h) => h !== OLD_COACHING_CHECKOUT)).toEqual([]);
+    // the Club Pass (club-pass-server.ts) is a club's own plan, never Strive
+    // Pro: its season and founding codes are Stripe codes Coach Yinka hands out
+    expect(hits.filter((h) => h !== OLD_COACHING_CHECKOUT && h !== "lib/elite/club-pass-server.ts")).toEqual([]);
+    expect(read("lib/elite/club-pass-server.ts")).not.toMatch(/PRO_PLAN|proCheckoutParams/);
     expect(read(OLD_COACHING_CHECKOUT)).not.toMatch(/PRO_PLAN|proCheckoutParams/);
   });
   it("every Strive Pro checkout reads the account's code: the one path, openProCheckout", () => {
@@ -152,7 +155,7 @@ describe("the checkout carries exactly one discount, every month", () => {
     expect(server).toMatch(/checkoutCodeFor\(input\.profileId\)/);
     expect(server).toMatch(/affiliateCode,/);
     // a player shown $26.10 is never charged $49: no coupon, no checkout
-    expect(server).toMatch(/affiliateCode && !\(await ensureAffiliateCoupon\(\)\)/);
+    expect(server).toContain("if (affiliateCode && (club ? !clubCoupon : !(await ensureAffiliateCoupon()))) {");
   });
 });
 
@@ -174,7 +177,12 @@ describe("the commission: a fixed $7.25 for every month the player pays", () => 
       plan: "pro",
       profileId: meta.profile_id,
       code: null,
+      club: false,
     });
+    // a month charged with a club's code says so (club-offer.ts)
+    expect(paidInvoiceOf({ id: "in_4", amount_paid: 1900, subscription_details: { metadata: { ...meta, affiliate_code: "LOUDOUNFC", club: "1" } } })).toMatchObject({ code: "LOUDOUNFC", club: true });
+    expect(commissionFor(1900, true)).toBe(500);
+    expect(commissionFor(0, true)).toBe(0);
     expect(paidInvoiceOf({ id: "in_2", amount_paid: 0, parent: { subscription_details: { metadata: meta } } })).toMatchObject({ amountPaid: 0, plan: "pro" });
     expect(paidInvoiceOf({ id: "in_3", amount_paid: 500 })).toMatchObject({ plan: null, profileId: null });
   });

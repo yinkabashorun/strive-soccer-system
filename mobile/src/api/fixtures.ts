@@ -29,6 +29,7 @@ import { auraLabel, friendsBoard, initialsOf, type Face } from "@shared/tracker"
 import { MEDIA_BASE } from "@/config";
 import { fixtureClubs } from "./fixtures-clubs";
 import { fixtureOfficial } from "./fixtures-official";
+import { fixtureTeamDrills } from "./fixtures-team-drills";
 import { buildSquad, countdownLine } from "@shared/squad-pass";
 import { fmtWhen } from "@shared/film-room";
 import { firstDays } from "@shared/first-days";
@@ -1310,6 +1311,8 @@ export function fixtureBootstrap(): AppBootstrap {
     },
     emailConfirm: l.emailDue ? { email: l.email ?? "marcus@example.com" } : null,
     kid: l.kid === true,
+    // the organization side (club-offer.ts): a team's player, or a director
+    org: chosenState() === "official" ? "player" : chosenState() === "officialcoach" ? "staff" : null,
   };
 }
 
@@ -1378,6 +1381,11 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
     const [where, query = ""] = at.split("?");
     if (where === "official/crest") return { ok: true };
     return fixtureOfficial(chosenState(), query, method, body);
+  }
+  // team drills (117): fixtures-team-drills.ts
+  if (/^team-drills(\?|$)/.test(at)) {
+    const query = at.split("?")[1] ?? "";
+    return fixtureTeamDrills(chosenState(), query, method, body, FIXTURE_DRILL_BANK);
   }
   if (at === "open") return { open: true, zip: true, kids: true };
   if (at === "kid") return fixtureKidHome();

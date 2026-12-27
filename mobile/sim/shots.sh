@@ -165,6 +165,9 @@ SHOTS='
 46i-org-start|officialcoach|club/org-start|10
 46j-team-start|officialcoach|club/team-start|10
 46k-team-start-prefilled|officialcoach|club/team-start?org=CEDAR234|10
+46r-train-team-drills|official|train|12
+46s-team-drills-run|official|club/drills|12
+46t-team-drills-coach|officialcoach|club/team-drills/c-cedar-08|12
 46l-clubs-race|clubrace|clubs|12
 46m-club-race|clubrace|club/c-renegados|13
 46n-top-clubs|clubrace|club/top|11

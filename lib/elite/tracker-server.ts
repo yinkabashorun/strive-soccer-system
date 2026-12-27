@@ -1638,7 +1638,7 @@ export async function clubRequestsFor(viewer: Viewer): Promise<ClubRequestView[]
   const clubName = new Map(mine.map((c) => [c.id, c.name]));
   return rows.map((r) => {
     const name = names.get(r.profile_id) ?? "A teammate";
-    return { clubId: r.club_id, club: clubName.get(r.club_id) ?? "Your club", id: r.profile_id, name, initials: initialsOf(name) };
+    return { clubId: r.club_id, club: clubName.get(r.club_id) ?? "Your crew", id: r.profile_id, name, initials: initialsOf(name) };
   });
 }
 

@@ -162,7 +162,9 @@ describe("a tab's page", () => {
     // The room for the clock is on the frame AROUND the scroll view, so a
     // page scrolled up is cut off under the clock and never runs through
     // it (build 7 on his phone, Nov 24 2026: "WEEK 10" over the time).
-    expect(screen).toMatch(/<View style=\{\{[^}]*paddingTop: insets\.top \}\}>\s*<ScrollView/);
+    expect(screen).toMatch(/<View style=\{\{[^}]*paddingTop: insets\.top \+ WEB_TAB_BAR \}\}>\s*<ScrollView/);
+    // the browser preview's top tab bar only; 0 on an iPhone
+    expect(screen).toContain('const WEB_TAB_BAR = Platform.OS === "web" ? 72 : 0;');
     expect(screen).not.toMatch(/contentContainerStyle=\{\[\{ paddingTop: insets\.top/);
     expect(screen).toMatch(/paddingBottom: insets\.bottom \+ bottom/);
     expect(tabs.length).toBeGreaterThanOrEqual(3);
@@ -497,13 +499,13 @@ describe("the free app", () => {
     const tabs = code(path.join(root, "src/tabs.ts"));
     for (const p of pages) expect(tabs, names(p)).toContain(`route: "${names(p)}"`);
     // which of them a person sees is the shared rule's, never this app's
-    expect(tabs).toContain("oneAppTabs(train)");
-    expect(layout).toContain("oneAppTabBar(train)");
+    expect(tabs).toContain("oneAppTabs(train, org)");
+    expect(layout).toContain("oneAppTabBar(train, org)");
     // a tab they do not have is hidden, and the bar is built again when
     // Train arrives or goes
     // kid mode (116): a kid's bar is its own, built again the same way
-    expect(layout).toMatch(/<NativeTabs key=\{`\$\{kid \? "kid" : "all"\}-\$\{train \? "pro" : "free"\}`\}/);
-    expect(layout).toContain("kid ? kidTabBar() : oneAppTabBar(train)");
+    expect(layout).toMatch(/<NativeTabs key=\{`\$\{kid \? "kid" : "all"\}-\$\{train \? "pro" : "free"\}-\$\{org \?\? "crews"\}`\}/);
+    expect(layout).toContain("kid ? kidTabBar() : oneAppTabBar(train, org)");
     expect(layout).toMatch(/name=\{ONE_APP_SCREENS\[k\]\.route\} hidden/);
     expect(code(path.join(root, "app/_layout.tsx"))).toContain('<Stack.Screen name="(free)"');
   });
@@ -638,6 +640,7 @@ describe("clubs", () => {
       "app/club/[id]/manage.tsx",
       "app/club/[id]/near.tsx",
       "app/club/[id]/plan.tsx",
+      "app/club/drills.tsx",
       "app/club/how.tsx",
       "app/club/join.tsx",
       // clubs and teams (103): the director's club, the coach's team, and the pinned message
@@ -647,6 +650,7 @@ describe("clubs", () => {
       // the weekly club race (114): how it works, and the Top 10 clubs
       "app/club/race-how.tsx",
       "app/club/start.tsx",
+      "app/club/team-drills/[id].tsx",
       "app/club/team-start.tsx",
       "app/club/team/[id].tsx",
       "app/club/top.tsx",
@@ -770,7 +774,7 @@ describe("clubs", () => {
   it("a captain's tools sit behind one row, and a member is shown none of them", () => {
     const page = at("app/club/[id]/index.tsx");
     expect(page.match(/label="Manage"/g)?.length).toBe(1);
-    // (Nov 29 2026: Invite to the club is a button high on the page, as in
+    // (Nov 29 2026: Invite to the crew is a button high on the page, as in
     // the walkthrough film, so Manage is the only row left at the bottom)
     expect(page).toMatch(/\{c\.captain \? \(\s*<Card style=\{styles\.rows\}>\s*<SettingRow label="Manage"/);
     // nothing planned: the captain is offered to plan, everyone else nothing
@@ -795,7 +799,7 @@ describe("clubs", () => {
     expect(nav).toContain("export function pushRoute(");
     expect(at("app/_layout.tsx")).toContain("pushRoute(where.current,");
     // the notification's words say what the notification is for
-    expect(at("app/settings.tsx")).toContain("or your club plans a session or a game. Nothing else.");
+    expect(at("app/settings.tsx")).toContain("or your crew plans a session or a game. Nothing else.");
   });
 
   it("the example clubs are made up, and every picture is a drill still", () => {
@@ -898,7 +902,8 @@ describe("the offer", () => {
     expect(links).toMatch(/export function openInSafari\(url: string\)[^}]*if \(!isHttps\(url\)\) return Promise\.resolve\(\);[^}]*Linking\.openURL\(url\)/);
     // Safari is for the purchase only: every other page of ours stays in the sheet
     const users = sources.filter((f) => code(f).includes("openInSafari(")).map(rel);
-    expect(users.sort()).toEqual(["src/links.ts", "src/use-start-pro.ts"]);
+    // and the club director's "Give every player Strive Pro" / "Manage plan" (the Club Pass, a purchase too)
+    expect(users.sort()).toEqual(["src/OrgTab.tsx", "src/links.ts", "src/use-start-pro.ts"]);
   });
 });
 

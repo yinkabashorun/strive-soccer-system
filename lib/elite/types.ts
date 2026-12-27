@@ -70,6 +70,8 @@ export type Player = {
   tier?: MembershipTier | null;
   // keeps the app for life, never charged (092, lib/elite/lifetime.ts)
   lifetime_access?: boolean | null;
+  // the organization whose Club Pass switched this member on (118)
+  club_covered_org?: string | null;
   // Intake + AI memory (012_intake_memory_checkins)
   club?: string;
   dominant_foot?: string;

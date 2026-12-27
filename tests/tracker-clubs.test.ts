@@ -79,11 +79,11 @@ describe("joining a club", () => {
     expect(clubJoinDecision({ ...base, memberCount: 19 })).toBe("ok");
     expect(clubJoinDecision({ ...base, archived: true })).toBe("archived");
     expect(clubJoinDecision({ ...base, myClubIds: ["c"] })).toBe("already");
-    expect(CLUB_CAP_MESSAGE).toBe("You're in 3 clubs. Leave one to join another.");
+    expect(CLUB_CAP_MESSAGE).toBe("You're in 3 crews. Leave one to join another.");
     expect(CLUB_REFUSED.too_many).toBe(CLUB_CAP_MESSAGE);
   });
 
-  it("the cap holds on Start a club too, and the screen says so plainly", () => {
+  it("the cap holds on Start a crew too, and the screen says so plainly", () => {
     expect(mayStartClub(0)).toBe(true);
     expect(mayStartClub(2)).toBe(true);
     expect(mayStartClub(3)).toBe(false);
@@ -170,7 +170,7 @@ describe("the captain", () => {
     expect(mayRemoveMember(club, "m", "x")).toBe(false);
     const acts = code("lib/elite/tracker-actions.ts");
     const cap = fn(acts, "async function captainOf(", "export async function renameMyClub(");
-    expect(cap).toContain('if (!isCaptain(club, o.profileId)) return fail("Only the club\'s captain can do that.");');
+    expect(cap).toContain('if (!isCaptain(club, o.profileId)) return fail("Only the crew\'s captain can do that.");');
     for (const name of ["renameMyClub", "removeClubMember", "endMyClub"]) {
       const body = fn(acts, `export async function ${name}(`, "export async function");
       expect(body, name).toContain("await captainOf(clubId)");
@@ -198,7 +198,7 @@ describe("leaving keeps friendships", () => {
       const body = fn(acts, `export async function ${name}(`, "export async function");
       expect(body, name).not.toContain("elite_tracker_friends");
     }
-    expect(code("components/elite/ClubScreen.tsx")).toContain("You can ask to join again with the club's code.");
+    expect(code("components/elite/ClubScreen.tsx")).toContain("You can ask to join again with the crew's code.");
   });
 });
 
@@ -223,7 +223,7 @@ describe("reporting a club's name", () => {
     const admin = code("components/elite/ClubsAdmin.tsx");
     expect(admin).toContain("Reported club names");
     expect(code("app/(coach)/coach/free/page.tsx")).toContain("<ClubsAdmin clubs={data.clubs} reports={data.clubReports} appUrl={APP_URL} />");
-    expect(code("components/elite/ClubScreen.tsx")).toContain("Report this club");
+    expect(code("components/elite/ClubScreen.tsx")).toContain("Report this crew");
   });
 });
 

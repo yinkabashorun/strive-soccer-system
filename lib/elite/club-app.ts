@@ -43,7 +43,7 @@ export function clubCodeFrom(raw: unknown): string | null {
   return cleanClubCode(inLink ?? text);
 }
 
-export const CLUB_CODE_MESSAGE = "That is not a club code. Ask your captain for the club's code or link.";
+export const CLUB_CODE_MESSAGE = "That is not a crew code. Ask your captain for the crew's code or link.";
 
 // What the iPhone share sheet sends: the link AND the code, so a teammate
 // with the app can type the code and one without it can open the link.
@@ -55,7 +55,7 @@ export function clubShareFirstLines(name: string): string[] {
 }
 export function clubShareText(input: { name: string; code: string; appUrl: string; day?: string }): string {
   const first = pickLine(clubShareFirstLines(input.name), `club_invite:${input.code}:${input.day ?? seedDay()}`);
-  return `${first}\nClub code: ${input.code}\n${clubLink(input.appUrl, input.code)}`;
+  return `${first}\nCrew code: ${input.code}\n${clubLink(input.appUrl, input.code)}`;
 }
 
 // ---- Who trained today -----------------------------------------------------
@@ -181,7 +181,7 @@ export function clubWeek(w: { minutes: number; best: number | null }): ClubWeek 
   const time = fmtDuration(w.minutes);
   if (w.best === null) return { minutes: w.minutes, time, bestLine: null, record: false };
   if (w.minutes > w.best) {
-    return { minutes: w.minutes, time, bestLine: `Your club's best week yet. The one before was ${fmtDuration(w.best)}.`, record: true };
+    return { minutes: w.minutes, time, bestLine: `Your crew's best week yet. The one before was ${fmtDuration(w.best)}.`, record: true };
   }
   return { minutes: w.minutes, time, bestLine: `Best week ${fmtDuration(w.best)}.`, record: false };
 }
@@ -190,7 +190,7 @@ export function clubWeek(w: { minutes: number; best: number | null }): ClubWeek 
 
 // "Club training · Tue, Nov 24, 6:00 PM", for a club's card on the tab.
 export function nextLine(card: Pick<PlanCard, "kind" | "title" | "when" | "organizer" | "opponent">, clubId: string): string {
-  if (card.kind === "training") return `${card.title ?? "Club training"} · ${card.when}`;
+  if (card.kind === "training") return `${card.title ?? "Crew training"} · ${card.when}`;
   const other = card.opponent && card.opponent.id !== clubId ? card.opponent : card.organizer;
   return `Game against ${other.name} · ${card.when}`;
 }

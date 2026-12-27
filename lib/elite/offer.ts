@@ -63,18 +63,18 @@ export const OFFER_TERMS = `${OFFER_PRODUCT} is ${PRO_PRICE_LINE}, charged every
 export function offerPriceWith(aff: { price: string } | null): string {
   return aff ? `${aff.price}. Cancel anytime.` : OFFER_PRICE;
 }
-export function offerTermsWith(aff: { name: string } | null): string {
+export function offerTermsWith(aff: { name: string; month?: string; perk?: boolean } | null): string {
   return aff
-    ? `${OFFER_PRODUCT} is ${proPriceLineFor(true)} with ${possessive(aff.name)} code, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.`
+    ? `${OFFER_PRODUCT} is ${aff.month ?? proPriceLineFor(true)} ${aff.perk ? `for ${aff.name} players` : `with ${possessive(aff.name)} code`}, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.`
     : OFFER_TERMS;
 }
 
 // THE 3 FREE DAYS (Dec 12 2026): for an account that can still have its
 // trial, the offer's button, the line under the price and the terms say
 // so, with the price the card is charged after (with a code, that price).
-export function offerTrial(aff: { name: string } | null): { start: string; price: string; terms: string } {
-  const price = aff ? proPriceLineFor(true) : PRO_PRICE_LINE;
-  const withCode = aff ? ` with ${possessive(aff.name)} code` : "";
+export function offerTrial(aff: { name: string; month?: string; perk?: boolean } | null): { start: string; price: string; terms: string } {
+  const price = aff ? aff.month ?? proPriceLineFor(true) : PRO_PRICE_LINE;
+  const withCode = aff ? (aff.perk ? ` for ${aff.name} players` : ` with ${possessive(aff.name)} code`) : "";
   return {
     start: TRIAL_BUTTON,
     price: trialLine(price),

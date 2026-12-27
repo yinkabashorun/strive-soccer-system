@@ -56,13 +56,13 @@ export function PlanDetail({ card, countyName, ranking }: { card: PlanCard; coun
   }
 
   const score = card.result?.score ?? null;
-  const title = card.kind === "training" ? card.title ?? "Club training" : "Club game";
+  const title = card.kind === "training" ? card.title ?? "Crew training" : "Crew game";
 
   return (
     <div className="pb-6">
       <FreeTopBar
         back={FREE_WEEK}
-        title={card.kind === "training" ? "Club training" : "Club game"}
+        title={card.kind === "training" ? "Crew training" : "Crew game"}
         right={
           <button type="button" aria-label="More" onClick={() => setSheet("menu")} className="grid h-11 w-11 place-items-center text-bone">
             <IconMore />
@@ -105,7 +105,7 @@ export function PlanDetail({ card, countyName, ranking }: { card: PlanCard; coun
         <div className="mt-1 text-[13px] text-white/60">{organizedBy(card.organizer.name)}, not by Strive.</div>
         {card.status === "pending" && <div className="mt-1 text-[13px] text-white/60">Waiting on the other captain to accept.</div>}
         {card.status === "cancelled" && <div className="mt-1 text-[13px] text-red-400">Called off.</div>}
-        {card.status === "passed" && <div className="mt-1 text-[13px] text-white/60">The other club passed.</div>}
+        {card.status === "passed" && <div className="mt-1 text-[13px] text-white/60">The other crew passed.</div>}
       </div>
 
       {card.canAnswer && (
@@ -170,7 +170,7 @@ export function PlanDetail({ card, countyName, ranking }: { card: PlanCard; coun
                 <span className="min-w-0">
                   <span className={"block truncate text-[15px] font-semibold " + (r.mine ? "text-accent" : "")}>{r.name}</span>
                   <span className="block text-[12px] text-white/60">
-                    {r.members} players{r.mine ? ". Your club" : ""}
+                    {r.members} players{r.mine ? ". Your crew" : ""}
                   </span>
                 </span>
                 <span className="ml-auto font-display text-[22px] font-black">{recordLabel(r.record)}</span>

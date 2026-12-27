@@ -15,32 +15,32 @@ export type ClubsTourCard = { key: "club" | "matchup" | "mvp" | "champs"; title:
 export const CLUBS_TOUR: readonly ClubsTourCard[] = [
   {
     key: "club",
-    title: "Start your club.",
+    title: "Start your crew.",
     line: `Your team, your pickup crew, or your friends from anywhere. Up to ${CLUB_CAP} players.`,
     extra: null,
   },
   {
     key: "matchup",
     title: "Win the week.",
-    line: "Every Monday your club gets matched with another club. More training per player by Sunday night wins.",
+    line: "Every Monday your crew gets matched with another crew. More training per player by Sunday night wins.",
     extra: null,
   },
   {
     key: "mvp",
-    title: "Be the club's MVP.",
-    line: "Most training in your club that week gets the crown. Everyone in the club sees it.",
+    title: "Be the crew's MVP.",
+    line: "Most training in your crew that week gets the crown. Everyone in the crew sees it.",
     extra: null,
   },
   {
     key: "champs",
     title: "Be champs of the week.",
-    line: "Win the week and everyone in your club gets the news.",
+    line: "Win the week and everyone in your crew gets the news.",
     extra: null,
   },
 ];
 
-export const CLUBS_TOUR_LAST = "Start a club";
-export const CLUBS_TOUR_CODE = "Have a club code?";
+export const CLUBS_TOUR_LAST = "Start a crew";
+export const CLUBS_TOUR_CODE = "Have a crew code?";
 
 // The example clubs and the week they play.
 export const TOUR_CLUB = { id: "tour-renegados", name: "Renegados FC", players: 12, weekMinutes: 860 } as const;
@@ -64,7 +64,7 @@ export function clubMvpLine(i: { first: string; club: string; minutes: number })
   const h = Math.floor(i.minutes / 60);
   const m = i.minutes % 60;
   const time = h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
-  return { title: `${i.first} is ${i.club}'s MVP of the week`, body: `${time} last week. Most in the club.` };
+  return { title: `${i.first} is ${i.club}'s MVP of the week`, body: `${time} last week. Most in the crew.` };
 }
 
 export function tourMvp(): { title: string; body: string } {

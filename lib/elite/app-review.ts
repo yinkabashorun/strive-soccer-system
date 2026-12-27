@@ -118,6 +118,7 @@ export const SCREENS: readonly Screen[] = [
   { path: "/a/[code]", since: WEBSITE_ONLY },
   // Recruiting partners (Dec 2 2026): who earns, how much, how to apply.
   { path: "/partners", since: WEBSITE_ONLY },
+  { path: "/clubs", since: WEBSITE_ONLY },
   // A club's coach link (103): the club code for its coaches, and the App Store.
   { path: "/team", since: WEBSITE_ONLY },
 

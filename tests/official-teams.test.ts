@@ -203,10 +203,12 @@ describe("the money: a member perk, never a code", () => {
     const v = affiliateView({ code: "LOUDOUNFC", name: "Loudoun FC" }, "Loudoun FC");
     const said = [v.price, v.on, v.join, v.regular, v.name, v.code].join(" ");
     expect(said).not.toMatch(/code|commission|cut|\$7\.25|earn|paid to/i);
-    expect(v.price).toBe("$26.10 a month for Loudoun FC players");
+    // THE CLUB PRICE (Dec 27 2026): $19 a month, not 10% off
+    expect(v.price).toBe("$19 a month for Loudoun FC players");
+    expect(v.month).toBe("$19 a month");
     expect(v.on).toBe(clubPerkLine("Loudoun FC"));
-    expect(v.on).toBe("Loudoun FC players get 10% off Strive Pro.");
-    expect(v.join).toBe("Join for $26.10 a month");
+    expect(v.on).toBe("Loudoun FC players get Strive Pro for $19 a month.");
+    expect(v.join).toBe("Join for $19 a month");
     expect(v.perk).toBe(true);
   });
   it("an individual affiliate's words are unchanged", () => {
@@ -217,7 +219,7 @@ describe("the money: a member perk, never a code", () => {
     expect(v.perk).toBeUndefined();
   });
   it("only the director and staff read what a club earns", () => {
-    expect(ORG_EARNS_LINE).toContain("$7.25");
+    expect(ORG_EARNS_LINE).toContain("$5 every month");
     for (const f of ["mobile/src/OfficialClubs.tsx", "mobile/app/club/[id]/index.tsx", "mobile/src/TrainCover.tsx", "mobile/src/CodeBox.tsx", "app/parents/page.tsx"]) {
       expect(read(f), f).not.toMatch(/ORG_EARNS_LINE|earnsLine|\$7\.25/);
     }
@@ -242,12 +244,14 @@ describe("the words", () => {
       }
     }
   });
-  it("no long dash, no exclamation mark, no they/them/their, no 'organization', no AI", () => {
+  // Dec 27 2026 (Coach Yinka): an account in an organization never reads
+  // "club"; the organization's name or "organization" (was the reverse)
+  it("no long dash, no exclamation mark, no they/them/their, no 'club', no AI", () => {
     expect(COACH_PITCH).not.toMatch(/\u2014|!/);
     for (const w of words) {
       expect(w, w).not.toMatch(/—|–|!/);
       expect(w, w).not.toMatch(/\b(they|them|their)\b/i);
-      expect(w, w).not.toMatch(/organi[sz]ation|\bAI\b/i);
+      expect(w, w).not.toMatch(/\bclubs?\b|\bAI\b/i);
     }
   });
 });
@@ -490,7 +494,7 @@ describe("the sheet before joining says what really happens (Dec 8 2026)", () =>
     const ask = clubAskWords("team_coach", "Cedar Run 11 Boys");
     expect(ask.line).toMatch(/^Your coach lets you in\./);
     expect(ask.sent).toBe("Request sent. You're on Cedar Run 11 Boys once your coach lets you in.");
-    expect(clubAskWords(clubEntryOf(false), "Renegados FC").line).toMatch(/^The club's captain lets you in\./);
+    expect(clubAskWords(clubEntryOf(false), "Renegados FC").line).toMatch(/^The crew's captain lets you in\./);
     expect(clubAskWords(clubEntryOf(true), "Renegados FC").line).toMatch(/^The coaches let you in\./);
     for (const w of [instant, ask]) for (const line of Object.values(w)) expect(line).not.toMatch(/—|\bthey\b|\bthem\b/);
   });

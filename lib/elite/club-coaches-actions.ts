@@ -14,11 +14,11 @@ export async function addClubCoachAction(clubId: string, handle: string): Promis
   const viewer = await getViewer();
   if (!viewer || viewer.role === "player") return { ok: false, error: COACH_ADD_REFUSED.not_staff };
   if (viewer.demo) return { ok: true };
-  if (typeof clubId !== "string" || !clubId) return { ok: false, error: "Pick a club." };
+  if (typeof clubId !== "string" || !clubId) return { ok: false, error: "Pick a crew." };
   const res = await addClubCoach(viewer, clubId, handle);
   if (!res.ok) return res;
   revalidatePath("/coach/free");
-  return { ok: true, line: `${res.name || "The coach"} now sees this club's training time.` };
+  return { ok: true, line: `${res.name || "The coach"} now sees this crew's training time.` };
 }
 
 export async function removeClubCoachAction(clubId: string, profileId: string): Promise<Answer> {

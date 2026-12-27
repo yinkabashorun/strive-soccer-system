@@ -68,15 +68,15 @@ export function coachAddDecision(input: {
 }
 
 export const COACH_ADD_REFUSED: Record<Exclude<CoachAdd, "ok">, string> = {
-  not_staff: "Only Strive staff can add a club coach.",
+  not_staff: "Only Strive staff can add a crew coach.",
   no_account: "No account has that email or @username. The coach makes a free account in the app first.",
-  staff_account: "That is a Strive staff account. Strive staff already see every club.",
-  already: "That account already coaches this club.",
-  ended: "That club has ended.",
-  full: `A club has ${CLUB_COACHES_MAX} coaches at most. Remove one first.`,
+  staff_account: "That is a Strive staff account. Strive staff already see every crew.",
+  already: "That account already coaches this crew.",
+  ended: "That crew has ended.",
+  full: `A crew has ${CLUB_COACHES_MAX} coaches at most. Remove one first.`,
 };
 
-export const COACHES_OFF = "Club coaches are not switched on yet.";
+export const COACHES_OFF = "Crew coaches are not switched on yet.";
 
 // ---- What the players are told ----------------------------------------------
 
@@ -87,9 +87,9 @@ export const COACHES_OFF = "Club coaches are not switched on yet.";
 export function coachesLine(fullNames: readonly string[]): string | null {
   const names = fullNames.map((n) => firstNameOf(n) || "your coach").filter(Boolean);
   if (names.length === 0) return null;
-  if (names.length === 1) return `Coach ${names[0]} sees this club's training time.`;
+  if (names.length === 1) return `Coach ${names[0]} sees this crew's training time.`;
   const list = names.length === 2 ? `${names[0]} and ${names[1]}` : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-  return `Coaches ${list} see this club's training time.`;
+  return `Coaches ${list} see this crew's training time.`;
 }
 
 // ---- The coach view ---------------------------------------------------------
@@ -97,7 +97,7 @@ export function coachesLine(fullNames: readonly string[]): string | null {
 export const COACH_VIEW_LINE = "Training on their own, timed in the app. Practice is not counted.";
 export const COACH_VIEW_CARD = (club: string) => `You coach ${club}`;
 export const COACH_VIEW_BUTTON = "Coach view";
-export const COACH_VIEW_EMPTY = "No players in this club yet.";
+export const COACH_VIEW_EMPTY = "No players in this crew yet.";
 export const NO_TIMED_TRAINING = "No timed training yet";
 
 export type CoachPeriod = "week" | "four";

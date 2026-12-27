@@ -263,7 +263,7 @@ async function cardsFor(admin: Admin, viewer: Viewer, plans: PlanRow[], nowMs: n
     captainOf,
     staff,
     nowMs,
-    clubName: (id) => clubNames.get(id) ?? "A club",
+    clubName: (id) => clubNames.get(id) ?? "A crew",
     ins,
     names,
     blocks,
@@ -272,7 +272,7 @@ async function cardsFor(admin: Admin, viewer: Viewer, plans: PlanRow[], nowMs: n
 }
 
 function demoCards(viewerClubIds: Set<string>, nowMs: number): PlanCard[] {
-  const name = (id: string) => DEMO_TEAM_CLUBS.find((x) => x.id === id)?.name ?? "A club";
+  const name = (id: string) => DEMO_TEAM_CLUBS.find((x) => x.id === id)?.name ?? "A crew";
   const captainOf = new Set(["demo-club-2"]);
   return demoPlans()
     .filter((p) => mayViewPlan(p, { clubIds: viewerClubIds, staff: false }))
@@ -555,7 +555,7 @@ export async function teamAsksFor(viewer: Viewer, today: string): Promise<TeamAs
   if (captainOf.size) {
     const plans = await plansOf(admin, [...captainOf], new Date(nowMs - RECENT_DAYS * 86_400_000).toISOString());
     const names = new Map((await teamRowsOf(admin, plans.flatMap((p) => [p.club_id, p.opponent_id ?? p.club_id]))).map((r) => [r.id, r.name]));
-    const n = (id: string | null) => (id ? names.get(id) ?? "A club" : "A club");
+    const n = (id: string | null) => (id ? names.get(id) ?? "A crew" : "A crew");
     for (const p of plans) {
       if (mayAnswerGame(p, captainOf) && Date.parse(p.starts_at) > nowMs) {
         games.push({ id: p.id, from: n(p.club_id), fromId: p.club_id, to: n(p.opponent_id), toId: p.opponent_id ?? "", when: eventWhen(p.starts_at), minutes: p.minutes, place: p.place });
@@ -587,7 +587,7 @@ export async function teamAsksFor(viewer: Viewer, today: string): Promise<TeamAs
         entryId: r.entry_id,
         event: ev.name,
         when: `${eventWhen(ev.starts_at)} · ${ev.venue}`,
-        club: clubs.get(clubOf.get(r.entry_id) ?? "") ?? "Your club",
+        club: clubs.get(clubOf.get(r.entry_id) ?? "") ?? "Your crew",
         waiverUrl: ev.waiver_url,
         minor: under18On(birth, eventDay(ev.starts_at)),
       });

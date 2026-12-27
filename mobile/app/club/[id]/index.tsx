@@ -143,6 +143,8 @@ export default function Club() {
   }
 
   function more(page: AppClubPage) {
+    // a team (103) is a team on every line, a crew a crew (Dec 27 2026)
+    const noun = page.team ? "team" : "crew";
     const others = page.members.filter((m) => !m.you);
     choose({
       message: "To stop seeing a player, block that player.",
@@ -151,10 +153,10 @@ export default function Club() {
           ? []
           : [
               {
-                label: "Report the club's name",
+                label: `Report the ${noun}'s name`,
                 destructive: true,
                 run: () =>
-                  Alert.alert("Report the club's name?", "For a name that should not be in the app. A coach looks at it and can rename or close the club. Nobody is told who reported it.", [
+                  Alert.alert(`Report the ${noun}'s name?`, `For a name that should not be in the app. A coach looks at it and can rename or close the ${noun}. Nobody is told who reported it.`, [
                     { text: "Cancel", style: "cancel" },
                     { text: "Send it to the coaches", style: "destructive", onPress: () => void act(() => reportClub(page.id), () => Alert.alert("Sent to the coaches. Thank you.")) },
                   ]),
@@ -194,12 +196,12 @@ export default function Club() {
             ]
           : []),
         {
-          label: "Leave the club",
+          label: `Leave the ${noun}`,
           destructive: true,
           run: () =>
-            Alert.alert(`Leave ${page.name}?`, "You can ask to join again with the club's code.", [
+            Alert.alert(`Leave ${page.name}?`, `You can ask to join again with the ${noun}'s code.`, [
               { text: "Cancel", style: "cancel" },
-              { text: "Leave the club", style: "destructive", onPress: () => void act(() => leaveClub(page.id), () => router.back()) },
+              { text: `Leave the ${noun}`, style: "destructive", onPress: () => void act(() => leaveClub(page.id), () => router.back()) },
             ]),
         },
       ],
@@ -256,7 +258,7 @@ export default function Club() {
           {top}
           {club.isError || club.isPaused ? (
             <View style={{ margin: 20 }}>
-              <Body dim>{club.error instanceof ApiError && club.error.status === 404 ? "That club isn't there anymore." : OFFLINE_MESSAGE}</Body>
+              <Body dim>{club.error instanceof ApiError && club.error.status === 404 ? "That crew isn't there anymore." : OFFLINE_MESSAGE}</Body>
               <Button quiet style={{ marginTop: 16 }} label="Try again" busy={club.isFetching} onPress={() => void club.refetch()} />
             </View>
           ) : (
@@ -280,7 +282,7 @@ export default function Club() {
                 <Animated.View style={[StyleSheet.absoluteFill, picture]}>
                   <Image source={{ uri: heroPhoto }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} cachePolicy="disk" />
                 </Animated.View>
-                <Shade id="club-hero" stops={HERO_SHADE} />
+                <Shade id="crew-hero" stops={HERO_SHADE} />
               </>
             ) : null}
             <View style={styles.heroTop}>{top}</View>
@@ -394,13 +396,19 @@ export default function Club() {
             {c.share ? (
               <Rise go={sections.seen("faces")} delay={sections.lead("faces", 1100)} style={styles.invite}>
                 <Button
-                  label="Invite to the club"
+                  label={c.team ? "Invite to the team" : "Invite to the crew"}
                   icon={<Icon name="plus" size={20} stroke={color.black} />}
                   style={styles.inviteButton}
                   onPress={() => void Share.share({ message: c.share!.text }).catch(() => undefined)}
                 />
                 <Body dim size={13} style={{ textAlign: "center", marginTop: 8 }}>
-                  {c.byCoach ? "Send the club's code. The coaches let your teammate in." : "Send the club's code. The captain lets your teammate in."}
+                  {c.team
+                    ? c.team.org.verified
+                      ? "Send the team's code. Your teammate is on the team the moment your teammate taps Join."
+                      : "Send the team's code. Your coach lets your teammate in."
+                    : c.byCoach
+                      ? "Send the crew's code. The coaches let your teammate in."
+                      : "Send the crew's code. The captain lets your teammate in."}
                 </Body>
               </Rise>
             ) : null}
@@ -478,7 +486,7 @@ export default function Club() {
               </ScrollView>
             ) : (
               <Body dim style={{ marginHorizontal: 20, marginTop: 8 }}>
-                Post your training and your club sees it here.
+                {c.team ? "Post your training and your team sees it here." : "Post your training and your crew sees it here."}
               </Body>
             )}
             {c.photos.some((t) => t.state === "locked") ? (
@@ -524,7 +532,7 @@ function manageLine(c: AppClubPage): string {
     games ? (games === 1 ? "1 game request" : `${games} game requests`) : null,
     scores ? (scores === 1 ? "1 score to settle" : `${scores} scores to settle`) : null,
   ].filter(Boolean);
-  return parts.length ? parts.join(", ") : "Requests, plans, the club's code";
+  return parts.length ? parts.join(", ") : c.team ? "Requests, plans, the team's code" : "Requests, plans, the crew's code";
 }
 
 function MemberRow({ m }: { m: ClubMemberRow }) {

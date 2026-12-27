@@ -58,6 +58,7 @@ export const NOTICE_KINDS = [
   "club_plan",
   "club_champs",
   "team_message",
+  "team_award",
 ] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 // A kind is a string in the database, and one this build does not know (a
@@ -90,6 +91,7 @@ export const KIND_TOPIC: Record<NoticeKind, NoticeTopic> = {
   club_plan: "clubs",
   club_champs: "clubs",
   team_message: "clubs",
+  team_award: "clubs",
 };
 
 // Which channels a kind uses. The bell row is the record; the push is the
@@ -140,6 +142,10 @@ const CHANNELS: Record<NoticeKind, { push: boolean; bell: boolean }> = {
   // a team coach's pinned message (103): one push the first time a week's
   // message is posted, never for an edit (elite_team_messages.notified_at)
   team_message: { push: true, bell: false },
+  // THE MONDAY AWARDS (club-offer.ts): one push a winner a week, claimed in
+  // elite_champs_notices with the team, so a team's champions who also win
+  // an award still hear once
+  team_award: { push: true, bell: false },
 };
 
 // The kinds that always arrive quietly (in the list, no sound, no screen
@@ -586,7 +592,7 @@ export function squadStartNotice(input: { first: string; endsWords: string; payi
 export function proMonthEndNotice(input: { number: number }): Notice {
   return make("pro_month_end", {
     title: "Your free month of Strive Pro ended",
-    body: "Your friends and clubs are all still here. Want to keep your weeks built around you?",
+    body: "Your friends and crews are all still here. Want to keep your weeks built around you?",
     path: "/log/week",
     key: `pro_month_end:${input.number}`,
   });
@@ -692,6 +698,16 @@ export function teamMessageNotice(input: { coachFirst: string; teamId: string; m
   });
 }
 
+export function teamAwardNotice(input: { team: string; teamId: string; award: string; line: string; weekMonday: string; profileId: string }): Notice {
+  return make("team_award", {
+    title: `${input.award} on ${input.team}`,
+    body: `${input.line}. Keep it going this week.`,
+    path: `/log/club/${input.teamId}`,
+    key: `team_award:${input.teamId}:${input.weekMonday}:${input.profileId}`,
+    collapse: `team_award:${input.teamId}`,
+  });
+}
+
 export const CHAMPS_TITLE_TAIL = "IS STRIVE CHAMPS OF THE WEEK";
 export const CHAMPS_TITLE_ALONE = "STRIVE CHAMPS OF THE WEEK";
 const TITLE_MAX = 60;
@@ -716,7 +732,7 @@ export const TOPIC_CHOICE: Record<NoticeTopic, { label: string; detail: string }
   week: { label: "Your week", detail: "A new week, and one reminder at your usual time." },
   coach: { label: "Your coach", detail: "Messages, Film Room and check-in calls." },
   friends: { label: "Friends", detail: "A friend posted or passed you, props, your earned month." },
-  clubs: { label: "Clubs", detail: "Your club's sessions and games, and a week your club wins." },
+  clubs: { label: "Crews", detail: "Your crew's sessions and games, and a week your crew wins." },
 };
 
 // The topics an account is offered a switch for. A member: the week, and
@@ -744,13 +760,13 @@ export type NoticeWho = { coachTime: boolean; friends: boolean };
 
 export function whyNotifications(who: NoticeWho): string {
   if (who.coachTime) return "So you know the moment your new week is here, your coach messages you, or a Film Room is announced. Nothing else.";
-  if (who.friends) return "So you know when your new week is here, when a friend posts, and what your club plans. Nothing else.";
+  if (who.friends) return "So you know when your new week is here, when a friend posts, and what your crew plans. Nothing else.";
   return "So you know the moment your new week is here, and when today's session is ready. Nothing else.";
 }
 
 export function whatNotifications(who: NoticeWho): string {
   if (who.coachTime) return "Your new week, your coach, a Film Room. Nothing else.";
-  if (who.friends) return "Your new week, a friend's post or props, and what your club plans. Nothing else.";
+  if (who.friends) return "Your new week, a friend's post or props, and what your crew plans. Nothing else.";
   return "Your new week, and one reminder on a day you have a session left. Nothing else.";
 }
 

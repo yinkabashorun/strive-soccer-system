@@ -86,8 +86,8 @@ type Fail = { ok: false; error: string };
 type Ok = { ok: true };
 const fail = (error: string): Fail => ({ ok: false, error });
 const OFFLINE = "We could not reach the server. Try again in a minute.";
-const NOT_A_CLUB = "That club is not there any more.";
-const NOT_CAPTAIN = "Only the club's captain can do that.";
+const NOT_A_CLUB = "That crew is not there any more.";
+const NOT_CAPTAIN = "Only the crew's captain can do that.";
 const GONE = "That is not there any more.";
 
 function touch(...paths: string[]) {
@@ -355,7 +355,7 @@ export async function enterScore(planId: string, scoreClub: unknown, scoreOppone
   const plan = await planById(p.admin, planId);
   if (!plan) return fail(GONE);
   const captainOf = await captainsOf(p.admin, p.profileId);
-  if (!mayEnterScore(plan, captainOf, Date.now())) return fail("Only a captain of either club enters the score, once the game has started.");
+  if (!mayEnterScore(plan, captainOf, Date.now())) return fail("Only a captain of either crew enters the score, once the game has started.");
   const side = captainOf.has(plan.club_id) ? plan.club_id : plan.opponent_id;
   const { error } = await p.admin
     .from("elite_club_plans")
@@ -373,7 +373,7 @@ export async function answerScore(planId: string, confirm: boolean): Promise<Ok 
   if (p.kind === "demo") return { ok: true };
   const plan = await planById(p.admin, planId);
   if (!plan) return fail(GONE);
-  if (!mayAnswerScore(plan, await captainsOf(p.admin, p.profileId), Date.now())) return fail(`Only the other club's captain answers, within ${CONFIRM_HOURS} hours.`);
+  if (!mayAnswerScore(plan, await captainsOf(p.admin, p.profileId), Date.now())) return fail(`Only the other crew's captain answers, within ${CONFIRM_HOURS} hours.`);
   const { error } = await p.admin
     .from("elite_club_plans")
     .update({ score_answer: confirm === true ? "confirmed" : "disputed", score_answered_at: new Date().toISOString() })
@@ -465,7 +465,7 @@ export async function enterEvent(eventId: string, clubId: string, picked: string
       .insert({ event_id: eventId, club_id: clubId, entered_by: p.profileId })
       .select("id")
       .single();
-    if (error || !data) return fail((error as { code?: string } | null)?.code === "23505" ? "Your club is already entered." : OFFLINE);
+    if (error || !data) return fail((error as { code?: string } | null)?.code === "23505" ? "Your crew is already entered." : OFFLINE);
     entryId = data.id as string;
   }
   // take off whoever is no longer picked, add whoever is new
@@ -481,7 +481,7 @@ export async function enterEvent(eventId: string, clubId: string, picked: string
     if (error) {
       const m = error.message ?? "";
       if (m.includes("roster_full")) return fail(`A roster holds ${event.roster_max} players at most.`);
-      if ((error as { code?: string }).code === "23505") return fail("One of those players is already on another club's roster for this event.");
+      if ((error as { code?: string }).code === "23505") return fail("One of those players is already on another crew's roster for this event.");
       return fail(OFFLINE);
     }
   }
@@ -518,7 +518,7 @@ export async function withdrawEntry(eventId: string, clubId: string): Promise<Ok
     .maybeSingle();
   const entry = data as { id: string; paid_at: string | null } | null;
   if (!entry) return fail(GONE);
-  if (entry.paid_at) return fail("Your spot is paid. Ask the coaches to take the club out.");
+  if (entry.paid_at) return fail("Your spot is paid. Ask the coaches to take the crew out.");
   const { error } = await p.admin.from("elite_event_entries").delete().eq("id", entry.id);
   if (error) return fail(OFFLINE);
   touch(`/log/events`, `/log/events/${eventId}`, `/log/club/${clubId}`);

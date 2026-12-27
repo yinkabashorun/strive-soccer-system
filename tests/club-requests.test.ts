@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CLUB_REQUESTS_FULL_MESSAGE, clubAskLine, clubAskQuestion, clubRequestSentLine } from "@/lib/elite/tracker";
 
-// Clubs by request (073, Coach Yinka Nov 20 2026: "clubs, yes"). A club's
+// Clubs by request (073, Coach Yinka Nov 20 2026: "clubs, yes"). A crew's
 // link asks to join; the captain lets a player in, or the coaches for a club
 // a coach made. Only then is the player on the club and friends with it.
 
@@ -66,7 +66,7 @@ describe("letting in", () => {
 describe("the words", () => {
   it("say who lets them in", () => {
     expect(clubAskQuestion("Bull Run")).toBe("Ask to join Bull Run?");
-    expect(clubAskLine(false)).toContain("The club's captain lets you in");
+    expect(clubAskLine(false)).toContain("The crew's captain lets you in");
     expect(clubAskLine(true)).toContain("The coaches let you in");
     expect(clubRequestSentLine("Bull Run", false)).toBe("Request sent. You're in Bull Run once the captain lets you in.");
     for (const l of [clubAskLine(true), clubAskLine(false), CLUB_REQUESTS_FULL_MESSAGE]) expect(l).not.toMatch(/—/);

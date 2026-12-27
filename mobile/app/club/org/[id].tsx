@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Alert, Share, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { OFFICIAL_WORDS } from "@shared/official-teams";
+import { OFFICIAL_WORDS, orgWeekTitle } from "@shared/official-teams";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { newOrgCode, refreshOfficial, removeOrgTeam, renameOrg, saveOrgCrest, useOfficial } from "@/api/official";
 import { pickClubPhoto, sayCameraOff } from "@/club-photo";
@@ -59,8 +59,8 @@ export default function OrgScreen() {
       choices: [
         { label: d.crest ? OFFICIAL_WORDS.changeCrest : OFFICIAL_WORDS.addCrest, run: () => void crest() },
         {
-          label: "Rename the club",
-          run: () => Alert.prompt("Rename the club", undefined, (name) => void act(() => renameOrg(d.id, name)), "plain-text", d.name),
+          label: "Rename the organization",
+          run: () => Alert.prompt("Rename the organization", undefined, (name) => void act(() => renameOrg(d.id, name)), "plain-text", d.name),
         },
         {
           label: OFFICIAL_WORDS.newCode,
@@ -104,7 +104,7 @@ export default function OrgScreen() {
       ) : null}
 
       <View style={{ marginTop: 26 }}>
-        <Eyebrow>{OFFICIAL_WORDS.competitionTitle}</Eyebrow>
+        <Eyebrow>{orgWeekTitle(d.name)}</Eyebrow>
         <Body dim size={13.5} style={{ marginTop: 6 }}>
           {d.competition.line}
         </Body>

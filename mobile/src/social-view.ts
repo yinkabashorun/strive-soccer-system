@@ -208,10 +208,10 @@ export function ownPropsLine(count: number, alone = false, audience: Audience = 
   if (count > 0) return count === 1 ? "Props from 1 friend" : `Props from ${count} friends`;
   const friends = audience !== "clubs" && !alone;
   const club = audience !== "friends" && clubs;
-  if (friends && club) return "Your friends and your clubs can see it now.";
+  if (friends && club) return "Your friends and your crews can see it now.";
   if (friends) return "Your friends can see it now.";
-  if (club) return "Your clubs can see it now.";
-  return audience === "clubs" ? "Join a club to share your training." : "Add a friend to share your training.";
+  if (club) return "Your crews can see it now.";
+  return audience === "clubs" ? "Join a crew to share your training." : "Add a friend to share your training.";
 }
 
 // THE TWO FEEDS (Nov 30 2026): what the phone kept as the last feed chosen,

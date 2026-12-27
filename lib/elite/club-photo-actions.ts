@@ -27,7 +27,7 @@ type Fail = { ok: false; error: string };
 type Ok = { ok: true };
 const fail = (error: string): Fail => ({ ok: false, error });
 const OFFLINE = "We could not reach the server. Try again in a minute.";
-const NOT_A_CLUB = "That club is not there any more.";
+const NOT_A_CLUB = "That crew is not there any more.";
 const ONLY_COACH = "Only a coach can do this.";
 
 type Player = { kind: "no"; error: string } | { kind: "demo" } | { kind: "ok"; admin: Admin; profileId: string };

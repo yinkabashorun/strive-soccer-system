@@ -9,6 +9,7 @@ import { PAGE_TOP, Screen } from "@/Screen";
 import { Body, Button, Eyebrow, Head, Icon, Label, Skeleton } from "@/ui";
 import { SAFARI_LINE, useStartPro } from "@/use-start-pro";
 import { CodeBox } from "@/CodeBox";
+import { TeamDrillsCard } from "@/TeamDrillsCard";
 import { SUNDAY_LIVE_WORDS } from "@shared/sunday-live";
 import { courseNameSize, drillTileSize } from "@/layout-rules";
 import { color } from "@/theme";
@@ -99,6 +100,9 @@ export function TrainCover() {
   return (
     <Screen onRefresh={refreshFree}>
       <View style={{ marginHorizontal: 20, marginTop: PAGE_TOP }}>
+        {/* the team's coach's drills this week (117): free for every team
+            player, above what Strive Pro opens */}
+        <TeamDrillsCard />
         <Animated.View entering={enter(0)}>
           <Eyebrow>{cover.eyebrow}</Eyebrow>
           <Head size={34} style={{ marginTop: 8 }}>

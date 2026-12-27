@@ -31,15 +31,15 @@ export const RACE_LAST_WEEK = "Last week";
 
 export const RACE_HOW_TITLE = "How the race works";
 export const RACE_HOW_LINES: readonly string[] = [
-  "Every Monday your club joins a race with 4 other clubs.",
-  "All week, every club trains.",
-  "We add up each club's training time. Then we split it by its players. That is its time per player.",
-  "On Sunday night the club with the most time per player wins the race.",
-  "The top 2 clubs move up a league. Last place drops a league.",
+  "Every Monday your crew joins a race with 4 other crews.",
+  "All week, every crew trains.",
+  "We add up each crew's training time. Then we split it by its players. That is its time per player.",
+  "On Sunday night the crew with the most time per player wins the race.",
+  "The top 2 crews move up a league. Last place drops a league.",
   "The leagues go Bronze, Silver, Gold, Diamond, then Champion.",
-  "Your club races clubs near you with a club aura like yours.",
+  "Your crew races crews near you with a crew aura like yours.",
   "Gym time does not count.",
-  "Players who join your club this week start counting next Monday.",
+  "Players who join your crew this week start counting next Monday.",
 ];
 
 // The two zones on the race board.
@@ -73,7 +73,7 @@ export function raceStandingLines(input: {
   started: boolean; // any club in the race has training this week
 }): string[] {
   const { club, place, gap, ahead, next } = input;
-  if (!input.started) return ["The race is on. The first session puts your club on the board."];
+  if (!input.started) return ["The race is on. The first session puts your crew on the board."];
   if (place === 1 && ahead) return [`${club} is tied for first with ${ahead}. The next session decides it.`];
   if (place === 1) {
     if (!next) return [`${club} leads the race. Keep it there.`];
@@ -93,21 +93,21 @@ export function raceStandingLine(input: Parameters<typeof raceStandingLines>[0] 
 
 // Once the week is over. `move` is what happened to the club's league.
 export function raceResultLine(input: { place: number; move: -1 | 0 | 1; leagueAfter: number }): string {
-  const where = input.place === 1 ? "Your club won the race" : `Your club finished ${ordinal(input.place)}`;
+  const where = input.place === 1 ? "Your crew won the race" : `Your crew finished ${ordinal(input.place)}`;
   if (input.move > 0) return `${where} and moved up to ${leagueName(input.leagueAfter)}.`;
   if (input.move < 0) return `${where} and dropped to ${leagueName(input.leagueAfter)}.`;
   return `${where}.`;
 }
 
-export const RACE_NONE_LINE = "No race this week. There were no other clubs to race.";
+export const RACE_NONE_LINE = "No race this week. There were no other crews to race.";
 export function raceSmallLine(minPlayers: number): string {
-  return `Races start when your club has ${minPlayers} players.`;
+  return `Races start when your crew has ${minPlayers} players.`;
 }
-export const RACE_SOON_LINE = "Your club's first race starts Monday.";
+export const RACE_SOON_LINE = "Your crew's first race starts Monday.";
 
 // The one line on a club's card on the Clubs tab.
 export function raceCardLine(league: number, clubs: number): string {
-  return `This week: a ${leagueName(league)} race with ${clubs} clubs.`;
+  return `This week: a ${leagueName(league)} race with ${clubs} crews.`;
 }
 
 // The club's own record in races.
@@ -118,18 +118,18 @@ export function raceRecordLine(won: number): string {
 // CLUB AURA (Coach Yinka, Dec 25 2026: "clubs should have an aura level of
 // the average aura level of the players in the club").
 export function clubAuraLabel(level: number): string {
-  return `Club Aura ${level}`;
+  return `Crew Aura ${level}`;
 }
 export const CLUB_AURA_LINE = "Add up your players' aura levels, then split by your players.";
 
 // TOP CLUBS (Coach Yinka: "the clubs need a leaderboard for the race and
 // then for every top ten club").
-export const TOP_CLUBS_TITLE = "Top clubs this week";
-export const TOP_CLUBS_LINK = "Top clubs";
+export const TOP_CLUBS_TITLE = "Top crews this week";
+export const TOP_CLUBS_LINK = "Top crews";
 export const TOP_CLUBS_WORLDWIDE = "Worldwide";
 export const TOP_CLUBS_HOW = "Ranked by league first. Then by time per player this week.";
-export const TOP_CLUBS_EMPTY = "No clubs here yet. Start one and get it on the board.";
-export const TOP_CLUBS_NO_ZIP = "Add your zip code in Settings to see the top clubs in your state.";
+export const TOP_CLUBS_EMPTY = "No crews here yet. Start one and get it on the board.";
+export const TOP_CLUBS_NO_ZIP = "Add your zip code in Settings to see the top crews in your state.";
 export function topClubsPlayers(n: number): string {
   return `${n} ${n === 1 ? "player" : "players"}`;
 }

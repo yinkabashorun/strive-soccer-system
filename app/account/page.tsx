@@ -55,7 +55,7 @@ export default async function AccountPage() {
   // and a member from before Dec 22 2026 pays the $29 their card was opened at
   const proAff = pro ? await affiliateFor(viewer.profile.id).catch(() => null) : null;
   const proPrice = pro
-    ? managePriceLine(proStatus?.ok ? proStatus.monthCents : null, Boolean(proAff), proAff?.price ?? PRO_PRICE_LINE)
+    ? managePriceLine(proStatus?.ok ? proStatus.monthCents : null, Boolean(proAff), proAff?.price ?? PRO_PRICE_LINE, proAff?.perk === true)
     : PRO_PRICE_LINE;
   // What we may tell this member about, and when the one reminder comes
   // (088). Nothing to show before the migration is applied.

@@ -31,7 +31,6 @@ import {
   offerTermsWith,
   offerTrial,
 } from "./offer";
-import { proPriceLineFor } from "./affiliate";
 import {
   auraLogsOf,
   avatarsOf,
@@ -253,12 +252,12 @@ export async function freeWeekFor(
       sessions: answers ? sessionsFrom(answers) : 0,
       ...(answers ? {} : { quiz: true }),
       // with a code on the account, the price with it (affiliate.ts)
-      price: aff.affiliate ? proPriceLineFor(true) : PRO_PRICE_LINE,
+      price: aff.affiliate ? aff.affiliate.month : PRO_PRICE_LINE,
       ...(aff.affiliate ? { affiliate: aff.affiliate } : {}),
       ...(aff.codeBox ? { codeBox: true } : {}),
       // the 3 free days (Dec 12 2026): the Train tab's button and the line
       // under it; builds before this read the price and say Join as before
-      ...(trial ? { trial: { button: TRIAL_BUTTON, line: trialLine(aff.affiliate ? proPriceLineFor(true) : PRO_PRICE_LINE) } } : {}),
+      ...(trial ? { trial: { button: TRIAL_BUTTON, line: trialLine(aff.affiliate ? aff.affiliate.month : PRO_PRICE_LINE) } } : {}),
       // the player is not the one who pays: the Train tab's lock has "Send
       // to a parent" too (the offer's own words and link)
       ...(parentLink ? { parent: { label: PARENT_SEND, text: parentShareText(parentLink) } } : {}),

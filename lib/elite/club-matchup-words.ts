@@ -24,12 +24,12 @@ export const MATCHUP_HOW_LINK = "How it works";
 export const MATCHUP_HOW_TITLE = "How it works";
 // The owner's own six lines.
 export const MATCHUP_HOW_LINES: readonly string[] = [
-  "Every Monday your club gets matched with another club.",
-  "All week, both clubs train.",
-  "We add up your club's training time. Then we split it by how many players are in your club. That is your club's time per player.",
-  "On Sunday night the club with more time per player wins the week.",
+  "Every Monday your crew gets matched with another crew.",
+  "All week, both crews train.",
+  "We add up your crew's training time. Then we split it by how many players are in your crew. That is your crew's time per player.",
+  "On Sunday night the crew with more time per player wins the week.",
   "Gym time does not count.",
-  "Players who join your club this week start counting next Monday.",
+  "Players who join your crew this week start counting next Monday.",
 ];
 
 const minutesWord = (n: number) => `${n} ${n === 1 ? "minute" : "minutes"}`;
@@ -65,7 +65,7 @@ export function matchupAheadLine(input: { mine: number; theirs: number; other: s
 // Once the week is over.
 export type MatchupResult = "win" | "loss" | "draw";
 export function matchupResultLine(result: MatchupResult, other: string): string {
-  if (result === "win") return "Your club won the week.";
+  if (result === "win") return "Your crew won the week.";
   if (result === "loss") return `${other} won the week.`;
   return "The week was a draw.";
 }
@@ -82,11 +82,11 @@ export function champsBeatLine(input: { who: string; other: string; gap: number 
 
 // A week with nobody to play, a club still too small, and a club that
 // reached its size after Monday.
-export const MATCHUP_NONE_LINE = "No matchup this week. There was no other club to play.";
+export const MATCHUP_NONE_LINE = "No matchup this week. There was no other crew to play.";
 export function matchupSmallLine(minPlayers: number): string {
-  return `Matchups start when your club has ${minPlayers} players.`;
+  return `Matchups start when your crew has ${minPlayers} players.`;
 }
-export const MATCHUP_SOON_LINE = "Your club's first matchup starts Monday.";
+export const MATCHUP_SOON_LINE = "Your crew's first matchup starts Monday.";
 
 // The club's matchup record, its own line under the games record.
 export function matchupRecordLine(r: { wins: number; losses: number; draws: number }): string {

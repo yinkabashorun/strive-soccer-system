@@ -60,7 +60,7 @@ export function PlanForm({
         kind === "game"
           ? vs
             ? await planGame(club.id, vs, input)
-            : { ok: false as const, error: "Pick the club you want to play." }
+            : { ok: false as const, error: "Pick the crew you want to play." }
           : await planTraining(club.id, input);
       if (!res.ok) return res.error === NEEDS_ORGANIZER_OK ? setSheet(true) : setError(res.error);
       router.push(`/log/club/${club.id}`);
@@ -75,8 +75,8 @@ export function PlanForm({
         <div role="radiogroup" aria-label="What you are planning" className="inline-flex rounded-2xl bg-[#161616] p-1">
           {(
             [
-              ["training", "Club training"],
-              ["game", "Game vs a club"],
+              ["training", "Crew training"],
+              ["game", "Game vs a crew"],
             ] as const
           ).map(([k, label]) => (
             <button
@@ -93,7 +93,7 @@ export function PlanForm({
         </div>
 
         <h1 className="mt-5 font-display text-[40px] font-black uppercase leading-[0.92]">
-          {kind === "training" ? "Club training" : other ? `Game vs ${other.name}` : "Game vs a club"}
+          {kind === "training" ? "Crew training" : other ? `Game vs ${other.name}` : "Game vs a crew"}
         </h1>
 
         {kind === "game" && (
@@ -207,8 +207,8 @@ export function PlanForm({
         <p className="mt-6 text-[13px] leading-snug text-white/60">
           {organizedBy(club.name)}, not by Strive.{" "}
           {kind === "training"
-            ? "Only your club's members see it."
-            : `${other ? `${other.name}'s` : "Their"} captain accepts or passes. Only the two clubs see it.`}
+            ? "Only your crew's members see it."
+            : `${other ? `${other.name}'s` : "Their"} captain accepts or passes. Only the two crews see it.`}
         </p>
         {error && (
           <p className="mt-2 text-[14px] text-red-400" aria-live="polite">

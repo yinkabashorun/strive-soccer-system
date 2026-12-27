@@ -95,7 +95,7 @@ export function PlanCardView({ card, clubId }: { card: PlanCard; clubId: string 
     );
   }
 
-  const what = card.kind === "training" ? card.title ?? "Club training" : theirs ? `${ours.name} against ${theirs.name}` : ours.name;
+  const what = card.kind === "training" ? card.title ?? "Crew training" : theirs ? `${ours.name} against ${theirs.name}` : ours.name;
   const count = inCountLine(card.ins + (imIn && !card.imIn ? 1 : !imIn && card.imIn ? -1 : 0));
   const names = imIn === card.imIn ? card.names : imIn ? ["You", ...card.names] : card.names.filter((n) => n !== "You");
   return (
@@ -111,7 +111,7 @@ export function PlanCardView({ card, clubId }: { card: PlanCard; clubId: string 
         </Press>
       </View>
       {card.kind === "training" || !theirs ? (
-        <Head size={26}>{card.title ?? "Club training"}</Head>
+        <Head size={26}>{card.title ?? "Crew training"}</Head>
       ) : (
         <View style={styles.versus} accessible accessibilityLabel={score ? `${ours.name} ${score[0]}, ${theirs.name} ${score[1]}` : what}>
           <View style={styles.side}>

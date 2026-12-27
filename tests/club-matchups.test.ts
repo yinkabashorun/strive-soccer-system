@@ -245,7 +245,7 @@ describe("the record is the club's own line", () => {
 
 describe("what a club's page shows", () => {
   const me = { id: "a", name: "Renegados FC", members: 5 };
-  const nameOf = (id: string) => (id === "b" ? "Sunday Pickup" : "A club");
+  const nameOf = (id: string) => (id === "b" ? "Sunday Pickup" : "A crew");
   const b = row({ club_id: "b", opponent_id: "a", roster: ["b1", "b2", "b3", "b4"] });
   const view = (over: Partial<Parameters<typeof matchupView>[0]>) =>
     matchupView({ club: me, today: "2026-11-25", rows: [], theirRows: [], nameOf, logs: [], ...over });
@@ -269,7 +269,7 @@ describe("what a club's page shows", () => {
   it("says last week's result under this week's", () => {
     const before = row({ week_monday: "2026-11-16", minutes: 300, players: 3, result: "win", decided_at: "x" });
     const v = view({ rows: [row({}), before], theirRows: [b] });
-    expect(v.last).toBe("Your club won the week.");
+    expect(v.last).toBe("Your crew won the week.");
     expect(v.recordLine).toBe("Weeks won: 1. Weeks lost: 0. Draws: 0.");
   });
 
@@ -295,7 +295,7 @@ describe("what a club's page shows", () => {
     expect(view({ rows: [row({ opponent_id: null })] })).toMatchObject({ state: "none", line: MATCHUP_NONE_LINE, mine: null, theirs: null, cardLine: null });
     expect(view({}).line).toBe(MATCHUP_SOON_LINE);
     expect(view({ club: { ...me, members: 2 } }).line).toBe(matchupSmallLine(3));
-    expect(matchupSmallLine(MATCHUP_MIN_PLAYERS)).toBe("Matchups start when your club has 3 players.");
+    expect(matchupSmallLine(MATCHUP_MIN_PLAYERS)).toBe("Matchups start when your crew has 3 players.");
   });
 });
 
@@ -307,12 +307,12 @@ describe("the words, for a 9 year old", () => {
 
   it("How it works is the owner's six lines", () => {
     expect(MATCHUP_HOW_LINES).toEqual([
-      "Every Monday your club gets matched with another club.",
-      "All week, both clubs train.",
-      "We add up your club's training time. Then we split it by how many players are in your club. That is your club's time per player.",
-      "On Sunday night the club with more time per player wins the week.",
+      "Every Monday your crew gets matched with another crew.",
+      "All week, both crews train.",
+      "We add up your crew's training time. Then we split it by how many players are in your crew. That is your crew's time per player.",
+      "On Sunday night the crew with more time per player wins the week.",
       "Gym time does not count.",
-      "Players who join your club this week start counting next Monday.",
+      "Players who join your crew this week start counting next Monday.",
     ]);
   });
 

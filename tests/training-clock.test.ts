@@ -258,7 +258,7 @@ describe("the rule is held everywhere time is added up or written", () => {
         }
         return out;
       });
-    expect(writers.map((w) => w.file).sort()).toEqual(["lib/elite/session-log.ts", "lib/elite/tracker-server.ts", "lib/elite/tracker-server.ts", "lib/elite/training-clock-server.ts"]);
+    expect(writers.map((w) => w.file).sort()).toEqual(["lib/elite/session-log.ts", "lib/elite/team-drills-server.ts", "lib/elite/tracker-server.ts", "lib/elite/tracker-server.ts", "lib/elite/training-clock-server.ts"]);
     for (const w of writers) expect(w.body, w.file).toMatch(/\bproof: (TYPED|"clock"|"session")/);
     // a length the player typed is always written as typed
     for (const w of writers.filter((x) => x.file === "lib/elite/tracker-server.ts")) expect(w.body).toContain("proof: TYPED");

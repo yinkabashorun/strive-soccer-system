@@ -96,8 +96,9 @@ describe("the numbers", () => {
 
 describe("the film's pieces, where the film put them", () => {
   it("the tab: the big title and the line under it", () => {
-    expect(tab).toContain("<Head size={46}>Clubs</Head>");
-    expect(tab).toContain("Every team you play for, in one place.");
+    // Crews for everyone, Team or Organization inside one (orgTabLabel)
+    expect(tab).toContain("orgPageTitle(role,");
+    expect(tab).toContain("Your crews, in one place.");
   });
 
   it("a crest wears the gold ring only for a club a coach made", () => {
@@ -117,7 +118,7 @@ describe("the film's pieces, where the film put them", () => {
       "<View style={[styles.hero, { height: heroH }]}>",
       "<StatsStrip stats={stats}",
       "<FacesRow members={c.members}",
-      'label="Invite to the club"',
+      "Invite to the crew\"",
       "<MatchupCard matchup={c.matchup}",
       "Training this week",
     ].map(at);

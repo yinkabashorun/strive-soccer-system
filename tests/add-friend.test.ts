@@ -313,7 +313,7 @@ describe("who an invite is from, before anything is sent", () => {
       code: "WXYZ6789",
       id: "c1",
       name: "Sunday Pickup",
-      body: "The club's captain lets you in. Then you see the club's training in your Clubs feed, and the club shows on your profile.",
+      body: "The crew's captain lets you in. Then you see the crew's training in your Crews feed, and the crew shows on your profile.",
     });
     expect((await who({ code: "WXYZ6789", kind: null })).ok && (await who({ code: "WXYZ6789", kind: null }))).toMatchObject({ kind: "club" });
     expect(await who({ code: "ABCD2345", kind: null })).toMatchObject({ ok: true, kind: "friend", first: "Kai" });

@@ -33,7 +33,9 @@ export default function FreeLayout() {
   const train = hasTrain(me.data?.state);
   // kid mode (116): Train, Week and You, nothing social
   const kid = me.data?.kid === true;
-  const bar = kid ? kidTabBar() : oneAppTabBar(train);
+  // in an organization (club-offer.ts): the fourth tab is Team or Organization
+  const org = kid ? null : me.data?.org ?? null;
+  const bar = kid ? kidTabBar() : oneAppTabBar(train, org);
   // Every screen of the group has its trigger, so the bar is told about
   // each one; a tab this person does not have is hidden, never left out.
   // The bar is built again when Train arrives or goes (the key), so the
@@ -41,7 +43,7 @@ export default function FreeLayout() {
   const hidden = (Object.keys(ONE_APP_SCREENS) as (keyof typeof ONE_APP_SCREENS)[]).filter((k) => !bar.some((t) => t.key === k));
   return (
     <>
-    <NativeTabs key={`${kid ? "kid" : "all"}-${train ? "pro" : "free"}`} tintColor={color.bone} iconColor={{ default: color.faint, selected: color.bone }} backgroundColor={color.black}>
+    <NativeTabs key={`${kid ? "kid" : "all"}-${train ? "pro" : "free"}-${org ?? "crews"}`} tintColor={color.bone} iconColor={{ default: color.faint, selected: color.bone }} backgroundColor={color.black}>
       {bar.map((t) => (
         <NativeTabs.Trigger key={t.route} name={t.route} disableAutomaticContentInsets>
           <NativeTabs.Trigger.Icon sf={{ default: t.sf as never, selected: t.sfSelected as never }} />

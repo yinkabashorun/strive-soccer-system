@@ -19,7 +19,8 @@ import {
   type AttachResult,
   type PaidInvoice,
 } from "./affiliate";
-import { PRO_PLAN } from "./pro";
+import { PRO_CURRENCY, PRO_MONTHLY_CENTS, PRO_PLAN } from "./pro";
+import { clubCouponId, clubCouponOff, clubPriceLine } from "./club-offer";
 import { trackSignup } from "./firstpromoter";
 
 import { orgOfAffiliateCode } from "./official-teams-db";
@@ -168,6 +169,47 @@ export function affiliateFromCookie(): string | null {
 
 // ---- Stripe ---------------------------------------------------------------
 
+// A verified club's partner code (103): the checkout carries the club
+// price's coupon (club-offer.ts), and its paid months earn the club's own
+// amount. null for any other code; a read that fails is "not a club".
+export async function isClubCode(code: string | null): Promise<boolean> {
+  if (!code) return false;
+  const admin = createServiceClient();
+  if (!admin) return false;
+  return Boolean(await clubOfCode(admin, code));
+}
+
+// The coupon a club's code carries: the list price down to the club price,
+// forever, made the first time a checkout needs it (club-offer.ts).
+const clubCouponsReady = new Set<string>();
+export async function ensureClubCoupon(): Promise<string | null> {
+  const id = clubCouponId(PRO_MONTHLY_CENTS);
+  if (clubCouponsReady.has(id)) return id;
+  if (!isStripeConfigured()) return null;
+  const off = clubCouponOff(PRO_MONTHLY_CENTS);
+  if (off <= 0) return null;
+  const tryGet = async () => {
+    await stripe().coupons.retrieve(id);
+    clubCouponsReady.add(id);
+    return id;
+  };
+  try {
+    return await tryGet();
+  } catch {
+    try {
+      await stripe().coupons.create({ id, amount_off: off, currency: PRO_CURRENCY, duration: "forever", name: `Club price: ${clubPriceLine()}` });
+      clubCouponsReady.add(id);
+      return id;
+    } catch {
+      try {
+        return await tryGet();
+      } catch {
+        return null;
+      }
+    }
+  }
+}
+
 let couponReady = false;
 // The one 10% coupon, forever. Made the first time a checkout needs it.
 export async function ensureAffiliateCoupon(): Promise<boolean> {
@@ -259,14 +301,16 @@ export async function matchSubscriptionToCode(i: {
   }
   if (!code) return "none";
   if (i.checkoutCode === code) return "already";
-  if (!(await ensureAffiliateCoupon())) return "failed";
+  const club = await isClubCode(code);
+  const coupon = club ? await ensureClubCoupon() : (await ensureAffiliateCoupon()) ? AFFILIATE_COUPON_ID : null;
+  if (!coupon) return "failed";
   try {
     const sub = await stripe().subscriptions.retrieve(i.subscriptionId);
     const meta = (sub.metadata ?? {}) as Record<string, string>;
     if (meta.affiliate_code === code) return "already";
     await stripe().subscriptions.update(i.subscriptionId, {
-      discounts: [{ coupon: AFFILIATE_COUPON_ID }],
-      metadata: { ...meta, affiliate_code: code, fp_uid: i.profileId },
+      discounts: [{ coupon }],
+      metadata: { ...meta, affiliate_code: code, fp_uid: i.profileId, ...(club ? { club: "1" } : {}) },
     });
     if (i.customerId) {
       await stripe()
@@ -296,7 +340,7 @@ export async function recordAffiliatePayment(inv: PaidInvoice): Promise<"recorde
       profile_id: inv.profileId,
       code,
       amount_cents: Math.max(0, Math.round(inv.amountPaid)),
-      commission_cents: commissionFor(inv.amountPaid),
+      commission_cents: commissionFor(inv.amountPaid, inv.club === true || (await isClubCode(code))),
       paid_at: new Date((inv.paidAt ?? Math.floor(Date.now() / 1000)) * 1000).toISOString(),
     },
     { onConflict: "invoice_id", ignoreDuplicates: true }

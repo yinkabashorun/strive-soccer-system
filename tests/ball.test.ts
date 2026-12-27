@@ -81,7 +81,8 @@ describe("pass the ball after every session", () => {
   it("both post screens show it after the moment, before the ask and the feed", () => {
     const post = read("mobile/app/post.tsx");
     expect(post.match(/<PassBallScreen/g)?.length).toBe(2);
-    expect(post.match(/onDone=\{\(\) => setPassing\(true\)\}/g)?.length).toBe(2);
+    // a kid account (kid mode, 116) has no friends to pass to: straight on
+    expect(post.match(/onDone=\{\(\) => \(me\.data\?\.kid === true \? toFeed\(\) : setPassing\(true\)\)\}/g)?.length).toBe(2);
   });
   it("a finished session asks before Home, for a player with friends", () => {
     const s = read("mobile/app/session/[n].tsx");

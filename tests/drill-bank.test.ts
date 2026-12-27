@@ -231,7 +231,8 @@ describe("the drill bank in the app", () => {
   it("is a route the server answers, members only, and reads nothing it writes", () => {
     expect(APP_API.bank).toBe("/api/app/drills");
     const route = readFileSync(path.resolve(__dirname, "../app/api/app/drills/route.ts"), "utf8");
-    expect(route).toMatch(/appRoute\(\{ name: "drills", access: "member" \}/);
+    // a member, and since kid mode (116) a kid account: every drill is free for a player under 13
+    expect(route).toMatch(/appRoute\(\{ name: "drills", access: "training" \}/);
     expect(route).not.toMatch(/export const POST/);
   });
 

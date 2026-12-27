@@ -221,7 +221,8 @@ describe("the buttons", () => {
     // both post screens (the clock's post, a finished session's photo) show them in the footer, which rides on the keyboard
     expect(post.match(/<ShareButtons instagram=\{instagram\} busy=\{busy\} going=\{going\} onShare=/g)?.length).toBe(2);
     expect(post).toContain("shareButtons({ instagram }).map((b, i) =>");
-    expect(post).toContain("const label: Record<ShareButton, string> = { feed: CARD_WORDS.shareFeed, feedInstagram: CARD_WORDS.shareFeedInstagram };");
+    // kid mode (116): nothing goes to a feed, so a kid's button says what it does
+    expect(post).toContain("const label: Record<ShareButton, string> = { feed: kid ? KID_SAVE_POST : CARD_WORDS.shareFeed, feedInstagram: CARD_WORDS.shareFeedInstagram };");
   });
   it("both put the post up first; the card is then made and saved by itself, and the second one is sent on to Instagram", () => {
     expect(toInstagram("feed")).toBe(false);

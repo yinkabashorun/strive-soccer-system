@@ -2,6 +2,7 @@ import { Share, StyleSheet, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { STAR_LABEL, initialsOf } from "@shared/tracker";
 import { ADD_MY_CODE_DETAIL, MY_CODE_TITLE, SEND_LINK_DETAIL, SEND_LINK_ROW } from "@shared/friend-add";
+import { KidYou } from "@/KidScreens";
 import { useMe, useYou } from "@/api/queries";
 import { MemberCard } from "@/MemberCard";
 import { hasTrain } from "@/navigation";
@@ -26,7 +27,14 @@ import { Body, Button, Card, Hairline, Head, Ring, SettingRow, Skeleton } from "
 // medals (src/YouEarned.tsx, the member app's own).
 //
 // There is no upgrade wording on this screen.
-export default function Me() {
+// KID MODE (116, lib/elite/kid-mode.ts): a kid account's own You,
+// with nothing social on it (src/KidScreens.tsx).
+export default function MeTab() {
+  const kid = useMe().data?.kid === true;
+  return kid ? <KidYou /> : <Me />;
+}
+
+function Me() {
   const router = useRouter();
   const me = useMe();
   const you = useFreeYou();

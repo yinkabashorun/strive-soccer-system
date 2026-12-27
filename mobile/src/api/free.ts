@@ -137,6 +137,8 @@ export function refreshFree(): Promise<unknown> {
     queryClient.invalidateQueries({ queryKey: freeKeys.profiles }),
     queryClient.invalidateQueries({ queryKey: freeKeys.blocked }),
     queryClient.invalidateQueries({ queryKey: freeKeys.board }),
+    // a kid account's own Train, Week and You (kid mode, 116)
+    queryClient.invalidateQueries({ queryKey: keys.kidHome }),
   ]);
 }
 

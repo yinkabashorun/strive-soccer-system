@@ -279,7 +279,7 @@ describe("the iPhone app", () => {
   });
   it("sign-up asks the zip only once it can be stored, with Skip", () => {
     const join = app("app/join/[step].tsx");
-    expect(join).toMatch(/useJoinOpen\(\)\.data\?\.zip === true/);
+    expect(join).toMatch(/const open = useJoinOpen\(\)\.data;\s*const zipAsked = open\?\.zip === true;/);
     expect(join).toContain("ZIP_SKIP");
   });
   it("uses the same contacts permission sentence", () => {

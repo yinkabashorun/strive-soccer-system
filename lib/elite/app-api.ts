@@ -19,6 +19,7 @@ import { readIntake, stageOf, type StoredIntake } from "./free-intake-server";
 import { mayHaveFreeApp, memberState, type MemberState } from "./member-gate";
 import { ensureFreeApp } from "./pro-social-server";
 import { profileSetupDue } from "./account-profile";
+import { KID_REFUSED, kidRouteAllowed } from "./kid-mode";
 import type { Player } from "./types";
 
 // Who may call a route:
@@ -46,7 +47,15 @@ import type { Player } from "./types";
 // code, the agreement, change password and delete the account. Everything
 // else waits until the code is typed, as everything waits on the
 // agreement.
-export type AppAccess = "account" | "player" | "member" | "person" | "free" | "free_only" | "free_app";
+//   training the drill bank and the courses: a member, and a kid account
+//            in the app (kid mode, 116: every drill and course is free for
+//            a player under 13)
+//
+// KID MODE (116, lib/elite/kid-mode.ts): a kid account reaches only the
+// routes kidRouteAllowed names, whatever the access level says. Default
+// deny, so a new social route is refused for a kid without anyone having
+// to remember. A kid owes no photo and no @username.
+export type AppAccess = "account" | "player" | "member" | "person" | "free" | "free_only" | "free_app" | "training";
 
 export type AppContext = {
   req: Request;
@@ -77,9 +86,11 @@ export function appJson(body: unknown, status = 200): Response {
 }
 
 // Whether a member state may use a route of a given access level.
-export function accessAllowed(access: AppAccess, state: MemberState, setupDue = false, emailDue = false): boolean {
+export function accessAllowed(access: AppAccess, state: MemberState, setupDue = false, emailDue = false, kid = false): boolean {
   if (access === "account") return true;
   if (emailDue) return false;
+  // every drill and course is free for a kid in the app (kid mode, 116)
+  if (access === "training") return state.kind === "ok" || (kid && state.kind === "free" && state.stage === "ready");
   const player = state.kind !== "coach" && state.kind !== "free" && state.kind !== "no_profile" && state.kind !== "consent";
   const free = state.kind === "free" && state.stage !== "web";
   // a member who also has the free app keeps every free route (one-app.ts)
@@ -165,7 +176,12 @@ export function appRoute(
       const viewer = await getViewer();
       if (!viewer || viewer.demo) return appJson(SIGNED_OUT, 401);
       const { state, player, tracker, intake } = await loadMemberState(viewer);
-      if (!accessAllowed(opts.access, state, profileSetupDue(viewer.setup), viewer.emailDue)) return appJson({ error: "gate", state }, 403);
+      const kid = tracker?.kid === true;
+      // a kid account reaches only its own training (lib/elite/kid-mode.ts)
+      if (kid && !kidRouteAllowed(opts.name, opts.access)) return appJson({ error: "kid", message: KID_REFUSED }, 403);
+      // a kid account owes no photo and no @username
+      const setupDue = kid ? false : profileSetupDue(viewer.setup);
+      if (!accessAllowed(opts.access, state, setupDue, viewer.emailDue, kid)) return appJson({ error: "gate", state }, 403);
       try {
         const out = await handler({ req, viewer, state, player, tracker, intake });
         return out instanceof Response ? out : appJson(out);

@@ -6,6 +6,8 @@ import { JoinForm } from "@/components/elite/JoinForm";
 import { GetTheApp } from "@/components/elite/GetTheApp";
 import { isIos } from "@/lib/elite/install";
 import { UnderAge } from "@/components/elite/UnderAge";
+import { KidJoin } from "@/components/elite/KidJoin";
+import { kidModeReady } from "@/lib/elite/kid-server";
 import { WaitlistForm } from "@/components/elite/WaitlistForm";
 import { WaitlistStatus } from "@/components/elite/WaitlistStatus";
 import { APP_URL } from "@/lib/elite/app-url";
@@ -104,7 +106,8 @@ export default async function JoinPage({
 
   // An answer under 13 earlier in this visit: the same plain screen, and
   // no way to try again with another date until the browser is closed.
-  if (cookies().get(JOIN_AGE_COOKIE)) return <UnderAge />;
+  // KID MODE (116): once it is on, a parent finishes the sign-up instead.
+  if (cookies().get(JOIN_AGE_COOKIE)) return (await kidModeReady()) ? <KidJoin years={birthYears(nyToday())} /> : <UnderAge />;
 
   // Who sent the link: a friend's first name and initials, or a club's
   // name and crest. Nothing more is shown to someone not signed in.

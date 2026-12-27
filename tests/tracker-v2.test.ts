@@ -304,7 +304,8 @@ describe("the redrawn screens keep the house rules", () => {
   it("the birthday is a wheel, and the 13 and older check runs on the server before anything else", () => {
     const form = code("components/elite/JoinForm.tsx");
     expect(form).toContain("<WheelColumn");
-    expect(form).toContain('setStep(res.allowed ? "name" : "young")');
+    // under 13: a parent finishes it in kid mode (116), or the plain screen
+    expect(form).toContain('setStep(res.allowed ? "name" : res.kid ? "kid" : "young")');
     expect(code("components/elite/WheelPicker.tsx")).toContain('role="listbox"');
   });
 

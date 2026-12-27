@@ -1,5 +1,5 @@
 import { appRoute } from "@/lib/elite/app-api";
-import { loadDrillBank } from "@/lib/elite/app-data";
+import { loadDrillBank, loadKidDrillBank } from "@/lib/elite/app-data";
 
 // The drill bank (lib/elite/drill-bank.ts): every filmed drill, grouped by
 // area, for a member to watch, read and train. Read only. Training one on
@@ -7,4 +7,6 @@ import { loadDrillBank } from "@/lib/elite/app-data";
 // { drillIds: [id] }), so every rule there holds here too.
 export const dynamic = "force-dynamic";
 
-export const GET = appRoute({ name: "drills", access: "member" }, async ({ player }) => loadDrillBank(player!));
+// KID MODE (116): every drill is free for a kid account in the app, with no
+// member record behind it (lib/elite/kid-mode.ts).
+export const GET = appRoute({ name: "drills", access: "training" }, async ({ player }) => (player ? loadDrillBank(player) : loadKidDrillBank()));

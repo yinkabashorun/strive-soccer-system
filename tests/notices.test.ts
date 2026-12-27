@@ -250,7 +250,7 @@ describe("where a notice opens in the iPhone app: one map", () => {
     expect(layout).toContain("Notifications.getLastNotificationResponse()");
     expect(layout).toContain("Notifications.clearLastNotificationResponse()");
     // never before the person is in the app or the free app
-    expect(layout).toMatch(/const inside = \(area === "app" \|\| area === "free"\) && inArea\(area, segments, train\);/);
+    expect(layout).toMatch(/const inside = \(area === "app" \|\| area === "free"\) && inArea\(area, segments, train, kid\);/);
     expect(layout).toContain("else waiting.current = notice;");
     expect(layout).toMatch(/if \(!inside \|\| !waiting\.current\) return;/);
   });

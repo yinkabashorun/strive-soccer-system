@@ -44,7 +44,9 @@ export default function Settings() {
   const free = me.data?.state.kind === "free";
   // friends and clubs (a free player, or Strive Pro on top of the free
   // app): a block made there can be taken back here
-  const social = hasFreeApp(me.data?.state);
+  // A kid account (kid mode, 116) has none of it: no blocks, no zip, never
+  // findable, never featured, always private.
+  const social = hasFreeApp(me.data?.state) && me.data?.kid !== true;
   // Show me in search and on the leaderboard (Dec 7 2026, 101): asked of the
   // server, and drawn only once it can be stored
   const discovery = useDiscovery(social);

@@ -27,7 +27,23 @@ import { FormScreen } from "@/FormScreen";
 import { ZipCheckLine, useZipCheck } from "@/ZipCheck";
 import { LabeledField } from "@/LabeledField";
 import { tick } from "@/feel";
-import { clearJoin, isJoinStep, joinSteps, setJoin, useJoin, type JoinStepId } from "@/join-draft";
+import { clearJoin, isJoinStep, isKidStep, joinSteps, kidScreenOf, setJoin, useJoin, type JoinStepId } from "@/join-draft";
+import {
+  KID_ACCOUNT_LINE,
+  KID_ACCOUNT_TITLE,
+  KID_AGREEMENT_POINTS,
+  KID_AGREE_LINE,
+  KID_AGREE_TITLE,
+  KID_CREATE,
+  KID_NAME_LINE,
+  KID_NAME_TITLE,
+  KID_PARENT_LINE,
+  KID_PARENT_READY,
+  KID_PARENT_STATEMENT,
+  KID_PARENT_TITLE,
+  KID_TICK_BOX,
+  kidJoinProblem,
+} from "@shared/kid-mode";
 import { useJoinOpen } from "@/api/free";
 import { ZIP_BAD, ZIP_LINE, ZIP_SKIP, ZIP_TITLE, ZIP_UNKNOWN, cleanZip } from "@shared/suggestions";
 import { openSite } from "@/links";
@@ -61,9 +77,15 @@ export default function Join() {
   const [allYears, setAllYears] = useState(false);
   // the second box on a screen with two: the keyboard's Next key moves to it
   const second = useRef<ComponentRef<typeof TextInput>>(null);
+  const third = useRef<ComponentRef<typeof TextInput>>(null);
   // the zip screen only once the server can store a zip (111)
-  const zipAsked = useJoinOpen().data?.zip === true;
-  const STEPS = joinSteps(zipAsked);
+  const open = useJoinOpen().data;
+  const zipAsked = open?.zip === true;
+  // KID MODE (116): the server can hold a kid account, so a player under 13
+  // is handed to a parent instead of turned away
+  const kidsOn = open?.kids === true;
+  const kidPath = isKidStep(step);
+  const STEPS = joinSteps(zipAsked, kidPath);
   // a typed zip must be a real one: its town shows under the box (src/ZipCheck.tsx)
   const zipCheck = useZipCheck(d.zip ?? "");
 
@@ -72,14 +94,18 @@ export default function Join() {
   const index = Math.max(0, STEPS.indexOf(id));
   const today = nyToday();
 
-  if (d.young) {
+  // Under 13: a parent finishes it in kid mode (116), or, before kid mode
+  // is on, the plain screen as before. The answer stays: the adult path is
+  // never reopened by going back.
+  if (d.young && !(kidsOn && kidPath)) {
     return (
       <View style={[styles.young, { paddingTop: insets.top + 120, paddingBottom: insets.bottom + 24 }]}>
-        <Head size={40}>{UNDER_AGE_TITLE}</Head>
+        <Head size={40}>{kidsOn ? KID_PARENT_TITLE : UNDER_AGE_TITLE}</Head>
         <Body dim style={{ marginTop: 12 }}>
-          {UNDER_AGE_LINE}
+          {kidsOn ? KID_PARENT_LINE : UNDER_AGE_LINE}
         </Body>
-        <Button quiet style={{ marginTop: 28 }} label="Back to sign in" onPress={() => router.replace("/sign-in")} />
+        {kidsOn ? <Button style={{ marginTop: 28 }} label={KID_PARENT_READY} onPress={() => router.replace("/join/kid")} /> : null}
+        <Button quiet style={{ marginTop: kidsOn ? 12 : 28 }} label="Back to sign in" onPress={() => router.replace("/sign-in")} />
       </View>
     );
   }
@@ -95,10 +121,21 @@ export default function Join() {
     if (id === "age") {
       const birth = cleanBirth({ month: d.month, year: d.year }, today);
       if (!birth) return setError(BIRTH_REQUIRED_MESSAGE);
-      if (!oldEnough(birth, today)) return setJoin({ young: true });
+      if (!oldEnough(birth, today)) {
+        setJoin({ young: true });
+        return kidsOn ? go("kid-intro") : undefined;
+      }
       return go("name");
     }
     if (id === "agree") return void create();
+    // kid mode (116): the parent's screens, checked by the shared rule
+    if (id === "kid-intro") return go("kid");
+    if (id === "kid" || id === "kid-parent") {
+      const problem = kidJoinProblem(d, id === "kid" ? "kid" : "parent");
+      if (problem) return setError(problem.message);
+      return go(id === "kid" ? "kid-parent" : "kid-agree");
+    }
+    if (id === "kid-agree") return void createKid();
     if (id === "zip") {
       if (d.zip && !cleanZip(d.zip)) return setError(ZIP_BAD);
       if (d.zip && zipCheck.state === "unknown") return setError(ZIP_UNKNOWN);
@@ -166,6 +203,55 @@ export default function Join() {
     await queryClient.invalidateQueries({ queryKey: keys.me });
   }
 
+  // KID MODE (116): the parent makes the account. The player's first name
+  // and last initial, the parent's own name, email and password, and the
+  // parent's one box. Nothing else rides with it: no invite, no zip.
+  async function createKid() {
+    if (!d.agreedParent) return setError(KID_TICK_BOX);
+    setBusy(true);
+    try {
+      await api(APP_API.freeJoin, {
+        method: "POST",
+        open: true,
+        timeoutMs: 30_000,
+        body: {
+          kid: true,
+          kidFirst: d.kidFirst,
+          kidInitial: d.kidInitial,
+          parentName: d.parentName,
+          email: d.email,
+          password: d.password,
+          birth: { month: d.month, year: d.year },
+          agreed: { parent: d.agreedParent },
+        },
+      });
+      // a kid never joins with an invite
+      if (heldInvite()) dropInvite();
+    } catch (e) {
+      setBusy(false);
+      const data = e instanceof ApiError ? e.data : null;
+      // kid mode is not on after all: the plain screen
+      if (data?.reason === "age") {
+        setJoin({ young: true });
+        return router.replace("/join/age");
+      }
+      const at = kidScreenOf(data?.step);
+      if (data?.reason === "field" && at) {
+        setJoin({ problem: { step: at, message: e instanceof ApiError ? e.message : "Check this and try again." } });
+        return router.navigate(`/join/${at}`);
+      }
+      return setError(e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
+    }
+    const problem = await signInAfterJoin(d.email, d.password);
+    if (problem) {
+      setBusy(false);
+      clearJoin();
+      return router.replace("/sign-in");
+    }
+    clearJoin();
+    await queryClient.invalidateQueries({ queryKey: keys.me });
+  }
+
   const sent = d.problem?.step === id ? d.problem.message : null;
   const shown = error ?? sent;
   const years = birthYears(today);
@@ -192,8 +278,13 @@ export default function Join() {
           ) : null}
           {id === "age" ? (
             <Body dim size={13} style={{ textAlign: "center", marginBottom: 10 }}>
-              For players 13 and older
+              {kidsOn ? "Under 13? A parent finishes it." : "For players 13 and older"}
             </Body>
+          ) : null}
+          {id === "kid-agree" ? (
+            <View style={{ marginBottom: 12 }}>
+              <Box label={KID_PARENT_STATEMENT} on={d.agreedParent} onPress={() => setJoin({ agreedParent: !d.agreedParent })} />
+            </View>
           ) : null}
           {id === "agree" ? (
             // the two boxes stay in reach with the button: the points above
@@ -203,7 +294,11 @@ export default function Join() {
               <Box label={TERMS_STATEMENT} on={d.agreedTerms} onPress={() => setJoin({ agreedTerms: !d.agreedTerms })} />
             </View>
           ) : null}
-          <Button label={id === "agree" ? "Create my account" : "Next"} busy={busy} onPress={next} />
+          <Button
+            label={id === "agree" ? "Create my account" : id === "kid-agree" ? KID_CREATE : id === "kid-intro" ? KID_PARENT_READY : "Next"}
+            busy={busy}
+            onPress={next}
+          />
           {id === "zip" ? (
             <Button
               quiet
@@ -260,6 +355,64 @@ export default function Join() {
             <View style={styles.fields}>
               <Field label="Email" value={d.email} onChange={(email) => setJoin({ email })} content="username" keyboard="email-address" onNext={() => second.current?.focus()} />
               <Field label="Password, at least 8 characters" value={d.password} onChange={(password) => setJoin({ password })} content={NEW_PASSWORD} secure inputRef={second} onNext={next} />
+            </View>
+          </>
+        ) : id === "kid-intro" ? (
+          <Question title={KID_PARENT_TITLE} line={KID_PARENT_LINE} />
+        ) : id === "kid" ? (
+          <>
+            <Question title={KID_NAME_TITLE} line={KID_NAME_LINE} />
+            <View style={styles.fields}>
+              <Field label="Player's first name" value={d.kidFirst} onChange={(kidFirst) => setJoin({ kidFirst })} content="givenName" capitalize="words" onNext={() => second.current?.focus()} />
+              <Field
+                label="First letter of the last name"
+                value={d.kidInitial}
+                onChange={(v) => setJoin({ kidInitial: v.replace(/[^A-Za-z]/g, "").slice(0, 1).toUpperCase() })}
+                content="familyName"
+                capitalize="words"
+                inputRef={second}
+                onNext={next}
+              />
+            </View>
+          </>
+        ) : id === "kid-parent" ? (
+          <>
+            <Question title={KID_ACCOUNT_TITLE} line={KID_ACCOUNT_LINE} />
+            <View style={styles.fields}>
+              <Field label="Your full name" value={d.parentName} onChange={(parentName) => setJoin({ parentName })} content="name" capitalize="words" onNext={() => second.current?.focus()} />
+              <Field label="Your email" value={d.email} onChange={(email) => setJoin({ email })} content="username" keyboard="email-address" inputRef={second} onNext={() => third.current?.focus()} />
+              <Field label="Password, at least 8 characters" value={d.password} onChange={(password) => setJoin({ password })} content={NEW_PASSWORD} secure inputRef={third} onNext={next} />
+            </View>
+          </>
+        ) : id === "kid-agree" ? (
+          <>
+            <Question title={KID_AGREE_TITLE} line={KID_AGREE_LINE} />
+            <View style={{ marginTop: 18, gap: 8 }}>
+              {KID_AGREEMENT_POINTS.map((line) => (
+                <View key={line} style={styles.point}>
+                  <View style={styles.bullet} />
+                  <Body dim size={13.5} style={{ flex: 1 }}>
+                    {line}
+                  </Body>
+                </View>
+              ))}
+            </View>
+            <View style={styles.links}>
+              <Press onPress={() => void openSite("/terms")} style={styles.link} accessibilityRole="link">
+                <Label dim size={14}>
+                  Terms of Service
+                </Label>
+              </Press>
+              <Press onPress={() => void openSite("/privacy")} style={styles.link} accessibilityRole="link">
+                <Label dim size={14}>
+                  Privacy Policy
+                </Label>
+              </Press>
+              <Press onPress={() => void openSite("/parents")} style={styles.link} accessibilityRole="link">
+                <Label dim size={14}>
+                  For parents
+                </Label>
+              </Press>
             </View>
           </>
         ) : id === "zip" ? (
@@ -379,7 +532,7 @@ function Field({
   label: string;
   value: string;
   onChange: (v: string) => void;
-  content: "givenName" | "familyName" | "username" | "newPassword" | "password" | "postalCode";
+  content: "givenName" | "familyName" | "name" | "username" | "newPassword" | "password" | "postalCode";
   keyboard?: "email-address" | "phone-pad" | "number-pad";
   capitalize?: "none" | "words";
   secure?: boolean;

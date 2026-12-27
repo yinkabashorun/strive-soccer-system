@@ -6,7 +6,8 @@ import { AgreementScreen } from "@/components/elite/AgreementScreen";
 import { getViewer } from "@/lib/elite/session";
 import { signOut } from "@/lib/elite/auth-actions";
 import { consentDue } from "@/lib/elite/legal-server";
-import { freeSideOf } from "@/lib/elite/tracker-server";
+import { freeSideOf, getAppVersion } from "@/lib/elite/tracker-server";
+import { KidWebGate } from "@/components/elite/KidWebGate";
 import { FREE_HOME, tracksGym } from "@/lib/elite/tracker";
 import { ProfileSetupScreen } from "@/components/elite/ProfileSetupScreen";
 import { profileSetupDue, setupSteps } from "@/lib/elite/account-profile";
@@ -43,6 +44,13 @@ export default async function FreeLayout({ children }: { children: React.ReactNo
   // accepts at sign-up, so this shows only when the terms change.
   if (!viewer.demo && (await consentDue(viewer.profile.id))) {
     return <AgreementScreen signOut={signOut} />;
+  }
+
+  // KID MODE (116, lib/elite/kid-mode.ts): a kid account trains in the
+  // iPhone app and never sees the feed, friends or clubs, so none of these
+  // pages. It owes no photo and no @username.
+  if (tracker.kid === true) {
+    return <KidWebGate appLink={(await getAppVersion().catch(() => null))?.link ?? null} signOut={signOut} />;
   }
 
   // The profile photo and @username (081), both required: a new account

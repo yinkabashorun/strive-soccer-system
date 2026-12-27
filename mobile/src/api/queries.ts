@@ -9,6 +9,7 @@ import {
   type AppCourse,
   type AppCourseList,
   type AppDrillBank,
+  type AppKidHome,
   type AppExtra,
   type AppFirstWeek,
   type AppInbox,
@@ -48,6 +49,7 @@ export const keys = {
   liveQuestions: ["live-questions"] as const,
   liveWatch: ["live-watch"] as const,
   liveReplays: ["live-replays"] as const,
+  kidHome: ["kid-home"] as const,
 };
 
 export function useMe() {
@@ -64,6 +66,28 @@ export function useMe() {
 export function useInApp(): boolean {
   const me = useMe();
   return me.data?.state.kind === "ok";
+}
+
+// KID MODE (116, lib/elite/kid-mode.ts): a player under 13 whose parent
+// made the account. Every drill and every course is theirs, free.
+export function useIsKid(): boolean {
+  return useMe().data?.kid === true;
+}
+
+// The drill bank and the courses: a member's, and a kid account's.
+export function useTrainingLibrary(): boolean {
+  const me = useMe();
+  return me.data?.state.kind === "ok" || me.data?.kid === true;
+}
+
+// A kid account's own Train, Week and You, in one read (app/api/app/free/kid).
+export function useKidHome() {
+  const kid = useIsKid();
+  return useQuery({
+    queryKey: keys.kidHome,
+    queryFn: () => api<AppKidHome>(APP_API.freeKid),
+    enabled: kid,
+  });
 }
 
 // The week: the server's copy with the ticks this phone has not sent yet
@@ -170,7 +194,8 @@ const LIBRARY_STALE_MS = 5 * 60_000;
 export function useCourses() {
   const { signedIn } = useAuth();
   const me = useMe();
-  const member = me.data?.state.kind === "ok";
+  // a kid account gets the shelf open too (kid mode, 116)
+  const member = me.data?.state.kind === "ok" || me.data?.kid === true;
   return useQuery({
     queryKey: [...keys.courses, member ? "open" : "locked"],
     queryFn: () => api<AppCourseList>(APP_API.courses),
@@ -183,7 +208,7 @@ export function useCourses() {
 // else asks). A course that is no longer in the library answers 404, which
 // asking again does not change.
 export function useCourse(slug: string | undefined) {
-  const inApp = useInApp();
+  const inApp = useTrainingLibrary();
   return useQuery({
     queryKey: [...keys.courses, "course", slug ?? ""],
     queryFn: async () => (await api<{ course: AppCourse }>(appCoursePath(slug ?? ""))).course,
@@ -200,7 +225,7 @@ export function useCourse(slug: string | undefined) {
 // Like the Courses library it changes when a coach edits the bank, so it is
 // drawn from the phone's copy and looked up again after five minutes.
 export function useDrillBank() {
-  const inApp = useInApp();
+  const inApp = useTrainingLibrary();
   return useQuery({
     queryKey: keys.drills,
     queryFn: () => api<AppDrillBank>(APP_API.bank),

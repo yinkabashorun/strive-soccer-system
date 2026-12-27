@@ -298,8 +298,10 @@ describe("a box behind the button that rides on the keyboard", () => {
   });
   it("the keyboard's Next key moves to the next box on Join free", () => {
     const join = code(path.join(root, "app/join/[step].tsx"));
-    expect(join.match(/onNext=\{\(\) => second\.current\?\.focus\(\)\}/g)?.length).toBe(2);
-    expect(join.match(/inputRef=\{second\}/g)?.length).toBe(2);
+    // the name and the email screens, and kid mode's two (116)
+    expect(join.match(/onNext=\{\(\) => second\.current\?\.focus\(\)\}/g)?.length).toBe(4);
+    expect(join.match(/inputRef=\{second\}/g)?.length).toBe(4);
+    expect(join).toContain("onNext={() => third.current?.focus()}");
     expect(join).toContain('returnKeyType={onNext ? "next" : undefined}');
   });
 });
@@ -369,7 +371,7 @@ describe("the first screen", () => {
   it("comes out from under the launch screen only once it is the right one, and never waits forever", () => {
     // one place hides the launch screen: when the gate has settled, or the clock runs out
     expect(layout.match(/SplashScreen\.hideAsync\(/g)?.length).toBe(2);
-    expect(layout).toMatch(/const settled = unreadable \|\| \(area !== null && inArea\(area, segments, train\)\);/);
+    expect(layout).toMatch(/const settled = unreadable \|\| \(area !== null && inArea\(area, segments, train, kid\)\);/);
     expect(layout).toMatch(/setTimeout\(\(\) => void SplashScreen\.hideAsync\(\)[^;]*LAUNCH_SCREEN_MAX_MS\)/);
     const max = Number(layout.match(/LAUNCH_SCREEN_MAX_MS = (\d+)/)?.[1]);
     expect(max).toBeGreaterThanOrEqual(2000);
@@ -499,7 +501,9 @@ describe("the free app", () => {
     expect(layout).toContain("oneAppTabBar(train)");
     // a tab they do not have is hidden, and the bar is built again when
     // Train arrives or goes
-    expect(layout).toMatch(/<NativeTabs key=\{train \? "pro" : "free"\}/);
+    // kid mode (116): a kid's bar is its own, built again the same way
+    expect(layout).toMatch(/<NativeTabs key=\{`\$\{kid \? "kid" : "all"\}-\$\{train \? "pro" : "free"\}`\}/);
+    expect(layout).toContain("kid ? kidTabBar() : oneAppTabBar(train)");
     expect(layout).toMatch(/name=\{ONE_APP_SCREENS\[k\]\.route\} hidden/);
     expect(code(path.join(root, "app/_layout.tsx"))).toContain('<Stack.Screen name="(free)"');
   });
@@ -520,7 +524,9 @@ describe("the free app", () => {
   });
 
   it("Train is the member's own Home with the Courses shelf under the week, and a free player has no Courses tab", () => {
-    expect(code(path.join(root, "app/(free)/train.tsx"))).toContain("<HomeScreen train /> : <TrainCover />");
+    expect(code(path.join(root, "app/(free)/train.tsx"))).toContain("if (hasTrain(me.data?.state)) return <HomeScreen train />;");
+    // kid mode (116): a kid's Train is its own, never the cover
+    expect(code(path.join(root, "app/(free)/train.tsx"))).toContain("return me.data?.kid === true ? <KidTrain /> : <TrainCover />;");
     const home = code(path.join(root, "src/HomeScreen.tsx"));
     expect(home).toMatch(/\{train \? \([\s\S]{0,600}<CoursesList \/>/);
     // the truth about saving is said on Train (the member app says it on Week)
@@ -952,8 +958,9 @@ describe("the social half is built like the training loop", () => {
   it("a post that went up lands on Friends, at the top, on the player's own post", () => {
     const post = code(path.join(root, "app/post.tsx"));
     // both posts (the clock's, a finished session's photo) leave the same way
-    expect(post.match(/const toFeed = \(\) => \{\s*markPosted\(\);\s*openFeed\(router\);\s*\};/g)?.length).toBe(2);
-    expect(post.match(/openFeed\(router\);/g)?.length).toBe(2);
+    // kid mode (116): a kid account has no Friends tab, so its post lands on its own You
+    expect(post.match(/const toFeed = \(\) => \{\s*markPosted\(\);[^}]*if \(me\.data\?\.kid === true\) openKidHome\(router\);\s*else openFeed\(router\);\s*\};/g)?.length).toBe(2);
+    expect(post.match(/else openFeed\(router\);/g)?.length).toBe(2);
     // the post screen (and a finished session under it) comes off the stack, whichever tab it was opened from
     const home = code(path.join(root, "src/go-home.ts"));
     expect(home).toContain('export const FEED = "/(free)/friends" as Href;');
@@ -1060,7 +1067,8 @@ describe("the social half is built like the training loop", () => {
   it("a Strive Pro player can open the drills from a running clock, never a free player", () => {
     const post = code(path.join(root, "app/post.tsx"));
     expect(post).toContain("const pro = hasTrain(me.data?.state);");
-    expect(post).toContain("{pro ? <EliteDrills /> : null}");
+    // every drill is free in kid mode (116)
+    expect(post).toContain("{pro || me.data?.kid === true ? <EliteDrills /> : null}");
     expect(post).toContain('router.push("/drills" as Href);');
     // the row sits on the running clock, above "Stop without posting"
     const running = post.slice(post.indexOf('if (clock && (view.at === "running" || view.at === "capped"))'), post.indexOf("{CLOCK_WORDS.startHead}"));
@@ -1071,10 +1079,11 @@ describe("the social half is built like the training loop", () => {
     // started as a session too (the same time would count twice)
     const drill = code(path.join(root, "app/drills/[id].tsx"));
     expect(drill).toContain('const onClock = ["running", "capped"].includes(useClockView().view.at);');
-    expect(drill.indexOf("{onClock ? (")).toBeLessThan(drill.indexOf("drill.trainable ? ("));
+    // kid mode (116): a kid trains on the clock, never Extra Work
+    expect(drill.indexOf("{onClock ? (")).toBeLessThan(drill.indexOf("drill.trainable && !kid ? ("));
     // the post is the point: the clock and "Take my finish photo" stay one
     // tap away under every drill page while it runs
-    expect(drill.slice(drill.indexOf("{onClock ? ("), drill.indexOf("drill.trainable ? (")).includes("<ClockRow />")).toBe(true);
+    expect(drill.slice(drill.indexOf("{onClock ? ("), drill.indexOf("drill.trainable && !kid ? (")).includes("<ClockRow />")).toBe(true);
     const bank = code(path.join(root, "app/drills/index.tsx"));
     expect(bank).toContain("footer={clockOn ? <ClockFooter /> : undefined}");
   });

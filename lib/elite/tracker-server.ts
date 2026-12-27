@@ -16,6 +16,7 @@
 //
 // With no database configured (a local build), the example data in
 // tracker-demo.ts stands in so the screens can be seen.
+import { KID_COLUMNS, askKidColumns, kidColumnsMissingError, kidOf, noteKidColumnsMissing, parentNameOf } from "./kid-columns";
 import { everyRow } from "./supabase/every-row";
 import { NO_LOOK, quoteLookColumns, type QuoteLook } from "./card-look";
 import { createServiceClient, isSupabaseConfigured } from "./supabase/server";
@@ -141,6 +142,11 @@ export type Tracker = {
   starred_at: string | null;
   avatar_path: string | null;
   created_at: string;
+  // KID MODE (116, lib/elite/kid-mode.ts): a player under 13 whose parent
+  // made the account. Absent or false: not a kid (and always false until
+  // 116 is applied).
+  kid?: boolean;
+  parent_name?: string | null;
 };
 
 export const TRACKER_COLUMNS =
@@ -153,6 +159,21 @@ export type Admin = NonNullable<ReturnType<typeof createServiceClient>>;
 export async function getTracker(profileId: string): Promise<Tracker | null> {
   const admin = createServiceClient();
   if (!admin) return null;
+  // the kid columns ride on the same read once 116 is applied; until then
+  // the plain read, and every account is not a kid (lib/elite/kid-columns.ts)
+  if (askKidColumns()) {
+    const withKid = await admin
+      .from("elite_trackers")
+      .select(`${TRACKER_COLUMNS}, ${KID_COLUMNS}`)
+      .eq("profile_id", profileId)
+      .maybeSingle();
+    if (!withKid.error) {
+      if (!withKid.data) return null;
+      const row = withKid.data as unknown as Tracker & Record<string, unknown>;
+      return { ...row, plan_days: row.plan_days ?? [], kid: kidOf(row), parent_name: parentNameOf(row) };
+    }
+    if (kidColumnsMissingError(withKid.error)) noteKidColumnsMissing();
+  }
   const { data } = await admin
     .from("elite_trackers")
     .select(TRACKER_COLUMNS)
@@ -160,7 +181,7 @@ export async function getTracker(profileId: string): Promise<Tracker | null> {
     .maybeSingle();
   if (!data) return null;
   const row = data as Tracker;
-  return { ...row, plan_days: row.plan_days ?? [] };
+  return { ...row, plan_days: row.plan_days ?? [], kid: false, parent_name: null };
 }
 
 // A free account made for a Strive Pro member who has none (the rule and
@@ -578,6 +599,8 @@ export async function makeFriends(x: string, y: string): Promise<"ok" | "blocked
   const pair = friendPair(x, y);
   const admin = createServiceClient();
   if (!pair || !admin) return "error";
+  // a kid account is never anyone's friend (116)
+  if (await anyKid(admin, x, y)) return "blocked";
   if (blockedEitherWay(await blocksBetween(admin, x, y), x, y)) return "blocked";
   const { data: removed } = await admin
     .from("elite_tracker_unfriends")
@@ -593,6 +616,31 @@ export async function makeFriends(x: string, y: string): Promise<"ok" | "blocked
   return error ? "error" : "ok";
 }
 
+// ---- Kid mode (116, lib/elite/kid-mode.ts) --------------------------------
+
+// Which of these accounts are kid accounts. None until 116 is applied, and
+// none on a read that fails for another reason: the database's own guard
+// (116, elite_kid_social_guard) still refuses any social row naming a kid.
+export async function kidIdsAmong(admin: Admin, ids: readonly string[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  const unique = [...new Set(ids)].filter(Boolean);
+  if (unique.length === 0 || !askKidColumns()) return out;
+  for (let i = 0; i < unique.length; i += 200) {
+    const { data, error } = await admin.from("elite_trackers").select("profile_id").in("profile_id", unique.slice(i, i + 200)).eq("kid", true);
+    if (error) {
+      if (kidColumnsMissingError(error)) noteKidColumnsMissing();
+      return out;
+    }
+    for (const r of (data as { profile_id: string }[] | null) ?? []) out.add(r.profile_id);
+  }
+  return out;
+}
+
+// Is either of these a kid account? A kid is never among other players.
+export async function anyKid(admin: Admin, ...ids: string[]): Promise<boolean> {
+  return (await kidIdsAmong(admin, ids)).size > 0;
+}
+
 // ---- Friend requests (072) ----------------------------------------------
 
 // Opening a player's link sends them a request; only their Accept makes the
@@ -606,6 +654,8 @@ export async function requestFriend(requester: string, recipient: string): Promi
   const pair = friendPair(requester, recipient);
   const admin = createServiceClient();
   if (!pair || !admin) return "error";
+  // a kid account never sends or gets a friend request (116)
+  if (await anyKid(admin, requester, recipient)) return "blocked";
   if ((await friendIdsOf(admin, requester)).includes(recipient)) return "already";
   if (blockedEitherWay(await blocksBetween(admin, requester, recipient), requester, recipient)) return "blocked";
   const { data: removed } = await admin
@@ -1458,6 +1508,8 @@ export async function newClub(input: {
 export async function joinClub(profileId: string, club: ClubRow): Promise<ClubJoin | "error"> {
   const admin = createServiceClient();
   if (!admin) return "error";
+  // a kid account is never in a club (116)
+  if (await anyKid(admin, profileId)) return "error";
   const members = await membersOf(admin, club.id);
   const decision = await joinDecisionFor(admin, profileId, club, members.length);
   if (decision !== "ok") return decision;
@@ -1519,6 +1571,8 @@ export type ClubRequestResult = ClubJoin | "requested" | "requests_full" | "none
 export async function requestClub(profileId: string, club: ClubRow): Promise<ClubRequestResult> {
   const admin = createServiceClient();
   if (!admin) return "error";
+  // a kid account never asks to join a club (116)
+  if (await anyKid(admin, profileId)) return "error";
   const decision = await joinDecisionFor(admin, profileId, club, (await membersOf(admin, club.id)).length);
   if (decision !== "ok") return decision;
   // A TEAM (103): a verified club's team takes the player at once (and

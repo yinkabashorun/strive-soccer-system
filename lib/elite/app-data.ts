@@ -1,6 +1,7 @@
 // The reads behind the native app's API: the same getters the web member
 // pages call, shaped by lib/elite/app-payload.ts. Runs inside an app
 // request (lib/elite/app-api.ts), so every getter reads as the member.
+import { kidTabs } from "./kid-mode";
 import { APP_URL } from "./app-url";
 import {
   getAchievements,
@@ -120,6 +121,22 @@ export async function loadDrillBank(player: Player): Promise<AppDrillBank> {
   });
 }
 
+// KID MODE (116): the drill bank for a kid account with no member record.
+// Nothing is known of the player's setup, so every filmed drill is shown;
+// "Train this drill" is the member's Extra Work and a kid trains with the
+// clock instead (the phone hides it for a kid).
+export async function loadKidDrillBank(): Promise<AppDrillBank> {
+  const { drills: bank } = await getDrillBank({ onlyWithVideo: true });
+  const env = { has_wall: null, has_goal: null, space: null, offer_opt_in: null, opt_in_drill_ids: null };
+  return drillBankPayload({
+    bank,
+    env,
+    doneDrillIds: new Set<string>(),
+    finisherAdded: false,
+    media: (src) => absoluteMedia(src, APP_URL),
+  });
+}
+
 // A member on an EARNED month (no card behind it) is told when it runs to
 // and handed the link to send a parent, so the weeks do not just stop.
 async function earnedMonthFor(player: Player): Promise<AppYou["earned"]> {
@@ -162,6 +179,9 @@ export async function loadBootstrap(
       : 0;
   const social = state.kind === "ok" && state.social === true;
   const inFreeApp = state.kind === "free" || social;
+  // KID MODE (116, lib/elite/kid-mode.ts): Train, Week and You, nothing
+  // social, and no photo or @username owed
+  const kid = inFreeApp && tracker?.kid === true;
   return {
     viewer: {
       name: viewer.profile.full_name,
@@ -184,7 +204,9 @@ export async function loadBootstrap(
       : null,
     // ONE APP (lib/elite/one-app.ts): a free player, and a member with the
     // free app behind them, get the free tabs; Strive Pro adds Train.
-    tabs: inFreeApp
+    tabs: kid
+      ? kidTabs()
+      : inFreeApp
       ? oneAppTabs(social)
       : memberTabs(player?.tier).map((t) => ({ key: TAB_KEY[t.href] ?? t.href, label: t.label })),
     unread,
@@ -205,8 +227,9 @@ export async function loadBootstrap(
       : proQuiz
         ? memberQuizSteps("pro").map((s) => s.id)
         : null,
-    profileSetup: await profileSetupFor(viewer),
+    profileSetup: kid ? null : await profileSetupFor(viewer),
     emailConfirm: viewer.emailDue ? { email: viewer.profile.email } : null,
+    kid,
   };
 }
 

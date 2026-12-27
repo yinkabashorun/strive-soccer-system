@@ -10,10 +10,11 @@ import { AppLink } from "./AppLink";
 import { IconBack, IconLock } from "./FreeIcons";
 import { JoinLanding, type JoinInvite } from "./JoinLanding";
 import { UnderAge } from "./UnderAge";
+import { KidJoin } from "./KidJoin";
 import { Wheel, WheelColumn } from "./WheelPicker";
 import { useKeyboardInset } from "./OnboardingShell";
 
-type Step = "landing" | "age" | "name" | "contact" | "password" | "agree" | "young";
+type Step = "landing" | "age" | "name" | "contact" | "password" | "agree" | "young" | "kid";
 export const TICK_BOTH = "Tick both boxes to go on.";
 const STEPS: Step[] = ["age", "name", "contact", "password", "agree"];
 
@@ -145,10 +146,12 @@ export function JoinForm({
     setLoading(false);
     if (!res) return setError("We could not reach the server. Check your connection and try again.");
     if (!res.ok) return setError(res.error);
-    setStep(res.allowed ? "name" : "young");
+    // under 13: a parent finishes it in kid mode (116), or the plain screen
+    setStep(res.allowed ? "name" : res.kid ? "kid" : "young");
   }
 
   if (step === "young") return <UnderAge />;
+  if (step === "kid") return <KidJoin years={years} birth={{ month: Number(month), year: Number(year) }} />;
 
   if (step === "landing") return <JoinLanding invite={invite} onJoin={() => next("age")} />;
 

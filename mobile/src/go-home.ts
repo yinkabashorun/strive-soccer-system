@@ -49,3 +49,12 @@ export function openFeed(router: Pick<ReturnType<typeof useRouter>, "canDismiss"
   if (router.canDismiss()) router.dismissAll();
   router.navigate(FEED);
 }
+
+// KID MODE (116, lib/elite/kid-mode.ts): a kid account has no Friends tab,
+// so a post lands on their own You, where their photos are (seen by them
+// alone).
+export const KID_HOME_AFTER_POST = "/(free)/me" as Href;
+export function openKidHome(router: Pick<ReturnType<typeof useRouter>, "canDismiss" | "dismissAll" | "navigate">): void {
+  if (router.canDismiss()) router.dismissAll();
+  router.navigate(KID_HOME_AFTER_POST);
+}

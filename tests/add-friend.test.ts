@@ -356,7 +356,8 @@ describe("a link never sends a request, and never moves anyone past a gate", () 
   });
 
   it("the screen that asks is opened only for a player inside the free app", () => {
-    expect(opener).toContain('const inside = area === "free" && inArea(area, segments, hasTrain(state));');
+    // a kid account (kid mode, 116) never opens an invite
+    expect(opener).toContain('const inside = area === "free" && me.data?.kid !== true && inArea(area, segments, hasTrain(state));');
     expect(opener).toContain("if (!held || !inside) return;");
     expect(opener).toContain("router.navigate(inviteRoute(invite) as Href)");
     // opening it sends nothing

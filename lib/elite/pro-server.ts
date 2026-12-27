@@ -21,7 +21,8 @@ import { APP_URL } from "./app-url";
 import { textCoaches } from "./coach-alerts";
 import { paymentMayMove } from "./lifetime";
 import { normalizePhone } from "./sms";
-import { affiliateCustomerFor, checkoutCodeFor, ensureAffiliateCoupon, matchSubscriptionToCode } from "./affiliate-server";
+import { affiliateCustomerFor, checkoutCodeFor, ensureAffiliateCoupon, ensureClubCoupon, isClubCode, matchSubscriptionToCode } from "./affiliate-server";
+import { CLUB_PRICE_CENTS } from "./club-offer";
 import { discountedCents } from "./affiliate";
 import type { MembershipTier } from "./types";
 
@@ -110,7 +111,11 @@ export async function openProCheckout(input: {
   } catch {
     return { ok: false, status: 502, error: "We couldn't open the checkout. Please try again in a minute." };
   }
-  if (affiliateCode && !(await ensureAffiliateCoupon())) {
+  // a verified club's code brings the month to the club price (Club
+  // Price, club-offer.ts); any other code is the 10%
+  const club = affiliateCode ? await isClubCode(affiliateCode) : false;
+  const clubCoupon = club ? await ensureClubCoupon() : null;
+  if (affiliateCode && (club ? !clubCoupon : !(await ensureAffiliateCoupon()))) {
     return { ok: false, status: 502, error: "We couldn't open the checkout. Please try again in a minute." };
   }
   // a trial that cannot be checked is not given: the checkout opens at the price
@@ -125,6 +130,7 @@ export async function openProCheckout(input: {
     const session = await stripe().checkout.sessions.create(
       proCheckoutParams({
         affiliateCode,
+        clubCoupon,
         profileId: input.profileId,
         email: input.email,
         appUrl: APP_URL,
@@ -424,9 +430,10 @@ export async function creditNextMonth(profileId: string, key: string): Promise<N
     // from before Dec 22 2026 pays $29, a new one $49), less 10% with a
     // code. Never the current list price, which would credit a $29 member
     // more than a month.
-    const withCode = (sub.metadata as Record<string, string> | null)?.affiliate_code;
+    const subMeta = (sub.metadata as Record<string, string> | null) ?? {};
+    const withCode = subMeta.affiliate_code;
     const base = subscriptionMonthCents(sub);
-    const month = withCode ? discountedCents(base) : base;
+    const month = subMeta.club === "1" ? CLUB_PRICE_CENTS : withCode ? discountedCents(base) : base;
     const credit = await stripe().customers.createBalanceTransaction(
       customer,
       { amount: -month, currency: PRO_CURRENCY, description: NEXT_MONTH_FREE_NOTE },

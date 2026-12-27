@@ -126,6 +126,9 @@ export function proCheckoutParams(input: {
   // the account's affiliate code (lib/elite/affiliate.ts): the one 10%
   // coupon, every month, and the code on the session and the subscription
   affiliateCode?: string | null;
+  // the code is a verified club's (Club Price, lib/elite/club-offer.ts):
+  // its coupon brings the month to the club price instead of 10% off
+  clubCoupon?: string | null;
   // the 3-day trial (TRIAL_DAYS): nothing charged for those days, the card
   // still taken at the checkout. Only for an account that never had one.
   trialDays?: number | null;
@@ -133,7 +136,7 @@ export function proCheckoutParams(input: {
   const base = input.appUrl.replace(/\/+$/, "");
   const inApp = input.returnTo === "app";
   const byParent = input.returnTo === "parent";
-  const aff = affiliateCheckoutParts(input.affiliateCode ?? null, input.profileId);
+  const aff = affiliateCheckoutParts(input.affiliateCode ?? null, input.profileId, input.clubCoupon ?? null);
   const trial = input.trialDays && input.trialDays > 0 ? Math.floor(input.trialDays) : null;
   const meta = {
     plan: PRO_PLAN,

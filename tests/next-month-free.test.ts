@@ -85,7 +85,7 @@ describe("the next month free is a credit, made once", () => {
     // one month at the price THIS subscription pays (a $29 member gets $29,
     // never the $29 list price), less 10% with an affiliate's code
     expect(stripe).toContain("const base = subscriptionMonthCents(sub);");
-    expect(stripe).toContain("const month = withCode ? discountedCents(base) : base;");
+    expect(stripe).toContain('const month = subMeta.club === "1" ? CLUB_PRICE_CENTS : withCode ? discountedCents(base) : base;');
     expect(stripe).toContain("{ amount: -month, currency: PRO_CURRENCY, description: NEXT_MONTH_FREE_NOTE }");
     expect(stripe).toContain("{ idempotencyKey: `strive-earned-month-${key}` }");
     expect(PRO_CURRENCY).toBe("usd");

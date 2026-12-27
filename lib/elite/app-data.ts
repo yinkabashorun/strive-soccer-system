@@ -36,7 +36,6 @@ import { oneAppTabs, proEnded } from "./one-app";
 import { memberQuizSteps } from "./quiz";
 import { PRO_PRICE_LINE } from "./pro";
 import { affiliateStatusFor } from "./affiliate-server";
-import { proPriceLineFor } from "./affiliate";
 import { countdownLine } from "./squad-pass";
 import { runningLine } from "./squad-pass";
 import { parentLinkFor } from "./parent-link-server";
@@ -260,7 +259,7 @@ async function endedFields(
   if (ended !== "earned") return { proEnded: true };
   // with an affiliate's code on the account, the price the checkout charges
   const aff = await affiliateStatusFor(profileId).catch(() => null);
-  return { proEnded: true, keepPro: { price: aff?.affiliate ? proPriceLineFor(true) : PRO_PRICE_LINE } };
+  return { proEnded: true, keepPro: { price: aff?.affiliate ? aff.affiliate.month : PRO_PRICE_LINE } };
 }
 
 // The photo and @username (081) as the phone needs them: what is owed, in

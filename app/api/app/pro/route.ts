@@ -21,7 +21,7 @@ async function view(profileId: string): Promise<ProManage | null> {
   if (!status.ok) return null;
   const aff = await affiliateFor(profileId).catch(() => null);
   // a member from before Dec 22 2026 is shown the $29 their card pays
-  const price = managePriceLine(status.ok ? status.monthCents : null, Boolean(aff), aff?.price ?? PRO_PRICE_LINE);
+  const price = managePriceLine(status.ok ? status.monthCents : null, Boolean(aff), aff?.price ?? PRO_PRICE_LINE, aff?.perk === true);
   return { state: status.state, date: status.date, price, ...(status.trial ? { trial: true } : {}) };
 }
 

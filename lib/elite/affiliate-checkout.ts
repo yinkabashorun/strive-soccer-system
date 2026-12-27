@@ -43,11 +43,14 @@ export const AFFILIATE_COUPON_ID = "strive-affiliate-10";
 // a payment can always be traced to it. Exactly one discount; never
 // allow_promotion_codes (Stripe refuses the two together, and no box
 // means nothing else can be typed in).
-export function affiliateCheckoutParts(code: string | null, profileId: string) {
+// A club's partner code (103) carries the club price's coupon instead of
+// the 10% (lib/elite/club-offer.ts clubCouponId), and "club" on the
+// metadata, so a payment can always be told apart.
+export function affiliateCheckoutParts(code: string | null, profileId: string, clubCoupon?: string | null) {
   if (!code) return null;
   return {
-    discounts: [{ coupon: AFFILIATE_COUPON_ID }],
-    metadata: { affiliate_code: code, fp_uid: profileId },
+    discounts: [{ coupon: clubCoupon ?? AFFILIATE_COUPON_ID }],
+    metadata: { affiliate_code: code, fp_uid: profileId, ...(clubCoupon ? { club: "1" } : {}) },
   };
 }
 

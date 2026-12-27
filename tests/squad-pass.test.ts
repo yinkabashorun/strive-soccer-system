@@ -276,7 +276,7 @@ describe("on the server", () => {
     const data = read("lib/elite/app-data.ts");
     expect(data).toContain('if (ended !== "earned") return { proEnded: true };');
     // the price the checkout charges: with an affiliate's code, the code's price
-    expect(data).toContain("keepPro: { price: aff?.affiliate ? proPriceLineFor(true) : PRO_PRICE_LINE }");
+    expect(data).toContain("keepPro: { price: aff?.affiliate ? aff.affiliate.month : PRO_PRICE_LINE }");
     // nobody is asked the quiz before paying (Dec 1 2026, Join on the Train tab)
     expect(read("lib/elite/free-upgrade-server.ts")).toContain("if (!tracker) return { ok: false, error: UPGRADE_NEEDS_QUIZ, status: 409 };");
   });

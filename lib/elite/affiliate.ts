@@ -19,6 +19,7 @@
 //
 // Pure: tested in tests/affiliate.test.ts.
 import { PRO_MONTHLY_CENTS, PRO_PRODUCT_NAME, priceLabel } from "./pro";
+import { CLUB_COMMISSION_CENTS, clubPriceLine } from "./club-offer";
 
 export const AFFILIATE_DISCOUNT_PERCENT = 10;
 // 25% of the full price, written as the fixed amount it is (his word:
@@ -65,8 +66,8 @@ export function proPriceLineFor(hasCode: boolean): string {
 // wrote the price it was opened at), so they are never shown the $49 a new
 // member pays. `monthCents`: the subscription's own price, from Stripe;
 // `current`: the line for today's price (with a code, the code's words).
-export function managePriceLine(monthCents: number | null | undefined, hasCode: boolean, current: string): string {
-  if (!monthCents || monthCents === PRO_MONTHLY_CENTS) return current;
+export function managePriceLine(monthCents: number | null | undefined, hasCode: boolean, current: string, club = false): string {
+  if (!monthCents || monthCents === PRO_MONTHLY_CENTS || club) return current;
   return `${priceLabel(hasCode ? discountedCents(monthCents) : monthCents)} a month`;
 }
 
@@ -80,6 +81,9 @@ export function possessive(name: string): string {
 export type AffiliateView = {
   code: string;
   name: string;
+  // "$44.10 a month", or a club's "$19 a month": the price this account
+  // pays, said wherever the price is said
+  month: string;
   // "$49 a month", shown struck through
   regular: string;
   // "$44.10 a month with Coach Mike's code"
@@ -92,8 +96,10 @@ export type AffiliateView = {
   perk?: boolean;
 };
 
+// THE CLUB PRICE (Dec 27 2026, lib/elite/club-offer.ts): a verified club's
+// players see Strive Pro at the club price, not 10% off.
 export function clubPerkLine(club: string): string {
-  return `${club} players get ${AFFILIATE_DISCOUNT_PERCENT}% off ${PRO_PRODUCT_NAME}.`;
+  return `${club} players get ${PRO_PRODUCT_NAME} for ${clubPriceLine()}.`;
 }
 
 // `club`: the code is a verified club's (103), so it is a MEMBER PERK
@@ -104,19 +110,22 @@ export function clubPerkLine(club: string): string {
 export function affiliateView(a: { code: string; name: string }, club?: string | null): AffiliateView {
   const price = proPriceLineFor(true);
   if (club) {
+    const month = clubPriceLine();
     return {
       code: "",
       name: club,
+      month,
       regular: proPriceLineFor(false),
-      price: `${price} for ${club} players`,
+      price: `${month} for ${club} players`,
       on: clubPerkLine(club),
-      join: `Join for ${price}`,
+      join: `Join for ${month}`,
       perk: true,
     };
   }
   return {
     code: a.code,
     name: a.name,
+    month: price,
     regular: proPriceLineFor(false),
     price: `${price} with ${possessive(a.name)} code`,
     on: codeOnLine(a.name),
@@ -176,8 +185,10 @@ export { AFFILIATE_COUPON_ID, affiliateCheckoutParts } from "./affiliate-checkou
 
 // ---- The commission ------------------------------------------------------
 
-export function commissionFor(amountPaidCents: number): number {
-  return amountPaidCents > 0 ? AFFILIATE_COMMISSION_CENTS : 0;
+// A club's partner code earns the club's own amount (club-offer.ts).
+export function commissionFor(amountPaidCents: number, club = false): number {
+  if (amountPaidCents <= 0) return 0;
+  return club ? CLUB_COMMISSION_CENTS : AFFILIATE_COMMISSION_CENTS;
 }
 
 export function dollars(cents: number): string {
@@ -196,6 +207,8 @@ export type PaidInvoice = {
   // the checkout or by matchSubscriptionToCode): a commission is only ever
   // booked on a month that was really charged with the code's 10%
   code: string | null;
+  // the month was charged with a club's code (its metadata "club")
+  club?: boolean;
 };
 
 // What an invoice.paid event carries, across Stripe API versions: the
@@ -213,6 +226,7 @@ export function paidInvoiceOf(inv: Record<string, unknown>): PaidInvoice {
     plan: meta.plan ?? null,
     profileId: meta.profile_id ?? null,
     code: cleanAffiliateCode(meta.affiliate_code),
+    club: meta.club === "1",
   };
 }
 

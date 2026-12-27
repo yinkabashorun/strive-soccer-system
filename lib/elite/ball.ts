@@ -43,7 +43,18 @@ export const BALL_WORDS = {
   already: "You already passed the ball today. It goes to one friend a day.",
   night: "The ball can be passed from 7 AM to 9:30 PM.",
   failed: "That pass didn't go through. Try again.",
+  // the screen after every finished session and every post (Dec 27 2026,
+  // Coach Yinka: "after every session completed you should be prompted to
+  // pass the ball to a teammate")
+  promptHead: "Who's next?",
+  promptLine: "You trained today. Pass the ball to one friend who hasn't trained yet. Your friend gets a notification to train next.",
+  notNow: "Not now",
 } as const;
+
+// Shown under the head once the pass went through, then the screen moves on.
+export function hasItNowLine(first: string): string {
+  return `${first} has the ball now.`;
+}
 
 export function hasBallTitle(first: string): string {
   return `${first} passed you the ball`;

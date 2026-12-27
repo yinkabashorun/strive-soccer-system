@@ -256,6 +256,11 @@ export function rereadMe(): Promise<unknown> {
 
 // PASS THE BALL (Dec 27 2026, lib/elite/ball.ts): today's ball, and a pass.
 export const ballKey = ["free", "ball"] as const;
+// The ball read again now (the screen after a session or a post asks right
+// after the training was written).
+export function fetchBallNow() {
+  return queryClient.fetchQuery({ queryKey: ballKey, queryFn: () => api<import("@shared/app-contract").AppBall>(APP_API.freeBall), staleTime: 0 });
+}
 export function useBall() {
   const free = useIsFree("ready");
   return useQuery({ queryKey: ballKey, queryFn: () => api<import("@shared/app-contract").AppBall>(APP_API.freeBall), enabled: free, staleTime: 30_000 });

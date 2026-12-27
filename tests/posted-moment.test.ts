@@ -35,7 +35,8 @@ describe("the moment a post goes up", () => {
     const session = post.slice(post.indexOf("async function send(button: ShareButton)"));
     expect(session).toContain("setLanded(await postedNow({ minutes: post?.minutes ?? 0, counted: false, before: null }));");
     // the question about notifications comes after the reward, never in front of it
-    expect(post.match(/if \(asking\) return <AskNotifications onDone=\{toFeed\} \/>;\s*(\/\/[^\n]*\s*)*if \(landed\)/g)?.length).toBe(2);
+    // (then, since Dec 27 2026, passing the ball sits between the moment and the ask)
+    expect(post.match(/if \(asking\) return <AskNotifications onDone=\{toFeed\} \/>;\s*if \(passing\) return <PassBallScreen[^\n]*\s*if \(landed\)/g)?.length).toBe(2);
     expect(post.match(/<PostedMoment view=\{landed\}/g)?.length).toBe(2);
     // training added without the clock posts nothing, so it gets no moment
     const typed = post.slice(post.indexOf("async function addTyped()"), post.indexOf("const toFeed"));

@@ -32,6 +32,7 @@ import { markPosted } from "@/just-posted";
 import { setFeedTab } from "@/feed-tab";
 import { landingTab } from "@/social-view";
 import { PostedMoment } from "@/PostedMoment";
+import { PassBallScreen } from "@/Ball";
 import { boardNow, postedNow } from "@/posted-now";
 import type { PostedView } from "@/social-view";
 import { QuoteRow } from "@/QuoteRow";
@@ -336,6 +337,8 @@ function ClockPost({ go }: { go: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [cameraOff, setCameraOff] = useState(false);
   const [asking, setAsking] = useState(false);
+  // after the moment: pass the ball (src/Ball.tsx), then the notifications ask once, then the feed
+  const [passing, setPassing] = useState(false);
   // THE CARD STAYS ON SCREEN from the tap until the player leaves. A post
   // that goes up clears the clock and its photos from the phone, and the
   // picture is made AFTER it, with the minutes the server counted; `held`
@@ -477,7 +480,7 @@ function ClockPost({ go }: { go: boolean }) {
     markPosted();
     openFeed(router);
   };
-  const afterMoment = () => (prefs.pushAsked ? toFeed() : setAsking(true));
+  const afterPass = () => (prefs.pushAsked ? toFeed() : setAsking(true));
 
   async function addTyped() {
     if (minutes === null) return;
@@ -496,7 +499,8 @@ function ClockPost({ go }: { go: boolean }) {
   }
 
   if (asking) return <AskNotifications onDone={toFeed} />;
-  if (landed) return <PostedMoment view={landed} initials={initialsOf(you?.name ?? me.data?.free?.name ?? "")} onDone={afterMoment} />;
+  if (passing) return <PassBallScreen onDone={afterPass} />;
+  if (landed) return <PostedMoment view={landed} initials={initialsOf(you?.name ?? me.data?.free?.name ?? "")} onDone={() => setPassing(true)} />;
 
   // ---- said how long, without the clock ----
   if (typed) {
@@ -818,6 +822,8 @@ function SessionPost({ session, minutes }: { session: string; minutes: number })
   const [error, setError] = useState<string | null>(null);
   const [cameraOff, setCameraOff] = useState(false);
   const [asking, setAsking] = useState(false);
+  // after the moment: pass the ball (src/Ball.tsx), then the notifications ask once, then the feed
+  const [passing, setPassing] = useState(false);
   // The session's own time is the server's, known once the post is up: the
   // photo on screen then becomes the card, and its picture is taken.
   const [made, setMade] = useState<{ id: string; day: string; minutes: number; kind: Kind } | null>(null);
@@ -895,8 +901,9 @@ function SessionPost({ session, minutes }: { session: string; minutes: number })
     openFeed(router);
   };
   if (asking) return <AskNotifications onDone={toFeed} />;
+  if (passing) return <PassBallScreen onDone={() => (prefs.pushAsked ? toFeed() : setAsking(true))} />;
   if (landed) {
-    return <PostedMoment view={landed} initials={initialsOf(you?.name ?? me.data?.free?.name ?? "")} onDone={() => (prefs.pushAsked ? toFeed() : setAsking(true))} />;
+    return <PostedMoment view={landed} initials={initialsOf(you?.name ?? me.data?.free?.name ?? "")} onDone={() => setPassing(true)} />;
   }
 
   if (!photo) {

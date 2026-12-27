@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import {
   BALLS_RECEIVED_PER_DAY,
   BALL_WORDS,
+  hasItNowLine,
   ballBodies,
   ballRef,
   chainLine,
@@ -69,5 +70,30 @@ describe("pass the ball", () => {
 
   it("sits on the Friends tab", () => {
     expect(readFileSync("mobile/app/(free)/friends.tsx", "utf8")).toContain("<BallCard />");
+  });
+});
+
+// THE PROMPT AFTER EVERY SESSION (Dec 27 2026): after the moment a post goes
+// up, and after a finished session for a player with friends in the app,
+// before the feed or Home.
+describe("pass the ball after every session", () => {
+  const read = (p: string) => readFileSync(p, "utf8");
+  it("both post screens show it after the moment, before the ask and the feed", () => {
+    const post = read("mobile/app/post.tsx");
+    expect(post.match(/<PassBallScreen/g)?.length).toBe(2);
+    expect(post.match(/onDone=\{\(\) => setPassing\(true\)\}/g)?.length).toBe(2);
+  });
+  it("a finished session asks before Home, for a player with friends", () => {
+    const s = read("mobile/app/session/[n].tsx");
+    expect(s).toContain('if (phase === "pass") return <PassBallScreen');
+    expect(s).toMatch(/hasTrain\(me\.data\?\.state\)\) setPhase\("pass"\)/);
+  });
+  it("moves straight on when there is nobody to pass to", () => {
+    const b = read("mobile/src/Ball.tsx");
+    expect(b).toMatch(/b\.canPass && !b\.passedTo && b\.friends\.length > 0\) setView\(b\);\s*else leave\(\)/);
+    expect(b).toContain(".catch(() => live && leave())");
+  });
+  it("its words name the person", () => {
+    for (const w of [BALL_WORDS.promptHead, BALL_WORDS.promptLine, hasItNowLine("Kai")]) expect(w).not.toMatch(/\b(they|them|their)\b/i);
   });
 });

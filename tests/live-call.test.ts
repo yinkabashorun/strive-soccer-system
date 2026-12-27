@@ -158,6 +158,12 @@ describe("the member's card", () => {
 });
 
 describe("a free player's tease", () => {
+  it("names the guest only once a real photo is uploaded (Dec 27 2026)", () => {
+    const t = liveCallTease({ ...ROW, guest_photo_url: null }, START - 3 * 864e5);
+    expect(t.line).toBe("This Sunday at 7 PM ET: Coach Yinka.");
+    expect(JSON.stringify(t)).not.toContain("Gary");
+    expect(JSON.stringify(t)).not.toMatch(/watching|\d+ members/);
+  });
   it("names the guest and when, and never carries a link", () => {
     const t = liveCallTease(ROW, START - 3 * 864e5);
     expect(t).toEqual({

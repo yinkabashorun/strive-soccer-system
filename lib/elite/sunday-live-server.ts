@@ -306,8 +306,8 @@ export async function cardExtraFor(me: LiveMember, questionsOpen: boolean, now =
   return extra;
 }
 
-// A FREE PLAYER, while a call is live in the app: a count and the guest's
-// photo to blur. Never the stream, never a name.
+// A FREE PLAYER, while a call is live in the app: the guest (only with a
+// real photo) blurred. Never the stream, never a viewer count.
 export async function liveNowTeaseFor(base: string, now = Date.now()): Promise<LiveNowTease | null> {
   const db = admin();
   const call = await getCurrentLiveCall(now).catch(() => null);

@@ -118,8 +118,8 @@ export function TrainCover() {
         {/* EVERY SUNDAY, LIVE (107, Dec 22 2026): the guest and when, from
             the server; never a link, a free player is not on the call */}
         {/* LIVE NOW (109): while a call is live in the app, a blurred still
-            (the guest's photo, never the stream), the count of members
-            watching and the guest, then the same trial button */}
+            (the guest's photo, only once one is uploaded; never the stream, never a count)
+            and the guest, then the same trial button */}
         {up?.live?.now ? (
           <Animated.View entering={enter(1)}>
             <View style={styles.liveNow} accessible accessibilityLabel={up.live.now.line}>

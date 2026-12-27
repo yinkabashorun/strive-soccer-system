@@ -274,6 +274,9 @@ describe("a free player never gets the stream", () => {
     const t = liveNowTease("Coach Gary", "https://thestriveapp.com/free-demo/av-gary.jpg");
     expect(t).toEqual({ line: "LIVE NOW · Coach Gary", watching: 0, still: "https://thestriveapp.com/free-demo/av-gary.jpg" });
     expect(liveNowTease("", null).line).toBe("LIVE NOW · Coach Yinka");
+    // no real photo of the guest: the guest is not named (Dec 27 2026)
+    expect(liveNowTease("Coach Gary", null).line).toBe("LIVE NOW · Coach Yinka");
+    expect(liveNowTease("Coach Gary", null).watching).toBe(0);
     expect(Object.keys(t).sort()).toEqual(["line", "still", "watching"]);
   });
 

@@ -183,8 +183,10 @@ export function askersLine(faces: readonly Pick<LiveFace, "first">[], total: num
 // "LIVE NOW · Coach Gary". No viewer count, ever (Dec 24 2026), and never a
 // name. `watching` stays in the shape for builds that read it, always 0.
 export type LiveNowTease = { line: string; watching: number; still: string | null };
+// The guest is named and pictured only once a real photo is uploaded (Dec
+// 27 2026); with no photo it reads Coach Yinka and nothing is pictured.
 export function liveNowTease(guest: string | null | undefined, still: string | null): LiveNowTease {
-  const who = (guest ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+  const who = still ? (guest ?? "").replace(/\s+/g, " ").trim().slice(0, 80) : "";
   return { line: [SUNDAY_LIVE_WORDS.liveNow, who || "Coach Yinka"].join(" · "), watching: 0, still };
 }
 

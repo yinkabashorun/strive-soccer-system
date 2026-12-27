@@ -367,7 +367,8 @@ describe("a post's photo and its one line", () => {
     expect(POST_RULES_LINE).toBe("Photos of your training only. Your friends see them. Coaches can remove a post.");
     // the website posts for friends and clubs (Nov 30 2026); the phone says it by who was picked
     expect(code("components/elite/PostComposer.tsx")).toContain("{POST_RULES_ALL}");
-    expect(code("mobile/app/post.tsx")).toContain("{pick ? POST_RULES_PICK : POST_RULES_LINE}");
+    // kid mode (116): a kid's photos are seen by the account alone
+    expect(code("mobile/app/post.tsx")).toContain("{kid ? KID_POST_RULE : pick ? POST_RULES_PICK : POST_RULES_LINE}");
   });
 });
 
@@ -495,7 +496,8 @@ describe("13 and older", () => {
     expect(form).toMatch(/if \(step === "age"\) \{[\s\S]*?return \(/);
     const acts = code("lib/elite/tracker-actions.ts");
     const fn = acts.slice(acts.indexOf("export async function checkJoinAge("), acts.indexOf("export async function saveQuiz("));
-    expect(fn).toContain("if (cookies().get(JOIN_AGE_COOKIE)) return { ok: true, allowed: false };");
+    // the flag still refuses the 13 and older path; kid mode (116) hands it to a parent
+    expect(fn).toContain("if (cookies().get(JOIN_AGE_COOKIE)) return { ok: true, allowed: false, kid: await kidModeReady() };");
     expect(fn).toContain("cookies().set(JOIN_AGE_COOKIE,");
     expect(fn).not.toMatch(/maxAge/); // it lasts the visit
     expect(fn).not.toMatch(/\.from\(/); // and the date is stored nowhere

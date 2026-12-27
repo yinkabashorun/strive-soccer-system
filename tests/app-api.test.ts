@@ -288,6 +288,11 @@ vi.mock("@/lib/elite/suggestions-server", () => ({
   // 111 not applied in these tests: sign-up does not ask the zip
   zipColumnsReady: async () => false,
 }));
+// kid mode (116) not applied in these tests: under 13 is refused as before
+vi.mock("@/lib/elite/kid-server", () => ({
+  kidModeReady: async () => false,
+  kidHomeFor: call("kidHomeFor"),
+}));
 vi.mock("@/lib/elite/discovery-server", () => ({
   searchPlayersFor: call("searchPlayersFor"),
   publicBoardFor: call("publicBoardFor"),
@@ -845,10 +850,11 @@ describe("nobody is signed in yet", () => {
   it("says whether free sign-up is open, from the coaches' own switch", async () => {
     const { GET } = await PUBLIC.freeOpen();
     const ask = () => GET(new Request("https://thestriveapp.com/api/app/free/open", { headers: { "x-forwarded-for": `11.0.0.${ip++ % 250}` } }));
-    expect(await (await ask()).json()).toEqual({ open: true, zip: false });
+    // kids: kid mode (116) is not on in these tests (kidModeReady mocked false)
+    expect(await (await ask()).json()).toEqual({ open: true, zip: false, kids: false });
     s.signupOpen = false;
     const closed = await ask();
-    expect(await closed.json()).toEqual({ open: false, zip: false });
+    expect(await closed.json()).toEqual({ open: false, zip: false, kids: false });
     expect(closed.headers.get("cache-control")).toContain("no-store");
     expect(s.seenTokens).toEqual([]); // no viewer is resolved
   });

@@ -7,7 +7,7 @@ import { SHEET_PARAM, shownInSheet } from "@/lib/elite/app-links";
 
 export const metadata = { title: "Privacy Policy · Strive Soccer" };
 
-const UPDATED = "December 25, 2026";
+const UPDATED = "December 27, 2026";
 const CONTACT_EMAIL = SUPPORT_EMAIL;
 
 export default function PrivacyPage({
@@ -352,6 +352,34 @@ export default function PrivacyPage({
                 {CONTACT_EMAIL}
               </a>
               .
+            </p>
+          </Section>
+
+          {/* KID MODE (116, lib/elite/kid-mode.ts), Dec 27 2026. NOT
+              lawyer-read, like the rest of this page: a lawyer should read
+              it, above all against COPPA, before it is relied on. */}
+          <Section title="Kid mode (players under 13)">
+            <p>
+              A player under 13 can have a free kid account, and only a parent or guardian can make one. The
+              parent or guardian gives the parent&apos;s own name and email (which signs in) and a password, and
+              agrees for the player. We record that agreement with the parent&apos;s typed name, the time
+              and the version of these terms.
+            </p>
+            <p className="mt-2">
+              For a kid account we keep the player&apos;s first name and last initial, the month and year
+              the player was born, the training the player logs and the photos the player takes in the app. We do not ask for
+              the player&apos;s phone number, zip code, profile photo, username or contacts.
+            </p>
+            <p className="mt-2">
+              A kid account is never shown to other players: it has no friends, no clubs, no feed, no props
+              or comments, it is never in search, suggestions or any weekly board, and it is never featured
+              on our Instagram. Its training photos are seen by that account and by our coaches only. The
+              database itself refuses any of these for a kid account. A parent or guardian can delete the
+              account at any time in Settings, or ask us to at{" "}
+              <a href={`mailto:${CONTACT_EMAIL}`} className="tap text-accent hover:underline">
+                {CONTACT_EMAIL}
+              </a>
+              , and everything is deleted with it.
             </p>
           </Section>
 

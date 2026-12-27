@@ -4,6 +4,7 @@
 import { createServiceClient } from "./supabase/server";
 import { everyRow } from "./supabase/every-row";
 import { avatarUrlsOf, usernamesOf } from "./account-profile-server";
+import { kidIdsAmong } from "./tracker-server";
 import { TYPED } from "./training-clock";
 import { rankAll, postRows, LEADERBOARD_CHECK_SIZE, type LeaderboardEntry, type LeaderboardRow } from "./leaderboard-post";
 
@@ -29,7 +30,10 @@ async function entriesFor(admin: Admin, week: { monday: string; sunday: string }
   );
   const totals = new Map<string, number>();
   for (const r of logs) totals.set(r.profile_id, (totals.get(r.profile_id) ?? 0) + r.minutes);
-  const ids = [...totals.keys()];
+  // a kid account (116) is never on the board, featured or not: not on the
+  // graphic and not on the coaches' list of who to ask
+  const kids = await kidIdsAmong(admin, [...totals.keys()]);
+  const ids = [...totals.keys()].filter((id) => !kids.has(id));
   const people = new Map<string, { fullName: string; role: string; featured: boolean }>();
   for (let i = 0; i < ids.length; i += 200) {
     const { data, error } = await admin.from("elite_profiles").select("id, full_name, role, feature_instagram").in("id", ids.slice(i, i + 200));

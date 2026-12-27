@@ -28,7 +28,8 @@ export const AGREEMENT_POINTS: string[] = [
   "We text you about your player's training. Message and data rates may apply. Reply STOP to any text to end them.",
 ];
 
-export type ConsentSource = "signup" | "in_app";
+// kid_parent: the parent who made a kid account (116, lib/elite/kid-mode.ts)
+export type ConsentSource = "signup" | "in_app" | "kid_parent";
 
 // Does this account still need to accept the current version?
 export function needsConsent(acceptedVersions: string[]): boolean {

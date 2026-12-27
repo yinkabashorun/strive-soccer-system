@@ -1,5 +1,6 @@
 "use server";
 
+import { kidModeReady } from "./kid-server";
 import { noticeProps } from "./free-notices-server";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
@@ -132,9 +133,13 @@ async function owner(): Promise<Owner> {
 export async function checkJoinAge(
   month: number,
   year: number
-): Promise<{ ok: true; allowed: boolean } | Fail> {
+): Promise<{ ok: true; allowed: boolean; kid?: boolean } | Fail> {
   const today = nyToday();
-  if (cookies().get(JOIN_AGE_COOKIE)) return { ok: true, allowed: false };
+  // kid: KID MODE (116, lib/elite/kid-mode.ts) is on, so a player under 13
+  // is handed to a parent to finish instead of being turned away. The flag
+  // is left all the same: it keeps an answer under 13 from becoming 13 or
+  // older on a second try.
+  if (cookies().get(JOIN_AGE_COOKIE)) return { ok: true, allowed: false, kid: await kidModeReady() };
   const birth = cleanBirth({ month, year }, today);
   if (!birth) return fail(BIRTH_REQUIRED_MESSAGE);
   if (oldEnough(birth, today)) return { ok: true, allowed: true };
@@ -145,7 +150,7 @@ export async function checkJoinAge(
     path: "/",
     // no maxAge: it lasts as long as this visit does
   });
-  return { ok: true, allowed: false };
+  return { ok: true, allowed: false, kid: await kidModeReady() };
 }
 
 // ---- The set-up -------------------------------------------------------

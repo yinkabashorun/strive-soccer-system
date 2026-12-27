@@ -117,7 +117,7 @@ describe("who is asked", () => {
       expect(accessAllowed(level, { kind: "free", stage: "ready" }, false, true)).toBe(false);
     }
     expect(accessAllowed("member", ok, false, false)).toBe(true);
-    expect(read("lib/elite/app-api.ts")).toContain("profileSetupDue(viewer.setup), viewer.emailDue)");
+    expect(read("lib/elite/app-api.ts")).toContain("accessAllowed(opts.access, state, setupDue, viewer.emailDue, kid)");
   });
 
   it("every shell on the website sends a new account to the page, before anything else", () => {

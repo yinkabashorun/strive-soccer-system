@@ -100,9 +100,36 @@ export default function ParentsPage() {
 
           <Section title="Age">
             <p>
-              The free app is for players {FREE_MIN_AGE} and older. A player under {FREE_MIN_AGE} can use
-              Strive Soccer only through a membership a parent or guardian sets up and agrees to, and that
-              account has no friends side.
+              The free app&apos;s friends side is for players {FREE_MIN_AGE} and older. A player under{" "}
+              {FREE_MIN_AGE} uses kid mode, and a parent or guardian makes that account.
+            </p>
+          </Section>
+
+          {/* KID MODE (116, lib/elite/kid-mode.ts), Dec 27 2026. Not
+              lawyer-read, like the Privacy Policy and the Terms. */}
+          <Section title="Kid mode, for players under 13">
+            <p>
+              When the birthday on sign-up says under {FREE_MIN_AGE}, you finish the sign-up: your own name,
+              your email (it signs in) and a password, and you tick the box that says you are the
+              player&apos;s parent or legal guardian and agree for them. We record that agreement with the
+              name you typed.
+            </p>
+            <p className="mt-2">
+              We keep your player&apos;s first name and last initial, the month and year your player was born, the
+              training your player logs and the photos your player takes in the app. Nothing more.
+            </p>
+            <p className="mt-2">
+              In kid mode your player trains alone: the training clock, every drill in the drill bank
+              and every course, free. Your player is never shown to other players. There are no friends, no
+              clubs, no feed, no comments, no search and no weekly boards, and your player is never featured on
+              our Instagram. The training photos are seen by this account alone and by our coaches.
+            </p>
+            <p className="mt-2">
+              To delete the account, open Settings in the app and tap Delete my account, or write to{" "}
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="tap underline underline-offset-2">
+                {SUPPORT_EMAIL}
+              </a>
+              . Everything is deleted with it.
             </p>
           </Section>
 

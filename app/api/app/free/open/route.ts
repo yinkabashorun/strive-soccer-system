@@ -2,6 +2,7 @@ import { publicAppRoute } from "@/lib/elite/app-api";
 import { isFreeSignupOpen } from "@/lib/elite/tracker-server";
 import { intakeColumnsReady } from "@/lib/elite/free-intake-server";
 import { zipColumnsReady } from "@/lib/elite/suggestions-server";
+import { kidModeReady } from "@/lib/elite/kid-server";
 
 // Is free sign-up open right now? The same switch the website's /join
 // reads (the coaches' switch at /coach/free). The app shows "Join free" on
@@ -14,4 +15,6 @@ export const dynamic = "force-dynamic";
 export const GET = publicAppRoute({ name: "free-open" }, async () => ({
   open: (await isFreeSignupOpen()) && (await intakeColumnsReady()),
   zip: await zipColumnsReady(),
+  // kid mode (116): a player under 13 is sent to a parent to finish
+  kids: await kidModeReady(),
 }));

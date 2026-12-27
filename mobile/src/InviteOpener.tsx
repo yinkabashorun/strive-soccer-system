@@ -28,7 +28,9 @@ export function InviteOpener() {
   const held = useHeldInvite();
   const state = me.data?.state;
   const area = ready ? areaFor(signedIn, state, me.data?.profileSetup) : null;
-  const inside = area === "free" && inArea(area, segments, hasTrain(state));
+  // a kid account (116) never opens an invite: a kid makes no friends and
+  // joins no club
+  const inside = area === "free" && me.data?.kid !== true && inArea(area, segments, hasTrain(state));
 
   useEffect(() => {
     if (!held || !inside) return;

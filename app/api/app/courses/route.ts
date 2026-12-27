@@ -10,6 +10,7 @@ import { getCourses } from "@/lib/elite/data";
 // step; a single course is a member route and refuses them.
 export const dynamic = "force-dynamic";
 
-export const GET = appRoute({ name: "courses", access: "account" }, async ({ state }) =>
-  courseListPayload(await getCourses(), { member: state.kind === "ok", base: APP_URL })
+// KID MODE (116): a kid account gets every course open, like a member.
+export const GET = appRoute({ name: "courses", access: "account" }, async ({ state, tracker }) =>
+  courseListPayload(await getCourses(), { member: state.kind === "ok" || tracker?.kid === true, base: APP_URL })
 );

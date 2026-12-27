@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { STRENGTH_AREA, findDrill, levelWord } from "@shared/drill-bank-view";
 import { CLOCK_WORDS } from "@shared/training-clock";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
-import { keys, useAddExtra, useDrillBank } from "@/api/queries";
+import { keys, useAddExtra, useDrillBank, useInApp, useIsKid } from "@/api/queries";
 import { queryClient } from "@/api/queryClient";
 import { useClockView } from "@/clock";
 import { ClockRow } from "@/ClockRow";
@@ -35,6 +35,11 @@ export default function BankDrill() {
   // a clock is running: this drill is trained on the clock's time, never
   // started as a session of its own as well (the time would count twice)
   const onClock = ["running", "capped"].includes(useClockView().view.at);
+  // kid mode (116): a kid trains on the clock; "Train this drill" is the
+  // member's Extra Work, which a kid account has only with Strive Pro
+  const isKid = useIsKid();
+  const member = useInApp();
+  const kid = isKid && !member;
   const [prefs] = usePrefs();
   const [playing, setPlaying] = useState(prefs.autoplay);
   const [error, setError] = useState<string | null>(null);
@@ -173,7 +178,7 @@ export default function BankDrill() {
               <ClockRow />
             </View>
           </>
-        ) : drill.trainable ? (
+        ) : drill.trainable && !kid ? (
           <>
             <Button
               label="Train this drill"

@@ -14,7 +14,7 @@ import { drillEyebrow, repsTiles } from "@/drill-view";
 import { APP_TABS, oneAppTabBar } from "@/tabs";
 import { APP_API, appCoursePath, type AppCourse } from "@shared/app-contract";
 import { isStep, nextStepId, quizStepIds, stepPosition } from "@/quiz-steps";
-import { JOIN_STEPS, isJoinStep, joinSteps } from "@/join-draft";
+import { JOIN_STEPS, isJoinStep, joinSteps, kidScreenOf } from "@/join-draft";
 import { FREE_STEPS } from "@shared/free-intake";
 import { UPGRADE_CARD_PLACES, trainCover } from "@shared/upgrade-card";
 import { CLUBS_TOUR, clubsTourDue, TOUR_CLUB, TOUR_MATCHUP, TOUR_RIVAL, tourAheadLine, tourChampsNotice, tourMvp, clubMvpLine } from "@shared/clubs-tour";
@@ -1706,5 +1706,43 @@ describe("layout rules from build 20 (Dec 2 2026)", () => {
     expect(18 + stage + 28 + words).toBeLessThanOrEqual(pager);
     expect(tourStage(300, 200)).toBe(180);
     expect(tourStage(2000, 100)).toBe(360);
+  });
+});
+
+// KID MODE (116, lib/elite/kid-mode.ts): a kid account's three tabs and no
+// social screen, whatever a link or a notification asks for.
+describe("kid mode on the phone", () => {
+  it("opens on Train and keeps a kid on the kid screens only", () => {
+    expect(areaHome("free", false, true)).toBe(ONE_APP_ROUTE.train);
+    expect(homeOf({ kind: "free", stage: "ready" }, true)).toBe(ONE_APP_ROUTE.train);
+    for (const seg of ["(free)", "post", "drills", "course", "offer", "settings", "delete-account", "onboarding"]) {
+      expect(inArea("free", [seg], false, true), seg).toBe(true);
+    }
+    for (const seg of ["club", "player", "search", "friend", "comments", "card", "blocked", "live", "session"]) {
+      expect(inArea("free", [seg], false, true), seg).toBe(false);
+    }
+  });
+
+  it("with Strive Pro, the session player and the rest of Train, never the live call", () => {
+    expect(inArea("free", ["session"], true, true)).toBe(true);
+    expect(inArea("free", ["drop"], true, true)).toBe(true);
+    expect(inArea("free", ["live"], true, true)).toBe(false);
+    expect(inArea("free", ["club"], true, true)).toBe(false);
+  });
+
+  it("a player who is not a kid is unchanged", () => {
+    expect(inArea("free", ["club"], false, false)).toBe(true);
+    expect(areaHome("free", false, false)).toBe(ONE_APP_ROUTE.friends);
+  });
+});
+
+describe("kid mode sign-up screens", () => {
+  it("are their own four screens, after the birthday", () => {
+    expect(joinSteps(true, true)).toEqual(["kid-intro", "kid", "kid-parent", "kid-agree"]);
+    expect(joinSteps(true, false)).not.toContain("kid");
+    expect(isJoinStep("kid-parent")).toBe(true);
+    expect(kidScreenOf("parent")).toBe("kid-parent");
+    expect(kidScreenOf("agree")).toBe("kid-agree");
+    expect(kidScreenOf("nope")).toBeNull();
   });
 });

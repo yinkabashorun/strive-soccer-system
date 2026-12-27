@@ -2,6 +2,7 @@ import type { AppBootstrap, AppMemberState } from "@shared/app-contract";
 import { nativeRouteFor } from "@shared/notice-routes";
 import { NOTICE_TOPICS, type NoticeTopic } from "@shared/notices";
 import { firstTab, type OneAppTabKey } from "@shared/one-app";
+import { kidFirstTab } from "@shared/kid-mode";
 
 // Where the app belongs for who is signed in, the same order as the
 // website's member shell (app/(player)/layout.tsx, lib/elite/member-gate.ts),
@@ -109,15 +110,16 @@ export const ONE_APP_ROUTE: Record<OneAppTabKey, string> = {
 
 // Where the gatekeeper sends someone who is outside their area. `train`:
 // this person has the Train tab (a Pro member opens the app to train).
-export function areaHome(area: Area, train = false): string {
+// `kid`: a kid account (kid mode, 116), whose app opens on Train.
+export function areaHome(area: Area, train = false, kid = false): string {
   if (area === "app") return "/";
-  if (area === "free") return ONE_APP_ROUTE[firstTab(train)];
+  if (area === "free") return ONE_APP_ROUTE[kid ? kidFirstTab() : firstTab(train)];
   return `/${AREA_ROOT[area]}`;
 }
 
 // Home for whoever is signed in, for a screen that has nowhere to go back to.
-export function homeOf(state: AppMemberState | null | undefined): string {
-  return state?.kind === "free" || hasTrain(state) ? areaHome("free", hasTrain(state)) : "/";
+export function homeOf(state: AppMemberState | null | undefined, kid = false): string {
+  return state?.kind === "free" || hasTrain(state) ? areaHome("free", hasTrain(state), kid) : "/";
 }
 
 // Routes outside the tabs that still belong to the app area (the Inbox,
@@ -149,11 +151,23 @@ const SIGNED_OUT_ROUTES = new Set(["sign-in", "join"]);
 // and the app's own camera, opened from any screen that takes a photo
 // (app/camera.tsx).
 const ALWAYS = new Set(["settings", "change-password", "delete-account", "pro-manage", "camera"]);
+// KID MODE (116, lib/elite/kid-mode.ts): a kid account's screens. Its three
+// tabs, posting (private), the drill bank and the courses, the offer and
+// the quiz (Strive Pro, which a parent adds), and with Strive Pro on, the
+// session player and the rest of Train, never the live call. Nothing
+// social: no club, no player, no search, no friend, no comments, no card
+// to share.
+const KID_ROUTES = new Set(["(free)", "post", "drills", "course", "offer", "answers", "settings", "change-password", "delete-account"]);
+const KID_TRAIN_ROUTES = new Set([...TRAIN_ROUTES].filter((r) => r !== "live"));
 
-export function inArea(area: Area, segments: readonly string[], train = false): boolean {
+export function inArea(area: Area, segments: readonly string[], train = false, kid = false): boolean {
   const seg = segments[0] ?? "";
   if (area === "sign-in") return SIGNED_OUT_ROUTES.has(seg);
   if (ALWAYS.has(seg)) return true;
+  if (area === "free" && kid) {
+    if (seg === "onboarding") return true;
+    return KID_ROUTES.has(seg) || (train && KID_TRAIN_ROUTES.has(seg));
+  }
   // The building screen finishes what the quiz started, whatever the gate
   // says once the quiz is saved (a Pro member is in at once; an Elite
   // family waits for the coach, and the screen says so).

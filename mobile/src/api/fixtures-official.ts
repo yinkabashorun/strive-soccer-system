@@ -17,6 +17,7 @@ import {
   type OfficialOrgFace,
 } from "@shared/official-teams";
 import { clubLink } from "@shared/tracker";
+import { mondayAwards, orgDashboardOf, type OrgTeamFacts } from "@shared/club-offer";
 
 // CLUBS AND TEAMS (103) in the example build. A made-up verified club,
 // Cedar Run FC, with three made-up teams and a pinned message from a
@@ -45,6 +46,31 @@ function message() {
   if (!live.pinned) return null;
   return { id: "m-1", header: messageHeader("Dana Reyes"), body: live.pinned.body, progress: targetProgress(mine.minutes, live.pinned.target) };
 }
+// the director's view (club-offer.ts): made-up numbers, nobody real
+const FACTS: OrgTeamFacts[] = [
+  { id: TEAMS[0].id, name: TEAMS[0].name, coach: "Dana", players: 14, trained: 11, drillsSet: 4, drillsDone: 38, allDrills: 7, minutes: TEAMS[0].minutes },
+  { id: TEAMS[1].id, name: TEAMS[1].name, coach: "Luis", players: 16, trained: 9, drillsSet: 0, drillsDone: 0, allDrills: 0, minutes: TEAMS[1].minutes },
+  { id: TEAMS[2].id, name: TEAMS[2].name, coach: null, players: 12, trained: 8, drillsSet: 0, drillsDone: 0, allDrills: 0, minutes: TEAMS[2].minutes },
+];
+const AWARDS = mondayAwards(
+  [
+    { id: "k-1", name: "Diego R.", minutes: 312, days: 5, allDrills: true },
+    { id: "k-2", name: "Nico A.", minutes: 240, days: 6, allDrills: true },
+    { id: "k-3", name: "Jalen T.", minutes: 95, days: 2, allDrills: false },
+  ],
+  true
+);
+const DASHBOARD = orgDashboardOf({
+  director: true,
+  plan: null,
+  verified: true,
+  renewsAt: null,
+  teams: FACTS,
+  awards: [{ teamId: TEAMS[0].id, team: TEAMS[0].name, awards: AWARDS }],
+  families: 8,
+  earnedCents: 4000,
+  upgradeUrl: `${APP}/clubs?org=${ORG.id}`,
+});
 const competition = (mineId?: string) => ({ on: competitionOn(TEAMS.length), line: orgCompetitionLine(TEAMS.length), rows: orgRanking(TEAMS, mineId) });
 
 export function fixtureTeamBits(): AppTeamBits {
@@ -77,7 +103,7 @@ export function fixtureOfficial(state: string, query: string, method: string, bo
     const official: AppOfficial = {
       available: true,
       team: playing
-        ? { id: mine.id, name: mine.name, ageGroup: mine.ageGroup, org: FACE, message: message(), players: mine.players, weekTime: "16h 48m", place: placeLine(3, mine.players) }
+        ? { id: mine.id, name: mine.name, ageGroup: mine.ageGroup, org: FACE, message: message(), players: mine.players, weekTime: "16h 48m", place: placeLine(3, mine.players), awards: AWARDS }
         : null,
       club: playing ? { ...FACE, competition: competition(mine.id), coachShare: orgShare } : null,
       coaching: coaching
@@ -92,6 +118,7 @@ export function fixtureOfficial(state: string, query: string, method: string, bo
               teams: TEAMS.map((t) => ({ id: t.id, name: t.name, ageGroup: t.ageGroup, players: t.players })),
               competition: competition(),
               earnsLine: ORG_EARNS_LINE,
+              dashboard: DASHBOARD,
             },
           ]
         : [],

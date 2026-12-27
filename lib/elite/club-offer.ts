@@ -198,8 +198,13 @@ export function needsYou(i: { teams: readonly OrgTeamFacts[]; limit: TeamLimit }
   const out: NeedRow[] = [];
   if (!i.limit.ok) out.push({ key: "limit", line: i.limit.line, action: "plan" });
   for (const t of i.teams) if (!t.coach) out.push({ key: `coach-${t.id}`, line: `${t.name} has no coach yet. Send the coach link.`, action: "coach_link", teamId: t.id });
-  for (const t of i.teams) if (t.coach && t.drillsSet === 0) out.push({ key: `drills-${t.id}`, line: `Coach ${t.coach} hasn't set ${t.name}'s drills this week.`, action: "drills", teamId: t.id });
+  for (const t of i.teams) if (t.coach && t.drillsSet === 0) out.push({ key: `drills-${t.id}`, line: `Coach ${t.coach} hasn't set ${possessiveOf(t.name)} drills this week.`, action: "drills", teamId: t.id });
   return out.slice(0, 3);
+}
+
+// "Cedar Run 09 Boys'" and "Loudoun FC's"
+export function possessiveOf(name: string): string {
+  return /s$/i.test(name) ? `${name}'` : `${name}'s`;
 }
 
 export function teamRowLine(t: OrgTeamFacts): string {
@@ -308,8 +313,7 @@ export const CLUB_OFFER_WORDS = {
   addTeam: "Add a team",
   addTeamLine: "Send this link to a coach. They make the team with your club code.",
   orgCode: "Club code",
-  copy: "Copy",
-  copied: "Copied",
+  shareCode: "Share the code",
   awards: "Monday awards",
   awardsLine: "Last week's winners on each team.",
   money: "Money",

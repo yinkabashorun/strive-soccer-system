@@ -2,62 +2,35 @@ import { Share, StyleSheet, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { OFFICIAL_WORDS, type AppOfficial, type AppTeamCard, type OfficialCompetition, type OfficialMessage, type OfficialOrgFace } from "@shared/official-teams";
 import { Crest } from "@/Crest";
+import { Awards, CoachTeams, OrgDirector } from "@/OrgTab";
 import { SplitBar } from "@/ClubMotion";
 import { MetalText } from "@/MetalText";
 import { Body, Button, Card, Eyebrow, Head, Icon, Label, Press } from "@/ui";
 import { color, radius } from "@/theme";
 
-// THE OFFICIAL SIDE of the Clubs tab (103): a player's own team and their
-// club's weekly race, the teams this account coaches, and the clubs it
-// directs. One job a card. Gold only for what was earned and the club code
+// THE TEAM AND ORGANIZATION TAB (103; Dec 27 2026): a player's own team,
+// last week's awards and their club's weekly race; a director's view of
+// each club they direct (OrgTab.tsx); the teams a coach coaches. One job a card. Gold only for what was earned and the club code
 // the director hands out. No selling.
 export function OfficialClubs({ o }: { o: AppOfficial }) {
   const router = useRouter();
   const go = (path: string) => router.push(path as Href);
   const nothing = !o.team && !o.coaching.length && !o.directing.length;
+  const directed = new Set(o.directing.map((d) => d.id));
+  const coached = o.coaching.filter((t) => !directed.has(t.org.id));
   return (
     <View style={{ gap: 16, marginTop: 12 }}>
       {o.team ? <TeamCard team={o.team} onPress={() => go(`/club/${o.team!.id}`)} /> : null}
+      {o.team?.awards?.length ? <Awards rows={[{ teamId: o.team.id, team: o.team.name, awards: o.team.awards }]} /> : null}
       {o.club ? <ClubRace face={o.club} competition={o.club.competition} share={o.club.coachShare.text} /> : null}
 
-      {o.coaching.length ? (
-        <View style={{ gap: 10 }}>
-          <Eyebrow style={{ marginHorizontal: 20 }}>Your teams</Eyebrow>
-          {o.coaching.map((t) => (
-            <Press key={t.id} onPress={() => go(`/club/team/${t.id}`)} style={styles.row} accessibilityLabel={`${t.name}. ${t.players} players. Opens your team.`}>
-              <Crest club={{ id: t.org.id, name: t.org.name }} size={48} ring="gold" photo={t.org.crest} />
-              <View style={{ flex: 1 }}>
-                <Label numberOfLines={2}>{t.name}</Label>
-                <Body dim size={13}>
-                  {`${t.players} ${t.players === 1 ? "player" : "players"}${t.waiting ? ` · ${t.waiting} asking to join` : ""}`}
-                </Body>
-                <Body dim size={12.5}>
-                  {t.messageSet ? OFFICIAL_WORDS.messageSet : OFFICIAL_WORDS.messageNone}
-                </Body>
-              </View>
-              <Icon name="chevron" />
-            </Press>
-          ))}
-        </View>
-      ) : null}
+      {/* the clubs this account directs: the director's view (OrgTab.tsx) */}
+      {o.directing.map((d) => (
+        <OrgDirector key={d.id} d={d} />
+      ))}
 
-      {o.directing.length ? (
-        <View style={{ gap: 10 }}>
-          <Eyebrow style={{ marginHorizontal: 20 }}>Your clubs</Eyebrow>
-          {o.directing.map((d) => (
-            <Press key={d.id} onPress={() => go(`/club/org/${d.id}`)} style={styles.row} accessibilityLabel={`${d.name}. Club code ${d.code}. Opens your club.`}>
-              <Crest club={d} size={48} ring="gold" photo={d.crest} />
-              <View style={{ flex: 1 }}>
-                <Label numberOfLines={2}>{d.name}</Label>
-                <Body dim size={13}>
-                  {`${d.teams.length} ${d.teams.length === 1 ? "team" : "teams"} · Club code ${d.code}`}
-                </Body>
-              </View>
-              <Icon name="chevron" />
-            </Press>
-          ))}
-        </View>
-      ) : null}
+      {/* teams this account coaches, outside a club it directs */}
+      {coached.length ? <CoachTeams teams={coached} /> : null}
 
       {nothing ? (
         <Card style={{ marginHorizontal: 14, paddingVertical: 26, paddingHorizontal: 22 }}>
@@ -71,8 +44,9 @@ export function OfficialClubs({ o }: { o: AppOfficial }) {
       ) : null}
 
       <View style={{ marginHorizontal: 14, gap: 10 }}>
-        {o.canStartTeam ? <Button quiet label={OFFICIAL_WORDS.startTeam} onPress={() => go("/club/team-start")} /> : null}
-        {o.canStartOrg ? <Button quiet label={OFFICIAL_WORDS.startOrg} onPress={() => go("/club/org-start")} /> : null}
+        {/* a director adds teams through the coach link (OrgTab.tsx Add a team) */}
+        {o.canStartTeam && !o.directing.length ? <Button quiet label={OFFICIAL_WORDS.startTeam} onPress={() => go("/club/team-start")} /> : null}
+        {o.canStartOrg && !o.directing.length && !o.team ? <Button quiet label={OFFICIAL_WORDS.startOrg} onPress={() => go("/club/org-start")} /> : null}
       </View>
     </View>
   );

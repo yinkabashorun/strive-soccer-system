@@ -38,6 +38,7 @@ import { endClubPhoto } from "./club-photo-server";
 import { missingOfficial, orgByCode, orgById, orgPlanOf, teamInfoOf, ORG_COLUMNS, type OrgRow } from "./official-teams-db";
 import { drillsDoneLine, planOn, teamLimit, teamRowLine, trainedLine } from "./club-offer";
 import { orgDashboardFor, teamFactsOf } from "./org-dashboard-server";
+import { teamAwardsFor } from "./team-awards-server";
 import {
   OFFICIAL_WORDS,
   ORG_EARNS_LINE,
@@ -243,6 +244,7 @@ export async function appOfficialFor(viewer: Viewer, today: string): Promise<App
         players: week.players,
         weekTime: fmtDuration(week.minutes),
         place: place ? placeLine(place, week.players) : null,
+        awards: await teamAwardsFor(admin, row.id, today).catch(() => []),
       };
       club = { ...face(org, crests), competition: await competitionOf(admin, org, today, row.id), coachShare: orgShare(org) };
     }

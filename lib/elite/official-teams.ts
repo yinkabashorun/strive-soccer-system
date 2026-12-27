@@ -33,7 +33,7 @@ import { CLUB_REFUSED, CLUBS_PER_PLAYER, cleanClubName, cleanReferralCode, clubA
 import { isOffensive, OFFENSIVE_MESSAGE } from "./text-filter";
 import { countsOnBoards, type Proof } from "./training-clock";
 import { fmtDuration } from "./time-trained";
-import { CLUB_COMMISSION_CENTS, dollarsOf, type AppOrgDashboard, type AppOrgTeamRow } from "./club-offer";
+import { CLUB_COMMISSION_CENTS, dollarsOf, type AppOrgDashboard, type AppOrgTeamRow, type Award } from "./club-offer";
 
 // ---- The numbers ----------------------------------------------------------
 
@@ -380,6 +380,8 @@ export type AppTeamCard = {
   players: number;
   weekTime: string; // the team's timed training this week
   place: string | null; // "You're 3rd of 14 on your team this week."
+  // last week's Monday awards on the team (club-offer.ts), optional
+  awards?: Award[];
 };
 
 // The club board: every team of the player's club this week.

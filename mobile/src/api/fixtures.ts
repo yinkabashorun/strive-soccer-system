@@ -1311,6 +1311,8 @@ export function fixtureBootstrap(): AppBootstrap {
     },
     emailConfirm: l.emailDue ? { email: l.email ?? "marcus@example.com" } : null,
     kid: l.kid === true,
+    // the organization side (club-offer.ts): a team's player, or a director
+    org: chosenState() === "official" ? "player" : chosenState() === "officialcoach" ? "staff" : null,
   };
 }
 

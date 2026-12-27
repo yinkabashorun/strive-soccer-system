@@ -2,7 +2,7 @@ import { StyleSheet, View } from "react-native";
 import { FEED_TABS, type FeedKind } from "@shared/tracker";
 import { SEARCH_PLACEHOLDER } from "@shared/people-search";
 import { BOARD_TABS, type BoardTab } from "@shared/discovery";
-import { CLUBS_TABS, type ClubsSegment } from "@shared/official-teams";
+import { CLUBS_TABS, orgTabs, type ClubsSegment } from "@shared/official-teams";
 import { tick } from "./feel";
 import { Icon, Label, Press } from "./ui";
 import { color } from "./theme";
@@ -25,6 +25,12 @@ export function BoardTabs({ tab, onPick }: { tab: BoardTab; onPick: (t: BoardTab
 // player on a team, a team coach or a club director.
 export function ClubsTabs({ tab, onPick }: { tab: ClubsSegment; onPick: (t: ClubsSegment) => void }) {
   return <TwoTabs tabs={CLUBS_TABS} tab={tab} onPick={onPick} said="clubs" />;
+}
+
+// THE SWITCH AT THE TOP OF THE TEAM TAB, "Team · Crews" (Teams for a
+// director or a coach), for an account in an organization only.
+export function TeamTabs({ role, tab, onPick }: { role: "staff" | "player"; tab: ClubsSegment; onPick: (t: ClubsSegment) => void }) {
+  return <TwoTabs tabs={orgTabs(role)} tab={tab} onPick={onPick} said="" />;
 }
 
 function TwoTabs<T extends string>({
@@ -60,7 +66,7 @@ function TwoTabs<T extends string>({
               style={styles.tab}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              accessibilityLabel={`${t.label} ${said}`}
+              accessibilityLabel={said ? `${t.label} ${said}` : t.label}
             >
               <Label size={16} style={{ color: on ? color.bone : color.faint, letterSpacing: 0.4 }}>
                 {t.label}

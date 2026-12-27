@@ -186,6 +186,17 @@ export const CLUBS_TABS: readonly { id: ClubsSegment; label: string }[] = [
   { id: "crews", label: "Crews" },
 ];
 
+// THE SWITCH AT THE TOP OF THE TEAM TAB (Coach Yinka, Dec 27 2026: "They
+// should be able to click at the top for a team or crews tab"). A team's
+// player reads "Team · Crews", a director or a coach "Teams · Crews"; the
+// word "club" is never on it. Someone in no organization has no switch.
+export function orgTabs(role: "staff" | "player"): readonly { id: ClubsSegment; label: string }[] {
+  return [
+    { id: "official", label: role === "staff" ? "Teams" : "Team" },
+    { id: "crews", label: "Crews" },
+  ];
+}
+
 // Whether the toggle shows, and which side opens (Coach Yinka: "without
 // interrupting the user experience"). A player on no team, coaching no
 // team and directing no club sees the Clubs tab exactly as before: no

@@ -104,7 +104,7 @@ describe("an account in an organization never reads the word club (Coach Yinka, 
     }
   });
   it("every word they are sent", async () => {
-    const { OFFICIAL_WORDS, ORG_EARNS_LINE, OFFICIAL_LINK_LINE, OFFICIAL_LINK_STEPS, orgCompetitionLine, orgWeekTitle } = await import("@/lib/elite/official-teams");
+    const { OFFICIAL_WORDS, ORG_EARNS_LINE, OFFICIAL_LINK_LINE, OFFICIAL_LINK_STEPS, orgCompetitionLine, orgWeekTitle } = await import("../lib/elite/official-teams");
     const words = Object.values(OFFICIAL_WORDS).filter((v) => typeof v === "string") as string[];
     const all = [
       ...words.filter((w) => w !== OFFICIAL_WORDS.crews && !/crew/i.test(w)),
@@ -119,7 +119,7 @@ describe("an account in an organization never reads the word club (Coach Yinka, 
     for (const w of all) expect(w, w).not.toMatch(CLUB);
   });
   it("the competition and the verified mark use the organization's name", async () => {
-    const { orgCompetitionLine, orgWeekTitle, OFFICIAL_WORDS } = await import("@/lib/elite/official-teams");
+    const { orgCompetitionLine, orgWeekTitle, OFFICIAL_WORDS } = await import("../lib/elite/official-teams");
     expect(orgWeekTitle("Cedar Run FC")).toBe("Cedar Run FC this week");
     expect(orgCompetitionLine(3, "Cedar Run FC")).toBe("Every team in Cedar Run FC races on training. Most time per player each week wins.");
     expect(OFFICIAL_WORDS.verified).toBe("Verified");
@@ -247,5 +247,20 @@ describe("source guards", () => {
   it("migration 118 only adds", () => {
     const sql = read("supabase/migrations/118_club_pass.sql");
     expect(sql).not.toMatch(/\bdrop\s+(table|column)\b/i);
+  });
+});
+
+describe("the switch at the top of the Team tab (Dec 27 2026)", () => {
+  it("reads Team · Crews for a player and Teams · Crews for staff, never club", async () => {
+    const { orgTabs } = await import("../lib/elite/official-teams");
+    expect(orgTabs("player").map((t) => t.label)).toEqual(["Team", "Crews"]);
+    expect(orgTabs("staff").map((t) => t.label)).toEqual(["Teams", "Crews"]);
+  });
+  it("the Team tab shows one side at a time, and the switch only in an organization", async () => {
+    const fs = await import("node:fs");
+    const src = fs.readFileSync("mobile/app/(free)/clubs.tsx", "utf8");
+    expect(src).toMatch(/role \? <TeamTabs/);
+    expect(src).toMatch(/showTeam = !!role && side === "official"/);
+    expect(src).toMatch(/showCrews = !role \|\| side === "crews"/);
   });
 });

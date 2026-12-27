@@ -118,7 +118,7 @@ describe("the film's pieces, where the film put them", () => {
       "<View style={[styles.hero, { height: heroH }]}>",
       "<StatsStrip stats={stats}",
       "<FacesRow members={c.members}",
-      'label="Invite to the crew"',
+      "Invite to the crew\"",
       "<MatchupCard matchup={c.matchup}",
       "Training this week",
     ].map(at);

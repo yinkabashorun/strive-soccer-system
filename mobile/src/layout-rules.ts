@@ -16,6 +16,13 @@ export function courseNameSize(name: string): number {
   const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
   return longest >= 12 ? 14 : longest >= 10 ? 15 : 17;
 }
+// A crew's name on its card (the Crews tab): the longest word set small
+// enough to fit whole on a small iPhone, never broken mid-word ("RENEGADO /
+// S FC", Dec 27 2026). Up to 7 letters keeps 24.
+export function crewNameSize(name: string): number {
+  const longest = Math.max(0, ...name.split(/\s+/).map((w) => w.length));
+  return longest <= 7 ? 24 : Math.max(16, Math.floor((24 * 7) / longest));
+}
 // The scene's height: what the pager holds after its top padding (18), the
 // gap above the words (28), the tallest card's words and a little air (12),
 // between 180 and 360.

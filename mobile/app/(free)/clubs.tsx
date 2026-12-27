@@ -15,7 +15,10 @@ import { refreshClubs, useClubs } from "@/api/clubs";
 import { useMe } from "@/api/queries";
 import { refreshOfficial, useOfficial } from "@/api/official";
 import { OfficialClubs } from "@/OfficialClubs";
-import { CLUB_OFFER_WORDS, orgPageTitle } from "@shared/club-offer";
+import { TeamTabs } from "@/FeedTabs";
+import { crewNameSize } from "@/layout-rules";
+import { useTeamTab } from "@/team-tab";
+import { orgPageTitle } from "@shared/club-offer";
 import { ClubsTour } from "@/ClubsTour";
 import { Avatar, MyAvatar } from "@/Avatar";
 import { Crest } from "@/Crest";
@@ -66,6 +69,10 @@ export default function Clubs() {
   const official = useOfficial();
   const o = role ? official.data : undefined;
   // a director's or coach's page is titled with the organization's name
+  // the switch at the top, "Team · Crews" (Dec 27 2026): one side at a time
+  const [side, setSide] = useTeamTab();
+  const showTeam = !!role && side === "official";
+  const showCrews = !role || side === "crews";
   const title = orgPageTitle(role, [...(o?.directing ?? []).map((d) => d.name), ...(o?.coaching ?? []).map((t) => t.org.name)]);
 
   return (
@@ -81,9 +88,19 @@ export default function Clubs() {
         </Body>
       </View>
 
-      {/* the team or the organization first (OfficialClubs.tsx, OrgTab.tsx) */}
-      {role && o?.available ? <OfficialClubs o={o} /> : null}
-      {role ? <Eyebrow style={{ marginHorizontal: 20, marginTop: 26 }}>{CLUB_OFFER_WORDS.yourCrews}</Eyebrow> : null}
+      {/* the switch at the top, for an account in an organization */}
+      {role ? <TeamTabs role={role} tab={side} onPick={setSide} /> : null}
+
+      {/* the team or the organization (OfficialClubs.tsx, OrgTab.tsx) */}
+      {showTeam && o?.available ? <OfficialClubs o={o} /> : null}
+      {showTeam && !o ? (
+        <View style={{ margin: 14, gap: 14 }}>
+          <Skeleton height={190} r={radius.card} />
+        </View>
+      ) : null}
+
+      {showCrews ? (
+        <>
 
       {/* the Top 10 clubs this week (114): shown once the race is on */}
       {c?.clubs.some((k) => k.clubRace) ? (
@@ -160,6 +177,8 @@ export default function Clubs() {
           </View>
         </View>
       ) : null}
+        </>
+      ) : null}
     </Screen>
   );
 }
@@ -214,7 +233,7 @@ function ClubCard({ club, order, onPress }: { club: AppClubCard; order: number; 
       <View style={styles.head}>
         <Crest club={club} size={68} ring={crestRing(club.byCoach)} photo={clubCrestPhoto(club.clubPhoto)} />
         <View style={{ flex: 1 }}>
-          <Head size={24} numberOfLines={2}>
+          <Head size={crewNameSize(club.name)} numberOfLines={2}>
             {club.name}
           </Head>
           <Body dim size={13}>

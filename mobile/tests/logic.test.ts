@@ -1686,7 +1686,7 @@ describe("front camera photos come out as you saw them", () => {
   });
 });
 
-import { courseNameSize, drillTileSize, tourStage } from "@/layout-rules";
+import { courseNameSize, crewNameSize, drillTileSize, tourStage } from "@/layout-rules";
 
 describe("layout rules from build 20 (Dec 2 2026)", () => {
   it("drill tiles are sized in points, three across", () => {
@@ -1697,6 +1697,9 @@ describe("layout rules from build 20 (Dec 2 2026)", () => {
   });
   it("a long course name is set smaller so no word breaks", () => {
     expect(courseNameSize("Dribbling Transformation")).toBe(14);
+    expect(crewNameSize("Sunday Pickup")).toBe(24);
+    expect(crewNameSize("Renegados FC")).toBe(18);
+    expect(crewNameSize("Supercalifragilistic")).toBe(16);
     expect(courseNameSize("Keep It Up")).toBe(17);
   });
   it("the tour scene leaves room for the words above the buttons", () => {

@@ -162,7 +162,9 @@ describe("a tab's page", () => {
     // The room for the clock is on the frame AROUND the scroll view, so a
     // page scrolled up is cut off under the clock and never runs through
     // it (build 7 on his phone, Nov 24 2026: "WEEK 10" over the time).
-    expect(screen).toMatch(/<View style=\{\{[^}]*paddingTop: insets\.top \}\}>\s*<ScrollView/);
+    expect(screen).toMatch(/<View style=\{\{[^}]*paddingTop: insets\.top \+ WEB_TAB_BAR \}\}>\s*<ScrollView/);
+    // the browser preview's top tab bar only; 0 on an iPhone
+    expect(screen).toContain('const WEB_TAB_BAR = Platform.OS === "web" ? 72 : 0;');
     expect(screen).not.toMatch(/contentContainerStyle=\{\[\{ paddingTop: insets\.top/);
     expect(screen).toMatch(/paddingBottom: insets\.bottom \+ bottom/);
     expect(tabs.length).toBeGreaterThanOrEqual(3);

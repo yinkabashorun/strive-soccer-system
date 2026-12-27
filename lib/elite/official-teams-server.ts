@@ -174,7 +174,7 @@ async function competitionOf(admin: Admin, org: OrgRow, today: string, mineId?: 
   const teams = await teamsOfOrg(admin, org.id);
   const weeks = await teamWeeks(admin, teams, today);
   const on = competitionOn(teams.length);
-  return { on, line: orgCompetitionLine(teams.length), rows: on ? orgRanking(weeks, mineId) : [] };
+  return { on, line: orgCompetitionLine(teams.length, org.name), rows: on ? orgRanking(weeks, mineId) : [] };
 }
 
 // The pinned message of this week, for a team's page or card.
@@ -285,7 +285,7 @@ export async function appOfficialFor(viewer: Viewer, today: string): Promise<App
       code: o.code,
       share: orgShare(o),
       teams: teams.map((t, i) => ({ id: t.id, name: t.name, ageGroup: t.age_group, players: weeks[i].players })),
-      competition: { on, line: orgCompetitionLine(teams.length), rows: on ? orgRanking(weeks) : [] },
+      competition: { on, line: orgCompetitionLine(teams.length, o.name), rows: on ? orgRanking(weeks) : [] },
       earnsLine: ORG_EARNS_LINE,
       dashboard: await orgDashboardFor(admin, o, teams, true, today),
     });
@@ -342,7 +342,7 @@ export async function teamOrgBadge(clubId: string): Promise<{ id: string; name: 
 
 export async function createOrg(viewer: Viewer, rawName: unknown): Promise<AppOfficialAnswer> {
   const name = cleanOrgName(rawName);
-  if (!name) return fail("Give the club a name of up to 40 letters, with no links and nothing offensive.");
+  if (!name) return fail("Give the organization a name of up to 40 letters, with no links and nothing offensive.");
   const admin = createServiceClient();
   if (!admin || viewer.demo) return fail(OFFLINE);
   if (!(await officialAvailable(admin))) return fail(NOT_READY);
@@ -370,11 +370,11 @@ async function directedOrg(admin: Admin, viewer: Viewer, orgId: string): Promise
 
 export async function renameOrg(viewer: Viewer, orgId: string, rawName: unknown): Promise<AppOfficialAnswer> {
   const name = cleanOrgName(rawName);
-  if (!name) return fail("Give the club a name of up to 40 letters, with no links and nothing offensive.");
+  if (!name) return fail("Give the organization a name of up to 40 letters, with no links and nothing offensive.");
   const admin = createServiceClient();
   if (!admin) return fail(OFFLINE);
   const org = await directedOrg(admin, viewer, orgId);
-  if (!org) return fail("Only the club director can do that.");
+  if (!org) return fail("Only the director can do that.");
   const { error } = await admin.from("elite_orgs").update({ name }).eq("id", org.id);
   return error ? fail(OFFLINE) : { ok: true };
 }
@@ -384,7 +384,7 @@ export async function newOrgCode(viewer: Viewer, orgId: string): Promise<AppOffi
   const admin = createServiceClient();
   if (!admin) return fail(OFFLINE);
   const org = await directedOrg(admin, viewer, orgId);
-  if (!org) return fail("Only the club director can do that.");
+  if (!org) return fail("Only the director can do that.");
   for (let attempt = 0; attempt < 4; attempt++) {
     const code = newReferralCode();
     const { error } = await admin.from("elite_orgs").update({ code }).eq("id", org.id);
@@ -398,9 +398,9 @@ export async function removeOrgTeam(viewer: Viewer, orgId: string, teamId: strin
   const admin = createServiceClient();
   if (!admin) return fail(OFFLINE);
   const org = await directedOrg(admin, viewer, orgId);
-  if (!org) return fail("Only the club director can do that.");
+  if (!org) return fail("Only the director can do that.");
   const team = await teamById(admin, teamId);
-  if (!team || team.org_id !== org.id) return fail("That team is not in your club.");
+  if (!team || team.org_id !== org.id) return fail("That team is not in your organization.");
   const { error } = await admin.from("elite_tracker_clubs").update({ archived_at: new Date().toISOString() }).eq("id", team.id).is("archived_at", null);
   if (error) return fail(OFFLINE);
   // the team has ended, and its photo goes with it (094)
@@ -782,7 +782,7 @@ export async function verifyOrg(staff: Viewer, orgId: string): Promise<AppOffici
   const admin = createServiceClient();
   if (!admin) return fail(OFFLINE);
   const org = await orgById(admin, orgId);
-  if (!org || org.archived_at) return fail("That club is not there any more.");
+  if (!org || org.archived_at) return fail("That organization is not there any more.");
   return verifyOrgRow(admin, org, staff.profile.id);
 }
 

@@ -14,7 +14,7 @@ import { color, radius } from "@/theme";
 // rows at most, each one tap to fix), the teams, getting teams on, last
 // week's Monday awards, the money. Never names a player who didn't train.
 // Every word is the shared file's (lib/elite/club-offer.ts).
-export function OrgDirector({ d }: { d: AppDirectedOrg }) {
+export function OrgDirector({ d, named = true }: { d: AppDirectedOrg; named?: boolean }) {
   const router = useRouter();
   const v = d.dashboard;
   const share = () => void Share.share({ message: d.share.text }).catch(() => undefined);
@@ -31,11 +31,16 @@ export function OrgDirector({ d }: { d: AppDirectedOrg }) {
         <View style={styles.head}>
           <Crest club={d} size={64} ring="gold" photo={d.crest} />
           <View style={{ flex: 1 }}>
-            <Head size={24} numberOfLines={2}>
-              {d.name}
-            </Head>
+            {/* the page's title is the name when there is one organization */}
+            {named ? (
+              <Head size={24} numberOfLines={2}>
+                {d.name}
+              </Head>
+            ) : (
+              <Eyebrow>{W.plan}</Eyebrow>
+            )}
             {v ? (
-              <Body dim size={13.5}>
+              <Body dim={named} size={named ? 13.5 : 16}>
                 {v.planLine}
               </Body>
             ) : null}
@@ -85,16 +90,20 @@ export function OrgDirector({ d }: { d: AppDirectedOrg }) {
       {/* 5. get teams on */}
       <Card style={styles.card}>
         <Eyebrow>{W.addTeam}</Eyebrow>
-        <Body dim size={13.5} style={{ marginTop: 6 }}>
+        <Body dim size={13} style={{ marginTop: 4 }}>
           {W.addTeamLine}
         </Body>
-        <View style={styles.codeRow} accessible accessibilityLabel={`${W.orgCode} ${d.code.split("").join(" ")}`}>
-          <Label dim size={13}>
-            {W.orgCode}
-          </Label>
-          <Head size={26}>{d.code}</Head>
+        <View style={styles.codeRow}>
+          <View style={{ flex: 1 }} accessible accessibilityLabel={`${W.orgCode} ${d.code.split("").join(" ")}`}>
+            <Label dim size={12}>
+              {W.orgCode}
+            </Label>
+            <Head size={24} numberOfLines={1}>
+              {d.code}
+            </Head>
+          </View>
+          <Button quiet style={{ paddingHorizontal: 18 }} label={W.shareCode} onPress={share} />
         </View>
-        <Button quiet style={{ marginTop: 12 }} label={W.shareCode} onPress={share} />
       </Card>
 
       {/* 6. last week's Monday awards */}
@@ -212,6 +221,6 @@ const styles = StyleSheet.create({
   number: { flex: 1, alignItems: "center", paddingVertical: 12, paddingHorizontal: 6, borderRadius: radius.tile, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line },
   row: { marginHorizontal: 14, minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.tile, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line },
   team: { marginHorizontal: 14, minHeight: 60, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.tile, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line },
-  codeRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 12 },
+  codeRow: { flexDirection: "row", alignItems: "center", gap: 12, justifyContent: "space-between", marginTop: 12 },
   award: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 32 },
 });

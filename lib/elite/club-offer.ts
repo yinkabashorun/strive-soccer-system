@@ -158,15 +158,24 @@ export function orgRoleOf(i: { directs: number; coaches: number; onTeam: boolean
 }
 
 // The fourth tab's name: Crews for everyone, Team for a team's player,
-// Organization for a director or a coach. Never "Clubs".
+// Teams for a director or a coach ("Organization" does not fit an iPhone's
+// five-tab bar; the page's own title is the organization's name). Never
+// "Clubs".
 export function orgTabLabel(role: OrgRole): string {
-  return role === "staff" ? "Organization" : role === "player" ? "Team" : "Crews";
+  return role === "staff" ? "Teams" : role === "player" ? "Team" : "Crews";
+}
+
+// The tab's page title: the organization's name for its staff, when the
+// account is in one organization; else the tab's name.
+export function orgPageTitle(role: OrgRole, orgNames: readonly string[]): string {
+  const names = [...new Set(orgNames.map((n) => n.trim()).filter(Boolean))];
+  return role === "staff" && names.length === 1 ? names[0] : orgTabLabel(role);
 }
 
 // ---- The director's view ----------------------------------------------------
 
 export function planHeaderLine(plan: ClubPlan | null, teams: number, verified: boolean): string {
-  if (!plan) return verified ? "Free · Club Price" : "Free";
+  if (!plan) return verified ? `Free · Players pay ${dollarsOf(CLUB_PRICE_CENTS)}` : "Free";
   const cap = CLUB_PLAN_FACTS[plan].teams;
   return cap === null ? `${CLUB_PLAN_FACTS[plan].name} · ${teams} ${teams === 1 ? "team" : "teams"}` : `${CLUB_PLAN_FACTS[plan].name} · ${teams} of ${cap} teams`;
 }
@@ -222,7 +231,7 @@ export function drillsDoneLine(t: Pick<OrgTeamFacts, "drillsSet" | "allDrills" |
 
 // "$40 this month from 8 families"
 export function earnedLine(families: number, cents: number): string {
-  if (!families) return "No families on the club price yet.";
+  if (!families) return "No families paying yet.";
   return `${dollarsOf(cents)} this month from ${families} ${families === 1 ? "family" : "families"}`;
 }
 export function renewsLine(iso: string | null | undefined): string | null {
@@ -302,23 +311,24 @@ export function awardWords(team: string, award: Award): string {
 // ---- Every word ---------------------------------------------------------------
 
 export const CLUB_OFFER_WORDS = {
-  giveEveryone: "Give every player Strive Pro",
+  giveEveryone: "Give everyone Strive Pro",
   managePlan: "Manage plan",
+  plan: "Your plan",
   thisWeek: "This week",
   playersTrained: "players trained",
   hoursTrained: "trained",
-  drillsSet: "teams with drills set",
+  drillsSet: "teams with drills",
   needsYou: "Needs you",
   teams: "Teams",
   addTeam: "Add a team",
-  addTeamLine: "Send this link to a coach. They make the team with your club code.",
-  orgCode: "Club code",
-  shareCode: "Share the code",
+  addTeamLine: "Send the coach link. Your coach makes the team with this code.",
+  orgCode: "Organization code",
+  shareCode: "Share",
   awards: "Monday awards",
   awardsLine: "Last week's winners on each team.",
   money: "Money",
-  clubPriceLine: (price: string) => `Your players see Strive Pro at ${price}. Your club earns ${dollarsOf(CLUB_COMMISSION_CENTS)} every month for each family that pays.`,
-  notVerified: "Once Strive checks your club, your players see the club price.",
+  clubPriceLine: (price: string, org = "Your organization") => `Your players see Strive Pro at ${price}. ${org} earns ${dollarsOf(CLUB_COMMISSION_CENTS)} every month for each family that pays.`,
+  notVerified: (org = "your organization") => `Once Strive checks ${org}, your players see Strive Pro at ${clubPriceLine()}.`,
   yourCrews: "Your crews",
   noTeams: "No teams yet. Send the coach link to your first coach.",
   safari: "Finish in Safari, then come back here.",
@@ -358,6 +368,7 @@ export type AppOrgDashboard = {
 };
 
 export function orgDashboardOf(i: {
+  name?: string;
   director: boolean;
   plan: ClubPlan | null;
   verified: boolean;
@@ -383,8 +394,8 @@ export function orgDashboardOf(i: {
       : i.plan
         ? { line: `${CLUB_PLAN_FACTS[i.plan].name}, ${dollarsOf(CLUB_PLAN_FACTS[i.plan].cents)} a month`, detail: renewsLine(i.renewsAt) }
         : i.verified
-          ? { line: earnedLine(i.families, i.earnedCents), detail: CLUB_OFFER_WORDS.clubPriceLine(clubPriceLine()) }
-          : { line: "Free", detail: CLUB_OFFER_WORDS.notVerified },
+          ? { line: earnedLine(i.families, i.earnedCents), detail: CLUB_OFFER_WORDS.clubPriceLine(clubPriceLine(), i.name) }
+          : { line: "Free", detail: CLUB_OFFER_WORDS.notVerified(i.name) },
     upgradeUrl: i.director ? i.upgradeUrl : null,
   };
 }

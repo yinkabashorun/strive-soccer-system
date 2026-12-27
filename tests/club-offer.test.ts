@@ -14,6 +14,7 @@ import {
   orgDashboardOf,
   orgRoleOf,
   orgTabLabel,
+  orgPageTitle,
   planFor,
   planHeaderLine,
   planOn,
@@ -80,8 +81,55 @@ describe("the Club Pass plans", () => {
     expect(teamLimit("max", 99)).toEqual({ ok: true });
   });
   it("the header names the plan", () => {
-    expect(planHeaderLine(null, 2, true)).toBe("Free · Club Price");
+    expect(planHeaderLine(null, 2, true)).toBe("Free · Players pay $19");
     expect(planHeaderLine("core", 2, true)).toBe("Core · 2 of 3 teams");
+  });
+});
+
+describe("an account in an organization never reads the word club (Coach Yinka, Dec 27 2026)", () => {
+  const CLUB = /\bclubs?\b/i;
+  const read = (p: string) => readFileSync(p, "utf8");
+  // what a person reads on a screen: string literals and JSX text, not code
+  const shown = (src: string) => {
+    const out: string[] = [];
+    const code = src.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*|\{\/\*|import )/.test(l)).join("\n");
+    for (const m of code.matchAll(/"((?:\\.|[^"\\])*)"|`((?:\\.|[^`\\])*)`/g)) out.push((m[1] ?? m[2] ?? "").replace(/\$\{[^}]*\}/g, " "));
+    for (const m of code.matchAll(/>([^<>{}]+)</g)) out.push(m[1]);
+    return out.filter((t) => /\s/.test(t.trim()) || /^[A-Z]/.test(t.trim())).filter((t) => !/^[/@]|\/club|club_|clubId|\.tsx?$/.test(t.trim()));
+  };
+  it("the Team and Organization screens", () => {
+    for (const f of ["mobile/src/OrgTab.tsx", "mobile/src/OfficialClubs.tsx", "mobile/app/club/org/[id].tsx", "mobile/app/club/team-start.tsx", "mobile/app/club/org-start.tsx", "mobile/app/club/team-drills/[id].tsx"]) {
+      const bad = shown(read(f)).filter((t) => CLUB.test(t));
+      expect(bad, f).toEqual([]);
+    }
+  });
+  it("every word they are sent", async () => {
+    const { OFFICIAL_WORDS, ORG_EARNS_LINE, OFFICIAL_LINK_LINE, OFFICIAL_LINK_STEPS, orgCompetitionLine, orgWeekTitle } = await import("@/lib/elite/official-teams");
+    const words = Object.values(OFFICIAL_WORDS).filter((v) => typeof v === "string") as string[];
+    const all = [
+      ...words.filter((w) => w !== OFFICIAL_WORDS.crews && !/crew/i.test(w)),
+      ORG_EARNS_LINE, OFFICIAL_LINK_LINE, ...OFFICIAL_LINK_STEPS,
+      orgCompetitionLine(1, "Cedar Run FC"), orgCompetitionLine(3, "Cedar Run FC"), orgCompetitionLine(3), orgWeekTitle("Cedar Run FC"), orgWeekTitle(),
+    ];
+    // the tab's own words and the director's view, sent as data
+    const W = CLUB_OFFER_WORDS;
+    all.push(W.giveEveryone, W.managePlan, W.plan, W.playersTrained, W.hoursTrained, W.drillsSet, W.needsYou, W.teams, W.addTeam, W.addTeamLine, W.orgCode, W.shareCode, W.awards, W.awardsLine, W.money, W.clubPriceLine("$19 a month", "Cedar Run FC"), W.notVerified("Cedar Run FC"), W.yourCrews, W.noTeams);
+    const d = orgDashboardOf({ name: "Cedar Run FC", director: true, plan: null, verified: true, renewsAt: null, teams: [team({}), team({ id: "t2", coach: null })], awards: [], families: 0, earnedCents: 0, upgradeUrl: "x" });
+    all.push(d.planLine, ...d.needs.map((n) => n.line), d.money!.line, d.money!.detail!, planHeaderLine(null, 1, false), ...(["core", "plus", "pro", "max"] as const).map((p) => planHeaderLine(p, 2, true)));
+    for (const w of all) expect(w, w).not.toMatch(CLUB);
+  });
+  it("the competition and the verified mark use the organization's name", async () => {
+    const { orgCompetitionLine, orgWeekTitle, OFFICIAL_WORDS } = await import("@/lib/elite/official-teams");
+    expect(orgWeekTitle("Cedar Run FC")).toBe("Cedar Run FC this week");
+    expect(orgCompetitionLine(3, "Cedar Run FC")).toBe("Every team in Cedar Run FC races on training. Most time per player each week wins.");
+    expect(OFFICIAL_WORDS.verified).toBe("Verified");
+    expect(CLUB_OFFER_WORDS.clubPriceLine("$19 a month", "Cedar Run FC")).toContain("Cedar Run FC earns $5");
+  });
+  it("a player on a team never gets Start a team", () => {
+    expect(read("mobile/src/OfficialClubs.tsx")).toMatch(/o\.canStartTeam && !o\.directing\.length && !o\.team \?/);
+  });
+  it("the director's button fits one line", () => {
+    expect(CLUB_OFFER_WORDS.giveEveryone.length).toBeLessThanOrEqual(24);
   });
 });
 
@@ -95,7 +143,11 @@ describe("the tab: hidden unless in an organization, never Clubs", () => {
   it("the fourth tab is Crews, Team or Organization", () => {
     expect(orgTabLabel(null)).toBe("Crews");
     expect(orgTabLabel("player")).toBe("Team");
-    expect(orgTabLabel("staff")).toBe("Organization");
+    expect(orgTabLabel("staff")).toBe("Teams");
+    // "Organization" does not fit five tabs; the page title is the name
+    expect(orgPageTitle("staff", ["Cedar Run FC", "Cedar Run FC"])).toBe("Cedar Run FC");
+    expect(orgPageTitle("staff", ["A", "B"])).toBe("Teams");
+    expect(orgPageTitle("player", ["Cedar Run FC"])).toBe("Team");
     for (const role of [null, "player", "staff"] as const) {
       const labels = oneAppTabs(false, role).map((t) => t.label);
       expect(labels).not.toContain("Clubs");

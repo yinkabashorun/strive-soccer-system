@@ -97,7 +97,7 @@ describe("the numbers", () => {
 describe("the film's pieces, where the film put them", () => {
   it("the tab: the big title and the line under it", () => {
     // Crews for everyone, Team or Organization inside one (orgTabLabel)
-    expect(tab).toContain("<Head size={role === \"staff\" ? 34 : 46}>{orgTabLabel(role)}</Head>");
+    expect(tab).toContain("orgPageTitle(role,");
     expect(tab).toContain("Your crews, in one place.");
   });
 

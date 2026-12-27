@@ -15,7 +15,7 @@ import { refreshClubs, useClubs } from "@/api/clubs";
 import { useMe } from "@/api/queries";
 import { refreshOfficial, useOfficial } from "@/api/official";
 import { OfficialClubs } from "@/OfficialClubs";
-import { CLUB_OFFER_WORDS, orgTabLabel } from "@shared/club-offer";
+import { CLUB_OFFER_WORDS, orgPageTitle } from "@shared/club-offer";
 import { ClubsTour } from "@/ClubsTour";
 import { Avatar, MyAvatar } from "@/Avatar";
 import { Crest } from "@/Crest";
@@ -65,13 +65,17 @@ export default function Clubs() {
   const role = me?.org ?? null;
   const official = useOfficial();
   const o = role ? official.data : undefined;
+  // a director's or coach's page is titled with the organization's name
+  const title = orgPageTitle(role, [...(o?.directing ?? []).map((d) => d.name), ...(o?.coaching ?? []).map((t) => t.org.name)]);
 
   return (
     <Screen onRefresh={() => Promise.all([refreshClubs(), refreshOfficial()])}>
       {/* the first look at Clubs: three cards, once, the first time here */}
       <ClubsTour email={email} onStart={start} onCode={join} />
       <View style={{ paddingHorizontal: 20, paddingTop: PAGE_TOP }}>
-        <Head size={role === "staff" ? 34 : 46}>{orgTabLabel(role)}</Head>
+        <Head size={title.length > 12 ? 34 : 46} numberOfLines={2}>
+          {title}
+        </Head>
         <Body dim size={13.5}>
           {role === "staff" ? "Your teams, your coaches and your week." : role === "player" ? "Your team, your awards and your crews." : "Your crews, in one place."}
         </Body>

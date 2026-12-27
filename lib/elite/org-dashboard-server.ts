@@ -79,6 +79,7 @@ export async function orgDashboardFor(admin: Admin, org: OrgRow, teams: readonly
   for (const t of teams) awards.push({ teamId: t.id, team: t.name, awards: await teamAwardsFor(admin, t.id, today).catch(() => []) });
   const money = director ? await clubPriceMonth(admin, org.verified_at ? org.affiliate_code : null, today) : { families: 0, cents: 0 };
   return orgDashboardOf({
+    name: org.name,
     director,
     plan: planOn(planRow),
     verified: Boolean(org.verified_at),

@@ -80,7 +80,7 @@ export function orgCoachLink(appUrl: string, code: string): string {
 // always can easily send the link to the other coaches and say join in on
 // this").
 export function orgShareText(input: { name: string; code: string; appUrl: string }): string {
-  return `Coaches, make your team on Strive Soccer with our club code ${input.code}. Your players race each other and every team in ${input.name} competes on training. ${orgCoachLink(input.appUrl, input.code)}`;
+  return `Coaches, make your team on Strive Soccer with our organization code ${input.code}. Your players race each other and every team in ${input.name} competes on training. ${orgCoachLink(input.appUrl, input.code)}`;
 }
 
 // What a coach drops in the team chat.
@@ -255,45 +255,45 @@ export const OFFICIAL_WORDS = {
   official: "Official",
   crews: "Crews",
   // the empty Official side
-  emptyTitle: "Your club, official",
-  emptyBody: "Your club director starts the club. Each coach makes a team with the club code.",
-  startOrg: "Start your club",
+  emptyTitle: "Your organization, official",
+  emptyBody: "Your director starts the organization. Each coach makes a team with the organization code.",
+  startOrg: "Start your organization",
   // the quiet row under Crews for a coach or a director (no toggle until they have one)
-  forCoaches: "Coach or club director? Start your club or a team.",
-  officialLine: "Your team and your club, in one place.",
+  forCoaches: "Coach or director? Start your organization or a team.",
+  officialLine: "Your team and your organization, in one place.",
   startTeam: "Start a team",
   // the organization
-  orgStartTitle: "Start your club",
-  orgStartBody: "Make your club's page. Each coach uses your club code to add a team.",
-  orgNameLabel: "Club name",
+  orgStartTitle: "Start your organization",
+  orgStartBody: "Make your organization's page. Each coach uses your organization code to add a team.",
+  orgNameLabel: "Organization name",
   orgNamePlaceholder: "Loudoun FC",
-  orgMade: "Your club is ready. Send the code to your coaches.",
-  orgReady: "Your club is ready",
+  orgMade: "Your organization is ready. Send the code to your coaches.",
+  orgReady: "Your organization is ready",
   addCrest: "Add your crest",
   changeCrest: "Change the crest",
-  openClub: "Open my club",
+  openClub: "Open my organization",
   next: "Next",
   sendCoaches: "Send to my coaches",
   newCode: "Make a new code",
   newCodeAsk: "The old code and link stop working. Teams already made stay.",
-  orgCodeLabel: "Club code",
-  orgCodeNeeded: "Type your club's code. Your club director has it.",
-  orgCodeNone: "We couldn't find a club with that code. Check it with your club director.",
-  orgEnded: "That club has ended.",
-  orgTooMany: `One account can start ${ORGS_PER_DIRECTOR} clubs.`,
+  orgCodeLabel: "Organization code",
+  orgCodeNeeded: "Type your organization's code. Your director has it.",
+  orgCodeNone: "We couldn't find an organization with that code. Check it with your director.",
+  orgEnded: "That organization has ended.",
+  orgTooMany: `One account can start ${ORGS_PER_DIRECTOR} organizations.`,
   removeTeam: "Remove the team",
   removeTeamAsk: "The team ends. Every player keeps all of the training already done.",
   // the team
   teamStartTitle: "Start a team",
-  teamStartBody: "Type your club code, name your team, and send your players the link.",
+  teamStartBody: "Type your organization code, name your team, and send your players the link.",
   teamNameLabel: "Team name",
   teamNamePlaceholder: "Loudoun FC 08 Boys",
   ageLabel: "Age group (optional)",
   agePlaceholder: "U14",
   ageBad: `An age group is up to ${AGE_GROUP_MAX} letters, like U14 or 2010 Boys.`,
   teamMade: "Your team is ready. Drop the link in the team chat.",
-  teamCodeTitle: "Your club code",
-  teamCodeLine: "Type the club code your club director sent you.",
+  teamCodeTitle: "Your organization code",
+  teamCodeLine: "Type the organization code your director sent you.",
   teamNameTitle: "Name your team",
   teamNameLine: "Your players see this name on the team.",
   teamReady: "Your team is ready",
@@ -311,9 +311,9 @@ export const OFFICIAL_WORDS = {
   teamAskSent: (team: string) => `Request sent. You're on ${team} once your coach lets you in.`,
   teamJoined: (team: string) => `You're on ${team}.`,
   // the competition
-  competitionTitle: "Your club this week",
-  competitionLine: "Every team in your club races on training. Most time per player each week wins.",
-  competitionWaiting: "Your club's competition starts when a second team joins. Send the coach link.",
+  competitionTitle: "Your organization this week",
+  competitionLine: "Every team in your organization races on training. Most time per player each week wins.",
+  competitionWaiting: "Your organization's race starts when a second team joins. Send the coach link.",
   // the pinned message
   pinTitle: "Pin a message",
   pinBody: "Your players see this at the top of the team all week.",
@@ -331,28 +331,38 @@ export const OFFICIAL_WORDS = {
   reportMessage: "Report the coach's message",
   reported: "Thanks. Strive staff look at it within a day.",
   // the verified mark
-  verified: "Verified club",
+  verified: "Verified",
   orgCodeLine: "Send this code to your coaches. Each coach adds a team with it.",
-  orgNotVerified: "Strive checks real clubs. Until then your club has no verified mark.",
-  noTeamsYet: "No teams yet. Send the club code to your coaches.",
-  notReady: "Clubs are not switched on yet.",
+  orgNotVerified: "Strive checks every organization. Until then yours has no verified mark.",
+  noTeamsYet: "No teams yet. Send the organization code to your coaches.",
+  notReady: "Teams are not switched on yet.",
 } as const;
 
 // For the director and staff only (never a player or a parent): what a
 // verified club earns.
-export const ORG_EARNS_LINE = `Once Strive checks your club, your club earns ${dollarsOf(CLUB_COMMISSION_CENTS)} every month for each family that pays.`;
+export const ORG_EARNS_LINE = `Once Strive checks your organization, it earns ${dollarsOf(CLUB_COMMISSION_CENTS)} every month for each family that pays.`;
 
 // The coach link's page and preview (/team?org=CODE).
-export const OFFICIAL_LINK_LINE = "Coaches: make your team with this club code.";
+export const OFFICIAL_LINK_LINE = "Coaches: make your team with this organization code.";
 export const OFFICIAL_LINK_STEPS = [
   "Get Strive Soccer free on the App Store.",
-  "In Clubs, tap Coach or club director, then Start a team.",
-  "Type this club code.",
+  "Open this link again on your iPhone. Start a team opens with the code typed in.",
+  "Or in the app, open Start a team and type this organization code.",
   "Name your team and send your players the link.",
 ] as const;
 
-export function orgCompetitionLine(teamCount: number): string {
-  return competitionOn(teamCount) ? OFFICIAL_WORDS.competitionLine : OFFICIAL_WORDS.competitionWaiting;
+// With the organization's name when there is one: "Every team in Cedar
+// Run FC races on training." An account in an organization never reads
+// the word club (Coach Yinka, Dec 27 2026).
+export function orgCompetitionLine(teamCount: number, orgName?: string): string {
+  const name = orgName?.trim();
+  if (!competitionOn(teamCount)) return name ? `${name}'s race starts when a second team joins. Send the coach link.` : OFFICIAL_WORDS.competitionWaiting;
+  return name ? `Every team in ${name} races on training. Most time per player each week wins.` : OFFICIAL_WORDS.competitionLine;
+}
+
+// "Cedar Run FC this week"
+export function orgWeekTitle(orgName?: string): string {
+  return orgName?.trim() ? `${orgName.trim()} this week` : OFFICIAL_WORDS.competitionTitle;
 }
 
 export const CLUBS_PER_PLAYER_CREWS = CLUBS_PER_PLAYER;

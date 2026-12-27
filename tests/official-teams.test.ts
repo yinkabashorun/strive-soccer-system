@@ -244,12 +244,14 @@ describe("the words", () => {
       }
     }
   });
-  it("no long dash, no exclamation mark, no they/them/their, no 'organization', no AI", () => {
+  // Dec 27 2026 (Coach Yinka): an account in an organization never reads
+  // "club"; the organization's name or "organization" (was the reverse)
+  it("no long dash, no exclamation mark, no they/them/their, no 'club', no AI", () => {
     expect(COACH_PITCH).not.toMatch(/\u2014|!/);
     for (const w of words) {
       expect(w, w).not.toMatch(/—|–|!/);
       expect(w, w).not.toMatch(/\b(they|them|their)\b/i);
-      expect(w, w).not.toMatch(/organi[sz]ation|\bAI\b/i);
+      expect(w, w).not.toMatch(/\bclubs?\b|\bAI\b/i);
     }
   });
 });

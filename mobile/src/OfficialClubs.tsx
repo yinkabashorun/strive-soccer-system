@@ -1,6 +1,6 @@
 import { Share, StyleSheet, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
-import { OFFICIAL_WORDS, type AppOfficial, type AppTeamCard, type OfficialCompetition, type OfficialMessage, type OfficialOrgFace } from "@shared/official-teams";
+import { OFFICIAL_WORDS, orgWeekTitle, type AppOfficial, type AppTeamCard, type OfficialCompetition, type OfficialMessage, type OfficialOrgFace } from "@shared/official-teams";
 import { Crest } from "@/Crest";
 import { Awards, CoachTeams, OrgDirector } from "@/OrgTab";
 import { SplitBar } from "@/ClubMotion";
@@ -26,7 +26,7 @@ export function OfficialClubs({ o }: { o: AppOfficial }) {
 
       {/* the clubs this account directs: the director's view (OrgTab.tsx) */}
       {o.directing.map((d) => (
-        <OrgDirector key={d.id} d={d} />
+        <OrgDirector key={d.id} d={d} named={o.directing.length > 1 || coached.length > 0} />
       ))}
 
       {/* teams this account coaches, outside a club it directs */}
@@ -44,8 +44,10 @@ export function OfficialClubs({ o }: { o: AppOfficial }) {
       ) : null}
 
       <View style={{ marginHorizontal: 14, gap: 10 }}>
-        {/* a director adds teams through the coach link (OrgTab.tsx Add a team) */}
-        {o.canStartTeam && !o.directing.length ? <Button quiet label={OFFICIAL_WORDS.startTeam} onPress={() => go("/club/team-start")} /> : null}
+        {/* a director adds teams through the coach link (OrgTab.tsx Add a team);
+            a player never makes a team (Coach Yinka, Dec 27 2026: only
+            directors and coaches, with the organization code) */}
+        {o.canStartTeam && !o.directing.length && !o.team ? <Button quiet label={OFFICIAL_WORDS.startTeam} onPress={() => go("/club/team-start")} /> : null}
         {o.canStartOrg && !o.directing.length && !o.team ? <Button quiet label={OFFICIAL_WORDS.startOrg} onPress={() => go("/club/org-start")} /> : null}
       </View>
     </View>
@@ -117,7 +119,7 @@ function TeamCard({ team, onPress }: { team: AppTeamCard; onPress: () => void })
 function ClubRace({ face, competition, share }: { face: OfficialOrgFace; competition: OfficialCompetition; share: string }) {
   return (
     <Card style={{ marginHorizontal: 14, padding: 18 }}>
-      <Eyebrow>{OFFICIAL_WORDS.competitionTitle}</Eyebrow>
+      <Eyebrow>{orgWeekTitle(face.name)}</Eyebrow>
       <Head size={22} style={{ marginTop: 6 }}>
         {face.name}
       </Head>
@@ -147,7 +149,7 @@ function ClubRace({ face, competition, share }: { face: OfficialOrgFace; competi
 
 // The club code, big, in the metal gold: what a director hands out.
 export function BigCode({ code, width }: { code: string; width: number }) {
-  return <MetalText text={code} size={46} width={width} label={`Club code ${code.split("").join(" ")}`} />;
+  return <MetalText text={code} size={46} width={width} label={`Organization code ${code.split("").join(" ")}`} />;
 }
 
 const styles = StyleSheet.create({

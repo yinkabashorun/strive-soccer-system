@@ -78,7 +78,7 @@ export default async function ClubsPage({ searchParams }: { searchParams: { org?
             {W.startClub}
           </Link>
         ) : !org.verified && !org.plan ? (
-          <p className="mt-5 text-[14px] text-white/60">{W.notVerified}</p>
+          <p className="mt-5 text-[14px] text-white/60">{W.notVerified("your club")}</p>
         ) : null}
       </section>
 

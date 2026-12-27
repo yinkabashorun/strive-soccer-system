@@ -61,6 +61,7 @@ const AWARDS = mondayAwards(
   true
 );
 const DASHBOARD = orgDashboardOf({
+  name: ORG.name,
   director: true,
   plan: null,
   verified: true,
@@ -71,7 +72,7 @@ const DASHBOARD = orgDashboardOf({
   earnedCents: 4000,
   upgradeUrl: `${APP}/clubs?org=${ORG.id}`,
 });
-const competition = (mineId?: string) => ({ on: competitionOn(TEAMS.length), line: orgCompetitionLine(TEAMS.length), rows: orgRanking(TEAMS, mineId) });
+const competition = (mineId?: string) => ({ on: competitionOn(TEAMS.length), line: orgCompetitionLine(TEAMS.length, "Cedar Run FC"), rows: orgRanking(TEAMS, mineId) });
 
 export function fixtureTeamBits(): AppTeamBits {
   return { org: FACE, ageGroup: mine.ageGroup, message: message() };

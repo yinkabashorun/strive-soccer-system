@@ -302,3 +302,27 @@ export async function orgRoleFor(profileId: string): Promise<"staff" | "player" 
   }
   return orgRoleOf({ directs: directs.count ?? 0, coaches: coached.filter((id) => teams.has(id)).length, onTeam: mine.some((id) => teams.has(id)) });
 }
+
+// ---- The /clubs page -------------------------------------------------------
+
+export type DirectedForPage = { id: string; name: string; teams: number; plan: ClubPlan | null; renewsAt: string | null; verified: boolean };
+
+// The organizations this account directs, with their plan and team count.
+export async function directedOrgsFor(viewer: Viewer): Promise<DirectedForPage[]> {
+  if (viewer.demo || viewer.role !== "player") return [];
+  const admin = createServiceClient();
+  if (!admin) return [];
+  const { data, error } = await admin
+    .from("elite_orgs")
+    .select("id, name, verified_at")
+    .eq("director_profile_id", viewer.profile.id)
+    .is("archived_at", null)
+    .order("created_at");
+  if (error) return [];
+  const out: DirectedForPage[] = [];
+  for (const o of (data as { id: string; name: string; verified_at: string | null }[] | null) ?? []) {
+    const plan = await orgPlanOf(admin, o.id);
+    out.push({ id: o.id, name: o.name, teams: (await liveTeamIds(admin, o.id)).length, plan: planOn(plan), renewsAt: plan?.plan_renews_at ?? null, verified: Boolean(o.verified_at) });
+  }
+  return out;
+}

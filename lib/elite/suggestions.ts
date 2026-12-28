@@ -415,13 +415,14 @@ export function rankSuggestions<T extends SuggestionCandidate>(candidates: reado
 
 export type RowPlace = "top" | "feed" | "none";
 
-// Fewer than FEW_FRIENDS friends: always under Start training. Otherwise
-// between feed posts (after FEED_SLOT_AFTER), and only when the row has
-// someone this phone has not shown before.
+// ALWAYS AT THE TOP, right under Start training, whenever there is anyone
+// to suggest (Coach Yinka, Dec 28 2026: "Can the suggested for you appear at
+// the top?"). Before, 5 or more friends moved it between feed posts. The
+// other arguments stay for the callers; "feed" is no longer returned.
 export function suggestionPlace(friendCount: number, shown: number, unseen: number): RowPlace {
-  if (shown === 0) return "none";
-  if (friendCount < FEW_FRIENDS) return "top";
-  return unseen > 0 ? "feed" : "none";
+  void friendCount;
+  void unseen;
+  return shown === 0 ? "none" : "top";
 }
 
 // Is the list old enough to read again (the app coming back to the front)?

@@ -35,7 +35,6 @@ import { FIXTURES } from "@/config";
 import { fixtureAsksInviter } from "@/api/fixtures";
 import { SuggestedRow } from "@/SuggestedRow";
 import { refreshSuggestions } from "@/api/suggestions";
-import { FEED_SLOT_AFTER } from "@shared/suggestions";
 
 // Friends (the free app's first tab; the website's /log): who trained
 // today, friend requests, and the feed. Every friend's post is open the
@@ -72,9 +71,8 @@ import { FEED_SLOT_AFTER } from "@shared/suggestions";
 // post, one line under it, "Show your squad. Send my link.", once ever.
 //
 // SUGGESTED FOR YOU (Dec 24 2026, 111): a swipe row of players to add, as
-// easy to find as the button to train. Fewer than 5 friends: right under
-// Start training, always. 5 or more: after the third post of the feed, and
-// only when someone in it is new to this phone (src/SuggestedRow.tsx,
+// easy to find as the button to train: always right under Start training,
+// whenever there is anyone to suggest (Dec 28 2026; src/SuggestedRow.tsx,
 // lib/elite/suggestions.ts suggestionPlace).
 //
 // There is no upgrade wording on this screen.
@@ -219,7 +217,6 @@ export default function Friends() {
   const refreshAll = () => Promise.all([refreshFree(), refreshSuggestions()]);
   // with 5+ friends the row sits after the third post (or the last, when
   // there are fewer)
-  const feedSlot = Math.min(FEED_SLOT_AFTER, feedCards.length) - 1;
 
   return (
     <Screen onRefresh={refreshAll} scrollRef={scroll}>
@@ -284,12 +281,12 @@ export default function Friends() {
         <TodayHero label={clockLabel} onPost={post} />
       )}
 
+      {/* Suggested for you: always right under Start training (Dec 28 2026) */}
+      {!clubsFeed ? <SuggestedRow slot="top" friendCount={f.friendCount} /> : null}
+
       {/* PASS THE BALL (Dec 27 2026): who passed it to you, and once you
           posted today, one friend to pass it to */}
       {!clubsFeed ? <BallCard /> : null}
-
-      {/* Suggested for you, with fewer than 5 friends: always right here */}
-      {!clubsFeed ? <SuggestedRow slot="top" friendCount={f.friendCount} /> : null}
 
       {requests.length ? (
         <Card style={{ marginHorizontal: 14, marginTop: 16, padding: 0 }}>
@@ -356,7 +353,6 @@ export default function Friends() {
               ) : null}
               {i === extrasAfter && listAfterFirstPost ? firstDays : null}
               {/* Suggested for you, with 5+ friends: only when someone is new */}
-              {i === feedSlot && !clubsFeed ? <SuggestedRow slot="feed" friendCount={f.friendCount} style={{ marginTop: 0 }} /> : null}
             </View>
           ))}
         </View>

@@ -12,6 +12,7 @@ import {
   publishedReplays,
   replayStatus,
   type PastShow,
+  callShown,
   type LiveCallCard,
   type LiveCallRow,
   type LiveCallTease,
@@ -61,7 +62,9 @@ async function recentCalls(now: number): Promise<LiveCallRow[]> {
   if (!db) return [];
   // a recording can run 4 hours past the start (sunday-live.ts LIVE_MAX_HOURS)
   const since = new Date(now - (Math.max(LIVE_CALL_MINUTES, 240) * 60_000 + LIVE_REPLAY_DAYS * 864e5)).toISOString();
-  return readNewest((cols) => db.from("elite_live_calls").select(cols).gte("scheduled_at", since).order("scheduled_at", { ascending: true }).limit(20));
+  const rows = await readNewest((cols) => db.from("elite_live_calls").select(cols).gte("scheduled_at", since).order("scheduled_at", { ascending: true }).limit(20));
+  // no guest photo: the call is shown to nobody (callShown, Dec 27 2026)
+  return rows.filter(callShown);
 }
 
 // ONE CALL by its id (a past show opened from the library). Null when it is
@@ -71,7 +74,8 @@ export async function getLiveCallById(id: string): Promise<LiveCallRow | null> {
   const db = admin();
   if (!db) return null;
   const rows = await readNewest((cols) => db.from("elite_live_calls").select(cols).eq("id", id).limit(1));
-  return rows.find((r) => r.id === id) ?? null;
+  const row = rows.find((r) => r.id === id) ?? null;
+  return row && callShown(row) ? row : null;
 }
 
 // Calls that are over, newest first: what the library and the coach's
@@ -88,7 +92,7 @@ async function pastCalls(now: number): Promise<LiveCallRow[]> {
 // for anyone whose offer does not include the call.
 export async function pastShowsFor(tier: LiveCallWho, base: string, now = Date.now()): Promise<PastShow[]> {
   if (!liveCallOn(tier)) return [];
-  return publishedReplays(await pastCalls(now), now).map((c) => pastShow(c, base));
+  return publishedReplays((await pastCalls(now)).filter(callShown), now).map((c) => pastShow(c, base));
 }
 
 // THE COACH'S REPLAYS: every call with a recording or a replay link.

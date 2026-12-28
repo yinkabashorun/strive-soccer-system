@@ -158,6 +158,12 @@ describe("the member's card", () => {
 });
 
 describe("a free player's tease", () => {
+  it("names the guest only once a real photo is uploaded (Dec 27 2026)", () => {
+    const t = liveCallTease({ ...ROW, guest_photo_url: null }, START - 3 * 864e5);
+    expect(t.line).toBe("This Sunday at 7 PM ET: Coach Yinka.");
+    expect(JSON.stringify(t)).not.toContain("Gary");
+    expect(JSON.stringify(t)).not.toMatch(/watching|\d+ members/);
+  });
   it("names the guest and when, and never carries a link", () => {
     const t = liveCallTease(ROW, START - 3 * 864e5);
     expect(t).toEqual({
@@ -299,5 +305,21 @@ describe("the price: $29 for new members", () => {
 
   it("leaves the affiliate commission a fixed $7.25 (his call at $29 is open)", () => {
     expect(AFFILIATE_COMMISSION_CENTS).toBe(725);
+  });
+});
+
+describe("a call with no guest photo is shown to nobody (Dec 27 2026)", () => {
+  it("callShown needs a real photo on our site", async () => {
+    const { callShown } = await import("../lib/elite/live-call");
+    expect(callShown({ guest_photo_url: "/live-guests/abc.jpg" })).toBe(true);
+    expect(callShown({ guest_photo_url: null })).toBe(false);
+    expect(callShown({ guest_photo_url: "" })).toBe(false);
+  });
+  it("every reader members, free players and the reminder use goes through it", () => {
+    const data = readFileSync("lib/elite/live-call-data.ts", "utf8");
+    expect(data).toMatch(/return rows\.filter\(callShown\)/);
+    expect(data).toMatch(/row && callShown\(row\)/);
+    expect(data).toMatch(/pastCalls\(now\)\)\.filter\(callShown\)/);
+    expect(readFileSync("lib/elite/live-call-server.ts", "utf8")).toMatch(/callShown\(c\) && liveReminderDue/);
   });
 });

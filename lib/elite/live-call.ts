@@ -96,6 +96,14 @@ export function cleanOwnPhoto(raw: unknown): string | null {
   return OWN_PHOTO.test(t) ? t : null;
 }
 
+// A CALL IS SHOWN TO NOBODY UNTIL ITS GUEST PHOTO IS UPLOADED (Coach Yinka,
+// Dec 27 2026: "with no photo dont show anything about the call to
+// anybody"). No member card, no free preview, no live screen, no questions,
+// no reminder and no past show; only the coaches see it on /coach/calls.
+export function callShown(c: Pick<LiveCallRow, "guest_photo_url">): boolean {
+  return cleanOwnPhoto(c.guest_photo_url) !== null;
+}
+
 export function cleanName(raw: unknown): string {
   return (typeof raw === "string" ? raw : "").replace(/\s+/g, " ").trim().slice(0, 80);
 }
@@ -240,12 +248,16 @@ export const LIVE_TEASE_LABEL = "Every Sunday, live";
 export const LIVE_TEASE_MEMBERS = "Strive Pro members are on the call.";
 export const LIVE_TEASE_NONE = "Every Sunday at 7 PM ET, Strive Pro members get a live call with Coach Yinka and a guest.";
 
-export function liveCallTease(c: Pick<LiveCallRow, "scheduled_at" | "guest_name" | "guest_line" | "replay_url"> | null, now = Date.now()): LiveCallTease {
+// THE GUEST IS NAMED TO A FREE PLAYER ONLY ONCE A REAL PHOTO OF THE GUEST
+// IS UPLOADED (Coach Yinka, Dec 27 2026: "show them the guest only when i
+// upload an actual picture"). Until then the line says Coach Yinka.
+export function liveCallTease(c: Pick<LiveCallRow, "scheduled_at" | "guest_name" | "guest_line" | "replay_url" | "guest_photo_url"> | null, now = Date.now()): LiveCallTease {
   if (!c || liveCallState(c, now) === "replay" || liveCallState(c, now) === "ended") {
     return { label: LIVE_TEASE_LABEL, line: LIVE_TEASE_NONE, members: LIVE_TEASE_MEMBERS };
   }
-  const name = cleanName(c.guest_name);
-  const line = cleanName(c.guest_line);
+  const pictured = cleanOwnPhoto(c.guest_photo_url) !== null;
+  const name = pictured ? cleanName(c.guest_name) : "";
+  const line = pictured ? cleanName(c.guest_line) : "";
   const who = name ? (line ? `${name}, ${line}` : name) : "Coach Yinka";
   const when = liveCallState(c, now) === "join" ? "Live now" : `${dayWords(c.scheduled_at, now)} at ${clockOf(c.scheduled_at)} ET`;
   return { label: LIVE_TEASE_LABEL, line: `${when}: ${who}.`, members: LIVE_TEASE_MEMBERS };

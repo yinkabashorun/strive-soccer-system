@@ -172,6 +172,9 @@ SHOTS='
 46m-club-race|clubrace|club/c-renegados|13
 46n-top-clubs|clubrace|club/top|11
 46o-race-how|clubrace|club/race-how|9
+46u-crew-invite|locked|club/c-pickup/invite|12
+46v-crew-invited|crewinvite|club/invited/n-catharpin|11
+46w-clubs-crew-invite|crewinvite|clubs|12
 47-train|social|-|13|film
 48-train-friends|social|friends|12
 49-train-week|social|my-week|12

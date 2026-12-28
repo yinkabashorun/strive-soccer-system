@@ -637,11 +637,14 @@ describe("clubs", () => {
       "app/club/[id]/coach.tsx",
       "app/club/[id]/edit.tsx",
       "app/club/[id]/index.tsx",
+      // crew invites (120): the inviter's screen, and the invited friend's
+      "app/club/[id]/invite.tsx",
       "app/club/[id]/manage.tsx",
       "app/club/[id]/near.tsx",
       "app/club/[id]/plan.tsx",
       "app/club/drills.tsx",
       "app/club/how.tsx",
+      "app/club/invited/[id].tsx",
       "app/club/join.tsx",
       // clubs and teams (103): the director's club, the coach's team, and the pinned message
       "app/club/org-start.tsx",

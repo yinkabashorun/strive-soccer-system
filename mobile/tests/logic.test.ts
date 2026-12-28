@@ -1749,3 +1749,44 @@ describe("kid mode sign-up screens", () => {
     expect(kidScreenOf("nope")).toBeNull();
   });
 });
+
+// CREW INVITES (120): the view helpers the invite screens draw with.
+import { CREW_INVITE_WORDS, crewStatLine as crewStat, inviteRows as rowsOfInvite, matchesSearch as searchHit } from "@shared/crew-invite";
+import { nativeRouteFor } from "@shared/notice-routes";
+
+describe("crew invites, on the phone", () => {
+  it("lists friends to invite first, then invited, then the ones in the crew", () => {
+    const rows = rowsOfInvite(
+      [
+        { id: "a", name: "Zed A.", initials: "ZA", photo: null },
+        { id: "b", name: "Amy B.", initials: "AB", photo: null },
+        { id: "c", name: "Cal C.", initials: "CC", photo: null },
+      ],
+      new Set(["c"]),
+      new Set(["a"])
+    );
+    expect(rows.map((r) => [r.id, r.state])).toEqual([
+      ["b", "invite"],
+      ["a", "invited"],
+      ["c", "in"],
+    ]);
+  });
+  it("searches by the start of a name", () => {
+    expect(searchHit("Diego R.", "die")).toBe(true);
+    expect(searchHit("Diego R.", "")).toBe(true);
+    expect(searchHit("Diego R.", "zz")).toBe(false);
+  });
+  it("says the crew's week, never a zero", () => {
+    expect(crewStat(14, 860)).toBe("14 players · 14h 20m this week");
+    expect(crewStat(1, 0)).toBe("1 player");
+  });
+  it("the push opens the invite screen in the free app", () => {
+    const id = "33333333-3333-4333-8333-333333333333";
+    expect(nativeRouteFor(`/log/clubs?invite=${id}`, "free")).toBe(`/club/invited/${id}`);
+    expect(nativeRouteFor(`/log/clubs?invite=${id}`, "social")).toBe(`/club/invited/${id}`);
+    expect(nativeRouteFor("/log/clubs", "free")).toBe("/(free)/clubs");
+  });
+  it("names the crew, never 'they'", () => {
+    for (const w of Object.values(CREW_INVITE_WORDS)) expect(w).not.toMatch(/\b(they|them|their)\b/i);
+  });
+});

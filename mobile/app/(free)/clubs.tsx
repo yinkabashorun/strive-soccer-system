@@ -113,6 +113,37 @@ export default function Clubs() {
         </Press>
       ) : null}
 
+      {/* CREW INVITES (120): a friend added this player to a crew; one tap
+          opens it, and Join there is instant */}
+      {c?.invites?.length ? (
+        <View style={{ gap: 10, marginTop: 16 }}>
+          {c.invites.map((iv) => (
+            <PopIn key={iv.clubId}>
+              <Press
+                onPress={() => router.push(`/club/invited/${iv.clubId}` as Href)}
+                style={styles.invited}
+                accessibilityLabel={`${iv.from} added you to ${iv.crew}. Opens the invite.`}
+              >
+                <Avatar uri={iv.photo} initials={iv.initials} size={48} />
+                <View style={{ flex: 1 }}>
+                  <Label size={15.5} numberOfLines={2}>
+                    {`${iv.from} added you to ${iv.crew}`}
+                  </Label>
+                  <Body dim size={13}>
+                    One tap and you're in.
+                  </Body>
+                </View>
+                <View style={styles.invitedPill}>
+                  <Label size={13.5} style={{ color: color.black }}>
+                    View
+                  </Label>
+                </View>
+              </Press>
+            </PopIn>
+          ))}
+        </View>
+      ) : null}
+
       {!c ? (
         clubs.isError || clubs.isPaused ? (
           <View style={{ margin: 20 }}>
@@ -327,6 +358,8 @@ function ClubCard({ club, order, onPress }: { club: AppClubCard; order: number; 
 }
 
 const styles = StyleSheet.create({
+  invited: { flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: 14, padding: 14, borderRadius: 20, backgroundColor: color.fill, borderWidth: 1, borderColor: "rgba(200,168,88,0.35)" },
+  invitedPill: { minHeight: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: color.bone, alignItems: "center", justifyContent: "center" },
   card: { marginHorizontal: 14, borderRadius: radius.card, backgroundColor: color.fill, borderWidth: 1, borderColor: color.line, overflow: "hidden", padding: 18 },
   head: { flexDirection: "row", alignItems: "center", gap: 12 },
   today: { marginTop: 18 },

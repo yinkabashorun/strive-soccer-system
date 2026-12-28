@@ -5,7 +5,12 @@ import {
   appClubCoachPath,
   appClubNearPath,
   appClubPath,
+  appCrewInvitePath,
+  appCrewInvitedPath,
   appPlanPath,
+  type AppCrewInviteAnswer,
+  type AppCrewInviteList,
+  type AppCrewInviteView,
   type AppClubAnswer,
   type AppClubCoachView,
   type CoachPeriod,
@@ -31,6 +36,8 @@ export const clubKeys = {
   near: (id: string) => ["free", "clubs", "near", id] as const,
   coach: (id: string, period: CoachPeriod) => ["free", "clubs", "coach", id, period] as const,
   top: ["free", "clubs", "top"] as const,
+  invite: (id: string) => ["free", "clubs", "invite", id] as const,
+  invited: (id: string) => ["free", "clubs", "invited", id] as const,
 };
 
 function useInFreeApp(): boolean {
@@ -110,3 +117,28 @@ export const cancelPlan = (plan: string) => post(appPlanPath(plan), { do: "cance
 export const enterScore = (plan: string, club: number, opponent: number) => post(appPlanPath(plan), { do: "score", club, opponent });
 export const answerScore = (plan: string, confirm: boolean) => post(appPlanPath(plan), { do: confirm ? "confirm" : "dispute" });
 export const reportPlan = (plan: string, reason: PlanReportReason) => post(appPlanPath(plan), { do: "report", reason });
+
+// CREW INVITES (120, lib/elite/crew-invite.ts). The inviter's friends, each
+// "invite", "invited" or "in the crew"; and one friend invited.
+export function useCrewInviteList(id: string | undefined) {
+  const free = useInFreeApp();
+  return useQuery({
+    queryKey: clubKeys.invite(id ?? ""),
+    queryFn: () => api<AppCrewInviteList>(appCrewInvitePath(id ?? "")),
+    enabled: free && Boolean(id),
+    staleTime: 15_000,
+  });
+}
+export const inviteFriendToCrew = (id: string, friend: string) => api<AppCrewInviteAnswer>(appCrewInvitePath(id), { method: "POST", body: { id: friend } });
+
+// The invited friend's screen: the crew, who invited them, one button.
+export function useCrewInvite(id: string | undefined) {
+  const free = useInFreeApp();
+  return useQuery({
+    queryKey: clubKeys.invited(id ?? ""),
+    queryFn: () => api<AppCrewInviteView>(appCrewInvitedPath(id ?? "")),
+    enabled: free && Boolean(id),
+    retry: (count, error) => !(error instanceof Error && (error as { status?: number }).status === 404) && count < 2,
+  });
+}
+export const answerCrewInvite = (id: string, join: boolean) => api<AppCrewInviteAnswer>(appCrewInvitedPath(id), { method: "POST", body: { join } });

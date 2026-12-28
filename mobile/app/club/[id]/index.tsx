@@ -399,16 +399,16 @@ export default function Club() {
                   label={c.team ? "Invite to the team" : "Invite to the crew"}
                   icon={<Icon name="plus" size={20} stroke={color.black} />}
                   style={styles.inviteButton}
-                  onPress={() => void Share.share({ message: c.share!.text }).catch(() => undefined)}
+                  // a crew opens its invite screen (120): friends with one
+                  // tap, the story card, the link; a team sends its code
+                  onPress={() => (c.team ? void Share.share({ message: c.share!.text }).catch(() => undefined) : router.push(`/club/${c.id}/invite` as Href))}
                 />
                 <Body dim size={13} style={{ textAlign: "center", marginTop: 8 }}>
                   {c.team
                     ? c.team.org.verified
                       ? "Send the team's code. Your teammate is on the team the moment your teammate taps Join."
                       : "Send the team's code. Your coach lets your teammate in."
-                    : c.byCoach
-                      ? "Send the crew's code. The coaches let your teammate in."
-                      : "Send the crew's code. The captain lets your teammate in."}
+                    : "Friends you invite join with one tap."}
                 </Body>
               </Rise>
             ) : null}

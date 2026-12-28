@@ -341,6 +341,14 @@ export function appClubCoachPath(id: string, period: "week" | "four" = "week"): 
   return `${appClubPath(id)}/coach${period === "four" ? "?period=four" : ""}`;
 }
 
+// CREW INVITES (120): the inviter's list and send; the invited friend's view and answer.
+export function appCrewInvitePath(id: string): string {
+  return `${appClubPath(id)}/invite`;
+}
+export function appCrewInvitedPath(id: string): string {
+  return `${appClubPath(id)}/invited`;
+}
+
 export function appClubNearPath(id: string): string {
   return `${appClubPath(id)}/near`;
 }
@@ -694,7 +702,26 @@ export type AppClubCard = {
 // at all until 102 is applied, nor to an account that coaches no club.
 export type AppCoachingCard = { id: string; name: string; members: number; byCoach?: boolean; clubPhoto?: string };
 
-export type AppClubs = { clubs: AppClubCard[]; canStart: boolean; coaching?: AppCoachingCard[] };
+export type AppClubs = {
+  clubs: AppClubCard[];
+  canStart: boolean;
+  coaching?: AppCoachingCard[];
+  // crews a friend added this player to (120); not sent when there are none
+  invites?: AppWaitingInvite[];
+};
+
+// CREW INVITES (120, lib/elite/crew-invite.ts)
+export type AppWaitingInvite = { clubId: string; crew: string; from: string; photo: string | null; initials: string };
+export type AppCrewInviteList = { ok: true; available: boolean; crew: { id: string; name: string } | null; friends: import("./crew-invite").InviteFriendRow[] };
+export type AppCrewInviteView = {
+  ok: true;
+  available: boolean;
+  crew: { id: string; name: string; photo: string | null; players: number; stat: string; faces: { id: string; initials: string; photo: string | null }[] };
+  from: { first: string; initials: string; photo: string | null } | null;
+  state: import("./crew-invite").InviteJoin;
+  line: string;
+};
+export type AppCrewInviteAnswer = { ok: boolean; joined?: boolean; line?: string; error?: string; state?: "invited" };
 
 // THE COACH VIEW (lib/elite/club-coaches.ts): every member of one club with
 // their timed training in the period and the last day they trained. Never

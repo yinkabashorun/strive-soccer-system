@@ -173,3 +173,14 @@ describe("the words", () => {
     }
   });
 });
+
+describe("the story card carries the crew code, not a QR (Dec 28 2026)", () => {
+  it("shows the code big and how to use it, and no QR code", async () => {
+    const { readFileSync } = await import("node:fs");
+    const card = readFileSync("mobile/src/CrewInviteCard.tsx", "utf8");
+    expect(card).not.toMatch(/QrCode/);
+    expect(card).toContain('CREW_CODE_EYEBROW = "Crew code"');
+    expect(card).toContain('CREW_CODE_HOW = "Get Strive Soccer and type it in Crews"');
+    expect(readFileSync("mobile/app/club/[id]/invite.tsx", "utf8")).toContain("code={c.share?.code");
+  });
+});

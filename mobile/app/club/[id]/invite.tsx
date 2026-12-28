@@ -165,7 +165,7 @@ export default function CrewInvite() {
               crew={{ id: c.id, name: c.name, photo: clubCrestPhoto(c.clubPhoto) ?? null }}
               faces={faces}
               stat={stat}
-              link={c.share?.link ?? "https://thestriveapp.com/join"}
+              code={c.share?.code ?? ""}
               cardRef={cardRef}
             />
           </View>

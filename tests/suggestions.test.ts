@@ -193,9 +193,10 @@ describe("where the row sits on Friends", () => {
     expect(suggestionPlace(0, 6, 0)).toBe("top");
     expect(suggestionPlace(4, 1, 0)).toBe("top");
   });
-  it("5 or more: in the feed, only with someone new", () => {
-    expect(suggestionPlace(5, 6, 2)).toBe("feed");
-    expect(suggestionPlace(12, 6, 0)).toBe("none");
+  it("5 or more: still at the top (Dec 28 2026)", () => {
+    // always at the top now, however many friends (Dec 28 2026)
+    expect(suggestionPlace(5, 6, 2)).toBe("top");
+    expect(suggestionPlace(12, 6, 0)).toBe("top");
   });
   it("nothing to show: nowhere", () => {
     expect(suggestionPlace(0, 0, 0)).toBe("none");
@@ -259,7 +260,8 @@ describe("the iPhone app", () => {
   it("Friends shows the row under Start training and in the feed", () => {
     const friends = app("app/(free)/friends.tsx");
     expect(friends).toMatch(/<SuggestedRow slot="top" friendCount=\{f\.friendCount\} \/>/);
-    expect(friends).toMatch(/i === feedSlot && !clubsFeed \? <SuggestedRow slot="feed"/);
+    expect(friends).not.toMatch(/slot="feed"/);
+    expect(friends.indexOf('<SuggestedRow slot="top"')).toBeLessThan(friends.indexOf("<BallCard />"));
     expect(friends).toMatch(/if \(accept\) void refreshSuggestions\(\)/);
   });
   it("contacts leave the phone scrambled only, after the one tap or a yes given before", () => {

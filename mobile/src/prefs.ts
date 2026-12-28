@@ -24,8 +24,8 @@ import { dropSeenKey, parseSeenWeek } from "@shared/experience";
 // lib/elite/session-card.ts cardKey) already saved to Photos from this
 // phone, newest last, so a card is saved once and not again on every share.
 // suggestionsSeen: the players this phone has already shown in "Suggested
-// for you" (lib/elite/suggestions.ts suggestionPlace: with 5+ friends the
-// row shows in the feed only when it has someone new). suggestionsHidden:
+// for you" (kept for the order of the row; the row itself always shows at
+// the top, Dec 28 2026). suggestionsHidden:
 // the x, kept here too so it holds before 111 can store it on the server.
 // contactsMatched: the player tapped "Find friends from my contacts" (or
 // already allowed contacts), so contacts are matched again on their own.

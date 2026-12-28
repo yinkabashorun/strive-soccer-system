@@ -103,10 +103,8 @@ function ContactsCard({ onAsk }: { onAsk: () => void }) {
 }
 
 // The swipe row on Friends: "Suggested for you" and See all. Where it sits
-// is one rule (lib/elite/suggestions.ts suggestionPlace): fewer than 5
-// friends, always under Start training ("top"); 5 or more, between the feed's
-// posts ("feed") and only when someone in it is new to this phone. The
-// Friends tab draws it in both places; each draws only when it is its place.
+// is one rule (lib/elite/suggestions.ts suggestionPlace): always under Start
+// training ("top") whenever anyone is suggested (Dec 28 2026).
 export function SuggestedRow({ slot, friendCount, style }: { slot: RowPlace; friendCount: number; style?: object }) {
   const router = useRouter();
   const s = useSuggestionList();

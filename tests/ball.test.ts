@@ -11,17 +11,25 @@ import {
   passRefusal,
   passable,
   passerOfRef,
+  chainOrder,
+  chainWindow,
+  chainPeopleOf,
+  chainAfterPass,
+  passToLabel,
+  hasBallHead,
+  passedFromLine,
+  CHAIN_SHOWN,
 } from "@/lib/elite/ball";
 import { KIND_TOPIC, ballPassNotice, noticeProblems, pushTextProblems } from "@/lib/elite/notices";
 
-const ok = { self: false, friend: true, blocked: false, iTrained: true, passedToday: 0, theyTrained: false, night: false, receivedToday: 0, hasDevice: true };
+const ok = { self: false, friend: true, blocked: false, iTrained: true, passedToday: 0, theyTrained: false, receivedToday: 0, hasDevice: true };
 
 describe("pass the ball", () => {
   it("is passed only to friends who haven't trained today, never across a block", () => {
     expect(passable({ friends: ["a", "b", "c"], blocked: new Set(["b"]), trainedToday: new Set(["c"]) })).toEqual(["a"]);
   });
 
-  it("refuses in order: friend, post first, one a day, they trained, night, full, no phone", () => {
+  it("refuses in order: friend, post first, one a day, they trained, full, no phone (never at night)", () => {
     expect(passRefusal(ok)).toBeNull();
     expect(passRefusal({ ...ok, friend: false })).toBe("notFriend");
     expect(passRefusal({ ...ok, self: true })).toBe("notFriend");
@@ -29,7 +37,6 @@ describe("pass the ball", () => {
     expect(passRefusal({ ...ok, iTrained: false })).toBe("postFirst");
     expect(passRefusal({ ...ok, passedToday: 1 })).toBe("already");
     expect(passRefusal({ ...ok, theyTrained: true })).toBe("trained");
-    expect(passRefusal({ ...ok, night: true })).toBe("night");
     expect(passRefusal({ ...ok, receivedToday: BALLS_RECEIVED_PER_DAY })).toBe("full");
     expect(passRefusal({ ...ok, hasDevice: false })).toBe("off");
   });
@@ -65,7 +72,9 @@ describe("pass the ball", () => {
     expect(passerOfRef("passed")).toBeNull();
     const src = readFileSync("lib/elite/ball-server.ts", "utf8");
     expect(src).toContain('kind: "friend_post", ny_date: today, ref: ballRef(me)');
-    expect(src).toContain("isQuietTime");
+    // Coach Yinka, Dec 28 2026 ("who gaf"): no night refusal for the ball
+    expect(src).not.toContain("isQuietTime");
+    expect(Object.keys(BALL_WORDS)).not.toContain("night");
   });
 
   it("sits on the Friends tab", () => {
@@ -91,10 +100,72 @@ describe("pass the ball after every session", () => {
   });
   it("moves straight on when there is nobody to pass to", () => {
     const b = read("mobile/src/Ball.tsx");
-    expect(b).toMatch(/b\.canPass && !b\.passedTo && b\.friends\.length > 0\) setView\(b\);\s*else leave\(\)/);
+    expect(b).toMatch(/b\.canPass && !b\.passedTo && b\.friends\.length > 0\) \{\s*setView\(b\);[\s\S]{0,140}\} else leave\(\)/);
     expect(b).toContain(".catch(() => live && leave())");
   });
   it("its words name the person", () => {
     for (const w of [BALL_WORDS.promptHead, BALL_WORDS.promptLine, hasItNowLine("Kai")]) expect(w).not.toMatch(/\b(they|them|their)\b/i);
+  });
+});
+
+// THE ELITE PASS (Dec 28 2026): the chain as faces, only reachable friends,
+// a pick before a pass, the drawn ball.
+describe("pass the ball, the elite pass", () => {
+  const read = (p: string) => readFileSync(p, "utf8");
+  it("orders the chain from the first passer to the holder, marks you and the holder", () => {
+    const back = new Map([["me", "b"], ["b", "a"], ["c", "me"], ["d", "c"]]);
+    const forward = new Map([["a", "b"], ["b", "me"], ["me", "c"], ["c", "d"]]);
+    expect(chainOrder("me", back, forward)).toEqual(["a", "b", "me", "c", "d"]);
+    expect(chainOrder("x", new Map(), new Map())).toEqual(["x"]);
+    const faces = new Map(["a", "b", "me", "c", "d"].map((id) => [id, { id, name: `${id.toUpperCase()} Z.`, photo: null }]));
+    const people = chainPeopleOf(["a", "b", "me", "c", "d"], "me", faces);
+    expect(people.map((p) => [p.id, p.you, p.holder])).toEqual([
+      ["a", false, false],
+      ["b", false, false],
+      ["me", true, false],
+      ["c", false, false],
+      ["d", false, true],
+    ]);
+    expect(chainPeopleOf(["me"], "me", faces)).toEqual([]);
+  });
+  it("draws at most CHAIN_SHOWN faces, ending on the holder or keeping you in view", () => {
+    const ids = Array.from({ length: 30 }, (_, i) => `p${i}`);
+    expect(chainWindow(ids, "p25")).toHaveLength(CHAIN_SHOWN);
+    expect(chainWindow(ids, "p25").at(-1)).toBe("p29");
+    expect(chainWindow(ids, "p2")).toContain("p2");
+    expect(chainWindow(["a", "b"], "a")).toEqual(["a", "b"]);
+  });
+  it("adds the new holder after a pass on the phone", () => {
+    const me = { id: "me", name: "Marcus B.", photo: null };
+    const kai = { id: "k", name: "Kai M.", photo: null };
+    expect(chainAfterPass([], me, kai).map((p) => [p.id, p.you, p.holder])).toEqual([
+      ["me", true, false],
+      ["k", false, true],
+    ]);
+  });
+  it("lists only friends who can get the push, in a batched read", () => {
+    const src = read("lib/elite/ball-server.ts");
+    expect(src).toMatch(/export async function reachable/);
+    expect(src).toMatch(/elite_push_subscriptions"\)\.select\("profile_id"\)\.in\(/);
+    expect(src).toMatch(/elite_native_push_tokens"\)\.select\("profile_id"\)\.in\(/);
+    expect(src).toMatch(/elite_profiles"\)\.select\("id, notify_off"\)\.in\(/);
+    expect(src).toContain("list = reach ? open.filter((id) => reach.has(id)) : []");
+    expect(src).toContain("chainPeople: chainPeopleOf(chainIds, me, known)");
+  });
+  it("a tap only picks a face; the big button passes", () => {
+    const b = read("mobile/src/Ball.tsx");
+    expect(b).toContain("onPress={() => pick(f.id)}");
+    expect(b).toContain("label={first ? passToLabel(first) : BALL_WORDS.pickFirst} disabled={!to}");
+    expect(b).toContain("<SoccerBall");
+    expect(b).not.toMatch(/lit=\{false\}/);
+    expect(read("mobile/app/ball.tsx")).toContain("preselect=");
+    expect(read("mobile/src/SoccerBall.tsx")).toContain("Polygon");
+  });
+  it("its words are plain: no em dash, no they, them or their", () => {
+    const words = [...Object.values(BALL_WORDS), passToLabel("Kai"), hasBallHead("Kai"), passedFromLine("Diego")].join(" ");
+    expect(words).not.toMatch(/\u2014|\u2013/);
+    expect(words).not.toMatch(/\b(they|them|their)\b/i);
+    expect(passToLabel("Kai")).toBe("Pass to Kai");
+    expect(hasBallHead("Kai")).toBe("Kai has the ball");
   });
 });

@@ -1,13 +1,12 @@
 // Pass the ball: the server half (rules and words in ball.ts). Who is
 // acting always comes from the session (ball-actions.ts); this file is
 // handed the service client and the ids.
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { notifyProfile, topicsOff } from "./notify";
+import { notifyProfile } from "./notify";
 import { ballPassNotice, topicIsOff } from "./notices";
 import { isPushConfigured } from "./push";
 import { isNativePushConfigured } from "./apns";
 import { claimOutcome } from "./announce";
-import { isQuietTime, noticeName, nyClock } from "./free-notices";
+import { noticeName } from "./free-notices";
 import { avatarsOf, blocksWith, friendIdsOf, namesOf, type Admin } from "./tracker-server";
 import {
   BALL_REF_PREFIX,
@@ -15,7 +14,10 @@ import {
   ballFullLine,
   ballOffLine,
   ballRef,
+  chainOrder,
+  chainPeopleOf,
   chainSize,
+  chainWindow,
   passRefusal,
   passable,
   passerOfRef,
@@ -61,14 +63,30 @@ async function passesToday(admin: Admin, today: string): Promise<Pass[]> {
   return out;
 }
 
-async function hasDevice(admin: Admin, profileId: string): Promise<boolean> {
-  if (!isPushConfigured() && !isNativePushConfigured()) return false;
-  const [{ count: web }, { count: phone }] = await Promise.all([
-    admin.from("elite_push_subscriptions").select("profile_id", { count: "exact", head: true }).eq("profile_id", profileId),
-    admin.from("elite_native_push_tokens").select("profile_id", { count: "exact", head: true }).eq("profile_id", profileId),
-  ]);
-  if ((web ?? 0) + (phone ?? 0) === 0) return false;
-  return !topicIsOff(await topicsOff(admin as unknown as SupabaseClient, profileId), "friends");
+// Of `ids`, the accounts a ball can reach: a browser or a phone on file and
+// the Friends switch on. Three reads for the whole list, never one per
+// friend. Null on a failed read (nobody is listed on a guess).
+export async function reachable(admin: Admin, ids: string[]): Promise<Set<string> | null> {
+  const out = new Set<string>();
+  if (!ids.length || (!isPushConfigured() && !isNativePushConfigured())) return out;
+  const withDevice = new Set<string>();
+  const off = new Map<string, unknown>();
+  for (let i = 0; i < ids.length; i += 200) {
+    const part = ids.slice(i, i + 200);
+    const [web, phone, prof] = await Promise.all([
+      admin.from("elite_push_subscriptions").select("profile_id").in("profile_id", part).limit(5000),
+      admin.from("elite_native_push_tokens").select("profile_id").in("profile_id", part).limit(5000),
+      admin.from("elite_profiles").select("id, notify_off").in("id", part),
+    ]);
+    if (web.error || phone.error || prof.error) return null;
+    for (const r of [...((web.data as { profile_id: string }[] | null) ?? []), ...((phone.data as { profile_id: string }[] | null) ?? [])]) withDevice.add(r.profile_id);
+    for (const r of (prof.data as { id: string; notify_off: unknown }[] | null) ?? []) off.set(r.id, r.notify_off);
+  }
+  for (const id of ids) {
+    const o = off.get(id);
+    if (withDevice.has(id) && !topicIsOff(Array.isArray(o) ? (o as string[]) : [], "friends")) out.add(id);
+  }
+  return out;
 }
 
 async function faces(admin: Admin, ids: string[]): Promise<Map<string, BallFriend>> {
@@ -98,9 +116,20 @@ export async function ballViewFor(admin: Admin, me: string, today: string): Prom
   if (canPass && trained && friends.length) {
     const blocks = await blocksWith(admin, me, friends);
     const blocked = new Set(blocks.flatMap((b) => [b.blocker, b.blocked]).filter((id) => id !== me));
-    list = passable({ friends, blocked, trainedToday: trained });
+    const open = passable({ friends, blocked, trainedToday: trained });
+    const reach = await reachable(admin, open);
+    list = reach ? open.filter((id) => reach.has(id)) : [];
   }
-  const known = await faces(admin, [...new Set([...list, ...(fromId ? [fromId] : []), ...(toId ? [toId] : [])])]);
+  // today's chain, first passer to holder; anyone blocked either way with
+  // me is left out of the faces (still counted)
+  let chainIds = chainWindow(chainOrder(me, back, forward), me);
+  if (chainIds.length > 1) {
+    const others = chainIds.filter((id) => id !== me);
+    const blocks = await blocksWith(admin, me, others);
+    const hidden = new Set(blocks.flatMap((b) => [b.blocker, b.blocked]).filter((id) => id !== me));
+    chainIds = chainIds.filter((id) => !hidden.has(id));
+  }
+  const known = await faces(admin, [...new Set([...list, ...chainIds, ...(fromId ? [fromId] : []), ...(toId ? [toId] : [])])]);
   return {
     from: fromId ? known.get(fromId) ?? null : null,
     canPass,
@@ -110,12 +139,13 @@ export async function ballViewFor(admin: Admin, me: string, today: string): Prom
       .filter((f): f is BallFriend => Boolean(f))
       .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)),
     chain: chainSize(me, back, forward),
+    chainPeople: chainPeopleOf(chainIds, me, known),
   };
 }
 
 export type PassResult = { ok: true } | { ok: false; error: string };
 
-export async function passBall(admin: Admin, me: string, to: string, today: string, now: Date = new Date()): Promise<PassResult> {
+export async function passBall(admin: Admin, me: string, to: string, today: string): Promise<PassResult> {
   const fail = (error: string): PassResult => ({ ok: false, error });
   try {
     const friends = await friendIdsOf(admin, me);
@@ -124,7 +154,7 @@ export async function passBall(admin: Admin, me: string, to: string, today: stri
       friend ? blocksWith(admin, me, [to]) : Promise.resolve([]),
       trainedToday(admin, friend ? [me, to] : [me], today),
       passesToday(admin, today),
-      friend ? hasDevice(admin, to) : Promise.resolve(false),
+      friend ? reachable(admin, [to]).then((r) => r?.has(to) ?? false) : Promise.resolve(false),
       namesOf(admin, [me, to]),
     ]);
     const first = names.get(to) ? noticeName(names.get(to)!) : "Your friend";
@@ -135,7 +165,6 @@ export async function passBall(admin: Admin, me: string, to: string, today: stri
       iTrained: trained?.has(me) ?? false,
       passedToday: passes.filter((p) => p.passer === me).length,
       theyTrained: trained === null || trained.has(to),
-      night: isQuietTime(nyClock(now)),
       receivedToday: passes.filter((p) => p.receiver === to).length,
       hasDevice: device,
     });

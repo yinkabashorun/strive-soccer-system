@@ -121,7 +121,7 @@ import { nyDayOf, shiftDay } from "@shared/time";
 // email yet (093): it opens on the confirm-email screen, where 123456 is
 // the right code and anything else is wrong, then goes on to the @username
 // and photo like any new free account.
-export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour", "official", "officialcoach", "invited", "livenow", "liveapp", "livereplay", "freelive", "zipask", "clubrace", "kid", "crewinvite"] as const;
+export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour", "official", "officialcoach", "invited", "livenow", "liveapp", "livereplay", "freelive", "zipask", "clubrace", "kid", "crewinvite", "ballfrom", "ballpassed"] as const;
 export const FIXTURE_EMAIL_CODE = "123456";
 
 function chosenState(): string {
@@ -197,7 +197,7 @@ const watchers = new Set<() => void>();
 function now(): Live {
   if (!live) {
     const s = chosenState();
-    const free = s === "crewinvite" || s === "kid" || s === "zipask" || s === "clubrace" || s === "alone" || s === "tour" || s === "invited" || s === "clubstour" || s === "official" || s === "officialcoach" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm" || s === "freelive";
+    const free = s === "ballfrom" || s === "ballpassed" || s === "crewinvite" || s === "kid" || s === "zipask" || s === "clubrace" || s === "alone" || s === "tour" || s === "invited" || s === "clubstour" || s === "official" || s === "officialcoach" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm" || s === "freelive";
     live = {
       signedIn: s !== "signedout",
       free,
@@ -783,6 +783,34 @@ const FRIENDS = [
 // 2026): Kai trains with Marcus at Renegados FC, so his posts are in the
 // Clubs feed, and he is never found by the search for friends.
 const KAI = { id: "f-kai", name: "Kai M.", first: "Kai", initials: "KM", photo: m("/drills/posters/plyo-broad-jumps.jpg") } as const;
+// PASS THE BALL (src/Ball.tsx): "ballfrom" Diego passed Marcus the ball
+// and Marcus has not trained; every other free state has trained and can
+// pass (Diego passed it first); "ballpassed" passed it to Jalen, who passed
+// it on to Kai. Andre and Luca are made up like the rest.
+const BALL_FACES = {
+  me: { id: "me", name: "Marcus B.", photo: ME_PHOTO },
+  diego: { id: "f-diego", name: "Diego R.", photo: m("/drills/posters/weak-foot-pop-and-juggle.jpg") },
+  nico: { id: "f-nico", name: "Nico A.", photo: m("/drills/posters/two-touch-ball-mastery-v1.jpg") },
+  jalen: { id: "f-jalen", name: "Jalen T.", photo: m("/drills/posters/speed-kneel-and-drive.jpg") },
+  kai: { id: "f-kai", name: "Kai M.", photo: m("/drills/posters/plyo-broad-jumps.jpg") },
+  andre: { id: "f-andre", name: "Andre S.", photo: m("/drills/posters/maradona.jpg") },
+  luca: { id: "f-luca", name: "Luca M.", photo: m("/drills/posters/elastico.jpg") },
+} as const;
+let ballPassedTo: string | null = null;
+function fixtureBall() {
+  const s = chosenState();
+  const F = BALL_FACES;
+  const chainOf = (ids: (keyof typeof F)[]) =>
+    ids.map((k, i) => ({ ...F[k], you: k === "me", holder: i === ids.length - 1 }));
+  if (s === "ballfrom") return { ok: true, from: F.diego, canPass: false, passedTo: null, friends: [], chain: 3, chainPeople: chainOf(["nico", "diego", "me"]) };
+  if (s === "ballpassed")
+    return { ok: true, from: F.diego, canPass: false, passedTo: F.jalen, friends: [], chain: 5, chainPeople: chainOf(["nico", "diego", "me", "jalen", "kai"]) };
+  const friends = [F.andre, F.jalen, F.kai, F.luca];
+  const to = friends.find((f) => f.id === ballPassedTo);
+  if (to) return { ok: true, from: F.diego, canPass: false, passedTo: to, friends: [], chain: 4, chainPeople: [...chainOf(["nico", "diego", "me"]).map((p) => ({ ...p, holder: false })), { ...to, you: false, holder: true }] };
+  return { ok: true, from: F.diego, canPass: true, passedTo: null, friends, chain: 3, chainPeople: chainOf(["nico", "diego", "me"]) };
+}
+
 // COMMENTS (105): two on Diego's post, one on Marcus's own once it is up,
 // none on Nico's ("No comments yet. Be the first."). Written, deleted and
 // reported comments last for the run.
@@ -1425,18 +1453,11 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
   // FIND ANYONE (Dec 7 2026): the search, the public board, the switch, and
   // Add from search or a profile
   if (at.startsWith("ball")) {
-    if (method === "POST") return { ok: true };
-    return {
-      ok: true,
-      from: { id: "f-diego", name: "Diego R.", photo: null },
-      canPass: true,
-      passedTo: null,
-      chain: 3,
-      friends: [
-        { id: "f-jalen", name: "Jalen T.", photo: null },
-        { id: "f-kai", name: "Kai M.", photo: null },
-      ],
-    };
+    if (method === "POST") {
+      ballPassedTo = (body as { to?: string } | undefined)?.to ?? null;
+      return { ok: true };
+    }
+    return fixtureBall();
   }
   if (at.startsWith("search?")) return fixtureSearch(new URLSearchParams(at.slice("search?".length)).get("q") ?? "");
   if (at === "board") return fixturePublicBoard();

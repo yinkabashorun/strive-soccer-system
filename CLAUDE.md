@@ -16,6 +16,32 @@ record with today's date, never mid-list. The git history of this file is
 the audit trail: nothing here can disappear or be reordered without a
 commit.
 
+### PROMISES (things I said I would do; read first, every session)
+
+Coach Yinka, Dec 28 2026: "make sure that your word is your bond and you
+never tell me you'll do something that doesn't end up done ... I am
+forgetful so ... I may need reminders." RULE: anything I say I will do
+goes on this list the same turn. It comes off only when it is done and
+checked, with the date. At the end of any reply where one of these is
+due or close, remind him in one line. Never promise something without
+putting it here.
+
+- [ ] CREW INVITES (his calls Dec 28 2026: any member's accepted friend
+      joins with one tap, no captain approval; one push "<First> added you
+      to <Crew>", any time of day). Being built on branch
+      claude/crew-invite. Mine: check every screen myself, send him the
+      screenshots, merge only on his word, apply migration 120 only on his
+      word.
+- [ ] FORCED UPDATE, ONCE (agreed Dec 28 2026): app_min_build stays 0
+      until the build with the crew invites is LIVE on the App Store; then
+      I set app_min_build to that build's number so everyone updates once.
+      Not before it is live. Remind him when that build is submitted and
+      again when it is approved.
+- [ ] Next build (after 30) carries: Suggested for you at the top, the
+      "Request not sent" reason box, friends' faces never dimmed, Team ·
+      Crews and the rest of PR #105, and the crew invites. Remind him to
+      run it once the crew invites are merged.
+
 ### OPEN
 
 - [ ] Waiver form in GHL - real liability gap, top priority

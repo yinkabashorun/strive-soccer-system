@@ -201,7 +201,7 @@ export default function Search() {
           ))}
         </View>
       )}
-      {!typed ? <Suggested exclude={new Set(all.map((f) => f.id))} onOpen={open} onNote={setNote} /> : null}
+      {!typed ? <Suggested exclude={new Set(all.map((f) => f.id))} onOpen={open} /> : null}
     </FormScreen>
   );
 }
@@ -210,7 +210,7 @@ export default function Search() {
 // feel more like Instagram and open"): before anything is typed, the players
 // at the top of this week's public board who are not you or your friends
 // yet, each one tap from their profile or a friend request.
-function Suggested({ exclude, onOpen, onNote }: { exclude: ReadonlySet<string>; onOpen: (id: string) => void; onNote: (line: string) => void }) {
+function Suggested({ exclude, onOpen }: { exclude: ReadonlySet<string>; onOpen: (id: string) => void }) {
   const board = usePublicBoard();
   const rows = (board.data?.board ?? []).filter((r) => !r.me && !exclude.has(r.id)).slice(0, SUGGESTED_MAX);
   if (rows.length === 0) return null;
@@ -237,7 +237,7 @@ function Suggested({ exclude, onOpen, onNote }: { exclude: ReadonlySet<string>; 
                 </Body>
               </View>
             </Press>
-            <AddFriendPill id={p.id} first={p.name.split(" ")[0] ?? p.name} relation="add" onNote={onNote} />
+            <AddFriendPill id={p.id} first={p.name.split(" ")[0] ?? p.name} relation="add" />
           </View>
         </View>
       ))}

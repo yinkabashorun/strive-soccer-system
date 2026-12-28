@@ -254,11 +254,14 @@ export default function Friends() {
 
       {f.faces.length > 1 && !clubsFeed ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.faces} accessibilityLabel="Who trained today">
+          {/* every face at full brightness (Dec 28 2026, Coach Yinka: "why are
+              the friends pfps dark? They shouldn't be"); a friend who trained
+              today gets a light ring, nobody is dimmed */}
           {f.faces.map((x) => (
             <PlayerLink key={x.id} id={x.id} you={x.you} first={x.first} said={`${x.first}${x.active ? ", trained today" : ""}`} style={styles.face}>
-              {x.you ? <MyAvatar uri={x.photo} initials={x.initials} size={56} /> : <Avatar uri={x.photo} initials={x.initials} size={56} lit={x.active} />}
+              {x.you ? <MyAvatar uri={x.photo} initials={x.initials} size={56} /> : <Avatar uri={x.photo} initials={x.initials} size={56} ring={x.active} />}
               <View style={{ flexDirection: "row", alignItems: "center", gap: 3, marginTop: 6 }}>
-                <Label size={12} dim={!x.active} numberOfLines={1}>
+                <Label size={12} numberOfLines={1}>
                   {x.first}
                 </Label>
                 {x.starred ? <Star size={10} /> : null}

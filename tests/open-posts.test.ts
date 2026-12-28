@@ -130,7 +130,7 @@ describe("the post screen and Settings", () => {
   });
   it("search suggests the top players this week before anything is typed", () => {
     const search = code("mobile/app/search.tsx");
-    expect(search).toContain("{!typed ? <Suggested exclude={new Set(all.map((f) => f.id))} onOpen={open} onNote={setNote} /> : null}");
+    expect(search).toContain("{!typed ? <Suggested exclude={new Set(all.map((f) => f.id))} onOpen={open} /> : null}");
     expect(search).toContain("filter((r) => !r.me && !exclude.has(r.id))");
   });
 });

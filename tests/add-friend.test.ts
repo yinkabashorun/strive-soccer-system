@@ -476,3 +476,20 @@ describe("in the app", () => {
     }
   });
 });
+
+describe("a refused Add says why, on screen (Dec 28 2026)", () => {
+  it("the Add button shows the reason in a box, wherever it sits", () => {
+    const pill = readFileSync("mobile/src/AddFriendPill.tsx", "utf8");
+    expect(pill).toContain('ADD_FAILED_TITLE = "Request not sent"');
+    expect((pill.match(/Alert\.alert\(ADD_FAILED_TITLE/g) ?? []).length).toBe(2);
+    expect(pill).not.toMatch(/onNote/);
+  });
+});
+
+describe("friends' faces are never dimmed (Dec 28 2026)", () => {
+  it("the row of faces on Friends uses no lit={...} and a ring for trained today", () => {
+    const friends = readFileSync("mobile/app/(free)/friends.tsx", "utf8");
+    expect(friends).not.toMatch(/lit=\{/);
+    expect(friends).toContain("ring={x.active}");
+  });
+});

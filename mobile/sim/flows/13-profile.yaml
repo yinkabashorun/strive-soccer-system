@@ -21,10 +21,9 @@ appId: com.strivesoccer.elite
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: t80-player
-# Since the film pass (Nov 29) a friend's newest photo leads the profile,
-# big, and the grid under it is "More training"; the lead photo is the check.
+# Since Dec 28 every post is the same square in one grid; a tile is the check.
 - scrollUntilVisible:
-    element: "Latest. Diego's training photo.*"
+    element: "Diego's training photo.*"
     direction: DOWN
     timeout: 15000
 - scrollUntilVisible:

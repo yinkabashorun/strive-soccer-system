@@ -1069,7 +1069,6 @@ describe("the social half is built like the training loop", () => {
     const parts = code(path.join(root, "src/ProfileParts.tsx"));
     expect(parts).toContain("const when = postWhen(p.day, today, p.at);");
     expect(parts).toContain("when: postFullWhen(p.day, p.at)");
-    expect(parts).toContain("postStamp(post.kind, post.day, nyToday(), post.at)");
     const viewer = code(path.join(root, "src/PhotoViewer.tsx"));
     expect(viewer).toContain("{photo.when ? (");
     // the server sends the time it was posted

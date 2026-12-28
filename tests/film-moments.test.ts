@@ -43,13 +43,11 @@ describe("a friend's profile, as the film draws it", () => {
     expect(code("mobile/app/(free)/me.tsx")).not.toMatch(/<TwoNumbers[^>]*\bcount\b/);
   });
 
-  it("the latest photo leads, big, with its real kind and day in gold over its time", () => {
+  it("every post is the same square in one grid, like Instagram (Dec 28 2026)", () => {
     expect(page).toContain("<PostGrid posts={p.posts} first={p.first} mine={p.you} lead pinned={p.pinned} tagged={p.tagged} />");
-    expect(parts).toContain("const stamp = postStamp(post.kind, post.day, nyToday(), post.at);");
-    expect(parts).toMatch(/latest: \{[^}]*height: 330/);
-    expect(parts).toContain("<Head size={40}>{fmtDuration(post.minutes)}</Head>");
-    // the photo shown big is not shown again in the grid
-    expect(parts).toContain("const rest = big ? unpinned.slice(1) : unpinned;");
+    expect(parts).not.toContain("LatestPost");
+    expect(parts).toContain("{pins.map((p) => tile(p, side, side, { pinned: true }))}");
+    expect(parts).toContain("tile(post, side, side, { withLine: tag.withLine, tag })");
   });
 
   it("club crests are the film's 64", () => {

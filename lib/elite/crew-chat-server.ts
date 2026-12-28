@@ -24,6 +24,7 @@ import { claimOutcome, maySend } from "./announce";
 import { teamInfoOf } from "./official-teams-db";
 import { matchupMonday } from "./club-matchups";
 import { clubCompetitionFor } from "./club-race-server";
+import { crewSharedPostsFor } from "./social-batch-server";
 import {
   avatarsOf,
   blocksWith,
@@ -83,6 +84,7 @@ import {
   rollCallLine,
   rollCallTitle,
   trainingTitle,
+  sharedTitle,
 } from "./crew-chat-words";
 
 type Fail = { ok: false; error: string };
@@ -297,12 +299,54 @@ export async function crewHomeFor(viewer: Viewer, clubId: string, today: string 
   }
 
   items.push(...(await trainingAndBall(admin, viewer, club, logs, reportedPosts, today, days)));
+  items.push(...(await sharedPosts(admin, viewer, club.id)));
   return {
     ...base,
     available: true,
     items: mergeCrewChat(items, CREW_CHAT_SHOWN),
     canRollCall: !club.ended && !rolledToday,
   };
+}
+
+// The posts members shared into the crew from a post's menu (122), as
+// training cards with who shared them. The reader (social-batch-server.ts)
+// already leaves out removed, reported and blocked posts. Until 122 is
+// applied it reads nothing.
+async function sharedPosts(admin: Admin, viewer: Viewer, clubId: string): Promise<CrewChatItem[]> {
+  try {
+    const me = viewer.profile.id;
+    const shared = (await crewSharedPostsFor(me, clubId, { limit: 30 })) ?? [];
+    if (shared.length === 0) return [];
+    const ids = [...new Set(shared.map((x) => x.post.id))];
+    const [comments, propRows] = await Promise.all([
+      commentCountsFor(admin, me, ids).catch(() => new Map<string, number>()),
+      admin.from("elite_log_props").select("log_id, profile_id").in("log_id", ids),
+    ]);
+    const props = new Map<string, { count: number; mine: boolean }>();
+    for (const p of (propRows.data as { log_id: string; profile_id: string }[] | null) ?? []) {
+      const cur = props.get(p.log_id) ?? { count: 0, mine: false };
+      props.set(p.log_id, { count: cur.count + 1, mine: cur.mine || p.profile_id === me });
+    }
+    return shared.map((x) => ({
+      type: "training" as const,
+      id: `s-${x.id}`,
+      postId: x.post.id,
+      at: x.sharedAt,
+      authorId: x.sharedBy.id,
+      name: x.sharedBy.id === me ? "You" : x.sharedBy.name,
+      initials: initialsOf(x.sharedBy.name),
+      photo: x.sharedBy.photo,
+      photoUrl: x.post.photoUrl,
+      title: sharedTitle(x.sharedBy.first, x.post.ownerFirst, x.post.minutes, x.sharedBy.id === me, x.post.ownerId === me),
+      line: x.post.caption,
+      mine: x.sharedBy.id === me,
+      props: props.get(x.post.id)?.count ?? 0,
+      propped: props.get(x.post.id)?.mine ?? false,
+      comments: comments.get(x.post.id) ?? 0,
+    }));
+  } catch {
+    return [];
+  }
 }
 
 // The home shows the newest of the chat; the chat screen shows it all.

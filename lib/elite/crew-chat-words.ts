@@ -83,6 +83,14 @@ export function trainingTitle(name: string, minutes: number, mine: boolean): str
   return `${mine ? "You" : name} trained ${time(minutes)}`;
 }
 
+// A post a member shared into the crew from its menu (122).
+export function sharedTitle(sharer: string, owner: string, minutes: number, sharerIsMe: boolean, ownerIsMe: boolean): string {
+  const who = sharerIsMe ? "You" : sharer;
+  if (sharerIsMe && ownerIsMe) return `You shared your ${time(minutes)}`;
+  if (sharer === owner && !sharerIsMe) return `${who} shared ${time(minutes)} of training`;
+  return `${who} shared ${ownerIsMe ? "your" : `${owner}'s`} ${time(minutes)}`;
+}
+
 export function rollCallTitle(name: string, mine: boolean): string {
   return mine ? "You asked: who's training today?" : `${name} asked: who's training today?`;
 }

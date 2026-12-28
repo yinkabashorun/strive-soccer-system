@@ -321,3 +321,19 @@ describe("the migration", () => {
     expect(server).toContain('available: false, canSend: false');
   });
 });
+
+describe("posts shared into the crew (122) show in the chat", () => {
+  it("names who shared it and whose training it is", async () => {
+    const { sharedTitle } = await import("@/lib/elite/crew-chat-words");
+    expect(sharedTitle("Diego", "Kai", 45, false, false)).toBe("Diego shared Kai's 45m");
+    expect(sharedTitle("Diego", "Marcus", 45, false, true)).toBe("Diego shared your 45m");
+    expect(sharedTitle("Marcus", "Marcus", 45, true, true)).toBe("You shared your 45m");
+    expect(sharedTitle("Kai", "Kai", 60, false, false)).toBe("Kai shared 1h of training");
+  });
+  it("the crew chat reads the shares through the one reader", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("lib/elite/crew-chat-server.ts", "utf8");
+    expect(src).toMatch(/crewSharedPostsFor\(me, clubId/);
+    expect(src).toMatch(/items\.push\(\.\.\.\(await sharedPosts\(/);
+  });
+});

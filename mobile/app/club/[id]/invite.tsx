@@ -73,10 +73,6 @@ export default function CrewInvite() {
     setBusy(null);
   }
 
-  const faces = (c?.members ?? [])
-    .slice()
-    .sort((a, b) => Number(Boolean(b.photo)) - Number(Boolean(a.photo)))
-    .map((m) => ({ id: m.id, initials: m.initials, photo: m.photo ?? null }));
   const stat = c ? crewStatLine(c.membersCount, c.week.minutes) : "";
   const cardH = Math.min(520, Math.round(height * 0.56));
 
@@ -163,7 +159,6 @@ export default function CrewInvite() {
               height={cardH}
               maxWidth={width - 80}
               crew={{ id: c.id, name: c.name, photo: clubCrestPhoto(c.clubPhoto) ?? null }}
-              faces={faces}
               stat={stat}
               code={c.share?.code ?? ""}
               cardRef={cardRef}

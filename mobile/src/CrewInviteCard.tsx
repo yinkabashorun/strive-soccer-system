@@ -1,9 +1,8 @@
 import { useId, type RefObject } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Image } from "expo-image";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import { CARD_POINT, CARD_POINTS } from "@shared/session-card";
-import { INVITE_FACES_MAX, storyHeadline } from "@shared/crew-invite";
+import { storyHeadline } from "@shared/crew-invite";
 import { Crest } from "@/Crest";
 import { Wordmark, type CardView } from "@/SessionCard";
 import { color, font } from "@/theme";
@@ -15,7 +14,7 @@ import { color, font } from "@/theme";
 //
 // Black and the app's gold. Top to bottom: STRIVE SOCCER; the crew's logo
 // big in a gold ring over a soft gold light; "YOU'RE INVITED"; the crew's name
-// big; up to six faces; "12 players · 14h 20m this week"; the CREW CODE big
+// big; no faces (a story is public); "12 players · 14h 20m this week"; the CREW CODE big
 // in a gold outline (his word, Dec 28 2026: "nobody will use a qr code, but a
 // simple club code could be fireeee"); "Get Strive Soccer and type it in Crews".
 export const CREW_CODE_EYEBROW = "Crew code";
@@ -25,23 +24,20 @@ export const CREW_CODE_HOW = "Get Strive Soccer and type it in Crews";
 // CARD_POINT, so the card on screen and the picture are the same card.
 const px = (n: number) => n / CARD_POINT;
 
-export type CrewCardFace = { id: string; initials: string; photo: string | null };
-
 export function CrewInviteCard({
   crew,
-  faces,
   stat,
   code,
   cardRef,
 }: {
   crew: { id: string; name: string; photo: string | null };
-  faces: readonly CrewCardFace[];
   stat: string;
   code: string;
   cardRef?: RefObject<CardView | null>;
 }) {
   const glow = `glow${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const shown = faces.slice(0, INVITE_FACES_MAX);
+  // NO FACES on the story card: a story is public and most players are
+  // minors (his yes, Dec 28 2026). The faces stay inside the app.
   const long = crew.name.length > 16;
   return (
     <View ref={cardRef} collapsable={false} style={styles.card} accessible accessibilityRole="image" accessibilityLabel={`${storyHeadline(crew.name)}. ${stat}.`}>
@@ -68,21 +64,6 @@ export function CrewInviteCard({
         <Text allowFontScaling={false} numberOfLines={2} adjustsFontSizeToFit style={[styles.name, long ? styles.nameLong : null]}>
           {crew.name}
         </Text>
-        {shown.length ? (
-          <View style={styles.faces}>
-            {shown.map((f, i) => (
-              <View key={f.id} style={[styles.face, i > 0 ? { marginLeft: -px(30) } : null, { zIndex: shown.length - i }]}>
-                {f.photo ? (
-                  <Image source={{ uri: f.photo }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="disk" />
-                ) : (
-                  <Text allowFontScaling={false} style={styles.initials}>
-                    {f.initials}
-                  </Text>
-                )}
-              </View>
-            ))}
-          </View>
-        ) : null}
         <Text allowFontScaling={false} style={styles.stat}>
           {stat}
         </Text>
@@ -135,19 +116,6 @@ const styles = StyleSheet.create({
   eyebrow: { marginTop: px(64), fontFamily: font.label, fontSize: px(30), letterSpacing: px(9), textTransform: "uppercase", color: color.gold },
   name: { marginTop: px(16), fontFamily: font.head, fontSize: px(124), lineHeight: px(146), textTransform: "uppercase", textAlign: "center", color: color.bone, letterSpacing: px(1) },
   nameLong: { fontSize: px(100), lineHeight: px(118) },
-  faces: { flexDirection: "row", marginTop: px(46) },
-  face: {
-    width: px(132),
-    height: px(132),
-    borderRadius: px(66),
-    borderWidth: px(7),
-    borderColor: color.black,
-    backgroundColor: color.fill2,
-    overflow: "hidden",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  initials: { fontFamily: font.label, fontSize: px(34), color: color.bone },
   stat: { marginTop: px(28), fontFamily: font.label, fontSize: px(38), color: "rgba(242,239,232,0.82)" },
   bottom: { position: "absolute", left: px(80), right: px(80), bottom: px(130), alignItems: "center" },
   codeEyebrow: { fontFamily: font.label, fontSize: px(30), letterSpacing: px(9), textTransform: "uppercase", color: color.gold },

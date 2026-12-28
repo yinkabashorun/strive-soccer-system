@@ -12,8 +12,12 @@
 //   - Only to an accepted friend, never across a block, never to a friend
 //     who already trained today.
 //   - A player gets the ball at most BALLS_RECEIVED_PER_DAY times a day.
-//   - Push only, under the Friends switch, never 9:30 PM to 7 AM New York
-//     (a pass then is refused and the player is told).
+//   - Push only, under the Friends switch. Any hour: Coach Yinka, Dec 28
+//     2026, on the same kind of night limit for crew invites, "why tf would
+//     u say never at night, who gaf", so the 9:30 PM to 7 AM refusal is
+//     gone (a push sent at night still arrives quietly, notify.ts).
+//   - Only friends who can get the push are listed (a phone or browser on
+//     file and the Friends switch on), so a tap never dead-ends.
 //   - The push never says what the friend did not do.
 
 export const PASSES_PER_DAY = 1;
@@ -41,15 +45,38 @@ export const BALL_WORDS = {
   trained: "Already trained today. Pick a friend who hasn't.",
   postFirst: "Post your training first, then pass the ball.",
   already: "You already passed the ball today. It goes to one friend a day.",
-  night: "The ball can be passed from 7 AM to 9:30 PM.",
   failed: "That pass didn't go through. Try again.",
   // the screen after every finished session and every post (Dec 27 2026,
   // Coach Yinka: "after every session completed you should be prompted to
   // pass the ball to a teammate")
   promptHead: "Who's next?",
-  promptLine: "You trained today. Pass the ball to one friend who hasn't trained yet. Your friend gets a notification to train next.",
+  promptLine: "Pick one friend who hasn't trained yet. Your friend gets the ball and goes next.",
   notNow: "Not now",
+  pickFirst: "Pick a friend",
+  keepGoing: "Keep going",
+  you: "You",
+  // the card on Friends
+  cardTurn: "Your turn",
+  cardTurnLine: "Post a session, then pass it on.",
+  startTraining: "Start training",
+  cardPassTitle: "Your turn to pass",
+  cardPassLine: "You trained today. Pick a friend who hasn't.",
+  passButton: "Pass the ball",
+  ballPassed: "Ball passed",
 } as const;
+
+// The big button once a face is picked.
+export function passToLabel(first: string): string {
+  return `Pass to ${first}`;
+}
+// The headline once the pass went through.
+export function hasBallHead(first: string): string {
+  return `${first} has the ball`;
+}
+// On the card when a friend passed you the ball and you already trained.
+export function passedFromLine(first: string): string {
+  return `${first} passed it to you. Keep it moving.`;
+}
 
 // Shown under the head once the pass went through, then the screen moves on.
 export function hasItNowLine(first: string): string {
@@ -81,6 +108,11 @@ export function ballBodies(): string[] {
 }
 
 export type BallFriend = { id: string; name: string; photo: string | null };
+// A player in today's chain, in order from the first passer to whoever has
+// the ball now. `you` marks the signed-in player, `holder` the last one.
+export type BallChainPerson = BallFriend & { you: boolean; holder: boolean };
+// The most faces drawn in the chain strip (the count still covers them all).
+export const CHAIN_SHOWN = 12;
 export type BallView = {
   // who passed you the ball today (the first one), when you have it
   from: BallFriend | null;
@@ -92,6 +124,9 @@ export type BallView = {
   friends: BallFriend[];
   // players in today's chain you are part of (1 when you are in none)
   chain: number;
+  // the chain itself, first passer to holder (optional: older servers
+  // never sent it, builds 28 to 31 never read it)
+  chainPeople?: BallChainPerson[];
 };
 
 // Who can get the ball: friends, not blocked either way, no training today.
@@ -99,7 +134,7 @@ export function passable(input: { friends: readonly string[]; blocked: ReadonlyS
   return input.friends.filter((id) => !input.blocked.has(id) && !input.trainedToday.has(id));
 }
 
-export type BallRefusal = "notFriend" | "postFirst" | "already" | "trained" | "night" | "full" | "off";
+export type BallRefusal = "notFriend" | "postFirst" | "already" | "trained" | "full" | "off";
 
 // What a pass needs, in order. Returns the reason to refuse, or null.
 export function passRefusal(f: {
@@ -109,7 +144,6 @@ export function passRefusal(f: {
   iTrained: boolean;
   passedToday: number;
   theyTrained: boolean;
-  night: boolean;
   receivedToday: number;
   hasDevice: boolean;
 }): BallRefusal | null {
@@ -117,7 +151,6 @@ export function passRefusal(f: {
   if (!f.iTrained) return "postFirst";
   if (f.passedToday >= PASSES_PER_DAY) return "already";
   if (f.theyTrained) return "trained";
-  if (f.night) return "night";
   if (f.receivedToday >= BALLS_RECEIVED_PER_DAY) return "full";
   if (!f.hasDevice) return "off";
   return null;
@@ -138,4 +171,56 @@ export function chainSize(me: string, back: ReadonlyMap<string, string>, forward
     }
   }
   return seen.size;
+}
+
+// The chain as an ordered list of ids: walk back from `me` to the first
+// passer, then forward to whoever has the ball now. Each player once, at
+// most CHAIN_MAX steps each way.
+export function chainOrder(me: string, back: ReadonlyMap<string, string>, forward: ReadonlyMap<string, string>): string[] {
+  const seen = new Set([me]);
+  const before: string[] = [];
+  let at = me;
+  for (let i = 0; i < CHAIN_MAX; i++) {
+    const next = back.get(at);
+    if (!next || seen.has(next)) break;
+    seen.add(next);
+    before.unshift(next);
+    at = next;
+  }
+  const after: string[] = [];
+  at = me;
+  for (let i = 0; i < CHAIN_MAX; i++) {
+    const next = forward.get(at);
+    if (!next || seen.has(next)) break;
+    seen.add(next);
+    after.push(next);
+    at = next;
+  }
+  return [...before, me, ...after];
+}
+
+// The faces drawn: at most `max`, always ending on the holder, and keeping
+// `me` in view when the chain is longer than that.
+export function chainWindow(ids: readonly string[], me: string, max = CHAIN_SHOWN): string[] {
+  if (ids.length <= max) return [...ids];
+  const i = ids.indexOf(me);
+  if (i < 0 || ids.length - i <= max) return ids.slice(ids.length - max);
+  return ids.slice(i, i + max);
+}
+
+// Marks who is who once the faces are known. A chain of one is no chain.
+export function chainPeopleOf(ids: readonly string[], me: string, faces: ReadonlyMap<string, BallFriend>): BallChainPerson[] {
+  if (ids.length < 2) return [];
+  const holder = ids[ids.length - 1];
+  return ids.flatMap((id) => {
+    const f = faces.get(id);
+    return f ? [{ ...f, you: id === me, holder: id === holder }] : [];
+  });
+}
+
+// After a pass on the phone, before the server is read again: the new
+// holder joins the end of the chain.
+export function chainAfterPass(people: readonly BallChainPerson[], me: BallFriend, to: BallFriend): BallChainPerson[] {
+  const base = people.length ? people.map((p) => ({ ...p, holder: false })) : [{ ...me, you: true, holder: false }];
+  return [...base.filter((p) => p.id !== to.id), { ...to, you: false, holder: true }];
 }

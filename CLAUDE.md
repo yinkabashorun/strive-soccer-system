@@ -26,21 +26,20 @@ checked, with the date. At the end of any reply where one of these is
 due or close, remind him in one line. Never promise something without
 putting it here.
 
-- [ ] CREW INVITES (his calls Dec 28 2026: any member's accepted friend
-      joins with one tap, no captain approval; one push "<First> added you
-      to <Crew>", any time of day). Being built on branch
-      claude/crew-invite. Mine: check every screen myself, send him the
-      screenshots, merge only on his word, apply migration 120 only on his
-      word.
+- [x] CREW INVITES: DONE Dec 28 2026. Screens checked and sent, the story
+      card carries the crew code (no QR, no faces), migration 120 applied,
+      merged as PR #111 on his "yessss".
 - [ ] FORCED UPDATE, ONCE (agreed Dec 28 2026): app_min_build stays 0
       until the build with the crew invites is LIVE on the App Store; then
       I set app_min_build to that build's number so everyone updates once.
       Not before it is live. Remind him when that build is submitted and
       again when it is approved.
-- [ ] Next build (after 30) carries: Suggested for you at the top, the
+- [ ] BUILD 31 IS DUE (reminded Dec 28 2026 when the crew invites merged):
+      it carries the crew invites, Suggested for you at the top, the
       "Request not sent" reason box, friends' faces never dimmed, Team ·
-      Crews and the rest of PR #105, and the crew invites. Remind him to
-      run it once the crew invites are merged.
+      Crews and the rest of PR #105. Version 1.0.5 is live, so build 31
+      goes up as version 1.0.6 (bumped Dec 28 2026). Then remind him
+      to submit it, then set the forced update once it is live.
 
 ### OPEN
 

@@ -175,6 +175,12 @@ SHOTS='
 46u-crew-invite|locked|club/c-pickup/invite|12
 46v-crew-invited|crewinvite|club/invited/n-catharpin|11
 46w-clubs-crew-invite|crewinvite|clubs|12
+46x-crew-home|locked|clubs|12
+46y-crew-chat|locked|club/c-renegados/chat|12
+46z-crew-home-captain|locked|club/c-pickup/chat|12
+46za-crew-empty|crewempty|clubs|12
+46zb-crew-off|crewoff|clubs|12
+46zc-no-crew|nocrew|clubs|12
 47-train|social|-|13|film
 48-train-friends|social|friends|12
 49-train-week|social|my-week|12
@@ -193,6 +199,10 @@ SHOTS='
 61b-invite-contacts|locked|friend/contacts|11
 61c-suggested-all|locked|friend/suggested|11
 61d-zip-popup|zipask|-|13
+65a-training-now|socialbatch|friends|12
+65b-comment-mention|socialbatch|comments/p-diego|11
+65c-pinned-recap|socialbatch|me|12
+65d-tagged-friend|socialbatch|player/f-diego|12
 61e-zip-settings|locked|friend/zip?mode=edit|10
 62-invite-link|locked|friend/link?code=EXAMPLE2|11
 62b-public-profile|locked|player/s-luca|11

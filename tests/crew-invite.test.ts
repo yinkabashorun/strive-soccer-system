@@ -109,8 +109,10 @@ describe("the push", () => {
     expect(n.push).toBe(true);
     expect(noticeProblems(n)).toEqual([]);
   });
-  it("is NOT held back or made quiet at night: the one kind, by his word", () => {
-    expect([...NEVER_QUIET]).toEqual(["crew_invite"]);
+  it("is NOT held back or made quiet at night: the crew kinds only, by his word", () => {
+    // crew_invite (Dec 28 2026: "who gaf"), and the crew chat's push that
+    // follows it ("No quiet hours for crew pushes", the crew home)
+    expect([...NEVER_QUIET]).toEqual(["crew_invite", "crew_chat"]);
     expect(interruptionFor("crew_invite", { hour: 23, minute: 30 })).toBe("active");
     expect(interruptionFor("crew_invite", { hour: 3, minute: 0 })).toBe("active");
     expect(pushOf(n, new Date("2026-12-28T08:00:00Z")).quiet).toBe(false); // 3 AM New York

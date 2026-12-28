@@ -19,7 +19,9 @@ const code = (f: string) =>
     .filter((l) => !l.trim().startsWith("//"))
     .join("\n");
 
-const tab = code("mobile/app/(free)/clubs.tsx");
+// THE CREW HOME (121, Dec 28 2026): the tab opens into your crew; what
+// the tab draws is clubs.tsx and the crew home it holds
+const tab = code("mobile/app/(free)/clubs.tsx") + "\n" + code("mobile/src/CrewHome.tsx") + "\n" + code("mobile/src/CrewChat.tsx");
 const page = code("mobile/app/club/[id]/index.tsx");
 const motion = code("mobile/src/ClubMotion.tsx");
 const parts = code("mobile/src/ClubParts.tsx");
@@ -38,7 +40,7 @@ describe("the motion", () => {
     expect(motion).toMatch(/reduce \? \{ opacity: p\.value \} : \{ opacity: p\.value, transform: \[\{ translateY:/);
     // a number is simply its number
     expect(motion).toContain("const [shown, setShown] = useState(still ? value : 0);");
-    for (const src of [parts, matchup, tab]) expect(src).toMatch(/still: reduce/);
+    for (const src of [parts, matchup]) expect(src).toMatch(/still: reduce/);
     // the picture neither settles nor follows the page
     expect(page).toContain("if (!heroPhoto || reduce) return;");
     expect(page).toContain("if (reduce) return {};");
@@ -78,11 +80,11 @@ describe("the numbers", () => {
     expect(parts).toContain("says={`${stats.players} ");
     expect(parts).toContain("says={`${fmtDuration(stats.weekMinutes)} trained this week`}");
     expect(matchup).toContain("accessibilityLabel={`${side.name}: ${side.time} ${MATCHUP_PER_PLAYER}`}");
-    expect(tab).toContain("${club.weekTime} trained this week.");
+    // the crew goal says its line, the crew's week, as it is drawn
+    expect(tab).toContain("accessibilityLabel={h.goal.line}");
   });
 
-  it("the tab counts the club's week only when the server sends its minutes", () => {
-    expect(tab).toContain("go: minutes !== undefined, still: reduce || minutes === undefined");
+  it("the server sends the club's week minutes, and a coach's club is marked", () => {
     const server = code("lib/elite/club-app-server.ts");
     expect(server).toContain("weekMinutes: weekMinutesOf(c),");
     expect(server).toContain('...(c.kind === "coach" ? { byCoach: true } : {}),');

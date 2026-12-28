@@ -6,6 +6,8 @@ import { CARD_WORDS } from "@shared/session-card";
 import { REPORT_REASONS } from "@shared/tracker";
 import { sheet } from "./sheet";
 import { CommentButton } from "./CommentButton";
+import { PostVideo } from "./PostVideo";
+import { VIDEO_WORDS } from "@shared/social-batch";
 import { Body, Button, Head, Icon, Label, Press } from "@/ui";
 import { color } from "@/theme";
 
@@ -18,7 +20,11 @@ import { color } from "@/theme";
 // "Delete my post" (Coach Yinka, Dec 5 2026: "delete your own post anywhere
 // you see it"), asked once.
 // when: the date and time it was posted ("Mon, Nov 24 at 6:42 PM"), empty if unknown
-export type ViewedPhoto = { uri: string; said: string; time: string; kind: "training" | "gym"; when?: string };
+// video (122): a finish video plays over the photo, on mute until a tap
+export type ViewedPhoto = { uri: string; said: string; time: string; kind: "training" | "gym"; when?: string; video?: string | null };
+// More things a viewer can do (122): pin to your profile, share to a crew,
+// take yourself off a post you were tagged on. A string back is why it failed.
+export type ViewerAction = { label: string; run: () => Promise<string | null> | void; quiet?: boolean };
 
 export const DELETE_POST = "Delete my post";
 export const DELETE_ASK = "Delete your post?";
@@ -33,8 +39,10 @@ export function PhotoViewer({
   onDelete,
   onReport,
   comments,
+  actions = [],
 }: {
   photo: ViewedPhoto | null;
+  actions?: ViewerAction[];
   // the post's comments (105): the button closes the photo and opens them
   comments?: { postId: string; count?: number };
   onClose: () => void;
@@ -48,7 +56,9 @@ export function PhotoViewer({
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sound, setSound] = useState(false);
   const close = () => {
+    setSound(false);
     setError(null);
     setReported(false);
     onClose();
@@ -102,11 +112,21 @@ export function PhotoViewer({
               showsVerticalScrollIndicator={false}
             >
               <Image source={{ uri: photo.uri }} style={{ width, height }} contentFit="contain" cachePolicy="disk" accessibilityLabel={photo.said} />
+              {photo.video ? (
+                <View style={{ position: "absolute", left: 0, top: 0, width, height }}>
+                  <PostVideo uri={photo.video} muted={!sound} />
+                </View>
+              ) : null}
             </ScrollView>
             <View style={[styles.top, { paddingTop: insets.top + 6 }]} pointerEvents="box-none">
               <Press onPress={close} style={styles.close} accessibilityRole="button" accessibilityLabel="Close the photo">
                 <Icon name="close" />
               </Press>
+              {photo.video ? (
+                <Press onPress={() => setSound((v) => !v)} style={styles.close} accessibilityRole="button" accessibilityLabel={sound ? VIDEO_WORDS.soundOff : VIDEO_WORDS.tapSound}>
+                  <Icon name={sound ? "sound" : "mute"} />
+                </Press>
+              ) : null}
             </View>
             <View style={[styles.bottom, { paddingBottom: insets.bottom + 18 }]} pointerEvents="box-none">
               <Label size={12} dim style={{ letterSpacing: 1.6, textTransform: "uppercase" }}>
@@ -124,6 +144,23 @@ export function PhotoViewer({
                 </View>
               ) : null}
               {onMakeCard ? <Button label={CARD_WORDS.make} style={{ marginTop: 16 }} onPress={onMakeCard} /> : null}
+              {actions.map((a) => (
+                <Button
+                  key={a.label}
+                  quiet
+                  label={a.label}
+                  busy={busy}
+                  style={{ marginTop: 8 }}
+                  onPress={() => {
+                    const out = a.run();
+                    if (out && typeof (out as Promise<string | null>).then === "function") {
+                      setBusy(true);
+                      setError(null);
+                      void (out as Promise<string | null>).then((why) => (why ? setError(why) : undefined)).finally(() => setBusy(false));
+                    }
+                  }}
+                />
+              ))}
               {onDelete ? <Button quiet label={DELETE_POST} busy={busy} style={{ marginTop: 8 }} onPress={askDelete} /> : null}
               {onReport && !reported ? <Button quiet label={REPORT_POST} busy={busy} style={{ marginTop: 8 }} onPress={askReport} /> : null}
               {reported ? (
@@ -149,7 +186,7 @@ export function PhotoViewer({
 // (the simulator's picture, Nov 25 2026).
 const styles = StyleSheet.create({
   back: { flex: 1, backgroundColor: color.black },
-  top: { position: "absolute", top: 0, left: 0, right: 0, paddingHorizontal: 14 },
+  top: { position: "absolute", top: 0, left: 0, right: 0, paddingHorizontal: 14, flexDirection: "row", justifyContent: "space-between" },
   close: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(20,20,20,0.72)", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.28)" },
   bottom: { position: "absolute", left: 20, right: 20, bottom: 0 },
 });

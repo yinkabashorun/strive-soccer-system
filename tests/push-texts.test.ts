@@ -12,6 +12,7 @@ import {
   teamMessageNotice,
   teamAwardNotice,
   crewInviteNotice,
+  crewChatNotice,
   NEVER_QUIET,
   CAPITALS_ALLOWED,
   coachAttendingNotice,
@@ -27,6 +28,9 @@ import {
   noticeProblems,
   propsNotice,
   commentNotice,
+  mentionNotice,
+  trainingNowNotice,
+  taggedNotice,
   pushTextProblems,
   reminderNotice,
   remindersPausedNotice,
@@ -136,6 +140,10 @@ const EVERY_NOTICE: Record<string, Notice> = {
   "friend passed you, a long one": friendPassedNotice({ first: "Kai", minutes: 90, nyDate: "2026-11-24", to: passedTo(0) }),
   props: propsNotice({ first: "Kai", postId: POST }),
   comment: commentNotice({ first: "Kai", postId: POST, body: "That first touch was clean" }),
+  "a friend mentioned you": mentionNotice({ first: "Kai", postId: POST, commentId: PLAN, body: "@marcus.b same wall tomorrow?" }),
+  "a friend is training now": trainingNowNotice({ first: "Kai", starterId: "s1" }),
+  "a friend tagged you on a timed post": taggedNotice({ first: "Kai", postId: POST, minutes: 45 }),
+  "a friend tagged you, no length read": taggedNotice({ first: "Kai", postId: POST, minutes: 0 }),
   "squad pass earned": squadPassNotice({ number: 1, months: 1, need: 5 }),
   "squad pass earned, level 2": squadPassNotice({ number: 3, months: 2, need: 10 }),
   "free month ended": proMonthEndNotice({ number: 1 }),
@@ -153,6 +161,8 @@ const EVERY_NOTICE: Record<string, Notice> = {
   "champs of the week, a long club name": clubChampsNotice({ club: "Gainesville High School Varsity Boys Soccer", clubId: CLUB, other: "Sunday Pickup", gap: 1, weekMonday: "2026-11-23" }),
   "a Monday award": teamAwardNotice({ team: "Cedar Run 08 Boys", teamId: CLUB, award: "MVP of the week", line: "3h 10m of timed training", weekMonday: "2026-12-21", profileId: CLUB }),
   "a friend added you to a crew": crewInviteNotice({ first: "Diego", crew: "Renegados FC", clubId: CLUB, inviteId: PLAN }),
+  "new messages in a crew": crewChatNotice({ crew: "Renegados FC", count: 3, clubId: CLUB, hour: "2026-12-28T19", from: "Diego", body: "Who's at the turf at 6?" }),
+  "one new message in a crew": crewChatNotice({ crew: "Renegados FC", count: 1, clubId: CLUB, hour: "2026-12-28T19", from: "Diego", body: "Locked in today" }),
   "a team coach's pinned message": teamMessageNotice({ coachFirst: "Mike", teamId: CLUB, messageId: PLAN, preview: "Get 3 sessions in before Saturday. Weak foot every time." }),
 };
 
@@ -435,6 +445,9 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       ball_pass: "push",
       props: "push",
       comment: "push",
+      mention: "push",
+      training_now: "push",
+      tagged: "push",
       squad_pass: "push",
       pro_month_end: "push",
       trial_end: "bell+push",
@@ -446,6 +459,7 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       team_message: "push",
       team_award: "push",
       crew_invite: "push",
+      crew_chat: "push",
     });
   });
 
@@ -472,6 +486,9 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       ball_pass: "friends",
       props: "friends",
       comment: "friends",
+      mention: "friends",
+      training_now: "friends",
+      tagged: "friends",
       squad_pass: "friends",
       pro_month_end: "week",
       trial_end: "week",
@@ -483,6 +500,7 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       team_message: "clubs",
       team_award: "clubs",
       crew_invite: "clubs",
+      crew_chat: "clubs",
     });
     for (const n of Object.values(EVERY_NOTICE)) expect(n.topic).toBe(KIND_TOPIC[n.kind as keyof typeof KIND_TOPIC]);
   });
@@ -490,6 +508,13 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
   it("only a coach's own message or reply has no key: each one is its own event", () => {
     const keyless = [...new Set(Object.values(EVERY_NOTICE).filter((n) => n.key === null).map((n) => n.kind))].sort();
     expect(keyless).toEqual(["checkin_feedback", "coach_message"]);
+  });
+});
+
+describe("his one call to action", () => {
+  it("only the friend-training notice may say \"Don't get outworked.\"", async () => {
+    const { ORDER_ALLOWED } = await import("@/lib/elite/notices");
+    expect([...ORDER_ALLOWED]).toEqual(["training_now"]);
   });
 });
 
@@ -711,6 +736,7 @@ describe("no notice is written anywhere but the one sender", () => {
       "lib/elite/achievements.ts",
       "lib/elite/ball-server.ts",
       "lib/elite/coach-actions.ts",
+      "lib/elite/crew-chat-server.ts",
       "lib/elite/crew-invite-server.ts",
       "lib/elite/film-room-actions.ts",
       "lib/elite/free-notices-server.ts",

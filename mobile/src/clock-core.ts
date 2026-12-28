@@ -2,6 +2,7 @@ import { CLOCK_CAP_MINUTES, CLOCK_LESS_STEP, CLOCK_LIVE_SECONDS, CLOCK_WORDS, cl
 import { cleanQuoteLook, type QuoteStyle } from "@shared/session-card";
 import { DEFAULT_AUDIENCE, audienceOf, type Audience } from "@shared/tracker";
 import { DEFAULT_CORNER, cleanCorner, cleanLead, type Corner, type Lead } from "@shared/photo-corner";
+import { TAG_MAX } from "@shared/social-batch";
 
 // The training clock as this phone keeps it (the rules are in
 // lib/elite/training-clock.ts; the store is src/clock.ts). Pure, so the
@@ -17,7 +18,12 @@ export type Shot = {
   atMs: number; // this phone's clock when the photo was taken
   b64: string | null; // the photo, already shrunk, as base64 JPEG
   uri: string | null; // where the picked photo is (the example build only)
+  // A FINISH VIDEO (122, lib/elite/social-batch.ts): the clip on this phone,
+  // and once it has been sent, where it is in the player's own folder. The
+  // photo above is then the video's still.
+  video?: ShotVideo | null;
 };
+export type ShotVideo = { uri: string; type: "video/mp4" | "video/quicktime"; bytes: number; ms: number; path: string | null };
 
 // What the player chose when they tapped Post. Kept with the clock, so a
 // post that could not be sent (no signal) is sent later BY THE APP, with
@@ -27,7 +33,8 @@ export type Shot = {
 // corner, lead: the small photo's corner and which photo is big, as the
 // card showed them (115, lib/elite/photo-corner.ts); absent reads as before
 // quoteId, quoteStyle: the quote on its card, so the feed draws the same card
-export type Pending = { kind: "training" | "gym"; caption: string; less: number; audience?: Audience; corner?: Corner; lead?: Lead; quoteId?: string | null; quoteStyle?: QuoteStyle | null };
+// with: the friends tagged as having trained with them (122), eight at most
+export type Pending = { kind: "training" | "gym"; caption: string; less: number; audience?: Audience; corner?: Corner; lead?: Lead; quoteId?: string | null; quoteStyle?: QuoteStyle | null; with?: string[] };
 
 export type Clock = {
   owner: string; // whose clock it is: a phone follows whoever is signed in
@@ -50,7 +57,18 @@ function pending(raw: unknown): Pending | null {
     corner: cleanCorner(r.corner),
     lead: cleanLead(r.lead),
     ...lookOf(r.quoteId, r.quoteStyle),
+    ...(Array.isArray(r.with) ? { with: r.with.filter((x): x is string => typeof x === "string").slice(0, TAG_MAX) } : {}),
   };
+}
+
+function videoOf(raw: unknown): ShotVideo | null {
+  if (!raw || typeof raw !== "object") return null;
+  const v = raw as Record<string, unknown>;
+  if (typeof v.uri !== "string" || !v.uri) return null;
+  const type = v.type === "video/quicktime" ? "video/quicktime" : "video/mp4";
+  const bytes = typeof v.bytes === "number" && v.bytes >= 0 ? v.bytes : 0;
+  const ms = typeof v.ms === "number" && v.ms >= 0 ? v.ms : 0;
+  return { uri: v.uri, type, bytes, ms, path: typeof v.path === "string" && v.path ? v.path : null };
 }
 
 function lookOf(id: unknown, style: unknown): { quoteId?: string; quoteStyle?: QuoteStyle | null } {
@@ -64,7 +82,8 @@ function shot(raw: unknown): Shot | null {
   if (typeof r.atMs !== "number" || !Number.isSafeInteger(r.atMs) || r.atMs <= 0) return null;
   const b64 = typeof r.b64 === "string" && r.b64.length > 0 ? r.b64 : null;
   const uri = typeof r.uri === "string" && r.uri.length > 0 ? r.uri : null;
-  return b64 || uri ? { atMs: r.atMs, b64, uri } : null;
+  const video = videoOf(r.video);
+  return b64 || uri ? { atMs: r.atMs, b64, uri, ...(video ? { video } : {}) } : null;
 }
 
 // What was stored, read back. Anything that is not a whole clock is no clock.
@@ -161,6 +180,10 @@ export function clockFields(c: Clock, sentMs: number, p: Pending): Record<string
     corner: p.corner ?? DEFAULT_CORNER,
     lead: p.lead ?? "finish",
     ...(p.quoteId ? { quote: p.quoteId, quoteStyle: JSON.stringify(p.quoteStyle ?? null) } : {}),
+    // the social batch (122): the friends who trained with them, and the
+    // finish video once it is in the player's own folder
+    ...(p.with?.length ? { with: p.with.slice(0, TAG_MAX).join(",") } : {}),
+    ...(c.finish.video?.path ? { video: c.finish.video.path } : {}),
   };
 }
 

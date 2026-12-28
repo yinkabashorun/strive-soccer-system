@@ -21,6 +21,7 @@
 // with notifyPlayer / notifyProfile. Nothing else.
 import { isQuietTime } from "./free-notices";
 import { CREW_INVITE_BODY, crewInviteTitle } from "./crew-invite";
+import { crewChatPushTitle } from "./crew-chat-words";
 import { fmtDuration } from "./time-trained";
 import { champsBeatLine } from "./club-matchup-words";
 import { pickLine } from "./voice";
@@ -50,6 +51,9 @@ export const NOTICE_KINDS = [
   "ball_pass",
   "props",
   "comment",
+  "mention",
+  "training_now",
+  "tagged",
   "squad_pass",
   "pro_month_end",
   "trial_end",
@@ -61,6 +65,7 @@ export const NOTICE_KINDS = [
   "team_message",
   "team_award",
   "crew_invite",
+  "crew_chat",
 ] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 // A kind is a string in the database, and one this build does not know (a
@@ -84,6 +89,9 @@ export const KIND_TOPIC: Record<NoticeKind, NoticeTopic> = {
   ball_pass: "friends",
   props: "friends",
   comment: "friends",
+  mention: "friends",
+  training_now: "friends",
+  tagged: "friends",
   squad_pass: "friends",
   pro_month_end: "week",
   trial_end: "week",
@@ -95,6 +103,7 @@ export const KIND_TOPIC: Record<NoticeKind, NoticeTopic> = {
   team_message: "clubs",
   team_award: "clubs",
   crew_invite: "clubs",
+  crew_chat: "clubs",
 };
 
 // Which channels a kind uses. The bell row is the record; the push is the
@@ -126,6 +135,14 @@ const CHANNELS: Record<NoticeKind, { push: boolean; bell: boolean }> = {
   // Coach Yinka Dec 11 2026 ("add every single thing"): a comment on your
   // post, one push per post per New York day (free-notices-server.ts).
   comment: { push: true, bell: false },
+  // the social batch (Dec 28 2026): a friend @mentioned you in a comment,
+  // once per comment; a friend tagged you on a timed post, once per post
+  mention: { push: true, bell: false },
+  // a friend started the training clock (Coach Yinka, Dec 28 2026: "You
+  // should get notis when a friend is training"): once per friend a day,
+  // 3 a day at most (free-notices-server.ts noticeTrainingNow)
+  training_now: { push: true, bell: false },
+  tagged: { push: true, bell: false },
   squad_pass: { push: true, bell: false },
   // Coach Yinka Dec 1 2026: when the free month ends, ask once if they want
   // to keep it. One push per earned month, never more.
@@ -153,6 +170,9 @@ const CHANNELS: Record<NoticeKind, { push: boolean; bell: boolean }> = {
   // claimed by the invite's own row (elite_club_invites, unique crew and
   // player), so a second tap on Invite sends nothing
   crew_invite: { push: true, bell: false },
+  // THE CREW CHAT (121, Dec 28 2026): one push per crew per hour for new
+  // messages, claimed in elite_crew_push_claims; live updates never push
+  crew_chat: { push: true, bell: false },
 };
 
 // The kinds that always arrive quietly (in the list, no sound, no screen
@@ -163,7 +183,9 @@ const ALWAYS_QUIET: ReadonlySet<string> = new Set(["props"]);
 // made quiet at night. One, by Coach Yinka's own word (Dec 28 2026, on a
 // friend adding you to a crew: no quiet-hours limit for this one, "who
 // gaf"). tests/crew-invite.test.ts holds this set to exactly that kind.
-export const NEVER_QUIET: ReadonlySet<string> = new Set(["crew_invite"]);
+// The crew chat's push follows it (his word on the crew home, Dec 28 2026:
+// "No quiet hours for crew pushes").
+export const NEVER_QUIET: ReadonlySet<string> = new Set(["crew_invite", "crew_chat"]);
 
 export type Notice = {
   kind: NoticeKindAll;
@@ -542,6 +564,55 @@ export function commentNotice(input: { first: string; postId: string; body: stri
   });
 }
 
+// A friend @mentioned you in a comment (122). The comment rides on the
+// notice the way a comment on your post does; one per comment per player.
+export function mentionNotice(input: { first: string; postId: string; commentId: string; body: string }): Notice {
+  const text = (input.body ?? "")
+    .replace(/!+/g, ".")
+    .replace(/[—–]/g, ",")
+    .replace(/\p{Extended_Pictographic}/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const cut = text.length > COMMENT_NOTICE_PREVIEW ? `${text.slice(0, COMMENT_NOTICE_PREVIEW - 3).trimEnd()}...` : text;
+  return make("mention", {
+    title: `${input.first} mentioned you`,
+    body: cut || "In a comment on a training post.",
+    path: "/log",
+    key: `mention:${input.commentId}`,
+    collapse: `mention:${input.postId}`,
+  });
+}
+
+// A friend started the training clock. His words (Coach Yinka, Dec 28
+// 2026: "It should say there name, then say don't get out worked").
+export const TRAINING_NOW_BODIES: readonly string[] = ["Don't get outworked."];
+export function trainingNowNotice(input: { first: string; starterId: string; seed?: string }): Notice {
+  const i = Math.abs([...(input.seed ?? input.starterId)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)) % TRAINING_NOW_BODIES.length;
+  return make("training_now", {
+    title: `${input.first} is training now`,
+    body: TRAINING_NOW_BODIES[i].replace("{first}", input.first),
+    path: "/log",
+    key: `training_now:${input.starterId}`,
+    collapse: `training_now:${input.starterId}`,
+  });
+}
+
+// A friend tagged you on their timed training (122): the post is on your
+// profile too. The time counts for them, and the words say so plainly.
+export function taggedNotice(input: { first: string; postId: string; minutes: number; seed?: string }): Notice {
+  const time = input.minutes > 0 ? fmtDuration(input.minutes) : null;
+  const body = time
+    ? pickLine([`${time} together. It's on your profile now.`, `${time} on the clock together. It's on your profile.`], `${input.seed ?? ""}:tagged:${input.postId}`)
+    : "It's on your profile now.";
+  return make("tagged", {
+    title: `${input.first} trained with you`,
+    body,
+    path: "/log",
+    key: `tagged:${input.postId}`,
+    collapse: `tagged:${input.postId}`,
+  });
+}
+
 // Bring your squad: sent once, by the insert that made the months.
 export function squadPassNotice(input: { number: number; months: number; need: number }): Notice {
   return make("squad_pass", {
@@ -738,6 +809,25 @@ export function crewInviteNotice(input: { first: string; crew: string; clubId: s
   });
 }
 
+// NEW MESSAGES IN A CREW (121): at most one push per crew per hour, to a
+// member who has not opened the chat since; the latest message under it.
+export function crewChatNotice(input: { crew: string; count: number; clubId: string; hour: string; from: string; body: string }): Notice {
+  const text = (input.body ?? "")
+    .replace(/!+/g, ".")
+    .replace(/[—–]/g, ",")
+    .replace(/\p{Extended_Pictographic}/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const cut = text.length > COMMENT_NOTICE_PREVIEW ? `${text.slice(0, COMMENT_NOTICE_PREVIEW - 3).trimEnd()}...` : text;
+  return make("crew_chat", {
+    title: crewChatPushTitle(input.count, input.crew),
+    body: cut ? `${input.from}: ${cut}` : `${input.from} wrote in the crew chat.`,
+    path: `/log/club/${input.clubId}`,
+    key: `crew_chat:${input.clubId}:${input.hour}`,
+    collapse: `crew_chat:${input.clubId}`,
+  });
+}
+
 export const CHAMPS_TITLE_TAIL = "IS STRIVE CHAMPS OF THE WEEK";
 export const CHAMPS_TITLE_ALONE = "STRIVE CHAMPS OF THE WEEK";
 const TITLE_MAX = 60;
@@ -844,7 +934,13 @@ const GUILT = /\b(streak|missed|behind|falling behind|slacking|lazy|disappoint\w
 // tests/push-texts.test.ts holds this set to exactly that one kind.
 export const CAPITALS_ALLOWED: ReadonlySet<string> = new Set(["club_champs"]);
 
-export function pushTextProblems(text: { title: string; body: string }, opts: { titleInCapitals?: boolean } = {}): string[] {
+// The kinds whose BODY may be his own call to action. One, by Coach
+// Yinka's own word (Dec 28 2026, a friend training now: "say there name,
+// then say don't get out worked"). The title is still held to the rule;
+// tests/push-texts.test.ts holds this set to exactly that kind.
+export const ORDER_ALLOWED: ReadonlySet<string> = new Set(["training_now"]);
+
+export function pushTextProblems(text: { title: string; body: string }, opts: { titleInCapitals?: boolean; bodyMayOrder?: boolean } = {}): string[] {
   const problems: string[] = [];
   const title = text.title.trim();
   const body = text.body.trim();
@@ -855,7 +951,7 @@ export function pushTextProblems(text: { title: string; body: string }, opts: { 
     ["title", title],
     ["body", body],
   ] as const) {
-    if (ORDERS.test(value)) problems.push(`${name} opens with an order`);
+    if (ORDERS.test(value) && !(name === "body" && opts.bodyMayOrder)) problems.push(`${name} opens with an order`);
     if (SELLING.test(value)) problems.push(`${name} sells`);
     if (GUILT.test(value)) problems.push(`${name} counts what was missed`);
     if (/!/.test(value)) problems.push(`${name} shouts (exclamation mark)`);
@@ -873,7 +969,7 @@ export function pushTextProblems(text: { title: string; body: string }, opts: { 
 // under. Used by the list test and by the sender (a notice that fails is
 // never sent with a bad address).
 export function noticeProblems(n: Notice): string[] {
-  const problems = pushTextProblems(n, { titleInCapitals: CAPITALS_ALLOWED.has(n.kind) });
+  const problems = pushTextProblems(n, { titleInCapitals: CAPITALS_ALLOWED.has(n.kind), bodyMayOrder: ORDER_ALLOWED.has(n.kind) });
   if (!cleanNoticePath(n.path)) problems.push("path is not a page of ours");
   if (!NOTICE_TOPICS.includes(n.topic)) problems.push("unknown topic");
   if (n.key !== null && (!n.key || n.key.length > 120)) problems.push("bad key");

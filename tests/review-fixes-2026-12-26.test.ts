@@ -22,7 +22,8 @@ describe("safety", () => {
     const fn = acts.slice(acts.indexOf("export async function reportPost("), acts.indexOf("// ---- Clubs"));
     expect(fn).toContain("commentTargetFor(");
     const grid = read("mobile/src/ProfileParts.tsx");
-    expect(grid).toContain("onReport={\n          !mine && open");
+    // a friend's post, or a post you were tagged on (122) that someone else made
+    expect(grid).toContain("onReport={\n          (!mine || open?.tag) && open && !open.tag?.youTagged");
     expect(read("mobile/src/PhotoViewer.tsx")).toContain("REPORT_REASONS");
   });
   it("contact matching has a ceiling a day", () => {

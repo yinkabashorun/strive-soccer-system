@@ -276,7 +276,7 @@ export default function Player() {
               {publicProfileLine(p.first)}
             </Body>
           ) : (
-            <PostGrid posts={p.posts} first={p.first} mine={p.you} lead />
+            <PostGrid posts={p.posts} first={p.first} mine={p.you} lead pinned={p.pinned} tagged={p.tagged} />
           )}
         </>
       )}

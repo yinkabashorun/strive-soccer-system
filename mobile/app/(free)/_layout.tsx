@@ -7,6 +7,7 @@ import { color } from "@/theme";
 import { ONE_APP_SCREENS, kidTabBar, oneAppTabBar } from "@/tabs";
 import { ZipPrompt } from "@/ZipPrompt";
 import { useSuggestionsOnReturn } from "@/api/suggestions";
+import { useClubs } from "@/api/clubs";
 
 // The one app's tab bar (lib/elite/one-app.ts): Friends, Week, Clubs and
 // You for a free player, and the same four with Train in front once Strive
@@ -25,6 +26,9 @@ export default function FreeLayout() {
   const me = useMe();
   // Suggested for you: read again on coming back after a few hours
   useSuggestionsOnReturn();
+  // the crew chat's dot on the Crews tab (121): something new since the
+  // member last opened it. A dot, never a count.
+  const crewUnread = useClubs().data?.crewUnread === true;
   const area = ready ? areaFor(signedIn, me.data?.state, me.data?.profileSetup) : null;
   if (area !== "free") {
     const failed = ready && signedIn && !me.data && (me.isError || me.isPaused);
@@ -48,6 +52,7 @@ export default function FreeLayout() {
         <NativeTabs.Trigger key={t.route} name={t.route} disableAutomaticContentInsets>
           <NativeTabs.Trigger.Icon sf={{ default: t.sf as never, selected: t.sfSelected as never }} />
           <NativeTabs.Trigger.Label>{t.label}</NativeTabs.Trigger.Label>
+          {t.key === "clubs" && crewUnread ? <NativeTabs.Trigger.Badge selectedBackgroundColor={color.gold}>{" "}</NativeTabs.Trigger.Badge> : null}
         </NativeTabs.Trigger>
       ))}
       {hidden.map((k) => (

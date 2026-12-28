@@ -29,6 +29,7 @@ import type { LiveCallCard, LiveCallTease, PastShow } from "./live-call";
 import type { LiveQuestionsRow, LiveQuestionsView } from "./live-questions";
 import type { LiveCardExtra, LiveNowTease, SundayLiveView } from "./sunday-live";
 import type { ProfileView } from "./tracker";
+import type { MonthRecap } from "./social-batch";
 
 export type { AppDrill, AppSession, AppWeek, AppYou, LadderRung, AreaMinutes };
 // The Courses library (lib/elite/app-courses.ts): the shelf, and one course.
@@ -286,6 +287,12 @@ export const APP_API = {
   // the club's crest, set by its director (?org=ID)
   freeOfficialCrest: "/api/app/free/official/crest",
   freeTeamDrills: "/api/app/free/team-drills",
+  // THE SOCIAL BATCH (122, social-batch.ts): pin a post, take yourself off
+  // a tagged post, share a post to a crew, and the address a video goes to
+  freePins: "/api/app/free/pins",
+  freeTags: "/api/app/free/tags",
+  freeCrewShare: "/api/app/free/crew-share",
+  freeVideo: "/api/app/free/video",
 } as const;
 
 // The coach's own screen for one team.
@@ -347,6 +354,12 @@ export function appCrewInvitePath(id: string): string {
 }
 export function appCrewInvitedPath(id: string): string {
   return `${appClubPath(id)}/invited`;
+}
+
+// THE CREW HOME AND THE CREW CHAT (121): GET the home (all=1: the whole
+// chat), POST what a member does in it.
+export function appCrewHomePath(id: string, all = false): string {
+  return `${appClubPath(id)}/home${all ? "?all=1" : ""}`;
 }
 
 export function appClubNearPath(id: string): string {
@@ -449,8 +462,15 @@ export type AppOpenCard = Omit<OpenCard, "photoPath" | "createdAt" | "startPhoto
   // the player's own post, when its time counted for their club this week
   // (tracker.ts clubTimeLine): "+45m for Renegados FC this week"
   clubLine?: string | null;
+  // THE SOCIAL BATCH (122, social-batch.ts): the finish video (15 seconds at
+  // most, a short signed address) when the post is a video post; the post's
+  // still stays photoUrl. Absent from a server before it.
+  videoUrl?: string | null;
 };
 export type AppFeedCard = AppOpenCard | LockedCard;
+
+// TRAINING NOW (122): a friend with a running clock, at the top of Friends.
+export type AppTrainingNow = { id: string; first: string; name: string; initials: string; photo: string | null };
 
 // Search your friends: the caller's accepted friends, and nobody else
 // (lib/elite/people-search.ts).
@@ -481,6 +501,10 @@ export type AppFreeFeed = {
   askCode?: boolean;
   // The first-days list (first-days.ts), or null once it is done or over
   firstDays?: FirstDays | null;
+  // TRAINING NOW (122): friends with a running clock, and the one line over
+  // the faces ("Kai is training now"). Absent from a server before it.
+  trainingNow?: AppTrainingNow[];
+  trainingNowLine?: string | null;
 };
 
 export type AppFreeWeek = {
@@ -554,6 +578,9 @@ export type AppFreeYou = {
   starred: boolean;
   invite: string;
   inviteText?: string;
+  // THE MONTHLY RECAP (122, social-batch.ts monthRecap): last month, on the
+  // 1st to the 7th. Absent or null: no card.
+  monthRecap?: MonthRecap | null;
 };
 
 // A player's profile in the free app (lib/elite/tracker.ts Profile): only
@@ -582,7 +609,14 @@ export type AppProfile = {
   // at: when it was posted, so the photo can say its date and time
   // comments: how many this viewer sees on the post (105); absent from a
   // server before it
-  posts: { id: string; day: string; at?: string; minutes: number; kind: Kind; photoUrl: string; comments?: number }[];
+  // videoUrl (122): the post is a video post
+  posts: { id: string; day: string; at?: string; minutes: number; kind: Kind; photoUrl: string; comments?: number; videoUrl?: string | null }[];
+  // PINNED POSTS (122): the ids of up to 3 of their posts shown first, in
+  // pin order; only ids that are also in `posts`
+  pinned?: string[];
+  // TRAINED TOGETHER (122): posts other players made that this player is
+  // tagged on, "with Marcus" (social-batch-server.ts taggedPostsFor)
+  tagged?: AppTaggedPost[];
   // their latest post the caller may give props on
   propsPost: { id: string; propped: boolean } | null;
   // FIND ANYONE (Dec 7 2026): "public" is a findable player the caller is
@@ -598,6 +632,27 @@ export type AppProfile = {
   // live call. One quiet mark, not one per call. Absent before it.
   askedOnLive?: boolean;
 };
+
+export type AppTaggedPost = {
+  id: string;
+  ownerId: string;
+  ownerFirst: string;
+  ownerName: string;
+  day: string;
+  at: string;
+  minutes: number;
+  kind: Kind;
+  photoUrl: string;
+  videoUrl?: string | null;
+  withLine: string;
+  youTagged: boolean;
+};
+
+// THE SOCIAL BATCH's small answers (122)
+export type AppPinAnswer = { ok: true; pinned: boolean } | { ok: false; error: string };
+export type AppCrewChoices = { crews: { id: string; name: string }[] };
+export type AppCrewShareAnswer = { ok: true; line: string } | { ok: false; error: string };
+export type AppVideoUpload = { ok: true; path: string; url: string } | { ok: false; error: string };
 
 // FIND ANYONE (lib/elite/discovery.ts): one player found by name or
 // @username. weekMinutes is their timed training this week, the board's sum.
@@ -649,6 +704,8 @@ export type AppClubRace = { other: string; mine: number; theirs: number; mineTim
 // A club on the Clubs tab: alive at a glance.
 export type AppClubCard = {
   id: string;
+  // a new message in this crew's chat since the member last opened it (121)
+  unread?: boolean;
   name: string;
   captain: boolean; // the viewer captains it
   ended: boolean;
@@ -704,6 +761,9 @@ export type AppCoachingCard = { id: string; name: string; members: number; byCoa
 
 export type AppClubs = {
   clubs: AppClubCard[];
+  // a new message in one of these crews since the member last opened its
+  // chat (121): the dot on the Crews tab, never a count. Not sent before 121.
+  crewUnread?: boolean;
   canStart: boolean;
   coaching?: AppCoachingCard[];
   // crews a friend added this player to (120); not sent when there are none

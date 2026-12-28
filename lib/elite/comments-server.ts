@@ -9,6 +9,8 @@ import { COMMENT_POST_COLUMNS, commentBlockedAmong, commentTargetFor, commentsRe
 export { commentCountsFor } from "./tracker-server";
 import { initialsOf, type PostRow } from "./tracker";
 import { isOffensive, OFFENSIVE_MESSAGE } from "./text-filter";
+import { mentionLinksFor } from "./social-batch-server";
+import { mentionHandles } from "./social-batch";
 import {
   COMMENTS_PER_DAY,
   COMMENTS_SHOWN_MAX,
@@ -60,7 +62,12 @@ export async function commentsOf(admin: Admin, profileId: string, logId: string,
   ]);
   const shown = visibleComments(rows, { blockedIds, reportedIds });
   const authors = [...new Set(shown.map((r) => r.profile_id))];
-  const [names, photos] = await Promise.all([namesOf(admin, authors), avatarsOf(admin, authors)]);
+  const [names, photos, links] = await Promise.all([
+    namesOf(admin, authors),
+    avatarsOf(admin, authors),
+    // @mentions (122): which handles are real players this viewer may see
+    mentionLinksFor(admin, profileId, shown.map((r) => r.body)),
+  ]);
   const nowMs = Date.now();
   return {
     postId: logId,
@@ -79,6 +86,7 @@ export async function commentsOf(admin: Admin, profileId: string, logId: string,
         mine: r.profile_id === profileId,
         canDelete: mayDeleteComment({ viewerId: profileId, authorId: r.profile_id, postOwnerId: ownerId }),
         canReport: mayReportComment({ viewerId: profileId, authorId: r.profile_id }),
+        mentions: Object.fromEntries(mentionHandles(r.body).flatMap((h) => (links[h] ? [[h, links[h]] as const] : []))),
       };
     }),
   };

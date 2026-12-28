@@ -634,6 +634,8 @@ describe("clubs", () => {
     expect(clubFiles.map(rel).sort()).toEqual([
       "app/(free)/clubs.tsx",
       // the coach view (102), for a club's coaches
+      // the crew chat (121): the whole stream, the box on the keyboard
+      "app/club/[id]/chat.tsx",
       "app/club/[id]/coach.tsx",
       "app/club/[id]/edit.tsx",
       "app/club/[id]/index.tsx",
@@ -707,7 +709,8 @@ describe("clubs", () => {
     expect(page).toContain("says={c.recordLine}");
     expect(page).toContain("says={c.matchup!.recordLine}");
     expect(page).toContain("recordShort(c?.matchup?.recordLine)");
-    expect(at("app/(free)/clubs.tsx")).toContain("{club.matchup}");
+    // the crew home (121) says the race in the server's one line
+    expect(code(path.join(root, "src/CrewHome.tsx"))).toContain("{h.raceLine}");
   });
 
   it("the two acceptance sheets are the website's words, recorded by the server", () => {
@@ -749,8 +752,10 @@ describe("clubs", () => {
     const page = at("app/club/[id]/index.tsx");
     expect(page).toMatch(/<MyAvatar uri=\{m\.photo\}/);
     expect(page).toMatch(/<Avatar uri=\{m\.photo\}/);
-    const tab = at("app/(free)/clubs.tsx");
-    expect(tab).toMatch(/<Avatar key=\{f\.id\} uri=\{f\.photo\}/);
+    // the crew home (121): every member's face, with their photo
+    const home = code(path.join(root, "src/CrewHome.tsx"));
+    expect(home).toMatch(/<Avatar uri=\{p\.photo\}/);
+    expect(home).toMatch(/<MyAvatar uri=\{p\.photo\}/);
     const crest = at("src/Crest.tsx");
     expect(crest).toContain('from "@shared/tracker"');
     expect(crest).toContain("crestOf(club)");
@@ -1064,7 +1069,6 @@ describe("the social half is built like the training loop", () => {
     const parts = code(path.join(root, "src/ProfileParts.tsx"));
     expect(parts).toContain("const when = postWhen(p.day, today, p.at);");
     expect(parts).toContain("when: postFullWhen(p.day, p.at)");
-    expect(parts).toContain("when: postFullWhen(big.day, big.at)");
     expect(parts).toContain("postStamp(post.kind, post.day, nyToday(), post.at)");
     const viewer = code(path.join(root, "src/PhotoViewer.tsx"));
     expect(viewer).toContain("{photo.when ? (");
@@ -1128,7 +1132,7 @@ describe("the social half is built like the training loop", () => {
     expect(page).toMatch(/\{heroPhoto \? \([\s\S]{0,400}\) : null\}/);
     expect(page).toContain("hero: { overflow: \"hidden\", backgroundColor: color.black },");
     expect(page).toContain("<RecordChip big={c.record}");
-    expect(code(path.join(root, "app/(free)/clubs.tsx"))).toMatch(/\{picture \? \([\s\S]{0,300}\) : null\}/);
+    expect(code(path.join(root, "src/CrewHome.tsx"))).toMatch(/\{backdrop \? \([\s\S]{0,300}\) : null\}/);
     expect(code(path.join(root, "src/MatchupCard.tsx"))).toContain("matchupSplit(matchup.mine.minutes, matchup.theirs.minutes)");
   });
 
@@ -1147,7 +1151,7 @@ describe("the social half is built like the training loop", () => {
     // reader a friend's view of you comes from
     expect(me).toContain('useProfile("me")');
     expect(me).toContain("<ClubRow clubs={mine.data.clubs} />");
-    expect(me).toContain("<PostGrid posts={mine.data.posts} first={mine.data.first} mine />");
+    expect(me).toContain("<PostGrid posts={mine.data.posts} first={mine.data.first} mine pinned={mine.data.pinned} tagged={mine.data.tagged} />");
   });
 
   // A social app where a face does nothing feels dead: every place a friend
@@ -1271,7 +1275,7 @@ describe("the social half is built like the training loop", () => {
     const page = code(path.join(root, "app/player/[id].tsx"));
     const parts = code(path.join(root, "src/ProfileParts.tsx"));
     // no photos to show: the grid is simply not there
-    expect(parts).toMatch(/export function PostGrid[\s\S]{0,400}if \(posts\.length === 0\) return null;/);
+    expect(parts).toMatch(/export function PostGrid[\s\S]{0,900}if \(posts\.length === 0 && tagged\.length === 0\) return null;/);
     // a tap opens the photo full screen; the whole photo, never cropped,
     // and nothing can be saved, shared or sent from there. Your OWN photo
     // has one button more, Make my card (app/card.tsx); a friend's never
@@ -1384,15 +1388,15 @@ describe("the words name the person, and the scores come first", () => {
     expect(line).toContain("if (!s && !landed) return null;");
   });
 
-  it("a club's card shows the matchup as a score, and falls back to the plain line", () => {
-    const clubs = code(path.join(root, "app/(free)/clubs.tsx"));
-    // the race (114) first; before it, the matchup score, then the line
-    expect(clubs).toContain("{club.clubRace && club.clubRace.rows.length ? (");
-    expect(clubs).toContain(") : club.race ? (");
-    expect(clubs).toContain("matchupSplit(club.race.mine, club.race.theirs)");
-    expect(clubs).toContain("{club.race.mineTime}");
-    expect(clubs).toContain("{club.race.theirsTime}");
-    expect(clubs).toContain(") : club.matchup ? (");
+  it("the crew home says the race in one line; the crew page keeps the full board and the score", () => {
+    // THE CREW HOME (121, Dec 28 2026): the Crews tab is your crew, not a
+    // list of cards; the race is one line opening the crew page
+    const home = code(path.join(root, "src/CrewHome.tsx"));
+    expect(home).toContain("{h.raceLine ? (");
+    expect(home).toContain("onPress={openPage}");
+    const page = code(path.join(root, "app/club/[id]/index.tsx"));
+    expect(page).toContain("<RaceBoard");
+    expect(page).toContain("<MatchupCard");
   });
 
   it("one minute is a minute on the finish ring", () => {

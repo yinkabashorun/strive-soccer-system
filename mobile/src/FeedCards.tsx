@@ -22,6 +22,8 @@ import { color, radius } from "./theme";
 import { usePropsTap } from "./use-props";
 import { DOUBLE_TAP_MS, ownPropsLine } from "./social-view";
 import { ONE_APP_ROUTE } from "./navigation";
+import { CrewShareSheet } from "./CrewShareSheet";
+import { CREW_SHARE_WORDS, VIDEO_WORDS } from "@shared/social-batch";
 
 // The two cards of the friends feed (the website's FriendsFeed).
 //
@@ -81,6 +83,9 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
   // the card is drawn once the width of the feed is known
   const [cardW, setCardW] = useState(0);
   const [listOpen, setListOpen] = useState(false);
+  // THE SOCIAL BATCH (122): share this post to a crew, and a video post's sound
+  const [crewOpen, setCrewOpen] = useState(false);
+  const [sound, setSound] = useState(false);
   const pop = useSharedValue(1);
   const popped = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
   // props given: a few gold flecks fly out of the button, once per give
@@ -168,19 +173,20 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
 
   function more() {
     if (card.mine) {
-      // your own post: make its training card again (app/card.tsx), or delete it
-      return sheet({ options: [CARD_WORDS.make, "Delete my post", "Cancel"], destructiveButtonIndex: 1, cancelButtonIndex: 2 }, (i) =>
-        i === 0 ? openCard(router, cardFromFeed(card)) : i === 1 ? remove() : undefined
+      // your own post: make its training card again (app/card.tsx), share it
+      // to a crew (122), or delete it
+      return sheet({ options: [CARD_WORDS.make, CREW_SHARE_WORDS.menu, "Delete my post", "Cancel"], destructiveButtonIndex: 2, cancelButtonIndex: 3 }, (i) =>
+        i === 0 ? openCard(router, cardFromFeed(card)) : i === 1 ? setCrewOpen(true) : i === 2 ? remove() : undefined
       );
     }
     sheet(
       {
         message: `${card.first} is never told about a report or a block.`,
-        options: ["Report this post", `Block ${card.first}`, "Cancel"],
-        destructiveButtonIndex: [0, 1],
-        cancelButtonIndex: 2,
+        options: [CREW_SHARE_WORDS.menu, "Report this post", `Block ${card.first}`, "Cancel"],
+        destructiveButtonIndex: [1, 2],
+        cancelButtonIndex: 3,
       },
-      (i) => (i === 0 ? report() : i === 1 ? block() : undefined)
+      (i) => (i === 0 ? setCrewOpen(true) : i === 1 ? report() : i === 2 ? block() : undefined)
     );
   }
 
@@ -280,7 +286,24 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
               insetCorner={card.corner}
               onSwap={small ? swap : undefined}
               quoteStyle={card.quoteStyle ?? null}
+              // a video post plays its finish video where the finish photo is big
+              video={card.videoUrl && big === card.photoUrl ? card.videoUrl : null}
+              videoMuted={!sound}
             />
+            {card.videoUrl && big === card.photoUrl ? (
+              <Press
+                onPress={() => {
+                  tick();
+                  setSound((v) => !v);
+                }}
+                style={styles.sound}
+                accessibilityRole="button"
+                accessibilityLabel={sound ? VIDEO_WORDS.soundOff : VIDEO_WORDS.tapSound}
+              >
+                <Icon name={sound ? "sound" : "mute"} size={16} />
+                <Label size={12}>{sound ? VIDEO_WORDS.soundOn : VIDEO_WORDS.tapSound}</Label>
+              </Press>
+            ) : null}
             {/* the feed just opened because the player posted: a friend's card
                 comes out of the dark as it rises */}
             {reveal !== undefined && !reduce && !card.mine ? <Veil delay={260 + reveal * 110} /> : null}
@@ -383,6 +406,7 @@ export function OpenPost({ card, onGone, reveal, alone = false, clubs = false }:
           {error}
         </Body>
       ) : null}
+      <CrewShareSheet postId={card.id} open={crewOpen} onClose={() => setCrewOpen(false)} />
       {canList ? (
         <PropsList
           open={listOpen}
@@ -486,6 +510,8 @@ function Fleck({ i, angle, far, p }: { i: number; angle: number; far: number; p:
 }
 
 const styles = StyleSheet.create({
+  // a video post's sound, on the card's lower left (122)
+  sound: { position: "absolute", left: 12, top: 12, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, height: 30, borderRadius: 15, backgroundColor: "rgba(0,0,0,0.55)" },
   locked: { marginHorizontal: 14, borderRadius: radius.card, backgroundColor: "#1c1b17", borderWidth: 1, borderColor: color.line, alignItems: "center", justifyContent: "center", paddingHorizontal: 30 },
   // no box around a post: who and when sit on the page, the photo carries it
   open: { marginHorizontal: 10 },

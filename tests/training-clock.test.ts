@@ -373,7 +373,7 @@ describe("the iPhone app", () => {
     expect(addTyped).toContain("logTraining(minutes, kind)");
     // and the clock's post sends no length at all
     expect(code("mobile/src/clock-core.ts")).toMatch(
-      /return \{\s*started: String\(c\.start\.atMs\),\s*ended: String\(c\.finish\.atMs\),\s*sent: String\(sentMs\),\s*kind: p\.kind,\s*caption: p\.caption\.trim\(\),\s*less: String\(p\.less\),\s*audience: p\.audience \?\? DEFAULT_AUDIENCE,\s*corner: p\.corner \?\? DEFAULT_CORNER,\s*lead: p\.lead \?\? "finish",\s*\.\.\.\(p\.quoteId \? \{ quote: p\.quoteId, quoteStyle: JSON\.stringify\(p\.quoteStyle \?\? null\) \} : \{\}\),\s*\};/
+      /return \{\s*started: String\(c\.start\.atMs\),\s*ended: String\(c\.finish\.atMs\),\s*sent: String\(sentMs\),\s*kind: p\.kind,\s*caption: p\.caption\.trim\(\),\s*less: String\(p\.less\),\s*audience: p\.audience \?\? DEFAULT_AUDIENCE,\s*corner: p\.corner \?\? DEFAULT_CORNER,\s*lead: p\.lead \?\? "finish",\s*\.\.\.\(p\.quoteId \? \{ quote: p\.quoteId, quoteStyle: JSON\.stringify\(p\.quoteStyle \?\? null\) \} : \{\}\),[\s\S]{0,200}\.\.\.\(p\.with\?\.length \? \{ with: p\.with\.slice\(0, TAG_MAX\)\.join\(","\) \} : \{\}\),\s*\.\.\.\(c\.finish\.video\?\.path \? \{ video: c\.finish\.video\.path \} : \{\}\),\s*\};/
     );
   });
 

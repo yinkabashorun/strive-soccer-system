@@ -224,6 +224,7 @@ export default function RootLayout() {
               <Stack.Screen name="post" options={{ presentation: "fullScreenModal" }} />
               <Stack.Screen name="ball" options={{ presentation: "fullScreenModal", animation: "fade" }} />
               <Stack.Screen name="camera" options={{ presentation: "fullScreenModal", animation: "fade" }} />
+              <Stack.Screen name="video-camera" options={{ presentation: "fullScreenModal", animation: "fade" }} />
               <Stack.Screen name="club/[id]/index" />
               <Stack.Screen name="club/[id]/manage" />
               <Stack.Screen name="club/[id]/edit" />

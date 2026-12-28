@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import { ScrollView, Share, StyleSheet, View } from "react-native";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { fmtDuration } from "@shared/time-trained";
 import { ADD_FRIEND_TITLE, ADD_MY_CODE } from "@shared/friend-add";
 import { CONTACTS_ROW } from "@shared/contact-invite";
@@ -34,6 +34,7 @@ import { prefsNow, setPref } from "@/prefs";
 import { FIXTURES } from "@/config";
 import { fixtureAsksInviter } from "@/api/fixtures";
 import { SuggestedRow } from "@/SuggestedRow";
+import { LiveRing } from "@/LiveRing";
 import { refreshSuggestions } from "@/api/suggestions";
 
 // Friends (the free app's first tab; the website's /log): who trained
@@ -196,6 +197,7 @@ export default function Friends() {
   const requests = clubsFeed ? [] : f.requests.filter((r) => !gone.has(`r:${r.id}`));
   const feedCards = cards.slice(0, drawnUpTo);
   const me = f.faces.find((x) => x.you);
+  const nowIds = new Set((f.trainingNow ?? []).map((t) => t.id));
   const inClub = (f.clubCount ?? 0) > 0;
   // NO FRIENDS YET: one card, "Bring your teammates in", with the link and
   // the QR code in it. The first-days list, the squad card and the QR row
@@ -249,22 +251,48 @@ export default function Friends() {
       {f.clubCards !== undefined ? <FeedTabs tab={tab} onPick={setTab} /> : null}
       {!clubsFeed ? <SearchBar onPress={() => router.push("/search")} /> : null}
 
+      {/* TRAINING NOW (122): friends with a running clock, one line, a tap
+          opens the first one's profile; their faces lead the row in gold */}
+      {f.trainingNowLine && f.trainingNow?.length && !clubsFeed ? (
+        <Press
+          onPress={() => router.push(`/player/${f.trainingNow![0].id}` as Href)}
+          style={styles.now}
+          accessibilityRole="button"
+          accessibilityLabel={`${f.trainingNowLine}. Open ${f.trainingNow[0].first}'s profile.`}
+        >
+          <View style={styles.liveDot} />
+          <Label size={14} style={{ color: color.gold, flex: 1 }} numberOfLines={1}>
+            {f.trainingNowLine}
+          </Label>
+        </Press>
+      ) : null}
       {f.faces.length > 1 && !clubsFeed ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.faces} accessibilityLabel="Who trained today">
           {/* every face at full brightness (Dec 28 2026, Coach Yinka: "why are
               the friends pfps dark? They shouldn't be"); a friend who trained
               today gets a light ring, nobody is dimmed */}
-          {f.faces.map((x) => (
-            <PlayerLink key={x.id} id={x.id} you={x.you} first={x.first} said={`${x.first}${x.active ? ", trained today" : ""}`} style={styles.face}>
-              {x.you ? <MyAvatar uri={x.photo} initials={x.initials} size={56} /> : <Avatar uri={x.photo} initials={x.initials} size={56} ring={x.active} />}
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 3, marginTop: 6 }}>
-                <Label size={12} numberOfLines={1}>
-                  {x.first}
-                </Label>
-                {x.starred ? <Star size={10} /> : null}
-              </View>
-            </PlayerLink>
-          ))}
+          {[...f.faces].sort((a, b) => Number(b.you) - Number(a.you) || Number(nowIds.has(b.id)) - Number(nowIds.has(a.id))).map((x) => {
+            const live = nowIds.has(x.id);
+            return (
+              <PlayerLink key={x.id} id={x.id} you={x.you} first={x.first} said={`${x.first}${live ? ", training now" : x.active ? ", trained today" : ""}`} style={styles.face}>
+                {x.you ? (
+                  <MyAvatar uri={x.photo} initials={x.initials} size={56} />
+                ) : live ? (
+                  <LiveRing size={50}>
+                    <Avatar uri={x.photo} initials={x.initials} size={50} />
+                  </LiveRing>
+                ) : (
+                  <Avatar uri={x.photo} initials={x.initials} size={56} ring={x.active} />
+                )}
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 3, marginTop: 6 }}>
+                  <Label size={12} numberOfLines={1} style={live ? { color: color.gold } : undefined}>
+                    {x.first}
+                  </Label>
+                  {x.starred && !live ? <Star size={10} /> : null}
+                </View>
+              </PlayerLink>
+            );
+          })}
         </ScrollView>
       ) : null}
 
@@ -450,6 +478,8 @@ const styles = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "flex-start", gap: 4, paddingHorizontal: 20, paddingTop: PAGE_TOP },
   addFriend: { width: 52, height: 52, alignItems: "center", justifyContent: "center" },
   faces: { paddingHorizontal: 20, gap: 14, paddingTop: 18 },
+  now: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 20, marginTop: 14, minHeight: 44 },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.gold },
   face: { alignItems: "center", width: 60 },
   request: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, minHeight: 64 },
   answer: { minHeight: 44, paddingHorizontal: 12, justifyContent: "center", borderRadius: 14 },

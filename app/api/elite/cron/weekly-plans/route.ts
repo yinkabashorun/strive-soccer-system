@@ -5,6 +5,7 @@ import { unlockDueWeeks } from "@/lib/elite/unlock";
 import { sendTrainingReminders } from "@/lib/elite/reminders-server";
 import { runClubRaces } from "@/lib/elite/club-race-server";
 import { noticeClubChamps } from "@/lib/elite/free-notices-server";
+import { runCrewRaceUpdates } from "@/lib/elite/crew-chat-server";
 import { endDuePasses, remindSquadRounds } from "@/lib/elite/squad-pass-server";
 import { remindTrialEnds } from "@/lib/elite/pro-trial-server";
 import { remindLiveCalls } from "@/lib/elite/live-call-server";
@@ -103,7 +104,10 @@ export async function GET(req: Request) {
   const clubMatchups = async () => {
     const matchups = await runClubRaces({ authed }).catch(() => ({ status: "failed" as const }));
     const champs = await noticeClubChamps({ today: nyToday(), hour: nyHour() }).catch(() => ({ sent: 0 }));
-    return { ...matchups, champs: champs.sent };
+    // the crew chats (121): a crew that passes or is passed in its race, and
+    // champs of the week, as Strive's lines in the chat. Never a push.
+    const crewLines = await runCrewRaceUpdates({ today: nyToday() }).catch(() => ({ posted: 0 }));
+    return { ...matchups, champs: champs.sent, crewLines: crewLines.posted };
   };
 
   if (isSundayEveNY() && nyHour() < 15) {

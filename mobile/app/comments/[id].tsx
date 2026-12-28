@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Alert, StyleSheet, TextInput, View } from "react-native";
+import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { COMMENT_MAX, COMMENT_REPORT_REASONS, COMMENT_WORDS, cleanComment, type CommentView } from "@shared/comments";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
-import { addComment, deleteComment, refreshComments, reportComment, useComments } from "@/api/free";
+import { addComment, deleteComment, refreshComments, reportComment, useComments, useFriends } from "@/api/free";
 import { Avatar } from "@/Avatar";
 import { FormScreen, useRevealOnFocus } from "@/FormScreen";
 import { PlayerLink } from "@/ProfileParts";
@@ -11,6 +11,7 @@ import { tick } from "@/feel";
 import { sheet } from "@/sheet";
 import { Body, Button, Head, Icon, Label, Press, Skeleton } from "@/ui";
 import { color, font } from "@/theme";
+import { MENTION_WORDS, mentionPieces, mentionSuggestions, mentionTyping, withMention } from "@shared/social-batch";
 
 // COMMENTS ON A POST (Coach Yinka, Dec 10 2026: "And allow comments").
 // Opened from the comment button under a post on the feed, or on a photo
@@ -20,7 +21,9 @@ import { color, font } from "@/theme";
 // iPhone's own sheet: Delete on your own comments and on every comment on
 // your own post; Report on anyone else's. The box rides on the keyboard.
 // Who may comment and every word filter is the server's (lib/elite/comments-
-// server.ts); nobody is notified of a comment.
+// server.ts). @MENTIONS (122): typing @ suggests your friends over the box;
+// a picked friend's @username goes in, and on a written comment every
+// @username the server found is a gold link to that player's profile.
 export default function Comments() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -32,6 +35,10 @@ export default function Comments() {
   const [note, setNote] = useState<string | null>(null);
   const reveal = useRevealOnFocus();
   const rows = q.data?.comments;
+  // @mentions (122): the friends whose @username starts with what is typed
+  const friends = useFriends().data?.friends ?? [];
+  const typing = mentionTyping(text);
+  const suggest = typing ? mentionSuggestions(friends, typing.query) : [];
 
   async function run(work: () => Promise<{ ok: boolean; error?: string }>): Promise<boolean> {
     setError(null);
@@ -102,6 +109,30 @@ export default function Comments() {
           {error}
         </Body>
       ) : null}
+      {suggest.length ? (
+        <View style={styles.suggest} accessibilityLabel={MENTION_WORDS.suggest}>
+          {suggest.map((p) => (
+            <Press
+              key={p.id}
+              style={styles.suggestRow}
+              onPress={() => {
+                tick();
+                setText(withMention(text, p.username ?? ""));
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={`Mention ${p.name}, @${p.username}`}
+            >
+              <Avatar uri={p.photo} initials={p.initials} size={30} />
+              <Label size={14} numberOfLines={1} style={{ flex: 1 }}>
+                {p.name}
+              </Label>
+              <Label dim size={13}>
+                @{p.username}
+              </Label>
+            </Press>
+          ))}
+        </View>
+      ) : null}
       <View style={styles.boxRow}>
         <TextInput
           style={styles.input}
@@ -170,7 +201,21 @@ export default function Comments() {
                   </Label>
                 </View>
                 <Body size={15} selectable style={{ marginTop: 2 }}>
-                  {c.body}
+                  {mentionPieces(c.body, c.mentions ?? {}).map((piece, i) =>
+                    piece.id ? (
+                      <Text
+                        key={i}
+                        style={styles.mention}
+                        onPress={() => router.push(piece.id === "me" ? "/(free)/me" : `/player/${piece.id}`)}
+                        accessibilityRole="link"
+                        accessibilityLabel={`${piece.text}. Open the profile.`}
+                      >
+                        {piece.text}
+                      </Text>
+                    ) : (
+                      piece.text
+                    )
+                  )}
                 </Body>
               </View>
               {c.canDelete || c.canReport ? (
@@ -193,5 +238,8 @@ const styles = StyleSheet.create({
   dots: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginTop: -10 },
   footer: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10, backgroundColor: color.black, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.14)" },
   boxRow: { flexDirection: "row", alignItems: "flex-end", gap: 10 },
+  suggest: { marginBottom: 10, borderRadius: 16, backgroundColor: color.fill2, paddingVertical: 4 },
+  suggestRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, minHeight: 44 },
+  mention: { color: color.gold, fontFamily: font.label },
   input: { flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 22, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, backgroundColor: "rgba(255,255,255,0.08)", color: color.bone, fontFamily: font.body, fontSize: 16 },
 });

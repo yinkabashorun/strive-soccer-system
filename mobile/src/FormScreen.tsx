@@ -62,7 +62,11 @@ export function FormScreen({
   safeTop,
   revealTop = REVEAL_TOP,
   scrollKey,
+  endFirst,
 }: {
+  // A chat (the crew chat, 121): the page sits at its end, the newest at the
+  // bottom by the box, and stays there as new lines arrive.
+  endFirst?: boolean;
   // When this changes the page goes back to its top (the drill bank's
   // area chips: a new area starts at its first drill).
   scrollKey?: string;
@@ -91,6 +95,8 @@ export function FormScreen({
   // room for the keyboard itself.
   const reveal = useCallback(() => {
     if (!hasFooter) return;
+    // a chat's box is its footer: the page simply stays at its end
+    if (endFirst) return void scroll.current?.scrollToEnd({ animated: true });
     const input = TextInput.State.currentlyFocusedInput();
     const view = scroll.current;
     if (!input || !view) return;
@@ -100,7 +106,7 @@ export function FormScreen({
         view.scrollTo({ y: Math.max(0, y), animated: true });
       });
     });
-  }, [hasFooter, revealTop]);
+  }, [hasFooter, revealTop, endFirst]);
   // a box that takes the cursor: after this frame, when it is the focused one
   const onBoxFocus = useCallback(() => {
     requestAnimationFrame(reveal);
@@ -120,6 +126,7 @@ export function FormScreen({
         scrolled.current = e.nativeEvent.contentOffset.y;
       }}
       scrollEventThrottle={32}
+      onContentSizeChange={endFirst ? () => scroll.current?.scrollToEnd({ animated: false }) : undefined}
       style={{ flex: 1, backgroundColor: color.black, marginTop: safeTop && !header ? insets.top : 0 }}
       contentContainerStyle={[{ flexGrow: 1 }, contentStyle]}
       keyboardShouldPersistTaps="handled"

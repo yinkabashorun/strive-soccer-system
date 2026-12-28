@@ -323,8 +323,9 @@ describe("the one notification that pulls a club together", () => {
     // five profile pushes in all: a friend's post, a friend passing you
     // (Nov 27 2026, tests/standing.test.ts), props, this one, and champs
     // of the week (Nov 26 2026, tests/club-games.test.ts), and a comment on your
-    // post (Dec 11 2026, tests/comment-notice.test.ts)
-    expect((code("lib/elite/free-notices-server.ts").match(/notifyProfile\(/g) ?? []).length).toBe(6);
+    // post (Dec 11 2026, tests/comment-notice.test.ts), and a mention and a
+    // trained-together tag (Dec 28 2026, tests/social-batch.test.ts)
+    expect((code("lib/elite/free-notices-server.ts").match(/notifyProfile\(/g) ?? []).length).toBe(9);
   });
 });
 
@@ -344,10 +345,11 @@ describe("the app's club routes use the website's rules, never their own", () =>
   it("every one is a bearer route for an account in the free app, and touches no table itself", () => {
     // the eighth is the club's own photo (094), the ninth its coach view
     // (102), the tenth the Top 10 clubs (114), the eleventh and twelfth a
-    // crew's invites (120): the inviter's and the invited friend's
-    expect(routes.length).toBe(12);
+    // crew's invites (120): the inviter's and the invited friend's; the
+    // thirteenth the crew home and its chat (121), named crew-*
+    expect(routes.length).toBe(13);
     for (const f of routes) {
-      expect(src(f), f).toMatch(/appRoute\(\{ name: "free-[a-z-]+", access: "free_app"/);
+      expect(src(f), f).toMatch(/appRoute\(\{ name: "(free|crew)-[a-z-]+", access: "free_app"/);
       expect(src(f), f).not.toMatch(/createServiceClient|\.from\(|supabase/);
       expect(src(f), f).toContain('export const dynamic = "force-dynamic";');
     }

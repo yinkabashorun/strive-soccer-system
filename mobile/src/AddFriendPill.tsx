@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet } from "react-native";
+import { Alert, StyleSheet } from "react-native";
 import { relationLabel, type Relation } from "@shared/discovery";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { refreshFree, requestFriendById } from "@/api/free";
@@ -11,19 +11,20 @@ import { color } from "@/theme";
 // The Add beside a player who is not your friend yet (a club's member list,
 // Dec 9 2026): white while there is something to do, then Requested. A tap
 // changes it at once and the server's answer stands after; a refusal puts it
-// back and says why. Friends, you and a coach looking show nothing.
+// back and says why in a box on screen (Dec 28 2026: a line at the top of a
+// scrolled list was never seen, and Add looked like it did nothing).
+// Friends, you and a coach looking show nothing.
+export const ADD_FAILED_TITLE = "Request not sent";
 export function AddFriendPill({
   id,
   first,
   relation,
-  onNote,
   wide = false,
   fetchedAt = 0,
 }: {
   id: string;
   first: string;
   relation?: Relation;
-  onNote?: (line: string) => void;
   // the full width of a suggestion's card ("Suggested for you")
   wide?: boolean;
   // when the list holding this relation was read (React Query's
@@ -46,11 +47,11 @@ export function AddFriendPill({
         void refreshFree();
       } else {
         setNow(null);
-        onNote?.(res.error);
+        Alert.alert(ADD_FAILED_TITLE, res.error);
       }
     } catch (e) {
       setNow(null);
-      onNote?.(e instanceof ApiError ? e.message : OFFLINE_MESSAGE);
+      Alert.alert(ADD_FAILED_TITLE, e instanceof ApiError ? e.message : OFFLINE_MESSAGE);
     }
   }
   return (

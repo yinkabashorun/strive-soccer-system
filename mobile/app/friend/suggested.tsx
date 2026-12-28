@@ -228,7 +228,7 @@ export default function AddFriends() {
                     </Label>
                   </View>
                 </Press>
-                <AddFriendPill id={p.id} first={p.first} relation={p.relation} fetchedAt={s.fetchedAt} onNote={setNote} />
+                <AddFriendPill id={p.id} first={p.first} relation={p.relation} fetchedAt={s.fetchedAt} />
                 <Press onPress={() => void hideSuggestion(p.id)} style={styles.x} accessibilityRole="button" accessibilityLabel={`${HIDE_SUGGESTION} ${p.first}`}>
                   <Icon name="close" size={16} stroke={color.faint} />
                 </Press>

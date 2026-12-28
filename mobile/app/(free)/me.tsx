@@ -12,6 +12,7 @@ import { OFFLINE_MESSAGE } from "@/api/client";
 import { refreshFree, useFreeYou, useProfile } from "@/api/free";
 import { inviteShare } from "@/social-view";
 import { AskedOnLiveMark, ClubRow, LevelBar, PostGrid, TwoNumbers } from "@/ProfileParts";
+import { MonthRecapCard } from "@/MonthRecapCard";
 import { MyAvatar, Star } from "@/Avatar";
 import { PAGE_TOP, Screen } from "@/Screen";
 import { MY_ANSWERS_WORDS } from "@shared/my-answers";
@@ -100,12 +101,15 @@ function Me() {
         </Body>
       ) : null}
 
+      {/* THE MONTHLY RECAP (122): last month, the 1st to the 7th only */}
+      <MonthRecapCard recap={y?.monthRecap} name={name} />
+
       {/* Your clubs and your own training photos: what a friend sees when
           they open your profile (app/player/[id].tsx), from the same reader. */}
       {mine.data ? (
         <>
           <ClubRow clubs={mine.data.clubs} />
-          <PostGrid posts={mine.data.posts} first={mine.data.first} mine />
+          <PostGrid posts={mine.data.posts} first={mine.data.first} mine pinned={mine.data.pinned} tagged={mine.data.tagged} />
         </>
       ) : null}
 

@@ -206,7 +206,7 @@ describe("the two feeds", () => {
     expect(feed).toContain("clubCards: clubCards.flatMap(view),");
     // the app's feed carries both
     const app = code("lib/elite/free-app-server.ts");
-    expect(app).toContain("clubCards: feed.clubCards,");
+    expect(app).toContain("clubCards: feed.clubCards.map(withSocial),");
     expect(app).toContain("clubCount: feed.clubCount,");
   });
 

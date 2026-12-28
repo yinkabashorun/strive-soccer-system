@@ -1064,7 +1064,6 @@ describe("the social half is built like the training loop", () => {
     const parts = code(path.join(root, "src/ProfileParts.tsx"));
     expect(parts).toContain("const when = postWhen(p.day, today, p.at);");
     expect(parts).toContain("when: postFullWhen(p.day, p.at)");
-    expect(parts).toContain("when: postFullWhen(big.day, big.at)");
     expect(parts).toContain("postStamp(post.kind, post.day, nyToday(), post.at)");
     const viewer = code(path.join(root, "src/PhotoViewer.tsx"));
     expect(viewer).toContain("{photo.when ? (");
@@ -1147,7 +1146,7 @@ describe("the social half is built like the training loop", () => {
     // reader a friend's view of you comes from
     expect(me).toContain('useProfile("me")');
     expect(me).toContain("<ClubRow clubs={mine.data.clubs} />");
-    expect(me).toContain("<PostGrid posts={mine.data.posts} first={mine.data.first} mine />");
+    expect(me).toContain("<PostGrid posts={mine.data.posts} first={mine.data.first} mine pinned={mine.data.pinned} tagged={mine.data.tagged} />");
   });
 
   // A social app where a face does nothing feels dead: every place a friend
@@ -1271,7 +1270,7 @@ describe("the social half is built like the training loop", () => {
     const page = code(path.join(root, "app/player/[id].tsx"));
     const parts = code(path.join(root, "src/ProfileParts.tsx"));
     // no photos to show: the grid is simply not there
-    expect(parts).toMatch(/export function PostGrid[\s\S]{0,400}if \(posts\.length === 0\) return null;/);
+    expect(parts).toMatch(/export function PostGrid[\s\S]{0,900}if \(posts\.length === 0 && tagged\.length === 0\) return null;/);
     // a tap opens the photo full screen; the whole photo, never cropped,
     // and nothing can be saved, shared or sent from there. Your OWN photo
     // has one button more, Make my card (app/card.tsx); a friend's never

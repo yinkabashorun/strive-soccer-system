@@ -10,7 +10,8 @@
 // that viewer. A comment is 1 to 300 characters; 30 a day per player.
 // DELETE: the commenter deletes their own; the post's owner deletes any on
 // their post; a coach removes one from the queue at /coach/free.
-// NO NOTIFICATION is sent for a comment (more volume is Coach Yinka's word).
+// A comment on your post sends one push a post a day (Dec 11 2026), and an
+// @mention sends the player mentioned one push per comment (122).
 
 export const COMMENT_MAX = 300;
 export const COMMENTS_PER_DAY = 30;
@@ -136,6 +137,10 @@ export type CommentView = {
   mine: boolean;
   canDelete: boolean;
   canReport: boolean;
+  // @MENTIONS (122, social-batch.ts): the handles in the comment that are
+  // real players this viewer may see, handle -> profile id. Only these are
+  // drawn as links. Absent from a server before it.
+  mentions?: Record<string, string>;
 };
 
 export type CommentsView = {

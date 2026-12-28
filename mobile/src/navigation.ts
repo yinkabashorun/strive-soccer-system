@@ -150,7 +150,7 @@ const SIGNED_OUT_ROUTES = new Set(["sign-in", "join"]);
 // (App Review 5.1.1(v): deleting the account is never behind the gate),
 // and the app's own camera, opened from any screen that takes a photo
 // (app/camera.tsx).
-const ALWAYS = new Set(["settings", "change-password", "delete-account", "pro-manage", "camera"]);
+const ALWAYS = new Set(["settings", "change-password", "delete-account", "pro-manage", "camera", "video-camera"]);
 // KID MODE (116, lib/elite/kid-mode.ts): a kid account's screens. Its three
 // tabs, posting (private), the drill bank and the courses, the offer and
 // the quiz (Strive Pro, which a parent adds), and with Strive Pro on, the

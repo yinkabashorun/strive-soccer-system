@@ -768,6 +768,8 @@ describe("free accounts are invisible to everything a member query reads", () =>
     // account's own week, all time and photos
     "lib/elite/kid-server.ts",
     "lib/elite/kid-join-server.ts",
+    // the social batch (122): pins, videos, crew shares, trained together
+    "lib/elite/social-batch-server.ts",
   ]);
   // (the post route stores nothing itself: it hands a checked photo to
   // savePost in tracker-server.ts)

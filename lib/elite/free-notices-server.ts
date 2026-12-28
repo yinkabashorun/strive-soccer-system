@@ -8,12 +8,14 @@ import { createServiceClient } from "./supabase/server";
 import { notifyProfile } from "./notify";
 import { isPushConfigured } from "./push";
 import { isNativePushConfigured } from "./apns";
-import { clubChampsNotice, clubPlanNotice, commentNotice, friendPassedNotice, friendPostNotice, propsNotice } from "./notices";
+import { clubChampsNotice, clubPlanNotice, commentNotice, friendPassedNotice, friendPostNotice, mentionNotice, propsNotice, taggedNotice } from "./notices";
 import { everyRow } from "./supabase/every-row";
 import { champsDue, champsOf, lastMonday, matchupMonday, type MatchupRow } from "./club-matchups";
 import { raceChampsForWeek } from "./club-race-server";
 import { claimOutcome, maySend } from "./announce";
-import { blocksWith, friendIdsOf, namesOf, type Admin } from "./tracker-server";
+import { COMMENT_POST_COLUMNS, blocksWith, commentTargetFor, friendIdsOf, kidIdsAmong, namesOf, type Admin } from "./tracker-server";
+import { mentionLinksFor } from "./social-batch-server";
+import type { PostRow } from "./tracker";
 import { DEFAULT_AUDIENCE, reachesFriends, weekOf, type Audience } from "./tracker";
 import { TYPED } from "./training-clock";
 import { passedBy } from "./standing";
@@ -291,6 +293,75 @@ export async function noticeComment(input: {
     return res.pushed > 0;
   } catch {
     return false;
+  }
+}
+
+// THE SOCIAL BATCH (122). Both are claimed first in the ledger (078) under
+// kind friend_post, one row per player and ref, so a retry or a second
+// request never sends twice; never at night, never to a kid, never across
+// a block, and under the Friends switch (notify.ts reads the topic).
+export const MENTION_REF_PREFIX = "mention:";
+export const TAGGED_REF_PREFIX = "tagged:";
+
+// The @mentions in a comment: each player mentioned hears once for that
+// comment, and only when they may see the post the comment is on. Never
+// the one who wrote it; never the post's owner (they already hear "commented
+// on your post"). Returns who was told.
+export async function noticeMentions(input: {
+  authorId: string;
+  postId: string;
+  commentId: string;
+  body: string;
+  today: string;
+}): Promise<string[]> {
+  try {
+    const admin = ready();
+    if (!admin) return [];
+    const links = await mentionLinksFor(admin, input.authorId, [input.body]);
+    const { data } = await admin.from("elite_training_logs").select(COMMENT_POST_COLUMNS).eq("id", input.postId).maybeSingle();
+    const post = data as PostRow | null;
+    if (!post) return [];
+    const ids = [...new Set(Object.values(links))].filter((x) => x !== input.authorId && x !== post.profile_id);
+    if (ids.length === 0) return [];
+    const [devices, kids] = await Promise.all([withDevices(admin, ids), kidIdsAmong(admin, ids)]);
+    const first = noticeName((await namesOf(admin, [input.authorId])).get(input.authorId) ?? "");
+    const told: string[] = [];
+    for (const id of ids) {
+      if (!devices.has(id) || kids.has(id)) continue;
+      if (!(await commentTargetFor(admin, id, post, input.today))) continue;
+      const key = { ny_date: input.today, ref: `${MENTION_REF_PREFIX}${input.commentId}` };
+      if (!maySend(await claim(admin, id, "friend_post", key, input.today))) continue;
+      const res = await notifyProfile(id, mentionNotice({ first, postId: input.postId, commentId: input.commentId, body: input.body }));
+      if (res.pushed > 0) told.push(id);
+    }
+    return told;
+  } catch {
+    return [];
+  }
+}
+
+// The friends a poster tagged on a timed post: each hears once for that
+// post ("Marcus trained with you"). Returns who was told.
+export async function noticeTagged(input: { posterId: string; postId: string; minutes: number; tagged: string[]; today: string }): Promise<string[]> {
+  try {
+    if (input.tagged.length === 0) return [];
+    const admin = ready();
+    if (!admin) return [];
+    const ids = [...new Set(input.tagged)].filter((x) => x !== input.posterId);
+    const [devices, kids, blocks] = await Promise.all([withDevices(admin, ids), kidIdsAmong(admin, ids), blocksWith(admin, input.posterId, ids)]);
+    const blocked = new Set(blocks.flatMap((b) => [b.blocker, b.blocked]));
+    const first = noticeName((await namesOf(admin, [input.posterId])).get(input.posterId) ?? "");
+    const told: string[] = [];
+    for (const id of ids) {
+      if (!devices.has(id) || kids.has(id) || blocked.has(id)) continue;
+      const key = { ny_date: input.today, ref: `${TAGGED_REF_PREFIX}${input.postId}` };
+      if (!maySend(await claim(admin, id, "friend_post", key, input.today))) continue;
+      const res = await notifyProfile(id, taggedNotice({ first, postId: input.postId, minutes: input.minutes, seed: id }));
+      if (res.pushed > 0) told.push(id);
+    }
+    return told;
+  } catch {
+    return [];
   }
 }
 

@@ -50,6 +50,8 @@ export const NOTICE_KINDS = [
   "ball_pass",
   "props",
   "comment",
+  "mention",
+  "tagged",
   "squad_pass",
   "pro_month_end",
   "trial_end",
@@ -84,6 +86,8 @@ export const KIND_TOPIC: Record<NoticeKind, NoticeTopic> = {
   ball_pass: "friends",
   props: "friends",
   comment: "friends",
+  mention: "friends",
+  tagged: "friends",
   squad_pass: "friends",
   pro_month_end: "week",
   trial_end: "week",
@@ -126,6 +130,10 @@ const CHANNELS: Record<NoticeKind, { push: boolean; bell: boolean }> = {
   // Coach Yinka Dec 11 2026 ("add every single thing"): a comment on your
   // post, one push per post per New York day (free-notices-server.ts).
   comment: { push: true, bell: false },
+  // the social batch (Dec 28 2026): a friend @mentioned you in a comment,
+  // once per comment; a friend tagged you on a timed post, once per post
+  mention: { push: true, bell: false },
+  tagged: { push: true, bell: false },
   squad_pass: { push: true, bell: false },
   // Coach Yinka Dec 1 2026: when the free month ends, ask once if they want
   // to keep it. One push per earned month, never more.
@@ -539,6 +547,41 @@ export function commentNotice(input: { first: string; postId: string; body: stri
     path: "/log",
     key: `comment:${input.postId}`,
     collapse: `comment:${input.postId}`,
+  });
+}
+
+// A friend @mentioned you in a comment (122). The comment rides on the
+// notice the way a comment on your post does; one per comment per player.
+export function mentionNotice(input: { first: string; postId: string; commentId: string; body: string }): Notice {
+  const text = (input.body ?? "")
+    .replace(/!+/g, ".")
+    .replace(/[—–]/g, ",")
+    .replace(/\p{Extended_Pictographic}/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const cut = text.length > COMMENT_NOTICE_PREVIEW ? `${text.slice(0, COMMENT_NOTICE_PREVIEW - 3).trimEnd()}...` : text;
+  return make("mention", {
+    title: `${input.first} mentioned you`,
+    body: cut || "In a comment on a training post.",
+    path: "/log",
+    key: `mention:${input.commentId}`,
+    collapse: `mention:${input.postId}`,
+  });
+}
+
+// A friend tagged you on their timed training (122): the post is on your
+// profile too. The time counts for them, and the words say so plainly.
+export function taggedNotice(input: { first: string; postId: string; minutes: number; seed?: string }): Notice {
+  const time = input.minutes > 0 ? fmtDuration(input.minutes) : null;
+  const body = time
+    ? pickLine([`${time} together. It's on your profile now.`, `${time} on the clock together. It's on your profile.`], `${input.seed ?? ""}:tagged:${input.postId}`)
+    : "It's on your profile now.";
+  return make("tagged", {
+    title: `${input.first} trained with you`,
+    body,
+    path: "/log",
+    key: `tagged:${input.postId}`,
+    collapse: `tagged:${input.postId}`,
   });
 }
 

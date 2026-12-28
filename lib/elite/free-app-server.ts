@@ -92,6 +92,8 @@ import { PARENT_SEND, parentShareText } from "./parent-link";
 import { affiliateStatusFor } from "./affiliate-server";
 import { liveCallTeaseNow } from "./live-call-data";
 import { askedOnLive, liveNowTeaseFor } from "./sunday-live-server";
+import { friendTagNamesFor, monthRecapFor, pinsOf, taggedPostsFor, trainingNowAmong, videosOf } from "./social-batch-server";
+import { trainingNowLine } from "./social-batch";
 
 // The areas this player's first week would go after and a few of its
 // drills, from their own ratings and the filmed bank (weekPreview).
@@ -164,8 +166,24 @@ export async function freeFeedFor(viewer: Viewer, tracker: Tracker, today: strin
     firstDaysFacts(viewer.profile.id).catch(() => null),
   ]);
   const week = weekProgress(logs, tracker.target_minutes ?? 0, today);
+  // THE SOCIAL BATCH (122): the videos on the open posts, the friends tagged
+  // on them ("with Diego"), and the friends training right now. Each read
+  // fails soft to nothing until 122 is applied.
+  const admin = viewer.demo ? null : createServiceClient();
+  const openIds = [...feed.cards, ...feed.clubCards].flatMap((c) => (c.state === "open" ? [c.id] : []));
+  const friendIds = feed.faces.filter((f) => !f.you).map((f) => f.id);
+  const [videos, tagLines, nowIds] = await Promise.all([
+    admin ? videosOf(admin, openIds) : Promise.resolve(new Map<string, string>()),
+    admin ? friendTagNamesFor(admin, viewer.profile.id, openIds) : Promise.resolve(new Map<string, string>()),
+    admin ? trainingNowAmong(admin, viewer.profile.id, friendIds) : Promise.resolve(new Set<string>()),
+  ]);
+  const withSocial = (c: AppFeedCard): AppFeedCard =>
+    c.state === "open" ? { ...c, videoUrl: videos.get(c.id) ?? null, together: c.together ?? tagLines.get(c.id) ?? null } : c;
   // the same cards the website draws; a locked one carries no photo of the post
-  const cards: AppFeedCard[] = feed.cards;
+  const cards: AppFeedCard[] = feed.cards.map(withSocial);
+  const trainingNow = feed.faces
+    .filter((f) => !f.you && nowIds.has(f.id))
+    .map((f) => ({ id: f.id, first: f.first, name: f.first, initials: f.initials, photo: f.photo ?? null }));
   return {
     date: longDayLabel(today),
     unlocked: feed.unlocked,
@@ -173,8 +191,10 @@ export async function freeFeedFor(viewer: Viewer, tracker: Tracker, today: strin
     friendCount: feed.friendCount,
     friendsToday: feed.friendsToday,
     cards,
-    clubCards: feed.clubCards,
+    clubCards: feed.clubCards.map(withSocial),
     clubCount: feed.clubCount,
+    trainingNow,
+    trainingNowLine: trainingNowLine(trainingNow.map((t) => t.first), `${viewer.profile.id}:${today}`),
     requests,
     week: { minutes: week.minutes, target: week.target, percent: week.percent },
     invite: joinLink(APP_URL, tracker.referral_code),
@@ -309,6 +329,8 @@ export async function freeYouFor(viewer: Viewer, tracker: Tracker, today: string
     starred: Boolean(tracker.starred_at),
     invite: joinLink(APP_URL, tracker.referral_code),
     inviteText: inviteTextOf(tracker),
+    // THE MONTHLY RECAP (122): last month, the 1st to the 7th only
+    monthRecap: viewer.demo ? null : await monthRecapFor(viewer.profile.id, today).catch(() => null),
   };
 }
 
@@ -331,6 +353,16 @@ export async function appProfileFor(viewer: Viewer, target: string, today: strin
   ]);
   if (!p) return null;
   const myClubs = new Set(mine);
+  // THE SOCIAL BATCH (122): the videos on their posts, their pins (only
+  // posts this viewer is already sent), and the posts they are tagged on.
+  // A public card (no posts) gets none of it.
+  const full = (p.view ?? "full") !== "public";
+  const [videos, pins, tagged] = await Promise.all([
+    admin && full ? videosOf(admin, p.posts.map((g) => g.id)) : Promise.resolve(new Map<string, string>()),
+    admin && full && !viewer.demo ? pinsOf(admin, p.id) : Promise.resolve([] as string[]),
+    admin && full && !staff && !viewer.demo ? taggedPostsFor(viewer.profile.id, p.id, today) : Promise.resolve([]),
+  ]);
+  const shownIds = new Set(p.posts.map((g) => g.id));
   return {
     id: p.id,
     name: p.name,
@@ -347,7 +379,9 @@ export async function appProfileFor(viewer: Viewer, target: string, today: strin
     weekMinutes: p.weekMinutes,
     allMinutes: p.allMinutes,
     clubs: p.clubs.map((c) => ({ id: c.id, name: c.name, mine: myClubs.has(c.id) })),
-    posts: p.posts.map((g) => ({ id: g.id, day: g.day, at: g.at, minutes: g.minutes, kind: g.kind, photoUrl: g.photoUrl })),
+    posts: p.posts.map((g) => ({ id: g.id, day: g.day, at: g.at, minutes: g.minutes, kind: g.kind, photoUrl: g.photoUrl, comments: g.comments, videoUrl: videos.get(g.id) ?? null })),
+    pinned: pins.filter((id) => shownIds.has(id)),
+    tagged,
     propsPost: p.propsPost,
     view: p.view ?? "full",
     relation: p.you ? "you" : staff ? "none" : relation ?? (p.friend ? "friends" : "add"),

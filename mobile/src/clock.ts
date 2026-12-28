@@ -15,7 +15,8 @@ import type { PickedPhoto } from "./post-api";
 import { queryClient } from "./api/queryClient";
 import { setPref } from "./prefs";
 import { syncClockNudge } from "./clock-nudge";
-import { START_TELL_AT_MS, clockFields, clockView, parseClock, refusalIsFinal, resendDelayMs, startWorthTelling, type Clock, type ClockView, type Pending, type Shot } from "./clock-core";
+import { START_TELL_AT_MS, clockFields, clockView, parseClock, refusalIsFinal, resendDelayMs, startWorthTelling, type Clock, type ClockView, type Pending, type Shot, type ShotVideo } from "./clock-core";
+import { sendVideoFile } from "./post-video";
 
 // THE TRAINING CLOCK, kept on this phone (clock-core.ts says what a clock
 // is; lib/elite/training-clock.ts has the rules).
@@ -175,15 +176,18 @@ export async function startClock(owner: string, photo: PickedPhoto): Promise<voi
   planTelling();
 }
 
-// The finish photo was taken: the clock stops THEN.
-export async function finishClock(photo: PickedPhoto): Promise<void> {
-  const atMs = Date.now();
+// The finish photo was taken: the clock stops THEN. With a finish video
+// (122), `photo` is the video's still and the clock stopped when the video
+// was started (`atMs`).
+export async function finishClock(photo: PickedPhoto, video?: Omit<ShotVideo, "path"> & { atMs?: number }): Promise<void> {
+  const atMs = video?.atMs ?? Date.now();
   if (!clock || clock.finish) return;
   const started = clock.start.atMs;
   const made = await shrink(photo);
   // still the same clock after the photo was made ready
   if (!clock || clock.start.atMs !== started) return;
-  await keep({ ...clock, finish: { atMs, ...made } });
+  const clip: ShotVideo | null = video ? { uri: video.uri, type: video.type, bytes: video.bytes, ms: video.ms, path: null } : null;
+  await keep({ ...clock, finish: { atMs: Math.max(atMs, started + 1), ...made, ...(clip ? { video: clip } : {}) } });
 }
 
 // "Take my finish photo again": the clock goes on from where it was.
@@ -208,7 +212,24 @@ let tries = 0;
 let resendTimer: ReturnType<typeof setTimeout> | null = null;
 
 // One try at sending the finished clock with what the player chose.
-async function attempt(c: Clock, p: Pending): Promise<ClockSent> {
+async function attempt(c0: Clock, p: Pending): Promise<ClockSent> {
+  // A FINISH VIDEO (122) goes first, straight to the player's own folder;
+  // the post then names where it is. No signal: kept, tried again later.
+  // The server will never take it (video posts not ready, a file it
+  // refuses): the post goes up with the video's still, as a photo post.
+  let c = c0;
+  const clip = c.finish?.video;
+  if (c.finish && clip && !clip.path && !FIXTURES) {
+    const sent = await sendVideoFile(clip);
+    if (sent.ok) {
+      c = { ...c, finish: { ...c.finish, video: { ...clip, path: sent.path } } };
+      if (clock && clock.start.atMs === c.start.atMs) await keep(c);
+    } else if (sent.offline) {
+      return { ok: false, final: false, reason: null, message: CLOCK_WORDS.kept };
+    } else {
+      c = { ...c, finish: { ...c.finish, video: null } };
+    }
+  }
   const fields = clockFields(c, Date.now(), p);
   if (!c.finish || !fields) return { ok: false, final: true, reason: null, message: "There is no training to post." };
   const bytes = (s: Shot) => (s.b64 ? base64ToBytes(s.b64) : new Uint8Array(0));
@@ -240,7 +261,7 @@ async function settleSent(startedMs: number, out: ClockSent): Promise<void> {
 // Post it: both photos and the phone's times in one request. The server
 // works out how long it counts. What the player chose is stored FIRST, so
 // with no signal the post is kept exactly as it is and sends itself later.
-export async function sendClock(kind: Kind, caption: string, less: number, audience: Audience = DEFAULT_AUDIENCE, look: { corner?: Corner; lead?: Lead; quoteId?: string | null; quoteStyle?: QuoteStyle | null } = {}): Promise<ClockSent> {
+export async function sendClock(kind: Kind, caption: string, less: number, audience: Audience = DEFAULT_AUDIENCE, look: { corner?: Corner; lead?: Lead; quoteId?: string | null; quoteStyle?: QuoteStyle | null; with?: string[] } = {}): Promise<ClockSent> {
   if (!clock || !clock.finish) return { ok: false, final: true, reason: null, message: "There is no training to post." };
   if (sending) return { ok: false, final: false, reason: null, message: CLOCK_WORDS.kept };
   const post: Pending = { kind, caption: caption.trim(), less, audience, ...look };

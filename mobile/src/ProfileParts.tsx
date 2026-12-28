@@ -5,10 +5,14 @@ import { useRouter, type Href } from "expo-router";
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { fmtDuration } from "@shared/time-trained";
 import { nyToday } from "@shared/time";
-import type { AppProfile } from "@shared/app-contract";
+import type { AppProfile, AppTaggedPost } from "@shared/app-contract";
 import { Avatar } from "@/Avatar";
 import { Crest } from "@/Crest";
-import { PhotoViewer, type ViewedPhoto } from "@/PhotoViewer";
+import { PhotoViewer, type ViewedPhoto, type ViewerAction } from "@/PhotoViewer";
+import { CrewShareSheet } from "@/CrewShareSheet";
+import { leaveTaggedPost, pinPost } from "@/api/social";
+import { CREW_SHARE_WORDS, PIN_WORDS, TAG_WORDS, withPinsFirst } from "@shared/social-batch";
+import { tick } from "@/feel";
 import { deleteEntry, refreshFree, reportPost } from "@/api/free";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
 import { Shade } from "@/Shade";
@@ -176,60 +180,159 @@ export function ClubRow({ clubs }: { clubs: AppProfile["clubs"] }) {
 //
 // `lead` (a friend's profile): the newest photo comes first, big, with its
 // kind and day in gold and its time over it, and the rest sit in the grid.
-export function PostGrid({ posts, first, mine, lead = false }: { posts: AppProfile["posts"]; first: string; mine: boolean; lead?: boolean }) {
+export function PostGrid({
+  posts,
+  first,
+  mine,
+  lead = false,
+  pinned = [],
+  tagged = [],
+}: {
+  posts: AppProfile["posts"];
+  first: string;
+  mine: boolean;
+  lead?: boolean;
+  // PINNED POSTS (122): the ids shown first, in pin order
+  pinned?: string[];
+  // TRAINED TOGETHER (122): posts other players made with this player tagged
+  tagged?: AppTaggedPost[];
+}) {
   const { width } = useWindowDimensions();
   const router = useRouter();
-  const [open, setOpen] = useState<(ViewedPhoto & { post: AppProfile["posts"][number] }) | null>(null);
-  if (posts.length === 0) return null;
+  type Post = AppProfile["posts"][number];
+  const [open, setOpen] = useState<(ViewedPhoto & { post: Post; tag?: AppTaggedPost }) | null>(null);
+  const [crewFor, setCrewFor] = useState<string | null>(null);
+  if (posts.length === 0 && tagged.length === 0) return null;
   const gap = 3;
   const side = Math.floor((width - gap * 2) / 3);
   const today = nyToday();
-  const big = lead ? posts[0] : null;
-  const rest = big ? posts.slice(1) : posts;
-  const saidOf = (p: AppProfile["posts"][number]) => `${mine ? "Your" : `${first}'s`} ${p.kind === "gym" ? "gym" : "training"} photo, ${fmtDuration(p.minutes)}`;
+  const { pinned: pins, rest: unpinned } = withPinsFirst(posts, pinned);
+  const pinnedIds = new Set(pins.map((p) => p.id));
+  const big = lead && pins.length === 0 ? unpinned[0] : null;
+  const rest = big ? unpinned.slice(1) : unpinned;
+  const saidOf = (p: Post) => `${mine ? "Your" : `${first}'s`} ${p.kind === "gym" ? "gym" : "training"} ${p.videoUrl ? "video" : "photo"}, ${fmtDuration(p.minutes)}`;
+  const view = (p: Post, said: string) => ({ uri: p.photoUrl, said, time: fmtDuration(p.minutes), kind: p.kind, when: postFullWhen(p.day, p.at), video: p.videoUrl ?? null, post: p });
+
+  // what the photo, opened full screen, can do (122): pin your own, share
+  // any to a crew, and take yourself off a post you were tagged on
+  const actions: ViewerAction[] = [];
+  if (open) {
+    const post = open.post;
+    if (mine && !open.tag) {
+      const on = pinnedIds.has(post.id);
+      actions.push({
+        label: on ? PIN_WORDS.unpin : PIN_WORDS.pin,
+        run: async () => {
+          try {
+            const res = await pinPost(post.id, !on);
+            if (!res.ok) return res.error;
+            tick();
+            setOpen(null);
+            return null;
+          } catch (e) {
+            return e instanceof ApiError ? e.message : OFFLINE_MESSAGE;
+          }
+        },
+      });
+    }
+    actions.push({
+      label: CREW_SHARE_WORDS.menu,
+      run: () => {
+        setOpen(null);
+        setCrewFor(post.id);
+      },
+    });
+    if (open.tag?.youTagged) {
+      actions.push({
+        label: TAG_WORDS.leave,
+        run: async () => {
+          try {
+            const res = await leaveTaggedPost(post.id);
+            if (!res.ok) return res.error ?? "That didn't go through. Try again.";
+            setOpen(null);
+            return null;
+          } catch (e) {
+            return e instanceof ApiError ? e.message : OFFLINE_MESSAGE;
+          }
+        },
+      });
+    }
+  }
+
+  const tile = (p: Post, w: number, h: number, extra?: { pinned?: boolean; withLine?: string; tag?: AppTaggedPost }) => {
+    const time = fmtDuration(p.minutes);
+    const when = postWhen(p.day, today, p.at);
+    const base = extra?.withLine ? `${saidOf(p)}, ${extra.withLine}` : saidOf(p);
+    const said = when ? `${base}, ${when}` : base;
+    return (
+      <Press
+        key={`${extra?.tag ? "t" : "p"}:${p.id}`}
+        style={{ width: w, height: h, backgroundColor: color.fill2 }}
+        onPress={() => setOpen({ ...view(p, said), ...(extra?.tag ? { tag: extra.tag } : {}) })}
+        accessibilityRole="imagebutton"
+        accessibilityLabel={`${extra?.pinned ? "Pinned. " : ""}${said}. Open the ${p.videoUrl ? "video" : "photo"}.`}
+      >
+        <Image source={{ uri: p.photoUrl }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} cachePolicy="disk" />
+        <View style={styles.tileFade} pointerEvents="none" />
+        {extra?.pinned || p.videoUrl ? (
+          <View style={styles.badges} pointerEvents="none">
+            {extra?.pinned ? <Icon name="pin" size={15} stroke={color.gold} /> : null}
+            {p.videoUrl ? <Icon name="video" size={15} /> : null}
+          </View>
+        ) : null}
+        <View style={styles.time}>
+          {extra?.withLine ? (
+            <Label size={11} numberOfLines={1} style={{ color: color.gold }}>
+              {extra.withLine}
+            </Label>
+          ) : when ? (
+            <Label size={11} numberOfLines={1} style={styles.when}>
+              {when}
+            </Label>
+          ) : null}
+          <Label size={12}>{time}</Label>
+        </View>
+      </Press>
+    );
+  };
+
   return (
     <View style={{ marginTop: 28 }}>
-      {big ? <LatestPost post={big} said={saidOf(big)} onOpen={() => setOpen({ uri: big.photoUrl, said: saidOf(big), time: fmtDuration(big.minutes), kind: big.kind, when: postFullWhen(big.day, big.at), post: big })} /> : null}
+      {pins.length ? (
+        <>
+          <Label dim size={12} style={styles.section}>
+            {PIN_WORDS.section}
+          </Label>
+          <View style={[styles.grid, { gap }]}>{pins.map((p) => tile(p, side, Math.round(side * 1.45), { pinned: true }))}</View>
+        </>
+      ) : null}
+      {big ? <LatestPost post={big} said={saidOf(big)} onOpen={() => setOpen(view(big, saidOf(big)))} /> : null}
       {rest.length ? (
-        <Label dim size={12} style={[styles.section, big ? { marginTop: 26 } : null]}>
-          {big ? "More training" : mine ? "Your training photos" : "Training photos"}
+        <Label dim size={12} style={[styles.section, big || pins.length ? { marginTop: 26 } : null]}>
+          {big || pins.length ? "More training" : mine ? "Your training photos" : "Training photos"}
         </Label>
       ) : null}
-      <View style={[styles.grid, { gap }]}>
-        {rest.map((p) => {
-          const time = fmtDuration(p.minutes);
-          const when = postWhen(p.day, today, p.at);
-          const said = when ? `${saidOf(p)}, ${when}` : saidOf(p);
-          return (
-            <Press
-              key={p.id}
-              style={{ width: side, height: side, backgroundColor: color.fill2 }}
-              onPress={() => setOpen({ uri: p.photoUrl, said, time, kind: p.kind, when: postFullWhen(p.day, p.at), post: p })}
-              accessibilityRole="imagebutton"
-              accessibilityLabel={`${said}. Open the photo.`}
-            >
-              <Image source={{ uri: p.photoUrl }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} cachePolicy="disk" />
-              <View style={styles.tileFade} pointerEvents="none" />
-              <View style={styles.time}>
-                {when ? (
-                  <Label size={11} numberOfLines={1} style={styles.when}>
-                    {when}
-                  </Label>
-                ) : null}
-                <Label size={12}>{time}</Label>
-              </View>
-            </Press>
-          );
-        })}
-      </View>
+      <View style={[styles.grid, { gap }]}>{rest.map((p) => tile(p, side, side))}</View>
+      {tagged.length ? (
+        <>
+          <Label dim size={12} style={[styles.section, { marginTop: 26 }]}>
+            {TAG_WORDS.onProfile}
+          </Label>
+          <View style={[styles.grid, { gap }]}>
+            {tagged.map((t) => tile({ id: t.id, day: t.day, at: t.at, minutes: t.minutes, kind: t.kind, photoUrl: t.photoUrl, videoUrl: t.videoUrl ?? null }, side, side, { withLine: t.withLine, tag: t }))}
+          </View>
+        </>
+      ) : null}
+      <CrewShareSheet postId={crewFor ?? ""} open={crewFor !== null} onClose={() => setCrewFor(null)} />
       <PhotoViewer
         photo={open}
         onClose={() => setOpen(null)}
         comments={open ? { postId: open.post.id, count: open.post.comments } : undefined}
+        actions={actions}
         // your own photo makes your training card (app/card.tsx); a friend's never does
         // your own post: delete it from here too, wherever it is shown
         onDelete={
-          mine && open
+          mine && open && !open.tag
             ? async () => {
                 try {
                   const res = await deleteEntry(open.post.id);
@@ -243,7 +346,7 @@ export function PostGrid({ posts, first, mine, lead = false }: { posts: AppProfi
             : undefined
         }
         onReport={
-          !mine && open
+          (!mine || open?.tag) && open && !open.tag?.youTagged
             ? async (reason) => {
                 try {
                   const res = await reportPost(open.post.id, reason);
@@ -257,7 +360,7 @@ export function PostGrid({ posts, first, mine, lead = false }: { posts: AppProfi
             : undefined
         }
         onMakeCard={
-          mine && open
+          mine && open && !open.tag
             ? () => {
                 const post = open.post;
                 setOpen(null);
@@ -326,5 +429,6 @@ const styles = StyleSheet.create({
   // the day and time over how long, on a soft dark fall so both read on any photo
   tileFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "48%", backgroundColor: "rgba(0,0,0,0.42)" },
   time: { position: "absolute", left: 7, right: 7, bottom: 6 },
+  badges: { position: "absolute", top: 6, right: 6, flexDirection: "row", gap: 4 },
   when: { color: "rgba(255,255,255,0.86)" },
 });

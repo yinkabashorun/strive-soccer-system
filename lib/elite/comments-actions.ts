@@ -9,7 +9,7 @@ import { textCoaches } from "./coach-alerts";
 import { getTracker, namesOf, type Admin } from "./tracker-server";
 import { FREE_HOME } from "./tracker";
 import { COMMENT_WORDS, cleanCommentReason, commentReportText, type CommentsView } from "./comments";
-import { noticeComment } from "./free-notices-server";
+import { noticeComment, noticeMentions } from "./free-notices-server";
 import { addCommentAs, commentsOf, deleteCommentAs, reportCommentAs, resolveCommentReportsAs } from "./comments-server";
 
 // COMMENTS ON POSTS (105): what a player does to a comment, and what a
@@ -61,6 +61,8 @@ export async function addComment(logId: string, body: string): Promise<{ ok: tru
     revalidatePath(FREE_HOME);
     // the post's owner hears once per post per day; never holds up the comment
     await noticeComment({ commenterId: p.profileId, ownerId: res.ownerId, postId: logId, body: String(body ?? ""), today }).catch(() => false);
+    // @mentions (122): each player mentioned hears once for this comment
+    await noticeMentions({ authorId: p.profileId, postId: logId, commentId: res.id, body: String(body ?? ""), today }).catch(() => []);
     return { ok: true, id: res.id };
   }
   return res;

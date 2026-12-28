@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ComponentRef, type RefObject } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
+import { PostVideo } from "./PostVideo";
 import { dragLock } from "./card-drag";
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from "react-native-gesture-handler";
 import Svg, { Text as SvgText } from "react-native-svg";
@@ -69,9 +70,13 @@ type Props = {
   // dragged, and it lands in the nearest corner (lib/elite/photo-corner.ts)
   insetCorner?: Corner;
   onInsetCorner?: (c: Corner) => void;
+  // A FINISH VIDEO (122): plays on mute over the big photo (its still);
+  // `videoMuted` false once the player taps for sound
+  video?: string | null;
+  videoMuted?: boolean;
 };
 
-export function SessionCard({ face, photo, inset, onSwap, onReady, cardRef, quoteStyle, onQuoteStyle, editScale = 1, insetCorner = DEFAULT_CORNER, onInsetCorner }: Props) {
+export function SessionCard({ face, photo, inset, onSwap, onReady, cardRef, quoteStyle, onQuoteStyle, editScale = 1, insetCorner = DEFAULT_CORNER, onInsetCorner, video, videoMuted = true }: Props) {
   const q = face.quote;
   // the screen keeps the look from the first time a quote is on the card, so
   // a font, a colour or a swap of the photos never jumps the quote back
@@ -109,6 +114,7 @@ export function SessionCard({ face, photo, inset, onSwap, onReady, cardRef, quot
           report();
         }}
       />
+      {video ? <PostVideo uri={video} muted={videoMuted} /> : null}
       <Shade id={q ? "card-shade-quote" : "card-shade"} stops={cardShade(Boolean(q))} />
 
       <View style={styles.top}>

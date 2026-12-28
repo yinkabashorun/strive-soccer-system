@@ -44,12 +44,12 @@ describe("a friend's profile, as the film draws it", () => {
   });
 
   it("the latest photo leads, big, with its real kind and day in gold over its time", () => {
-    expect(page).toContain("<PostGrid posts={p.posts} first={p.first} mine={p.you} lead />");
+    expect(page).toContain("<PostGrid posts={p.posts} first={p.first} mine={p.you} lead pinned={p.pinned} tagged={p.tagged} />");
     expect(parts).toContain("const stamp = postStamp(post.kind, post.day, nyToday(), post.at);");
     expect(parts).toMatch(/latest: \{[^}]*height: 330/);
     expect(parts).toContain("<Head size={40}>{fmtDuration(post.minutes)}</Head>");
     // the photo shown big is not shown again in the grid
-    expect(parts).toContain("const rest = big ? posts.slice(1) : posts;");
+    expect(parts).toContain("const rest = big ? unpinned.slice(1) : unpinned;");
   });
 
   it("club crests are the film's 64", () => {

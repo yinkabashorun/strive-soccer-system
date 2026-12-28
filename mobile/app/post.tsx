@@ -37,6 +37,10 @@ import { PassBallScreen } from "@/Ball";
 import { boardNow, postedNow } from "@/posted-now";
 import type { PostedView } from "@/social-view";
 import { QuoteRow } from "@/QuoteRow";
+import { TagFriendsSheet, TagRow } from "@/TagFriendsSheet";
+import { sheet } from "@/sheet";
+import { chooseVideo, recordVideo, type VideoPick } from "@/post-video";
+import { VIDEO_WORDS } from "@shared/social-batch";
 import { ScaledCard, type CardView } from "@/SessionCard";
 import { useInstagram } from "@/use-instagram";
 import { Body, Button, Card, Eyebrow, Hairline, Head, Icon, Label, Press } from "@/ui";
@@ -352,6 +356,9 @@ function ClockPost({ go }: { go: boolean }) {
   // the card leads with the start photo instead of the finish photo: a tap
   // on the small photo swaps the two, the way a post does on the feed
   const [startBig, setStartBig] = useState(false);
+  // TRAINED TOGETHER (122): the friends tagged on this post, and the picker
+  const [tags, setTags] = useState<string[]>(clock?.post?.with ?? []);
+  const [tagOpen, setTagOpen] = useState(false);
   // where the small photo sits on the card; the post keeps it for the feed
   const [corner, setCorner] = useState<Corner>(DEFAULT_CORNER);
   // the post is up: the moment that says so, before the feed
@@ -384,6 +391,35 @@ function ClockPost({ go }: { go: boolean }) {
   function finish() {
     if (view.at === "running" && view.seconds < CLOCK_MIN_SECONDS) return setError(CLOCK_WORDS.tooSoon);
     void shoot(finishClock);
+  }
+
+  // A FINISH VIDEO (122): up to 15 seconds, recorded in the app's own video
+  // camera or picked from the phone's videos. Its first frame is the post's
+  // still; the clock stopped when the recording started.
+  async function takeVideo(pick: () => Promise<VideoPick>) {
+    setError(null);
+    setCameraOff(false);
+    const got = await pick();
+    if (!got) return;
+    if ("off" in got) return setCameraOff(true);
+    if ("failed" in got) return setError(got.failed);
+    setBusy(true);
+    try {
+      const { still, ...clip } = got.video;
+      await finishClock(still, clip);
+      feel("drill");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : VIDEO_WORDS.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+  function finishWithVideo() {
+    if (view.at === "running" && view.seconds < CLOCK_MIN_SECONDS) return setError(CLOCK_WORDS.tooSoon);
+    sheet(
+      { title: VIDEO_WORDS.sheetTitle, message: VIDEO_WORDS.sheetBody, options: [VIDEO_WORDS.record, VIDEO_WORDS.library, "Cancel"], cancelButtonIndex: 2 },
+      (i) => (i === 0 ? void takeVideo(recordVideo) : i === 1 ? void takeVideo(chooseVideo) : undefined)
+    );
   }
 
   // ONE TAP TO THE CAMERA: opened by a button that already said what it
@@ -421,6 +457,7 @@ function ClockPost({ go }: { go: boolean }) {
     setCaption(p.caption);
     setLess(p.less);
     setLessOpen(p.less > 0);
+    setTags(p.with ?? []);
     // only when a waiting post appears, not on every keystroke
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [waitingFor]);
@@ -452,7 +489,7 @@ function ClockPost({ go }: { go: boolean }) {
     // the friends board as it stands before this post, so a friend this
     // post passes can be named in the moment that follows
     const before = boardNow();
-    const res = await sendClock(kind, caption, less, audience, { corner, lead: startBig && startPhoto ? "start" : "finish", quoteId, quoteStyle });
+    const res = await sendClock(kind, caption, less, audience, { corner, lead: startBig && startPhoto ? "start" : "finish", quoteId, quoteStyle, with: tags });
     if (!res.ok) {
       setHeld(null);
       setBusy(false);
@@ -634,13 +671,23 @@ function ClockPost({ go }: { go: boolean }) {
             onQuoteStyle={busy ? undefined : setQuoteStyle}
             insetCorner={corner}
             onInsetCorner={busy ? undefined : setCorner}
+            // a finish video plays where the finish photo is big (122)
+            video={finish?.video && !startBig ? finish.video.uri : null}
           />
         ) : null}
         <Card style={{ marginTop: 16, padding: 0 }}>
           <Note value={caption} onChange={setCaption} />
           <Hairline />
           <QuoteRow quoteId={quoteId} onPick={setQuoteId} look={quoteStyle} onLook={setQuoteStyle} />
+          {/* TRAINED TOGETHER (122): never on a kid account */}
+          {me.data?.kid === true ? null : (
+            <>
+              <Hairline />
+              <TagRow picked={tags} onOpen={() => setTagOpen(true)} />
+            </>
+          )}
         </Card>
+        <TagFriendsSheet open={tagOpen} picked={tags} onChange={setTags} onClose={() => setTagOpen(false)} />
         {gym ? <Kinds kind={kind} onPick={setKind} /> : null}
         {/* Forgot to stop the clock: time comes OFF, five minutes a tap. */}
         {lessOpen ? (
@@ -751,6 +798,12 @@ function ClockPost({ go }: { go: boolean }) {
         <View style={{ marginTop: 26 }}>
           <Button label={CLOCK_WORDS.finish} busy={busy} onPress={finish} />
         </View>
+        {/* A FINISH VIDEO (122): 15 seconds instead of the photo; never a kid account */}
+        {me.data?.kid === true ? null : (
+          <Press onPress={finishWithVideo} disabled={busy} style={[styles.link, { alignSelf: "center", marginTop: 12 }]} accessibilityLabel={VIDEO_WORDS.finishWith}>
+            <Label size={14}>{VIDEO_WORDS.finishWith}</Label>
+          </Press>
+        )}
         {cameraOff ? <CameraOff /> : null}
         {error ? <Body style={{ color: color.danger, marginTop: 12, textAlign: "center" }}>{error}</Body> : null}
         {/* every drill is free in kid mode (116) */}

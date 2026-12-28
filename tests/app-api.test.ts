@@ -382,6 +382,7 @@ vi.mock("@/lib/elite/training-clock-server", () => ({
 vi.mock("@/lib/elite/free-notices-server", () => ({
   noticeFriendPost: async (...args: unknown[]) => (s.calls.push({ fn: "noticeFriendPost", args }), 1),
   noticeFriendPassed: async (...args: unknown[]) => (s.calls.push({ fn: "noticeFriendPassed", args }), ["u7"]),
+  noticeTrainingNow: async (...args: unknown[]) => (s.calls.push({ fn: "noticeTrainingNow", args }), []),
 }));
 vi.mock("@/lib/elite/squad-pass-server", () => ({
   countTeammate: async (...args: unknown[]) => void s.calls.push({ fn: "countTeammate", args }),
@@ -1327,6 +1328,7 @@ describe("the free app's bodies are checked first", () => {
     expect(await post(undefined, "DELETE")).toBe(200);
     expect(s.calls).toEqual([
       { fn: "hearClockStart", args: ["u1", 1_700_000_000_000, 3] },
+      { fn: "noticeTrainingNow", args: [{ starterId: "u1", today: expect.any(String) }] },
       { fn: "forgetClock", args: ["u1"] },
     ]);
   });

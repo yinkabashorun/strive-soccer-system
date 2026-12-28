@@ -1,6 +1,7 @@
 import { appJson, appRoute, readJson } from "@/lib/elite/app-api";
-import { forgetClock, hearClockStart } from "@/lib/elite/training-clock-server";
+import { forgetClock, hearClockStart, nyDayOf } from "@/lib/elite/training-clock-server";
 import { CLOCK_CAP_MINUTES, CLOCK_GRACE_MINUTES } from "@/lib/elite/training-clock";
+import { noticeTrainingNow } from "@/lib/elite/free-notices-server";
 
 // The training clock's start, as the server hears of it (training-clock.ts).
 // The phone takes the start photo, starts its clock and says so here. No
@@ -12,6 +13,9 @@ import { CLOCK_CAP_MINUTES, CLOCK_GRACE_MINUTES } from "@/lib/elite/training-clo
 //   DELETE                    the clock was stopped without posting
 export const dynamic = "force-dynamic";
 
+// "<First> is training now" goes out only for a clock that started in the
+// last 2 minutes.
+const FRESH_START_SECONDS = 120;
 const LONGEST = (CLOCK_CAP_MINUTES + CLOCK_GRACE_MINUTES) * 60;
 
 export const POST = appRoute({ name: "free-clock", access: "free_app", limit: 30 }, async ({ req, viewer }) => {
@@ -21,7 +25,12 @@ export const POST = appRoute({ name: "free-clock", access: "free_app", limit: 30
   if (typeof started !== "number" || !Number.isSafeInteger(started) || started <= 0 || typeof ago !== "number" || !(ago >= 0) || ago > LONGEST) {
     return appJson({ ok: false, error: "That clock could not be read." }, 400);
   }
-  return { ok: await hearClockStart(viewer.profile.id, started, ago) };
+  const ok = await hearClockStart(viewer.profile.id, started, ago);
+  // a fresh start only (a clock heard late, after a dead signal, tells nobody)
+  if (ok && ago <= FRESH_START_SECONDS) {
+    await noticeTrainingNow({ starterId: viewer.profile.id, today: nyDayOf(Date.now()) }).catch(() => []);
+  }
+  return { ok };
 });
 
 export const DELETE = appRoute({ name: "free-clock", access: "free_app", limit: 30 }, async ({ viewer }) => {

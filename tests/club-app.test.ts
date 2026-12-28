@@ -325,7 +325,7 @@ describe("the one notification that pulls a club together", () => {
     // of the week (Nov 26 2026, tests/club-games.test.ts), and a comment on your
     // post (Dec 11 2026, tests/comment-notice.test.ts), and a mention and a
     // trained-together tag (Dec 28 2026, tests/social-batch.test.ts)
-    expect((code("lib/elite/free-notices-server.ts").match(/notifyProfile\(/g) ?? []).length).toBe(8);
+    expect((code("lib/elite/free-notices-server.ts").match(/notifyProfile\(/g) ?? []).length).toBe(9);
   });
 });
 

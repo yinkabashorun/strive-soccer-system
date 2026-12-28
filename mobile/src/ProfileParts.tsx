@@ -144,7 +144,7 @@ export function ClubRow({ clubs }: { clubs: AppProfile["clubs"] }) {
   return (
     <View style={{ marginTop: 26 }}>
       <Label dim size={12} style={styles.section}>
-        Clubs
+        Crews
       </Label>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 18 }} style={{ marginTop: 12 }}>
         {clubs.map((c) => {

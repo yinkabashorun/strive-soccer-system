@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   CREW_SHARE_WORDS,
   MENTIONS_MAX,
@@ -320,5 +321,28 @@ describe("kids get none of it, and every read fails soft before 122", () => {
     expect(read("lib/elite/tracker-server.ts")).not.toMatch(/POST_COLUMNS = "[^"]*video_path/);
     const server = read("lib/elite/social-batch-server.ts");
     expect(server).toMatch(/export function missingSocialBatch/);
+  });
+});
+
+describe("a friend is training now (push, Dec 28 2026)", () => {
+  const notices = readFileSync(join(process.cwd(), "lib/elite/notices.ts"), "utf8");
+  const server = readFileSync(join(process.cwd(), "lib/elite/free-notices-server.ts"), "utf8");
+  const route = readFileSync(join(process.cwd(), "app/api/app/free/clock/route.ts"), "utf8");
+  it("says the friend's name, then his line", async () => {
+    const { trainingNowNotice, TRAINING_NOW_BODIES } = await import("@/lib/elite/notices");
+    const n = trainingNowNotice({ first: "Kai", starterId: "s1", seed: "x" });
+    expect(n.title).toBe("Kai is training now");
+    expect(TRAINING_NOW_BODIES).toEqual(["Don't get outworked."]);
+    expect(n.body).toBe("Don't get outworked.");
+    expect(notices).toMatch(/training_now: "friends"/);
+  });
+  it("once per friend a day, 3 a day at most, no kids, no blocks, fresh starts only", () => {
+    const fn = server.slice(server.indexOf("export async function noticeTrainingNow"));
+    expect(server).toMatch(/TRAINING_NOW_PER_DAY = 3/);
+    expect(fn).toMatch(/kidIdsAmong/);
+    expect(fn).toMatch(/blocksWith/);
+    expect(fn).toMatch(/TRAINING_NOW_REF_PREFIX\}\$\{input\.starterId\}/);
+    expect(route).toMatch(/ago <= FRESH_START_SECONDS/);
+    expect(route).toMatch(/noticeTrainingNow\(/);
   });
 });

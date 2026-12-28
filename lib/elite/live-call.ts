@@ -96,6 +96,14 @@ export function cleanOwnPhoto(raw: unknown): string | null {
   return OWN_PHOTO.test(t) ? t : null;
 }
 
+// A CALL IS SHOWN TO NOBODY UNTIL ITS GUEST PHOTO IS UPLOADED (Coach Yinka,
+// Dec 27 2026: "with no photo dont show anything about the call to
+// anybody"). No member card, no free preview, no live screen, no questions,
+// no reminder and no past show; only the coaches see it on /coach/calls.
+export function callShown(c: Pick<LiveCallRow, "guest_photo_url">): boolean {
+  return cleanOwnPhoto(c.guest_photo_url) !== null;
+}
+
 export function cleanName(raw: unknown): string {
   return (typeof raw === "string" ? raw : "").replace(/\s+/g, " ").trim().slice(0, 80);
 }

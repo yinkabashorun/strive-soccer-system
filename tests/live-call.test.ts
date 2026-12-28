@@ -307,3 +307,19 @@ describe("the price: $29 for new members", () => {
     expect(AFFILIATE_COMMISSION_CENTS).toBe(725);
   });
 });
+
+describe("a call with no guest photo is shown to nobody (Dec 27 2026)", () => {
+  it("callShown needs a real photo on our site", async () => {
+    const { callShown } = await import("../lib/elite/live-call");
+    expect(callShown({ guest_photo_url: "/live-guests/abc.jpg" })).toBe(true);
+    expect(callShown({ guest_photo_url: null })).toBe(false);
+    expect(callShown({ guest_photo_url: "" })).toBe(false);
+  });
+  it("every reader members, free players and the reminder use goes through it", () => {
+    const data = readFileSync("lib/elite/live-call-data.ts", "utf8");
+    expect(data).toMatch(/return rows\.filter\(callShown\)/);
+    expect(data).toMatch(/row && callShown\(row\)/);
+    expect(data).toMatch(/pastCalls\(now\)\)\.filter\(callShown\)/);
+    expect(readFileSync("lib/elite/live-call-server.ts", "utf8")).toMatch(/callShown\(c\) && liveReminderDue/);
+  });
+});

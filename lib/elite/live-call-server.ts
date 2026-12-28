@@ -12,7 +12,7 @@ import { withoutPlayersOnBreak } from "./health";
 import { liveCallNotice } from "./notices";
 import { notifyPlayer } from "./notify";
 import { isQuietTime, nyClock } from "./free-notices";
-import { LIVE_REMIND_FROM_MINUTES, LIVE_REMIND_TO_MINUTES, liveReminderDue, liveReminderFacts, type LiveCallRow } from "./live-call";
+import { LIVE_REMIND_FROM_MINUTES, LIVE_REMIND_TO_MINUTES, callShown, liveReminderDue, liveReminderFacts, type LiveCallRow } from "./live-call";
 
 export async function remindLiveCalls(at: Date = new Date()): Promise<{ sent: number }> {
   const db = createServiceClient();
@@ -22,12 +22,13 @@ export async function remindLiveCalls(at: Date = new Date()): Promise<{ sent: nu
   const to = new Date(at.getTime() + LIVE_REMIND_TO_MINUTES * 60_000).toISOString();
   const { data: calls, error } = await db
     .from("elite_live_calls")
-    .select("id, scheduled_at, guest_name")
+    .select("id, scheduled_at, guest_name, guest_photo_url")
     .gte("scheduled_at", from)
     .lte("scheduled_at", to)
     .limit(5);
   if (error || !calls || calls.length === 0) return { sent: 0 }; // 107 not applied, or nothing due
-  const due = (calls as Pick<LiveCallRow, "id" | "scheduled_at" | "guest_name">[]).filter((c) => liveReminderDue(c.scheduled_at, at.getTime()));
+  // no guest photo: nobody is told about the call (callShown, Dec 27 2026)
+  const due = (calls as Pick<LiveCallRow, "id" | "scheduled_at" | "guest_name" | "guest_photo_url">[]).filter((c) => callShown(c) && liveReminderDue(c.scheduled_at, at.getTime()));
   if (due.length === 0) return { sent: 0 };
 
   // club_covered_org (118): a member a club's Club Pass switched on is not

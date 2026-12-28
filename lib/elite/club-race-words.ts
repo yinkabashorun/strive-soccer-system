@@ -87,6 +87,20 @@ export function raceStandingLines(input: {
     `${ahead} is ${n} a player up on ${club}. Let's work.`,
   ];
 }
+// Before anybody in the race has trained this week (Coach Yinka, Dec 28
+// 2026, on a board of three crews all "1" with "0m" and up and down
+// arrows: "I don't think this makes sense"): no board, no places, no
+// arrows, just who the crew races and how to get in front.
+export function raceNotStartedLine(club: string, others: string[]): string {
+  const who =
+    others.length === 0 ? null
+    : others.length === 1 ? others[0]
+    : others.length === 2 ? `${others[0]} and ${others[1]}`
+    : `${others[0]} and ${others.length - 1} other crews`;
+  const first = who ? `This week ${club} races ${who}.` : `This week's race starts now.`;
+  return `${first} Nobody has trained yet. The first session puts your crew in front.`;
+}
+
 export function raceStandingLine(input: Parameters<typeof raceStandingLines>[0] & { seed: string }): string {
   return pickLine(raceStandingLines(input), `race:${input.seed}`);
 }
@@ -157,6 +171,9 @@ export function everyRaceSentence(): string[] {
     ...raceStandingLines({ club, place: 3, gap: 7, ahead: other, next: "Bristow Boys", started: true }),
     ...raceStandingLines({ club, place: 2, gap: 0, ahead: other, next: null, started: true }),
     ...raceStandingLines({ club, place: 1, gap: 0, ahead: null, next: null, started: false }),
+    raceNotStartedLine(club, [other]),
+    raceNotStartedLine(club, [other, "Bristow Boys"]),
+    raceNotStartedLine(club, [other, "Bristow Boys", "Kai's Crew", "Ashburn FC"]),
     raceResultLine({ place: 1, move: 1, leagueAfter: 3 }),
     raceResultLine({ place: 3, move: 0, leagueAfter: 3 }),
     raceResultLine({ place: 5, move: -1, leagueAfter: 2 }),

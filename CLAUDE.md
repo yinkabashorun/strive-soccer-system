@@ -44,7 +44,21 @@ putting it here.
       goes up as version 1.0.6 (bumped Dec 28 2026). Then remind him
       to submit it, then set the forced update once it is live.
 
+- [ ] CREW HOME AND GROUP CHAT (his yes Dec 28 2026; Beat it left out):
+      building on branch claude/crew-home-chat. Send him the screenshots,
+      apply its migration only on his word, merge only on his word; needs
+      build 32.
+- [ ] THE SOCIAL BATCH AFTER THE CREW HOME (his "everything else sounds
+      good", Dec 28 2026): training-now live dots, video posts up to 15 s,
+      @mentions, pinned posts on a profile, the monthly recap, share a post
+      to your crew, trained together. Direct messages held (my advice, he
+      did not ask for them).
+
 ### OPEN
+
+- [ ] EXPLORE PAGE, PARKED Dec 28 2026 (his "Let's comeback to it yea"):
+      a grid of open profiles' timed training from strangers, near you
+      first. Bring it back to him once the app passes about 1,000 accounts.
 
 - [ ] Waiver form in GHL - real liability gap, top priority
 - [ ] SUPABASE AUTH URLS, SET Nov 18 2026, RESET EMAIL TESTED AND WORKING Nov 19 (his word); ONLY LEFT: tell Bryan to tap Forgot your password once more. (Coach Yinka

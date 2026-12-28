@@ -29,6 +29,8 @@ putting it here.
 - [x] CREW INVITES: DONE Dec 28 2026. Screens checked and sent, the story
       card carries the crew code (no QR, no faces), migration 120 applied,
       merged as PR #111 on his "yessss".
+- [x] PASS THE BALL TO AN ELITE STANDARD: DONE Dec 28 2026. Screens
+      checked and sent, merged as PR #113 (c8ad3a1) on his "Merge".
 - [ ] FORCED UPDATE, ONCE (agreed Dec 28 2026): app_min_build stays 0
       until the build with the crew invites is LIVE on the App Store; then
       I set app_min_build to that build's number so everyone updates once.
@@ -37,7 +39,8 @@ putting it here.
 - [ ] BUILD 31 IS DUE (reminded Dec 28 2026 when the crew invites merged):
       it carries the crew invites, Suggested for you at the top, the
       "Request not sent" reason box, friends' faces never dimmed, Team ·
-      Crews and the rest of PR #105. Version 1.0.5 is live, so build 31
+      Crews and the rest of PR #105, and Pass the ball rebuilt (PR #113,
+      merged Dec 28 2026). Version 1.0.5 is live, so build 31
       goes up as version 1.0.6 (bumped Dec 28 2026). Then remind him
       to submit it, then set the forced update once it is live.
 
@@ -4676,6 +4679,7 @@ putting it here.
 - [x] LIVE Dec 24 2026, THE TEST STREAM WORKED, /COACH/CALLS SIMPLIFIED, GUEST PHOTO FROM THE PHONE (Coach Yinka: "the stream works great"; "this page needs to be simplified and easy to use and actually look decent"; "let me upload a pic from my phone"; "merge"). The StreamYard test reached Mux and Mux's webhook reached the app (200, "ignored" because no call was listed yet), so the webhook secret is right. The Jan 10 7 PM ET call is added with no guest ("with Coach Yinka" until a guest is typed in). PR #96 merged as 0a6f3db, Vercel production success: Sunday Live first, one line per call with Edit, "Add a call" opens one form set to the Sunday after the last call and closes once added (the "double" was the old add box keeping the typed date; only one call existed), Questions and Replays under it, stream settings, the alert phone and Film Room / check-ins folded at the bottom. "Add guest photo" picks from the phone; the page shrinks it to a JPEG, the server cleans it (cleanJpeg) into the public drill-videos bucket under live-guests/, and the call keeps /live-guests/<id>.jpg (app/live-guests/[file]); no migration. Not yet tried against live storage.
 - [x] DECIDED Dec 24 2026, FRIEND SUGGESTIONS AND THE ZIP CODE (Coach Yinka: "it should show any contacts that alr have the app. forget about the 2 years of age who cares they dont have to accept. for existing accounts there needs to be a pop up when they open the app until they put in the zip or say either remind me tmr, or never ... or obv share the zip"). "Suggested for you" on Friends, Instagram style: contacts already on the app first (matched by scrambled phone numbers and emails, nothing kept), then friends of friends, same club or team, near you (zip within 25 miles, never shown), top players this week. NO AGE RULE (his call). Never suggested: non-discoverable accounts, blocks either way, friends, pending requests, anyone hidden with x. Zip optional at sign-up and in Settings; an account with no zip gets a pop-up on open until it saves one, taps Remind me tomorrow, or Never. BUILDING on branch claude/friend-suggestions, not merged; its migration is a file, not applied (his word needed). Zip centers from the npm package us-zips (MIT; census.gov is blocked here).
 - [x] Dec 25 2026, VERSION 1.0.5 FOR BUILD 29 (Coach Yinka: "yes bump it and merge"): mobile/app.json version 1.0.5 (build 28 went up as 1.0.4). Build 29 carries Sunday Live, questions, replays, friends watching, friend suggestions, zip codes and the club race. BUILD 29 IS TO BE RUN FROM MAIN; then App Store Connect: + beside iOS App, version 1.0.5, build 29.
+- [x] MERGED Dec 28 2026, PASS THE BALL REBUILT (Coach Yinka: "make sure pass the ball is up to an elite standard", then "Merge"): https://github.com/yinkabashorun/strive-soccer-system/pull/113 into main as c8ad3a1; verify and mobile green; Vercel production success. A drawn ball; after a session a face grid ("Who's next?"), tap a friend for a gold ring, "Pass to Kai", the ball flies to them, "KAI HAS THE BALL" with today's chain of faces; three cards on Friends (passed to you with Start training, your turn with up to 5 faces, who has it now with the chain, "You passed it to Jalen. Jalen passed it to Kai."); only friends who can take the ball are listed; the night limit is gone (his "who gaf"). Words mine, his to change. Screens need build 31 (version 1.0.6).
 
 ## Skills (use them without being asked)
 

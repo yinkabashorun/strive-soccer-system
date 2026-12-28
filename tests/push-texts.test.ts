@@ -12,6 +12,7 @@ import {
   teamMessageNotice,
   teamAwardNotice,
   crewInviteNotice,
+  crewChatNotice,
   NEVER_QUIET,
   CAPITALS_ALLOWED,
   coachAttendingNotice,
@@ -153,6 +154,8 @@ const EVERY_NOTICE: Record<string, Notice> = {
   "champs of the week, a long club name": clubChampsNotice({ club: "Gainesville High School Varsity Boys Soccer", clubId: CLUB, other: "Sunday Pickup", gap: 1, weekMonday: "2026-11-23" }),
   "a Monday award": teamAwardNotice({ team: "Cedar Run 08 Boys", teamId: CLUB, award: "MVP of the week", line: "3h 10m of timed training", weekMonday: "2026-12-21", profileId: CLUB }),
   "a friend added you to a crew": crewInviteNotice({ first: "Diego", crew: "Renegados FC", clubId: CLUB, inviteId: PLAN }),
+  "new messages in a crew": crewChatNotice({ crew: "Renegados FC", count: 3, clubId: CLUB, hour: "2026-12-28T19", from: "Diego", body: "Who's at the turf at 6?" }),
+  "one new message in a crew": crewChatNotice({ crew: "Renegados FC", count: 1, clubId: CLUB, hour: "2026-12-28T19", from: "Diego", body: "Locked in today" }),
   "a team coach's pinned message": teamMessageNotice({ coachFirst: "Mike", teamId: CLUB, messageId: PLAN, preview: "Get 3 sessions in before Saturday. Weak foot every time." }),
 };
 
@@ -446,6 +449,7 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       team_message: "push",
       team_award: "push",
       crew_invite: "push",
+      crew_chat: "push",
     });
   });
 
@@ -483,6 +487,7 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       team_message: "clubs",
       team_award: "clubs",
       crew_invite: "clubs",
+      crew_chat: "clubs",
     });
     for (const n of Object.values(EVERY_NOTICE)) expect(n.topic).toBe(KIND_TOPIC[n.kind as keyof typeof KIND_TOPIC]);
   });
@@ -711,6 +716,7 @@ describe("no notice is written anywhere but the one sender", () => {
       "lib/elite/achievements.ts",
       "lib/elite/ball-server.ts",
       "lib/elite/coach-actions.ts",
+      "lib/elite/crew-chat-server.ts",
       "lib/elite/crew-invite-server.ts",
       "lib/elite/film-room-actions.ts",
       "lib/elite/free-notices-server.ts",

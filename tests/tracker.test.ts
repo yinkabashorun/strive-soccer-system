@@ -768,6 +768,11 @@ describe("free accounts are invisible to everything a member query reads", () =>
     // account's own week, all time and photos
     "lib/elite/kid-server.ts",
     "lib/elite/kid-join-server.ts",
+    // the crew home and the crew chat (121): one crew's members' posts (the
+    // feed's own rule for a crewmate), the props on them, its members'
+    // timed training this week, and today's Pass the ball, read only, for a
+    // member of that crew (myClubsFor) or the hourly job
+    "lib/elite/crew-chat-server.ts",
   ]);
   // (the post route stores nothing itself: it hands a checked photo to
   // savePost in tracker-server.ts)

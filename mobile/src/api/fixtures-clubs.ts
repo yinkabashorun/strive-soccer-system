@@ -26,6 +26,7 @@ import { COACH_VIEW_LINE, cleanPeriod, coachRows, coachesLine, type CoachLog } f
 import { CREW_JOIN_WORDS, crewStatLine, inviteRows } from "@shared/crew-invite";
 import { MEDIA_BASE } from "@/config";
 import { FIXTURE_TEAM_ID, fixtureTeamBits } from "./fixtures-official";
+import { fixtureCrewHome, fixtureCrewPost } from "./fixtures-crew";
 
 // The example clubs the Clubs screens are drawn with for review
 // screenshots (EXPO_PUBLIC_FIXTURES=1), answered here in place of the
@@ -61,7 +62,9 @@ const PEOPLE = {
 // 114); every other run keeps the one-on-one matchup it has always shown
 // crewInvite: the example run asked for a crew invite waiting (?state=
 // crewinvite, 120): Diego added Marcus to Catharpin Crew
-type Ctx = { mePhoto: string; posted: boolean; race?: boolean; crewInvite?: boolean };
+// crew: the crew home's example (fixtures-crew.ts): its chat full, empty,
+// before 121 is applied, or no crew at all
+type Ctx = { mePhoto: string; posted: boolean; race?: boolean; crewInvite?: boolean; crew?: "full" | "empty" | "off" | "none" };
 
 const live = {
   organizerOk: false,
@@ -523,9 +526,17 @@ export function fixtureClubs(at: string, method: string, body: unknown, ctx: Ctx
   }
   if (at === "clubs") {
     if (method === "GET") {
-      const ids = [RENEGADOS.id, PICKUP.id, ...(live.started ? ["c-new"] : [])];
+      const ids = ctx.crew === "none" ? [] : [RENEGADOS.id, PICKUP.id, ...(live.started ? ["c-new"] : [])];
       const invites = ctx.crewInvite && live.inviteAnswered === null ? [WAITING_INVITE] : [];
-      return { clubs: ids.map((id) => card(id, ctx)), canStart: ids.length < 3, coaching: COACHING, ...(invites.length ? { invites } : {}) } satisfies AppClubs;
+      // something new in Sunday Pickup's chat (121): the dot on the tab and on its crew
+      const unread = ctx.crew !== "off" && ids.includes(PICKUP.id);
+      return {
+        clubs: ids.map((id) => ({ ...card(id, ctx), ...(unread && id === PICKUP.id ? { unread: true } : {}) })),
+        canStart: ids.length < 3,
+        coaching: COACHING,
+        ...(unread ? { crewUnread: true } : {}),
+        ...(invites.length ? { invites } : {}),
+      } satisfies AppClubs;
     }
     if (!live.organizerOk) return needs("organizer");
     live.started = { name: String(b.name ?? "").trim().replace(/\s+/g, " "), county: typeof b.county === "string" ? b.county : null };
@@ -570,6 +581,13 @@ export function fixtureClubs(at: string, method: string, body: unknown, ctx: Ctx
         live.photoSet.add(id);
       }
       return { ok: true } satisfies AppClubAnswer;
+    }
+    // the crew home and the crew chat (121)
+    if (more === "home") {
+      if (method !== "GET") return fixtureCrewPost(b);
+      const crew = [RENEGADOS, PICKUP, GAINESVILLE].find((k) => k.id === id);
+      if (!crew) throw notFound();
+      return { home: fixtureCrewHome(id, crew.name, { mePhoto: ctx.mePhoto, captain: id !== RENEGADOS.id, state: ctx.crew === "empty" ? "empty" : ctx.crew === "off" ? "off" : "full", all: /(^|&)all=1(&|$)/.test(query ?? "") }) };
     }
     // crew invites (120): the inviter's friends, and the invited friend's view
     if (more === "invite") return method === "GET" ? inviteList(id) : inviteOne(String(b.id ?? ""));

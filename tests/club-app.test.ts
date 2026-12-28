@@ -344,10 +344,11 @@ describe("the app's club routes use the website's rules, never their own", () =>
   it("every one is a bearer route for an account in the free app, and touches no table itself", () => {
     // the eighth is the club's own photo (094), the ninth its coach view
     // (102), the tenth the Top 10 clubs (114), the eleventh and twelfth a
-    // crew's invites (120): the inviter's and the invited friend's
-    expect(routes.length).toBe(12);
+    // crew's invites (120): the inviter's and the invited friend's; the
+    // thirteenth the crew home and its chat (121), named crew-*
+    expect(routes.length).toBe(13);
     for (const f of routes) {
-      expect(src(f), f).toMatch(/appRoute\(\{ name: "free-[a-z-]+", access: "free_app"/);
+      expect(src(f), f).toMatch(/appRoute\(\{ name: "(free|crew)-[a-z-]+", access: "free_app"/);
       expect(src(f), f).not.toMatch(/createServiceClient|\.from\(|supabase/);
       expect(src(f), f).toContain('export const dynamic = "force-dynamic";');
     }

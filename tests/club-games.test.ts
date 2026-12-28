@@ -237,7 +237,9 @@ describe("the free app leads with two scores", () => {
   // CLUB AURA (Coach Yinka, Dec 25 2026: "clubs should have an aura level of
   // the average aura level of the players in the club"): a CLUB's aura, on
   // its card, its page, its race board and the Top 10. Never a player's.
-  const CLUB_AURA_HOMES = ["mobile/app/(free)/clubs.tsx", "mobile/app/club/[id]/index.tsx", "mobile/app/club/top.tsx", "mobile/src/RaceBoard.tsx"];
+  // (the crew home, 121, says the race in one line: the aura is on the
+  // crew page, its race board and the Top 10)
+  const CLUB_AURA_HOMES = ["mobile/app/club/[id]/index.tsx", "mobile/app/club/top.tsx", "mobile/src/RaceBoard.tsx"];
 
   it("the level is drawn on You and a profile, and nowhere else in the app", () => {
     const found: string[] = [];
@@ -402,7 +404,8 @@ describe("champs of the week", () => {
   });
 
   it("the mark is on the club's card and its page, in the earned colour, never a button", () => {
-    const card = code("mobile/app/(free)/clubs.tsx");
+    // the crew home (121) carries it under the crew's name
+    const card = code("mobile/src/CrewHome.tsx");
     expect(card).toContain("{club.champs ? <Eyebrow style={{ marginTop: 6 }}>{CHAMPS_MARK}</Eyebrow> : null}");
     const clubPage = code("mobile/app/club/[id]/index.tsx");
     expect(clubPage).toContain("{c.matchup?.champs ? <Eyebrow");

@@ -23,6 +23,7 @@ import { absoluteMedia } from "./app-payload";
 import { APP_URL } from "./app-url";
 import { nyToday } from "./time";
 import { noticeFriendPassed } from "./free-notices-server";
+import { crewLiveAfterTraining } from "./crew-chat-server";
 import { shortName } from "./tracker";
 import type { Drill } from "./types";
 import type { AppDrillBank } from "./app-contract";
@@ -259,6 +260,7 @@ async function putOnWeek(admin: Admin, profileId: string, teamId: string, week: 
     });
     if (!error) {
       await noticeFriendPassed({ posterId: profileId, entryId: id, today }).catch(() => []);
+      await crewLiveAfterTraining({ posterId: profileId, entryId: id, today }).catch(() => 0);
       return minutes;
     }
     if (String(error.code ?? "") !== "23505") return null;

@@ -47,6 +47,7 @@ import {
   raceResultLine,
   raceSmallLine,
   raceStandingLine,
+  raceNotStartedLine,
   raceUpLine,
 } from "./club-race-words";
 
@@ -399,6 +400,24 @@ export function raceView(input: {
   if (now) {
     const b = board(now, Boolean(now.decided_at));
     const me = b.rows.find((r) => r.you)!;
+    // Nobody in the race has trained yet: every crew would read "1" with
+    // "0m" and arrows. Send no board, just who the crew races.
+    if (!now.decided_at && !b.rows.some((r) => r.minutes > 0)) {
+      return {
+        state: "on",
+        league,
+        leagueName: leagueName(league),
+        rows: [],
+        upLine: null,
+        downLine: null,
+        line: raceNotStartedLine(input.club.name, b.rows.filter((r) => !r.you).map((r) => r.name)),
+        last: lastLine,
+        cardLine: raceCardLine(now.league, b.rows.length),
+        champs,
+        recordLine,
+        you: null,
+      };
+    }
     const i = b.rows.indexOf(me);
     const ahead = i > 0 ? b.rows[i - 1] : null;
     const tiedFirst = me.place === 1 ? b.rows.find((r) => !r.you && r.place === 1) ?? null : null;

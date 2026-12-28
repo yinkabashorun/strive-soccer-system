@@ -225,6 +225,19 @@ describe("what a club page shows", () => {
     expect(v.leagueName).toBe("Gold");
   });
 
+  it("before anybody trains: no board, no places, no arrows, just who the crew races", () => {
+    const v = view({ logs: [] });
+    expect(v.state).toBe("on");
+    expect(v.rows).toEqual([]);
+    expect(v.upLine).toBeNull();
+    expect(v.downLine).toBeNull();
+    expect(v.you).toBeNull();
+    expect(v.line).toBe("This week Renegados FC races Haymarket 08s and Bristow Boys. Nobody has trained yet. The first session puts your crew in front.");
+    const m = matchupFromRace(v, "x");
+    expect(m.mine).toBeNull();
+    expect(m.line).toBe(v.line);
+  });
+
   it("last week's race on Monday before the draw, and the champs mark", () => {
     const LAST = "2026-11-16";
     const d = (club_id: string, minutes: number, place: number, move: -1 | 0 | 1) =>

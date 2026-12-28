@@ -201,7 +201,7 @@ export function BallCard() {
             </Label>
             {holder.id !== to.id ? (
               <Body dim size={14} style={{ marginTop: 2 }}>
-                {passedToLine(firstNameOf(to.name))}
+                {passedToLine(firstNameOf(to.name), firstNameOf(holder.name))}
               </Body>
             ) : null}
           </View>

@@ -86,8 +86,10 @@ export function hasItNowLine(first: string): string {
 export function hasBallTitle(first: string): string {
   return `${first} passed you the ball`;
 }
-export function passedToLine(first: string): string {
-  return `You passed the ball to ${first}.`;
+export function passedToLine(first: string, holder?: string): string {
+  return holder && holder !== first
+    ? `You passed it to ${first}. ${first} passed it to ${holder}.`
+    : `You passed the ball to ${first}.`;
 }
 export function ballFullLine(first: string): string {
   return `${first} already has the ball today. Pick another friend.`;

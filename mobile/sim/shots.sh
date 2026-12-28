@@ -175,6 +175,12 @@ SHOTS='
 46u-crew-invite|locked|club/c-pickup/invite|12
 46v-crew-invited|crewinvite|club/invited/n-catharpin|11
 46w-clubs-crew-invite|crewinvite|clubs|12
+46x-crew-home|locked|clubs|12
+46y-crew-chat|locked|club/c-renegados/chat|12
+46z-crew-home-captain|locked|club/c-pickup/chat|12
+46za-crew-empty|crewempty|clubs|12
+46zb-crew-off|crewoff|clubs|12
+46zc-no-crew|nocrew|clubs|12
 47-train|social|-|13|film
 48-train-friends|social|friends|12
 49-train-week|social|my-week|12

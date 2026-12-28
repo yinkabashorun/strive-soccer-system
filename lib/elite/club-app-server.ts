@@ -56,6 +56,7 @@ import { clubOwnImagesFor, clubOwnPhotosFor } from "./club-photo-server";
 import { clubsCoachedBy, coachesLineFor, coachingCardsFor } from "./club-coaches-server";
 import { teamBitsFor, teamJoinLine } from "./official-teams-server";
 import { relationsFor } from "./discovery-server";
+import { crewUnreadFor } from "./crew-chat-server";
 
 // What waits on a captain for one club: players asking to join, a game
 // another club sent, and a score to enter or confirm.
@@ -80,7 +81,7 @@ export async function appClubsFor(viewer: Viewer, today: string): Promise<AppClu
   const clubs = (await myClubsFor(viewer, today)).filter((c) => !c.isTeam);
   const captains = clubs.some((c) => c.captain);
   const ids = clubs.map((c) => c.id);
-  const [requests, asks, own, backdrops, coaching] = await Promise.all([
+  const [requests, asks, own, backdrops, coaching, unread] = await Promise.all([
     captains ? clubRequestsFor(viewer) : Promise.resolve([]),
     captains ? teamAsksFor(viewer, today) : Promise.resolve(null),
     // each club's own logo and backdrop, for this member only (094, 100)
@@ -88,6 +89,8 @@ export async function appClubsFor(viewer: Viewer, today: string): Promise<AppClu
     admin && clubs.length ? clubOwnImagesFor(admin, viewer.profile.id, ids, "backdrop") : Promise.resolve(null),
     // the clubs this account coaches (102): a card each, "You coach <club>"
     coachingCardsFor(viewer),
+    // the crew chat's dot (121): none before it is applied
+    admin && clubs.length && !viewer.demo ? crewUnreadFor(admin, viewer.profile.id, ids).catch(() => new Map<string, boolean>()) : Promise.resolve(new Map<string, boolean>()),
   ]);
   const cards = await Promise.all(
     clubs.map(async (c) => {
@@ -103,6 +106,7 @@ export async function appClubsFor(viewer: Viewer, today: string): Promise<AppClu
       const next = plans.next.find((p) => p.status === "on" && planInApp(p.kind)) ?? null;
       return {
         id: c.id,
+        ...(unread.get(c.id) ? { unread: true } : {}),
         name: c.name,
         captain: c.captain,
         ended: c.ended,
@@ -129,7 +133,12 @@ export async function appClubsFor(viewer: Viewer, today: string): Promise<AppClu
       };
     })
   );
-  return { clubs: cards, canStart: mayStartClub(clubs.length), ...(coaching?.length ? { coaching } : {}) };
+  return {
+    clubs: cards,
+    canStart: mayStartClub(clubs.length),
+    ...([...unread.values()].some(Boolean) ? { crewUnread: true } : {}),
+    ...(coaching?.length ? { coaching } : {}),
+  };
 }
 
 // This week's training photos from the club's members, by the feed's own

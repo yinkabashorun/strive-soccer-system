@@ -52,6 +52,8 @@ const SOCIAL = [
   "free-zip", "free-code", "free-code-who", "free-discovery", "free-block", "free-blocked", "free-report",
   "free-official", "free-week", "free-you", "free-week-card", "free-pass", "live", "live-watch",
   "live-question-ask", "username", "photo",
+  // the crew home and the crew chat (121)
+  "crew-home", "crew-chat",
 ];
 
 describe("kid mode: who is a kid", () => {

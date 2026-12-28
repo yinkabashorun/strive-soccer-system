@@ -349,6 +349,12 @@ export function appCrewInvitedPath(id: string): string {
   return `${appClubPath(id)}/invited`;
 }
 
+// THE CREW HOME AND THE CREW CHAT (121): GET the home (all=1: the whole
+// chat), POST what a member does in it.
+export function appCrewHomePath(id: string, all = false): string {
+  return `${appClubPath(id)}/home${all ? "?all=1" : ""}`;
+}
+
 export function appClubNearPath(id: string): string {
   return `${appClubPath(id)}/near`;
 }
@@ -649,6 +655,8 @@ export type AppClubRace = { other: string; mine: number; theirs: number; mineTim
 // A club on the Clubs tab: alive at a glance.
 export type AppClubCard = {
   id: string;
+  // a new message in this crew's chat since the member last opened it (121)
+  unread?: boolean;
   name: string;
   captain: boolean; // the viewer captains it
   ended: boolean;
@@ -704,6 +712,9 @@ export type AppCoachingCard = { id: string; name: string; members: number; byCoa
 
 export type AppClubs = {
   clubs: AppClubCard[];
+  // a new message in one of these crews since the member last opened its
+  // chat (121): the dot on the Crews tab, never a count. Not sent before 121.
+  crewUnread?: boolean;
   canStart: boolean;
   coaching?: AppCoachingCard[];
   // crews a friend added this player to (120); not sent when there are none

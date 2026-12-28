@@ -726,19 +726,23 @@ describe("migration 094", () => {
 
 describe("the two native screens", () => {
   const tab = read("mobile/app/(free)/clubs.tsx");
+  const home = read("mobile/src/CrewHome.tsx");
   const page = read("mobile/app/club/[id]/index.tsx");
   const manage = read("mobile/app/club/[id]/manage.tsx");
   const phone = read("mobile/src/club-photo.ts");
 
   it("the logo is the round crest; behind it is the captain's backdrop or black, never a training photo (Dec 5 2026)", () => {
-    expect(tab).toContain("const picture = clubBackdrop(club.clubBackdrop);");
+    // the crew home (121, src/CrewHome.tsx) leads the tab: its backdrop and its logo
+    expect(home).toContain("const backdrop = clubBackdrop(club.clubBackdrop);");
+    expect(home).toContain("photo={clubCrestPhoto(club.clubPhoto)}");
     expect(tab).toContain("photo={clubCrestPhoto(club.clubPhoto)}");
     expect(page).toContain("photo={clubCrestPhoto(c.clubPhoto)}");
-    expect(tab).not.toMatch(/clubBackdrop\(club\.(clubPhoto|photo)\)/);
-    expect(tab).toMatch(/\{picture \? \(\s*<>\s*<Image source=\{\{ uri: picture \}\}/);
+    expect(home).not.toMatch(/clubBackdrop\(club\.(clubPhoto|photo)\)/);
+    expect(home).toMatch(/\{backdrop \? \(\s*<>\s*<Image source=\{\{ uri: backdrop \}\}/);
     expect(page).toContain("const heroPhoto = clubBackdrop(c?.clubBackdrop);");
     // no picture: black, never the crest's colour or a teammate's photo
     expect(tab).not.toContain("CrestGlow");
+    expect(home).not.toContain("CrestGlow");
     expect(page).not.toContain("CrestGlow");
     expect(page).not.toMatch(/heroPhoto = [^;]*photoUrl/);
     // the logo leads the page, big and centred, the name under it

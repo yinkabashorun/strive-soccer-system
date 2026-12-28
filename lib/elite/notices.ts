@@ -21,6 +21,7 @@
 // with notifyPlayer / notifyProfile. Nothing else.
 import { isQuietTime } from "./free-notices";
 import { CREW_INVITE_BODY, crewInviteTitle } from "./crew-invite";
+import { crewChatPushTitle } from "./crew-chat-words";
 import { fmtDuration } from "./time-trained";
 import { champsBeatLine } from "./club-matchup-words";
 import { pickLine } from "./voice";
@@ -61,6 +62,7 @@ export const NOTICE_KINDS = [
   "team_message",
   "team_award",
   "crew_invite",
+  "crew_chat",
 ] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 // A kind is a string in the database, and one this build does not know (a
@@ -95,6 +97,7 @@ export const KIND_TOPIC: Record<NoticeKind, NoticeTopic> = {
   team_message: "clubs",
   team_award: "clubs",
   crew_invite: "clubs",
+  crew_chat: "clubs",
 };
 
 // Which channels a kind uses. The bell row is the record; the push is the
@@ -153,6 +156,9 @@ const CHANNELS: Record<NoticeKind, { push: boolean; bell: boolean }> = {
   // claimed by the invite's own row (elite_club_invites, unique crew and
   // player), so a second tap on Invite sends nothing
   crew_invite: { push: true, bell: false },
+  // THE CREW CHAT (121, Dec 28 2026): one push per crew per hour for new
+  // messages, claimed in elite_crew_push_claims; live updates never push
+  crew_chat: { push: true, bell: false },
 };
 
 // The kinds that always arrive quietly (in the list, no sound, no screen
@@ -163,7 +169,9 @@ const ALWAYS_QUIET: ReadonlySet<string> = new Set(["props"]);
 // made quiet at night. One, by Coach Yinka's own word (Dec 28 2026, on a
 // friend adding you to a crew: no quiet-hours limit for this one, "who
 // gaf"). tests/crew-invite.test.ts holds this set to exactly that kind.
-export const NEVER_QUIET: ReadonlySet<string> = new Set(["crew_invite"]);
+// The crew chat's push follows it (his word on the crew home, Dec 28 2026:
+// "No quiet hours for crew pushes").
+export const NEVER_QUIET: ReadonlySet<string> = new Set(["crew_invite", "crew_chat"]);
 
 export type Notice = {
   kind: NoticeKindAll;
@@ -735,6 +743,25 @@ export function crewInviteNotice(input: { first: string; crew: string; clubId: s
     path: `/log/clubs?invite=${input.clubId}`,
     key: `crew_invite:${input.inviteId}`,
     collapse: `crew_invite:${input.clubId}`,
+  });
+}
+
+// NEW MESSAGES IN A CREW (121): at most one push per crew per hour, to a
+// member who has not opened the chat since; the latest message under it.
+export function crewChatNotice(input: { crew: string; count: number; clubId: string; hour: string; from: string; body: string }): Notice {
+  const text = (input.body ?? "")
+    .replace(/!+/g, ".")
+    .replace(/[—–]/g, ",")
+    .replace(/\p{Extended_Pictographic}/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const cut = text.length > COMMENT_NOTICE_PREVIEW ? `${text.slice(0, COMMENT_NOTICE_PREVIEW - 3).trimEnd()}...` : text;
+  return make("crew_chat", {
+    title: crewChatPushTitle(input.count, input.crew),
+    body: cut ? `${input.from}: ${cut}` : `${input.from} wrote in the crew chat.`,
+    path: `/log/club/${input.clubId}`,
+    key: `crew_chat:${input.clubId}:${input.hour}`,
+    collapse: `crew_chat:${input.clubId}`,
   });
 }
 

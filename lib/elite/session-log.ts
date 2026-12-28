@@ -29,6 +29,7 @@ import { createServiceClient } from "./supabase/server";
 import { creditedMinutes } from "./time-trained";
 import { nyToday } from "./time";
 import { noticeFriendPassed } from "./free-notices-server";
+import { crewLiveAfterTraining } from "./crew-chat-server";
 
 // elite_training_logs.minutes is checked 1 to 300 (069)
 export const SESSION_LOG_MAX = 300;
@@ -107,6 +108,9 @@ export async function settleSessionLog(i: { playerId: string; profileId: string;
     // a friend it just passed (free-notices-server.ts). A session written
     // again meets the key above and tells nobody.
     await noticeFriendPassed({ posterId: i.profileId, entryId: id, today: nyToday() }).catch(() => []);
+    // and the poster's crews hear it in their chat (121): who took 1st,
+    // who passed who, the crew goal. Once per event by its key.
+    await crewLiveAfterTraining({ posterId: i.profileId, entryId: id, today: nyToday() }).catch(() => 0);
     return true;
   } catch {
     return false;

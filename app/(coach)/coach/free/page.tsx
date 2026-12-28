@@ -10,6 +10,8 @@ import { LineReports } from "@/components/elite/LineReports";
 import { ClubPhotoReports } from "@/components/elite/ClubPhotoReports";
 import { CommentReports } from "@/components/elite/CommentReports";
 import { reportedCommentsForCoach } from "@/lib/elite/comments-server";
+import { CrewMessageReports } from "@/components/elite/CrewMessageReports";
+import { reportedCrewMessagesForCoach } from "@/lib/elite/crew-chat-server";
 import { createServiceClient } from "@/lib/elite/supabase/server";
 import { StarToggle } from "@/components/elite/StarToggle";
 import { WaitlistAdmin } from "@/components/elite/WaitlistAdmin";
@@ -54,8 +56,10 @@ export default async function CoachFreePage() {
   // reported comments (105); none until 105 is applied
   const commentAdmin = viewer.demo ? null : createServiceClient();
   const commentReports = commentAdmin ? await reportedCommentsForCoach(commentAdmin) : [];
+  // reported crew messages (121); none until 121 is applied
+  const crewReports = commentAdmin ? await reportedCrewMessagesForCoach(commentAdmin) : [];
   const openReports =
-    data.reports.length + data.clubReports.length + data.lineReports.length + data.clubPhotoReports.length + commentReports.length + teams.plans.filter((p) => p.reports.length > 0).length;
+    data.reports.length + data.clubReports.length + data.lineReports.length + data.clubPhotoReports.length + commentReports.length + crewReports.length + teams.plans.filter((p) => p.reports.length > 0).length;
   const joinedOn = (iso: string) =>
     new Date(iso).toLocaleDateString("en-US", {
       month: "short",
@@ -82,6 +86,8 @@ export default async function CoachFreePage() {
       <ClubPhotoReports reports={data.clubPhotoReports} />
 
       <CommentReports reports={commentReports} />
+
+      <CrewMessageReports reports={crewReports} />
 
       <ClubsAdmin clubs={data.clubs} reports={data.clubReports} appUrl={APP_URL} />
 

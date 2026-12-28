@@ -3,6 +3,7 @@ import { cleanQuoteLook } from "@/lib/elite/session-card";
 import { cleanCorner, cleanLead } from "@/lib/elite/photo-corner";
 import { appJson, appRoute } from "@/lib/elite/app-api";
 import { noticeFriendPassed, noticeFriendPost } from "@/lib/elite/free-notices-server";
+import { crewLiveAfterTraining } from "@/lib/elite/crew-chat-server";
 import { countTeammate } from "@/lib/elite/squad-pass-server";
 import { OFFENSIVE_MESSAGE, isOffensive } from "@/lib/elite/text-filter";
 import {
@@ -97,6 +98,8 @@ export const POST = appRoute({ name: "free-clock-finish", access: "free_app", li
     // you", and only that. Training only: gym is on no board.
     const passed = kind === "training" ? await noticeFriendPassed({ posterId: viewer.profile.id, entryId: saved.id, today }).catch(() => []) : [];
     await noticeFriendPost(viewer.profile.id, today, passed, { kind, minutes: saved.minutes, timed: true, audience }).catch(() => 0);
+    // the poster's crews hear it in their chat (121); timed training only
+    if (kind === "training") await crewLiveAfterTraining({ posterId: viewer.profile.id, entryId: saved.id, today }).catch(() => 0);
     await countTeammate(viewer.profile.id).catch(() => undefined);
   }
   revalidatePath(FREE_HOME);

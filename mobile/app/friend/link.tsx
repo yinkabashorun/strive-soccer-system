@@ -15,7 +15,8 @@ import {
   type AskedInvite,
 } from "@shared/friend-link";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
-import { refreshClubs } from "@/api/clubs";
+import { answerCrewInvite, refreshClubs, useCrewInvite } from "@/api/clubs";
+import { CREW_JOIN_WORDS } from "@shared/crew-invite";
 import { refreshFree, sendInvite, useInvite } from "@/api/free";
 import { useMe } from "@/api/queries";
 import { Avatar } from "@/Avatar";
@@ -56,6 +57,11 @@ function InviteAsk({ asked }: { asked: AskedInvite | null }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
+  // A FRIEND ADDED THIS PLAYER TO THE CREW (120): the crew's link shows who
+  // invited them and the one button is Join, which joins at once. Without an
+  // invite it asks the captain, exactly as before. Reading it sends nothing.
+  const crewInvite = useCrewInvite(invite?.kind === "club" ? invite.id : undefined);
+  const crewJoin = invite?.kind === "club" && crewInvite.data?.state === "join" ? crewInvite.data : null;
 
   // opened from a link there may be nothing under this screen to go back to
   const close = () => (router.canGoBack() ? router.back() : router.replace(homeOf(me.data?.state) as Href));
@@ -65,6 +71,12 @@ function InviteAsk({ asked }: { asked: AskedInvite | null }) {
     setError(null);
     setBusy(true);
     try {
+      if (crewJoin) {
+        const joined = await answerCrewInvite(crewJoin.crew.id, true);
+        if (!joined.ok) return setError(joined.error ?? OFFLINE_MESSAGE);
+        void refreshClubs();
+        return setSent(joined.line ?? CREW_JOIN_WORDS.joined(crewJoin.crew.name));
+      }
       const res = await sendInvite({ code: invite.code, kind: invite.kind });
       if (!res.ok) return setError(res.error);
       void refreshFree();
@@ -134,7 +146,7 @@ function InviteAsk({ asked }: { asked: AskedInvite | null }) {
             {invite.kind === "club" ? invite.name : inviteFriendTitle(invite.first)}
           </Head>
           <Body dim style={{ marginTop: 12 }}>
-            {invite.body}
+            {crewJoin?.from ? CREW_JOIN_WORDS.invitedBy(crewJoin.from.first) : invite.body}
           </Body>
           {error ? (
             <View accessibilityLiveRegion="polite">
@@ -145,7 +157,7 @@ function InviteAsk({ asked }: { asked: AskedInvite | null }) {
           ) : null}
           <Button
             style={{ marginTop: 24 }}
-            label={invite.kind === "club" ? (invite.button ?? inviteClubButton(invite.name)) : inviteFriendButton(invite.first)}
+            label={invite.kind === "club" ? (crewJoin ? CREW_JOIN_WORDS.join(invite.name) : (invite.button ?? inviteClubButton(invite.name))) : inviteFriendButton(invite.first)}
             busy={busy}
             onPress={() => void send()}
           />

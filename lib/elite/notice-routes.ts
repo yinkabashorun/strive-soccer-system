@@ -28,6 +28,7 @@ export const NATIVE_INBOX = "/inbox";
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const CLUB_PAGE = new RegExp(`^/log/club/(${UUID})$`, "i");
+const CREW_INVITE = new RegExp(`^/log/clubs\\?invite=(${UUID})$`, "i");
 const COURSE_PAGE = /^\/courses\/([a-z0-9][a-z0-9-]{0,80})$/;
 
 // The website pages a member has no screen for in the app yet.
@@ -44,6 +45,10 @@ export function nativeRouteFor(
   const full = cleanNoticePath(rawPath);
   if (!full) return home;
   const path = full.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
+
+  // a friend added you to a crew (120): its invite screen, one tap to join
+  const invited = CREW_INVITE.exec(full)?.[1];
+  if (invited && who !== "member") return `/club/invited/${invited}`;
 
   // the account page: where Strive Pro is managed (the trial's reminder)
   if (path === "/account" && who !== "free") return "/pro-manage";

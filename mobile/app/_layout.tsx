@@ -229,6 +229,9 @@ export default function RootLayout() {
               <Stack.Screen name="club/[id]/plan" />
               <Stack.Screen name="club/[id]/near" />
               <Stack.Screen name="club/[id]/coach" />
+              {/* crew invites (120): the inviter's screen and the invited friend's */}
+              <Stack.Screen name="club/[id]/invite" options={{ presentation: "modal" }} />
+              <Stack.Screen name="club/invited/[id]" />
               <Stack.Screen name="club/start" />
               <Stack.Screen name="club/join" />
               {/* clubs and teams (103) */}

@@ -64,3 +64,22 @@ async function saveOnce(key: string, file: string): Promise<Shared> {
   if (r === "saved") await setPref("cardsSaved", rememberSaved(kept, key));
   return r;
 }
+
+// THE CREW'S STORY CARD (src/CrewInviteCard.tsx, 120): the same picture,
+// the same save once (keyed by the crew and what is on the card) and the
+// same way to Instagram. "Save to Photos" alone is instagram: false.
+export async function shareCrewCard(o: { view: RefObject<CardView | null>; key: string; instagram: boolean }): Promise<Shared> {
+  if (FIXTURES) return "saved";
+  let file: string;
+  try {
+    file = await makeCardFile(o.view);
+  } catch {
+    return "failed";
+  }
+  const kept = await saveOnce(`crew|${o.key}`, file);
+  if (o.instagram) {
+    if (instagramWay(META_APP_ID) === "story" && META_APP_ID) await shareToStory(file, META_APP_ID).catch(() => shareMore(file));
+    else await shareMore(file);
+  }
+  return kept;
+}

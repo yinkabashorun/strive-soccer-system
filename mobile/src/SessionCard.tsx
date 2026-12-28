@@ -238,7 +238,7 @@ function InsetPhoto({
 // white, the same thick font. with a nice slim gold outline"): drawn as
 // outlined letters, since a plain text can't be.
 const BRAND_SIZE = px(66);
-function Wordmark() {
+export function Wordmark() {
   return (
     <Svg width={px(600)} height={px(84)} accessibilityElementsHidden importantForAccessibility="no">
       {/* the gold drawn first and the white on top, so the outline sits

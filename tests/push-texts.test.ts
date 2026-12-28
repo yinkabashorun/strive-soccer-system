@@ -11,6 +11,8 @@ import {
   clubChampsNotice,
   teamMessageNotice,
   teamAwardNotice,
+  crewInviteNotice,
+  NEVER_QUIET,
   CAPITALS_ALLOWED,
   coachAttendingNotice,
   coachMessageNotice,
@@ -150,6 +152,7 @@ const EVERY_NOTICE: Record<string, Notice> = {
   "champs of the week": clubChampsNotice({ club: "Renegados FC", clubId: CLUB, other: "Sunday Pickup", gap: 12, weekMonday: "2026-11-23" }),
   "champs of the week, a long club name": clubChampsNotice({ club: "Gainesville High School Varsity Boys Soccer", clubId: CLUB, other: "Sunday Pickup", gap: 1, weekMonday: "2026-11-23" }),
   "a Monday award": teamAwardNotice({ team: "Cedar Run 08 Boys", teamId: CLUB, award: "MVP of the week", line: "3h 10m of timed training", weekMonday: "2026-12-21", profileId: CLUB }),
+  "a friend added you to a crew": crewInviteNotice({ first: "Diego", crew: "Renegados FC", clubId: CLUB, inviteId: PLAN }),
   "a team coach's pinned message": teamMessageNotice({ coachFirst: "Mike", teamId: CLUB, messageId: PLAN, preview: "Get 3 sessions in before Saturday. Weak foot every time." }),
 };
 
@@ -442,6 +445,7 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       club_champs: "push",
       team_message: "push",
       team_award: "push",
+      crew_invite: "push",
     });
   });
 
@@ -478,6 +482,7 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       club_champs: "clubs",
       team_message: "clubs",
       team_award: "clubs",
+      crew_invite: "clubs",
     });
     for (const n of Object.values(EVERY_NOTICE)) expect(n.topic).toBe(KIND_TOPIC[n.kind as keyof typeof KIND_TOPIC]);
   });
@@ -509,7 +514,7 @@ describe("the rule: inform, never order, never sell, never shout", () => {
 
   it("a tap on any of them opens a page of our own", () => {
     for (const [name, n] of Object.entries(EVERY_NOTICE)) {
-      expect(n.path, name).toMatch(/^\/($|dashboard$|messages$|film$|you$|log$|log\/week$|account$|log\/club\/[0-9a-f-]{36}$)/);
+      expect(n.path, name).toMatch(/^\/($|dashboard$|messages$|film$|you$|log$|log\/week$|account$|log\/club\/[0-9a-f-]{36}$|log\/clubs\?invite=[0-9a-f-]{36}$)/);
     }
   });
 
@@ -596,7 +601,9 @@ describe("how a push arrives", () => {
 
   it("between 9:30 PM and 7:00 AM New York everything arrives quietly: no sound, the screen stays dark", () => {
     for (const at of [NIGHT, EARLY]) {
-      for (const n of Object.values(EVERY_NOTICE)) {
+      // one kind is never made quiet, by Coach Yinka's own word
+      // (notices.ts NEVER_QUIET, tests/crew-invite.test.ts)
+      for (const n of Object.values(EVERY_NOTICE).filter((x) => !NEVER_QUIET.has(x.kind))) {
         const payload = pushOf(n, at);
         const sent = JSON.parse(apnsBody(payload)) as { aps: Record<string, unknown> };
         expect(sent.aps["interruption-level"], n.kind).toBe("passive");
@@ -704,6 +711,7 @@ describe("no notice is written anywhere but the one sender", () => {
       "lib/elite/achievements.ts",
       "lib/elite/ball-server.ts",
       "lib/elite/coach-actions.ts",
+      "lib/elite/crew-invite-server.ts",
       "lib/elite/film-room-actions.ts",
       "lib/elite/free-notices-server.ts",
       "lib/elite/live-call-server.ts",

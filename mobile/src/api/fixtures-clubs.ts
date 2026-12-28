@@ -1,4 +1,7 @@
 import type {
+  AppCrewInviteAnswer,
+  AppCrewInviteList,
+  AppCrewInviteView,
   AppClubAnswer,
   AppClubCoachView,
   AppCoachingCard,
@@ -20,6 +23,7 @@ import { gamesRecordLine, resultLine } from "@shared/club-teams";
 import { fmtDuration } from "@shared/time-trained";
 import { clubRequestSentLine, initialsOf } from "@shared/tracker";
 import { COACH_VIEW_LINE, cleanPeriod, coachRows, coachesLine, type CoachLog } from "@shared/club-coaches";
+import { CREW_JOIN_WORDS, crewStatLine, inviteRows } from "@shared/crew-invite";
 import { MEDIA_BASE } from "@/config";
 import { FIXTURE_TEAM_ID, fixtureTeamBits } from "./fixtures-official";
 
@@ -55,7 +59,9 @@ const PEOPLE = {
 
 // race: the example run asked for the weekly club race (?state=clubrace,
 // 114); every other run keeps the one-on-one matchup it has always shown
-type Ctx = { mePhoto: string; posted: boolean; race?: boolean };
+// crewInvite: the example run asked for a crew invite waiting (?state=
+// crewinvite, 120): Diego added Marcus to Catharpin Crew
+type Ctx = { mePhoto: string; posted: boolean; race?: boolean; crewInvite?: boolean };
 
 const live = {
   organizerOk: false,
@@ -70,6 +76,9 @@ const live = {
   photoReported: new Set<string>(),
   backdropSet: new Set<string>(),
   backdropOff: new Set<string>(),
+  // crew invites (120): who Marcus invited in this run, and the invite he answered
+  invited: new Set<string>(),
+  inviteAnswered: null as null | "joined" | "declined",
 };
 
 // The example club photos: stills of our own drill clips standing in for
@@ -515,7 +524,8 @@ export function fixtureClubs(at: string, method: string, body: unknown, ctx: Ctx
   if (at === "clubs") {
     if (method === "GET") {
       const ids = [RENEGADOS.id, PICKUP.id, ...(live.started ? ["c-new"] : [])];
-      return { clubs: ids.map((id) => card(id, ctx)), canStart: ids.length < 3, coaching: COACHING } satisfies AppClubs;
+      const invites = ctx.crewInvite && live.inviteAnswered === null ? [WAITING_INVITE] : [];
+      return { clubs: ids.map((id) => card(id, ctx)), canStart: ids.length < 3, coaching: COACHING, ...(invites.length ? { invites } : {}) } satisfies AppClubs;
     }
     if (!live.organizerOk) return needs("organizer");
     live.started = { name: String(b.name ?? "").trim().replace(/\s+/g, " "), county: typeof b.county === "string" ? b.county : null };
@@ -561,6 +571,9 @@ export function fixtureClubs(at: string, method: string, body: unknown, ctx: Ctx
       }
       return { ok: true } satisfies AppClubAnswer;
     }
+    // crew invites (120): the inviter's friends, and the invited friend's view
+    if (more === "invite") return method === "GET" ? inviteList(id) : inviteOne(String(b.id ?? ""));
+    if (more === "invited") return method === "GET" ? invitedView(id) : answerInvite(id, b.join === true);
     if (more === "coach") {
       if (id !== CEDAR.id) throw Object.assign(new Error("forbidden"), { status: 403 });
       return { coach: coachView(/(^|&)period=four(&|$)/.test(query ?? "") ? "four" : "week") };
@@ -586,4 +599,51 @@ export function fixtureClubs(at: string, method: string, body: unknown, ctx: Ctx
     return { ok: true, ...(b.do === "link" ? { code: "NEWC2345" } : {}) } satisfies AppClubAnswer;
   }
   return { ok: true };
+}
+
+// ---- Crew invites (120) ---------------------------------------------------
+// Marcus's friends who are not in his clubs, beside the four who are. Every
+// name is made up; every photo a still of one of our own drill clips.
+const MORE_FRIENDS = [
+  { id: "f-theo", name: "Theo W.", photo: m("juggling-thighs-high") },
+  { id: "f-sam", name: "Sam K.", photo: m("la-croqueta") },
+  { id: "f-luca", name: "Luca P.", photo: m("elastico") },
+  { id: "f-ari", name: "Ari J.", photo: m("speed-side-bounds") },
+  { id: "f-omar", name: "Omar S.", photo: null },
+];
+const WAITING_INVITE = { clubId: CATHARPIN.id, crew: CATHARPIN.name, from: "Diego", photo: PEOPLE.diego.photo, initials: "DR" };
+
+function inviteList(id: string): AppCrewInviteList {
+  const seeds = id === RENEGADOS.id ? RENEGADOS_SEEDS : id === PICKUP.id ? PICKUP_SEEDS : id === GAINESVILLE.id ? GAINESVILLE_SEEDS : null;
+  const crew = [RENEGADOS, PICKUP, GAINESVILLE].find((c) => c.id === id) ?? null;
+  if (!seeds || !crew) throw notFound();
+  const inCrew = new Set(seeds.map((x) => (x.key === "me" ? "me" : PEOPLE[x.key].id)));
+  const friends = [...Object.values(PEOPLE), ...MORE_FRIENDS].map((f) => ({ id: f.id, name: f.name, initials: initialsOf(f.name), photo: f.photo }));
+  // Theo was invited before this run began
+  return { ok: true, available: true, crew, friends: inviteRows(friends, inCrew, new Set(["f-theo", ...live.invited])) };
+}
+
+function inviteOne(friend: string): AppCrewInviteAnswer {
+  live.invited.add(friend);
+  return { ok: true, state: "invited" };
+}
+
+function invitedView(id: string): AppCrewInviteView {
+  if (id !== CATHARPIN.id) throw notFound();
+  const faces = [PEOPLE.diego, PEOPLE.jalen, ...MORE_FRIENDS.slice(0, 4)].map((f) => ({ id: f.id, initials: initialsOf(f.name), photo: f.photo }));
+  const state = live.inviteAnswered === "joined" ? "joined" : live.inviteAnswered === "declined" ? "gone" : "join";
+  return {
+    ok: true,
+    available: true,
+    crew: { id, name: CATHARPIN.name, photo: m("speed-the-cross"), players: 14, stat: crewStatLine(14, 860), faces },
+    from: state === "gone" ? null : { first: "Diego", initials: "DR", photo: PEOPLE.diego.photo },
+    state,
+    line: state === "joined" ? CREW_JOIN_WORDS.joined(CATHARPIN.name) : state === "gone" ? CREW_JOIN_WORDS.gone : CREW_JOIN_WORDS.invitedBy("Diego"),
+  };
+}
+
+function answerInvite(id: string, join: boolean): AppCrewInviteAnswer {
+  if (id !== CATHARPIN.id) throw notFound();
+  live.inviteAnswered = join ? "joined" : "declined";
+  return { ok: true, joined: join, line: join ? CREW_JOIN_WORDS.joined(CATHARPIN.name) : "" };
 }

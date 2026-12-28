@@ -20,6 +20,7 @@
 // builder here, add it to the list in tests/push-texts.test.ts, and send it
 // with notifyPlayer / notifyProfile. Nothing else.
 import { isQuietTime } from "./free-notices";
+import { CREW_INVITE_BODY, crewInviteTitle } from "./crew-invite";
 import { fmtDuration } from "./time-trained";
 import { champsBeatLine } from "./club-matchup-words";
 import { pickLine } from "./voice";
@@ -59,6 +60,7 @@ export const NOTICE_KINDS = [
   "club_champs",
   "team_message",
   "team_award",
+  "crew_invite",
 ] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 // A kind is a string in the database, and one this build does not know (a
@@ -92,6 +94,7 @@ export const KIND_TOPIC: Record<NoticeKind, NoticeTopic> = {
   club_champs: "clubs",
   team_message: "clubs",
   team_award: "clubs",
+  crew_invite: "clubs",
 };
 
 // Which channels a kind uses. The bell row is the record; the push is the
@@ -146,11 +149,21 @@ const CHANNELS: Record<NoticeKind, { push: boolean; bell: boolean }> = {
   // elite_champs_notices with the team, so a team's champions who also win
   // an award still hear once
   team_award: { push: true, bell: false },
+  // A FRIEND ADDED YOU TO A CREW (120, Dec 28 2026): one push per invite,
+  // claimed by the invite's own row (elite_club_invites, unique crew and
+  // player), so a second tap on Invite sends nothing
+  crew_invite: { push: true, bell: false },
 };
 
 // The kinds that always arrive quietly (in the list, no sound, no screen
 // lighting up), whatever the hour.
 const ALWAYS_QUIET: ReadonlySet<string> = new Set(["props"]);
+
+// The kinds that arrive the ordinary way at ANY hour: never held back or
+// made quiet at night. One, by Coach Yinka's own word (Dec 28 2026, on a
+// friend adding you to a crew: no quiet-hours limit for this one, "who
+// gaf"). tests/crew-invite.test.ts holds this set to exactly that kind.
+export const NEVER_QUIET: ReadonlySet<string> = new Set(["crew_invite"]);
 
 export type Notice = {
   kind: NoticeKindAll;
@@ -205,6 +218,7 @@ export type Interruption = "active" | "passive";
 
 export function interruptionFor(kind: string, clock: { hour: number; minute: number }): Interruption {
   if (ALWAYS_QUIET.has(kind)) return "passive";
+  if (NEVER_QUIET.has(kind)) return "active";
   return isQuietTime(clock) ? "passive" : "active";
 }
 
@@ -705,6 +719,22 @@ export function teamAwardNotice(input: { team: string; teamId: string; award: st
     path: `/log/club/${input.teamId}`,
     key: `team_award:${input.teamId}:${input.weekMonday}:${input.profileId}`,
     collapse: `team_award:${input.teamId}`,
+  });
+}
+
+// A FRIEND ADDED YOU TO A CREW (120, lib/elite/crew-invite.ts). His words
+// for the title. One per invite (the key is the invite row's own id, and
+// the row is the claim); under the Clubs switch; it opens the invite.
+// NEVER_QUIET above: it is not held back at night.
+export function crewInviteNotice(input: { first: string; crew: string; clubId: string; inviteId: string }): Notice {
+  const title = crewInviteTitle(input.first, input.crew);
+  return make("crew_invite", {
+    // a crew name that would run past a lock screen keeps the friend's name
+    title: title.length <= 60 ? title : `${input.first} added you to a crew`,
+    body: title.length <= 60 ? CREW_INVITE_BODY : `${input.crew}. ${CREW_INVITE_BODY}`,
+    path: `/log/clubs?invite=${input.clubId}`,
+    key: `crew_invite:${input.inviteId}`,
+    collapse: `crew_invite:${input.clubId}`,
   });
 }
 

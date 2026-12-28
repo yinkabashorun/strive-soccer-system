@@ -134,8 +134,8 @@ describe("the film's pieces, where the film put them", () => {
     expect(page).toContain("size={{ width: tileW, height: 150 }}");
   });
 
-  it("Invite sends the club's code in the server's words", () => {
-    expect(page).toContain("onPress={() => void Share.share({ message: c.share!.text }).catch(() => undefined)}");
+  it("Invite sends the club's code in the server's words (a team), or opens the crew's invite screen (120)", () => {
+    expect(page).toContain("onPress={() => (c.team ? void Share.share({ message: c.share!.text }).catch(() => undefined) : router.push(`/club/${c.id}/invite` as Href))}");
     expect(page).toContain("{c.share ? (");
   });
 

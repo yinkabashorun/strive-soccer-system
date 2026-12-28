@@ -15,9 +15,8 @@ import { CREW_SHARE_WORDS, PIN_WORDS, TAG_WORDS, withPinsFirst } from "@shared/s
 import { tick } from "@/feel";
 import { deleteEntry, refreshFree, reportPost } from "@/api/free";
 import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
-import { Shade } from "@/Shade";
 import { cardFromProfile, openCard } from "@/card-source";
-import { levelPill, postFullWhen, postStamp, postWhen, PROFILE_BEATS } from "@/film-motion";
+import { levelPill, postFullWhen, postWhen, PROFILE_BEATS } from "@/film-motion";
 import { useCountUp } from "@/use-count-up";
 import { Body, Eyebrow, Head, Icon, Label, MetalFill, Press, Ring } from "@/ui";
 import { SUNDAY_LIVE_WORDS } from "@shared/sunday-live";
@@ -178,13 +177,12 @@ export function ClubRow({ clubs }: { clubs: AppProfile["clubs"] }) {
 // until the viewer has posted today), and when there is none to show the
 // grid is simply not there: nobody is ever shown as not having trained.
 //
-// `lead` (a friend's profile): the newest photo comes first, big, with its
-// kind and day in gold and its time over it, and the rest sit in the grid.
+// `lead` is kept for callers and no longer changes anything: every post is
+// the same square in one grid.
 export function PostGrid({
   posts,
   first,
   mine,
-  lead = false,
   pinned = [],
   tagged = [],
 }: {
@@ -208,8 +206,6 @@ export function PostGrid({
   const today = nyToday();
   const { pinned: pins, rest: unpinned } = withPinsFirst(posts, pinned);
   const pinnedIds = new Set(pins.map((p) => p.id));
-  const big = lead && pins.length === 0 ? unpinned[0] : null;
-  const rest = big ? unpinned.slice(1) : unpinned;
   const saidOf = (p: Post) => `${mine ? "Your" : `${first}'s`} ${p.kind === "gym" ? "gym" : "training"} ${p.videoUrl ? "video" : "photo"}, ${fmtDuration(p.minutes)}`;
   const view = (p: Post, said: string) => ({ uri: p.photoUrl, said, time: fmtDuration(p.minutes), kind: p.kind, when: postFullWhen(p.day, p.at), video: p.videoUrl ?? null, post: p });
 
@@ -296,33 +292,24 @@ export function PostGrid({
     );
   };
 
+  // ONE GRID, LIKE INSTAGRAM (Coach Yinka, Dec 28 2026: "make it a grid
+  // like instagram but have the same exact set up with what they display"):
+  // every post the same square, three across. Pinned posts first with the
+  // pin; then the player's own posts and the posts they were tagged on,
+  // newest first, each tile showing what it always showed.
+  const taggedAsPosts = tagged.map((t) => ({
+    post: { id: t.id, day: t.day, at: t.at, minutes: t.minutes, kind: t.kind, photoUrl: t.photoUrl, videoUrl: t.videoUrl ?? null } as Post,
+    tag: t,
+  }));
+  const stream = [...unpinned.map((p) => ({ post: p, tag: undefined as AppTaggedPost | undefined })), ...taggedAsPosts].sort(
+    (x, y) => (y.post.at ?? y.post.day).localeCompare(x.post.at ?? x.post.day) || x.post.id.localeCompare(y.post.id)
+  );
   return (
     <View style={{ marginTop: 28 }}>
-      {pins.length ? (
-        <>
-          <Label dim size={12} style={styles.section}>
-            {PIN_WORDS.section}
-          </Label>
-          <View style={[styles.grid, { gap }]}>{pins.map((p) => tile(p, side, Math.round(side * 1.45), { pinned: true }))}</View>
-        </>
-      ) : null}
-      {big ? <LatestPost post={big} said={saidOf(big)} onOpen={() => setOpen(view(big, saidOf(big)))} /> : null}
-      {rest.length ? (
-        <Label dim size={12} style={[styles.section, big || pins.length ? { marginTop: 26 } : null]}>
-          {big || pins.length ? "More training" : mine ? "Your training photos" : "Training photos"}
-        </Label>
-      ) : null}
-      <View style={[styles.grid, { gap }]}>{rest.map((p) => tile(p, side, side))}</View>
-      {tagged.length ? (
-        <>
-          <Label dim size={12} style={[styles.section, { marginTop: 26 }]}>
-            {TAG_WORDS.onProfile}
-          </Label>
-          <View style={[styles.grid, { gap }]}>
-            {tagged.map((t) => tile({ id: t.id, day: t.day, at: t.at, minutes: t.minutes, kind: t.kind, photoUrl: t.photoUrl, videoUrl: t.videoUrl ?? null }, side, side, { withLine: t.withLine, tag: t }))}
-          </View>
-        </>
-      ) : null}
+      <View style={[styles.grid, { gap }]}>
+        {pins.map((p) => tile(p, side, side, { pinned: true }))}
+        {stream.map(({ post, tag }) => (tag ? tile(post, side, side, { withLine: tag.withLine, tag }) : tile(post, side, side)))}
+      </View>
       <CrewShareSheet postId={crewFor ?? ""} open={crewFor !== null} onClose={() => setCrewFor(null)} />
       <PhotoViewer
         photo={open}
@@ -373,39 +360,6 @@ export function PostGrid({
   );
 }
 
-// The newest photo, big (the film's 330 tall): the photo's kind and day in
-// small gold letters ("TRAINING · TODAY") over its time. The photo rises in
-// a beat after the profile card. A tap opens it full screen.
-function LatestPost({ post, said, onOpen }: { post: AppProfile["posts"][number]; said: string; onOpen: () => void }) {
-  const reduce = useReducedMotion();
-  const up = useSharedValue(reduce ? 1 : 0);
-  useEffect(() => {
-    if (!reduce) up.value = withDelay(450, withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) }));
-  }, [reduce, up]);
-  const rise = useAnimatedStyle(() => ({ opacity: up.value, transform: [{ translateY: (1 - up.value) * 30 }] }));
-  const stamp = postStamp(post.kind, post.day, nyToday(), post.at);
-  return (
-    <Animated.View style={rise}>
-      <Press style={styles.latest} onPress={onOpen} accessibilityRole="imagebutton" accessibilityLabel={`Latest. ${said}, ${stamp}. Open the photo.`}>
-        <Image source={{ uri: post.photoUrl }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} cachePolicy="disk" />
-        <Shade id="latest" stops={LATEST_SHADE} />
-        <View style={styles.latestWords}>
-          <Label size={12} style={styles.stamp}>
-            {stamp}
-          </Label>
-          <Head size={40}>{fmtDuration(post.minutes)}</Head>
-        </View>
-      </Press>
-    </Animated.View>
-  );
-}
-
-const LATEST_SHADE: [number, number][] = [
-  [0.45, 0],
-  [0.8, 0.6],
-  [1, 0.85],
-];
-
 const styles = StyleSheet.create({
   level: { marginTop: 20 },
   asked: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 6 },
@@ -422,9 +376,6 @@ const styles = StyleSheet.create({
   // the metal pill across the ring's foot, a black edge cutting it from the ring
   pill: { paddingHorizontal: 9, borderRadius: 10, borderWidth: 2.5, borderColor: color.black, overflow: "hidden" },
   pillText: { color: color.black, letterSpacing: 0.6 },
-  latest: { marginHorizontal: 10, height: 330, borderRadius: 22, overflow: "hidden", backgroundColor: color.fill2 },
-  latestWords: { position: "absolute", left: 16, right: 16, bottom: 12 },
-  stamp: { color: color.gold, letterSpacing: 2, textTransform: "uppercase", marginBottom: 2 },
   grid: { flexDirection: "row", flexWrap: "wrap", marginTop: 12 },
   // the day and time over how long, on a soft dark fall so both read on any photo
   tileFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "48%", backgroundColor: "rgba(0,0,0,0.42)" },

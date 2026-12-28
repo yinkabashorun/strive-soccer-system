@@ -292,3 +292,16 @@ describe("kid mode: nothing changes before 116 is applied", () => {
     expect(read("app/api/app/free/open/route.ts")).toMatch(/kids: await kidModeReady\(\)/);
   });
 });
+
+describe("the kid social guard works on every table it guards (119, Dec 28 2026)", () => {
+  it("reads the row as json, never a column one of the tables lacks", () => {
+    const fix = readFileSync("supabase/migrations/119_fix_kid_social_guard.sql", "utf8");
+    expect(fix).toContain("to_jsonb(new)");
+    const body = fix.slice(fix.indexOf("create or replace function public.elite_kid_social_guard"));
+    expect(body).not.toMatch(/\bnew\.(a|b|requester|recipient|profile_id)\b/);
+    // the newest migration that defines the guard is the fixed one
+    const files = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort();
+    const last = files.filter((f) => readFileSync(path.join("supabase/migrations", f), "utf8").includes("function public.elite_kid_social_guard")).pop();
+    expect(last).toBe("119_fix_kid_social_guard.sql");
+  });
+});

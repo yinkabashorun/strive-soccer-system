@@ -28,6 +28,9 @@ import {
   noticeProblems,
   propsNotice,
   commentNotice,
+  mentionNotice,
+  trainingNowNotice,
+  taggedNotice,
   pushTextProblems,
   reminderNotice,
   remindersPausedNotice,
@@ -137,6 +140,10 @@ const EVERY_NOTICE: Record<string, Notice> = {
   "friend passed you, a long one": friendPassedNotice({ first: "Kai", minutes: 90, nyDate: "2026-11-24", to: passedTo(0) }),
   props: propsNotice({ first: "Kai", postId: POST }),
   comment: commentNotice({ first: "Kai", postId: POST, body: "That first touch was clean" }),
+  "a friend mentioned you": mentionNotice({ first: "Kai", postId: POST, commentId: PLAN, body: "@marcus.b same wall tomorrow?" }),
+  "a friend is training now": trainingNowNotice({ first: "Kai", starterId: "s1" }),
+  "a friend tagged you on a timed post": taggedNotice({ first: "Kai", postId: POST, minutes: 45 }),
+  "a friend tagged you, no length read": taggedNotice({ first: "Kai", postId: POST, minutes: 0 }),
   "squad pass earned": squadPassNotice({ number: 1, months: 1, need: 5 }),
   "squad pass earned, level 2": squadPassNotice({ number: 3, months: 2, need: 10 }),
   "free month ended": proMonthEndNotice({ number: 1 }),
@@ -438,6 +445,9 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       ball_pass: "push",
       props: "push",
       comment: "push",
+      mention: "push",
+      training_now: "push",
+      tagged: "push",
       squad_pass: "push",
       pro_month_end: "push",
       trial_end: "bell+push",
@@ -476,6 +486,9 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
       ball_pass: "friends",
       props: "friends",
       comment: "friends",
+      mention: "friends",
+      training_now: "friends",
+      tagged: "friends",
       squad_pass: "friends",
       pro_month_end: "week",
       trial_end: "week",
@@ -495,6 +508,13 @@ describe("which channel each kind uses, and the topic it belongs to", () => {
   it("only a coach's own message or reply has no key: each one is its own event", () => {
     const keyless = [...new Set(Object.values(EVERY_NOTICE).filter((n) => n.key === null).map((n) => n.kind))].sort();
     expect(keyless).toEqual(["checkin_feedback", "coach_message"]);
+  });
+});
+
+describe("his one call to action", () => {
+  it("only the friend-training notice may say \"Don't get outworked.\"", async () => {
+    const { ORDER_ALLOWED } = await import("@/lib/elite/notices");
+    expect([...ORDER_ALLOWED]).toEqual(["training_now"]);
   });
 });
 

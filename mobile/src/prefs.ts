@@ -27,11 +27,13 @@ import { dropSeenKey, parseSeenWeek } from "@shared/experience";
 // for you" (kept for the order of the row; the row itself always shows at
 // the top, Dec 28 2026). suggestionsHidden:
 // the x, kept here too so it holds before 111 can store it on the server.
+// monthRecapSeen: the monthly recap (its key, "recap:2026-11") put away with
+// Got it (122, src/MonthRecapCard.tsx).
 // contactsMatched: the player tapped "Find friends from my contacts" (or
 // already allowed contacts), so contacts are matched again on their own.
-export type Prefs = { vibration: boolean; sound: boolean; autoplay: boolean; pushAsked: boolean; pushOn: boolean; firstDaysHidden: boolean; proEndedSeen: boolean; clockKnown: boolean; doorPassed: string; recapSeen: string; firstOpen: string; ratingAsked: string; cardsSaved: string[]; tourSeen: string; clubsTourSeen: string; clubsSegment: string; invitedAsked: string; suggestionsSeen: string[]; suggestionsHidden: string[]; contactsMatched: boolean };
+export type Prefs = { vibration: boolean; sound: boolean; autoplay: boolean; pushAsked: boolean; pushOn: boolean; firstDaysHidden: boolean; proEndedSeen: boolean; clockKnown: boolean; doorPassed: string; recapSeen: string; firstOpen: string; ratingAsked: string; cardsSaved: string[]; tourSeen: string; clubsTourSeen: string; clubsSegment: string; invitedAsked: string; suggestionsSeen: string[]; suggestionsHidden: string[]; contactsMatched: boolean; monthRecapSeen: string };
 
-export const DEFAULT_PREFS: Prefs = { vibration: true, sound: true, autoplay: true, pushAsked: false, pushOn: false, firstDaysHidden: false, proEndedSeen: false, clockKnown: false, doorPassed: "", recapSeen: "", firstOpen: "", ratingAsked: "", cardsSaved: [], tourSeen: "", clubsTourSeen: "", clubsSegment: "", invitedAsked: "", suggestionsSeen: [], suggestionsHidden: [], contactsMatched: false };
+export const DEFAULT_PREFS: Prefs = { vibration: true, sound: true, autoplay: true, pushAsked: false, pushOn: false, firstDaysHidden: false, proEndedSeen: false, clockKnown: false, doorPassed: "", recapSeen: "", firstOpen: "", ratingAsked: "", cardsSaved: [], tourSeen: "", clubsTourSeen: "", clubsSegment: "", invitedAsked: "", suggestionsSeen: [], suggestionsHidden: [], contactsMatched: false, monthRecapSeen: "" };
 const KEY = "strive.prefs.v1";
 
 let cache: Prefs | null = null;

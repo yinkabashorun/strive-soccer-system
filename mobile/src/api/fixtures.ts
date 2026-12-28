@@ -81,6 +81,7 @@ import {
 } from "@shared/live-questions";
 import { nextSunday } from "@shared/film-room";
 import { nyDayOf, shiftDay } from "@shared/time";
+import { CREW_SHARE_WORDS, VIDEO_WORDS, mentionHandles, monthRecap, trainingNowLine } from "@shared/social-batch";
 
 // The example player the screens are drawn with for review screenshots
 // (EXPO_PUBLIC_FIXTURES=1): the browser build (scripts/screenshots.mjs) and
@@ -121,7 +122,7 @@ import { nyDayOf, shiftDay } from "@shared/time";
 // email yet (093): it opens on the confirm-email screen, where 123456 is
 // the right code and anything else is wrong, then goes on to the @username
 // and photo like any new free account.
-export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour", "official", "officialcoach", "invited", "livenow", "liveapp", "livereplay", "freelive", "zipask", "clubrace", "kid", "crewinvite", "ballfrom", "ballpassed", "crewempty", "crewoff", "nocrew"] as const;
+export const FIXTURE_STATES = ["ok", "consent", "onboarding", "membership", "pro_checkout", "setup", "locked", "free_quiz", "free_offer", "free_later", "social", "ended", "signedout", "update", "recap", "confirm", "alone", "tour", "clubstour", "official", "officialcoach", "invited", "livenow", "liveapp", "livereplay", "freelive", "zipask", "clubrace", "kid", "crewinvite", "ballfrom", "ballpassed", "crewempty", "crewoff", "nocrew", "socialbatch"] as const;
 export const FIXTURE_EMAIL_CODE = "123456";
 
 function chosenState(): string {
@@ -197,7 +198,7 @@ const watchers = new Set<() => void>();
 function now(): Live {
   if (!live) {
     const s = chosenState();
-    const free = s === "crewempty" || s === "crewoff" || s === "nocrew" || s === "ballfrom" || s === "ballpassed" || s === "crewinvite" || s === "kid" || s === "zipask" || s === "clubrace" || s === "alone" || s === "tour" || s === "invited" || s === "clubstour" || s === "official" || s === "officialcoach" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm" || s === "freelive";
+    const free = s === "socialbatch" || s === "crewempty" || s === "crewoff" || s === "nocrew" || s === "ballfrom" || s === "ballpassed" || s === "crewinvite" || s === "kid" || s === "zipask" || s === "clubrace" || s === "alone" || s === "tour" || s === "invited" || s === "clubstour" || s === "official" || s === "officialcoach" || s === "locked" || s === "recap" || s === "ended" || s === "free_quiz" || s === "free_offer" || s === "free_later" || s === "confirm" || s === "freelive";
     live = {
       signedIn: s !== "signedout",
       free,
@@ -206,7 +207,8 @@ function now(): Live {
       stage: s === "free_quiz" || s === "confirm" ? "quiz" : s === "free_offer" ? "offer" : "ready",
       owed: s === "setup" || s === "confirm" ? ["username", "photo"] : [],
       username: s === "setup" || s === "confirm" ? null : "marcus.b",
-      posted: false,
+      // the social batch (122): Marcus has posted today
+      posted: s === "socialbatch",
       later: s === "free_later",
       emailDue: s === "confirm",
       alone: s === "alone" || s === "tour" || s === "invited",
@@ -818,9 +820,11 @@ type FixtureComment = { id: string; post: string; who: { id: string; name: strin
 const ME_WHO = { id: "me", name: "Marcus B.", initials: "MB", photo: "" };
 let fixtureComments: FixtureComment[] = [
   { id: "c-1", post: "p-diego", who: { id: "f-nico", name: "Nico A.", initials: "NA", photo: m("/drills/posters/two-touch-ball-mastery-v1.jpg") }, body: "Wall work before school is crazy. Respect.", ago: "35m" },
-  { id: "c-2", post: "p-diego", who: { id: "f-jalen", name: "Jalen T.", initials: "JT", photo: m("/drills/posters/speed-kneel-and-drive.jpg") }, body: "Same wall tomorrow?", ago: "20m" },
+  { id: "c-2", post: "p-diego", who: { id: "f-jalen", name: "Jalen T.", initials: "JT", photo: m("/drills/posters/speed-kneel-and-drive.jpg") }, body: "Same wall tomorrow? @marcus.b you in?", ago: "20m" },
   { id: "c-3", post: "p-me", who: { id: "f-diego", name: "Diego R.", initials: "DR", photo: m("/drills/posters/weak-foot-pop-and-juggle.jpg") }, body: "Weak foot looking clean.", ago: "Just now" },
 ];
+// the @usernames of the example (122): Marcus and his three friends
+const FIXTURE_HANDLES: Record<string, string> = { "marcus.b": "me", "diego.r": "f-diego", "nico.a": "f-nico", "jalen.t": "f-jalen" };
 function commentCount(post: string): number {
   return fixtureComments.filter((c) => c.post === post).length;
 }
@@ -842,6 +846,8 @@ function fixtureCommentsFor(post: string) {
         mine,
         canDelete: mine || yourPost,
         canReport: !mine,
+        // @mentions (122): the handles the example server knows
+        mentions: Object.fromEntries(mentionHandles(c.body).flatMap((h) => (FIXTURE_HANDLES[h] ? [[h, FIXTURE_HANDLES[h]] as const] : []))),
       };
     });
   return { ok: true, postId: post, postOwnerId: owner, yourPost, comments };
@@ -1046,9 +1052,17 @@ function fixtureFeed(): AppFreeFeed {
     };
   }
   const minutes = MY_WEEK_MINUTES + (l.posted ? POST_MINUTES : 0);
+  // THE SOCIAL BATCH (122): Jalen's clock is running, Nico's post is a
+  // finish video, and Diego tagged Marcus on his training
+  const batch = chosenState() === "socialbatch";
+  const withBatch = (c: AppFeedCard): AppFeedCard =>
+    !batch || c.state !== "open" ? c : c.id === "p-nico" ? { ...c, videoUrl: m("/drills/l-turn-roll-touch.mp4") } : c.id === "p-diego" ? { ...c, together: "with you" } : c;
   return {
     date: "Tuesday, Nov 24",
     unlocked: l.posted,
+    ...(batch
+      ? { trainingNow: [{ id: FRIENDS[2].id, first: FRIENDS[2].first, name: FRIENDS[2].name, initials: FRIENDS[2].initials, photo: FRIENDS[2].photo }], trainingNowLine: trainingNowLine([FRIENDS[2].first], "socialbatch") }
+      : {}),
     faces,
     friendCount: FRIENDS.length,
     friendsToday: 2,
@@ -1056,7 +1070,7 @@ function fixtureFeed(): AppFreeFeed {
       ...today,
       open("p-jalen-y", FRIENDS[2], "2026-11-23", "Yesterday", 60, "speed-zigzag-sprint", "Sprints at the park.", 3),
       open("p-diego-y", FRIENDS[0], "2026-11-23", "Yesterday", 60, "juggling-thighs-high", null, 1),
-    ],
+    ].map(withBatch),
     // THE CLUBS FEED: clubmates' posts, each saying the club (Kai is not a
     // friend; Diego is both, and his post is for friends and clubs)
     clubCards: [
@@ -1166,6 +1180,27 @@ function fixtureFreeYou(): AppFreeYou {
     starred: false,
     invite: "https://thestriveapp.com/join?ref=EXAMPLE2",
     inviteText: INVITE_TEXT,
+    // THE MONTHLY RECAP (122): November, in the social batch's example only
+    monthRecap:
+      chosenState() !== "socialbatch"
+        ? null
+        : monthRecap({
+            month: "2026-11",
+            entries: [
+              { day: "2026-11-02", minutes: 60, kind: "training", timed: true },
+              { day: "2026-11-04", minutes: 45, kind: "training", timed: true },
+              { day: "2026-11-09", minutes: 75, kind: "training", timed: true },
+              { day: "2026-11-11", minutes: 90, kind: "training", timed: true },
+              { day: "2026-11-13", minutes: 60, kind: "training", timed: true },
+              { day: "2026-11-18", minutes: 45, kind: "training", timed: true },
+              { day: "2026-11-23", minutes: 120, kind: "training", timed: true },
+              { day: "2026-11-24", minutes: 45, kind: "training", timed: true },
+              { day: "2026-11-26", minutes: 30, kind: "gym", timed: true },
+            ],
+            topFriend: { first: "Diego", minutes: 610 },
+            crew: { name: "Renegados FC", place: 2 },
+            seed: "socialbatch",
+          }),
   };
 }
 
@@ -1198,6 +1233,8 @@ function fixtureProfile(id: string): AppProfile {
       weekMinutes: y.weekMinutes,
       allMinutes: y.allMinutes,
       clubs: PROFILE_CLUBS,
+      // PINNED POSTS (122): two pinned, in the social batch's example
+      ...(chosenState() === "socialbatch" ? { pinned: ["e-sat", "e-mon"] } : {}),
       posts: [
         ...(l.posted ? [{ id: "e-today", day: "2026-11-24", at: "2026-11-24T22:42:00Z", minutes: POST_MINUTES, kind: "training" as const, photoUrl: still("two-touch-passing") }] : []),
         { id: "e-mon", day: "2026-11-23", at: "2026-11-23T21:15:00Z", minutes: MY_WEEK_MINUTES, kind: "training" as const, photoUrl: still("juggling-thighs-high") },
@@ -1260,6 +1297,14 @@ function fixtureProfile(id: string): AppProfile {
     propsPost: { id: `p-${f.first.toLowerCase()}-y`, propped: false },
     view: "full",
     relation: "friends",
+    // TRAINED TOGETHER (122): Marcus tagged Diego on his Monday training
+    ...(chosenState() === "socialbatch" && lead
+      ? {
+          tagged: [
+            { id: "e-mon", ownerId: "me", ownerFirst: "Marcus", ownerName: "Marcus B.", day: "2026-11-23", at: "2026-11-23T21:15:00Z", minutes: MY_WEEK_MINUTES, kind: "training" as const, photoUrl: still("weak-foot-tap-pull-push"), withLine: "with Marcus", youTagged: false },
+          ],
+        }
+      : {}),
   };
 }
 // One player Marcus blocked, until the block is taken back in Settings.
@@ -1569,6 +1614,20 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
     return { ok: true };
   }
   if (at === "props") return { ok: true, propped: (body as { on?: unknown } | null)?.on !== false };
+  // THE SOCIAL BATCH (122): pins, a tag taken off, sharing to a crew, a video's address
+  if (at === "pins") return { ok: true, pinned: (body as { on?: unknown } | null)?.on === true };
+  if (at === "tags") return { ok: true };
+  if (at === "crew-share") {
+    const crews = [
+      { id: "c-renegados", name: "Renegados FC" },
+      { id: "c-pickup", name: "Sunday Pickup" },
+      { id: "c-gainesville", name: "Gainesville HS" },
+    ];
+    if (method === "GET") return { crews: l.alone ? [] : crews };
+    const crew = crews.find((c) => c.id === (body as { crew?: string } | undefined)?.crew);
+    return { ok: true, line: CREW_SHARE_WORDS.done(crew?.name ?? "your crew") };
+  }
+  if (at === "video") return { ok: false, error: VIDEO_WORDS.notReady };
   return { ok: true };
 }
 

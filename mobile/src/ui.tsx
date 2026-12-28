@@ -326,7 +326,7 @@ export function Icon({ name, size = 22, stroke = color.bone, fill }: { name: Ico
   );
 }
 
-export type IconName = "play" | "check" | "close" | "timer" | "chevron" | "back" | "plus" | "lock" | "download" | "bell" | "bolt" | "search" | "grid" | "addFriend" | "flip" | "comment" | "contacts" | "link" | "qr" | "hash";
+export type IconName = "play" | "check" | "close" | "timer" | "chevron" | "back" | "plus" | "lock" | "download" | "bell" | "bolt" | "search" | "grid" | "addFriend" | "flip" | "comment" | "contacts" | "link" | "qr" | "hash" | "sound" | "mute" | "pin" | "video";
 const ICONS: Record<IconName, string> = {
   // a person with a plus beside them: add a friend
   addFriend: "M15 20a6 6 0 0 0-12 0M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M16 11h6",
@@ -335,6 +335,11 @@ const ICONS: Record<IconName, string> = {
   // a speech bubble: comments on a post (105)
   comment: "M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z",
   play: "M7 4.5v15l13-7.5z",
+  // the social batch (122): a video post's sound, a pinned post, a finish video
+  sound: "M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11",
+  mute: "M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9.5l5 5M21 9.5l-5 5",
+  pin: "M9 3h6l-1 6 3 3H7l3-3zM12 12v9",
+  video: "M4 7h11v10H4zM15 10.5l5-3v9l-5-3",
   check: "m5 12.5 4.5 4.5L19 7.5",
   close: "M6 6l12 12M18 6 6 18",
   timer: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9 2h6",

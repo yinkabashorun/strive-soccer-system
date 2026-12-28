@@ -230,7 +230,7 @@ describe("the buttons", () => {
     // THE CLOCK'S POST: the post goes up, and only then is the card's picture
     // made, from the card on this screen, with the minutes the server counted
     const clock = post.slice(post.indexOf("async function post(button: ShareButton)"), post.indexOf("async function addTyped()"));
-    const sent = clock.indexOf("await sendClock(kind, caption, less, audience, { corner, lead: startBig && startPhoto ? \"start\" : \"finish\", quoteId, quoteStyle })");
+    const sent = clock.indexOf("await sendClock(kind, caption, less, audience, { corner, lead: startBig && startPhoto ? \"start\" : \"finish\", quoteId, quoteStyle, with: tags })");
     const shared = clock.indexOf("await shareCard({ view: cardRef, photoKey: `clock:${snap.startedMs}`, quoteId, line: caption, style: quoteStyle, corner, instagram: toInstagram(button) })");
     expect(sent).toBeGreaterThan(-1);
     expect(shared).toBeGreaterThan(sent);

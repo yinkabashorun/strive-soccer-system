@@ -164,9 +164,9 @@ describe("the phone's build", () => {
   it("says why it asks for the camera and photos, and only what this app does with them", () => {
     const picker = app.plugins.find((p: unknown) => Array.isArray(p) && p[0] === "expo-image-picker")[1];
     expect(picker.cameraPermission).toBe(
-      "Strive Soccer uses the camera for your start photo and your finish photo when you train, for your profile photo, and for your club photo.",
+      "Strive Soccer uses the camera for your start photo and your finish photo or 15 second finish video when you train, for your profile photo, and for your club photo.",
     );
-    expect(picker.photosPermission).toBe("Strive Soccer opens your photo library so you can choose your profile photo or your club photo.");
+    expect(picker.photosPermission).toBe("Strive Soccer opens your photo library so you can choose your profile photo, your club photo, or a finish video of your training.");
     // add-only: the training card (app/card.tsx, saved on every share) and
     // the picture of your week; the Photos plugin is handed the same words
     // so its own default can never take their place
@@ -176,7 +176,9 @@ describe("the phone's build", () => {
     expect(library.savePhotosPermission).toBe(SAVE);
     expect(library.photosPermission).toBe(picker.photosPermission);
     for (const said of [picker.cameraPermission, picker.photosPermission, app.ios.infoPlist.NSPhotoLibraryAddUsageDescription]) {
-      expect(said).not.toMatch(/coach|clip|film|video|\u2014/i);
+      // a FINISH VIDEO (122) is the one video this app takes, and says so
+      expect(said).not.toMatch(/coach|clip|film|\u2014/i);
+      expect(said.replace(/finish video/g, "")).not.toMatch(/video/i);
     }
     // the microphone sentence has to exist (the audio library is linked),
     // and it is the first shell's own sentence under the app's new name
@@ -184,7 +186,9 @@ describe("the phone's build", () => {
     expect(picker.microphonePermission).toBe(plistString("NSMicrophoneUsageDescription")?.replace("Strive Elite", "Strive Soccer"));
   });
 
-  it("never asks for the microphone, and only ever picks a still photo", () => {
+  // the one exception: a finish video of up to 15 seconds (122), picked in
+  // src/post-video.ts only, and recorded on mute (no microphone)
+  it("never asks for the microphone, and only ever picks a still photo (or the finish video)", () => {
     const files: string[] = [];
     const walk = (dir: string) => {
       for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -198,7 +202,7 @@ describe("the phone's build", () => {
     for (const f of files) {
       const src = readFileSync(f, "utf8");
       expect(src, f).not.toMatch(/requestRecordingPermissions|requestMicrophonePermissions/);
-      for (const m of src.matchAll(/mediaTypes:\s*\[([^\]]*)\]/g)) expect(m[1], f).toBe('"images"');
+      for (const m of src.matchAll(/mediaTypes:\s*\[([^\]]*)\]/g)) expect(m[1], f).toBe(f.endsWith("post-video.ts") ? '"videos"' : '"images"');
     }
   });
 

@@ -199,6 +199,10 @@ SHOTS='
 61b-invite-contacts|locked|friend/contacts|11
 61c-suggested-all|locked|friend/suggested|11
 61d-zip-popup|zipask|-|13
+65a-training-now|socialbatch|friends|12
+65b-comment-mention|socialbatch|comments/p-diego|11
+65c-pinned-recap|socialbatch|me|12
+65d-tagged-friend|socialbatch|player/f-diego|12
 61e-zip-settings|locked|friend/zip?mode=edit|10
 62-invite-link|locked|friend/link?code=EXAMPLE2|11
 62b-public-profile|locked|player/s-luca|11

@@ -323,8 +323,9 @@ describe("the one notification that pulls a club together", () => {
     // five profile pushes in all: a friend's post, a friend passing you
     // (Nov 27 2026, tests/standing.test.ts), props, this one, and champs
     // of the week (Nov 26 2026, tests/club-games.test.ts), and a comment on your
-    // post (Dec 11 2026, tests/comment-notice.test.ts)
-    expect((code("lib/elite/free-notices-server.ts").match(/notifyProfile\(/g) ?? []).length).toBe(6);
+    // post (Dec 11 2026, tests/comment-notice.test.ts), and a mention and a
+    // trained-together tag (Dec 28 2026, tests/social-batch.test.ts)
+    expect((code("lib/elite/free-notices-server.ts").match(/notifyProfile\(/g) ?? []).length).toBe(9);
   });
 });
 

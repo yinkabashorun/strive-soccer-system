@@ -20,12 +20,20 @@ import {
 } from "@/lib/elite/tracker";
 import { CLOCK_PHOTO_MAX_BYTES, CLOCK_WORDS, cleanClockTimes, cleanLess } from "@/lib/elite/training-clock";
 import { nyDayOf, saveClockPost } from "@/lib/elite/training-clock-server";
+import { noticeTagged } from "@/lib/elite/free-notices-server";
+import { attachVideo, tagFriendsOnPost } from "@/lib/elite/social-batch-server";
+import { ownsPostVideoPath } from "@/lib/elite/social-batch";
 
 // A training clock finished (training-clock.ts): the start photo, the
 // finish photo, and the phone's own times for both. The server works out
 // how long it counts; no length is ever sent. The account, the day and
 // both paths come from the server, never from the form.
-//   POST multipart { start, finish, started, ended, sent, kind, caption?, less?, audience? }
+//   POST multipart { start, finish, started, ended, sent, kind, caption?, less?, audience?, video?, with? }
+// THE SOCIAL BATCH (122): `video` is the path of a finish video the phone
+// already sent to the player's own folder (app/api/app/free/video); `finish`
+// is then that video's still. `with` is the friends who trained with them
+// (ids, comma separated, eight at most, friends only). Neither for a kid
+// account (116): a kid's post stays photos and stays theirs.
 //     -> { ok, id, minutes } | { ok: false, error, reason? }
 // Both photos are checked the way a post's photo is: a whole JPEG of a real
 // size, with where and when it was taken removed.
@@ -92,6 +100,20 @@ export const POST = appRoute({ name: "free-clock-finish", access: "free_app", li
   }
   // said once: only the write that made the entry tells friends and counts
   // a teammate (the same finish sent again changes nothing)
+  // the video goes on the post the clock wrote (a retry puts it on too); a
+  // video that is not there leaves the post a photo post
+  const videoPath = form.get("video");
+  if (!tracker.kid && typeof videoPath === "string" && ownsPostVideoPath(videoPath, viewer.profile.id)) {
+    await attachVideo(viewer.profile.id, saved.id, videoPath).catch(() => false);
+  }
+  const withField = form.get("with");
+  if (saved.fresh && !tracker.kid && typeof withField === "string" && withField.trim()) {
+    // the friends who trained with them: on their profile too, one push each
+    const tagged = await tagFriendsOnPost({ posterId: viewer.profile.id, logId: saved.id, raw: withField }).catch(() => [] as string[]);
+    if (tagged.length) {
+      await noticeTagged({ posterId: viewer.profile.id, postId: saved.id, minutes: saved.minutes, tagged, today: nyDayOf(Date.now()) }).catch(() => []);
+    }
+  }
   if (saved.fresh) {
     const today = nyDayOf(Date.now());
     // a friend this training just put them in front of hears "just passed

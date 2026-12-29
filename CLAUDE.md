@@ -31,19 +31,12 @@ putting it here.
       merged as PR #111 on his "yessss".
 - [x] PASS THE BALL TO AN ELITE STANDARD: DONE Dec 28 2026. Screens
       checked and sent, merged as PR #113 (c8ad3a1) on his "Merge".
-- [ ] FORCED UPDATE, ONCE (agreed Dec 28 2026): app_min_build stays 0
-      until the build with the crew invites is LIVE on the App Store; then
-      I set app_min_build to that build's number so everyone updates once.
-      Not before it is live. Remind him when that build is submitted and
-      again when it is approved.
-- [ ] BUILD 31 IS DUE (reminded Dec 28 2026 when the crew invites merged):
-      it carries the crew invites, Suggested for you at the top, the
-      "Request not sent" reason box, friends' faces never dimmed, Team ·
-      Crews and the rest of PR #105, and Pass the ball rebuilt (PR #113,
-      merged Dec 28 2026). Version 1.0.5 is live, so build 31
-      goes up as version 1.0.6 (bumped Dec 28 2026). Then remind him
-      to submit it, then set the forced update once it is live.
-
+- [x] FORCED UPDATE: DONE Dec 29 2026. On his word that 1.0.6 (build 31)
+      is live on the App Store, app_min_build set to 31: every older build
+      shows "A new Strive Soccer is ready" until updated.
+- [x] BUILD 31: DONE. Uploaded Dec 28 2026 (native run #37, main
+      04e643f, version 1.0.6) after two runs GitHub cancelled with no Mac
+      free; age rating Messaging set to Yes; live on the App Store Dec 29.
 - [ ] CREW HOME AND GROUP CHAT (his yes Dec 28 2026; Beat it left out):
       building on branch claude/crew-home-chat. Send him the screenshots,
       apply its migration only on his word, merge only on his word; needs

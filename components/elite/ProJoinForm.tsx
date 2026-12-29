@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MONTH_NAMES, cleanBirth, joinProblem, type JoinStep } from "@/lib/elite/tracker";
 import {
+  TRIAL_BUTTON,
+  trialLine,
   PAYMENTS_OFF_MESSAGE,
   proAgreementPoints,
   PRO_PAGE,
@@ -129,7 +131,7 @@ export function ProJoinForm({
   if (step === "age") {
     return (
       <Screen step="age" steps={STEPS} onBack={() => router.push(PRO_PAGE)} onSubmit={(e) => (e.preventDefault(), go("name"))}>
-        <p className="px-[22px] pt-[26px] text-[11px] font-semibold uppercase tracking-[0.24em] text-white/60">Strive Pro · {priceLine}</p>
+        <p className="px-[22px] pt-[26px] text-[11px] font-semibold uppercase tracking-[0.24em] text-white/60">Strive Pro · {trialLine(priceLine)}</p>
         <Question title="When was the player born?" line="Your first week is built around the answers you give after this." />
         {closed}
         <Wheel>
@@ -209,7 +211,7 @@ export function ProJoinForm({
       {closed}
       <div className="mt-6 space-y-3 px-[22px]">
         <ul className="space-y-2">
-          {proAgreementPoints(priceLine).map((point) => (
+          {proAgreementPoints(priceLine, true).map((point) => (
             <li key={point} className="flex gap-2.5 text-[14px] leading-relaxed text-white/70">
               <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-bone" />
               {point}
@@ -248,7 +250,7 @@ export function ProJoinForm({
           </p>
         )}
       </div>
-      <Foot loading={busy} label="Continue to payment" error={error} />
+      <Foot loading={busy} label={TRIAL_BUTTON} error={error} />
     </Screen>
   );
 }

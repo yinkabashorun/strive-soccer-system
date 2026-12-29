@@ -1,131 +1,130 @@
 import type { Metadata } from "next";
 import { linkMetadata, linkPreview, linkPreviewImage } from "@/lib/elite/link-preview";
 import Link from "next/link";
-import { CalendarCheck, PlayCircle, BookOpen, Plus } from "lucide-react";
 import { Wordmark } from "@/components/elite/Wordmark";
 import { isStripeConfigured } from "@/lib/stripe";
 import { PAYMENTS_OFF_MESSAGE, PRO_JOIN, PRO_PRICE_LINE, priceLabel } from "@/lib/elite/pro";
+import { proPriceLineFor } from "@/lib/elite/affiliate";
+import { affiliateFromCookie, affiliateLive } from "@/lib/elite/affiliate-server";
+import { startPage } from "@/lib/elite/start-page";
+import { startPageCounts } from "@/lib/elite/start-page-server";
 
 export const metadata: Metadata = linkMetadata(linkPreview("pro"), linkPreviewImage("pro"));
 
 export const dynamic = "force-dynamic";
 
-// The Strive Pro page (074): what Pro is, the price, and one button. It
-// reads right to a high school player or to a parent signing up their
-// player. No promise of results, no countdown, no number that is not true: the
-// price is the one constant in lib/elite/pro.ts.
-const WHAT_YOU_GET = [
-  {
-    icon: CalendarCheck,
-    title: "A new week every Monday",
-    body: "Built around your quiz answers, the drills you finish and the check-in you send at the end of each week.",
-  },
-  {
-    icon: PlayCircle,
-    title: "Every drill on video",
-    body: "Watch it, then do it. The set timer counts your sets and your rest, so all you do is train.",
-  },
-  {
-    icon: BookOpen,
-    title: "The courses library",
-    body: "Weak foot, strength, speed, juggling, recruiting and more. Open any of them, any time.",
-  },
-  {
-    icon: Plus,
-    title: "Extra work when you want it",
-    body: "Done with the week and want more? Add an extra session from the drills you have not done yet.",
-  },
-];
-
-const STEPS = [
-  { n: "01", title: "Create your account", body: "Your name, email, phone and a password. One minute." },
-  { n: "02", title: "Start your membership", body: `${PRO_PRICE_LINE} by card. Cancel anytime from Account.` },
-  {
-    n: "03",
-    title: "Answer the quiz",
-    body: "Your position, your goals, your weak spots and where you train. Monday to Saturday your first week is ready within the hour. On a Sunday it is ready Monday morning.",
-  },
-];
-
-export default function ProPage() {
+// THE STRIVE PRO SALES PAGE (Dec 29 2026): the page the coaches send
+// parents and players to after a call or a DM. Photos first, one offer,
+// one button made three times. The words are lib/elite/start-page.ts; the
+// counts are live. The button goes to the sign-up, which opens the card
+// checkout with the 3 free days; the page Stripe returns to says to
+// download the app, where the quiz is asked and the first week built.
+export default async function ProPage() {
   const payments = isStripeConfigured();
+  const code = affiliateFromCookie();
+  const live = code ? await affiliateLive(code).catch(() => null) : null;
+  const priceLine = live ? proPriceLineFor(true) : PRO_PRICE_LINE;
+  const price = priceLine.replace(/ a month$/, "") || priceLabel();
+  const counts = await startPageCounts();
+  const c = startPage({ price, priceLine, drills: counts.drills, courses: counts.courses.length });
+
+  const Cta = ({ id }: { id: string }) =>
+    payments ? (
+      <div className="w-full text-center">
+        <Link
+          id={id}
+          href={PRO_JOIN}
+          className="tap flex h-14 w-full items-center justify-center rounded-full bg-white text-[17px] font-bold text-black"
+        >
+          {c.button}
+        </Link>
+        <p className="mt-2.5 text-[13px] text-white/70">{c.underButton}</p>
+      </div>
+    ) : (
+      <p role="status" className="w-full rounded-2xl border border-white/10 bg-black/50 p-4 text-[15px] text-white/80">
+        {PAYMENTS_OFF_MESSAGE}
+      </p>
+    );
+
   return (
-    <div className="mx-auto w-full max-w-xl px-4 pb-16 pt-[calc(1.5rem+env(safe-area-inset-top))] sm:px-6">
-      <header className="flex items-center justify-between">
-        <Wordmark href={null} />
-        <Link href="/login" className="tap text-sm font-semibold text-white/70 hover:text-white">
-          Sign in
-        </Link>
-      </header>
-
-      <section className="mt-10">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.24em] text-accent">Strive Pro</div>
-        <h1 className="mt-3 font-display text-[40px] font-black uppercase leading-[0.95] tracking-tight sm:text-5xl">
-          A new week of training every Monday, built around your game.
-        </h1>
-        <p className="mt-4 text-[16px] leading-relaxed text-white/70">
-          Tell us where your game is and what you want from it. Every week of sessions is built
-          around your answers and around how your last week went, so the work you put in on your
-          own goes after the parts of your game that need it.
-        </p>
-      </section>
-
-      <section aria-label="What you get" className="mt-10 space-y-3">
-        {WHAT_YOU_GET.map(({ icon: Icon, title, body }) => (
-          <div key={title} className="flex gap-4 rounded-3xl border border-white/[0.08] bg-white/[0.03] p-5">
-            <Icon className="mt-0.5 h-6 w-6 shrink-0 text-accent" />
-            <div>
-              <h2 className="font-display text-xl font-black uppercase leading-tight">{title}</h2>
-              <p className="mt-1 text-[15px] leading-relaxed text-white/65">{body}</p>
-            </div>
-          </div>
-        ))}
-      </section>
-
-      <section aria-label="How it starts" className="mt-10">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.24em] text-white/50">How it starts</h2>
-        <ol className="mt-3 space-y-4">
-          {STEPS.map((s) => (
-            <li key={s.n} className="flex gap-4">
-              <span className="font-display text-2xl font-black leading-none text-accent">{s.n}</span>
-              <div>
-                <div className="text-[16px] font-semibold text-bone">{s.title}</div>
-                <p className="mt-0.5 text-[15px] leading-relaxed text-white/60">{s.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section aria-label="Price" className="mt-10 rounded-3xl border border-accent/30 bg-accent/[0.05] p-6 text-center">
-        <div className="font-display text-6xl font-black leading-none">{priceLabel()}</div>
-        <div className="mt-1 text-[15px] font-semibold uppercase tracking-[0.14em] text-white/70">a month</div>
-        <p className="mt-3 text-[15px] text-white/65">Cancel anytime from Account.</p>
-        {payments ? (
-          <Link
-            href={PRO_JOIN}
-            className="mt-6 flex h-14 w-full items-center justify-center rounded-2xl bg-white font-display text-xl font-black uppercase tracking-wide text-black"
-          >
-            Start Pro
+    <div className="bg-black">
+      {/* the offer over the photo */}
+      <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/pro/volley.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_45%]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/0 via-40% to-black" />
+        <header className="relative mx-auto flex w-full max-w-xl items-center justify-between px-5 pt-[calc(1.25rem+env(safe-area-inset-top))]">
+          <Wordmark href={null} second="Soccer" />
+          <Link href="/login" className="tap text-sm font-semibold text-white/85">
+            Sign in
           </Link>
-        ) : (
-          <p role="status" className="mt-6 rounded-2xl border border-white/10 bg-black/40 p-4 text-[15px] text-white/75">
-            {PAYMENTS_OFF_MESSAGE}
-          </p>
-        )}
+        </header>
+        <div className="relative mx-auto w-full max-w-xl px-5 pb-10">
+          <div className="text-[12px] font-semibold uppercase tracking-[0.24em] text-accent">{c.hero.eyebrow}</div>
+          <h1 className="mt-3 font-display text-[40px] font-black uppercase leading-[0.95] tracking-tight">{c.hero.title}</h1>
+          <div className="mt-7">
+            <Cta id="cta-top" />
+          </div>
+        </div>
       </section>
 
-      <p className="mt-8 text-center text-[14px] leading-relaxed text-white/55">
-        Signing up for your player? Use your own email and phone. If your player is under 13, a
-        parent or guardian creates the account.
-      </p>
-      <p className="mt-3 text-center text-[14px] text-white/55">
-        Already have an account?{" "}
-        <Link href="/login" className="tap font-semibold text-accent hover:underline">
-          Sign in
-        </Link>
-      </p>
-      <p className="mt-6 text-center text-[13px] text-white/55">
+      <div className="mx-auto w-full max-w-xl px-5">
+        {/* what they get, one photo each */}
+        <section className="mt-6 grid grid-cols-2 gap-3">
+          {c.tiles.map((t) => (
+            <div key={t.title}>
+              <div className="aspect-[3/4] overflow-hidden rounded-2xl">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={t.photo} alt="" className="h-full w-full object-cover" />
+              </div>
+              <h2 className="mt-3 font-display text-[20px] font-black uppercase leading-tight">{t.title}</h2>
+              <p className="mt-1 text-[14px] leading-snug text-white/65">{t.body}</p>
+            </div>
+          ))}
+        </section>
+
+        {/* why it works, in his words */}
+        <section className="mt-16">
+          <p className="font-display text-[26px] font-black uppercase leading-[1.05]">&ldquo;{c.coach.quote}&rdquo;</p>
+          <p className="mt-4 text-[15px] font-semibold text-accent">{c.coach.name}</p>
+          <p className="mt-1 text-[14px] text-white/55">{c.coach.gary}</p>
+        </section>
+
+        {/* the price */}
+        <section className="mt-16 text-center">
+          <p className="text-[16px] text-white/60">{c.price.anchor}</p>
+          <div className="mt-3 font-display text-[88px] font-black leading-none">{c.price.price}</div>
+          <p className="mt-1 text-[15px] font-semibold uppercase tracking-[0.14em] text-white/70">{c.price.per}</p>
+          <p className="mx-auto mt-4 max-w-xs text-[15px] leading-relaxed text-white/70">{c.price.free}</p>
+          <div className="mt-7">
+            <Cta id="cta-price" />
+          </div>
+        </section>
+
+        <section className="mt-16 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+          {c.faq.map((f) => (
+            <div key={f.q} className="py-4">
+              <h3 className="text-[16px] font-semibold text-bone">{f.q}</h3>
+              <p className="mt-1 text-[15px] leading-relaxed text-white/65">{f.a}</p>
+            </div>
+          ))}
+        </section>
+      </div>
+
+      {/* the last ask */}
+      <section className="relative mt-16 overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/pro/sprint.jpg" alt="" className="h-[70svh] w-full object-cover object-[50%_45%]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black via-black/10 to-black" />
+        <div className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-xl px-5 pb-8">
+          <h2 className="font-display text-[40px] font-black uppercase leading-none">{c.final}</h2>
+          <div className="mt-6">
+            <Cta id="cta-bottom" />
+          </div>
+        </div>
+      </section>
+
+      <p className="py-8 text-center text-[13px] text-white/55">
         <Link href="/terms" className="tap hover:text-white">
           Terms
         </Link>

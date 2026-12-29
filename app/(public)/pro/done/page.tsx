@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Wordmark } from "@/components/elite/Wordmark";
-import { PRO_PARENT_PARAM, PRO_SESSION_PARAM } from "@/lib/elite/pro";
+import { PRO_PARENT_PARAM, PRO_SESSION_PARAM, PRO_WEB_PARAM, TRIAL_DAYS } from "@/lib/elite/pro";
 import { PARENT_DONE } from "@/lib/elite/parent-link";
-import { confirmProSession } from "@/lib/elite/pro-server";
+import { confirmProSessionInfo } from "@/lib/elite/pro-server";
+import { getAppVersion } from "@/lib/elite/tracker-server";
+import { WebDone } from "@/components/elite/ProWebDone";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const metadata: Metadata = { title: "Strive Pro", robots: { index: false } };
@@ -32,7 +34,21 @@ export default async function ProDonePage({
   // a parent paid from the link their player sent: there is no app to go back to
   const byParent = searchParams?.[PRO_PARENT_PARAM] === "1";
   const ip = headers().get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const paid = sessionId && rateLimit(`pro-done:${ip}`, 20, 10 * 60_000) ? await confirmProSession(sessionId) : false;
+  const info = sessionId && rateLimit(`pro-done:${ip}`, 20, 10 * 60_000) ? await confirmProSessionInfo(sessionId) : { paid: false, trial: false };
+  const paid = info.paid;
+
+  // Started on the website (Dec 29 2026): the membership is on, now the
+  // app. The quiz and the first week happen in the app after signing in.
+  if (searchParams?.[PRO_WEB_PARAM] === "1" && !byParent) {
+    const app = await getAppVersion();
+    return (
+      <WebDone
+        state={paid ? (info.trial ? "trial" : "paid") : sessionId ? "confirming" : "on"}
+        trialDays={TRIAL_DAYS}
+        appLink={app.link}
+      />
+    );
+  }
 
   return (
     <div className="mx-auto flex min-h-[100svh] w-full max-w-md flex-col items-center justify-center px-6 text-center">

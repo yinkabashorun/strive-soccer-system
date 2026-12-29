@@ -188,7 +188,7 @@ describe("a membership started from a free account's answers", () => {
   it("the checkout opened from the app comes back to a page that needs no sign-in", () => {
     const site = proCheckoutParams({ profileId: "p", email: "a@example.com", appUrl: "https://thestriveapp.com" });
     const app = proCheckoutParams({ profileId: "p", email: "a@example.com", appUrl: "https://thestriveapp.com", returnTo: "app" });
-    expect(site.success_url).toBe("https://thestriveapp.com/onboarding?session_id={CHECKOUT_SESSION_ID}");
+    expect(site.success_url).toBe("https://thestriveapp.com/pro/done?web=1&session_id={CHECKOUT_SESSION_ID}");
     expect(app.success_url).toBe(`https://thestriveapp.com${PRO_APP_RETURN}?session_id={CHECKOUT_SESSION_ID}`);
     expect(app.cancel_url).toBe(`https://thestriveapp.com${PRO_APP_RETURN}`);
     // the same price and the same plan either way
@@ -196,7 +196,7 @@ describe("a membership started from a free account's answers", () => {
     expect(app.metadata).toEqual(site.metadata);
     const page = read("app/(public)/pro/done/page.tsx");
     expect(page).not.toMatch(/getViewer|redirect\(/);
-    expect(page).toContain("confirmProSession(sessionId)");
+    expect(page).toContain("confirmProSessionInfo(sessionId)");
     expect(page).not.toMatch(/\$\d|—/);
   });
 

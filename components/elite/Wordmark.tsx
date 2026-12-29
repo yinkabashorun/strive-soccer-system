@@ -9,10 +9,13 @@ export function Wordmark({
   className,
   href = "/",
   size = "md",
+  second = "Elite",
 }: {
   className?: string;
   href?: string | null;
   size?: "sm" | "md" | "lg";
+  // the gold word: "Soccer" on the Strive Pro sales pages (the app's name)
+  second?: "Elite" | "Soccer";
 }) {
   const sizes = {
     sm: { text: "text-lg", logo: 24 },
@@ -36,7 +39,7 @@ export function Wordmark({
           className
         )}
       >
-        Strive<span className="text-accent">&nbsp;Elite</span>
+        Strive<span className="text-accent">&nbsp;{second}</span>
       </span>
     </span>
   );

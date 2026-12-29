@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getViewer } from "@/lib/elite/session";
 import { isStripeConfigured } from "@/lib/stripe";
 import { openProCheckout } from "@/lib/elite/pro-server";
-import { PAYMENTS_OFF_MESSAGE, PRO_AFTER_PAYMENT } from "@/lib/elite/pro";
+import { PAYMENTS_OFF_MESSAGE, PRO_APP_RETURN, PRO_WEB_PARAM } from "@/lib/elite/pro";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,10 +28,13 @@ export async function POST() {
     profileId: viewer.profile.id,
     playerId: viewer.playerId,
     email: viewer.profile.email,
+    // the 3 free days, as in the app: the server gives them only to an
+    // account that never had a Strive Pro card subscription
+    trial: true,
   });
   if (res.ok) return NextResponse.json({ url: res.url });
   return NextResponse.json(
-    { error: res.error, ...(res.reason === "payments_off" ? { reason: res.reason } : {}), ...(res.reason === "active" ? { next: PRO_AFTER_PAYMENT } : {}) },
+    { error: res.error, ...(res.reason === "payments_off" ? { reason: res.reason } : {}), ...(res.reason === "active" ? { next: `${PRO_APP_RETURN}?${PRO_WEB_PARAM}=1` } : {}) },
     { status: res.status }
   );
 }

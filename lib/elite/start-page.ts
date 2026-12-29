@@ -28,7 +28,8 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
 
     hero: {
       eyebrow: "Strive Pro",
-      title: "A new week of training every Monday, built around your player's game.",
+      title: "Know exactly what to work on.",
+      line: "Every Monday your player gets a new week of training built around their weak spots. Every drill on video.",
     },
 
     tiles: [

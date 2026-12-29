@@ -99,6 +99,24 @@ export function CrewHome({ club }: { club: AppClubCard }) {
         )
       ) : (
         <>
+          {/* the message box first, so nobody scrolls to talk (his word,
+              Dec 29 2026: "Why tf do I have to scroll all the way down just
+              to message") */}
+          {h.available ? (
+            h.canSend ? (
+              <Press onPress={openChat} style={styles.box} accessibilityRole="button" accessibilityLabel={CREW_WORDS.placeholder}>
+                <Label dim size={15} style={{ flex: 1 }}>
+                  {CREW_WORDS.placeholder}
+                </Label>
+                <Icon name="comment" size={18} stroke={color.dim} />
+              </Press>
+            ) : (
+              <Body dim size={13.5} style={{ textAlign: "center", marginTop: 14 }}>
+                {CREW_WORDS.ended}
+              </Body>
+            )
+          ) : null}
+
           {/* the crew goal */}
           <View style={styles.goal}>
             <View style={styles.goalTrack} accessible accessibilityLabel={h.goal.line}>
@@ -177,21 +195,6 @@ export function CrewHome({ club }: { club: AppClubCard }) {
               {note}
             </Body>
           ) : null}
-          {h.available ? (
-            h.canSend ? (
-              <Press onPress={openChat} style={styles.box} accessibilityRole="button" accessibilityLabel={CREW_WORDS.placeholder}>
-                <Label dim size={15} style={{ flex: 1 }}>
-                  {CREW_WORDS.placeholder}
-                </Label>
-                <Icon name="comment" size={18} stroke={color.dim} />
-              </Press>
-            ) : (
-              <Body dim size={13.5} style={{ textAlign: "center", marginTop: 14 }}>
-                {CREW_WORDS.ended}
-              </Body>
-            )
-          ) : null}
-
           {/* the race, one line */}
           {h.raceLine ? (
             <Press onPress={openPage} style={styles.race} accessibilityRole="button" accessibilityLabel={h.raceLine}>

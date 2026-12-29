@@ -105,7 +105,12 @@ const EVENT_COLUMNS = "id, club_id, key, kind, ny_date, slot, line, data, create
 // The crew tables are not there yet (121 not applied).
 export function missingCrewTables(error: { code?: string; message?: string } | null | undefined): boolean {
   if (!error) return false;
-  return ["42P01", "PGRST205", "PGRST200"].includes(error.code ?? "") || /elite_crew_/i.test(error.message ?? "");
+  // Only a table that is not there. A unique-key clash names the table too
+  // ("elite_crew_events_club_id_key_key", a second roll call) and is NOT
+  // a missing table (found Dec 29 2026: it said the chat wasn't switched on).
+  if (["42P01", "PGRST205", "PGRST200"].includes(error.code ?? "")) return true;
+  if (error.code === "23505" || error.code === "23503" || error.code === "23514") return false;
+  return /(does not exist|could not find the table|schema cache)/i.test(error.message ?? "") && /elite_crew_/i.test(error.message ?? "");
 }
 
 type EventRow = {

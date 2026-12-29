@@ -337,3 +337,18 @@ describe("posts shared into the crew (122) show in the chat", () => {
     expect(src).toMatch(/items\.push\(\.\.\.\(await sharedPosts\(/);
   });
 });
+
+describe("a clash is not a missing table (Dec 29 2026)", () => {
+  it("a second roll call says it was already sent, not that the chat is off", async () => {
+    const { missingCrewTables } = await import("@/lib/elite/crew-chat-server");
+    expect(missingCrewTables({ code: "23505", message: 'duplicate key value violates unique constraint "elite_crew_events_club_id_key_key"' })).toBe(false);
+    expect(missingCrewTables({ code: "42P01", message: 'relation "elite_crew_events" does not exist' })).toBe(true);
+    expect(missingCrewTables({ code: "PGRST205", message: "Could not find the table 'public.elite_crew_messages' in the schema cache" })).toBe(true);
+    expect(missingCrewTables(null)).toBe(false);
+  });
+  it("the message box sits above the goal, at the top of the crew home", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("mobile/src/CrewHome.tsx", "utf8");
+    expect(src.indexOf("styles.box")).toBeLessThan(src.indexOf("{/* the crew goal */}"));
+  });
+});

@@ -38,7 +38,11 @@ export default async function ProPage() {
         >
           {c.button}
         </Link>
-        <p className="mt-2.5 text-[13px] text-white/70">{c.underButton}</p>
+        <p className="mx-auto mt-3 max-w-[18rem] text-[14px] leading-snug text-white/75">
+          {c.underButton.replace(/ Cancel anytime\.$/, "")}
+          <br />
+          Cancel anytime.
+        </p>
       </div>
     ) : (
       <p role="status" className="w-full rounded-2xl border border-white/10 bg-black/50 p-4 text-[15px] text-white/80">

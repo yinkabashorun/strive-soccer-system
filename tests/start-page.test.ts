@@ -18,7 +18,9 @@ describe("the Strive Pro sales page words", () => {
     expect(c.price.anchor).toContain("$80");
   });
   it("uses live counts and never shows a zero", () => {
-    expect(all).toContain("83 drills");
+    expect(all).toContain("83 drills on video, plus");
+    expect(startPage({ drills: 83, courses: 8, lessons: 86 }).tiles[1].title).toBe("100+ drills and lessons");
+    expect(startPage({ drills: 83, courses: 8, lessons: 10 }).tiles[1].title).toBe("83 drills on video");
     expect(all).toContain("8 courses");
     expect(JSON.stringify(startPage({ drills: 0, courses: 0 }))).not.toMatch(/\b0 (drills|courses)/);
   });

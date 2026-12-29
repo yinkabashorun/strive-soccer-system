@@ -26,7 +26,7 @@ export default async function ProPage() {
   const priceLine = live ? proPriceLineFor(true) : PRO_PRICE_LINE;
   const price = priceLine.replace(/ a month$/, "") || priceLabel();
   const counts = await startPageCounts();
-  const c = startPage({ price, priceLine, drills: counts.drills, courses: counts.courses.length });
+  const c = startPage({ price, priceLine, drills: counts.drills, courses: counts.courses.length, lessons: counts.lessons });
 
   const Cta = ({ id }: { id: string }) =>
     payments ? (

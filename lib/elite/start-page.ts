@@ -43,7 +43,7 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
         title: input.courses > 0 ? `${input.courses} courses` : "Every course",
         body: "Speed, strength, weak foot, dribbling, recruiting and more.",
       },
-      { photo: "/pro/kick.jpg", title: "Sunday Live", body: "Every Sunday at 7 PM ET with players who have made it. Starts January 10." },
+      { photo: "/pro/kick.jpg", title: "The School of Mentors", body: "Every Sunday at 7 PM ET, live with players who stood where your player stands and made it further. Your player brings the questions. First class January 10." },
     ],
 
     coach: {

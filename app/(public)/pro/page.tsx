@@ -51,7 +51,7 @@ export default async function ProPage() {
       {/* the offer over the photo */}
       <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/pro/kick.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_40%]" />
+        <img src="/pro/volley.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_45%]" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/0 via-40% to-black" />
         <header className="relative mx-auto flex w-full max-w-xl items-center justify-between px-5 pt-[calc(1.25rem+env(safe-area-inset-top))]">
           <Wordmark href={null} second="Soccer" />

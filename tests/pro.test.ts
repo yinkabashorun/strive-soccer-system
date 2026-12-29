@@ -418,7 +418,7 @@ describe("the Pro checkout", () => {
         },
       },
     ]);
-    expect(p.success_url).toBe("https://thestriveapp.com/onboarding?session_id={CHECKOUT_SESSION_ID}");
+    expect(p.success_url).toBe("https://thestriveapp.com/pro/done?web=1&session_id={CHECKOUT_SESSION_ID}");
     expect(p.cancel_url).toBe("https://thestriveapp.com/pro");
     expect(p.customer_email).toBe("a@example.com");
     expect(proCheckoutParams({ profileId: PROFILE, email: "x", appUrl: "https://x", customerId: "cus_1" }).customer).toBe("cus_1");

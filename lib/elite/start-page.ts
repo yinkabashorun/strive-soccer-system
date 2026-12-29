@@ -1,0 +1,72 @@
+// THE STRIVE PRO SALES PAGE (thestriveapp.com/pro), Dec 29 2026. Coach
+// Yinka: "a landing page that just uses the oldest marketing tactics from
+// the all-time greats ... I'll be calling the parents tonight and DMing
+// players ... then sending them to this site." Then, on the first draft:
+// "Use these photos to display the offer ... Simplicity and aesthetics
+// win."
+//
+// The readers are warm (they just talked to him), so the page is short:
+// the offer in the headline, the photos carry it, one button made three
+// times, the price against one private session, the free days, four
+// questions. Every word lives here so a test holds the rules: no em
+// dashes, "your player", nothing the app does not really do, and the
+// counts (drills, courses) come in live from the database.
+
+import { PRO_PRICE_LINE, TRIAL_DAYS, priceLabel } from "./pro";
+
+export const APP_STORE_SEARCH = "Search Strive Soccer on the App Store. iPhone.";
+
+// One private session with us (the confirmed drop-in rate, CLAUDE.md).
+export const PRIVATE_SESSION_DOLLARS = 80;
+
+export function startPage(input: { price?: string; priceLine?: string; drills: number; courses: number }) {
+  const price = input.price ?? priceLabel();
+  const priceLine = input.priceLine ?? PRO_PRICE_LINE;
+  return {
+    button: `Start my ${TRIAL_DAYS} days free`,
+    underButton: `Free for ${TRIAL_DAYS} days, then ${priceLine}. Cancel anytime.`,
+
+    hero: {
+      eyebrow: "Strive Pro",
+      title: "A new week of training every Monday, built around your player's game.",
+    },
+
+    tiles: [
+      { photo: "/pro/cones.jpg", title: "Their own week", body: "A short quiz finds the weak spots. Every Monday a new week goes after them." },
+      {
+        photo: "/pro/juggle.jpg",
+        title: input.drills > 0 ? `${input.drills} drills on video` : "Every drill on video",
+        body: "Watch it, then do it. A ball and a few yards is enough.",
+      },
+      {
+        photo: "/pro/hurdles.jpg",
+        title: input.courses > 0 ? `${input.courses} courses` : "Every course",
+        body: "Speed, strength, weak foot, dribbling, recruiting and more.",
+      },
+      { photo: "/pro/volley.jpg", title: "Sunday Live", body: "Every Sunday at 7 PM ET with players who have made it. Starts January 10." },
+    ],
+
+    coach: {
+      quote:
+        "I was out five months with a hip tear. I came back training one thing at a time, and walked into preseason in the best form of my life. That is how every Strive Pro week works.",
+      name: "Coach Yinka",
+      gary: "Built with Coach Gary: Armenia U19 national team, Fortuna Köln U19 Bundesliga.",
+    },
+
+    price: {
+      anchor: `One private session with us: $${PRIVATE_SESSION_DOLLARS}.`,
+      price,
+      per: "a month for every week",
+      free: `First ${TRIAL_DAYS} days free. Cancel in the app before then and you pay nothing.`,
+    },
+
+    faq: [
+      { q: "What do we need?", a: "A ball, a few yards and an iPhone. A wall or a goal is a bonus." },
+      { q: "How much time?", a: "Four sessions a week in season, six in the off season. Your player picks the days." },
+      { q: "Does it replace their club?", a: "No. It's for the days between practices." },
+      { q: "How do we cancel?", a: `In the app: Settings, Manage Strive Pro. Within ${TRIAL_DAYS} days, nothing is charged.` },
+    ],
+
+    final: "Give your player a plan.",
+  };
+}

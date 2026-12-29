@@ -171,6 +171,19 @@ export async function proTrialEligible(profileId: string): Promise<boolean> {
 // iPhone app): the session id in the address is only a pointer, and what
 // Stripe says about that session decides. A paid Strive Pro checkout
 // switches its own member on, exactly as the webhook would.
+// The same, and whether the checkout started the free days (the website's
+// thank-you page says so).
+export async function confirmProSessionInfo(sessionId: string): Promise<{ paid: boolean; trial: boolean }> {
+  if (!isStripeConfigured() || !/^cs_[A-Za-z0-9_]{8,200}$/.test(sessionId)) return { paid: false, trial: false };
+  try {
+    const s = await stripe().checkout.sessions.retrieve(sessionId);
+    const paid = await activateProCheckout(s);
+    return { paid, trial: Boolean((s.metadata as Record<string, string> | null)?.trial_days) };
+  } catch {
+    return { paid: false, trial: false };
+  }
+}
+
 export async function confirmProSession(sessionId: string): Promise<boolean> {
   if (!isStripeConfigured() || !/^cs_[A-Za-z0-9_]{8,200}$/.test(sessionId)) return false;
   try {

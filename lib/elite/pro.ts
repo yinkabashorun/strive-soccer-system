@@ -51,6 +51,11 @@ export const PRO_PARENT_PARAM = "parent";
 // page in the sheet that says what happened and to close it. The sheet has
 // no sign-in of its own, so it can never be a page that needs one.
 export const PRO_APP_RETURN = "/pro/done";
+// A checkout started on the website comes back to the same page with this
+// flag: it says the membership is on and to download the app and sign in
+// there, where the player quiz is asked (Coach Yinka, Dec 29 2026: "pay on
+// the site then download it", quiz "In the app").
+export const PRO_WEB_PARAM = "web";
 export const PRO_PLAN = "pro"; // the checkout's metadata.plan
 
 // ---- Copy ---------------------------------------------------------------
@@ -97,11 +102,13 @@ export const PRO_UNDER_18_LINE = "Under 18? A parent or guardian should review t
 // own wording (the members' agreement uses it, lib/elite/legal.ts).
 // priceLine: "$44.10 a month" when the sign-up came through an
 // affiliate's link, so what is agreed to is what is charged
-export function proAgreementPoints(priceLine: string = PRO_PRICE_LINE): string[] {
+export function proAgreementPoints(priceLine: string = PRO_PRICE_LINE, trial = false): string[] {
   return [
     "We store the player's profile, quiz answers and training to build each week.",
     "Some of that information is handled by the service providers named in the Privacy Policy, including automated tools that help our coaches prepare training plans. Payments are handled by Stripe.",
-    `Strive Pro is ${priceLine}, charged every month until you cancel. Cancel anytime from Account.`,
+    trial
+      ? `Strive Pro is free for ${TRIAL_DAYS} days, then ${priceLine}, charged every month until you cancel. Cancel before the ${TRIAL_DAYS} days end and nothing is charged. Cancel anytime in the app, in Settings.`
+      : `Strive Pro is ${priceLine}, charged every month until you cancel. Cancel anytime from Account.`,
     "We text the number you give us about training. Message and data rates may apply. Reply STOP to any text to end them.",
   ];
 }
@@ -170,7 +177,9 @@ export function proCheckoutParams(input: {
     // switch the membership on if the webhook has not landed yet.
     success_url: byParent
       ? `${base}${PRO_APP_RETURN}?${PRO_PARENT_PARAM}=1&${PRO_SESSION_PARAM}={CHECKOUT_SESSION_ID}`
-      : `${base}${inApp ? PRO_APP_RETURN : PRO_AFTER_PAYMENT}?${PRO_SESSION_PARAM}={CHECKOUT_SESSION_ID}`,
+      : inApp
+        ? `${base}${PRO_APP_RETURN}?${PRO_SESSION_PARAM}={CHECKOUT_SESSION_ID}`
+        : `${base}${PRO_APP_RETURN}?${PRO_WEB_PARAM}=1&${PRO_SESSION_PARAM}={CHECKOUT_SESSION_ID}`,
     cancel_url: byParent && input.cancelPath ? `${base}${input.cancelPath}` : `${base}${inApp ? PRO_APP_RETURN : PRO_PAGE}`,
   };
 }

@@ -81,6 +81,21 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
       gary: "Built with Coach Gary: Armenia U19 national team, Fortuna Köln U19 Bundesliga.",
     },
 
+    // Coach Gary's own card (Dec 30 2026, Coach Yinka: "use the picture of
+    // coach Gary and use his credentials"). His resume as confirmed in
+    // CLAUDE.md, nothing added.
+    gary: {
+      name: "Coach Gary",
+      role: "Co-built Strive Pro",
+      credentials: [
+        "Armenia U19 National Team, UEFA U19 qualifiers",
+        "SC Fortuna Köln U19, U19 Bundesliga",
+        "Armenia U16 and U17 National Team",
+        "Captain of VDA ECNL",
+        "2x Mid-Atlantic All-Conference First Team",
+      ],
+    },
+
     price: {
       anchor: `One private session with us: $${PRIVATE_SESSION_DOLLARS}.`,
       price,

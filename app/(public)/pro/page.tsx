@@ -142,15 +142,40 @@ export default async function ProPage() {
           </div>
         </section>
 
-        {/* why it works, in his words */}
-        <section className="mt-16 rounded-2xl bg-[#f6f5f2] p-6">
-          <p className="text-[18px] font-medium leading-relaxed">&ldquo;{c.coach.quote}&rdquo;</p>
-          <div className="mt-5 flex items-center gap-3">
+        {/* the two coaches */}
+        <section className="mt-16">
+          <h2 className="text-[22px] font-semibold tracking-[-0.01em]">Built by two players who did it</h2>
+          <div className="mt-6 rounded-2xl bg-[#f6f5f2] p-6">
+            <p className="text-[18px] font-medium leading-relaxed">&ldquo;{c.coach.quote}&rdquo;</p>
+            <div className="mt-5 flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/pro/yinka-face.jpg" alt="Coach Yinka" className="h-12 w-12 rounded-full object-cover" />
+              <div>
+                <p className="text-[15px] font-semibold">{c.coach.name}</p>
+                <p className={`text-[13px] ${quiet}`}>Founder, Strive Soccer</p>
+              </div>
+            </div>
+          </div>
+          <div className="mt-4 overflow-hidden rounded-2xl border border-[#e6e6e6]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/pro/yinka-face.jpg" alt="" className="h-11 w-11 rounded-full object-cover" />
-            <div>
-              <p className="text-[15px] font-semibold">{c.coach.name}</p>
-              <p className={`text-[13px] ${quiet}`}>{c.coach.gary}</p>
+            <img src="/pro/gary.jpg" alt="Coach Gary playing for Armenia" className="aspect-[4/3] w-full object-cover object-[50%_30%]" />
+            <div className="p-6">
+              <div className="flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/pro/gary-face.jpg" alt="" className="h-12 w-12 rounded-full object-cover" />
+                <div>
+                  <p className="text-[15px] font-semibold">{c.gary.name}</p>
+                  <p className={`text-[13px] ${quiet}`}>{c.gary.role}</p>
+                </div>
+              </div>
+              <ul className="mt-4">
+                {c.gary.credentials.map((line) => (
+                  <li key={line} className="flex items-start gap-3 border-b border-[#eee] py-3 text-[14.5px] font-medium leading-snug last:border-b-0">
+                    <Check />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>

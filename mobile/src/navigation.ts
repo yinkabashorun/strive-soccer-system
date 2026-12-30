@@ -126,7 +126,7 @@ export function homeOf(state: AppMemberState | null | undefined, kid = false): s
 // your goals and answers (app/answers),
 // and the profile screens: changing the photo or the username from
 // Settings).
-const APP_ROUTES = new Set(["(tabs)", "session", "course", "drills", "drop", "extra", "checkin", "inbox", "live", "answers", "settings", "change-password", "delete-account", "profile-setup"]);
+const APP_ROUTES = new Set(["(tabs)", "session", "course", "drills", "drop", "extra", "checkin", "inbox", "live", "notify", "answers", "settings", "change-password", "delete-account", "profile-setup"]);
 // The same for the free app: posting and the training card made from a
 // post (app/card.tsx), the offer (opened from the one card
 // on Week, or a locked course), the week's set-up, a club and everything
@@ -135,7 +135,7 @@ const APP_ROUTES = new Set(["(tabs)", "session", "course", "drills", "drop", "ex
 // (app/search.tsx), the blocked list, adding a friend (your own QR code,
 // and the screen an invite link opens: app/friend; new friends come in by
 // link only), and the profile screens.
-const FREE_ROUTES = new Set(["(free)", "post", "ball", "card", "comments", "offer", "club", "player", "search", "friend", "blocked", "answers", "settings", "change-password", "delete-account", "profile-setup"]);
+const FREE_ROUTES = new Set(["(free)", "post", "ball", "card", "comments", "offer", "club", "player", "search", "friend", "blocked", "notify", "answers", "settings", "change-password", "delete-account", "profile-setup"]);
 // What Strive Pro adds to the free tabs, one tap from Train: the session,
 // the Monday drop, extra work, the check-in, a course, the drill bank, the
 // Inbox and the live call's questions (app/live, 108).

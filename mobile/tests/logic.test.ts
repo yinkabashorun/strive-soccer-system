@@ -1790,3 +1790,16 @@ describe("crew invites, on the phone", () => {
     for (const w of Object.values(CREW_INVITE_WORDS)) expect(w).not.toMatch(/\b(they|them|their)\b/i);
   });
 });
+
+import { notifyAskDue, nextAskAfter, NOT_NOW_DAYS, SAID_NO_DAYS } from "@/notify-ask-rules";
+describe("asking for notifications on open", () => {
+  const now = Date.parse("2026-12-30T12:00:00Z");
+  it("asks a phone that is off, never one that is on, and waits after Not now", () => {
+    expect(notifyAskDue("on", "", now)).toBe(false);
+    expect(notifyAskDue("ask", "", now)).toBe(true);
+    expect(notifyAskDue("settings", "", now)).toBe(true);
+    expect(notifyAskDue("ask", nextAskAfter("ask", now), now + (NOT_NOW_DAYS * 24 - 1) * 3600e3)).toBe(false);
+    expect(notifyAskDue("ask", nextAskAfter("ask", now), now + NOT_NOW_DAYS * 24 * 3600e3)).toBe(true);
+    expect(notifyAskDue("settings", nextAskAfter("settings", now), now + (SAID_NO_DAYS * 24 - 1) * 3600e3)).toBe(false);
+  });
+});

@@ -1,3 +1,4 @@
+import { useNotifyAsk } from "@/notify-ask";
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import { ScrollView, Share, StyleSheet, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from "expo-router";
@@ -120,6 +121,10 @@ export default function Friends() {
     void setPref("invitedAsked", who);
     router.push("/friend/invited");
   }, [askInviter, viewer?.viewer.email, router]);
+  // NOTIFICATIONS (Dec 30 2026, src/notify-ask.ts): asked on open until the
+  // phone allows them; waits its turn behind Who invited you?
+  const inviterFirst = askInviter && prefsNow().invitedAsked !== ((viewer?.viewer.email ?? "").trim().toLowerCase() || "asked");
+  useNotifyAsk(Boolean(viewer) && !FIXTURES, inviterFirst);
   // the friends board, for the one line that says where you stand this week
   const myWeek = useFreeWeek().data;
   const board = myWeek?.board ?? null;

@@ -31,9 +31,9 @@ import { dropSeenKey, parseSeenWeek } from "@shared/experience";
 // Got it (122, src/MonthRecapCard.tsx).
 // contactsMatched: the player tapped "Find friends from my contacts" (or
 // already allowed contacts), so contacts are matched again on their own.
-export type Prefs = { vibration: boolean; sound: boolean; autoplay: boolean; pushAsked: boolean; pushOn: boolean; firstDaysHidden: boolean; proEndedSeen: boolean; clockKnown: boolean; doorPassed: string; recapSeen: string; firstOpen: string; ratingAsked: string; cardsSaved: string[]; tourSeen: string; clubsTourSeen: string; clubsSegment: string; invitedAsked: string; suggestionsSeen: string[]; suggestionsHidden: string[]; contactsMatched: boolean; monthRecapSeen: string };
+export type Prefs = { vibration: boolean; sound: boolean; autoplay: boolean; pushAsked: boolean; pushOn: boolean; firstDaysHidden: boolean; proEndedSeen: boolean; clockKnown: boolean; doorPassed: string; recapSeen: string; firstOpen: string; ratingAsked: string; cardsSaved: string[]; tourSeen: string; clubsTourSeen: string; clubsSegment: string; invitedAsked: string; suggestionsSeen: string[]; suggestionsHidden: string[]; contactsMatched: boolean; monthRecapSeen: string; notifyNextAsk: string };
 
-export const DEFAULT_PREFS: Prefs = { vibration: true, sound: true, autoplay: true, pushAsked: false, pushOn: false, firstDaysHidden: false, proEndedSeen: false, clockKnown: false, doorPassed: "", recapSeen: "", firstOpen: "", ratingAsked: "", cardsSaved: [], tourSeen: "", clubsTourSeen: "", clubsSegment: "", invitedAsked: "", suggestionsSeen: [], suggestionsHidden: [], contactsMatched: false, monthRecapSeen: "" };
+export const DEFAULT_PREFS: Prefs = { vibration: true, sound: true, autoplay: true, pushAsked: false, pushOn: false, firstDaysHidden: false, proEndedSeen: false, clockKnown: false, doorPassed: "", recapSeen: "", firstOpen: "", ratingAsked: "", cardsSaved: [], tourSeen: "", clubsTourSeen: "", clubsSegment: "", invitedAsked: "", suggestionsSeen: [], suggestionsHidden: [], contactsMatched: false, monthRecapSeen: "", notifyNextAsk: "" };
 const KEY = "strive.prefs.v1";
 
 let cache: Prefs | null = null;

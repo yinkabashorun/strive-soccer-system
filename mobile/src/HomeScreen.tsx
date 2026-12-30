@@ -1,3 +1,5 @@
+import { useNotifyAsk } from "./notify-ask";
+import { FIXTURES } from "./config";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TeamDrillsCard } from "@/TeamDrillsCard";
 import { StyleSheet, View } from "react-native";
@@ -47,6 +49,9 @@ export function HomeScreen({ train = false }: { train?: boolean }) {
   const unsent = useTicks().length > 0;
   const refused = useRefused();
   const notSaved = Boolean(w?.sessions.some((s) => s.drills.some((d) => refused.includes(d.id))));
+  // NOTIFICATIONS (Dec 30 2026, src/notify-ask.ts): a member with no
+  // friends tab is asked here; a Strive Pro player with Friends is asked there
+  useNotifyAsk(!train && Boolean(me.data) && !FIXTURES);
 
   // The Monday drop, once per new week, before anything in it is done.
   useFocusEffect(

@@ -5,6 +5,9 @@ import { PRO_PARENT_PARAM, PRO_SESSION_PARAM, PRO_WEB_PARAM, TRIAL_DAYS } from "
 import { PARENT_DONE } from "@/lib/elite/parent-link";
 import { confirmProSessionInfo } from "@/lib/elite/pro-server";
 import { getAppVersion } from "@/lib/elite/tracker-server";
+import { MetaPixel } from "@/components/elite/MetaPixel";
+import { META_PIXEL_ID } from "@/lib/elite/ad-visit";
+import { pixelAllowed } from "@/lib/elite/app-links";
 import { WebDone } from "@/components/elite/ProWebDone";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -42,11 +45,18 @@ export default async function ProDonePage({
   if (searchParams?.[PRO_WEB_PARAM] === "1" && !byParent) {
     const app = await getAppVersion();
     return (
-      <WebDone
-        state={paid ? (info.trial ? "trial" : "paid") : sessionId ? "confirming" : "on"}
-        trialDays={TRIAL_DAYS}
-        appLink={app.link}
-      />
+      <>
+        {/* Meta hears "a trial started" only here: a browser checkout that
+            Stripe says went through (never a parent's link, never the app) */}
+        {paid && info.trial && pixelAllowed(headers().get("user-agent")) && (
+          <MetaPixel id={META_PIXEL_ID} strict event="StartTrial" />
+        )}
+        <WebDone
+          state={paid ? (info.trial ? "trial" : "paid") : sessionId ? "confirming" : "on"}
+          trialDays={TRIAL_DAYS}
+          appLink={app.link}
+        />
+      </>
     );
   }
 

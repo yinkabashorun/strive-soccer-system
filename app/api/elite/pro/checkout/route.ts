@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getViewer } from "@/lib/elite/session";
 import { isStripeConfigured } from "@/lib/stripe";
+import { visitStep } from "@/lib/elite/ad-visit-server";
 import { openProCheckout } from "@/lib/elite/pro-server";
 import { PAYMENTS_OFF_MESSAGE, PRO_APP_RETURN, PRO_WEB_PARAM } from "@/lib/elite/pro";
 
@@ -32,7 +33,10 @@ export async function POST() {
     // account that never had a Strive Elite card subscription
     trial: true,
   });
-  if (res.ok) return NextResponse.json({ url: res.url });
+  if (res.ok) {
+    await visitStep(viewer.profile.id, "checkout_at").catch(() => undefined);
+    return NextResponse.json({ url: res.url });
+  }
   return NextResponse.json(
     { error: res.error, ...(res.reason === "payments_off" ? { reason: res.reason } : {}), ...(res.reason === "active" ? { next: `${PRO_APP_RETURN}?${PRO_WEB_PARAM}=1` } : {}) },
     { status: res.status }

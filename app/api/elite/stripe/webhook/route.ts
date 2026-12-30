@@ -6,6 +6,7 @@ import { PRO_PLAN } from "@/lib/elite/pro";
 import { CLUB_PASS_PLAN } from "@/lib/elite/club-offer";
 import { activateClubPass, syncClubPass } from "@/lib/elite/club-pass-server";
 import { activateProCheckout, syncProAccess } from "@/lib/elite/pro-server";
+import { visitPaid } from "@/lib/elite/ad-visit-server";
 import { paidInvoiceOf } from "@/lib/elite/affiliate";
 import { recordAffiliatePayment } from "@/lib/elite/affiliate-server";
 
@@ -105,6 +106,9 @@ export async function POST(req: Request) {
       case "invoice.paid": {
         // a row that could not be written answers 500, so Stripe sends the
         // event again (the row is keyed by invoice: never written twice)
+        // the ad that brought a member's first payment (123), best effort:
+        // /coach/ads asks Stripe itself for any this misses
+        await visitPaid(paidInvoiceOf(event.data.object as unknown as Record<string, unknown>)).catch(() => undefined);
         const recorded = await recordAffiliatePayment(paidInvoiceOf(event.data.object as unknown as Record<string, unknown>));
         if (recorded === "failed") throw new Error("affiliate payment not recorded");
         break;

@@ -7,7 +7,7 @@ import { SHEET_PARAM, shownInSheet } from "@/lib/elite/app-links";
 
 export const metadata = { title: "Privacy Policy · Strive Soccer" };
 
-const UPDATED = "December 27, 2026";
+const UPDATED = "December 30, 2026";
 const CONTACT_EMAIL = SUPPORT_EMAIL;
 
 export default function PrivacyPage({
@@ -324,10 +324,19 @@ export default function PrivacyPage({
               if one was asked for.
             </p>
             <p className="mt-3">
-              Our public information page (thestriveapp.com/demo) uses an
-              advertising pixel from Meta to measure visits from our ads.
-              It is not used anywhere inside the member app, and we do not
-              use a player&apos;s training information for advertising.
+              Our public pages (thestriveapp.com/demo, /5v5 and /pro) use
+              an advertising pixel from Meta to measure visits from our
+              ads, and on /pro, that a free trial was started. It is not
+              on our sign-up form or anywhere inside the member app. We do
+              not send Meta names, emails, phone numbers or ages, and we
+              do not use a player&apos;s training information for
+              advertising.
+            </p>
+            <p className="mt-3">
+              We also keep our own record of which ad a visitor to /pro
+              came from, using a cookie that lasts 30 days. If that visitor
+              makes an account, the record shows us whether the ad led to a
+              trial and a payment. We do not share it.
             </p>
             <p className="mt-3">
               Clips you add to a weekly Film Room are watched in that

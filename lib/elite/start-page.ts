@@ -43,7 +43,7 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
       today: [
         { item: "Your first week, built after a 2-min quiz", note: "Train today" },
         { item: `${drillsAndLessonsTitle(input.drills, input.lessons ?? 0)}, unlocked`, note: "All on video" },
-        { item: input.courses > 0 ? `${input.courses} courses, open right away` : "Every course, open right away", note: "Included", list: input.courseNames ?? [] },
+        { item: input.courses > 0 ? `${input.courses} courses, open right away` : "Every course, open right away", note: "Included", list: (input.courseNames ?? []).map(courseSalesName) },
       ],
       month: [
         { item: "A new week of training", note: "Every Monday" },
@@ -114,6 +114,25 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
 
     final: "Give your player a plan.",
   };
+}
+
+// How each course is named on the sales page (Dec 30 2026, Coach Yinka:
+// "Name keep it up as first touch. And name them more premium and
+// appealing"). Keyed by the course's name in the app; a course not listed
+// shows its own name. "General" stays in the nutrition guide's name (his
+// Oct 25 rule).
+export const COURSE_SALES_NAMES: Record<string, string> = {
+  "Keep It Up": "First Touch Mastery",
+  "Dribbling Transformation": "The 30-Day Dribbling Transformation",
+  "Weak Foot": "The Two-Footed Player",
+  Strength: "Strength and Power",
+  Speed: "Explosive Speed",
+  "College Recruiting": "The College Recruiting Playbook",
+  "Academy Recruiting": "The Academy Pathway",
+  "General Nutrition Guide": "Game-Day Fuel: The General Nutrition Guide",
+};
+export function courseSalesName(name: string): string {
+  return COURSE_SALES_NAMES[name] ?? name;
 }
 
 // "100+ drills and lessons" once the two together pass 100; under that,

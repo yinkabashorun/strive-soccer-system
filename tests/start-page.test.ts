@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { startPage } from "@/lib/elite/start-page";
+import { courseSalesName, startPage } from "@/lib/elite/start-page";
 
 // The Strive Pro sales page (Dec 29 2026): the house copy rules, and only
 // true numbers.
@@ -23,5 +23,10 @@ describe("the Strive Pro sales page words", () => {
     expect(startPage({ drills: 83, courses: 8, lessons: 10 }).tiles[1].title).toBe("83 drills on video");
     expect(all).toContain("8 courses");
     expect(JSON.stringify(startPage({ drills: 0, courses: 0 }))).not.toMatch(/\b0 (drills|courses)/);
+  });
+  it("names the courses for the page, First Touch for Keep It Up, and keeps an unknown name", () => {
+    const list = startPage({ drills: 83, courses: 2, courseNames: ["Keep It Up", "Something New"] }).offer.today[2].list;
+    expect(list).toEqual(["First Touch Mastery", "Something New"]);
+    expect(courseSalesName("General Nutrition Guide")).toMatch(/General/);
   });
 });

@@ -144,10 +144,10 @@ export default async function ProPage() {
               </li>
             ))}
           </ol>
-          <div className="mt-10 grid grid-cols-3 gap-2">
+          <div className="-mx-3 mt-10 grid grid-cols-3 gap-1.5">
             {["/pro/cones.jpg", "/pro/volley.jpg", "/pro/hurdles.jpg"].map((src) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={src} src={src} alt="" className="aspect-[3/4] w-full rounded-xl object-cover" />
+              <img key={src} src={src} alt="" className="aspect-[2/3] w-full rounded-xl object-cover" />
             ))}
           </div>
         </section>

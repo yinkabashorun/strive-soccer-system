@@ -28,7 +28,7 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Create a STRIVE PRO account (074): no invite code, paid by card. The
+// Create a STRIVE ELITE account (074): no invite code, paid by card. The
 // same shape as the invite route (app/api/elite/auth/redeem): the login
 // with its email already confirmed, the profile, one member row on tier
 // "pro" at subscription_status "none", the recorded agreement, and a

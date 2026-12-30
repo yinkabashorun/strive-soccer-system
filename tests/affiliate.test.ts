@@ -68,8 +68,8 @@ describe("the price: 10% off, every month", () => {
     expect(v.regular).toBe("$29 a month");
     expect(v.price).toBe("$26.10 a month with Coach Mike's code");
     expect(v.join).toBe("Join for $26.10 a month");
-    expect(v.on).toBe("Coach Mike's code is on. 10% off Strive Pro, every month you stay.");
-    expect(codeOnLine("Coach James")).toBe("Coach James' code is on. 10% off Strive Pro, every month you stay.");
+    expect(v.on).toBe("Coach Mike's code is on. 10% off Strive Elite, every month you stay.");
+    expect(codeOnLine("Coach James")).toBe("Coach James' code is on. 10% off Strive Elite, every month you stay.");
     expect(possessive("Mike")).toBe("Mike's");
     expect(possessive("Chris")).toBe("Chris'");
   });
@@ -130,10 +130,10 @@ describe("the checkout carries exactly one discount, every month", () => {
     expect(read("lib/elite/affiliate-server.ts")).toMatch(/duration:\s*"forever"/);
   });
   // app/api/elite/stripe/checkout is the old COACHING checkout (Strive
-  // Elite by Price IDs, never Strive Pro), linked from nothing in the app:
+  // Elite by Price IDs, never Strive Elite), linked from nothing in the app:
   // left as it is and named here, so any other place that opens a box fails.
   const OLD_COACHING_CHECKOUT = "app/api/elite/stripe/checkout/route.ts";
-  it("no Strive Pro checkout opens a promo-code box", () => {
+  it("no Strive Elite checkout opens a promo-code box", () => {
     const hits: string[] = [];
     const walk = (dir: string) => {
       for (const f of readdirSync(join(root, dir))) {
@@ -150,7 +150,7 @@ describe("the checkout carries exactly one discount, every month", () => {
     expect(read("lib/elite/club-pass-server.ts")).not.toMatch(/PRO_PLAN|proCheckoutParams/);
     expect(read(OLD_COACHING_CHECKOUT)).not.toMatch(/PRO_PLAN|proCheckoutParams/);
   });
-  it("every Strive Pro checkout reads the account's code: the one path, openProCheckout", () => {
+  it("every Strive Elite checkout reads the account's code: the one path, openProCheckout", () => {
     const server = read("lib/elite/pro-server.ts");
     expect(server).toMatch(/checkoutCodeFor\(input\.profileId\)/);
     expect(server).toMatch(/affiliateCode,/);
@@ -225,7 +225,7 @@ describe("the affiliate's page", () => {
   it("says who sent them and the 10% in plain words", () => {
     const w = affiliateLanding("Coach Mike");
     expect(w.eyebrow).toBe("Coach Mike sent you");
-    expect(w.title).toBe("10% off Strive Pro, every month you stay.");
+    expect(w.title).toBe("10% off Strive Elite, every month you stay.");
     expect(w.body).toContain("$26.10 instead of $29");
     for (const line of Object.values(w)) expect(line).not.toMatch(/—/);
   });
@@ -324,7 +324,7 @@ describe("the review's fixes, pure", () => {
 
   it("the agreement states the price with the code when there is one", async () => {
     const { proAgreementPoints, PRO_AGREEMENT_POINTS } = await import("@/lib/elite/pro");
-    expect(proAgreementPoints("$26.10 a month").join(" ")).toContain("Strive Pro is $26.10 a month, charged every month");
+    expect(proAgreementPoints("$26.10 a month").join(" ")).toContain("Strive Elite is $26.10 a month, charged every month");
     expect(PRO_AGREEMENT_POINTS.join(" ")).toContain("$29 a month");
   });
 });

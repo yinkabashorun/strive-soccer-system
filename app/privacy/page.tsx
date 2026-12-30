@@ -36,11 +36,11 @@ export default function PrivacyPage({
 
         <div className="mt-8 space-y-6 text-[15px] leading-relaxed text-white/75">
           <p>
-            Strive Elite (&quot;Strive,&quot; &quot;we,&quot; &quot;us&quot;) is a youth soccer
+            Strive Soccer (&quot;Strive,&quot; &quot;we,&quot; &quot;us&quot;) is a youth soccer
             training program run by Coach Yinka at Strive Soccer FC. This
             page explains what information we collect through the app at
             thestriveapp.com, why we collect it, and how it&apos;s used.
-            Strive Elite accounts are set up by a parent or guardian on
+            Strive Soccer accounts are set up by a parent or guardian on
             behalf of a player, so this policy is written for you, the
             parent or guardian.
           </p>
@@ -168,8 +168,8 @@ export default function PrivacyPage({
                 message to the team each week. Every team of a club sees
                 each team&apos;s average training time per player, never a
                 player&apos;s. When a player joins a team of a club we have
-                verified, that player gets 10% off Strive Pro, and partner
-                clubs may receive a share of Strive Pro payments made by
+                verified, that player gets 10% off Strive Elite, and partner
+                clubs may receive a share of Strive Elite payments made by
                 players who joined through them.
               </li>
               <li>
@@ -338,7 +338,7 @@ export default function PrivacyPage({
 
           <Section title="Children's information">
             <p>
-              Strive Elite is a training program for youth players, most of
+              Strive Soccer is a training program for youth players, most of
               whom are between 12 and 15. Accounts are created and
               controlled by a parent or guardian, and a player under 13
               takes part only through an account their parent or guardian

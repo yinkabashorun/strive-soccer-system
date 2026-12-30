@@ -37,31 +37,31 @@ export function linkPreview(kind: LinkKind, first?: string | null): LinkPreview 
   const name = (first ?? "").trim();
   if (kind === "parent") {
     return {
-      title: name ? `${name} asked for Strive Pro` : "Strive Pro on Strive Soccer",
-      head: name ? `${name} asked for Strive Pro` : "Strive Pro",
+      title: name ? `${name} asked for Strive Elite` : "Strive Elite on Strive Soccer",
+      head: name ? `${name} asked for Strive Elite` : "Strive Elite",
       description: "A new week of training every Monday, built around your player. Every drill on video.",
-      eyebrow: "STRIVE PRO",
+      eyebrow: "STRIVE ELITE",
       still: "og-parent-cones",
     };
   }
   if (kind === "partners") {
     // The partners page, /partners (Dec 3 2026, Coach Yinka: "change the
-    // cover for just the affiliate link"). Its own card, not Strive Pro's.
+    // cover for just the affiliate link"). Its own card, not Strive Elite's.
     const per = `$${(AFFILIATE_COMMISSION_CENTS / 100).toFixed(2)}`;
     return {
       title: `Get paid ${per} a month for every player you bring`,
       head: `Get paid ${per} a month for every player you bring`,
-      description: `Share your code. Your players get ${AFFILIATE_DISCOUNT_PERCENT}% off Strive Pro. You get paid every month they stay.`,
+      description: `Share your code. Your players get ${AFFILIATE_DISCOUNT_PERCENT}% off Strive Elite. You get paid every month they stay.`,
       eyebrow: "STRIVE PARTNERS",
       still: "og-partners-juggle",
     };
   }
   if (kind === "pro") {
     return {
-      title: "Strive Pro on Strive Soccer",
+      title: "Strive Elite on Strive Soccer",
       head: "A week built around your game",
       description: "A new week every Monday. Every drill on video. Courses for speed, strength and your weak foot.",
-      eyebrow: "STRIVE PRO",
+      eyebrow: "STRIVE ELITE",
       // Coach Yinka's own chest-control photo (Dec 30 2026, his pick)
       still: "og-pro-chest",
     };

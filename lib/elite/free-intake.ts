@@ -188,7 +188,7 @@ export function mergeOwed(stored: QuizAnswers, typed: QuizAnswers): QuizAnswers 
 // days they train needs to be dropped completely ... we want people to
 // get on, add friends enjoy the free. Then eventually buy training"). The
 // quiz and the offer are no longer screens on the way in: they wait
-// behind the Train tab, which a free player sees covered by Strive Pro
+// behind the Train tab, which a free player sees covered by Strive Elite
 // (lib/elite/one-app.ts). The days a player trains are never asked.
 //
 // "quiz" and "offer" stay in the type so an older build that still knows

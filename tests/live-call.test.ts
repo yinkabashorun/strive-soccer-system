@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// THE SUNDAY LIVE CALL AND STRIVE PRO AT $29 (Coach Yinka, Dec 22 2026).
+// THE SUNDAY LIVE CALL AND STRIVE ELITE AT $29 (Coach Yinka, Dec 22 2026).
 // What is held here:
 //   - which call is this week's, when Join shows, when the replay shows
 //   - the Zoom link leaves the server only in a member's card, only inside
@@ -169,16 +169,16 @@ describe("a free player's tease", () => {
     expect(t).toEqual({
       label: "Every Sunday, live",
       line: "This Sunday at 7 PM ET: Coach Gary, Armenia U19.",
-      members: "Strive Pro members are on the call.",
+      members: "Strive Elite members are on the call.",
     });
     for (const at of [START - 3 * 864e5, START - 5 * MIN, START + 2 * 3_600_000]) {
       expect(JSON.stringify(liveCallTease({ ...ROW, replay_url: "https://youtu.be/abc" }, at))).not.toMatch(/https?:/);
     }
   });
 
-  it("says what Strive Pro gets when no call is set", () => {
+  it("says what Strive Elite gets when no call is set", () => {
     expect(liveCallTease(null).line).toBe(LIVE_TEASE_NONE);
-    expect(LIVE_TEASE_NONE).toBe("Every Sunday at 7 PM ET, Strive Pro members get a live call with Coach Yinka and a guest.");
+    expect(LIVE_TEASE_NONE).toBe("Every Sunday at 7 PM ET, Strive Elite members get a live call with Coach Yinka and a guest.");
   });
 
   it("is built from the tease alone on the server, never the member's card", async () => {
@@ -191,7 +191,7 @@ describe("a free player's tease", () => {
 });
 
 describe("who gets the call", () => {
-  it("every paying member: Strive Pro, Elite (the lifetime families) and Complete", () => {
+  it("every paying member: Strive Elite, Elite (the lifetime families) and Complete", () => {
     for (const t of ["pro", "elite", "complete"]) expect(featureOn(t, "liveCall"), t).toBe(true);
   });
 

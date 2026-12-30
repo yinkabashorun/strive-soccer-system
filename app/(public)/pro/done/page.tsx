@@ -8,10 +8,10 @@ import { getAppVersion } from "@/lib/elite/tracker-server";
 import { WebDone } from "@/components/elite/ProWebDone";
 import { rateLimit } from "@/lib/rate-limit";
 
-export const metadata: Metadata = { title: "Strive Pro", robots: { index: false } };
+export const metadata: Metadata = { title: "Strive Elite", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-// Where a Strive Pro checkout opened from inside the iPhone app comes back
+// Where a Strive Elite checkout opened from inside the iPhone app comes back
 // to (lib/elite/pro.ts PRO_APP_RETURN). From build 13 the checkout runs in
 // Safari (a purchase outside the app, Nov 29 2026); builds 12 and before
 // open it in a sheet over the app. Neither has a sign-in of its own, so
@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 // in words that are true for both.
 //
 // With a checkout session in the address it also asks Stripe about that
-// session, and a paid Strive Pro checkout switches its own member on here
+// session, and a paid Strive Elite checkout switches its own member on here
 // (the same call the webhook makes), so the app finds the membership on
 // the moment the sheet closes. The id is only a pointer: nobody is
 // switched on unless Stripe says that session was paid, and only the
@@ -64,10 +64,10 @@ export default async function ProDonePage({
               ? PARENT_DONE.confirming
               : PARENT_DONE.nothing
           : paid
-            ? "Your Strive Pro is on. Go back to the Strive Elite app to start your week."
+            ? "Your Strive Elite is on. Go back to the Strive Soccer app to start your week."
             : sessionId
-              ? "Your payment is being confirmed. Go back to the Strive Elite app. Strive Pro turns on by itself."
-              : "Nothing was charged. Go back to the Strive Elite app whenever you're ready."}
+              ? "Your payment is being confirmed. Go back to the Strive Soccer app. Strive Elite turns on by itself."
+              : "Nothing was charged. Go back to the Strive Soccer app whenever you're ready."}
       </p>
     </div>
   );

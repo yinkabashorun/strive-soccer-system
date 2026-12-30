@@ -569,7 +569,7 @@ const TABLE: { route: keyof typeof ROUTES; method: "GET" | "POST" | "DELETE"; ac
   { route: "pushToken", method: "DELETE", access: "person" },
   { route: "accountDelete", method: "POST", access: "account" },
   { route: "accountPassword", method: "POST", access: "account" },
-  // Manage Strive Pro: any player, even one whose membership is paused, so a cancel is never behind anything
+  // Manage Strive Elite: any player, even one whose membership is paused, so a cancel is never behind anything
   { route: "proManage", method: "GET", access: "player" },
   { route: "proManage", method: "POST", access: "player" },
   { route: "username", method: "GET", access: "person" },
@@ -877,17 +877,17 @@ describe("nobody is signed in yet", () => {
 });
 
 describe("a free account stays free until a membership is on", () => {
-  it("a Strive Pro row that is not switched on does not take the free app away", async () => {
+  it("a Strive Elite row that is not switched on does not take the free app away", async () => {
     const { memberState, livesInFreeApp, mayBeFree } = await import("@/lib/elite/member-gate");
     const base = { role: "player" as const, playerId: "p1", isFree: true, freeStage: "ready" as const, consentDue: false };
     // tapped Start, has not paid: still free
     expect(memberState({ ...base, player: player({ subscription_status: "none", onboarded_at: null }) })).toEqual({ kind: "free", stage: "ready" });
-    // Strive Pro ended: back in the free app
+    // Strive Elite ended: back in the free app
     expect(memberState({ ...base, player: player({ subscription_status: "canceled" }) }).kind).toBe("free");
     // paid: a member, at the quiz (only what is still owed is asked)
     expect(memberState({ ...base, player: player({ subscription_status: "active", onboarded_at: null }) }).kind).toBe("onboarding");
     expect(memberState({ ...base, player: player() }).kind).toBe("ok");
-    // with no free account behind it, a Strive Pro row that has not paid is the checkout, as before
+    // with no free account behind it, a Strive Elite row that has not paid is the checkout, as before
     expect(memberState({ ...base, isFree: false, player: player({ subscription_status: "none" }) }).kind).toBe("pro_checkout");
     // an Elite family is never read as a free account
     expect(mayBeFree(player({ tier: "elite", subscription_status: "none" }))).toBe(false);
@@ -908,7 +908,7 @@ describe("a free account stays free until a membership is on", () => {
     expect(week.status).toBe(403);
     expect((await week.json()).state.kind).toBe("free");
     // once paid, the member routes open AND the free routes stay open:
-    // Strive Pro adds to the free app, it never takes it away (one-app.ts)
+    // Strive Elite adds to the free app, it never takes it away (one-app.ts)
     s.player = player({ subscription_status: "active" });
     expect((await (await handler("freeFeed", "GET"))(req("GET"))).status).toBe(200);
     expect((await (await handler("week", "GET"))(req("GET"))).status).toBe(200);
@@ -917,7 +917,7 @@ describe("a free account stays free until a membership is on", () => {
   it("the website's member shell and its free shell use the same rule", async () => {
     const { readFileSync } = await import("node:fs");
     const layout = readFileSync("app/(player)/layout.tsx", "utf8");
-    // the free account is read for every Strive Pro row, and made for a
+    // the free account is read for every Strive Elite row, and made for a
     // member who has none (lib/elite/one-app.ts getsFreeApp)
     expect(layout).toContain("!viewer.demo && mayHaveFreeApp(player)");
     expect(layout).toContain("(await getTracker(viewer.profile.id)) ?? (consent ? null : await ensureFreeApp(viewer.profile.id, player))");
@@ -1432,7 +1432,7 @@ describe("the free app's bodies are checked first", () => {
     expect(input.goals).toEqual(["Make a higher team"]);
   });
 
-  it("STRIVE PRO keeps the quiz it answered before the 3 free days, and has no parent screen (Dec 12 2026)", async () => {
+  it("STRIVE ELITE keeps the quiz it answered before the 3 free days, and has no parent screen (Dec 12 2026)", async () => {
     const h = await handler("onboarding", "POST");
     s.player = player({ tier: "pro", subscription_status: "active", onboarded_at: null });
     // joined at the price with no answers: the whole quiz, from the first screen

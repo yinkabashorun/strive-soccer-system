@@ -46,6 +46,10 @@ const nextConfig = {
     return [
       { source: "/dribbling-course", has: [NATIVE_APP_HEADER], destination: "/", permanent: false },
       { source: "/dribbling-course/:path*", has: [NATIVE_APP_HEADER], destination: "/", permanent: false },
+      // The paid membership is called Strive Elite (Dec 30 2026); /pro stays
+      // its page, and /elite is the address people will guess.
+      { source: "/elite", destination: "/pro", permanent: false },
+      { source: "/elite/join", destination: "/pro/join", permanent: false },
       { source: "/dribbling-course", destination: "/demo", permanent: true },
       { source: "/dribbling-course/:path*", destination: "/demo", permanent: true },
     ];

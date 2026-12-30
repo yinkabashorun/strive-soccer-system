@@ -1,6 +1,6 @@
 // ONE APP (Coach Yinka, Nov 24 2026: "pro should just add tabs", after "why
 // would they lose friends when they upgrade"). A free player who starts
-// Strive Pro keeps everything the free app gave them, and gains one tab.
+// Strive Elite keeps everything the free app gave them, and gains one tab.
 // These tests hold that from the rule down to the routes.
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -19,7 +19,7 @@ const proOff = { tier: "pro", subscription_status: "none", onboarded_at: null };
 
 describe("the tabs", () => {
   // Dec 1 2026 (Coach Yinka: "the training tab should be covered with
-  // strive pro"): a free player has Train too, covered by Strive Pro.
+  // strive pro"): a free player has Train too, covered by Strive Elite.
   it("a free player and a Pro member have the same five tabs, Friends first, Train second (Dec 1 2026)", () => {
     expect(oneAppTabs(false).map((t) => t.label)).toEqual(["Friends", "Train", "Week", "Crews", "You"]);
     expect(oneAppTabs(true)).toEqual(oneAppTabs(false));
@@ -28,7 +28,7 @@ describe("the tabs", () => {
     expect(oneAppTabs(true).length).toBeLessThanOrEqual(5);
   });
 
-  it("Strive Pro opens Train; a free player's Train is covered and the app opens on Friends", () => {
+  it("Strive Elite opens Train; a free player's Train is covered and the app opens on Friends", () => {
     expect(trainCovered(false)).toBe(true);
     expect(trainCovered(true)).toBe(false);
     expect(firstTab(false)).toBe("friends");
@@ -37,7 +37,7 @@ describe("the tabs", () => {
 });
 
 describe("who keeps the free app", () => {
-  it("a free account, before, during and after Strive Pro", () => {
+  it("a free account, before, during and after Strive Elite", () => {
     expect(keepsFreeApp({ hasTracker: true, hasPlayer: false, tier: null })).toBe(true);
     expect(keepsFreeApp({ hasTracker: true, hasPlayer: true, tier: "pro" })).toBe(true);
     // no free account behind them: nothing to keep
@@ -67,7 +67,7 @@ describe("who keeps the free app", () => {
     for (const access of ["account", "player", "person", "member", "free", "free_app"] as const) {
       expect(accessAllowed(access, social, false), access).toBe(true);
     }
-    // ...except the three that only make sense before Strive Pro is on:
+    // ...except the three that only make sense before Strive Elite is on:
     // the quiz, the offer and the checkout. A member is never sent to pay
     // a second time.
     expect(accessAllowed("free_only", social, false)).toBe(false);
@@ -90,7 +90,7 @@ describe("who keeps the free app", () => {
     expect(s).toMatch(/export async function freeAccountFor[\s\S]{0,200}side\.lives \? side\.tracker : null/);
     expect(s).toMatch(/keepsFreeApp\(\{ hasTracker: true, hasPlayer: true, tier: player\?\.tier, status: player\?\.subscription_status \}\)/);
     // the Account page and what a phone is filed under must tell a free
-    // account from a member (a member's Account has Cancel Strive Pro)
+    // account from a member (a member's Account has Cancel Strive Elite)
     for (const p of ["app/account/page.tsx", "app/account/delete/page.tsx", "app/api/elite/push/subscribe/route.ts", "app/api/elite/push/native/route.ts"]) {
       expect(src(p), p).toContain("freeAccountFor(viewer)");
       expect(src(p), p).not.toContain("trackerFor(viewer)");
@@ -181,7 +181,7 @@ describe("a finished session counts once on the week", () => {
   });
 });
 
-describe("when Strive Pro ends", () => {
+describe("when Strive Elite ends", () => {
   it("is said only to someone it was really on for", () => {
     expect(proEnded({ tier: "pro", status: "canceled", hadEarnedMonth: false })).toBe(true);
     expect(proEnded({ tier: "pro", status: "none", hadEarnedMonth: true })).toBe(true);
@@ -247,22 +247,22 @@ describe("the phone", () => {
     expect(src("mobile/app/(tabs)/index.tsx")).toContain("<HomeScreen />");
   });
 
-  it("the Strive Pro cover is never shown to a member: Strive Pro opens Train", () => {
+  it("the Strive Elite cover is never shown to a member: Strive Elite opens Train", () => {
     expect(src("mobile/app/(free)/train.tsx")).toContain("if (hasTrain(me.data?.state)) return <HomeScreen train />;");
     expect(src("mobile/src/TrainCover.tsx")).toContain("trainCover({ member: false,");
   });
 });
 
-// EVERY STRIVE PRO MEMBER HAS THE WHOLE APP (Coach Yinka, Nov 26 2026: "the
+// EVERY STRIVE ELITE MEMBER HAS THE WHOLE APP (Coach Yinka, Nov 26 2026: "the
 // heart of the app is the free strava for soccer / social media version ...
 // even improved experience if a player is on pro ... so incredibly
-// seamless"). He bought Strive Pro on the website, opened the iPhone app
+// seamless"). He bought Strive Elite on the website, opened the iPhone app
 // and found Train alone: no Friends, no Clubs, no board. A member who buys
-// Strive Pro straight away now gets the free app's side made for them.
+// Strive Elite straight away now gets the free app's side made for them.
 describe("every member has the whole app", () => {
   const on = { tier: "pro", status: "active", onboarded: true, age: 15 };
 
-  it("a Strive Pro member, switched on, quiz done, 13 or older: yes", () => {
+  it("a Strive Elite member, switched on, quiz done, 13 or older: yes", () => {
     expect(getsFreeApp(on)).toBe(true);
     expect(getsFreeApp({ ...on, status: "trialing" })).toBe(true);
     expect(getsFreeApp({ ...on, age: 13 })).toBe(true);

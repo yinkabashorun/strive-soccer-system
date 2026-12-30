@@ -18,11 +18,11 @@ import { useBelowClock } from "@/Screen";
 import { Body, Button, Card, Head, Icon, Label, Press } from "@/ui";
 import { color } from "@/theme";
 
-// MANAGE STRIVE PRO (pro-manage.ts), from Settings: the price, when the
-// next payment is, and Cancel Strive Pro. Cancelling asks once, then stops
-// the card: no more charges, Strive Pro stays on until the end of the
+// MANAGE STRIVE ELITE (pro-manage.ts), from Settings: the price, when the
+// next payment is, and Cancel Strive Elite. Cancelling asks once, then stops
+// the card: no more charges, Strive Elite stays on until the end of the
 // month already paid for, the same as the website's Account page. A
-// player who cancelled can take it back with Keep Strive Pro.
+// player who cancelled can take it back with Keep Strive Elite.
 export default function ProManageScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -68,7 +68,7 @@ export default function ProManageScreen() {
         <>
           <Card style={{ marginTop: 20 }}>
             <Label dim size={13}>
-              Strive Pro
+              Strive Elite
             </Label>
             <Body size={20} style={{ marginTop: 6, fontWeight: "600" }}>
               {m.price}

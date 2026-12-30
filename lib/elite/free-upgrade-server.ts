@@ -1,8 +1,8 @@
 // A free account starts a membership (Nov 24 2026). The one path from the
-// free app to Strive Pro, on the server:
+// free app to Strive Elite, on the server:
 //
 //   1. the account's own member row is made, once: the same row the
-//      website's Strive Pro sign-up makes (createProMember: tier pro,
+//      website's Strive Elite sign-up makes (createProMember: tier pro,
 //      status "none"), from what the free account already gave us (its
 //      name, its age from its birthday, its email and phone). Tapping
 //      Start again reuses that row; there is never a second one.
@@ -15,7 +15,7 @@
 //
 // A checkout that is closed without paying changes nothing the player can
 // see: the member row stays at "none", and an account with a free training
-// log and a Strive Pro row that is not on is still a free account
+// log and a Strive Elite row that is not on is still a free account
 // (lib/elite/member-gate.ts livesInFreeApp).
 //
 // The quiz is not asked again: when the membership is on, the member's
@@ -69,7 +69,7 @@ export async function startProFromFree(
   // to join for the 29 a month"): no quiz before paying. A player who
   // answered it as a free account keeps those answers (memberAnswersFor);
   // one who did not is asked the member quiz after paying, exactly as
-  // every Strive Pro member who joins on the website is, and as an earned
+  // every Strive Elite member who joins on the website is, and as an earned
   // month is started.
   if (!tracker) return { ok: false, error: UPGRADE_NEEDS_QUIZ, status: 409 };
   if (row && !isPro(row.tier)) return { ok: false, error: UPGRADE_NOT_FREE, status: 409 };

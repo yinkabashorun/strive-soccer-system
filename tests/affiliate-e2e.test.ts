@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // THE AFFILIATE PROGRAM, END TO END: the real server code
-// (lib/elite/affiliate-server.ts and the one Strive Pro checkout,
+// (lib/elite/affiliate-server.ts and the one Strive Elite checkout,
 // lib/elite/pro-server.ts openProCheckout) against an in-memory copy of
 // the tables it touches, with migration 099's lock played by the fake
 // database exactly as the trigger does it (a code already on an account

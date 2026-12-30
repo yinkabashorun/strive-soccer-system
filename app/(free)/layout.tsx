@@ -17,7 +17,7 @@ import { CONFIRM_EMAIL_PATH } from "@/lib/elite/email-confirm";
 
 // The free app's shell (migration 069): two tabs, Friends and My week, and
 // the plus between them that posts today's training. A free account gets
-// in, and so does a Strive Pro member who came through it (they also get a
+// in, and so does a Strive Elite member who came through it (they also get a
 // Train tab that opens their week). A coach goes to the coach side, and a
 // member with no free account (or a player still waiting on a profile)
 // goes to the member side, which knows what to show.
@@ -32,7 +32,7 @@ export default async function FreeLayout({ children }: { children: React.ReactNo
   // example tour, and while no sender is set up (email-confirm.ts).
   if (viewer.emailDue) redirect(CONFIRM_EMAIL_PATH);
 
-  // A free account, and a Strive Pro member who came through it (ONE APP,
+  // A free account, and a Strive Elite member who came through it (ONE APP,
   // lib/elite/one-app.ts): they keep these pages, and get a Train tab on
   // them that opens their week.
   const side = await freeSideOf(viewer);

@@ -233,8 +233,8 @@ export type Squad = {
 const monthsWord = (n: number) => (n === 1 ? "a month" : `${n} months`);
 const levelLead = (level: number) => (level > 1 ? `Level ${level}: get` : "Get");
 
-// "Get 5 friends to join in 24 hours. Get a month of Strive Pro free."
-// "Level 2: get 10 friends to join in 24 hours. Get 2 months of Strive Pro free."
+// "Get 5 friends to join in 24 hours. Get a month of Strive Elite free."
+// "Level 2: get 10 friends to join in 24 hours. Get 2 months of Strive Elite free."
 export function squadTitle(i: { level: number; need: number; months: number; paying: boolean }): string {
   const prize = i.paying
     ? i.months === 1
@@ -288,8 +288,8 @@ export const PAID_NOTE_DAYS = 31;
 // WHAT FRIENDS EARN, by who the player is. One rule, so the card can never
 // promise a player something they cannot use:
 //   "month"            a free player, or one on an earned month: months of
-//                      Strive Pro, started with a tap
-//   "next_month_free"  pays for Strive Pro by card: their next months free
+//                      Strive Elite, started with a tap
+//   "next_month_free"  pays for Strive Elite by card: their next months free
 //   "none"             already has the app with nothing to pay (lifetime
 //                      access, or a membership the coaches switched on)
 export type SquadPrize = "month" | "next_month_free" | "none";
@@ -330,7 +330,7 @@ export function daysLeftOf(endsAt: string | null | undefined, now: number): numb
   return Math.max(1, Math.ceil((t - now) / (24 * 60 * 60 * 1000)));
 }
 
-// "Free month of Strive Pro · 12 days left", on Train and on the squad card
+// "Free month of Strive Elite · 12 days left", on Train and on the squad card
 export function countdownLine(daysLeft: number): string {
   return `Free month of ${PRO_PRODUCT_NAME} · ${daysLeft === 1 ? "1 day" : `${daysLeft} days`} left`;
 }

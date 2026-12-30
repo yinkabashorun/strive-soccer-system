@@ -1,4 +1,4 @@
-// The affiliate code on a Strive Pro checkout, and the code's shape (the
+// The affiliate code on a Strive Elite checkout, and the code's shape (the
 // rules are lib/elite/affiliate.ts). No imports, so lib/elite/pro.ts and
 // the middleware can use it.
 

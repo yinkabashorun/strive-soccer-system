@@ -13,7 +13,7 @@ export const metadata: Metadata = linkMetadata(linkPreview("pro"), linkPreviewIm
 
 export const dynamic = "force-dynamic";
 
-// THE STRIVE PRO SALES PAGE (Dec 29 2026; restyled Dec 30 2026 on Coach
+// THE STRIVE ELITE SALES PAGE (Dec 29 2026; restyled Dec 30 2026 on Coach
 // Yinka's "this doesn't look corporate ... make the landing page with this
 // level of professionalism"): white, one plain typeface, near-black text,
 // one black button, even spacing, the price at a normal size. The words
@@ -109,7 +109,7 @@ export default async function ProPage() {
 
         {/* what they get */}
         <section className="mt-16 rounded-2xl border border-[#e6e6e6] px-5 py-6">
-          <h2 className="text-[22px] font-semibold tracking-[-0.01em]">Everything in Strive Pro</h2>
+          <h2 className="text-[22px] font-semibold tracking-[-0.01em]">Everything in Strive Elite</h2>
           <p className={`mt-1 text-[12px] font-semibold uppercase tracking-[0.08em] ${quiet} pt-5`}>What you get today</p>
           <ul>
             {c.offer.today.map((r) => (

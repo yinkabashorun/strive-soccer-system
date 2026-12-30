@@ -124,7 +124,7 @@ export function DeviceSettings({
         : "On for this phone. New week, a message from your coach, Film Room.",
     off: "Off for this phone.",
     install:
-      "On an iPhone, add Strive Elite to your home screen first: tap Share, then Add to Home Screen. Then turn them on here.",
+      "On an iPhone, add Strive Soccer to your home screen first: tap Share, then Add to Home Screen. Then turn them on here.",
     blocked: "Blocked for this app in your phone's settings. Allow them there, then come back.",
     unavailable: "Not available in this browser.",
   };

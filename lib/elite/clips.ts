@@ -95,6 +95,6 @@ export function clipCooldownMessage(opensAtIso: string): string {
 // picker closes with no clip.
 export function cameraHint(inApp: boolean): string {
   return inApp
-    ? "No clip picked. If the camera didn't open, turn it on in Settings, then Strive Elite, then Camera."
+    ? "No clip picked. If the camera didn't open, turn it on in Settings, then Strive Soccer, then Camera."
     : "No clip picked. If the camera didn't open, allow the camera for this site in your browser's settings.";
 }

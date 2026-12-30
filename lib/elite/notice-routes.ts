@@ -14,7 +14,7 @@
 import { cleanNoticePath, type NoticeTopic } from "./notices";
 
 // Whose app it is: the member tabs, the free app's, or the free app's with
-// Train (a Strive Pro member who came through the free app:
+// Train (a Strive Elite member who came through the free app:
 // lib/elite/one-app.ts). That last one gets notices of both kinds: their
 // week opens Train, a friend's post opens Friends.
 export type NoticeAudience = "member" | "free" | "social";
@@ -50,7 +50,7 @@ export function nativeRouteFor(
   const invited = CREW_INVITE.exec(full)?.[1];
   if (invited && who !== "member") return `/club/invited/${invited}`;
 
-  // the account page: where Strive Pro is managed (the trial's reminder)
+  // the account page: where Strive Elite is managed (the trial's reminder)
   if (path === "/account" && who !== "free") return "/pro-manage";
 
   if (who === "member") {

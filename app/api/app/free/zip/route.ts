@@ -3,7 +3,7 @@ import { setZipFor, zipFor } from "@/lib/elite/suggestions-server";
 import { ZIP_BAD, ZIP_SAVE_ERROR, ZIP_UNKNOWN } from "@/lib/elite/suggestions";
 
 // The player's own zip code (111): only for "Near you" suggestions, never
-// shown to anyone. A player in the free app (Strive Pro on top of it too);
+// shown to anyone. A player in the free app (Strive Elite on top of it too);
 // never a coach.
 //   GET                          { available, zip, due, place }  due: show the pop-up now
 //   (is a zip real, and where: GET /api/app/zip?zip=20155)

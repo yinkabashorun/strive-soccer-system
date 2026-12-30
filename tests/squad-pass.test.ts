@@ -36,7 +36,7 @@ import { referralOpen, REFERRAL_WINDOW_DAYS, CODE_ROW } from "@/lib/elite/free-d
 // BRING YOUR SQUAD (Nov 24 2026, Coach Yinka: "take deep thought on the
 // best referral loops we can implement and do exactly that"). Since Dec 5
 // 2026: friends who join with a player's link and add a profile photo, in
-// 24-hour levels of 5, 10 and 20, earn 1, 2 and 3 months of Strive Pro.
+// 24-hour levels of 5, 10 and 20, earn 1, 2 and 3 months of Strive Elite.
 const root = path.resolve(__dirname, "..");
 const read = (f: string) => readFileSync(path.join(root, f), "utf8");
 const at = (i: number, t: number) => ({ person: { id: `p${i}`, name: `Player ${i}` }, at: new Date(t).toISOString() });
@@ -179,19 +179,19 @@ describe("friends who join earn months, in 24-hour levels (Coach Yinka Dec 5 202
     expect(daysLeftOf("2026-12-01T13:00:00Z", now)).toBe(1);
     expect(daysLeftOf("2026-12-01T11:00:00Z", now)).toBeNull();
     expect(daysLeftOf(null, now)).toBeNull();
-    expect(countdownLine(12)).toBe("Free month of Strive Pro · 12 days left");
-    expect(countdownLine(1)).toBe("Free month of Strive Pro · 1 day left");
+    expect(countdownLine(12)).toBe("Free month of Strive Elite · 12 days left");
+    expect(countdownLine(1)).toBe("Free month of Strive Elite · 1 day left");
   });
 
   it("says it in plain words, with the membership's own name and no price", () => {
-    expect(SQUAD_TITLE).toBe("Get 5 friends to join in 24 hours. Get a month of Strive Pro free.");
-    expect(squadTitle({ level: 2, need: 10, months: 2, paying: false })).toBe("Level 2: get 10 friends to join in 24 hours. Get 2 months of Strive Pro free.");
+    expect(SQUAD_TITLE).toBe("Get 5 friends to join in 24 hours. Get a month of Strive Elite free.");
+    expect(squadTitle({ level: 2, need: 10, months: 2, paying: false })).toBe("Level 2: get 10 friends to join in 24 hours. Get 2 months of Strive Elite free.");
     expect(squadTitle({ level: 3, need: 20, months: 3, paying: true })).toBe("Level 3: get 20 friends to join in 24 hours. Your next 3 months are free.");
     expect(SQUAD_BODY).toBe("A friend counts after joining with your link and adding a profile photo. Your 24 hours start when your first friend joins.");
     expect(waitingLine([])).toBeNull();
     expect(waitingLine(people(1))).toBe("Player 0 joined. Player 0 counts after adding a profile photo.");
     expect(waitingLine(people(3))).toBe("Player 0 and 2 more joined. Each friend counts after adding a profile photo.");
-    expect(runningLine("Thu, Dec 24")).toBe("Your earned month of Strive Pro runs until Thu, Dec 24.");
+    expect(runningLine("Thu, Dec 24")).toBe("Your earned month of Strive Elite runs until Thu, Dec 24.");
     const push = squadPassNotice({ number: 1, months: 1, need: 5 });
     expect(push.body).toBe("5 friends joined in 24 hours. Start it when you're ready.");
     for (const line of [SQUAD_TITLE, SQUAD_BODY, SQUAD_READY_TITLE, SQUAD_READY_BODY, push.title, push.body]) {
@@ -243,7 +243,7 @@ describe("on the server", () => {
     expect(read("app/api/elite/cron/weekly-plans/route.ts")).toContain("await endDuePasses()");
     expect(server).toContain('.update({ subscription_status: "none" }).eq("id", player.id).eq("subscription_status", "trialing")');
     expect(server).toContain('.in("status", ["active", "trialing", "past_due"])');
-    // a Strive Pro row that is not on, on an account with a free log, is a free account
+    // a Strive Elite row that is not on, on an account with a free log, is a free account
     expect(read("lib/elite/member-gate.ts")).toContain("if (gate?.startPro) return i.isFree ? free");
   });
 
@@ -255,7 +255,7 @@ describe("on the server", () => {
     const n = proMonthEndNotice({ number: 2 });
     expect(n).toMatchObject({
       kind: "pro_month_end",
-      title: "Your free month of Strive Pro ended",
+      title: "Your free month of Strive Elite ended",
       body: "Your friends and crews are all still here. Want to keep your weeks built around you?",
       path: "/log/week",
       key: "pro_month_end:2",
@@ -265,9 +265,9 @@ describe("on the server", () => {
   });
 
   it("Week asks the same once, with a way to start paying and a way to say not now", () => {
-    expect(KEEP_PRO_TITLE).toBe("Your free month of Strive Pro ended");
+    expect(KEEP_PRO_TITLE).toBe("Your free month of Strive Elite ended");
     expect(keepProBody("$29 a month")).toBe("Your friends, your clubs and your posts are all still here. Keep your weeks built around you for $29 a month?");
-    expect([KEEP_PRO_BUTTON, KEEP_PRO_NOT_NOW]).toEqual(["Keep Strive Pro", "Not now"]);
+    expect([KEEP_PRO_BUTTON, KEEP_PRO_NOT_NOW]).toEqual(["Keep Strive Elite", "Not now"]);
     const week = read("mobile/app/(free)/my-week.tsx");
     expect(week).toContain("{ended && keep ? (");
     expect(week).toContain("onPress={() => void startPro.start()}");

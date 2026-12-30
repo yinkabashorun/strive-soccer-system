@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
 
 // STRIVE FOR CLUBS (Coach Yinka, Dec 27 2026: "make 2 options, for the club
 // to pay and for your pick"; lib/elite/club-offer.ts). Website only: the
-// iPhone app opens it in Safari from "Give every player Strive Pro". Both
+// iPhone app opens it in Safari from "Give every player Strive Elite". Both
 // options, the four plans, and a card checkout for the club's own director.
 // No sales call. Nothing is sold that is not in the app: what is still to
 // come says "Coming this spring".
@@ -65,7 +65,7 @@ export default async function ClubsPage({ searchParams }: { searchParams: { org?
         <h2 className="mt-2 font-display text-3xl font-black uppercase leading-none">{W.optionOne}</h2>
         <p className="mt-3 text-[15px] leading-relaxed text-white/70">{W.optionOneLine}</p>
         <ul className="mt-4 space-y-2 text-[15px] text-white/80">
-          <li>{`Your players see Strive Pro at ${clubPriceLine()}, instead of the full price.`}</li>
+          <li>{`Your players see Strive Elite at ${clubPriceLine()}, instead of the full price.`}</li>
           <li>{`Your club earns ${dollarsOf(CLUB_COMMISSION_CENTS)} every month for each family that pays.`}</li>
           <li>Coaches set the week&apos;s drills and see who did them. Free.</li>
         </ul>

@@ -17,7 +17,7 @@
 //   no code       the same, since Dec 1 2026: every free account is in the
 //                 free app the moment it exists (lib/elite/free-intake.ts
 //                 freeStage), and the quiz and the offer wait behind the
-//                 Train tab's Strive Pro cover (lib/elite/upgrade-card.ts).
+//                 Train tab's Strive Elite cover (lib/elite/upgrade-card.ts).
 //                 The door's screen is no longer on the way in; a code is
 //                 typed from Friends (app/friend/code.tsx) or Clubs.
 //

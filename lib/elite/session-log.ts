@@ -1,5 +1,5 @@
 // A finished session counts ONCE on the player's free-app week (Nov 24
-// 2026, lib/elite/one-app.ts): a Strive Pro member who has friends and
+// 2026, lib/elite/one-app.ts): a Strive Elite member who has friends and
 // clubs in the app trains in Train, and the minutes they really trained go
 // on their week, the friends board, their club's time and the weekly
 // matchup, exactly like a session a free player logs by hand.

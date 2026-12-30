@@ -2,12 +2,12 @@
 //
 //   who        coaches, creators and parents, 18 and older, each with one
 //              code (elite_affiliates, migration 099)
-//   the player 10% off Strive Pro EVERY MONTH THEY STAY: one Stripe coupon
+//   the player 10% off Strive Elite EVERY MONTH THEY STAY: one Stripe coupon
 //              that lasts forever, put on the checkout by our server.
 //              There is no promo-code box on Stripe's page.
 //   no stacking  ONE code per account, set once and never changed (the
 //              database refuses it, 099). A code is only taken before the
-//              account's first Strive Pro payment, never from the
+//              account's first Strive Elite payment, never from the
 //              affiliate's own account, and the checkout carries exactly
 //              one discount. The free month from 5 friends is earned, not
 //              a code, so it still works on top (a credit).
@@ -61,7 +61,7 @@ export function proPriceLineFor(hasCode: boolean): string {
   return `${priceLabel(hasCode ? discountedCents() : PRO_MONTHLY_CENTS)} a month`;
 }
 
-// The price line on Manage Strive Pro: what THIS member's subscription
+// The price line on Manage Strive Elite: what THIS member's subscription
 // charges. A member who joined before Dec 22 2026 pays $29 (their checkout
 // wrote the price it was opened at), so they are never shown the $49 a new
 // member pays. `monthCents`: the subscription's own price, from Stripe;
@@ -88,7 +88,7 @@ export type AffiliateView = {
   regular: string;
   // "$44.10 a month with Coach Mike's code"
   price: string;
-  // "Coach Mike's code is on. 10% off Strive Pro, every month you stay."
+  // "Coach Mike's code is on. 10% off Strive Elite, every month you stay."
   on: string;
   // "Join for $44.10 a month"
   join: string;
@@ -97,7 +97,7 @@ export type AffiliateView = {
 };
 
 // THE CLUB PRICE (Dec 27 2026, lib/elite/club-offer.ts): a verified club's
-// players see Strive Pro at the club price, not 10% off.
+// players see Strive Elite at the club price, not 10% off.
 export function clubPerkLine(club: string): string {
   return `${club} players get ${PRO_PRODUCT_NAME} for ${clubPriceLine()}.`;
 }
@@ -106,7 +106,7 @@ export function clubPerkLine(club: string): string {
 // (Coach Yinka, Dec 7 2026: "they just think they get 10% off for being in
 // the organization"). A player and a parent never read "code", the code
 // itself, or anything about the club being paid: "$44.10 a month for
-// Loudoun FC players" / "Loudoun FC players get 10% off Strive Pro."
+// Loudoun FC players" / "Loudoun FC players get 10% off Strive Elite."
 export function affiliateView(a: { code: string; name: string }, club?: string | null): AffiliateView {
   const price = proPriceLineFor(true);
   if (club) {

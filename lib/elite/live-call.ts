@@ -1,7 +1,7 @@
 // THE SUNDAY LIVE CALL (migration 107; Coach Yinka, Dec 22 2026: "Sunday
 // 7pm, $49 for new members", first call Sun Jan 10 2027). Every Sunday at
 // 7 PM New York a live Zoom, Coach Yinka hosting with a guest, for paying
-// members (lib/elite/tiers.ts "liveCall": Strive Pro, and the Strive Elite
+// members (lib/elite/tiers.ts "liveCall": Strive Elite, and the Strive Coaching
 // families with lifetime access).
 //
 // Pure: which call is this week's, when Join shows, when the replay shows,
@@ -245,8 +245,8 @@ export function liveCallCard(c: LiveCallRow, now = Date.now(), base = ""): LiveC
 export type LiveCallTease = { label: string; line: string; members: string };
 
 export const LIVE_TEASE_LABEL = "Every Sunday, live";
-export const LIVE_TEASE_MEMBERS = "Strive Pro members are on the call.";
-export const LIVE_TEASE_NONE = "Every Sunday at 7 PM ET, Strive Pro members get a live call with Coach Yinka and a guest.";
+export const LIVE_TEASE_MEMBERS = "Strive Elite members are on the call.";
+export const LIVE_TEASE_NONE = "Every Sunday at 7 PM ET, Strive Elite members get a live call with Coach Yinka and a guest.";
 
 // THE GUEST IS NAMED TO A FREE PLAYER ONLY ONCE A REAL PHOTO OF THE GUEST
 // IS UPLOADED (Coach Yinka, Dec 27 2026: "show them the guest only when i

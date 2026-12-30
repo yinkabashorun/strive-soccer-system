@@ -54,7 +54,7 @@ export async function kidHomeFor(viewer: Viewer, tracker: Tracker, today: string
       .map((l) => ({ id: l.id, day: l.trained_on, label: dayLabel(l.trained_on), minutes: l.minutes, photo: Boolean(l.photo) })),
     allMinutes: allTimeMinutes(all),
     posts: (me?.posts ?? []).map((p) => ({ id: p.id, day: p.day, at: p.at, minutes: p.minutes, photoUrl: p.photoUrl })),
-    // the one quiet card on Week, until Strive Pro is on
+    // the one quiet card on Week, until Strive Elite is on
     pro: pro ? null : { title: KID_PRO_TITLE, body: KID_PRO_BODY, button: KID_PRO_BUTTON, price: PRO_PRICE_LINE },
   };
 }

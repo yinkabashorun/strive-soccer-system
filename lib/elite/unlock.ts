@@ -126,7 +126,7 @@ export async function unlockDueWeeks(opts: { force?: boolean } = {}): Promise<Un
       event: "new_week",
       subject: notice.title,
       body: firstWeek
-        ? `Your Strive Elite training starts now.\n\nThis week's focus: ${plan.focus}\n\n${sessionsSaid} sessions, each opening with your plyometric warm-up. Open the app and start Session 1.`
+        ? `Your training starts now.\n\nThis week's focus: ${plan.focus}\n\n${sessionsSaid} sessions, each opening with your plyometric warm-up. Open the app and start Session 1.`
         : `Your new training week is live.\n\nThis week's focus: ${plan.focus}\n\n${sessionsSaid} sessions, plyo warm-up first. Open the app and start Session 1.`,
     }).catch(() => undefined);
     run.announced.push({ playerId, week });

@@ -20,7 +20,7 @@ import { color } from "@/theme";
 // the page should just be showing what they are missing but with a locked
 // screen and an option to join for the 29 a month").
 //
-// One page, nothing to tap to see it: what Strive Pro opens, laid out the
+// One page, nothing to tap to see it: what Strive Elite opens, laid out the
 // way a member sees it, each part under a lock. The week (a session card
 // and the week's sessions), the courses (the real shelf, locked, from the
 // server), the drill bank (the best-looking stills, no drill named). The
@@ -70,7 +70,7 @@ export function TrainCover() {
   // with an affiliate's code on the account the button says the price with
   // it, and the code box sits under it (lib/elite/affiliate.ts)
   // the 3 free days, when this account can still have them (Dec 12 2026)
-  const joinLabel = up?.trial?.button ?? up?.affiliate?.join ?? cover?.action ?? "Join Strive Pro";
+  const joinLabel = up?.trial?.button ?? up?.affiliate?.join ?? cover?.action ?? "Join Strive Elite";
   const join = (
     <View style={{ marginTop: 18 }}>
       <Button label={joinLabel} onPress={() => void pro.start()} busy={pro.busy} />
@@ -101,7 +101,7 @@ export function TrainCover() {
     <Screen onRefresh={refreshFree}>
       <View style={{ marginHorizontal: 20, marginTop: PAGE_TOP }}>
         {/* the team's coach's drills this week (117): free for every team
-            player, above what Strive Pro opens */}
+            player, above what Strive Elite opens */}
         <TeamDrillsCard />
         <Animated.View entering={enter(0)}>
           <Eyebrow>{cover.eyebrow}</Eyebrow>

@@ -190,7 +190,7 @@ describe("sign-up, Instagram style: one thing a screen", () => {
     expect(pro).toContain("joinProblem({ firstName, lastName, email, phone, password }, here)");
   });
 
-  it("Strive Pro sign-up is the same screens as the free one, not a second set", () => {
+  it("Strive Elite sign-up is the same screens as the free one, not a second set", () => {
     const pro = read("components/elite/ProJoinForm.tsx");
     expect(pro).toContain('import { Foot, Input, Question, Screen, TICK_BOTH } from "./JoinForm";');
     expect(pro).toContain('const STEPS: Step[] = ["age", "name", "contact", "password", "agree"];');

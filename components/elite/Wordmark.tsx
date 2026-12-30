@@ -2,19 +2,20 @@ import Link from "next/link";
 /* eslint-disable @next/next/no-img-element */
 import { cn } from "@/lib/utils";
 
-// Strive Elite wordmark - the round Strive Soccer badge next to Barlow
+// Strive Soccer wordmark - the round Strive Soccer badge next to Barlow
 // Condensed display type. The badge is white-circle artwork, so it reads
 // as a clean coin on the dark ground.
 export function Wordmark({
   className,
   href = "/",
   size = "md",
-  second = "Elite",
+  second = "Soccer",
 }: {
   className?: string;
   href?: string | null;
   size?: "sm" | "md" | "lg";
-  // the gold word: "Soccer" on the Strive Pro sales pages (the app's name)
+  // the gold word: "Soccer" (the app's name) everywhere but the /demo
+  // coaching page, which keeps "Elite"
   second?: "Elite" | "Soccer";
 }) {
   const sizes = {
@@ -47,7 +48,7 @@ export function Wordmark({
   return (
     <Link
       href={href}
-      aria-label="Strive Elite, home"
+      aria-label={`Strive ${second}, home`}
       className="relative inline-flex items-center before:absolute before:inset-x-0 before:-inset-y-2 before:content-['']"
     >
       {inner}

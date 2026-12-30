@@ -1,4 +1,4 @@
-// Strive Pro (074) on the server: the offer behind a member, and the
+// Strive Elite (074) on the server: the offer behind a member, and the
 // membership's Stripe subscription. The rules themselves are pure, in
 // lib/elite/tiers.ts and lib/elite/pro.ts.
 import type Stripe from "stripe";
@@ -30,7 +30,7 @@ type Admin = NonNullable<ReturnType<typeof createServiceClient>>;
 
 // ---- The member row -----------------------------------------------------
 
-// The member row every Strive Pro account starts with, whichever way it
+// The member row every Strive Elite account starts with, whichever way it
 // was started (the website's sign-up, or a free account tapping Start in
 // the app): tier "pro", attributed to the head coach like every week the
 // plan builder makes, and NEVER switched on here. Paying is what switches
@@ -57,7 +57,7 @@ export async function createProMember(
     // Never "active" here: the paid checkout switches it on (webhook).
     subscription_status: "none",
     current_week: 1,
-    today_focus: "Welcome to Strive Pro. Answer the quiz and your first week is built around you.",
+    today_focus: "Welcome to Strive Elite. Answer the quiz and your first week is built around you.",
   });
   return !error;
 }
@@ -68,7 +68,7 @@ export type ProCheckout =
   | { ok: true; url: string; sessionId: string }
   | { ok: false; status: number; error: string; reason?: "payments_off" | "not_pro" | "active" };
 
-// The Strive Pro card checkout for one account's own member row. Who it is
+// The Strive Elite card checkout for one account's own member row. Who it is
 // for comes from the caller's session, never from a request body. The
 // price is written inline (lib/elite/pro.ts), and where the member lands
 // is our own address (APP_URL), never a request's Origin header.
@@ -83,7 +83,7 @@ export async function openProCheckout(input: {
   // paying turns the membership "active" with nothing lost in between.
   overEarnedMonth?: boolean;
   // ask for the 3-day trial (TRIAL_DAYS). Given only to an account that
-  // never had a Strive Pro card subscription (proTrialEligible): asking is
+  // never had a Strive Elite card subscription (proTrialEligible): asking is
   // not enough.
   trial?: boolean;
 }): Promise<ProCheckout & { trial?: boolean }> {
@@ -97,7 +97,7 @@ export async function openProCheckout(input: {
     .eq("id", input.playerId)
     .maybeSingle();
   if (!player || !isPro(player.tier as string | null)) {
-    return { ok: false, status: 403, error: "This account is not a Strive Pro account.", reason: "not_pro" };
+    return { ok: false, status: 403, error: "This account is not a Strive Elite account.", reason: "not_pro" };
   }
   const earnedOnly = player.subscription_status === "trialing" && input.overEarnedMonth === true;
   if ((player.subscription_status === "active" || player.subscription_status === "trialing") && !earnedOnly) {
@@ -147,7 +147,7 @@ export async function openProCheckout(input: {
   }
 }
 
-// ONE TRIAL PER ACCOUNT: an account that ever had a Strive Pro card
+// ONE TRIAL PER ACCOUNT: an account that ever had a Strive Elite card
 // subscription (any status, the row every paid or trial checkout writes)
 // starts at the price. Lifetime access has nothing to try. A read that
 // fails gives no trial.
@@ -169,7 +169,7 @@ export async function proTrialEligible(profileId: string): Promise<boolean> {
 
 // A checkout that came back to a page with no sign-in (the sheet over the
 // iPhone app): the session id in the address is only a pointer, and what
-// Stripe says about that session decides. A paid Strive Pro checkout
+// Stripe says about that session decides. A paid Strive Elite checkout
 // switches its own member on, exactly as the webhook would.
 // The same, and whether the checkout started the free days (the website's
 // thank-you page says so).
@@ -195,7 +195,7 @@ export async function confirmProSession(sessionId: string): Promise<boolean> {
 
 // ---- Switching a membership on and off ---------------------------------
 
-// A paid Strive Pro checkout switches that member on. Called by the Stripe
+// A paid Strive Elite checkout switches that member on. Called by the Stripe
 // webhook AND by the page the member returns to (confirmProReturn), so
 // whichever arrives first does it and the second changes nothing: one
 // subscription row per checkout session (074's unique index), and the
@@ -261,7 +261,7 @@ export async function activateProCheckout(s: Stripe.Checkout.Session): Promise<b
   return !upErr;
 }
 
-// True when this account already had another running Strive Pro card
+// True when this account already had another running Strive Elite card
 // subscription and this one was the duplicate (stopped now).
 async function stopDuplicate(profileId: string, subscriptionId: string, customerId: string | null, sessionId: string): Promise<boolean> {
   const others = (await runningSubscriptionIds(profileId)).filter((id) => id !== subscriptionId);
@@ -279,7 +279,7 @@ async function stopDuplicate(profileId: string, subscriptionId: string, customer
     ).then(() => undefined, () => undefined);
   }
   await textCoaches(
-    `Strive Pro was paid twice for one account. The second subscription (${subscriptionId}) is cancelled. Refund its first payment in Stripe.`
+    `Strive Elite was paid twice for one account. The second subscription (${subscriptionId}) is cancelled. Refund its first payment in Stripe.`
   ).catch(() => 0);
   return true;
 }
@@ -299,7 +299,7 @@ async function trialEndOf(subscriptionId: string | null): Promise<string | null>
 // checkout session id). The webhook may not have landed yet, so the
 // session is read from Stripe here and, when it is this member's own paid
 // Pro checkout, the membership is switched on now: nobody is shown "Start
-// Strive Pro" again a second after paying. The id in the address is only
+// Strive Elite" again a second after paying. The id in the address is only
 // a pointer: what decides is what Stripe says about it.
 export async function confirmProReturn(profileId: string, sessionId: string): Promise<boolean> {
   if (!isStripeConfigured() || !/^cs_[A-Za-z0-9_]{8,200}$/.test(sessionId)) return false;
@@ -458,7 +458,7 @@ export async function creditNextMonth(profileId: string, key: string): Promise<N
   }
 }
 
-// Does this account have a running Strive Pro subscription to cancel?
+// Does this account have a running Strive Elite subscription to cancel?
 export async function hasRunningSubscription(profileId: string): Promise<boolean> {
   return (await runningSubscriptionIds(profileId)).length > 0;
 }
@@ -502,7 +502,7 @@ export async function cancelSubscriptions(
   return { ok, stopped, endsAt };
 }
 
-// ---- Manage Strive Pro (pro-manage.ts) ----------------------------------
+// ---- Manage Strive Elite (pro-manage.ts) ----------------------------------
 
 function periodEndOf(sub: Stripe.Subscription): string | null {
   const end =
@@ -553,7 +553,7 @@ export async function proManageStatus(
   }
 }
 
-// "Keep Strive Pro" after a cancel: the subscription charges again as
+// "Keep Strive Elite" after a cancel: the subscription charges again as
 // before. Only one that is still running and set to stop.
 export async function resumeSubscriptions(profileId: string): Promise<{ ok: boolean }> {
   const ids = await runningSubscriptionIds(profileId);

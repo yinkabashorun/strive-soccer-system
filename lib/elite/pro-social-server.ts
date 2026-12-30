@@ -1,7 +1,7 @@
-// EVERY STRIVE PRO MEMBER HAS THE WHOLE APP: the server side of
+// EVERY STRIVE ELITE MEMBER HAS THE WHOLE APP: the server side of
 // getsFreeApp (lib/elite/one-app.ts has the rule and why).
 //
-// A Strive Pro member with no free account behind them gets one made
+// A Strive Elite member with no free account behind them gets one made
 // here, once, the first time the app's API or the website's member shell
 // reads who they are. From then on they are exactly a free player who
 // upgraded: Train, Friends, Week, Clubs, You.

@@ -112,7 +112,7 @@ function AddAffiliate() {
     <div className="elite-card mt-4 p-5">
       <div className="text-[15px] font-semibold text-bone">Add an affiliate</div>
       <div className="mt-0.5 text-sm text-white/60">
-        Their players get {AFFILIATE_DISCOUNT_PERCENT}% off Strive Pro every month they stay. They earn{" "}
+        Their players get {AFFILIATE_DISCOUNT_PERCENT}% off Strive Elite every month they stay. They earn{" "}
         {dollars(AFFILIATE_COMMISSION_CENTS)} for every month a player pays. Affiliates are 18 or older.
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-4">

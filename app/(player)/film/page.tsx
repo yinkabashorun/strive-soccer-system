@@ -27,7 +27,7 @@ export default async function FilmPage() {
     getNextFilmRoom(),
   ]);
   if (!player) return null;
-  // Not in every offer (Strive Pro, 074): the tab is not drawn, and an
+  // Not in every offer (Strive Elite, 074): the tab is not drawn, and an
   // old link lands on Home instead of a page they cannot use.
   if (!featureOn(player.tier, "filmRoom")) redirect("/dashboard");
   const roomClips = room && !viewer.demo ? await getPlayerFilmRoomClips(viewer.playerId, room.id) : [];

@@ -95,8 +95,8 @@ export function SignupForm({
       </h1>
       <p className="mt-1.5 text-sm text-white/50">
         {coach
-          ? "This invite creates a coach login for Strive Elite: the roster, every player's week, the drill bank and the courses."
-          : "Enter the invite code your coach sent you to create your Strive Elite account."}
+          ? "This invite creates a coach login for Strive Soccer: the roster, every player's week, the drill bank and the courses."
+          : "Enter the invite code your coach sent you to create your Strive Coaching account."}
       </p>
 
       <form onSubmit={onSubmit} className="mt-6 space-y-4">

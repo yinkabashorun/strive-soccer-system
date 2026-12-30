@@ -1,4 +1,4 @@
-// THE CATALOGUE: every notification Strive Elite can send, in one place.
+// THE CATALOGUE: every notification Strive Soccer can send, in one place.
 //
 // One event, one set of words. A notice is built here by one function and
 // the SAME object is used by every channel: the row in the bell (the
@@ -616,7 +616,7 @@ export function taggedNotice(input: { first: string; postId: string; minutes: nu
 // Bring your squad: sent once, by the insert that made the months.
 export function squadPassNotice(input: { number: number; months: number; need: number }): Notice {
   return make("squad_pass", {
-    title: input.months === 1 ? "You earned a month of Strive Pro" : `You earned ${input.months} months of Strive Pro`,
+    title: input.months === 1 ? "You earned a month of Strive Elite" : `You earned ${input.months} months of Strive Elite`,
     body: `${input.need} friends joined in 24 hours. Start it when you're ready.`,
     path: "/log",
     key: `squad_pass:${input.number}`,
@@ -626,7 +626,7 @@ export function squadPassNotice(input: { number: number; months: number; need: n
 const prizeWords = (i: { paying: boolean; months: number; one: boolean }) =>
   i.paying
     ? `${i.one ? "makes" : "make"} your next ${i.months === 1 ? "month" : `${i.months} months`} free`
-    : `${i.one ? "earns" : "earn"} you ${i.months === 1 ? "a month" : `${i.months} months`} of Strive Pro`;
+    : `${i.one ? "earns" : "earn"} you ${i.months === 1 ? "a month" : `${i.months} months`} of Strive Elite`;
 
 // THE 24 HOURS ARE RUNNING OUT (Dec 5 2026). One per round, 3 hours out,
 // only while the player is still short (squad-pass-server.ts
@@ -668,7 +668,7 @@ export function squadStartNotice(input: { first: string; endsWords: string; payi
   });
 }
 
-// An earned month of Strive Pro ended and the account is free again
+// An earned month of Strive Elite ended and the account is free again
 // (squad-pass-server.ts endDuePasses). Sent once per month, by the run that
 // switched it off. It asks once; the card on Week asks the same, and both
 // are put away for good with "Not now".
@@ -676,7 +676,7 @@ export function squadStartNotice(input: { first: string; endsWords: string; payi
 // card the push opens, on Week.
 export function proMonthEndNotice(input: { number: number }): Notice {
   return make("pro_month_end", {
-    title: "Your free month of Strive Pro ended",
+    title: "Your free month of Strive Elite ended",
     body: "Your friends and crews are all still here. Want to keep your weeks built around you?",
     path: "/log/week",
     key: `pro_month_end:${input.number}`,
@@ -686,14 +686,14 @@ export function proMonthEndNotice(input: { number: number }): Notice {
 // THE ONE NUDGE BEFORE THE CARD IS CHARGED (Coach Yinka, Dec 12 2026: card
 // up front, one reminder the day before; then "how do we not prompt them to
 // cancel just like have it in settings but prompt them to buy"). It points
-// at the week they already have and opens Train, never Manage Strive Pro;
+// at the week they already have and opens Train, never Manage Strive Elite;
 // cancelling stays in Settings. From the hourly job, once per trial (the
 // bell row's key is the subscription), only to a trial still set to go on.
 // No price on a lock screen (pushTextProblems).
 export function trialEndNotice(input: { subscriptionId: string; days: number }): Notice {
   return make("trial_end", {
     title: "Your week is built around your game",
-    body: "Strive Pro builds you a new one every Monday, around what holds you back.",
+    body: "Strive Elite builds you a new one every Monday, around what holds you back.",
     path: "/dashboard",
     key: `trial_end:${input.subscriptionId}`,
   });
@@ -856,7 +856,7 @@ export const TOPIC_CHOICE: Record<NoticeTopic, { label: string; detail: string }
 };
 
 // The topics an account is offered a switch for. A member: the week, and
-// the coach when the membership includes the coach's time (Strive Elite
+// the coach when the membership includes the coach's time (Strive Coaching
 // and Complete). A free account: friends, and clubs. A topic no notice
 // uses yet is not offered: a switch for something that never arrives is
 // noise.
@@ -873,7 +873,7 @@ export function topicsFor(who: { member: boolean; free: boolean; coachTime: bool
 
 // WHY we ask to send notifications (the finish screen's one ask) and WHAT
 // arrives (the row in Settings): only what this person will really get.
-// A Strive Pro player has no coach chat and no Film Room, so neither is
+// A Strive Elite player has no coach chat and no Film Room, so neither is
 // named to them; a player with friends in the app is told about friends.
 // One place, so the website and the iPhone app can never promise more.
 export type NoticeWho = { coachTime: boolean; friends: boolean };
@@ -923,7 +923,7 @@ export function agoLabel(iso: string, now: number): string {
 const ORDERS =
   /^(go|do|don'?t|hurry|open|tap|click|check(?!-in\b)|buy|join|upgrade|get|grab|train|start|finish|log|come|act|claim|unlock|renew|pay|subscribe|sign|download|watch|remember|post|upload|pick|send|add|make sure|you need|you must|you should|time to|last chance|only \d|still haven'?t|you (have )?missed)\b/i;
 // A price, however it is written ("$29", "29 a month"), or the words of a
-// sale. "You earned a month of Strive Pro" is not a price: a length of
+// sale. "You earned a month of Strive Elite" is not a price: a length of
 // time with no amount in front of it is left alone.
 const SELLING =
   /\$\s?\d|\b\d+\s?% off\b|\b\d[\d.,]*\s*(dollars?\s+)?(a|per|each|every)\s+(month|week|year)\b|\b(price|pricing|discount|sale|offer|deal|upgrade|membership fee|per month|\/mo|free trial|limited time|spots? left|renew|subscribe|buy)\b/i;

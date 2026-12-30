@@ -45,7 +45,7 @@ export function LoginForm({
         Welcome back
       </h1>
       <p className="mt-1.5 text-sm text-white/50">
-        Sign in to your Strive Elite account.
+        Sign in to your Strive Soccer account.
       </p>
       {notice && (
         <p className="mt-4 rounded-xl border border-accent/30 bg-accent/[0.06] px-4 py-3 text-sm text-bone">
@@ -123,13 +123,13 @@ export function LoginForm({
         </p>
       )}
 
-      {/* Strive Pro (074): paid by card, no invite. Shown on the website
+      {/* Strive Elite (074): paid by card, no invite. Shown on the website
           and inside the app alike; inside the app the card checkout is
           Stripe's own page, which the phone opens outside the app. */}
       <p className="mt-2 text-center text-sm text-white/50">
         Training on your own?{" "}
         <Link href={PRO_PAGE} className="tap text-accent hover:underline">
-          Join Strive Pro
+          Join Strive Elite
         </Link>
       </p>
 

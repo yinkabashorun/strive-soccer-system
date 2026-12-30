@@ -1,6 +1,6 @@
 import { createServiceClient } from "./supabase/server";
 
-// The live numbers on the Strive Pro sales page (lib/elite/start-page.ts):
+// The live numbers on the Strive Elite sales page (lib/elite/start-page.ts):
 // filmed drills switched on, the courses switched on (by name, in order),
 // and how many player accounts there are (every account but the coaches'). Counted, never typed.
 // A read that fails shows the page without that number, never a guess.

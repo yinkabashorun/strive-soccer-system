@@ -49,7 +49,7 @@ export const dynamic = "force-dynamic";
 // you train" before the free app. The phone is optional (joinProblem,
 // phone "optional"), and the weekly target is the coaches' own in-season
 // row from the start, so the week has one without asking anything. The
-// quiz and the offer wait behind the Train tab, covered by Strive Pro.
+// quiz and the offer wait behind the Train tab, covered by Strive Elite.
 //
 // POST { birth: { month, year }, firstName, lastName, email, phone?, zip?, password, ref?, club?, agreed }
 // Kid mode (116): POST { birth (under 13), kid: true, kidFirst, kidInitial, parentName, email, password, agreed: { parent } }

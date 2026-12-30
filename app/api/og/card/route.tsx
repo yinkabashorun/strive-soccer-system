@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 // The picture under every shared link that is not an invite
-// (lib/elite/link-preview.ts): the app, Strive Pro, and the link a player
+// (lib/elite/link-preview.ts): the app, Strive Elite, and the link a player
 // sends a parent (which names the player by first name, as its page does).
 // Public. Anything it cannot read falls back to the app's own card.
 export async function GET(req: Request) {

@@ -1,6 +1,6 @@
 import { APP_STORE_SEARCH } from "@/lib/elite/start-page";
 
-// The page a Strive Pro checkout started on the website comes back to
+// The page a Strive Elite checkout started on the website comes back to
 // (Dec 29 2026, Coach Yinka: "pay on the site then download it"). The
 // membership is on; the player quiz and the first week happen in the app,
 // so the one thing to do here is download it and sign in. In the website's
@@ -17,10 +17,10 @@ export function WebDone({
   const head = state === "confirming" ? "Almost there." : "You're in.";
   const line =
     state === "trial"
-      ? `Your ${trialDays} free days of Strive Pro have started.`
+      ? `Your ${trialDays} free days of Strive Elite have started.`
       : state === "confirming"
-        ? "Your payment is being confirmed. Strive Pro turns on by itself in a minute."
-        : "Your Strive Pro is on.";
+        ? "Your payment is being confirmed. Strive Elite turns on by itself in a minute."
+        : "Your Strive Elite is on.";
   return (
     <div className="min-h-[100svh] bg-white text-[#111] antialiased" style={{ fontFamily: "var(--font-inter), system-ui, -apple-system, sans-serif" }}>
       <div className="mx-auto flex min-h-[100svh] w-full max-w-md flex-col px-6 pb-12 pt-[calc(1.25rem+env(safe-area-inset-top))]">

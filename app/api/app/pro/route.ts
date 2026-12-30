@@ -6,8 +6,8 @@ import { PRO_PRICE_LINE } from "@/lib/elite/pro";
 import { isPro } from "@/lib/elite/tiers";
 import { CANCEL_FAILED, RESUME_FAILED, type ProManage } from "@/lib/elite/pro-manage";
 
-// MANAGE STRIVE PRO inside the iPhone app (pro-manage.ts): where the card
-// subscription stands, cancel it (no more charges, Strive Pro runs to the
+// MANAGE STRIVE ELITE inside the iPhone app (pro-manage.ts): where the card
+// subscription stands, cancel it (no more charges, Strive Elite runs to the
 // end of the month already paid for, the same as the website's Account
 // page), or turn a cancel back. Only the signed-in member's own
 // subscription, found from the session, never from the body.
@@ -26,13 +26,13 @@ async function view(profileId: string): Promise<ProManage | null> {
 }
 
 export const GET = appRoute({ name: "pro-manage", access: "player" }, async ({ viewer, player }) => {
-  if (!player || !isPro(player.tier)) return appJson({ error: "This account is not a Strive Pro account." }, 409);
+  if (!player || !isPro(player.tier)) return appJson({ error: "This account is not a Strive Elite account." }, 409);
   const manage = await view(viewer.profile.id);
   return manage ? { manage } : appJson({ error: "We couldn't reach the payment system. Try again in a minute." }, 503);
 });
 
 export const POST = appRoute({ name: "pro-manage-change", access: "player", limit: 6, windowMs: 10 * 60_000 }, async ({ req, viewer, player }) => {
-  if (!player || !isPro(player.tier)) return appJson({ ok: false, error: "This account is not a Strive Pro account." }, 409);
+  if (!player || !isPro(player.tier)) return appJson({ ok: false, error: "This account is not a Strive Elite account." }, 409);
   const body = await readJson(req);
   const what = body?.do;
   if (what === "cancel") {

@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 // The member card (Nov 21 2026, the door and the top of You): the Strive
-// Elite wordmark, the member's name, member since and the tier. Earned by
+// Soccer wordmark, the member's name, member since and the tier. Earned by
 // joining, nothing to pass. No member number on purpose: it would be a
 // number we have to keep true (experience.md, Open).
 //
@@ -35,11 +35,11 @@ export function MemberCard({
           rise && "animate-card-rise [animation-delay:700ms]"
         )}
         role="img"
-        aria-label={`Strive Elite member card. ${name}.${handle ? ` ${handle}.` : ""} ${since ?? ""}. ${tier}.`}
+        aria-label={`Strive Soccer member card. ${name}.${handle ? ` ${handle}.` : ""} ${since ?? ""}. ${tier}.`}
       >
         <div className="member-card-lines absolute inset-0" aria-hidden />
         <div className="absolute left-[22px] top-[22px] m-head text-[22px] tracking-[0.06em]" aria-hidden>
-          Strive <span className="metal-text">Elite</span>
+          Strive <span className="metal-text">Soccer</span>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

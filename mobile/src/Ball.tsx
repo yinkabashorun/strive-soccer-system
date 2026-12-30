@@ -284,7 +284,7 @@ function PassStage({ to, myInitials, onLanded }: { to: BallFriend; myInitials: s
 // THE PROMPT AFTER EVERY SESSION (Coach Yinka, Dec 27 2026: "after every
 // session completed you should be prompted to pass the ball to a
 // teammate"). Full screen, after the moment a post goes up (app/post.tsx)
-// and after a finished Strive Pro session (app/session/[n].tsx), before the
+// and after a finished Strive Elite session (app/session/[n].tsx), before the
 // feed or Home, and as its own screen from the card on Friends (app/ball.tsx,
 // `preselect` the face tapped there). It reads the ball fresh, since the
 // training was just written; when there is nobody to pass to (already

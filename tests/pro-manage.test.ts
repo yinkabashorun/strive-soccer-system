@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { cancelAsk, manageDay, manageLine, PRO_MANAGE_ROW } from "@/lib/elite/pro-manage";
 
-// MANAGE STRIVE PRO (Dec 3 2026, Coach Yinka: a player cancels inside the
+// MANAGE STRIVE ELITE (Dec 3 2026, Coach Yinka: a player cancels inside the
 // iPhone app, not only on the website). What is held here: the words for
 // each state, where the card stands is read from Stripe itself (our own
 // row stays "active" until a cancelled one ends), a Stripe that cannot be
@@ -68,7 +68,7 @@ describe("the words", () => {
     expect(manageDay(on.date)).toBe("January 3");
     expect(manageLine(on)).toBe("Your next payment is January 3.");
     expect(manageLine({ ...on, state: "ending" })).toBe(
-      "Cancelled. You won't be charged again. Strive Pro stays on until January 3."
+      "Cancelled. You won't be charged again. Strive Elite stays on until January 3."
     );
     expect(manageLine({ ...on, state: "none", date: null })).toMatch(/nothing to cancel/);
     expect(cancelAsk(on)).toMatch(/stays on until January 3/);
@@ -117,7 +117,7 @@ describe("where the card stands (Stripe, not our own row)", () => {
 });
 
 describe("in the iPhone app", () => {
-  it("Settings has the row for a Strive Pro player, opening the screen", () => {
+  it("Settings has the row for a Strive Elite player, opening the screen", () => {
     const settings = read("mobile/app/settings.tsx");
     expect(settings).toMatch(/isPro\(me\.data\?\.player\?\.tier\)/);
     expect(settings).toMatch(/router\.push\("\/pro-manage"/);

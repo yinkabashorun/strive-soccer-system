@@ -313,7 +313,7 @@ describe("where the app belongs", () => {
     const rated = trainCover({ member: false, area: "Weak foot", sessions: 6 });
     expect(rated?.title).toBe("A week built around your weak foot.");
     expect(rated?.week.line).toBe("6 sessions planned around what holds you back.");
-    expect(rated?.action).toBe("Join Strive Pro");
+    expect(rated?.action).toBe("Join Strive Elite");
   });
 
 
@@ -457,7 +457,7 @@ describe("the tabs", () => {
     expect(APP_TABS.map((t) => t.route)).toEqual(["index", "week", "courses", "you"]);
   });
 
-  // Dec 1 2026: a free player has Train too, covered by Strive Pro, and the
+  // Dec 1 2026: a free player has Train too, covered by Strive Elite, and the
   // app still opens on Friends
   it("are five for a free player: Friends, Train, Week, Clubs, You (Friends first, Dec 1 2026)", () => {
     const free = oneAppTabBar(false);
@@ -469,7 +469,7 @@ describe("the tabs", () => {
 
 // Coach Yinka, Nov 24 2026: "pro should just add tabs" (after "why would
 // they lose friends when they upgrade"). lib/elite/one-app.ts.
-describe("one app: Strive Pro adds a tab and takes nothing away", () => {
+describe("one app: Strive Elite adds a tab and takes nothing away", () => {
   const set = { username: "marcus.b", hasPhoto: true, photoUrl: null, steps: [], ideas: [] };
   const pro = { kind: "ok", social: true } as const;
 
@@ -482,7 +482,7 @@ describe("one app: Strive Pro adds a tab and takes nothing away", () => {
     expect(hasTrain({ kind: "free", stage: "ready" })).toBe(false);
   });
 
-  it("their bar is the free bar: every tab, same order, same screen; Strive Pro opens Train", () => {
+  it("their bar is the free bar: every tab, same order, same screen; Strive Elite opens Train", () => {
     const free = oneAppTabBar(false);
     const withPro = oneAppTabBar(true);
     expect(withPro.map((t) => t.label)).toEqual(["Friends", "Train", "Week", "Crews", "You"]);
@@ -1726,7 +1726,7 @@ describe("kid mode on the phone", () => {
     }
   });
 
-  it("with Strive Pro, the session player and the rest of Train, never the live call", () => {
+  it("with Strive Elite, the session player and the rest of Train, never the live call", () => {
     expect(inArea("free", ["session"], true, true)).toBe(true);
     expect(inArea("free", ["drop"], true, true)).toBe(true);
     expect(inArea("free", ["live"], true, true)).toBe(false);

@@ -11,7 +11,7 @@
 //
 //   - TIMED: counts everywhere. The friends board, a club's time, the
 //     weekly club matchup, the level, and a teammate counting toward the
-//     earned month of Strive Pro.
+//     earned month of Strive Elite.
 //   - TYPED: a player who skipped the clock says how long they trained.
 //     It shows on their own week, marked, and counts on none of those.
 //
@@ -23,7 +23,7 @@
 //            never rewritten.
 //   typed    the player said how long. Their own week only.
 //   clock    the time between a start photo and a finish photo.
-//   session  a finished Strive Pro session, timed drill by drill.
+//   session  a finished Strive Elite session, timed drill by drill.
 export const PROOFS = ["before", "typed", "clock", "session"] as const;
 export type Proof = (typeof PROOFS)[number];
 
@@ -147,7 +147,7 @@ export const CLOCK_WORDS = {
   typedLink: "Trained without the clock?",
   typedHead: "How long did you train?",
   overlap: "You already have training timed for then.",
-  // Strive Pro on the clock (Coach Yinka, Nov 30 2026: "after you hit start
+  // Strive Elite on the clock (Coach Yinka, Nov 30 2026: "after you hit start
   // training the paid members should be able to click view strive elite
   // drills"): the drill bank one tap from the clock, to watch while training
   drills: "View Strive Elite drills",

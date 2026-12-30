@@ -168,9 +168,9 @@ describe.skipIf(!SQUAD_REWARD_ON)("the 24-hour levels, end to end", () => {
     expect(card.slots.map((x) => x.state)).toEqual(["trained", "open", "open", "open", "open"]);
     expect(card.endsAt).toBe(new Date(T0 + 24 * HOUR).toISOString());
     expect(card.body).toBe("1 of 5 so far. Your 24 hours end Thursday, Dec 3 at 2:00 PM ET.");
-    expect(card.title).toBe("Get 5 friends to join in 24 hours. Get a month of Strive Pro free.");
+    expect(card.title).toBe("Get 5 friends to join in 24 hours. Get a month of Strive Elite free.");
     expect(pushes.map((p) => p.title)).toEqual(["Your 24 hours started"]);
-    expect(pushes[0].body).toBe("Diego joined with your link. That's 1 of 5. 4 more friends by Thursday, Dec 3 at 2:00 PM ET earn you a month of Strive Pro.");
+    expect(pushes[0].body).toBe("Diego joined with your link. That's 1 of 5. 4 more friends by Thursday, Dec 3 at 2:00 PM ET earn you a month of Strive Elite.");
 
     // a new photo or a post never counts twice, and never tells Marcus twice
     await photo("diego");
@@ -190,7 +190,7 @@ describe.skipIf(!SQUAD_REWARD_ON)("the 24-hour levels, end to end", () => {
     await remindSquadRounds();
     await remindSquadRounds();
     expect(clockPushes()).toEqual([
-      expect.objectContaining({ title: "3 hours left on your 24 hours", body: "You're at 4 of 5. 1 more friend who joins earns you a month of Strive Pro." }),
+      expect.objectContaining({ title: "3 hours left on your 24 hours", body: "You're at 4 of 5. 1 more friend who joins earns you a month of Strive Elite." }),
     ]);
 
     // the fifth friend, one minute before the deadline: the month is earned
@@ -199,9 +199,9 @@ describe.skipIf(!SQUAD_REWARD_ON)("the 24-hour levels, end to end", () => {
     card = await squadFor("marcus");
     expect(db.elite_pro_passes).toHaveLength(1);
     expect(card.ready).toBe(1);
-    expect(card.title).toBe("You earned a month of Strive Pro.");
+    expect(card.title).toBe("You earned a month of Strive Elite.");
     expect(card.endsAt).toBeNull();
-    expect(pushes.at(-1)).toMatchObject({ title: "You earned a month of Strive Pro", body: "5 friends joined in 24 hours. Start it when you're ready." });
+    expect(pushes.at(-1)).toMatchObject({ title: "You earned a month of Strive Elite", body: "5 friends joined in 24 hours. Start it when you're ready." });
 
     // the hour after the deadline: no reminder for a round that was won
     at(T0 + 25 * HOUR);
@@ -209,7 +209,7 @@ describe.skipIf(!SQUAD_REWARD_ON)("the 24-hour levels, end to end", () => {
     await remindSquadRounds();
     expect(pushes).toHaveLength(before);
 
-    // Marcus starts it: Strive Pro is on for 30 days, no card, tracked
+    // Marcus starts it: Strive Elite is on for 30 days, no card, tracked
     expect(await startPass(viewer, null)).toEqual({ ok: true });
     const pass = db.elite_pro_passes[0];
     expect(Date.parse(pass.ends_at as string) - Date.parse(pass.started_at as string)).toBe(30 * 24 * HOUR);
@@ -220,7 +220,7 @@ describe.skipIf(!SQUAD_REWARD_ON)("the 24-hour levels, end to end", () => {
     expect(card.runningUntil).toBeTruthy();
     expect(card.daysLeft).toBe(30);
     // and the next level is on the card
-    expect(card.title).toBe("Level 2: get 10 friends to join in 24 hours. Get 2 months of Strive Pro free.");
+    expect(card.title).toBe("Level 2: get 10 friends to join in 24 hours. Get 2 months of Strive Elite free.");
     expect(card).toMatchObject({ level: 2, need: 10, got: 0 });
 
     // day 29: still on. Day 30: back to free, told once, nothing else lost
@@ -231,7 +231,7 @@ describe.skipIf(!SQUAD_REWARD_ON)("the 24-hour levels, end to end", () => {
     await endDuePasses();
     await endDuePasses();
     expect(db.elite_players.find((p) => p.profile_id === "marcus")?.subscription_status).toBe("none");
-    expect(pushes.filter((p) => p.title === "Your free month of Strive Pro ended")).toHaveLength(1);
+    expect(pushes.filter((p) => p.title === "Your free month of Strive Elite ended")).toHaveLength(1);
     expect(db.elite_trackers.find((t) => t.profile_id === "marcus")).toBeTruthy();
   });
 
@@ -257,14 +257,14 @@ describe.skipIf(!SQUAD_REWARD_ON)("the 24-hour levels, end to end", () => {
     expect(card.slots).toHaveLength(5); // an older build still draws one row of five
     await many(7, T0 + 48 * HOUR + 3 * 10 * 60_000);
     expect(db.elite_pro_passes.map((p) => p.number)).toEqual([1, 2, 3]);
-    expect(pushes.at(-1)).toMatchObject({ title: "You earned 2 months of Strive Pro", body: "10 friends joined in 24 hours. Start it when you're ready." });
+    expect(pushes.at(-1)).toMatchObject({ title: "You earned 2 months of Strive Elite", body: "10 friends joined in 24 hours. Start it when you're ready." });
     card = await squadFor("marcus");
-    expect(card.title).toBe("You have 2 months of Strive Pro ready.");
+    expect(card.title).toBe("You have 2 months of Strive Elite ready.");
 
     // level 3: 20 friends, 3 months
     await many(20, T0 + 96 * HOUR);
     expect(db.elite_pro_passes).toHaveLength(6);
-    expect(pushes.at(-1)?.title).toBe("You earned 3 months of Strive Pro");
+    expect(pushes.at(-1)?.title).toBe("You earned 3 months of Strive Elite");
 
     // every level done: more friends earn nothing more, and no clock runs
     await many(5, T0 + 200 * HOUR);

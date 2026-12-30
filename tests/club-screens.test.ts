@@ -154,7 +154,7 @@ describe("the house rules", () => {
   it("nothing says who has not trained, and nothing sells", () => {
     for (const src of screens) {
       expect(src).not.toMatch(/streak|missed|behind|has not trained|hasn't trained|did not train/i);
-      expect(src).not.toMatch(/upgrade|Strive Pro|\/offer|membership|unlock/i);
+      expect(src).not.toMatch(/upgrade|Strive Elite|\/offer|membership|unlock/i);
       expect(src).not.toContain("—");
     }
   });

@@ -22,7 +22,7 @@ export type TabKey = (typeof APP_TABS)[number]["key"];
 
 // The one app's tabs (app/(free)), from the one shared rule
 // (lib/elite/one-app.ts): a free player has Friends (today and the feed),
-// Week, Clubs and You. Strive Pro ADDS Train in front and changes nothing
+// Week, Clubs and You. Strive Elite ADDS Train in front and changes nothing
 // else. Which of them a person sees is decided there, never here: this
 // file only says which screen and which icon each key is.
 export const ONE_APP_SCREENS: Record<OneAppTabKey, { route: string; sf: string; sfSelected: string }> = {

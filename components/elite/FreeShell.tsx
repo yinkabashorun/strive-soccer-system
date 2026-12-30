@@ -37,7 +37,7 @@ export function FreeShell({
   children,
 }: {
   gym: boolean;
-  // Strive Pro is on (lib/elite/one-app.ts): one tab is ADDED, Train, which
+  // Strive Elite is on (lib/elite/one-app.ts): one tab is ADDED, Train, which
   // opens the member's week. Friends, the plus and My week stay as they are.
   train?: boolean;
   children: ReactNode;

@@ -20,7 +20,7 @@ export default async function AppUnavailablePage() {
           Not in the app yet
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed text-white/70">
-          This part of Strive Elite is not in the iPhone app yet. Everything a member needs to
+          This part of Strive Soccer is not in the iPhone app yet. Everything a member needs to
           train is here: the week, the sessions, the courses, Film Room and your coach.
         </p>
         {viewer && !viewer.demo ? (

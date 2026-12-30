@@ -94,7 +94,7 @@ export async function parentPageFor(rawCode: unknown): Promise<ParentPage | null
 
 export type ParentStart = { ok: true; url: string } | { ok: false; error: string };
 
-// The parent agreed and tapped Start: the player's own Strive Pro row is
+// The parent agreed and tapped Start: the player's own Strive Elite row is
 // made (or reused) exactly as the player starting it makes it, the
 // parent's agreement is recorded with their name, and the card checkout
 // opens for THAT player. Paying switches the membership on (the webhook,

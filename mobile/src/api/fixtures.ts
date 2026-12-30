@@ -97,9 +97,9 @@ import { CREW_SHARE_WORDS, VIDEO_WORDS, mentionHandles, monthRecap, trainingNowL
 //
 // "locked" is a FREE account in the free app (Friends, Week, Clubs, You):
 // friends, posts, a week under way and two clubs (fixtures-clubs.ts).
-// "social" is that same account with Strive Pro on (lib/elite/one-app.ts):
+// "social" is that same account with Strive Elite on (lib/elite/one-app.ts):
 // the same four tabs, the same friends and clubs, and Train added in
-// front. "ended" is the free account again after Strive Pro ended, with
+// front. "ended" is the free account again after Strive Elite ended, with
 // the one calm line on Week. "free_quiz"
 // is a free account that has not taken the quiz, "free_offer" one that has
 // and is at the offer. "free_quiz" opens on THE DOOR ("Have a code from a
@@ -164,9 +164,9 @@ const FREE_TABS = new Set(["train", "friends", "my-week", "clubs", "me"]);
 type Live = {
   signedIn: boolean;
   free: boolean;
-  // Strive Pro is on for an account with the free app: the free tabs + Train
+  // Strive Elite is on for an account with the free app: the free tabs + Train
   train: boolean;
-  // Strive Pro was on for this free account and has ended
+  // Strive Elite was on for this free account and has ended
   ended: boolean;
   stage: FreeStage;
   owed: ("username" | "photo")[];
@@ -373,7 +373,7 @@ export const FIXTURE_WEEK: AppWeek = {
 };
 
 export const FIXTURE_YOU: AppYou = {
-  card: { name: "Marcus B.", since: "Member since Oct 2026", tier: "Pro" },
+  card: { name: "Marcus B.", since: "Member since Oct 2026", tier: "Elite" },
   position: "Attacking midfield",
   week: 7,
   weekMinutesDone: 54,
@@ -765,7 +765,7 @@ function stateFor(kind: string): AppMemberState {
     case "pro_checkout":
       return {
         kind: "pro_checkout",
-        gate: { title: "Start Strive Pro", body: "Your account is ready. Start your membership to build your first week.", emailCoach: false, startPro: true },
+        gate: { title: "Start Strive Elite", body: "Your account is ready. Start your membership to build your first week.", emailCoach: false, startPro: true },
       };
     default:
       return { kind: "ok" };
@@ -952,7 +952,7 @@ const POST_MINUTES = 45;
 const TARGET = 240;
 
 export const FIXTURE_OFFER: Omit<AppOffer, "later"> = {
-  card: { name: "Marcus B.", tier: "Pro" },
+  card: { name: "Marcus B.", tier: "Elite" },
   headline: "Marcus, your first week goes after your weak foot and first touch.",
   parent: { label: "Send to a parent", text: "Can you look at this for me? It is the soccer training I want to do. https://thestriveapp.com/pro/for/exampleexampleexampleexamp" },
   drillsLabel: "Inside your first week",
@@ -965,8 +965,8 @@ export const FIXTURE_OFFER: Omit<AppOffer, "later"> = {
   drillLocked: "A drill from your first week. It opens when you start.",
   gets: ["A new week every Monday, built around what you told us.", "One drill at a time, with the video.", "Every course is included."],
   price: "$29 a month. Cancel anytime.",
-  start: "Start Strive Pro",
-  terms: "Strive Pro is $29 a month, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
+  start: "Start Strive Elite",
+  terms: "Strive Elite is $29 a month, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
 };
 
 function fixtureFeed(): AppFreeFeed {
@@ -1346,8 +1346,8 @@ export function fixtureBootstrap(): AppBootstrap {
           position: "Attacking midfield",
           knownParentPhone: "",
         },
-    // "ended": an earned month of Strive Pro ran out, so Week asks "Keep
-    // Strive Pro?"; "social": an earned month running, so Train counts down
+    // "ended": an earned month of Strive Elite ran out, so Week asks "Keep
+    // Strive Elite?"; "social": an earned month running, so Train counts down
     free:
       l.free || l.train
         ? {
@@ -1414,8 +1414,8 @@ function fixtureKidHome(): AppKidHome {
     ],
     pro: {
       title: "A week built for your player",
-      body: "Strive Pro builds a new week every Monday around what your player needs. A parent can add it.",
-      button: "See Strive Pro",
+      body: "Strive Elite builds a new week every Monday around what your player needs. A parent can add it.",
+      button: "See Strive Elite",
       price: "$29 a month",
     },
   };
@@ -1575,7 +1575,7 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
       ...(aff
         ? {
             price: "$26.10 a month with Coach Mike's code. Cancel anytime.",
-            terms: "Strive Pro is $26.10 a month with Coach Mike's code, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
+            terms: "Strive Elite is $26.10 a month with Coach Mike's code, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
             affiliate: aff,
           }
         : { codeBox: true }),
@@ -1587,7 +1587,7 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
     l.stage = "ready";
     return { ok: true };
   }
-  if (at === "upgrade") return { ok: false, error: "Payments are not switched on yet, so Strive Pro cannot be started today. Check back soon." };
+  if (at === "upgrade") return { ok: false, error: "Payments are not switched on yet, so Strive Elite cannot be started today. Check back soon." };
   if (at === "upgrade/confirm") return { active: false };
   if (at === "feed") return fixtureFeed();
   // the training clock: the start is heard, the finish posts today's training
@@ -1737,7 +1737,7 @@ const FIXTURE_AFFILIATE: AppAffiliate = {
   name: "Coach Mike",
   regular: "$29 a month",
   price: "$26.10 a month with Coach Mike's code",
-  on: "Coach Mike's code is on. 10% off Strive Pro, every month you stay.",
+  on: "Coach Mike's code is on. 10% off Strive Elite, every month you stay.",
   join: "Join for $26.10 a month",
 };
 function affiliateNow(): AppAffiliate | null {
@@ -1764,7 +1764,7 @@ export function fixtureContacts(): RawContact[] {
   ];
 }
 
-// Manage Strive Pro: a card payment running, then cancelled, then kept
+// Manage Strive Elite: a card payment running, then cancelled, then kept
 // again, held for the run so the screen shows each state.
 let fixtureProState: ProManage["state"] = "on";
 function fixtureProManage(method: string, body: unknown): unknown {

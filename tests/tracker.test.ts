@@ -500,9 +500,9 @@ describe("where a signed-in person belongs", () => {
     expect(free).toContain('if (viewer.role !== "player") redirect("/coach")');
     expect(free).toContain('if (!side) redirect("/dashboard")');
     expect(free).toMatch(/!viewer\.demo && \(await consentDue/);
-    // an invite family or a member who joined Strive Pro directly has no
+    // an invite family or a member who joined Strive Elite directly has no
     // free account, so trackerFor answers null for them. A free account
-    // keeps its free app before, during and after Strive Pro
+    // keeps its free app before, during and after Strive Elite
     // (lib/elite/one-app.ts keepsFreeApp); freeAccountFor is the one that
     // is not switched on (lib/elite/member-gate.ts livesInFreeApp).
     const server = code("lib/elite/tracker-server.ts");

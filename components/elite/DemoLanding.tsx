@@ -37,7 +37,7 @@ export function DemoLanding({ userAgent = null }: { userAgent?: string | null })
           this is the second guard, and the component holds a third). */}
       {pixelAllowed(userAgent) && <MetaPixel id={META_PIXEL_ID} />}
       <div className="rise-in">
-        <Wordmark href={null} size="lg" />
+        <Wordmark href={null} size="lg" second="Elite" />
       </div>
       <div className="draw-line mt-3 h-px w-24 bg-accent/80" />
 

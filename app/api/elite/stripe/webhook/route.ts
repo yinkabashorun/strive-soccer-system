@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 // subscription_status in sync. Configure STRIPE_WEBHOOK_SECRET and point a
 // Stripe webhook at /api/elite/stripe/webhook.
 //
-// Strive Pro (074): a paid Pro checkout switches that member on, found by
+// Strive Elite (074): a paid Pro checkout switches that member on, found by
 // the profile id our own checkout route put on the session (never by the
 // email typed at Stripe), and only when that member really is on tier
 // pro. A Pro subscription that later ends switches them off again. Every

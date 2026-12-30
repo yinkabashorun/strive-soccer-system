@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 // The web app manifest (served at /manifest.webmanifest, linked from every
-// page by Next). With it, "Add to Home Screen" installs Strive Elite as a
+// page by Next). With it, "Add to Home Screen" installs Strive Soccer as a
 // real app: its own icon, no browser bars, and, on an iPhone, the only
 // place Apple offers push notifications. Without it the home-screen icon is
 // a bookmark. tests/install.test.ts guards the shape and the icon files.
@@ -11,8 +11,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Strive Elite",
-    short_name: "Strive Elite",
+    name: "Strive Soccer",
+    short_name: "Strive Soccer",
     description: "Your training week, your courses and your coach, in one place.",
     start_url: "/",
     scope: "/",

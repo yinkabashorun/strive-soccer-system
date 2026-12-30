@@ -48,7 +48,7 @@ export type AppMemberState =
   | { kind: "pro_checkout"; gate: AppGate }
   | { kind: "onboarding" }
   | { kind: "membership"; gate: AppGate }
-  // social: a member who also has the free app; Strive Pro adds the Train
+  // social: a member who also has the free app; Strive Elite adds the Train
   // tab to the free tabs (lib/elite/one-app.ts)
   | { kind: "ok"; social?: boolean };
 
@@ -74,13 +74,13 @@ export type AppBootstrap = {
     name: string;
     // logs gym work apart from training (high school and older)
     gym: boolean;
-    // Strive Pro was on for this player and has ended: said once, calmly,
+    // Strive Elite was on for this player and has ended: said once, calmly,
     // at the top of Week (lib/elite/one-app.ts)
     proEnded?: boolean;
     // the month that ended was an earned one: Week asks once, "Keep Strive
     // Pro?" at this price (Dec 1 2026). Absent for a cancelled card.
     keepPro?: { price: string };
-    // an earned month of Strive Pro is running: "Free month of Strive Pro ·
+    // an earned month of Strive Elite is running: "Free month of Strive Elite ·
     // 12 days left", the top line of Train (squad-pass.ts countdownLine)
     countdown?: string;
   };
@@ -193,7 +193,7 @@ export const APP_API = {
   pushToken: "/api/app/push-token",
   accountDelete: "/api/app/account/delete",
   accountPassword: "/api/app/account/password",
-  // Manage Strive Pro: where the card payment stands, cancel it, or take the cancel back (pro-manage.ts)
+  // Manage Strive Elite: where the card payment stands, cancel it, or take the cancel back (pro-manage.ts)
   proManage: "/api/app/pro",
   username: "/api/app/profile/username",
   photo: "/api/app/profile/photo",
@@ -399,7 +399,7 @@ export type AppKidHome = {
   entries: { id: string; day: string; label: string; minutes: number; photo: boolean }[];
   allMinutes: number;
   posts: { id: string; day: string; at: string; minutes: number; photoUrl: string }[];
-  // the one quiet card on Week: Strive Pro, which a parent adds
+  // the one quiet card on Week: Strive Elite, which a parent adds
   pro: { title: string; body: string; button: string; price: string } | null;
 };
 
@@ -527,7 +527,7 @@ export type AppFreeWeek = {
   // What the cover on the Train tab is built from (lib/elite/upgrade-card.ts,
   // the free app's one upgrade prompt, Dec 1 2026): the weakest area the
   // drill bank trains, the sessions a week the player's own answers give,
-  // and Strive Pro's price from its one constant.
+  // and Strive Elite's price from its one constant.
   // quiz: this player has not rated their game yet, so the cover opens the
   // quiz first and the offer after it.
   // price: with an affiliate's code on the account it is already the price

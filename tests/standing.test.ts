@@ -103,7 +103,7 @@ describe("the words", () => {
       const n = friendPassedNotice({ first: "Nico", minutes, nyDate: "2026-11-27", to });
       expect(noticeProblems(n)).toEqual([]);
       expect(pushTextProblems({ title: n.title, body: n.body })).toEqual([]);
-      expect(`${n.title} ${n.body}`).not.toMatch(/\b(they|them|their)\b|behind|missed|streak|!|Strive Pro|upgrade/i);
+      expect(`${n.title} ${n.body}`).not.toMatch(/\b(they|them|their)\b|behind|missed|streak|!|Strive Elite|upgrade/i);
       // a free account has no bell: the push is all of it, under Friends
       expect([n.push, n.bell, n.topic]).toEqual([true, false, "friends"]);
     }
@@ -200,7 +200,7 @@ describe("what sets it off: timed training going on the board, once", () => {
     // nowhere else in the route
     expect((route.match(/noticeFriendPassed\(/g) ?? []).length).toBe(1);
   });
-  it("a finished Strive Pro session: after the insert that put it on the week, never for a second write", () => {
+  it("a finished Strive Elite session: after the insert that put it on the week, never for a second write", () => {
     const log = code("lib/elite/session-log.ts");
     const settle = log.slice(log.indexOf("export async function settleSessionLog("), log.indexOf("export async function settleSessionLogForDrill"));
     const insertAt = settle.indexOf('.from("elite_training_logs").insert({');

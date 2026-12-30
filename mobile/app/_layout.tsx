@@ -48,7 +48,7 @@ function Gatekeeper() {
   const segments = useSegments();
   const router = useRouter();
   const area = ready ? areaFor(signedIn, me.data?.state, me.data?.profileSetup, me.data?.emailConfirm) : null;
-  // Strive Pro is on for someone who lives in the free tabs (one-app.ts)
+  // Strive Elite is on for someone who lives in the free tabs (one-app.ts)
   const train = hasTrain(me.data?.state);
   // kid mode (116): a kid account's screens only, nothing social
   const kid = me.data?.kid === true;

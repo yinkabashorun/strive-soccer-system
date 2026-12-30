@@ -8,10 +8,10 @@ app that goes to review. The first draft described the earlier shell (the
 website inside an app) and said three things that are no longer true of
 the app a reviewer opens: that it has a coach side, that it has an example
 tour on the sign-in screen, and that nothing in it has a price. The native
-app is for players only, has no example tour, and offers Strive Pro on one
-tab, Train, which a free player sees covered by Strive Pro (Dec 1 2026; the
+app is for players only, has no example tour, and offers Strive Elite on one
+tab, Train, which a free player sees covered by Strive Elite (Dec 1 2026; the
 price is on that cover and on the offer after the quiz it opens, and Start
-Strive Pro opens a web checkout). THAT LAST ONE IS THE DECISION THAT DECIDES REVIEW, and it
+Strive Elite opens a web checkout). THAT LAST ONE IS THE DECISION THAT DECIDES REVIEW, and it
 is his: see "The payment decision" below. No price goes in the name, the
 subtitle or the screenshots either way.
 
@@ -28,7 +28,7 @@ subtitle or the screenshots either way.
 | Privacy Policy URL | | https://thestriveapp.com/privacy |
 | Marketing URL | optional | leave empty |
 | Copyright | | 2026, then the legal name on the Apple account (HIS) |
-| Price | | Free to download. Strive Pro is a subscription started on the website (see "The payment decision") |
+| Price | | Free to download. Strive Elite is a subscription started on the website (see "The payment decision") |
 | Availability | | United States only (his call, Nov 25 2026) |
 
 Promotional text (170):
@@ -51,7 +51,7 @@ Description:
 > CLUBS
 > Start a club with your team or your pickup crew. Every week your club is matched with another club: the club that trains more per player wins the week. Plan a training session with your club.
 >
-> STRIVE PRO: A WEEK BUILT AROUND YOU
+> STRIVE ELITE: A WEEK BUILT AROUND YOU
 > Take the quiz and get a new week of sessions every Monday, built around what you need to work on. One drill at a time, each with its video, and a timer that counts your sets and your rest.
 >
 > COURSES
@@ -102,7 +102,7 @@ B8). Unrestricted web access: No. Never choose the Kids Category.
 
 Data linked to the user, none used for tracking: name, email address,
 phone number; photos or videos; other user content; user ID; device ID
-(the push token); product interaction; purchases (whether Strive Pro is
+(the push token); product interaction; purchases (whether Strive Elite is
 on). Crash data only if a crash reporter is ever added (none is today). The free
 app adds nothing new to the list: its posts are photos and other user
 content, its birth month and year sit under other user content (used only
@@ -131,9 +131,9 @@ before the next submission:
 
 ## The payment decision (DECIDED Nov 25 2026, his "Keep it": United States only, the web checkout stays)
 
-A free player's Train tab is covered by Strive Pro with its monthly price
+A free player's Train tab is covered by Strive Elite with its monthly price
 (Dec 1 2026); its one button opens the quiz, then one offer screen with the
-same price, and "Start Strive Pro" opens a web checkout (Stripe) in a
+same price, and "Start Strive Elite" opens a web checkout (Stripe) in a
 sheet inside the app. From memory of Apple's rules, to verify against the
 current guideline 3.1.1 before submitting: a subscription to digital
 content normally has to be sold through Apple's in-app purchase; since
@@ -144,9 +144,9 @@ purchase. Three ways to go:
    The checkout should then open in Safari rather than a sheet inside the
    app (one line), which is the form Apple's US rule describes.
 2. Take the offer and the price out of the iPhone app (a free player sees
-   no way to pay in the app; they start Strive Pro on the website and the
+   no way to pay in the app; they start Strive Elite on the website and the
    app picks it up). Safest for review, costs sign-ups.
-3. Sell Strive Pro through Apple's in-app purchase. Apple keeps a share
+3. Sell Strive Elite through Apple's in-app purchase. Apple keeps a share
    (15% for a small business, from memory); a few days of work.
 
 My suggestion: 1, with the checkout opening in Safari, and 2 as the
@@ -160,16 +160,16 @@ changes.
 
 > Strive Soccer is a training app for soccer players 13 and older.
 >
-> Anyone can join free on the sign-in screen (Join free): birthday, name, email and password, and the agreement. A new player picks a username and a photo and goes straight into the free app, where a three-card tour shows how to add friends and post a first training. The Train tab is covered by Strive Pro for a free player: it shows what Strive Pro includes (a weekly training plan built around the player, the courses, the drill bank) and its monthly price, and "Join for $29 a month" opens our website's checkout in Safari. After paying, the player answers a short quiz about their game and their first week is built from it. The app is offered on the United States storefront only. A free player who never joins keeps the whole free app.
+> Anyone can join free on the sign-in screen (Join free): birthday, name, email and password, and the agreement. A new player picks a username and a photo and goes straight into the free app, where a three-card tour shows how to add friends and post a first training. The Train tab is covered by Strive Elite for a free player: it shows what Strive Elite includes (a weekly training plan built around the player, the courses, the drill bank) and its monthly price, and "Join for $29 a month" opens our website's checkout in Safari. After paying, the player answers a short quiz about their game and their first week is built from it. The app is offered on the United States storefront only. A free player who never joins keeps the whole free app.
 >
 > The free app: a player times their own training between two photos taken in the app's camera ("Start training", then "Finish my training" at least one minute later) and posts it for the friends they accepted. The time between the two photos is what counts on their week, the friends board and their club. "Trained without the clock?" adds a length by hand, which shows on the player's own week only. A player can start or join a club. There is no public feed and no search: friends are added only by a request the other player accepts, and a club is joined by a code and its captain's approval. A club's captain can add one photo of the whole club, seen only by that club's members. Every post, profile photo, club photo, Playing for line and club can be reported; any friend or club mate can be blocked (and unblocked under Settings > Blocked players); typed text passes a word filter; every report texts our coaches, who review it within 24 hours and remove the content and the account where needed. Our Terms have zero tolerance for objectionable content.
 >
 > Clubs: a captain can plan a club training session, seen only by that club's own members. Every session shows which club organized it; Strive does not run or supervise them, a captain accepts that before planning and a player before saying they are in. A place is the name of a public field or park: the app refuses street addresses, links and phone numbers. Clubs do not meet each other through the app: the weekly matchup compares training time only, there is no list of other clubs to browse, no messaging between clubs and no direct messages between players.
 >
-> Strive Pro: a new week of sessions every Monday, one drill at a time with its video and a set timer, a library of courses, and medals for time trained. Members of our coaching program (families who joined with a coach) sign in with the account they made on our website and see the same training screens.
+> Strive Elite: a new week of sessions every Monday, one drill at a time with its video and a set timer, a library of courses, and medals for time trained. Members of our coaching program (families who joined with a coach) sign in with the account they made on our website and see the same training screens.
 >
 > Logins for review:
-> Strive Pro player: [email] / [password]
+> Strive Elite player: [email] / [password]
 > Free player: [email] / [password] (or tap Join free and make one)
 >
 > Every account has a profile photo and a username, asked for once after sign-up. The photo is seen only by the friends the player accepted and our coaches; it can be reported, and a coach can remove it.
@@ -189,7 +189,7 @@ and the feature works with "No quote".
 
 The two logins are made on the day of submission. Each needs a profile
 photo and a username already set, so the reviewer does not open on the
-one-time photo and username screen. The Strive Pro login needs a live week
+one-time photo and username screen. The Strive Elite login needs a live week
 in it. A coach login is not given: a coach account opens on one screen
 that says the coach side is on the website.
 

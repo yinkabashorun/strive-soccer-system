@@ -187,7 +187,7 @@ export async function POST(req: Request) {
       player_phone: playerPhone ? normalizePhone(playerPhone) ?? playerPhone : null,
       subscription_status: "none",
       current_week: 1,
-      today_focus: "Welcome to Strive Elite. Your coach will set your first focus.",
+      today_focus: "Welcome to Strive Coaching. Your coach will set your first focus.",
     })
     .select("id")
     .single();
@@ -204,8 +204,8 @@ export async function POST(req: Request) {
     await notifyPlayer(playerRow.id, welcomeNotice());
     await sendPlayerEmail(playerRow.id, {
       event: "player_signed_up",
-      subject: "Welcome to Strive Elite",
-      body: `${fullName} is officially in the Strive Elite program.\n\nNext step: open the app and complete the quick player profile. Your coach uses it to build the first training week. A new week every Monday, every session starting with an explosive plyometric warm-up. Let's get to work.`,
+      subject: "Welcome to Strive Coaching",
+      body: `${fullName} is officially in the Strive Coaching program.\n\nNext step: open the app and complete the quick player profile. Your coach uses it to build the first training week. A new week every Monday, every session starting with an explosive plyometric warm-up. Let's get to work.`,
     }).catch(() => undefined);
   }
 

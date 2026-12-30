@@ -13,8 +13,8 @@ const ALLOWED_PREFIX = "https://services.leadconnectorhq.com/hooks/";
 
 const SAMPLES: Record<string, { subject: string; body: string }> = {
   player_signed_up: {
-    subject: "Welcome to Strive Elite",
-    body: "Test Player is officially in the Strive Elite program. Next step: open the app and complete the quick player profile.",
+    subject: "Welcome to Strive Coaching",
+    body: "Test Player is officially in the Strive Coaching program. Next step: open the app and complete the quick player profile.",
   },
   new_week: {
     subject: "Test: Week 2 is live",

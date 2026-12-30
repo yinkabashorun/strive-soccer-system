@@ -10,7 +10,7 @@ import { Body, Button, Card, Disc, Head, Icon, Label } from "@/ui";
 import { color, font } from "@/theme";
 
 // Bring your squad (lib/elite/squad-pass.ts): the places toward months of
-// Strive Pro, where "Send my link" has always been. A place turns gold
+// Strive Elite, where "Send my link" has always been. A place turns gold
 // when that friend has joined with a photo (gold is for what was earned).
 // Level 1 is five places; levels 2 and 3 (10 and 20 friends) are a gold
 // bar with "3 of 10". An earned month is started from here, with no card;

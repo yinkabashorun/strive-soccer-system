@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-// Strive Pro (074, Coach Yinka Nov 20 2026): $29 a month, paid by card,
+// Strive Elite (074, Coach Yinka Nov 20 2026): $29 a month, paid by card,
 // the weekly plan and the courses, none of the coach's own time. What is
 // held here: the price is one number, what Pro sees is one rule, sign-up
 // creates a Pro member that is NOT switched on, the checkout is only for
@@ -226,7 +226,7 @@ describe("what Pro sees is one rule", () => {
     // no tier (demo data, pre-029 rows) behaves as before tiers existed
     expect(tierOf(null)).toBe("complete");
     expect(tierOf("nonsense")).toBe("complete");
-    expect(tierChip("pro")).toBe("Pro");
+    expect(tierChip("pro")).toBe("Elite");
     expect(tierChip("complete")).toBe("Complete");
     expect(tierChip("elite")).toBeNull();
   });
@@ -280,7 +280,7 @@ describe("what Pro sees is one rule", () => {
 
 // ---- The screens before the app -------------------------------------------
 describe("an unpaid or ended Pro membership sees the checkout", () => {
-  it("offers Start Strive Pro, never the coach's email", () => {
+  it("offers Start Strive Elite, never the coach's email", () => {
     expect(proMembershipGate("none")).toMatchObject({ ...PRO_UNPAID_GATE, startPro: true, emailCoach: false });
     expect(proMembershipGate("canceled")).toMatchObject({ ...PRO_ENDED_GATE, startPro: true });
     expect(proMembershipGate("active")).toBeNull();
@@ -544,9 +544,9 @@ describe("Pro inside the App Store app", () => {
     expect(appScreenRedirect("/pro", APP)).toBeNull();
     expect(appScreenRedirect("/pro/join", APP)).toBeNull();
     const form = read("components/elite/LoginForm.tsx");
-    expect(form).toContain("Join Strive Pro");
+    expect(form).toContain("Join Strive Elite");
     // offered outside the {!native && (...)} block, so in the app too
-    expect(form.slice(0, form.indexOf("{!native && ("))).not.toContain("Join Strive Pro");
-    expect(form.indexOf("Join Strive Pro")).toBeGreaterThan(form.indexOf("{!native && ("));
+    expect(form.slice(0, form.indexOf("{!native && ("))).not.toContain("Join Strive Elite");
+    expect(form.indexOf("Join Strive Elite")).toBeGreaterThan(form.indexOf("{!native && ("));
   });
 });

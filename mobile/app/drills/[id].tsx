@@ -36,7 +36,7 @@ export default function BankDrill() {
   // started as a session of its own as well (the time would count twice)
   const onClock = ["running", "capped"].includes(useClockView().view.at);
   // kid mode (116): a kid trains on the clock; "Train this drill" is the
-  // member's Extra Work, which a kid account has only with Strive Pro
+  // member's Extra Work, which a kid account has only with Strive Elite
   const isKid = useIsKid();
   const member = useInApp();
   const kid = isKid && !member;

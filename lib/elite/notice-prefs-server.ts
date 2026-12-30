@@ -26,7 +26,7 @@ type Who = { member: boolean; free: boolean; coachTime: boolean };
 // time), a free account, or neither (a coach, the example player).
 async function whoIs(viewer: Viewer): Promise<Who> {
   if (viewer.role !== "player" || viewer.demo) return { member: false, free: false, coachTime: false };
-  // A Strive Pro member who came through the free app is both: their week
+  // A Strive Elite member who came through the free app is both: their week
   // AND their friends and clubs (lib/elite/one-app.ts).
   const [has, lives] = await Promise.all([
     trackerFor(viewer).catch(() => null),

@@ -3,7 +3,7 @@ import { isStripeConfigured, stripe } from "@/lib/stripe";
 
 export const runtime = "nodejs";
 
-// Price map for Strive Elite plans. Set these env vars to your Stripe Price
+// Price map for Strive Coaching plans. Set these env vars to your Stripe Price
 // IDs. Monthly plans are subscriptions; the single session is one-time.
 const PRICE_ENV: Record<string, { env: string; mode: "subscription" | "payment" }> = {
   monthly: { env: "STRIVE_PRICE_MONTHLY", mode: "subscription" },

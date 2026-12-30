@@ -221,7 +221,7 @@ export async function earnedDaysLeft(profileId: string): Promise<number | null> 
 
 export type PassStart = { ok: true } | { ok: false; error: string; status: number };
 
-// Start an earned month. The account's own Strive Pro row is made (or
+// Start an earned month. The account's own Strive Elite row is made (or
 // reused) exactly as a paid start makes it, and switched on as "trialing"
 // until the month's end; no card is asked for. The quiz, the first week
 // and every week after follow as they do for any member.

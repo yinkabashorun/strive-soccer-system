@@ -9,8 +9,8 @@ import { color, radius } from "@/theme";
 
 // THE "FROM COACH" CARD (117): at the top of Train for every player on an
 // official team whose coach picked drills this week, above the locked
-// Strive Pro cover for a free player and above today's session for a
-// Strive Pro member. The coach's name, the week's drills as stills, how many
+// Strive Elite cover for a free player and above today's session for a
+// Strive Elite member. The coach's name, the week's drills as stills, how many
 // are done, one button. Nothing at all with no team or no drills.
 // A Done still on its way from this phone already counts here.
 export const TEAM_DRILLS_SHOWN = 4; // stills on the card; the rest are "+N"

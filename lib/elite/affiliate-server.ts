@@ -64,7 +64,7 @@ async function codeOnAccount(admin: Admin, profileId: string): Promise<string | 
   return (await readAccountCode(admin, profileId)).code;
 }
 
-// Has this account ever started a Strive Pro card subscription? A code is
+// Has this account ever started a Strive Elite card subscription? A code is
 // only taken before the first one (an earned month is not a payment).
 export async function hasPaidPro(admin: Admin, profileId: string): Promise<boolean> {
   const { data } = await admin.from("elite_subscriptions").select("id").eq("profile_id", profileId).eq("plan", PRO_PLAN).limit(1);
@@ -323,7 +323,7 @@ export async function matchSubscriptionToCode(i: {
   }
 }
 
-// A paid Strive Pro invoice (the webhook, invoice.paid). An account with a
+// A paid Strive Elite invoice (the webhook, invoice.paid). An account with a
 // code gets one row per invoice, with $7.25 for a month the player paid
 // and $0 for a month that cost them nothing (the 5-friends credit).
 export async function recordAffiliatePayment(inv: PaidInvoice): Promise<"recorded" | "skipped" | "failed"> {

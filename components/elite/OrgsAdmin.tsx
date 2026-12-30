@@ -9,7 +9,7 @@ import type { StaffOrgs } from "@/lib/elite/official-teams-server";
 // CLUBS (103) on /coach/free, for Strive staff. Any account can start a club
 // in the app; nothing here groups teams by hand. Verify a real club in one
 // tap: it gets the verified mark and its partner code (players on its teams
-// get 10% off Strive Pro; the club is paid for each paid month). Unverify
+// get 10% off Strive Elite; the club is paid for each paid month). Unverify
 // takes both off for new players. Remove ends the club and its teams.
 export function OrgsAdmin({ data }: { data: StaffOrgs }) {
   const router = useRouter();

@@ -265,7 +265,7 @@ export function SessionPlayer({
   );
 
   const body = asking && ask ? (
-    // an offer without Send a clip is Strive Pro: no coach chat, no Film Room
+    // an offer without Send a clip is Strive Elite: no coach chat, no Film Room
     <PushOptIn ask={ask} onDone={onClose} coachTime={sendClips !== false} />
   ) : finished ? (
     <Finish

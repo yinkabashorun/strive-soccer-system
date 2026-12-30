@@ -28,7 +28,7 @@ import { initials } from "@/lib/utils";
 import { CONFIRM_EMAIL_PATH } from "@/lib/elite/email-confirm";
 
 // The tabs (approved mock v4, Nov 20 2026): Home, Week, Courses and You
-// for Strive Pro; Coach before You for an offer with the coach chat. The
+// for Strive Elite; Coach before You for an offer with the coach chat. The
 // Film Room is a card on Home and a link on Coach, not a tab. One rule,
 // memberTabs in lib/elite/experience.ts; Progress and Account sit under You.
 
@@ -77,17 +77,17 @@ export default async function PlayerLayout({
   // with the native iPhone app's API (lib/elite/member-gate.ts):
   //   - the agreement (068), once, before anything else; the Account page
   //     (and deleting the account) stays reachable without it
-  //   - a Strive Pro member (074) pays first, then takes the quiz
+  //   - a Strive Elite member (074) pays first, then takes the quiz
   //   - a redeemed player who has not finished intake takes the quiz
   //     (demo players are pre-onboarded)
   //   - any other membership not switched on sees the coach screen
-  // A free account that started Strive Pro and has not paid (or whose
-  // Strive Pro ended) still lives in the free training log.
+  // A free account that started Strive Elite and has not paid (or whose
+  // Strive Elite ended) still lives in the free training log.
   // ONE APP (lib/elite/one-app.ts): a member who came through the free
-  // app keeps it, so the free account is read for every Strive Pro row,
+  // app keeps it, so the free account is read for every Strive Elite row,
   // on or not (mayHaveFreeApp); state.social says they have both.
   // EVERY MEMBER HAS THE WHOLE APP (getsFreeApp): one who
-  // bought Strive Pro straight away gets the free app's side made here,
+  // bought Strive Elite straight away gets the free app's side made here,
   // once, exactly as the iPhone app's API does (lib/elite/app-api.ts).
   const freeAccount =
     !viewer.demo && mayHaveFreeApp(player)

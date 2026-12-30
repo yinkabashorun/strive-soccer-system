@@ -19,7 +19,8 @@ describe("what a shared link shows", () => {
     expect(linkPreview("parent", null).title).toBe("Strive Pro on Strive Soccer");
     for (const k of ["app", "pro", "parent"] as const) {
       const p = linkPreview(k, "Marcus");
-      expect(existsSync(path.join(root, "public/drills/posters", `${p.still}.jpg`)), p.still).toBe(true);
+      const file = p.still.startsWith("og-") ? path.join(root, "public/og", `${p.still.slice(3)}.jpg`) : path.join(root, "public/drills/posters", `${p.still}.jpg`);
+      expect(existsSync(file), p.still).toBe(true);
       expect(JSON.stringify(p)).not.toMatch(/Strive Elite|\$\d|—|\bAI\b|guarantee/);
     }
   });

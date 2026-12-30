@@ -28,7 +28,8 @@ export type LinkPreview = {
   description: string;
   // the small gold word above the headline
   eyebrow: string;
-  // the drill still on the picture (public/drills/posters)
+  // the photo on the picture: a drill still (public/drills/posters), or
+  // og-<name> for a photo in public/og
   still: string;
 };
 
@@ -61,7 +62,8 @@ export function linkPreview(kind: LinkKind, first?: string | null): LinkPreview 
       head: "A week built around your game",
       description: "A new week every Monday. Every drill on video. Courses for speed, strength and your weak foot.",
       eyebrow: "STRIVE PRO",
-      still: "speed-sprint-around-the-cones",
+      // Coach Yinka's own chest-control photo (Dec 30 2026, his pick)
+      still: "og-pro-chest",
     };
   }
   return {

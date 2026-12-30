@@ -1,0 +1,250 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:I;src:url(Inter-Medium.woff2);font-weight:500}
+@font-face{font-family:I;src:url(Inter-SemiBold.woff2);font-weight:600}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#fff;font-family:I;color:#111;-webkit-font-smoothing:antialiased}
+.sc{position:absolute;inset:0;opacity:0}
+.bleed{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0))}
+.cap{position:absolute;left:36px;right:36px;bottom:120px;color:#fff;font-weight:600;font-size:30px;line-height:1.18;letter-spacing:-.02em}
+.capd{color:#111}
+.eyebrow{font-size:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#8a6d2b}
+.h{font-weight:600;font-size:38px;line-height:1.12;letter-spacing:-.025em}
+.sub{font-size:19px;line-height:1.45;color:#4a4a4a}
+.chip{display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:600}
+.ck{width:28px;height:28px;border-radius:50%;background:#111;display:flex;align-items:center;justify-content:center}
+.card{background:#fff;border:1px solid #e6e6e6;border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.08)}
+.row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #eee;font-size:17px;font-weight:500}
+.dot{width:10px;height:10px;border-radius:50%}
+.vid{position:absolute;border-radius:18px;overflow:hidden;background:#eee}
+.vid img{width:100%;height:100%;object-fit:cover;display:block}
+.btn{background:#111;color:#fff;border-radius:14px;height:64px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:600}
+.bubble{position:absolute;background:#f4f3ef;border-radius:18px 18px 18px 6px;padding:14px 16px;font-size:17px;line-height:1.35;font-weight:500;max-width:330px}
+.prog{position:absolute;left:0;top:0;height:4px;background:#111}
+.w{display:inline-block}
+.qb{position:absolute;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:20px 20px 20px 6px;padding:13px 17px;font-size:18px;line-height:1.35;font-weight:500;max-width:340px}
+.qb.me{background:#fff;color:#111;border-color:#fff;border-radius:20px 20px 6px 20px}
+.badge{flex:1;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:14px}
+.bIc{width:74px;height:74px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;letter-spacing:-.02em;flex:none}
+.bT{font-size:24px;font-weight:600}.bS{font-size:15px;color:rgba(255,255,255,.6);margin-top:3px}
+.logo{width:220px;height:200px;border-radius:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.step{position:absolute;left:36px;right:36px;display:flex;align-items:center;gap:18px}
+.sn{width:56px;height:56px;border-radius:50%;background:#fff;border:2px solid #e4e1d8;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;color:#999;flex:none;position:relative;z-index:2}
+.sn.on{background:#111;border-color:#111;color:#fff}
+.stT{font-size:25px;font-weight:600;letter-spacing:-.02em}
+.stS{font-size:17px;color:#6b6b6b;margin-top:4px}
+.cred{display:inline-flex;align-items:center;gap:10px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:9px 14px;font-size:18px;font-weight:600}
+.cn{font-size:12px;color:#c8a858;letter-spacing:.08em}
+</style></head><body>
+<!-- S1a: clip a -->
+<div class="sc" id="s1a"><img class="bleed" id="ia"><div class="shade"></div>
+ <div class="cap" id="c1a"><span id="c1a1">Every off season, your player puts in the work.</span><br><span id="c1a2" style="color:#e9d9a8">And they get better.</span></div></div>
+<!-- S1b: chart -->
+<div class="sc" id="s1b">
+ <div style="position:absolute;left:36px;right:36px;top:90px"><div class="eyebrow" id="chE">One year of development</div>
+  <div class="h" id="chH" style="margin-top:14px;font-size:42px">Then the season starts, and the progress stops.</div></div>
+ <svg id="chart" width="540" height="470" style="position:absolute;left:0;top:292px" viewBox="0 0 540 470">
+  <defs>
+   <linearGradient id="bandG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ecd9"/><stop offset="1" stop-color="#faf7ef"/></linearGradient>
+   <linearGradient id="goldG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8c6d2c"/><stop offset=".6" stop-color="#c8a858"/><stop offset="1" stop-color="#e9cf86"/></linearGradient>
+   <linearGradient id="gapG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8a858" stop-opacity=".55"/><stop offset="1" stop-color="#c8a858" stop-opacity=".08"/></linearGradient>
+  </defs>
+  <rect id="seasonBand" x="210" y="20" width="306" height="360" rx="16" fill="url(#bandG)"/>
+  <line x1="30" y1="380" x2="516" y2="380" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+  <g><rect x="30" y="398" width="124" height="38" rx="19" fill="#111"/><text x="92" y="423" text-anchor="middle" font-size="17" fill="#fff" font-family="I" font-weight="600">OFF SEASON</text></g>
+  <g id="seasonLbl"><rect x="222" y="398" width="112" height="38" rx="19" fill="#c8a858"/><text x="278" y="423" text-anchor="middle" font-size="17" fill="#111" font-family="I" font-weight="600">IN SEASON</text></g>
+  <path id="gap" d="M210 260 S 360 170 506 60 L506 255 L210 255 Z" fill="url(#gapG)" opacity="0"/>
+  <path id="pathB" d="M40 360 C120 320 160 290 210 260 S 360 170 506 60" fill="none" stroke="url(#goldG)" stroke-width="8" stroke-linecap="round"/>
+  <path id="pathA" d="M40 360 C120 330 160 290 210 255 L506 255" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round"/>
+  <circle id="dotA" cx="506" cy="255" r="9" fill="#111" opacity="0"/>
+  <circle id="dotB" cx="506" cy="60" r="10" fill="#c8a858" stroke="#fff" stroke-width="4" opacity="0"/>
+  <g id="lblA" opacity="0"><rect x="372" y="270" width="134" height="40" rx="20" fill="#111"/><text x="439" y="296" text-anchor="middle" font-size="18" fill="#fff" font-family="I" font-weight="600">Your player</text></g>
+  <g id="lblB" opacity="0"><rect x="80" y="96" width="262" height="40" rx="20" fill="#c8a858"/><text x="211" y="122" text-anchor="middle" font-size="18" fill="#111" font-family="I" font-weight="600">The players who make it</text></g>
+ </svg>
+ <div id="chT" style="position:absolute;left:36px;right:36px;top:786px;font-size:25px;line-height:1.35;font-weight:600;letter-spacing:-.015em;color:#111"></div>
+</div>
+<!-- S2a: Strive Elite makes it easy -->
+<div class="sc" id="s2a"><div style="position:absolute;left:36px;right:36px;top:330px">
+ <img src="strive-logo-512.png" style="width:64px;height:64px;border-radius:14px" id="lg">
+ <div class="h" style="margin-top:22px;font-size:44px" id="ez">Strive Elite makes that easy.</div>
+ <div style="margin-top:34px;display:flex;flex-direction:column;gap:16px">
+  <div class="chip" id="n1"><span class="ck"><svg viewBox="0 0 10 10" width="14"><path d="M2 5.2l2 2 4-4.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></span>No guessing what to work on</div>
+  <div class="chip" id="n2"><span class="ck"><svg viewBox="0 0 10 10" width="14"><path d="M2 5.2l2 2 4-4.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></span>No planning</div>
+ </div></div></div>
+<!-- S2b: the week card -->
+<div class="sc" id="s2b"><div style="position:absolute;left:36px;right:36px;top:90px"><div class="eyebrow">Every Monday</div><div class="h" style="margin-top:12px">A new week, built around their weak spots.</div></div>
+ <div class="card" id="wk" style="position:absolute;left:36px;right:36px;top:330px;padding:24px">
+  <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:15px;color:#6b6b6b;font-weight:600">THIS WEEK</div><div style="font-size:14px;color:#8a6d2b;font-weight:600;background:#f6efdd;padding:5px 10px;border-radius:99px">Ready</div></div>
+  <div style="font-size:24px;font-weight:600;margin-top:10px">Weak foot + first touch</div>
+  <div style="margin-top:10px" id="wkrows">
+   <div class="row" id="r1"><span class="dot" style="background:#111"></span>Session 1 · Weak foot<span style="margin-left:auto;color:#888;font-size:14px">5 drills</span></div>
+   <div class="row" id="r2"><span class="dot" style="background:#111"></span>Session 2 · First touch<span style="margin-left:auto;color:#888;font-size:14px">5 drills</span></div>
+   <div class="row" id="r3"><span class="dot" style="background:#111"></span>Session 3 · Ball mastery<span style="margin-left:auto;color:#888;font-size:14px">5 drills</span></div>
+   <div class="row" id="r4" style="border:0"><span class="dot" style="background:#111"></span>Session 4 · Speed<span style="margin-left:auto;color:#888;font-size:14px">5 drills</span></div>
+  </div></div></div>
+<!-- S2c: drill grid -->
+<div class="sc" id="s2c"><div style="position:absolute;left:36px;right:36px;top:90px"><div class="eyebrow">100+ drills and lessons</div><div class="h" style="margin-top:12px">Every drill on video.</div></div>
+ <div class="vid" id="g1" style="left:36px;top:270px;width:226px;height:300px"><img id="ic1"></div>
+ <div class="vid" id="g2" style="left:278px;top:270px;width:226px;height:300px"><img id="ic2"></div>
+ <div class="vid" id="g3" style="left:36px;top:586px;width:226px;height:300px"><img id="ic3"></div>
+ <div class="vid" id="g4" style="left:278px;top:586px;width:226px;height:300px"><img id="ic4"></div></div>
+<!-- S2d: clip b (cross) -->
+<div class="sc" id="s2d"><img class="bleed" id="ib"><div class="shade"></div><div class="cap" id="c2d">A short session that can be done at home.</div></div>
+<!-- S2e: clip d -->
+<div class="sc" id="s2e"><img class="bleed" id="id"><div class="shade"></div><div class="cap" id="c2e"><span id="c2e1">When training is that simple, they do more of it.</span><br><span id="c2e2" style="color:#e9d9a8">And keep getting better all year.</span></div></div>
+<!-- S3a: map -->
+<div class="sc" id="s3a"><div style="position:absolute;left:36px;right:36px;top:90px"><div class="h" id="mH">But a plan is just a map.</div><div class="sub" id="mS" style="margin-top:12px">And sooner or later, every player gets off track.</div></div>
+ <svg width="540" height="620" style="position:absolute;left:0;top:300px" viewBox="0 0 540 620">
+  <path id="route" d="M110 580 C 110 450, 430 470, 420 340 S 120 230, 170 120 S 400 60, 420 40" fill="none" stroke="#d9d6cf" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/>
+  <path id="routeDone" d="M110 580 C 110 450, 430 470, 420 340 S 120 230, 170 120 S 400 60, 420 40" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/>
+  <path id="off" d="" fill="none" stroke="#b42318" stroke-width="4" stroke-dasharray="6 8" stroke-linecap="round"/>
+  <path id="back" d="" fill="none" stroke="#8a6d2b" stroke-width="5" stroke-linecap="round"/>
+  <g transform="translate(420 40)"><circle r="18" fill="#8a6d2b"/><text y="6" text-anchor="middle" font-size="16" fill="#fff" font-family="I" font-weight="600">★</text></g>
+  <text x="300" y="25" font-size="16" fill="#8a6d2b" font-family="I" font-weight="600">Their goal</text>
+  <circle id="me" r="12" fill="#111"/>
+  <text id="offLbl" font-size="16" fill="#b42318" font-family="I" font-weight="600" opacity="0">Off track</text>
+ </svg></div>
+<!-- S3b: School of Mentors -->
+<div class="sc" id="s3b" style="background:#0b0b0c;color:#fff">
+ <div id="smGlow" style="position:absolute;left:-120px;top:-80px;width:780px;height:780px;border-radius:50%;background:radial-gradient(circle,rgba(200,168,88,.35),rgba(200,168,88,0) 62%)"></div>
+ <div style="position:absolute;left:36px;right:36px;top:96px">
+  <div id="smLive" style="display:inline-flex;align-items:center;gap:9px;background:#e5322d;color:#fff;font-size:15px;font-weight:600;letter-spacing:.12em;padding:8px 14px;border-radius:999px"><span id="liveDot" style="width:9px;height:9px;border-radius:50%;background:#fff"></span>LIVE · EVERY SUNDAY 7 PM ET</div>
+  <div id="smH" style="margin-top:22px;font-weight:600;font-size:64px;line-height:.98;letter-spacing:-.035em"><span class="w" id="w1">The</span> <span class="w" id="w2">School</span><br><span class="w" id="w3">of</span> <span class="w" id="w4" style="background:linear-gradient(90deg,#f0dca0,#c8a858 55%,#8c6d2c);-webkit-background-clip:text;color:transparent">Mentors</span></div>
+  <div id="smS" style="margin-top:18px;font-size:21px;line-height:1.4;color:rgba(255,255,255,.75)">Ask your questions, live.</div>
+ </div>
+ <div class="qb" id="q1" style="left:36px;top:420px">How do I get seen by college coaches?</div>
+ <div class="qb me" id="q2" style="right:36px;top:510px">What did you do when you weren't starting?</div>
+ <div class="qb" id="q3" style="left:36px;top:600px">How do I bounce back after a bad game?</div>
+ <div style="position:absolute;left:36px;right:36px;top:718px;display:flex;gap:22px;justify-content:center">
+  <div class="logo" id="bPro" style="background:#fff"><img src="mls.png" style="height:150px"></div>
+  <div class="logo" id="bD1" style="background:#fff"><img src="ncaa.png" style="height:150px;border-radius:50%"></div>
+ </div>
+</div>
+<!-- S3c: the mentors -->
+<div class="sc" id="s3c" style="background:#000;color:#fff">
+ <img id="gHero" src="gary-hero.jpg" class="bleed" style="object-position:50% 40%">
+ <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.82) 0%,rgba(0,0,0,.25) 30%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 66%,rgba(0,0,0,.92) 100%)"></div>
+ <div style="position:absolute;left:36px;right:36px;top:88px"><div id="pH" style="font-weight:600;font-size:38px;line-height:1.1;letter-spacing:-.025em">People who stood exactly where your player is standing.</div></div>
+ <div style="position:absolute;left:36px;right:36px;top:540px">
+  <div id="gN" style="display:flex;align-items:baseline;gap:12px"><span style="font-size:46px;font-weight:600;letter-spacing:-.03em">Coach Gary</span><span style="font-size:16px;font-weight:600;color:#c8a858;letter-spacing:.1em">MENTOR</span></div>
+  <div style="margin-top:14px;display:flex;flex-direction:column;gap:9px;align-items:flex-start">
+   <div class="cred" id="gc1"><span class="cn">01</span>Armenia U19 National Team</div>
+   <div class="cred" id="gc2"><span class="cn">02</span>SC Fortuna Köln U19</div>
+   <div class="cred" id="gc3"><span class="cn">03</span>Captain, VDA ECNL</div>
+  </div>
+ </div>
+ <div id="pS" style="position:absolute;left:36px;right:36px;top:840px;font-size:22px;font-weight:600;color:#c8a858">And they'll help keep them on track.</div>
+</div>
+<!-- S4: end card -->
+<div class="sc" id="s4"><div style="position:absolute;left:36px;right:36px;top:300px">
+ <div style="display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600"><img src="strive-logo-512.png" style="width:44px;height:44px;border-radius:10px">Strive Soccer</div>
+ <div class="h" style="margin-top:34px;font-size:46px" id="eH">Give your player a plan, and the people to keep them on it.</div>
+</div></div>
+<!-- S5: what happens next -->
+<div class="sc" id="s5">
+ <div style="position:absolute;left:36px;right:36px;top:92px"><div class="eyebrow" id="nE">Here's what happens next</div><div class="h" id="nH" style="margin-top:12px;font-size:40px">Your first 3 days</div></div>
+ <div id="nLine" style="position:absolute;left:63px;top:258px;width:3px;height:0;background:#c8a858;border-radius:2px"></div>
+ <div class="step" id="st1" style="top:228px"><div class="sn">1</div><div><div class="stT">Start your free 3 days below</div><div class="stS">Right under this video</div></div></div>
+ <div class="step" id="st2" style="top:348px"><div class="sn">2</div><div><div class="stT">Download Strive Soccer</div><div class="stS" style="display:flex;align-items:center;gap:10px">Sign in with your account <img src="appstore-badge.svg" style="height:30px"></div></div></div>
+ <div class="step" id="st3" style="top:468px"><div class="sn">3</div><div><div class="stT">A 2-minute quiz</div><div class="stS">Their first week is ready</div></div></div>
+ <div class="step" id="st4" style="top:588px"><div class="sn">4</div><div><div class="stT">Every drill and course opens</div><div class="stS">100+ drills and lessons on video</div></div></div>
+ <div class="step" id="st5" style="top:708px"><div class="sn">5</div><div><div class="stT">Sunday night, live</div><div class="stS" style="display:flex;align-items:center;gap:8px"><img src="gary-face.jpg" style="width:28px;height:28px;border-radius:50%;object-fit:cover">With the mentors, 7 PM ET</div></div></div>
+</div>
+<!-- S6: see you there -->
+<div class="sc" id="s6" style="background:#0b0b0c;color:#fff">
+ <div id="sGlow" style="position:absolute;left:-160px;top:120px;width:860px;height:860px;border-radius:50%;background:radial-gradient(circle,rgba(200,168,88,.33),rgba(200,168,88,0) 62%)"></div>
+ <div style="position:absolute;left:36px;right:36px;top:330px;text-align:center">
+  <img src="strive-logo-512.png" style="width:64px;height:64px;border-radius:14px" id="sL">
+  <div id="sH" style="margin-top:30px;font-size:88px;font-weight:600;letter-spacing:-.04em;line-height:1">See you<br><span style="background:linear-gradient(90deg,#f0dca0,#c8a858 55%,#8c6d2c);-webkit-background-clip:text;color:transparent">there.</span></div>
+ </div>
+</div>
+<div class="prog" id="prog"></div>
+<script>
+const FPS=30;
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)};
+const io=(t,a,b)=>ease((t-a)/(b-a));
+function show(el,v,dy=18){el.style.opacity=v;el.style.transform=`translateY(${(1-v)*dy}px)`}
+// scene windows [start,end]
+const S={s1a:[0,4.75],s1b:[4.75,21.6],s2a:[21.85,27.15],s2b:[27.15,31.2],s2c:[31.2,33.45],s2d:[33.45,35.75],s2e:[35.75,40.95],s3a:[41.15,47.0],s3b:[47.0,54.9],s3c:[54.9,60.1],s4:[60.1,64.8],s5:[64.8,79.4],s6:[79.4,83]};
+const APP=location.search.includes('app');
+const STEPAT=APP?[65.14,68.37,71.22,73.85]:[65.13,68.21,71.62,74.33,76.84];
+const SEE=APP?76.55:79.54;S.s5[1]=SEE-0.15;S.s6[0]=SEE-0.15;
+const TOTAL=SEE+2.3;
+const X=0.35;
+const len={};
+function dash(id,frac){const p=$(id);if(!len[id])len[id]=p.getTotalLength();p.style.strokeDasharray=len[id];p.style.strokeDashoffset=len[id]*(1-cl(frac));}
+function pad(n){return String(n).padStart(4,'0')}
+function frame(dir,t0,t,n){return `f/${dir}/${pad(Math.min(n,Math.max(1,Math.floor((t-t0)*30)+1)))}.jpg`}
+if(APP){const r=$('st2');r.remove();[3,4,5].forEach((n,i)=>{const o=$('st'+n);o.id='st'+(n-1);o.style.top=(348+120*i)+'px';o.querySelector('.sn').textContent=n-1;});}
+window.render=function(t){
+ for(const k in S){const [a,b]=S[k];let v=0;if(t>=a-X&&t<=b+X){v=Math.min(io(t,a-X,a+X*0.3+0.001)*1, 1-io(t,b,b+X));if(k==='s1a'&&t<0.2)v=1;}
+  $(k).style.opacity=v; $(k).style.display=v>0.001?'block':'none';}
+ $('prog').style.width=(cl(t/TOTAL)*540)+'px';
+ // S1a
+ if(t<5.2){$('ia').src=frame('a',0,t,138);const z=1.06-0.06*cl(t/4.75);$('ia').style.transform=`scale(${z})`;show($('c1a1'),io(t,0.2,0.9));show($('c1a2'),io(t,3.27,3.8));}
+ // S1b chart
+ if(t>4.4&&t<22){const l=t-0; // absolute
+  show($('chE'),io(t,4.9,5.5));show($('chH'),io(t,5.06,5.7));
+  // your player's line: rise 4.9->6.5 (to x=210 ~ 40% of path), flat 6.8->8.1
+  let fa= t<6.6? 0.42*io(t,4.9,6.5) : 0.42+0.58*io(t,6.8,8.1);
+  dash('pathA',fa);
+  $('seasonBand').style.opacity=io(t,5.06,5.6);$('seasonLbl').style.opacity=io(t,5.06,5.6);
+  $('lblA').style.opacity=io(t,8.0,8.5);$('dotA').style.opacity=io(t,7.9,8.2);
+  $('dotB').style.opacity=io(t,16.1,16.4);$('dotB').setAttribute('r',10+2*Math.abs(Math.sin(t*3)));
+  dash('pathB',io(t,12.96,16.3));$('pathB').style.opacity=t<12.9?0:1;
+  $('lblB').style.opacity=io(t,15.4,16.1);
+  $('gap').style.opacity=0.12*io(t,16.8,17.6);
+  const txt=$('chT');
+  if(t<12.9){txt.innerHTML='Team practice is built for the team, not the individual player.';show(txt,io(t,8.5,9.1)*(1-io(t,12.5,12.9)));}
+  else{txt.innerHTML='<span style="color:#a8852f">The separator:</span> staying consistent with training, and improving year-round.';show(txt,io(t,16.8,17.4));}
+ }
+ // S2a
+ if(t>21.4&&t<27.6){const l=t-21.85;show($('lg'),io(l,0,0.5));show($('ez'),io(l,0.15,0.7));show($('n1'),io(l,2.33,2.8));show($('n2'),io(l,4.0,4.45));}
+ // S2b week
+ if(t>26.7&&t<31.6){const l=t-27.15;show($('wk'),io(l,0,0.6),40);['r1','r2','r3','r4'].forEach((r,i)=>show($(r),io(l,0.6+i*0.35,1.05+i*0.35),10));}
+ // S2c grid
+ if(t>30.8&&t<33.9){const l=t-31.2;['g1','g2','g3','g4'].forEach((g,i)=>{const v=io(l,i*0.12,i*0.12+0.45);$(g).style.opacity=v;$(g).style.transform=`scale(${0.92+0.08*v})`;$('ic'+(i+1)).src=frame('c'+(i+1),31.2,t,90);});}
+ // S2d cross
+ if(t>33.0&&t<36.2){$('ib').src=frame('b',33.0,t,228);show($('c2d'),io(t,33.6,34.1));}
+ // S2e
+ if(t>35.3&&t<41.4){$('id').src=frame('d',35.3,t,151);show($('c2e1'),io(t,35.85,36.4));show($('c2e2'),io(t,38.3,38.9));$('id').style.transform=`scale(${1+0.05*cl((t-35.3)/5.6)})`;}
+ // S3a map
+ if(t>40.7&&t<47.5){const l=t-41.15;show($('mH'),io(l,0,0.5));show($('mS'),io(l,2.48,3.0));
+  const route=$('route');const L=route.getTotalLength();
+  const prog=0.45*io(l,0.3,2.4);dash('routeDone',prog);
+  const p=route.getPointAtLength(L*prog);
+  // drift off track after 2.48
+  const d=io(l,2.6,4.6);const ox=p.x+d*-120, oy=p.y+d*40;
+  if(l>2.6){$('off').setAttribute('d',`M${p.x} ${p.y} Q ${p.x-40} ${p.y-10} ${ox} ${oy}`);$('off').style.opacity=1;}else $('off').style.opacity=0;
+  $('me').setAttribute('cx',l>2.6?ox:p.x);$('me').setAttribute('cy',l>2.6?oy:p.y);$('me').style.fill=l>2.6?'#b42318':'#111';
+  $('offLbl').setAttribute('x',ox-30);$('offLbl').setAttribute('y',oy+38);$('offLbl').style.opacity=io(l,4.0,4.5);
+ }
+ // S3b mentors
+ if(t>46.6&&t<55.3){const l=t-47.0;
+  $('smGlow').style.transform=`translate(${Math.sin(t*0.6)*30}px,${Math.cos(t*0.5)*20}px)`;
+  show($('smLive'),io(t,47.0,47.4),10);$('liveDot').style.opacity=0.35+0.65*Math.abs(Math.sin(t*3.2));
+  [['w1',47.9],['w2',48.15],['w3',48.6],['w4',48.85]].forEach(([w,a])=>{const v=io(t,a,a+0.35);const o=$(w);o.style.opacity=v;o.style.transform=`translateY(${(1-v)*40}px) scale(${0.85+0.15*v})`;});
+  show($('smS'),io(t,50.9,51.4));
+  [['q1',49.9],['q2',50.6],['q3',51.3]].forEach(([q,a])=>{const v=io(t,a,a+0.35);const o=$(q);o.style.opacity=v;o.style.transform=`translateY(${(1-v)*30}px) scale(${0.9+0.1*v})`;});
+  [['bPro',52.25],['bD1',53.15]].forEach(([q,a])=>{const x=cl((t-a)/0.45);const sp=x<=0?0:1+Math.sin(x*Math.PI*1.4)*Math.exp(-x*4)*0.35-(1-x)*(1-x)*0.5;const o=$(q);o.style.opacity=cl(x*3);o.style.transform=`scale(${x<=0?0.6:sp})`;});
+ }
+ // S3c people
+ if(t>54.5&&t<60.5){const l=t-54.9;
+  $('gHero').style.transform=`scale(${1.12-0.08*cl(l/5.6)}) translateY(${-10*cl(l/5.6)}px)`;
+  show($('pH'),io(l,0,0.6));show($('gN'),io(l,0.6,1.1),24);
+  ['gc1','gc2','gc3'].forEach((g,i)=>{const v=io(l,1.0+i*0.3,1.4+i*0.3);$(g).style.opacity=v;$(g).style.transform=`translateX(${(1-v)*-40}px)`;});
+  show($('pS'),io(l,3.35,3.9));}
+ // S4
+ if(t>59.7&&t<65.3){const l=t-60.1;show($('eH'),io(l,0.1,0.8));}
+ // S5 steps
+ if(t>64.4&&t<SEE+0.3){show($('nE'),io(t,64.8,65.2));show($('nH'),io(t,64.9,65.4));
+  const at=STEPAT;
+  at.forEach((a,i)=>{const v=io(t,a-0.1,a+0.35);const o=$('st'+(i+1));o.style.opacity=0.25+0.75*v;o.style.transform=`translateX(${(1-v)*24}px)`;o.querySelector('.sn').classList.toggle('on',t>=a);});
+  let h=0;for(let i=1;i<at.length;i++){h+=120*io(t,at[i]-0.4,at[i]);}$('nLine').style.height=h+'px';
+ }
+ // S6
+ if(t>SEE-0.6){const l=t-(SEE-0.15);$('sGlow').style.transform=`translate(${Math.sin(t*.6)*30}px,0)`;show($('sL'),io(l,0,0.4),10);const v=io(l,0.05,0.6);$('sH').style.opacity=v;$('sH').style.transform=`scale(${0.9+0.1*v})`;}
+};
+</script></body></html>

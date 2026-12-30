@@ -161,6 +161,30 @@ export default async function ProPage() {
           </div>
         </section>
 
+        {/* Coach Gary's credentials (Dec 30 2026, Coach Yinka: "add coach
+            Gary's credentials back"); his face only, so the strip stays the
+            page's only photos */}
+        <section className="mt-16">
+          <div className="rounded-2xl border border-[#e6e6e6] p-6">
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/pro/gary-face.jpg" alt="Coach Gary" className="h-12 w-12 rounded-full object-cover" />
+              <div>
+                <p className="text-[15px] font-semibold">{c.gary.name}</p>
+                <p className={`text-[13px] ${quiet}`}>{c.gary.role}</p>
+              </div>
+            </div>
+            <ul className="mt-4">
+              {c.gary.credentials.map((line) => (
+                <li key={line} className="flex items-start gap-3 border-b border-[#eee] py-3 text-[14.5px] font-medium leading-snug last:border-b-0">
+                  <Check />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         {/* questions */}
         <section className="mt-16">
           <h2 className="text-[22px] font-semibold tracking-[-0.01em]">Questions</h2>

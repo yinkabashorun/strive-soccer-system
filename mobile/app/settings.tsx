@@ -42,7 +42,7 @@ export default function Settings() {
   // A free account has no sessions: no set timer and no drill demos to
   // switch, and its notifications are about its friends.
   const free = me.data?.state.kind === "free";
-  // friends and clubs (a free player, or Strive Pro on top of the free
+  // friends and clubs (a free player, or Strive Elite on top of the free
   // app): a block made there can be taken back here
   // A kid account (kid mode, 116) has none of it: no blocks, no zip, never
   // findable, never featured, always private.
@@ -110,7 +110,7 @@ export default function Settings() {
       <NoticeChoices>{(rows) => <Section title="Notifications">{rows}</Section>}</NoticeChoices>
 
       {isPro(me.data?.player?.tier) ? (
-        <Section title="Strive Pro">
+        <Section title="Strive Elite">
           <SettingRow label={PRO_MANAGE_ROW} detail="Your payment, or cancel" onPress={() => router.push("/pro-manage" as Href)} />
         </Section>
       ) : null}

@@ -21,7 +21,7 @@ import { openProCheckout } from "./ProCheckoutButton";
 import { Foot, Input, Question, Screen, TICK_BOTH } from "./JoinForm";
 import { Wheel, WheelColumn } from "./WheelPicker";
 
-// Strive Pro sign-up (074), one thing a screen the way Instagram does it
+// Strive Elite sign-up (074), one thing a screen the way Instagram does it
 // (Nov 23 2026): the back arrow, the step bar, one question, the main
 // button pinned to the bottom above the keyboard, the first field already
 // focused, and each screen checked with the server's own rule before Next
@@ -131,7 +131,7 @@ export function ProJoinForm({
   if (step === "age") {
     return (
       <Screen step="age" steps={STEPS} onBack={() => router.push(PRO_PAGE)} onSubmit={(e) => (e.preventDefault(), go("name"))}>
-        <p className="px-[22px] pt-[26px] text-[13px] font-semibold text-[#8a6d2b]">Strive Pro · {trialLine(priceLine)}</p>
+        <p className="px-[22px] pt-[26px] text-[13px] font-semibold text-[#8a6d2b]">Strive Elite · {trialLine(priceLine)}</p>
         <Question title="When was the player born?" line="Your first week is built around the answers you give after this." />
         {closed}
         <Wheel>

@@ -1,4 +1,4 @@
-// THE STRIVE PRO SALES PAGE (thestriveapp.com/pro), Dec 29 2026. Coach
+// THE STRIVE ELITE SALES PAGE (thestriveapp.com/pro), Dec 29 2026. Coach
 // Yinka: "a landing page that just uses the oldest marketing tactics from
 // the all-time greats ... I'll be calling the parents tonight and DMing
 // players ... then sending them to this site." Then, on the first draft:
@@ -27,7 +27,7 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
     underButton: `Free for ${TRIAL_DAYS} days, then ${priceLine}. Cancel anytime.`,
 
     hero: {
-      eyebrow: "Strive Pro",
+      eyebrow: "Strive Elite",
       title: "Know exactly what to work on.",
       line: "A new week of training every Monday, built around your player's weak spots. Every drill on video, and Sunday calls with pros and D1 standouts.",
     },
@@ -78,7 +78,7 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
 
     coach: {
       quote:
-        "I was out five months with a hip tear. I came back training one thing at a time, and walked into preseason in the best form of my life. That is how every Strive Pro week works.",
+        "I was out five months with a hip tear. I came back training one thing at a time, and walked into preseason in the best form of my life. That is how every Strive Elite week works.",
       name: "Coach Yinka",
       gary: "Built with Coach Gary: Armenia U19 national team, Fortuna Köln U19 Bundesliga.",
     },
@@ -88,7 +88,7 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
     // CLAUDE.md, nothing added.
     gary: {
       name: "Coach Gary",
-      role: "Co-built Strive Pro",
+      role: "Co-built Strive Elite",
       credentials: [
         "Armenia U19 National Team, UEFA U19 qualifiers",
         "SC Fortuna Köln U19, U19 Bundesliga",
@@ -109,7 +109,7 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
       { q: "What do we need?", a: "A ball, a few yards and an iPhone. A wall or a goal is a bonus." },
       { q: "How much time?", a: "Four sessions a week in season, six in the off season. Your player picks the days." },
       { q: "Does it replace their club?", a: "No. It's for the days between practices." },
-      { q: "How do we cancel?", a: `In the app: Settings, Manage Strive Pro. Within ${TRIAL_DAYS} days, nothing is charged.` },
+      { q: "How do we cancel?", a: `In the app: Settings, Manage Strive Elite. Within ${TRIAL_DAYS} days, nothing is charged.` },
     ],
 
     final: "Give your player a plan.",

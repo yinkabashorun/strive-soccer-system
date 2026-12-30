@@ -44,7 +44,7 @@ export default async function AccountPage() {
   const isMember = isPlayer && !tracker;
   const home = !isPlayer ? "/coach" : tracker ? FREE_WEEK : "/dashboard";
   const canDelete = deleteGate(viewer).allowed;
-  // Strive Pro (074): the membership is paid by card here, so it is
+  // Strive Elite (074): the membership is paid by card here, so it is
   // cancelled here too.
   const pro = isMember && !viewer.demo && viewer.playerId ? isPro(await memberTier(viewer.playerId)) : false;
   // where the card stands, read from Stripe (pro-manage.ts): a cancelled
@@ -90,7 +90,7 @@ export default async function AccountPage() {
           </Group>
         )}
         {pro && (
-          <Group title="Strive Pro">
+          <Group title="Strive Elite">
             <div className="p-4">
               <span className="block text-[15px] font-semibold text-bone">{proPrice}</span>
               <span className="mt-0.5 block text-sm text-white/60">

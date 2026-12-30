@@ -1,4 +1,4 @@
-// Strive Pro (Nov 20 2026): the pure rules. The low-ticket membership,
+// Strive Elite (Nov 20 2026): the pure rules. The low-ticket membership,
 // paid by card, no invite code: sign up, pay, take the quiz (the existing
 // onboarding), and the hourly plan builder gives week 1 within the hour.
 //
@@ -18,11 +18,15 @@ export const PRO_CURRENCY = "usd";
 // What the member reads on their Stripe receipt beside the credit that
 // makes an earned month free (lib/elite/pro-server.ts creditNextMonth).
 export const NEXT_MONTH_FREE_NOTE = "Free month: friends joined";
-export const PRO_PRODUCT_NAME = "Strive Pro";
-// The name on the Stripe checkout page and on receipts (Coach Yinka, Dec 30
-// 2026: "change the payment link to say Strive Elite"). Only new checkouts
-// carry it; a subscription already running keeps the name it was opened with.
-export const CHECKOUT_PRODUCT_NAME = "Strive Elite";
+// The membership's name everywhere a person sees it (tier "pro" in the
+// code). It was "Strive Pro" until Dec 30 2026, when it became Strive Elite
+// ("change the payment link to say Strive Elite", then the whole app); the
+// old coaching membership (tier "elite") is now called Strive Coaching.
+export const PRO_PRODUCT_NAME = "Strive Elite";
+// The name on the Stripe checkout page and on receipts: the same name. Only
+// new checkouts carry it; a subscription already running keeps the name it
+// was opened with.
+export const CHECKOUT_PRODUCT_NAME = PRO_PRODUCT_NAME;
 
 // "$49": whole dollars drop the cents, anything else keeps them.
 export function priceLabel(cents: number = PRO_MONTHLY_CENTS): string {
@@ -36,7 +40,7 @@ export const PRO_PRICE_LINE = `${priceLabel()} a month`;
 // free trial and give them 3 days free", card up front). The card is taken
 // at the checkout, nothing is charged for TRIAL_DAYS days, then the month's
 // price every month until cancelled. One trial per account: an account
-// that ever had a Strive Pro card subscription starts at the price.
+// that ever had a Strive Elite card subscription starts at the price.
 export const TRIAL_DAYS = 3;
 export const TRIAL_BUTTON = `Start my ${TRIAL_DAYS} days free`;
 // under the button: what happens after, with the price the card is charged
@@ -65,12 +69,12 @@ export const PRO_PLAN = "pro"; // the checkout's metadata.plan
 // ---- Copy ---------------------------------------------------------------
 
 export const PAYMENTS_OFF_MESSAGE =
-  "Payments are not switched on yet, so Strive Pro cannot be started today. Check back soon.";
+  "Payments are not switched on yet, so Strive Elite cannot be started today. Check back soon.";
 
-export const PRO_ALREADY_ACTIVE_MESSAGE = "Your Strive Pro membership is already on.";
+export const PRO_ALREADY_ACTIVE_MESSAGE = "Your Strive Elite membership is already on.";
 
 export const PRO_FREE_ACCOUNT_MESSAGE =
-  "This email already has a free training log account, so it cannot also become a Strive Pro account. Use a different email, or email us and we will sort it out.";
+  "This email already has a free training log account, so it cannot also become a Strive Elite account. Use a different email, or email us and we will sort it out.";
 
 export const PRO_EMAIL_EXISTS_MESSAGE = "An account with that email already exists. Sign in instead.";
 
@@ -78,11 +82,11 @@ export const PRO_EMAIL_EXISTS_MESSAGE = "An account with that email already exis
 // of the app (lib/elite/gates.ts reads these).
 export const PRO_UNPAID_GATE = {
   title: "One step left",
-  body: "Your account is ready. Start your Strive Pro membership, answer a few questions about your game, and your first week is built around your answers.",
+  body: "Your account is ready. Start your Strive Elite membership, answer a few questions about your game, and your first week is built around your answers.",
 };
 
 export const PRO_ENDED_GATE = {
-  title: "Strive Pro is off",
+  title: "Strive Elite is off",
   body: "Your membership is not active right now. Everything you trained is saved. Start it again and pick up right where you left off.",
 };
 
@@ -111,8 +115,8 @@ export function proAgreementPoints(priceLine: string = PRO_PRICE_LINE, trial = f
     "We store the player's profile, quiz answers and training to build each week.",
     "Some of that information is handled by the service providers named in the Privacy Policy, including automated tools that help our coaches prepare training plans. Payments are handled by Stripe.",
     trial
-      ? `Strive Pro is free for ${TRIAL_DAYS} days, then ${priceLine}, charged every month until you cancel. Cancel before the ${TRIAL_DAYS} days end and nothing is charged. Cancel anytime in the app, in Settings.`
-      : `Strive Pro is ${priceLine}, charged every month until you cancel. Cancel anytime from Account.`,
+      ? `Strive Elite is free for ${TRIAL_DAYS} days, then ${priceLine}, charged every month until you cancel. Cancel before the ${TRIAL_DAYS} days end and nothing is charged. Cancel anytime in the app, in Settings.`
+      : `Strive Elite is ${priceLine}, charged every month until you cancel. Cancel anytime from Account.`,
     "We text the number you give us about training. Message and data rates may apply. Reply STOP to any text to end them.",
   ];
 }

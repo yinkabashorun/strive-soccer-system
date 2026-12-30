@@ -64,7 +64,7 @@ export const LIVE_QUESTION_WORDS = {
   alreadyAsked: "That question was already asked on the call, so it stays.",
   ownVote: "You can't vote on your own question.",
   offline: "We couldn't reach Strive. Check your connection and try again.",
-  notMember: "Questions for the live call come with Strive Pro.",
+  notMember: "Questions for the live call come with Strive Elite.",
 } as const;
 
 // "2 left", "1 left"

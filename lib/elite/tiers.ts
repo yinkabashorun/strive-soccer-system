@@ -16,7 +16,8 @@
 //             the Sunday live call (107). None of the coach's own 1:1 time.
 //
 // The Sunday live call ("liveCall", Dec 22 2026) is on for every paying
-// member: Strive Pro, Elite (the lifetime families) and Complete.
+// member: Strive Elite (tier pro), Strive Coaching (tier elite, the lifetime
+// families) and Complete.
 //
 // A row with no tier (demo data, rows from before 029) reads as complete,
 // which is what the code did before tiers existed.
@@ -48,7 +49,7 @@ export const FEATURES: readonly Feature[] = [
 ];
 
 const COMPLETE_ONLY: ReadonlySet<Feature> = new Set(["filmTimeline", "coachingCalls", "parentReport"]);
-// What Strive Pro includes beyond the app itself: the Sunday live call.
+// What Strive Elite includes beyond the app itself: the Sunday live call.
 const PRO_FEATURES: ReadonlySet<Feature> = new Set(["liveCall"]);
 
 export function tierOf(raw: unknown): MembershipTier {
@@ -66,7 +67,7 @@ export function featureOn(tier: MembershipTier | string | null | undefined, feat
 // THE SUNDAY CALL AND THE CLUB PASS (Dec 27 2026, Coach Yinka: "The Sunday
 // live needs to be seperate from the clubs bc they may not want outside
 // influence"): a member the club's Club Pass switched on (118
-// club_covered_org) has Strive Pro without the Sunday call. A tier string
+// club_covered_org) has Strive Elite without the Sunday call. A tier string
 // alone reads as before.
 export type LiveCallWho = { tier?: string | null; club_covered_org?: string | null } | string | null | undefined;
 export function liveCallOn(who: LiveCallWho): boolean {
@@ -99,15 +100,15 @@ export const NOT_IN_PLAN_MESSAGE = "That is not part of your membership.";
 
 // How an offer is named on the coach side.
 export const TIER_LABEL: Record<MembershipTier, string> = {
-  elite: "Strive Elite",
+  elite: "Strive Coaching",
   complete: "Complete Pathway",
-  pro: "Strive Pro",
+  pro: "Strive Elite",
 };
 
 // The small chip on a roster card and the player page, or null for none
-// (Strive Elite is the default and carries no chip).
+// (Strive Coaching, tier elite, is the default and carries no chip).
 export function tierChip(tier: MembershipTier | string | null | undefined): string | null {
   if (tier === "complete") return "Complete";
-  if (tier === "pro") return "Pro";
+  if (tier === "pro") return "Elite";
   return null;
 }

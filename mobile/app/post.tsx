@@ -281,7 +281,7 @@ function useLeave() {
 
 // ---- the clock -------------------------------------------------------------
 
-// Strive Pro on the clock: the drill bank, one tap away, to watch a drill
+// Strive Elite on the clock: the drill bank, one tap away, to watch a drill
 // while the clock runs. Back returns here and the clock never stops.
 function EliteDrills() {
   const router = useRouter();
@@ -318,7 +318,7 @@ function ClockPost({ go }: { go: boolean }) {
   const [prefs] = usePrefs();
   const owner = me.data?.viewer.email ?? "";
   const gym = me.data?.free?.gym === true;
-  // Strive Pro: the drill bank is one tap from the clock
+  // Strive Elite: the drill bank is one tap from the clock
   const pro = hasTrain(me.data?.state);
   const { clock, view } = useClockView();
   // The friends whose training today opens the moment this is posted:
@@ -863,7 +863,7 @@ function ClockPost({ go }: { go: boolean }) {
   );
 }
 
-// ---- a finished Strive Pro session: one photo and the line ----------------
+// ---- a finished Strive Elite session: one photo and the line ----------------
 
 function SessionPost({ session, minutes }: { session: string; minutes: number }) {
   const insets = useSafeAreaInsets();
@@ -1060,7 +1060,7 @@ const styles = StyleSheet.create({
   // every digit the same width, so the clock does not shake as it counts
   face: { marginTop: 4, fontVariant: ["tabular-nums"], textTransform: "none" },
   link: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
-  // the drill bank, one tap from a running clock (Strive Pro)
+  // the drill bank, one tap from a running clock (Strive Elite)
   eliteDrills: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 18, paddingHorizontal: 16, paddingVertical: 12, minHeight: 64, borderRadius: 18, backgroundColor: color.fill2 },
   less: { flexDirection: "row", gap: 10, marginTop: 10 },
   lessButton: { flex: 1, minHeight: 48, borderRadius: 16, backgroundColor: color.fill2, borderWidth: 1, borderColor: color.line, alignItems: "center", justifyContent: "center" },

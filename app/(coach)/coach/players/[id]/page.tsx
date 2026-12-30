@@ -359,7 +359,7 @@ export default async function PlayerProfile({
           <IntakePanel player={player} />
 
           {/* The 3-month program (065): the quiz, six focuses, the threads.
-              Not part of Strive Pro (074): their week is built from their
+              Not part of Strive Elite (074): their week is built from their
               answers and their check-ins, nothing more. */}
           {featureOn(player.tier, "program") ? (
             <ProgramPanel
@@ -375,7 +375,7 @@ export default async function PlayerProfile({
                 3-month program
               </div>
               <p className="mt-2 text-sm text-white/65">
-                Not part of Strive Pro. Their week is built every Monday from their quiz answers,
+                Not part of Strive Elite. Their week is built every Monday from their quiz answers,
                 the drills they finish and their weekly check-in.
               </p>
             </section>

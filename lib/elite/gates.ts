@@ -10,7 +10,7 @@ export type GateCopy = {
   body: string;
   // Offer the coach's email as the next step.
   emailCoach: boolean;
-  // Strive Pro (074): the next step is starting the membership, a button
+  // Strive Elite (074): the next step is starting the membership, a button
   // that opens the card checkout. Never on the Elite screens.
   startPro?: boolean;
 };
@@ -40,12 +40,12 @@ export function membershipGate(status: SubscriptionStatus | string | null | unde
   }
   return {
     title: "Membership paused",
-    body: "Your Strive Elite membership is not active right now. Everything you have trained is saved. Email your coach to switch it back on and pick up right where you left off.",
+    body: "Your Strive Coaching membership is not active right now. Everything you have trained is saved. Email your coach to switch it back on and pick up right where you left off.",
     emailCoach: true,
   };
 }
 
-// A Strive Pro member (074) pays by card, so there is no coach to switch
+// A Strive Elite member (074) pays by card, so there is no coach to switch
 // the membership on: the screen offers the checkout instead. Same two
 // cases as above: never started, and switched off (cancelled, lapsed).
 export function proMembershipGate(status: SubscriptionStatus | string | null | undefined): GateCopy | null {

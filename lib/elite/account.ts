@@ -46,7 +46,7 @@ export function accountDeletedText(name: string, role: Role, free = false): stri
   if (free) return `${who} deleted their free training log account in the app.`;
   return role === "coach"
     ? `${who} deleted their coach account in the app.`
-    : `${who} deleted their Strive Elite account in the app. Their login, plans, messages and clips are gone. Billing is not stopped by this: cancel it in Stripe.`;
+    : `${who} deleted their Strive Soccer account in the app. Their login, plans, messages and clips are gone. Billing is not stopped by this: cancel it in Stripe.`;
 }
 
 // Shown on the sign-in page after a deletion.

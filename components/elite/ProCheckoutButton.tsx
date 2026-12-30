@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// Opens the Strive Pro card checkout (074) for the signed-in Pro member.
+// Opens the Strive Elite card checkout (074) for the signed-in Pro member.
 // The server decides who it is for (the session) and what it costs
 // (lib/elite/pro.ts); this button only asks for the address and goes
 // there. Stripe's page is another site, so it opens in the same view.
@@ -27,7 +27,7 @@ export async function openProCheckout(): Promise<{ error: string | null }> {
 }
 
 export function ProCheckoutButton({
-  label = "Start Strive Pro",
+  label = "Start Strive Elite",
   className,
 }: {
   label?: string;

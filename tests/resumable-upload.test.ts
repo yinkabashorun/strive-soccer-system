@@ -134,7 +134,7 @@ describe("the buttons", () => {
   });
 
   it("say where to turn the camera back on, the way the phone names it", () => {
-    expect(cameraHint(true)).toContain("Settings, then Strive Elite, then Camera");
+    expect(cameraHint(true)).toContain("Settings, then Strive Soccer, then Camera");
     expect(cameraHint(false)).toContain("browser's settings");
     for (const line of [cameraHint(true), cameraHint(false)]) expect(line).not.toMatch(/—/);
   });

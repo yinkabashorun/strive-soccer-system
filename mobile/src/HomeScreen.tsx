@@ -35,7 +35,7 @@ import { LiveCallCard } from "@/LiveCallCard";
 //
 // ONE screen, two places (lib/elite/one-app.ts):
 //   - the member app's Home tab (app/(tabs)/index.tsx)
-//   - the Train tab Strive Pro adds to the free tabs (app/(free)/train.tsx,
+//   - the Train tab Strive Elite adds to the free tabs (app/(free)/train.tsx,
 //     `train`). There the member's Week and Courses tabs do not exist, so
 //     this screen also carries what they said: the week's line, the truth
 //     about saving, and the Courses shelf under the week.
@@ -50,7 +50,7 @@ export function HomeScreen({ train = false }: { train?: boolean }) {
   const refused = useRefused();
   const notSaved = Boolean(w?.sessions.some((s) => s.drills.some((d) => refused.includes(d.id))));
   // NOTIFICATIONS (Dec 30 2026, src/notify-ask.ts): a member with no
-  // friends tab is asked here; a Strive Pro player with Friends is asked there
+  // friends tab is asked here; a Strive Elite player with Friends is asked there
   useNotifyAsk(!train && Boolean(me.data) && !FIXTURES);
 
   // The Monday drop, once per new week, before anything in it is done.
@@ -106,7 +106,7 @@ export function HomeScreen({ train = false }: { train?: boolean }) {
             {w && w.week > 0 ? `Week ${w.week} · ` : ""}
             {shortDate()}
           </Body>
-          {/* the countdown on an earned month of Strive Pro (Dec 1 2026) */}
+          {/* the countdown on an earned month of Strive Elite (Dec 1 2026) */}
           {me.data?.free?.countdown ? (
             <Label size={13} style={{ marginTop: 6, color: color.gold }}>
               {me.data.free.countdown}

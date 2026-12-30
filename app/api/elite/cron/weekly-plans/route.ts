@@ -78,7 +78,7 @@ export async function GET(req: Request) {
   // so a second run this hour sends nothing). Never on a Sunday.
   const reminders = await sendTrainingReminders().catch(() => ({ checked: 0, sent: 0, paused: 0 }));
 
-  // Earned months of Strive Pro whose time is up are closed (086): the
+  // Earned months of Strive Elite whose time is up are closed (086): the
   // account is a free account again, nothing of its own is lost.
   await endDuePasses().catch(() => ({ ended: 0 }));
   // THE CLUB PASS (118): every player on a paid club's teams has Strive
@@ -90,7 +90,7 @@ export async function GET(req: Request) {
   // A player whose 24 hours are running short of the level's friends hears
   // it once, 3 hours out (097; nothing is sent until that is applied).
   await remindSquadRounds().catch(() => ({ sent: 0 }));
-  // The 3 free days of Strive Pro (Dec 12 2026): one reminder the day
+  // The 3 free days of Strive Elite (Dec 12 2026): one reminder the day
   // before the card is charged, once per trial.
   await remindTrialEnds().catch(() => ({ sent: 0 }));
   // The Sunday live call (107): one push an hour before, once per call to

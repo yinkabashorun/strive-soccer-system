@@ -184,7 +184,7 @@ export async function getTracker(profileId: string): Promise<Tracker | null> {
   return { ...row, plan_days: row.plan_days ?? [], kid: false, parent_name: null };
 }
 
-// A free account made for a Strive Pro member who has none (the rule and
+// A free account made for a Strive Elite member who has none (the rule and
 // the caller: lib/elite/one-app.ts getsFreeApp, pro-social-server.ts). The
 // row holds their own code to share, the season their member quiz gave
 // and the coaches' weekly target for it; nothing else is set. One row per
@@ -315,20 +315,20 @@ export async function homePathFor(viewer: Viewer): Promise<string> {
 // The example player stands in only when there is no database at all.
 //
 // ONE APP (lib/elite/one-app.ts, Nov 24 2026): a free account KEEPS its
-// free app when it starts Strive Pro. Friends, posts, clubs and the week
-// are the same account's before, during and after a membership; Strive Pro
+// free app when it starts Strive Elite. Friends, posts, clubs and the week
+// are the same account's before, during and after a membership; Strive Elite
 // only adds the Train tab. So this answers for a free account AND for a
-// Strive Pro member who has one behind them (keepsFreeApp). An invite
-// family or a member who joined Strive Pro directly has no free account
+// Strive Elite member who has one behind them (keepsFreeApp). An invite
+// family or a member who joined Strive Elite directly has no free account
 // and gets null.
 export async function trackerFor(viewer: Viewer): Promise<Tracker | null> {
   return (await freeSideOf(viewer))?.tracker ?? null;
 }
 
 // Only an account that LIVES in the free app right now: a free account
-// with no membership on (never started, never paid, or Strive Pro ended).
+// with no membership on (never started, never paid, or Strive Elite ended).
 // For the few places that must tell a free account from a member: the
-// Account page (a member's has Cancel Strive Pro), what a deleted account
+// Account page (a member's has Cancel Strive Elite), what a deleted account
 // held, and which key a phone is kept on file under.
 export async function freeAccountFor(viewer: Viewer): Promise<Tracker | null> {
   const side = await freeSideOf(viewer);
@@ -336,7 +336,7 @@ export async function freeAccountFor(viewer: Viewer): Promise<Tracker | null> {
 }
 
 // Both answers in one read: the free account, and whether the person
-// lives in it (`lives`) or has Strive Pro on top of it (not `lives`).
+// lives in it (`lives`) or has Strive Elite on top of it (not `lives`).
 export async function freeSideOf(viewer: Viewer): Promise<{ tracker: Tracker; lives: boolean } | null> {
   if (viewer.role !== "player") return null;
   if (viewer.demo) {

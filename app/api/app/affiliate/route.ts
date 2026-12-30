@@ -4,7 +4,7 @@ import { attachAffiliate } from "@/lib/elite/affiliate-server";
 // THE BOX BESIDE JOIN (lib/elite/affiliate.ts): an affiliate's code onto
 // this account. One code per account, set once and never changed (the
 // database holds it, migration 099); only before the account's first
-// Strive Pro payment; never the affiliate's own code. Who it is for comes
+// Strive Elite payment; never the affiliate's own code. Who it is for comes
 // from the session, never the body. Held tight: a code is a short word.
 //   POST { code } -> { ok: true, affiliate } | { ok: false, error }
 export const dynamic = "force-dynamic";

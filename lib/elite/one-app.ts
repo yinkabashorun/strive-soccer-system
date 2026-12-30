@@ -1,4 +1,4 @@
-// ONE APP for a free player and a Strive Pro member (Coach Yinka, Nov 24
+// ONE APP for a free player and a Strive Elite member (Coach Yinka, Nov 24
 // 2026: "pro should just add tabs", after "why would they lose friends
 // when they upgrade"; Nov 26: every member, on any membership, however they
 // joined, see getsFreeApp below).
@@ -6,14 +6,14 @@
 // The whole rule, in one place, shared with the phone ("@shared/one-app"):
 //   - Everyone has the same five tabs: Friends, Train, Week, Clubs, You
 //     (Friends first since Dec 1 2026).
-//   - A free player's Train is COVERED BY STRIVE PRO (Coach Yinka, Dec 1
+//   - A free player's Train is COVERED BY STRIVE ELITE (Coach Yinka, Dec 1
 //     2026: "on the app they should have the training tab but the training
 //     tab should be covered with strive pro"): the tab is there, and
-//     opening it shows what Strive Pro is and the way in. It is the free
+//     opening it shows what Strive Elite is and the way in. It is the free
 //     app's one upgrade prompt.
-//   - Strive Pro OPENS Train. It takes nothing away and moves nothing
+//   - Strive Elite OPENS Train. It takes nothing away and moves nothing
 //     else: the same Friends, the same Week, the same Clubs, the same You.
-//   - When Strive Pro ends, Train is covered again and everything stays.
+//   - When Strive Elite ends, Train is covered again and everything stays.
 // Pure. tests/one-app.test.ts holds it: the bar is the same five tabs for
 // a free player and a Pro member, never one fewer.
 import { isPro } from "./tiers";
@@ -32,7 +32,7 @@ export const FREE_APP_TABS: readonly OneAppTab[] = [
 
 export const TRAIN_TAB: OneAppTab = { key: "train", label: "Train" };
 
-// The same bar for everyone. `pro` (Strive Pro is on) decides what is
+// The same bar for everyone. `pro` (Strive Elite is on) decides what is
 // inside Train, never whether it is there.
 // `org` (club-offer.ts, Dec 27 2026): the fourth tab is Crews for
 // everyone, Team for a team's player, Organization for a director or a
@@ -44,7 +44,7 @@ export function oneAppTabs(_pro?: boolean, org?: OrgRole): OneAppTab[] {
   return [friends, TRAIN_TAB, ...rest].map((t) => (t.key === "clubs" ? { ...t, label: orgTabLabel(org ?? null) } : t));
 }
 
-// Is a free player's Train covered by Strive Pro?
+// Is a free player's Train covered by Strive Elite?
 export function trainCovered(pro: boolean): boolean {
   return !pro;
 }
@@ -58,7 +58,7 @@ export function firstTab(pro: boolean): OneAppTabKey {
 }
 
 // Who keeps the free app: an account with a free app behind it that has no
-// member row; or whose member row is a Strive Pro one, whether that
+// member row; or whose member row is a Strive Elite one, whether that
 // membership is on (they have Train too) or not (they are a free player);
 // or a member on any other membership while it is switched on (everybody
 // has the whole app, getsFreeApp below). A coaching membership that is
@@ -81,7 +81,7 @@ function membershipOn(status: string | null | undefined): boolean {
 // EVERY MEMBER HAS THE WHOLE APP (Coach Yinka, Nov 26 2026: "do
 // not forget the heart of the app is the free strava for soccer / social
 // media version ... even improved experience if a player is on pro ...
-// make it so incredibly seamless"). A player who bought Strive Pro
+// make it so incredibly seamless"). A player who bought Strive Elite
 // straight away (on the website, never through Join free) had no free
 // account behind them, so their app was Train alone: no friends, no
 // clubs, no board. They now get the free app's side made for them the
@@ -109,7 +109,7 @@ export function getsFreeApp(i: {
   return typeof i.age === "number" && Number.isFinite(i.age) && i.age >= FREE_MIN_AGE;
 }
 
-// Strive Pro was on for this free player and is not any more: a card
+// Strive Elite was on for this free player and is not any more: a card
 // membership that was cancelled, or an earned month that ran out. A player
 // who tapped Start and never paid was never on, and is told nothing.
 export function proEnded(i: { tier: string | null | undefined; status: string | null | undefined; hadEarnedMonth: boolean }): boolean {
@@ -120,7 +120,7 @@ export function proEnded(i: { tier: string | null | undefined; status: string | 
 
 // Said once, calmly, at the top of Week, and put away with one tap. It
 // sells nothing: the one upgrade card on Week is the only prompt.
-export const PRO_ENDED_LINE = "Your Strive Pro ended. Your training, your friends and your clubs are all still here.";
+export const PRO_ENDED_LINE = "Your Strive Elite ended. Your training, your friends and your clubs are all still here.";
 export const PRO_ENDED_DISMISS = "Got it";
 
 // AN EARNED MONTH RAN OUT (Coach Yinka Dec 1 2026: "a system for reverting
@@ -128,13 +128,13 @@ export const PRO_ENDED_DISMISS = "Got it";
 // job puts the account back on free and sends one push; Week asks the same
 // once, here, and "Not now" puts it away for good. A cancelled card keeps
 // the one calm line above.
-export const KEEP_PRO_TITLE = "Your free month of Strive Pro ended";
+export const KEEP_PRO_TITLE = "Your free month of Strive Elite ended";
 export function keepProBody(price: string): string {
   return `Your friends, your clubs and your posts are all still here. Keep your weeks built around you for ${price}?`;
 }
-export const KEEP_PRO_BUTTON = "Keep Strive Pro";
+export const KEEP_PRO_BUTTON = "Keep Strive Elite";
 export const KEEP_PRO_NOT_NOW = "Not now";
-export const KEEP_PRO_SAFARI = "Finish in Safari, then come back here. Strive Pro turns on by itself.";
+export const KEEP_PRO_SAFARI = "Finish in Safari, then come back here. Strive Elite turns on by itself.";
 
 // The finish screen's one quiet row for a member with friends in the app.
 export const POST_SESSION_ROW = "Post it to your friends";

@@ -8,7 +8,7 @@ import { startMyPass } from "@/lib/elite/squad-pass-actions";
 import { sendLink } from "./send-link";
 
 // Bring your squad (lib/elite/squad-pass.ts): the three places toward a
-// month of Strive Pro, where "Send my link" has always been. A place turns
+// month of Strive Elite, where "Send my link" has always been. A place turns
 // gold when that teammate has posted their first training. An earned month
 // is started from here, with no card.
 export function SquadCard({ squad, inviteLink }: { squad: Squad; inviteLink: string }) {

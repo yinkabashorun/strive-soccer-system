@@ -58,7 +58,7 @@ export const SUNDAY_LIVE_WORDS = {
   fire: "Send fire",
   asked: "Asked on Sunday Live",
   startingNow: "Starting now",
-  notMember: "Sunday Live comes with Strive Pro.",
+  notMember: "Sunday Live comes with Strive Elite.",
   offline: "We couldn't reach Strive. Check your connection and try again.",
   noVideo: "The video didn't load. Pull down to try again.",
   // the coach page

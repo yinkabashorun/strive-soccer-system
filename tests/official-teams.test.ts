@@ -207,14 +207,14 @@ describe("the money: a member perk, never a code", () => {
     expect(v.price).toBe("$19 a month for Loudoun FC players");
     expect(v.month).toBe("$19 a month");
     expect(v.on).toBe(clubPerkLine("Loudoun FC"));
-    expect(v.on).toBe("Loudoun FC players get Strive Pro for $19 a month.");
+    expect(v.on).toBe("Loudoun FC players get Strive Elite for $19 a month.");
     expect(v.join).toBe("Join for $19 a month");
     expect(v.perk).toBe(true);
   });
   it("an individual affiliate's words are unchanged", () => {
     const v = affiliateView({ code: "MIKE", name: "Coach Mike" });
     expect(v.price).toBe("$26.10 a month with Coach Mike's code");
-    expect(v.on).toBe("Coach Mike's code is on. 10% off Strive Pro, every month you stay.");
+    expect(v.on).toBe("Coach Mike's code is on. 10% off Strive Elite, every month you stay.");
     expect(v.code).toBe("MIKE");
     expect(v.perk).toBeUndefined();
   });
@@ -420,7 +420,7 @@ describe("the server, end to end", () => {
     // already had a code: kept, never overwritten
     expect(await t.requestClub("p2", club)).toBe("ok");
     expect(db.elite_profiles.find((p) => p.id === "p2")!.affiliate_code).toBe("OTHER");
-    // already paid for Strive Pro: no code
+    // already paid for Strive Elite: no code
     expect(await t.requestClub("p3", club)).toBe("ok");
     expect(db.elite_profiles.find((p) => p.id === "p3")!.affiliate_code).toBeNull();
     // the director's own account never takes the club's code

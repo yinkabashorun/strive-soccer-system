@@ -40,7 +40,7 @@ export default async function OnboardingPage({
   if (viewer.emailDue) redirect(CONFIRM_EMAIL_PATH);
 
   let player = await getPlayer(viewer.playerId);
-  // Back from the Strive Pro checkout (074): Stripe's own word on the
+  // Back from the Strive Elite checkout (074): Stripe's own word on the
   // session switches the membership on now, if the webhook is still on its
   // way (lib/elite/pro-server.ts confirmProReturn).
   const sessionId = searchParams?.session_id;
@@ -49,7 +49,7 @@ export default async function OnboardingPage({
   }
   const tour = viewer.demo && searchParams?.tour === "1";
   if (player?.onboarded_at && !tour) redirect("/dashboard");
-  // A Strive Pro member pays first, then takes this quiz: until the
+  // A Strive Elite member pays first, then takes this quiz: until the
   // membership is on, the member shell shows the checkout instead.
   if (!viewer.demo && gateFor(player?.subscription_status ?? "none", player?.tier)?.startPro) {
     redirect("/dashboard");

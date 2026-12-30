@@ -43,7 +43,7 @@ import { color } from "@/theme";
 // (lib/elite/training-clock.ts).
 //
 // No upgrade prompt here (Dec 1 2026): the free app's one prompt is the
-// Strive Pro cover on the Train tab (app/(free)/train.tsx). The days a player
+// Strive Elite cover on the Train tab (app/(free)/train.tsx). The days a player
 // trains are never asked; a split set before then is still shown.
 // KID MODE (116, lib/elite/kid-mode.ts): a kid account's own Week,
 // with nothing social on it (src/KidScreens.tsx).
@@ -57,14 +57,14 @@ function MyWeek() {
   const w = week.data;
   const me = useMe();
   const [prefs] = usePrefs();
-  // Strive Pro is on: this is a member. Strive Pro ended: one calm line,
+  // Strive Elite is on: this is a member. Strive Elite ended: one calm line,
   // put away with a tap.
   const train = hasTrain(me.data?.state);
   const ended = me.data?.free?.proEnded === true && !prefs.proEndedSeen;
-  // the month that ended was an earned one: "Keep Strive Pro?" (one-app.ts)
+  // the month that ended was an earned one: "Keep Strive Elite?" (one-app.ts)
   const keep = me.data?.free?.keepPro ?? null;
   const startPro = useStartPro();
-  // Strive Pro is on again: if it ever ends again, the line is said again.
+  // Strive Elite is on again: if it ever ends again, the line is said again.
   useEffect(() => {
     if (train && prefs.proEndedSeen) void setPref("proEndedSeen", false);
   }, [train, prefs.proEndedSeen]);
@@ -189,8 +189,8 @@ function MyWeek() {
       <MondayCard card={w.weekCard} recap={w.recap} onDismiss={(best) => (best ? void askForRating("best_week") : undefined)} />
 
       {ended && keep ? (
-        // An earned month of Strive Pro ran out (Coach Yinka Dec 1 2026):
-        // asked once, "Keep Strive Pro?", and put away for good with "Not now".
+        // An earned month of Strive Elite ran out (Coach Yinka Dec 1 2026):
+        // asked once, "Keep Strive Elite?", and put away for good with "Not now".
         <Card style={styles.ended}>
           <Head size={24}>{KEEP_PRO_TITLE}</Head>
           <Body dim size={14.5} style={{ marginTop: 8 }}>

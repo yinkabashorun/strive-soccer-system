@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { courseSalesName, startPage } from "@/lib/elite/start-page";
 
-// The Strive Pro sales page (Dec 29 2026): the house copy rules, and only
+// The Strive Elite sales page (Dec 29 2026): the house copy rules, and only
 // true numbers.
-describe("the Strive Pro sales page words", () => {
+describe("the Strive Elite sales page words", () => {
   const c = startPage({ drills: 83, courses: 8 });
   const all = JSON.stringify(c);
   it("keeps the house rules", () => {

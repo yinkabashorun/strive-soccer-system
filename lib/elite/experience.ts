@@ -16,7 +16,7 @@ import { drillPoster } from "./drill-poster";
 const NY = "America/New_York";
 
 // ---------------------------------------------------------------------
-// The tabs. Four for Strive Pro (Home, Week, Courses, You); a member whose
+// The tabs. Four for Strive Elite (Home, Week, Courses, You); a member whose
 // offer includes the coach chat gets Coach before You. Film Room is a card
 // on Home and a link on the Coach screen, never a tab of its own. The
 // routes are the ones that already exist: Week is /homework.
@@ -32,7 +32,7 @@ export const YOU_TAB: MemberTab = { href: "/you", label: "You", icon: "you" };
 // ONE APP on the website (lib/elite/one-app.ts): a member who came through
 // the free app keeps it. Their member pages carry a Friends tab that opens
 // the free pages (Friends, My week, their clubs), and those pages carry a
-// Train tab back (components/elite/FreeShell.tsx). Strive Pro adds; it
+// Train tab back (components/elite/FreeShell.tsx). Strive Elite adds; it
 // never takes the free pages away.
 export const FRIENDS_TAB: MemberTab = { href: "/log", label: "Friends", icon: "friends" };
 
@@ -54,7 +54,7 @@ export function activeTab(pathname: string | null | undefined, tabs: MemberTab[]
 }
 
 // ---------------------------------------------------------------------
-// The member card: the Strive Elite wordmark, their name, member since,
+// The member card: the Strive Soccer wordmark, their name, member since,
 // the tier. No member number (it would be a number we have to keep true).
 // ---------------------------------------------------------------------
 export function memberSinceLabel(iso: string | null | undefined): string | null {
@@ -68,7 +68,7 @@ export function memberSinceLabel(iso: string | null | undefined): string | null 
 
 export function cardTierLabel(tier: MembershipTier | string | null | undefined): string {
   const t = tierOf(tier);
-  return t === "pro" ? "Pro" : t === "complete" ? "Complete" : "Elite";
+  return t === "pro" ? "Elite" : t === "complete" ? "Complete" : "Coaching";
 }
 
 // "Marcus Bryant" -> "Marcus B." The card and the You header carry the

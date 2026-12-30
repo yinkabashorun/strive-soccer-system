@@ -68,7 +68,7 @@ export async function buildParentRecap(
   // The weekly parent report is a Complete Pathway feature (029). This is
   // the ONE gate for it - both senders (coach-actions publishNow and
   // unlock.ts's Monday flip) go through here, so nothing can send it to an
-  // Elite or Strive Pro family (074). Pre-029 rows have no tier and keep
+  // Elite or Strive Elite family (074). Pre-029 rows have no tier and keep
   // the old behavior. The rule itself is lib/elite/tiers.ts.
   if (!featureOn((player as { tier?: string | null }).tier, "parentReport")) return null;
   const rows = hw as Homework[];
@@ -119,7 +119,7 @@ export async function buildParentRecap(
     const res = await client.messages.create({
       model: MODEL,
       max_tokens: 300,
-      system: `You write the weekly parent text for Strive Elite in Coach
+      system: `You write the weekly parent text for Strive Coaching in Coach
 Yinka's own voice, texting a parent directly. Never mention AI or
 automation.
 

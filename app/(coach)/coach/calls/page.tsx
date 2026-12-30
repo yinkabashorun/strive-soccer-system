@@ -40,7 +40,7 @@ export default async function CoachCallsPage() {
     <div className="mx-auto max-w-3xl space-y-10">
       <header className="animate-fade-up">
         <h1 className="font-display text-3xl font-black sm:text-4xl">Calls</h1>
-        <p className="mt-1.5 text-white/50">Sunday Live for every Strive Pro member, 7 PM ET.</p>
+        <p className="mt-1.5 text-white/50">Sunday Live for every Strive Elite member, 7 PM ET.</p>
       </header>
 
       <Section

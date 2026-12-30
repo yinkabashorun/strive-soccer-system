@@ -34,7 +34,7 @@ export default function TermsPage({
 
         <div className="mt-8 space-y-6 text-[15px] leading-relaxed text-white/75">
           <p>
-            These terms cover your use of Strive Elite (the app at
+            These terms cover your use of Strive Soccer (the app at
             thestriveapp.com) and the training program it supports. By
             creating an account, a parent or guardian agrees to these
             terms on behalf of their player.
@@ -42,12 +42,12 @@ export default function TermsPage({
 
           <Section title="Who can join">
             <p>
-              Strive Elite accounts are invite-only and are created by a
+              Strive Soccer accounts are invite-only and are created by a
               parent or legal guardian on behalf of a youth player, or by
               a player who is 18 or older. The account holder (the adult)
               is responsible for the accuracy of the information provided
               and for their player&apos;s use of the app. A player under
-              13 uses Strive Elite only through an account their parent or
+              13 uses Strive Soccer only through an account their parent or
               guardian created and agreed to.
             </p>
             <p className="mt-3">
@@ -79,7 +79,7 @@ export default function TermsPage({
 
           <Section title="The program">
             <p>
-              Strive Elite provides a weekly training plan, progress
+              Strive Soccer provides a weekly training plan, progress
               tracking, film review, and direct communication with Coach
               Yinka, based on the membership tier purchased. Coach Yinka
               builds and reviews every player&apos;s program; the specific
@@ -137,7 +137,7 @@ export default function TermsPage({
           <Section title="Physical activity and assumption of risk">
             <p>
               Soccer training involves physical activity and carries an
-              inherent risk of injury. By participating in Strive Elite,
+              inherent risk of injury. By participating in Strive Soccer,
               in-person or through the app&apos;s at-home training program,
               you acknowledge that risk on behalf of your player. Follow
               any safety guidance given for at-home sessions (appropriate
@@ -219,8 +219,8 @@ export default function TermsPage({
 
           <Section title="The iPhone app">
             <p>
-              If you use Strive Elite through the app from Apple&apos;s App
-              Store, these terms are between you and Strive Elite, not
+              If you use Strive Soccer through the app from Apple&apos;s App
+              Store, these terms are between you and Strive Soccer, not
               Apple. Apple is not responsible for the app, its content or
               its support. No purchase is made inside the app.
             </p>
@@ -237,7 +237,7 @@ export default function TermsPage({
 
           <Section title="Limitation of liability">
             <p>
-              Strive Elite and Coach Yinka are not liable for indirect,
+              Strive Soccer and Coach Yinka are not liable for indirect,
               incidental, or consequential damages arising from use of the
               app or participation in the training program, to the fullest
               extent permitted by law.

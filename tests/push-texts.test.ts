@@ -352,28 +352,28 @@ describe("the list: every notice, word for word", () => {
       key: `props:${POST}`,
     });
     expect(words(EVERY_NOTICE["squad pass earned"])).toEqual({
-      title: "You earned a month of Strive Pro",
+      title: "You earned a month of Strive Elite",
       body: "5 friends joined in 24 hours. Start it when you're ready.",
       path: "/log",
       key: "squad_pass:1",
     });
-    expect(EVERY_NOTICE["squad pass earned, level 2"].title).toBe("You earned 2 months of Strive Pro");
+    expect(EVERY_NOTICE["squad pass earned, level 2"].title).toBe("You earned 2 months of Strive Elite");
     // the 24 hours (Coach Yinka Dec 5 2026): where they stand and what is
     // left, never what was missed; two pushes a round at most
     expect(words(EVERY_NOTICE["24 hours, three hours left"])).toEqual({
       title: "3 hours left on your 24 hours",
-      body: "You're at 3 of 5. 2 more friends who join earn you a month of Strive Pro.",
+      body: "You're at 3 of 5. 2 more friends who join earn you a month of Strive Elite.",
       path: "/log",
       key: "squad_clock:2026-12-04T12:00:00.000Z:last",
     });
     expect(words(EVERY_NOTICE["24 hours started"])).toEqual({
       title: "Your 24 hours started",
-      body: "Diego joined with your link. That's 1 of 5. 4 more friends by Saturday, Dec 5 at 4:32 PM ET earn you a month of Strive Pro.",
+      body: "Diego joined with your link. That's 1 of 5. 4 more friends by Saturday, Dec 5 at 4:32 PM ET earn you a month of Strive Elite.",
       path: "/log",
       key: "squad_clock:2026-12-04T21:32:00.000Z:start",
     });
-    expect(EVERY_NOTICE["24 hours started, level 2"].body).toBe("Diego joined with your link. That's 1 of 10. 9 more friends by Saturday, Dec 5 at 4:32 PM ET earn you 2 months of Strive Pro.");
-    expect(EVERY_NOTICE["24 hours, three hours left, one to go"].body).toBe("You're at 4 of 5. 1 more friend who joins earns you a month of Strive Pro.");
+    expect(EVERY_NOTICE["24 hours started, level 2"].body).toBe("Diego joined with your link. That's 1 of 10. 9 more friends by Saturday, Dec 5 at 4:32 PM ET earn you 2 months of Strive Elite.");
+    expect(EVERY_NOTICE["24 hours, three hours left, one to go"].body).toBe("You're at 4 of 5. 1 more friend who joins earns you a month of Strive Elite.");
     expect(EVERY_NOTICE["24 hours, a player who pays"].body).toBe("You're at 3 of 5. 2 more friends who join make your next month free.");
     expect(words(EVERY_NOTICE["club session planned"])).toEqual({
       title: "Sunday Pickup",
@@ -562,7 +562,7 @@ describe("the rule: inform, never order, never sell, never shout", () => {
       ["order", { title: "Your coach", body: "Send a clip this week." }],
       ["order", { title: "Sunday Pickup", body: "Add your name for Thursday." }],
       ["sells", { title: "Strive Elite", body: "Upgrade for $29 a month." }],
-      ["sells", { title: "Strive Pro", body: "It is 29 a month." }],
+      ["sells", { title: "Strive Elite", body: "It is 29 a month." }],
       ["sells", { title: "A new course is here", body: "Limited time offer for members." }],
       ["missed", { title: "You are falling behind", body: "Two sessions left this week." }],
       ["missed", { title: "Your streak is at risk", body: "One session today keeps it." }],
@@ -579,7 +579,7 @@ describe("the rule: inform, never order, never sell, never shout", () => {
   });
 
   it("an earned month is not read as a price", () => {
-    expect(pushTextProblems({ title: "You earned a month of Strive Pro", body: "Five friends trained in 5 days. Start it when you're ready." })).toEqual([]);
+    expect(pushTextProblems({ title: "You earned a month of Strive Elite", body: "Five friends trained in 5 days. Start it when you're ready." })).toEqual([]);
   });
 
   it("a notice with a bad address, an unknown topic or no channel is refused", () => {

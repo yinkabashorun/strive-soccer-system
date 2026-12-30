@@ -109,14 +109,14 @@ const COPY = {
     title: "Turn on notifications",
     body: null as string | null, // said by whyNotifications, below: only what this member really gets
     install:
-      "Tap the Share button in your browser, then tap Add to Home Screen. Open Strive Elite from your home screen and turn on notifications, so you know the moment your new week is here.",
+      "Tap the Share button in your browser, then tap Add to Home Screen. Open Strive Soccer from your home screen and turn on notifications, so you know the moment your new week is here.",
     where: "You can change this any time on your Account page.",
   },
   free: {
     title: "Know the moment your friends post?",
     body: "We tell you when a friend posts or gives you props. Never more than that, and never late at night.",
     install:
-      "Tap the Share button in your browser, then tap Add to Home Screen. Open Strive Elite from your home screen and turn on notifications, so you know the moment your friends post.",
+      "Tap the Share button in your browser, then tap Add to Home Screen. Open Strive Soccer from your home screen and turn on notifications, so you know the moment your friends post.",
     where: "You can change this any time in Settings.",
   },
 } as const;
@@ -131,7 +131,7 @@ export function PushOptIn({
   onDone: () => void;
   variant?: keyof typeof COPY;
   // the member's offer has the coach's own time (chat, Film Room): false
-  // for Strive Pro, who is never told about either
+  // for Strive Elite, who is never told about either
   coachTime?: boolean;
 }) {
   const copy = { ...COPY[variant], body: COPY[variant].body ?? whyNotifications({ coachTime, friends: false }) };
@@ -222,7 +222,7 @@ export function PushOptIn({
             <Icon className="h-9 w-9" />
           </span>
           <h2 className="mt-6 font-display text-4xl font-black uppercase leading-[0.95] animate-rise [animation-delay:80ms]">
-            {install ? "Add Strive Elite to your home screen" : copy.title}
+            {install ? "Add Strive Soccer to your home screen" : copy.title}
           </h2>
           <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-white/75 animate-rise [animation-delay:160ms]">
             {install ? copy.install : copy.body}

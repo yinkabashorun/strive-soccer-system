@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useRouter, type Href } from "expo-router";
 import { useZip } from "@/api/suggestions";
 
-// THE ZIP POP-UP (111): for a player in the free app (Strive Pro on top of it
+// THE ZIP POP-UP (111): for a player in the free app (Strive Elite on top of it
 // too) whose zip code is not set, the sheet opens by itself when the app
 // opens (app/friend/zip.tsx). It is due by the server's word only
 // (lib/elite/suggestions.ts zipPromptDue), so a server before 111 never shows

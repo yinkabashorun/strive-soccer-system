@@ -25,7 +25,7 @@ export default async function CoachAffiliatesPage() {
     <div>
       <h1 className="font-display text-4xl font-black uppercase tracking-tight">Affiliates</h1>
       <p className="mt-1 max-w-2xl text-sm text-white/60">
-        Coaches, creators and parents share a code. Their players get {AFFILIATE_DISCOUNT_PERCENT}% off Strive Pro every
+        Coaches, creators and parents share a code. Their players get {AFFILIATE_DISCOUNT_PERCENT}% off Strive Elite every
         month they stay, one code per account, never stacked. The affiliate earns {dollars(AFFILIATE_COMMISSION_CENTS)} for
         every month a player pays, and nothing on a month the player paid nothing.
       </p>

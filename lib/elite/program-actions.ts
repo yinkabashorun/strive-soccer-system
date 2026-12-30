@@ -49,10 +49,10 @@ export async function saveProgram(playerId: string, input: ProgramInput) {
     c.supabase.from("elite_programs").select("id, start_week").eq("player_id", playerId).eq("status", "active").maybeSingle(),
   ]);
   if (!player) return { ok: false as const, error: "Player not found." };
-  // Not part of Strive Pro (074, lib/elite/tiers.ts): a Pro week is built
+  // Not part of Strive Elite (074, lib/elite/tiers.ts): a Pro week is built
   // from the quiz and the check-ins only, so no program is ever saved.
   if (!featureOn((player as { tier?: string | null }).tier, "program")) {
-    return { ok: false as const, error: "The 3-month program is not part of Strive Pro." };
+    return { ok: false as const, error: "The 3-month program is not part of Strive Elite." };
   }
 
   const maxBuilt = (latest as { week: number } | null)?.week ?? 0;

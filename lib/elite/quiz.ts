@@ -241,7 +241,7 @@ export const QUIZ_STEPS: readonly QuizStep[] = [
 // THE QUIZ A MEMBER IS ASKED, by membership (Coach Yinka, Dec 1 2026:
 // "for now we dont need to reach out to the parents about their training
 // so leave that part out of after they buy ... save the long player quiz
-// for after they buy strive pro"). Strive Pro is asked the whole player
+// for after they buy strive pro"). Strive Elite is asked the whole player
 // quiz after paying and no parent screen; a coaching family keeps it.
 export function memberQuizSteps(tier: string | null | undefined): readonly QuizStep[] {
   return tier === "pro" ? QUIZ_STEPS.filter((s) => s.id !== "parent") : QUIZ_STEPS;

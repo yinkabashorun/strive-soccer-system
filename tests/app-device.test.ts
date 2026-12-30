@@ -146,7 +146,7 @@ describe("the phone's own chrome", () => {
 // low. The iPhone tab bar adds room for the status bar to a tab's page by
 // itself, and the page (src/Screen.tsx) was already leaving that room.
 // A tab whose page is the one shared Home (src/HomeScreen.tsx: the member
-// app's Home tab, and the Train tab Strive Pro adds to the free tabs) is
+// app's Home tab, and the Train tab Strive Elite adds to the free tabs) is
 // held to the rules through that file.
 const pageOf = (f: string) => (/<HomeScreen\b/.test(code(f)) ? path.join(root, "src/HomeScreen.tsx") : f);
 
@@ -493,7 +493,7 @@ describe("the free app", () => {
   const names = (f: string) => path.basename(f).replace(/\.tsx$/, "");
 
   // Dec 1 2026: five tabs for everyone; a free player's Train is covered
-  // by Strive Pro, and Strive Pro opens it (lib/elite/one-app.ts).
+  // by Strive Elite, and Strive Elite opens it (lib/elite/one-app.ts).
   it("has five tabs, Train, Friends, Week, Clubs, You, the same for a free player and a Pro member", () => {
     expect(pages.map(names).sort()).toEqual(["clubs", "friends", "me", "my-week", "train"]);
     const tabs = code(path.join(root, "src/tabs.ts"));
@@ -536,7 +536,7 @@ describe("the free app", () => {
     expect(files(path.join(root, "app/(free)")).map(names)).not.toContain("courses");
   });
 
-  it("Strive Pro adds to the You tab and the finish screen, and takes nothing off", () => {
+  it("Strive Elite adds to the You tab and the finish screen, and takes nothing off", () => {
     const me = code(path.join(root, "app/(free)/me.tsx"));
     expect(me).toContain("{train && member ? <YouEarned y={member} /> : null}");
     // the free numbers, the invite row and Settings are there for everyone
@@ -565,7 +565,7 @@ describe("the free app", () => {
     expect(code(path.join(root, "src/TrainCover.tsx"))).toContain("onPress={() => void pro.start()}");
     // nothing on Friends, on Week, on You, in the tour, or after a post
     for (const f of ["app/(free)/friends.tsx", "app/(free)/my-week.tsx", "app/(free)/me.tsx", "app/post.tsx", "src/FeedCards.tsx", "src/FreeTour.tsx"]) {
-      expect(code(path.join(root, f)), f).not.toMatch(/upgrade|Strive Pro|\/offer|a month|membership/i);
+      expect(code(path.join(root, f)), f).not.toMatch(/upgrade|Strive Elite|\/offer|a month|membership/i);
     }
   });
 
@@ -679,7 +679,7 @@ describe("clubs", () => {
 
   it("sells nothing: the one upgrade prompt stays on Train", () => {
     for (const f of clubFiles) {
-      expect(code(f), rel(f)).not.toMatch(/upgrade|Strive Pro|\/offer|a month|membership|\bPro\b|unlock/i);
+      expect(code(f), rel(f)).not.toMatch(/upgrade|Strive Elite|\/offer|a month|membership|\bPro\b|unlock/i);
     }
   });
 
@@ -896,8 +896,8 @@ describe("the offer", () => {
   // Nov 29 2026, his "have it open in safari": the purchase happens outside
   // the app (Apple 3.1.1(a), United States), and coming back checks it.
   it("opens the checkout in Safari, then asks the server what happened when the player comes back", () => {
-    // one piece starts Strive Pro for every button (the offer, and "Keep
-    // Strive Pro" on Week once a free month ends, Dec 1 2026)
+    // one piece starts Strive Elite for every button (the offer, and "Keep
+    // Strive Elite" on Week once a free month ends, Dec 1 2026)
     const startPro = code(path.join(root, "src/use-start-pro.ts"));
     expect(offer).toContain("useStartPro()");
     expect(startPro).toContain("await openInSafari(res.url);");
@@ -910,7 +910,7 @@ describe("the offer", () => {
     expect(links).toMatch(/export function openInSafari\(url: string\)[^}]*if \(!isHttps\(url\)\) return Promise\.resolve\(\);[^}]*Linking\.openURL\(url\)/);
     // Safari is for the purchase only: every other page of ours stays in the sheet
     const users = sources.filter((f) => code(f).includes("openInSafari(")).map(rel);
-    // and the club director's "Give every player Strive Pro" / "Manage plan" (the Club Pass, a purchase too)
+    // and the club director's "Give every player Strive Elite" / "Manage plan" (the Club Pass, a purchase too)
     expect(users.sort()).toEqual(["src/OrgTab.tsx", "src/links.ts", "src/use-start-pro.ts"]);
   });
 });
@@ -1075,7 +1075,7 @@ describe("the social half is built like the training loop", () => {
     expect(read(path.resolve(__dirname, "../lib/elite/free-app-server.ts"))).toContain("at: g.at,");
   });
 
-  it("a Strive Pro player can open the drills from a running clock, never a free player", () => {
+  it("a Strive Elite player can open the drills from a running clock, never a free player", () => {
     const post = code(path.join(root, "app/post.tsx"));
     expect(post).toContain("const pro = hasTrain(me.data?.state);");
     // every drill is free in kid mode (116)
@@ -1289,7 +1289,7 @@ describe("the social half is built like the training loop", () => {
     expect(viewer).toContain("{onDelete ? <Button quiet label={DELETE_POST}");
     expect(viewer).not.toMatch(/\bShare\b|MediaLibrary|saveToLibrary|Clipboard|Linking/);
     for (const text of [page, parts]) {
-      expect(text).not.toMatch(/has not (trained|posted)|hasn't|no training|missed|streak|upgrade|Strive Pro|\/offer|followers?/i);
+      expect(text).not.toMatch(/has not (trained|posted)|hasn't|no training|missed|streak|upgrade|Strive Elite|\/offer|followers?/i);
     }
     // what the next level takes is said only to the player themselves: the
     // words are the server's, and it sends them to nobody else

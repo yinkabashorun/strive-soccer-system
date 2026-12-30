@@ -53,7 +53,7 @@ describe("a partner makes their own code", () => {
   });
   it("suggests a code from the name and writes the bio line", () => {
     expect(suggestCode("Coach Mike Jones")).toBe("COACHMIKE");
-    expect(partnerBioLine("MIKE", "https://thestriveapp.com/a/MIKE")).toBe("10% off Strive Pro with my code MIKE: thestriveapp.com/a/MIKE");
+    expect(partnerBioLine("MIKE", "https://thestriveapp.com/a/MIKE")).toBe("10% off Strive Elite with my code MIKE: thestriveapp.com/a/MIKE");
   });
   it("makes the code live at once, one per email, and tells the coaches", () => {
     const src = readFileSync("lib/elite/partner-actions.ts", "utf8");

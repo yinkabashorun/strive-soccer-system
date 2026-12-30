@@ -11,12 +11,12 @@ import { PRO_PRICE_LINE } from "@/lib/elite/pro";
 import { proPriceLineFor } from "@/lib/elite/affiliate";
 
 export const metadata: Metadata = {
-  title: "Start Strive Pro",
+  title: "Start Strive Elite",
 };
 
 export const dynamic = "force-dynamic";
 
-// Strive Pro sign-up (074). A signed-in viewer never sees this form: a
+// Strive Elite sign-up (074). A signed-in viewer never sees this form: a
 // member goes to Home (where an unpaid Pro membership shows the checkout),
 // a coach to the coach side. The form is one question a screen, full
 // screen, with its own back arrow to the Pro page (Nov 23 2026).

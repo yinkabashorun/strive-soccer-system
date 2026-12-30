@@ -62,7 +62,7 @@ function refresh() {
 async function notifyMembers(
   db: SupabaseClient,
   event: string,
-  // Only members whose offer includes this (Strive Pro has no Film Room
+  // Only members whose offer includes this (Strive Elite has no Film Room
   // and no check-in calls, lib/elite/tiers.ts): nobody is told about
   // something they cannot use.
   feature: Feature,

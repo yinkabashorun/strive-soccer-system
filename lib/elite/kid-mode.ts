@@ -20,7 +20,7 @@
 //   - THEIR PHOTOS are for the account alone. The database keeps a kid
 //     profile unfindable and private, and refuses every social row that
 //     names one (migration 116).
-//   - The weekly built plan stays Strive Pro, which the parent can add.
+//   - The weekly built plan stays Strive Elite, which the parent can add.
 //
 // Until migration 116 is applied nobody is a kid and anyone under 13 is
 // still refused with the line they see today (UNDER_AGE_LINE).
@@ -64,14 +64,14 @@ export const KID_ROUTES: ReadonlySet<string> = new Set([
   "courses",
   // the days they train (the week's set-up)
   "free-plan",
-  // Strive Pro, which the parent adds: the quiz, the offer, the checkout
+  // Strive Elite, which the parent adds: the quiz, the offer, the checkout
   "free-intake",
   "free-offer",
   "free-upgrade",
   "affiliate-code",
   "pro-manage",
   "pro-manage-change",
-  // once Strive Pro is on: the built week and the session player
+  // once Strive Elite is on: the built week and the session player
   "onboarding",
   "first-week",
   "week",
@@ -203,11 +203,11 @@ export const KID_WEEK_EMPTY = "Nothing logged this week yet. Start the clock on 
 export const KID_YOU_PHOTOS = "Your training photos";
 export const KID_YOU_PRIVATE = "Only you see these.";
 
-// The one quiet card on Week: the weekly plan is Strive Pro, which a parent
+// The one quiet card on Week: the weekly plan is Strive Elite, which a parent
 // adds. Never a pop-up, never on Train.
 export const KID_PRO_TITLE = "A week built for your player";
-export const KID_PRO_BODY = "Strive Pro builds a new week every Monday around what your player needs. A parent can add it.";
-export const KID_PRO_BUTTON = "See Strive Pro";
+export const KID_PRO_BODY = "Strive Elite builds a new week every Monday around what your player needs. A parent can add it.";
+export const KID_PRO_BUTTON = "See Strive Elite";
 
 // The website, for a kid account: training is in the iPhone app.
 export const KID_WEB_TITLE = "Train in the app";

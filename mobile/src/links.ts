@@ -16,7 +16,7 @@ export function openLink(url: string): Promise<unknown> {
   return openSheet(url);
 }
 
-// The Strive Pro checkout, and only that: it opens in Safari itself, not
+// The Strive Elite checkout, and only that: it opens in Safari itself, not
 // in the sheet over the app. A purchase made outside the app is what
 // Apple's United States rule allows an app to link to (guideline
 // 3.1.1(a)), so the checkout runs in the phone's own browser and the

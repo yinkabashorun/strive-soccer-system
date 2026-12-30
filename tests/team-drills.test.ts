@@ -145,7 +145,7 @@ describe("team drills: who reaches them", () => {
 });
 
 describe("team drills: the iPhone app", () => {
-  it("the card sits at the top of Train, for a free player and for Strive Pro", () => {
+  it("the card sits at the top of Train, for a free player and for Strive Elite", () => {
     expect(read("mobile/src/TrainCover.tsx")).toMatch(/<TeamDrillsCard \/>/);
     expect(read("mobile/src/HomeScreen.tsx")).toMatch(/<TeamDrillsCard \/>/);
   });

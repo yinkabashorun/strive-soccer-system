@@ -7,7 +7,7 @@ import { PAYMENTS_OFF_MESSAGE, PRO_APP_RETURN, PRO_WEB_PARAM } from "@/lib/elite
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// The Strive Pro card checkout (074). Only for the signed-in Pro member:
+// The Strive Elite card checkout (074). Only for the signed-in Pro member:
 // who it is for comes from the session cookie, never from the request
 // body. The price is written inline (lib/elite/pro.ts), so no Stripe
 // Price ID needs to be set. Where the member lands is our own address
@@ -29,7 +29,7 @@ export async function POST() {
     playerId: viewer.playerId,
     email: viewer.profile.email,
     // the 3 free days, as in the app: the server gives them only to an
-    // account that never had a Strive Pro card subscription
+    // account that never had a Strive Elite card subscription
     trial: true,
   });
   if (res.ok) return NextResponse.json({ url: res.url });

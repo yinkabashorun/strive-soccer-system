@@ -10,16 +10,16 @@ import { openHome } from "@/go-home";
 import { openInSafari } from "@/links";
 import { hasTrain } from "@/navigation";
 
-// START STRIVE PRO, one piece for every button that starts it (the offer,
-// and "Keep Strive Pro" on Week once a free month ends, Dec 1 2026).
+// START STRIVE ELITE, one piece for every button that starts it (the offer,
+// and "Keep Strive Elite" on Week once a free month ends, Dec 1 2026).
 //
-// The server makes or reuses this account's own Strive Pro row and answers
+// The server makes or reuses this account's own Strive Elite row and answers
 // with the card checkout's address, which opens in Safari (a purchase
 // outside the app, Nov 29 2026). Coming back to the app asks the server
 // whether it was paid and reads this account again; a paid one opens
 // Train, an unpaid one stays where it was.
 // under the button once the checkout is open in Safari
-export const SAFARI_LINE = "Finish in Safari, then come back here. Strive Pro turns on by itself.";
+export const SAFARI_LINE = "Finish in Safari, then come back here. Strive Elite turns on by itself.";
 
 export function useStartPro() {
   const router = useRouter();

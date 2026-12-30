@@ -6,7 +6,7 @@ import { linkMetadata, linkPreview, linkPreviewImage } from "@/lib/elite/link-pr
 import { ownerOf, parentPageFor } from "@/lib/elite/parent-link-server";
 
 // The link a player sends a parent previews as the ask itself: the
-// player's first name and what Strive Pro is (lib/elite/link-preview.ts).
+// player's first name and what Strive Elite is (lib/elite/link-preview.ts).
 export async function generateMetadata({ params }: { params: { code: string } }): Promise<Metadata> {
   const code = cleanParentCode(params.code);
   const owner = code ? await ownerOf(code).catch(() => null) : null;

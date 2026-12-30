@@ -1,4 +1,4 @@
-// THE 3 FREE DAYS OF STRIVE PRO (Coach Yinka, Dec 12 2026: "move the quiz
+// THE 3 FREE DAYS OF STRIVE ELITE (Coach Yinka, Dec 12 2026: "move the quiz
 // to before a free trial and give them 3 days free", card up front, "one
 // reminder the day before it charges").
 import { describe, expect, it } from "vitest";
@@ -82,11 +82,11 @@ describe("the words", () => {
     for (const w of [t.start, t.price, t.terms]) expect(w).not.toMatch(/[—–]/);
   });
 
-  it("Manage Strive Pro in the free days", () => {
+  it("Manage Strive Elite in the free days", () => {
     const date = "2026-12-15T17:00:00.000Z";
     expect(manageLine({ state: "on", date, price: "$29 a month", trial: true })).toBe("Your free days end December 15. Your first payment is that day.");
-    expect(manageLine({ state: "ending", date, price: "$29 a month", trial: true })).toBe("Cancelled. You won't be charged. Strive Pro stays on until December 15.");
-    expect(cancelAsk({ state: "on", date, price: "$29 a month", trial: true })).toContain("You won't be charged, and Strive Pro stays on until December 15.");
+    expect(manageLine({ state: "ending", date, price: "$29 a month", trial: true })).toBe("Cancelled. You won't be charged. Strive Elite stays on until December 15.");
+    expect(cancelAsk({ state: "on", date, price: "$29 a month", trial: true })).toContain("You won't be charged, and Strive Elite stays on until December 15.");
   });
 });
 

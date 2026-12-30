@@ -32,7 +32,7 @@ export const REMINDER_ROW_LABEL = "Reminder time";
 export function buildNoticePrefs(i: {
   member: boolean;
   free: boolean;
-  // the membership includes the coach's own time (Strive Elite, Complete)
+  // the membership includes the coach's own time (Strive Coaching, Complete)
   coachTime: boolean;
   // elite_profiles.notify_off, or null when it could not be read
   off: readonly string[] | null;

@@ -11,7 +11,7 @@ import { color } from "@/theme";
 
 // What a member's sessions have added up to: time by area, the hours
 // medals and the badges. ONE component, on the member app's You tab and on
-// the You tab of the free tabs once Strive Pro is on (lib/elite/one-app.ts),
+// the You tab of the free tabs once Strive Elite is on (lib/elite/one-app.ts),
 // so the two can never say different things. A badge is a medal, not a
 // grey tile; nothing here counts what was missed.
 export function YouEarned({ y }: { y: AppYou }) {

@@ -24,7 +24,7 @@
 //                 adds the verified mark and its partner code. Only then
 //                 does a player who joins one of its teams join at once
 //                 (otherwise the team's coach lets them in) and get 10% off
-//                 Strive Pro as a member perk; the club is paid for each
+//                 Strive Elite as a member perk; the club is paid for each
 //                 paid month. Before that: no mark, no money. This stops a
 //                 made-up "Loudoun FC" from earning or looking official.
 //   A PLAYER      is on ONE team and up to 3 crews (a crew is any club a

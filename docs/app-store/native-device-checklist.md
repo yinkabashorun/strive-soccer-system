@@ -49,7 +49,7 @@ start free"), the week's target and days, then Friends: post a photo from
 the camera and one from the library, accept a friend request, give props,
 Report and Block on a friend's post, Send my link. Week, Courses (every
 course locked), You, Settings (Delete my account works for a free account).
-Then, once Stripe is switched on: Start Strive Pro from the offer with a
+Then, once Stripe is switched on: Start Strive Elite from the offer with a
 test card, close the sheet, and the app should carry on to "You're in".
 
 Clubs, with two free accounts on two phones: on the first, Clubs, Start a
@@ -99,13 +99,13 @@ on his iPhone, with notifications turned on and migration 088 applied.
 The simulator run pictures the Inbox (18b) and taps through the bell, a
 note and the choices (`mobile/sim/flows/11-inbox.yaml`) with example data.
 
-## One app for free and Strive Pro, on a phone only (Nov 24 2026)
+## One app for free and Strive Elite, on a phone only (Nov 24 2026)
 
-A free player who starts Strive Pro keeps every tab and gains one, Train
+A free player who starts Strive Elite keeps every tab and gains one, Train
 (`lib/elite/one-app.ts`). The rule and the screens are tested and pictured;
 these are what only a phone shows.
 
-1. **Train arrives without a restart.** On a free account, start Strive Pro
+1. **Train arrives without a restart.** On a free account, start Strive Elite
    (card, or an earned month). After "You're in" and the quiz's last
    screen, the bar reads Train, Friends, Week, Clubs, You, and the app is
    on Train. Friends still shows the same friends and posts, Clubs the
@@ -118,7 +118,7 @@ these are what only a phone shows.
    not change, and the post is in the Friends feed.
 4. **Both kinds of notification arrive.** As a Pro member: a friend's post
    opens Friends, the new week opens Train.
-5. **Train goes, the rest stays.** When Strive Pro ends, the bar is the
+5. **Train goes, the rest stays.** When Strive Elite ends, the bar is the
    four free tabs again, Week says so once ("Got it" puts it away), and
    every friend, post and club is still there.
 
@@ -501,7 +501,7 @@ phone's to prove.
    Instagram with the card (see 8). Come back to Strive Elite: you are on
    Friends with your post. On a phone without Instagram the second button
    is not shown.
-3. **After a session's photo** (Strive Pro): finish a session, "Post it to
+3. **After a session's photo** (Strive Elite): finish a session, "Post it to
    your friends", take the photo. The same two buttons and the quote row
    are there. On the tap the photo turns into the card with the session's
    own time for a moment, it is saved, and you land on Friends (the finish
@@ -555,7 +555,7 @@ phone does in your hand. Phone only.
    same one the post shows.
 2. **The very first post.** The moment plays first; "Know the moment your
    friends post?" comes after it, then Friends.
-3. **A session's photo** (Strive Pro): the ring holds your photo, no "+0",
+3. **A session's photo** (Strive Elite): the ring holds your photo, no "+0",
    and the line is "Posted. Keep outworking the competition."
 4. **The feed opens.** On Friends a light sweep of air plays once as the
    posts rise, and each friend's photo comes out of the dark.
@@ -565,7 +565,7 @@ phone does in your hand. Phone only.
    ring counts up, the ring fills, the bars grow, and if you passed a friend
    your row slides up over that friend's with a tap you can feel. Scroll,
    pull to refresh, start a clock: no row ever slides for those.
-7. **A session** (Strive Pro): every Done has the wooden pop; the finish
+7. **A session** (Strive Elite): every Done has the wooden pop; the finish
    ring has the notes (the brighter ones when it is the week's last session).
 8. **The silent switch.** Flip the phone to silent: the pop, the notes, the
    rush of air and the sweep all go quiet. The set timer's tones still play,
@@ -679,7 +679,7 @@ read as Edit club, "Club logo".
 5. Week: the ring says your time and "this week", no "of 4h"; it is full
    when you lead your friends. No line says how much you have left.
 6. Week, Change: the screen asks only for your days.
-7. Start Strive Pro (a free account): the checkout opens in Safari. Pay
+7. Start Strive Elite (a free account): the checkout opens in Safari. Pay
    with a test card, go back to the app: Train opens by itself.
 8. Headlines and big numbers (the Week ring, the board, the training
    card's time) are never cut off at the top.
@@ -718,7 +718,7 @@ friend and in no club. Build 096 must be applied on the server first.
 3. The tab bar has five tabs for a free player: Train, Friends, Week, Clubs, You, and the app opens on Friends.
 4. Train shows four drill stills under a lock, "A week built around your game.", the four lines, "$29 a month. Cancel anytime." and "See what you get". The button opens the quiz; Finish opens the offer over the free app; "Not now" closes it back to the free app.
 5. Nothing asks which days you train, on the way in or on Week. Week has no upgrade card and no Change link.
-6. Start Strive Pro and pay: Train opens on today's session, the same five tabs, nothing else moves.
+6. Start Strive Elite and pay: Train opens on today's session, the same five tabs, nothing else moves.
 
 
 ## Invite from contacts (build 24)

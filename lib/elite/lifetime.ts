@@ -7,10 +7,10 @@
 // things hold it, each tested (tests/lifetime.test.ts):
 //
 //   1. A PAYMENT EVENT NEVER SWITCHES THEM OFF. A card subscription that
-//      ends, fails or is cancelled moves an ordinary Strive Pro member's
+//      ends, fails or is cancelled moves an ordinary Strive Elite member's
 //      access; it never moves theirs (lib/elite/pro-server.ts syncProAccess).
 //   2. THE APP NEVER SELLS THEM WHAT THEY HAVE. No prize that is "a month
-//      of Strive Pro" (lib/elite/squad-pass.ts squadPrize).
+//      of Strive Elite" (lib/elite/squad-pass.ts squadPrize).
 //   3. ONLY A COACH GIVES OR TAKES IT. The database's own guard refuses a
 //      player's change to it (092).
 //

@@ -23,7 +23,7 @@ import { Body, Button, Card, Hairline, Head, Ring, SettingRow, Skeleton } from "
 // time, and Settings. Sign out and Delete my account are in Settings, as
 // for everyone.
 //
-// Strive Pro adds to this screen and takes nothing off it: the member
+// Strive Elite adds to this screen and takes nothing off it: the member
 // card, the earned month's line when there is one, time by area and the
 // medals (src/YouEarned.tsx, the member app's own).
 //
@@ -43,7 +43,7 @@ function Me() {
   const mine = useProfile("me");
   const name = y?.name ?? me.data?.free?.name ?? "";
   const username = me.data?.profileSetup?.username;
-  // Strive Pro is on (lib/elite/one-app.ts): the SAME You tab, with the
+  // Strive Elite is on (lib/elite/one-app.ts): the SAME You tab, with the
   // member card and what their sessions have earned added under it.
   const train = hasTrain(me.data?.state);
   const { data: member } = useYou();

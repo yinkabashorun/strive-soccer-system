@@ -33,10 +33,10 @@ import type { Player } from "./types";
 //            that has accepted the agreement: its own photo, its
 //            @username, this phone's push token
 //   free     a free account (069) the app can serve: the week's set-up
-//            and an earned month. A Strive Pro member who came through
+//            and an earned month. A Strive Elite member who came through
 //            the free app keeps these (lib/elite/one-app.ts).
 //   free_only a free account with NO membership on: the quiz, the offer
-//            and starting Strive Pro. Refused once Strive Pro is on, so a
+//            and starting Strive Elite. Refused once Strive Elite is on, so a
 //            member can never be sent to a second checkout.
 //   free_app in the free app itself (the set-up is finished and the photo
 //            and @username are in, as the website's free shell requires):
@@ -63,7 +63,7 @@ export type AppContext = {
   state: MemberState;
   player: Player | null;
   // the free account behind this viewer and its quiz: a free account
-  // (state.kind is "free"), and a Strive Pro member who keeps the free app
+  // (state.kind is "free"), and a Strive Elite member who keeps the free app
   // (state ok + social)
   tracker: Tracker | null;
   intake: StoredIntake | null;
@@ -107,7 +107,7 @@ type Loaded = { state: MemberState; player: Player | null; tracker: Tracker | nu
 
 // The member state of a signed-in viewer, read with the same calls the web
 // member shell makes. The free account is read when there is no member
-// row, and for a Strive Pro row whose membership is not on (a free account
+// row, and for a Strive Elite row whose membership is not on (a free account
 // that tapped Start and has not paid still lives in the free app).
 export async function loadMemberState(viewer: Viewer): Promise<Loaded> {
   if (viewer.role !== "player") return { state: { kind: "coach" }, player: null, tracker: null, intake: null };
@@ -129,12 +129,12 @@ export async function loadMemberState(viewer: Viewer): Promise<Loaded> {
     return { state, player: null, tracker, intake };
   }
   const [player, due] = await Promise.all([getPlayer(viewer.playerId), consentDue(viewer.profile.id)]);
-  // The free account is read for every Strive Pro row: one whose
+  // The free account is read for every Strive Elite row: one whose
   // membership is not on still lives in the free app, and one whose
   // membership IS on keeps the free app and gains the Train tab.
   let { tracker, intake } = mayHaveFreeApp(player) ? await freeSide() : { tracker: null, intake: null };
   // EVERY MEMBER HAS THE WHOLE APP (lib/elite/one-app.ts
-  // getsFreeApp): one who bought Strive Pro straight away gets the free
+  // getsFreeApp): one who bought Strive Elite straight away gets the free
   // app's side made here, once, and is then a free player who upgraded.
   if (!tracker && !due) {
     tracker = await ensureFreeApp(viewer.profile.id, player);

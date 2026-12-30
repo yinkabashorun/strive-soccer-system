@@ -106,7 +106,7 @@ describe("the app installs to the home screen", () => {
     expect(m.display).toBe("standalone");
     expect(m.start_url).toBe("/");
     expect(m.scope).toBe("/");
-    expect(m.name).toBe("Strive Elite");
+    expect(m.name).toBe("Strive Soccer");
     expect(m.background_color).toBe("#000000");
   });
 

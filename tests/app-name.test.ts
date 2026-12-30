@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { APP_NAME, APP_WORDMARK } from "@/lib/elite/app-name";
 
 // The app is called Strive Soccer (Coach Yinka, Dec 1 2026). Strive Elite
-// stays the coaching membership's name, never the app's.
+// is the paid membership's name (Dec 30 2026, it was Strive Pro), never the
+// app's: the app says "Strive Elite" only for the membership.
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
@@ -27,10 +28,12 @@ describe("the app's name", () => {
     expect(app).not.toMatch(/"Strive Elite (saves|opens|uses)/);
   });
 
-  it("never says Strive Elite in the iPhone app's own words", () => {
+  it("never calls the iPhone app Strive Elite (that is the membership's name)", () => {
     for (const f of [...files("mobile/app"), ...files("mobile/src")]) {
       const src = withoutComments(readFileSync(f, "utf8"));
-      expect(src, f).not.toMatch(/Strive Elite|>ELITE<|^\s*ELITE\s*$/m);
+      expect(src, f).not.toMatch(
+        /Strive Elite app|new Strive Elite|Welcome to Strive Elite|Open Strive Elite|\bin Strive Elite\b|Strive Elite (saves|opens|uses|is ready)|>ELITE<|^\s*ELITE\s*$/m
+      );
     }
   });
 
@@ -40,7 +43,8 @@ describe("the app's name", () => {
     // every shared link's preview carries the app's name (Dec 1 2026)
     expect(readFileSync("lib/elite/link-preview.ts", "utf8")).toContain('SITE_NAME = "Strive Soccer"');
     for (const f of ["lib/elite/link-preview.ts", "lib/elite/og-picture.tsx", "lib/elite/free-door.ts", "lib/elite/club-app.ts", "lib/elite/invite-preview.ts", "lib/elite/app-version.ts", "lib/elite/email-confirm.ts"]) {
-      expect(withoutComments(readFileSync(f, "utf8")), f).not.toMatch(/Strive Elite/);
+      // Strive Elite may be named as the membership, never as the app
+      expect(withoutComments(readFileSync(f, "utf8")), f).not.toMatch(/(on|Join|Get|Open|Welcome to) Strive Elite\b(?! on Strive Soccer)|Strive Elite app/);
     }
   });
 });

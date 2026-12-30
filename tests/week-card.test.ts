@@ -169,7 +169,7 @@ describe("Share my week in the iPhone app", () => {
     expect(week.indexOf("<ShareWeekRow")).toBeGreaterThan(week.indexOf("{BOARD_TITLE}"));
     expect(week.indexOf("<ShareWeekRow")).toBeGreaterThan(week.indexOf("{BOARD_EMPTY_LINE}"));
     expect(week.indexOf("<ShareWeekRow")).toBeLessThan(week.indexOf("Logged this week"));
-    // a member with Strive Pro has the same Week tab and the same row: nothing about it asks who they are
+    // a member with Strive Elite has the same Week tab and the same row: nothing about it asks who they are
     expect(week).not.toMatch(/train[^\n]*<ShareWeekRow|<ShareWeekRow[^\n]*train/);
     // and nowhere else in the app
     for (const f of ["app/(free)/friends.tsx", "app/(free)/me.tsx", "app/(free)/clubs.tsx", "app/(free)/train.tsx"]) {
@@ -179,7 +179,7 @@ describe("Share my week in the iPhone app", () => {
 
   it("is not a second upgrade prompt, and counts nothing that was not done", () => {
     for (const src of [row, rules]) {
-      expect(src).not.toMatch(/upgrade|Strive Pro|\/offer|membership|a month|\$\d/i);
+      expect(src).not.toMatch(/upgrade|Strive Elite|\/offer|membership|a month|\$\d/i);
       expect(src).not.toMatch(/streak|missed|behind|\bpercent\b|\brank/i);
       expect(src).not.toMatch(/\bAI\b|automated|algorithm/i);
       expect(src).not.toContain("—");

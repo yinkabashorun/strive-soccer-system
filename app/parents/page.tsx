@@ -63,7 +63,7 @@ export default function ParentsPage() {
               sessions and last day trained of the players in that club, never their training photos or posts. The
               club&apos;s page tells your player which coaches see it. A coach who makes your player&apos;s team sees
               the same, and can pin one message to the team each week. A player on a team of a club we have verified
-              gets 10% off Strive Pro.
+              gets 10% off Strive Elite.
             </p>
           </Section>
 

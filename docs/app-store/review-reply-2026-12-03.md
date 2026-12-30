@@ -11,22 +11,22 @@ Connect, never into this repo.
 ---
 
 1. SCREEN RECORDING
-Attached. Recorded on an iPhone 15 on the latest iOS, starting at app launch. It shows: Join free (registration), the username and photo step, posting a training, the friends feed, reporting a post and a profile, blocking and unblocking, signing out and signing in, the Train tab and Join Strive Pro opening our website checkout in Safari, a Strive Pro week and session, and Delete my account.
+Attached. Recorded on an iPhone 15 on the latest iOS, starting at app launch. It shows: Join free (registration), the username and photo step, posting a training, the friends feed, reporting a post and a profile, blocking and unblocking, signing out and signing in, the Train tab and Join Strive Elite opening our website checkout in Safari, a Strive Elite week and session, and Delete my account.
 
 2. PURPOSE AND AUDIENCE
-Strive Soccer is a training app for soccer players 13 and older, from Strive Soccer FC, a youth soccer coaching business in Virginia. The problem: players train on their own between team practices with no structure and nobody to keep them going. The free app lets a player time their own training between two photos taken in the app, post it to the friends they accepted, and compare training time with friends and their club each week. Strive Pro (paid) adds a training week built around the player every Monday, drill videos with a set timer, and courses.
+Strive Soccer is a training app for soccer players 13 and older, from Strive Soccer FC, a youth soccer coaching business in Virginia. The problem: players train on their own between team practices with no structure and nobody to keep them going. The free app lets a player time their own training between two photos taken in the app, post it to the friends they accepted, and compare training time with friends and their club each week. Strive Elite (paid) adds a training week built around the player every Monday, drill videos with a set timer, and courses.
 
 3. HOW TO USE IT, AND LOGINS
 Free player: [email] / [password]
-Strive Pro player: [email] / [password]
+Strive Elite player: [email] / [password]
 Or tap Join free on the sign-in screen and make an account.
 To post: Friends > Start training > take a photo > wait one minute > Finish my training > take a photo > Share to feed.
 Report and block: the ... menu on any post or profile. Unblock: You > Settings > Blocked players.
-Paid features: sign in as the Strive Pro player and open the Train tab. A free player sees what Strive Pro includes; Join opens our website checkout in Safari (US storefront only). Nothing is sold inside the app.
+Paid features: sign in as the Strive Elite player and open the Train tab. A free player sees what Strive Elite includes; Join opens our website checkout in Safari (US storefront only). Nothing is sold inside the app.
 Delete account: You > Settings > Delete my account.
 
 4. EXTERNAL SERVICES
-Supabase (sign-in, database, photo storage). Vercel (hosts our server). Stripe (the Strive Pro payment, on our website). Anthropic (writes the weekly training plan for Strive Pro players). Apple Push Notification service (notifications). GoHighLevel (text messages to families of our coaching program). FirstPromoter (tracks partner referral codes). No ads, no tracking, no analytics SDKs.
+Supabase (sign-in, database, photo storage). Vercel (hosts our server). Stripe (the Strive Elite payment, on our website). Anthropic (writes the weekly training plan for Strive Elite players). Apple Push Notification service (notifications). GoHighLevel (text messages to families of our coaching program). FirstPromoter (tracks partner referral codes). No ads, no tracking, no analytics SDKs.
 
 5. REGIONAL DIFFERENCES
 The app is listed in the United States only. It works the same for every user.
@@ -57,7 +57,7 @@ Start: Control Center > Screen Recording. Then:
    Settings > Blocked players > Unblock.
 7. Tap the Train tab (covered). Tap Join for $29 a month: Safari opens the
    checkout. Close it (do not pay).
-8. You > Settings > Sign out. Sign in with the Strive Pro test login.
+8. You > Settings > Sign out. Sign in with the Strive Elite test login.
    Open Train: the week, start a session, one drill, Done.
 9. Sign out. Sign back in with the spare account. You > Settings > Delete
    my account > type the password > Delete.

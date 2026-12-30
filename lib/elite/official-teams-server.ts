@@ -495,7 +495,7 @@ export async function startTeam(viewer: Viewer, input: { code: string; name: unk
 // The perk of a verified club: its partner code on the player's account,
 // by the affiliate program's own rules (one code an account, never over
 // another, never after a first payment; 099's lock holds). A player reads
-// it as "Loudoun FC players get 10% off Strive Pro".
+// it as "Loudoun FC players get 10% off Strive Elite".
 export async function applyOrgPerk(admin: Admin, profileId: string, org: OrgRow | null): Promise<boolean> {
   if (!org) return false;
   const aff = org.affiliate_code ? await affiliateByCode(admin, org.affiliate_code) : null;

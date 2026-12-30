@@ -82,7 +82,7 @@ export function QuizFlow({
     if (advance.current) clearTimeout(advance.current);
   }, []);
 
-  // Strive Pro: the whole player quiz, no parent screen (Dec 1 2026)
+  // Strive Elite: the whole player quiz, no parent screen (Dec 1 2026)
   const steps = memberQuizSteps(tier);
   const total = steps.length;
   const current = steps[step];
@@ -620,7 +620,7 @@ function Door({
       <div className="mx-auto mt-5 h-[1.5px] w-16 origin-center bg-metal animate-bar-fill [animation-delay:400ms]" aria-hidden />
       <h1 className="mt-6 m-head text-[44px] leading-none animate-rise [animation-delay:650ms]">You&apos;re in.</h1>
       <p className="mt-3 text-[15.5px] text-white/65 animate-rise [animation-delay:780ms]">
-        Welcome to Strive Elite, {firstName}.
+        Welcome to Strive {tier === "Elite" ? "Elite" : "Coaching"}, {firstName}.
       </p>
       <MemberCard name={cardName} since={since} tier={tier} rise className="mx-auto mt-10 w-full max-w-sm text-left" />
       <div className="flex-1" />

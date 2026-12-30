@@ -13,7 +13,7 @@ export const metadata = { title: "Your coach · Strive Soccer" };
 export default async function MessagesPage() {
   const viewer = await getViewer();
   if (!viewer?.playerId) return null;
-  // Not in every offer (Strive Pro, 074): an old link lands on Home.
+  // Not in every offer (Strive Elite, 074): an old link lands on Home.
   const player = await getPlayer(viewer.playerId);
   if (!featureOn(player?.tier, "coachChat")) redirect("/dashboard");
   const messages = await getMessages(viewer.playerId);

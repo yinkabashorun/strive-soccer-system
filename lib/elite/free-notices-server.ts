@@ -193,7 +193,7 @@ async function boardEntries(admin: Admin, ids: string[], today: string): Promise
 }
 
 // A player's timed training just went on the friends board (a finished
-// clock, or a finished Strive Pro session): every accepted friend it put
+// clock, or a finished Strive Elite session): every accepted friend it put
 // them in FRONT of hears "<First> just passed you", once a day at most per
 // friend, with the training that did it.
 //

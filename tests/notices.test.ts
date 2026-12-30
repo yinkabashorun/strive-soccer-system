@@ -259,7 +259,7 @@ describe("where a notice opens in the iPhone app: one map", () => {
     expect(read("mobile/src/navigation.ts")).toMatch(/APP_ROUTES = new Set\(\[[^\]]*"inbox"/);
     expect(read("mobile/app/_layout.tsx")).toContain('<Stack.Screen name="inbox" />');
     // Home is one screen, shown as the member app's Home tab and as the
-    // Train tab Strive Pro adds to the free tabs (src/HomeScreen.tsx)
+    // Train tab Strive Elite adds to the free tabs (src/HomeScreen.tsx)
     expect(read("mobile/app/(tabs)/index.tsx")).toContain("<HomeScreen />");
     const home = read("mobile/src/HomeScreen.tsx");
     expect(home).toContain('router.push("/inbox")');
@@ -441,7 +441,7 @@ describe("the text to a family that has not finished the profile", () => {
     expect(route).toContain('.select("id, full_name, joined_at, onboarding_reminder_sent_at")');
     expect(route).not.toContain("threeDaysAgo");
     expect(route).toContain(
-      "message: `Still need ${first || \"your player\"}'s Strive Elite profile finished so I can build their first training week. Takes two minutes: ${appUrl}/onboarding. Let's get ${first || \"them\"} started.`"
+      "message: `Still need ${first || \"your player\"}'s Strive Soccer profile finished so I can build their first training week. Takes two minutes: ${appUrl}/onboarding. Let's get ${first || \"them\"} started.`"
     );
   });
 });
@@ -501,10 +501,10 @@ describe("migration 088", () => {
 });
 
 // Nov 24 2026, the copy pass: a line that promises something this player
-// never gets is not copy, it is a mistake. Strive Pro has no coach chat and
+// never gets is not copy, it is a mistake. Strive Elite has no coach chat and
 // no Film Room; nobody is texted about a new week any more.
 describe("the words around notifications only promise what arrives", () => {
-  it("a Strive Pro player is never told about a coach or a Film Room", async () => {
+  it("a Strive Elite player is never told about a coach or a Film Room", async () => {
     const { whyNotifications, whatNotifications } = await import("@/lib/elite/notices");
     for (const say of [whyNotifications, whatNotifications]) {
       const pro = say({ coachTime: false, friends: false });

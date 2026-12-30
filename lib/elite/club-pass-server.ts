@@ -2,7 +2,7 @@
 // lib/elite/club-offer.ts, the columns migration 118).
 //
 //   openClubPassCheckout   the director pays by card for a plan, prices
-//                          written inline (the way Strive Pro does it)
+//                          written inline (the way Strive Elite does it)
 //   syncClubPass           the Stripe webhook: the plan, its status and the
 //                          next payment on the organization; a paid plan
 //                          verifies the club (club-offer.ts: "paying
@@ -143,7 +143,7 @@ export async function activateClubPass(session: Stripe.Checkout.Session): Promis
 
 // Every change to a Club Pass subscription (created, updated, deleted):
 // the plan, its status, the next payment. A plan that is on verifies the
-// club and puts every player on its teams on Strive Pro at once; one that
+// club and puts every player on its teams on Strive Elite at once; one that
 // ended takes them off (syncClubCoverage).
 export async function syncClubPass(sub: Stripe.Subscription, deleted = false): Promise<"done" | "skipped" | "failed"> {
   const meta = (sub.metadata ?? {}) as Record<string, string>;
@@ -200,7 +200,7 @@ export function coverMove(row: Pick<CoverRow, "tier" | "subscription_status" | "
 }
 
 // Bring every paid club's coverage up to date, or one club's. Members of a
-// paid club's teams are switched on as Strive Pro (their own member row,
+// paid club's teams are switched on as Strive Elite (their own member row,
 // made if they have none, exactly as a paid start makes it); members it
 // covered who are no longer on its teams, or whose club stopped paying,
 // go back to free unless they pay by card themselves.

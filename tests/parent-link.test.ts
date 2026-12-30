@@ -47,7 +47,7 @@ describe("the parent's page", () => {
   const server = read("lib/elite/parent-link-server.ts");
 
   it("says who asked, what it is and what it costs, and invents nothing", () => {
-    expect(parentHeadline("Marcus")).toBe("Marcus asked for Strive Pro.");
+    expect(parentHeadline("Marcus")).toBe("Marcus asked for Strive Elite.");
     expect(parentStart("Marcus")).toBe("Start Marcus's membership");
     const words = [...PARENT_WHAT, PARENT_GUARDIAN, ...Object.values(PARENT_DONE)].join(" ");
     expect(words).not.toMatch(/—|guarantee|refund|limited|spots|AI\b|automated|algorithm|your child|your kid/i);

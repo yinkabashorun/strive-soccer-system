@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { SQUAD_REWARD_ON, buildSquad, squadCard } from "@/lib/elite/squad-pass";
 
 // Dec 26 2026, Coach Yinka: "just drop that part the whole friends = strive
-// pro thing just drop it". Friends no longer earn Strive Pro.
-describe("friends no longer earn Strive Pro", () => {
+// pro thing just drop it". Friends no longer earn Strive Elite.
+describe("friends no longer earn Strive Elite", () => {
   it("is switched off", () => {
     expect(SQUAD_REWARD_ON).toBe(false);
   });

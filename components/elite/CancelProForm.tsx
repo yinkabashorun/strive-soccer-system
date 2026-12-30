@@ -5,7 +5,7 @@ import { useFormState, useFormStatus } from "react-dom";
 import { Loader2 } from "lucide-react";
 import { cancelMyPro } from "@/lib/elite/pro-actions";
 
-// "Cancel Strive Pro" on the Account page (074). Asks once, then stops
+// "Cancel Strive Elite" on the Account page (074). Asks once, then stops
 // the charges; the membership runs to the end of the month already paid.
 export function CancelProForm() {
   const [state, action] = useFormState(cancelMyPro, { done: false, error: null, endsAt: null });
@@ -30,7 +30,7 @@ export function CancelProForm() {
         onClick={() => setAsking(true)}
         className="flex min-h-[56px] w-full items-center p-4 text-left text-[15px] font-semibold text-bone"
       >
-        Cancel Strive Pro
+        Cancel Strive Elite
       </button>
     );
   }

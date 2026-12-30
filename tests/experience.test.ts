@@ -55,7 +55,7 @@ const row = (p: Partial<Homework>): Homework => ({
 });
 
 describe("the tabs", () => {
-  it("Strive Pro gets exactly Home, Week, Courses and You", () => {
+  it("Strive Elite gets exactly Home, Week, Courses and You", () => {
     expect(memberTabs("pro").map((t) => t.label)).toEqual(["Home", "Week", "Courses", "You"]);
   });
 
@@ -105,8 +105,8 @@ describe("the member card", () => {
     expect(cardName("Marcus Bryant")).toBe("Marcus B.");
     expect(cardName("Marcus")).toBe("Marcus");
     expect(cardName("  ")).toBe("");
-    expect(cardTierLabel("pro")).toBe("Pro");
-    expect(cardTierLabel("elite")).toBe("Elite");
+    expect(cardTierLabel("pro")).toBe("Elite");
+    expect(cardTierLabel("elite")).toBe("Coaching");
     expect(cardTierLabel(null)).toBe("Complete");
   });
 

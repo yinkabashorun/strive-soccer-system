@@ -1753,7 +1753,7 @@ const joinText = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ")
 // any other unneeded friction from the sign up ... we want people to get
 // on, add friends enjoy the free"). The free app has no coach and texts
 // nobody, so joining free never asks for a phone; one typed anyway is
-// still checked. Strive Pro's own sign-up (lib/elite/pro.ts) keeps the
+// still checked. Strive Elite's own sign-up (lib/elite/pro.ts) keeps the
 // phone: its training texts go there. `phone: "optional"` is the free one.
 export function joinProblem(input: JoinInput, only?: JoinStep, opts: { phone?: "required" | "optional" } = {}): JoinProblem | null {
   const check = (step: JoinStep) => !only || only === step;

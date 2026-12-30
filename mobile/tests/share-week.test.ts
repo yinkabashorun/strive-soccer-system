@@ -27,7 +27,7 @@ describe("share my week", () => {
     expect(SHARE_WEEK_ROW).toEqual({ title: "Share my week", detail: "Put your week on your story." });
     for (const line of [SHARE_WEEK_ROW.title, SHARE_WEEK_ROW.detail, SHARE_WEEK_FAILED]) {
       expect(line).not.toContain("—");
-      expect(line).not.toMatch(/\bAI\b|automated|algorithm|streak|missed|upgrade|Strive Pro|\$/i);
+      expect(line).not.toMatch(/\bAI\b|automated|algorithm|streak|missed|upgrade|Strive Elite|\$/i);
       expect(line.length).toBeLessThanOrEqual(64);
     }
   });

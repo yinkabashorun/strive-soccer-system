@@ -15,8 +15,8 @@ gives the ORDER and says what is his.
 3. Two reviewer logins, made in build 18 with two spare emails (never a
    family's):
    - a FREE player (Join free), with a photo and a username set;
-   - a STRIVE PRO player, with a photo, a username and a live week. On his
-     word I switch Strive Pro on for that one account and build its week,
+   - a STRIVE ELITE player, with a photo, a username and a live week. On his
+     word I switch Strive Elite on for that one account and build its week,
      so the reviewer sees Train with a session in it. It is a test account,
      not a family, but it still needs his word.
    The passwords go into App Store Connect only, never into chat or the repo.
@@ -59,7 +59,7 @@ App record "STRIVE SOCCER", bundle ID com.strivesoccer.elite.
   4. Race your friends every week. (Week and the friends board)
   5. Every session makes a card. (the training card)
   6. Level up. Get noticed. (a profile)
-  7. A week built around your game. (Train, Strive Pro)
+  7. A week built around your game. (Train, Strive Elite)
   8. One drill at a time. (a drill in the session)
   Smaller iPhone sizes are made by Apple from these.
 - Promotional text, description, keywords, support URL: `listing.md`.
@@ -76,7 +76,7 @@ Then "Add for Review", then "Submit for Review".
 
 ## What can come back, and the answer ready for each
 
-- 3.1.1, the web checkout: "Join" on the Train tab and "Start Strive Pro"
+- 3.1.1, the web checkout: "Join" on the Train tab and "Start Strive Elite"
   open our website's checkout in Safari. Apple's current 3.1.1(a) lets an app on
   the United States storefront show buttons and links to an outside
   purchase.  If review objects to the offer itself, the

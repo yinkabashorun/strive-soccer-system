@@ -40,7 +40,7 @@ describe("money", () => {
     expect(del.indexOf("if (!stop.ok)")).toBeGreaterThan(stop);
     expect(del.indexOf("if (!stop.ok)")).toBeLessThan(del.indexOf("await removePlayerFiles"));
   });
-  it("a second paid Strive Pro subscription on one account is stopped", () => {
+  it("a second paid Strive Elite subscription on one account is stopped", () => {
     const pro = read("lib/elite/pro-server.ts");
     expect(pro).toContain("await stopDuplicate(hit.profileId, subscription, customer, s.id)");
     expect(pro).toMatch(/async function stopDuplicate[\s\S]*subscriptions\.cancel\(subscriptionId\)/);

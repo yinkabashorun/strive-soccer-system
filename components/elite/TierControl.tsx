@@ -8,9 +8,9 @@ import { LIFETIME_LABEL, LIFETIME_OFF_LINE, LIFETIME_ON_LINE } from "@/lib/elite
 import { cn } from "@/lib/utils";
 
 const OPTIONS: { value: MembershipTier; label: string; sub: string }[] = [
-  { value: "elite", label: "Strive Elite", sub: "The app" },
+  { value: "elite", label: "Strive Coaching", sub: "The app" },
   { value: "complete", label: "Complete Pathway", sub: "App + film + calls" },
-  { value: "pro", label: "Strive Pro", sub: "Plan + courses, paid by card" },
+  { value: "pro", label: "Strive Elite", sub: "Plan + courses, paid by card" },
 ];
 
 // Which offer this player is on. Complete unlocks Film Room, the monthly
@@ -78,7 +78,7 @@ export function TierControl({
         ))}
       </div>
       <p className="mt-2 text-xs text-white/35">
-        Complete unlocks film review, the weekly parent report, and coaching calls. Pro has no
+        Complete unlocks film review, the weekly parent report, and coaching calls. Strive Elite has no
         Film Room, coach chat, calls or clips.
       </p>
       <div className="mt-4 flex items-center justify-between gap-4 border-t border-white/[0.07] pt-4">

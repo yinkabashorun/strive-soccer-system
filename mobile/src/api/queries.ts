@@ -301,7 +301,7 @@ export function useChangePassword() {
   });
 }
 
-// Manage Strive Pro (pro-manage.ts): where the card payment stands, read
+// Manage Strive Elite (pro-manage.ts): where the card payment stands, read
 // from Stripe each time the screen opens; cancel it, or take the cancel back.
 export function useProManage() {
   return useQuery({

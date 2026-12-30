@@ -143,7 +143,7 @@ async function sendToDevices(
 
   let sent = 0;
   // ONE APP (lib/elite/one-app.ts): the same person is on file by profile
-  // while they are a free player and by player once Strive Pro is on, and a
+  // while they are a free player and by player once Strive Elite is on, and a
   // phone is moved only the next time the app opens. So a push goes to the
   // devices under EITHER key of that one person: a friend's post still
   // reaches a player who upgraded, and a new week reaches a phone that was

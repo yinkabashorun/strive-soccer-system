@@ -166,10 +166,10 @@ export async function loadBootstrap(
 ): Promise<AppBootstrap> {
   // A member at the quiz whose answers were given while the account was
   // free: only the screens still owed are asked (lib/elite/free-intake.ts).
-  // Strive Pro is asked the whole player quiz after paying, without the
+  // Strive Elite is asked the whole player quiz after paying, without the
   // parent screen (quiz.ts memberQuizSteps, Dec 1 2026), whatever was
   // answered while free.
-  // Since Dec 12 2026 the quiz comes before the 3 free days, so a Strive Pro
+  // Since Dec 12 2026 the quiz comes before the 3 free days, so a Strive Elite
   // member's answers from the free app are carried too.
   const proQuiz = state.kind === "onboarding" && player?.tier === "pro";
   const carried = state.kind === "onboarding" ? await memberAnswersFor(viewer.profile.id).catch(() => null) : null;
@@ -205,7 +205,7 @@ export async function loadBootstrap(
         }
       : null,
     // ONE APP (lib/elite/one-app.ts): a free player, and a member with the
-    // free app behind them, get the free tabs; Strive Pro adds Train.
+    // free app behind them, get the free tabs; Strive Elite adds Train.
     tabs: kid
       ? kidTabs()
       : inFreeApp
@@ -236,7 +236,7 @@ export async function loadBootstrap(
   };
 }
 
-// Strive Pro was on for this free player and has ended (one-app.ts): a
+// Strive Elite was on for this free player and has ended (one-app.ts): a
 // card that was cancelled, or an earned month that ran out. A read that
 // fails says nothing.
 async function proEndedFor(viewer: Viewer, player: Player | null): Promise<"canceled" | "earned" | null> {

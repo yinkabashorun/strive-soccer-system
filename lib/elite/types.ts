@@ -21,7 +21,7 @@ export type SubscriptionStatus =
 
 export type PlayerLevel = "Developing" | "Competitive" | "Advanced" | "Elite";
 
-// The offers (029, 074). Strive Elite is the app; Complete Pathway is the
+// The offers (029, 074). Strive Coaching (tier elite) is the app; Complete Pathway is the
 // app plus film, the parent report, and weekly 1:1 coaching calls. Strive
 // Pro (074) is the low-ticket membership, paid by card: the weekly plan
 // and the courses, without the coach's own time. What each one sees is

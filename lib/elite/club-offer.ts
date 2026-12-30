@@ -6,13 +6,13 @@
 // and more practical"). The pure rules and every word, shared by the
 // server, the website and the iPhone app (@shared/club-offer).
 //
-//   CLUB PRICE  free for the club. Players on its teams see Strive Pro at
+//   CLUB PRICE  free for the club. Players on its teams see Strive Elite at
 //               CLUB_PRICE_CENTS, no code; the club earns
 //               CLUB_COMMISSION_CENTS a month on each paying family. It
 //               rides on the organization's partner code (099, 103), so
 //               only a club Strive has verified carries money.
 //   CLUB PASS   the club pays by card: Core, Plus, Pro or Max (migration
-//               118). Every player on its teams gets Strive Pro, never the
+//               118). Every player on its teams gets Strive Elite, never the
 //               Sunday call ("The Sunday live needs to be seperate from the
 //               clubs"). Paying verifies the club.
 //
@@ -69,7 +69,7 @@ export function cleanPlan(raw: unknown): ClubPlan | null {
 export type PlanItem = { line: string; ready: boolean };
 export const PLAN_ITEMS: Record<ClubPlan, readonly PlanItem[]> = {
   core: [
-    { line: "Strive Pro for every player on your teams", ready: true },
+    { line: "Strive Elite for every player on your teams", ready: true },
     { line: "Coaches set the week's drills and see who did them", ready: true },
     { line: "Your teams race each other every week", ready: true },
     { line: "Monday awards for every team", ready: true },
@@ -118,7 +118,7 @@ export function nextPlan(p: ClubPlan): ClubPlan | null {
 }
 
 // Is the Club Pass on? A card Stripe is still retrying keeps it on (the
-// rule Strive Pro has, lib/elite/pro.ts).
+// rule Strive Elite has, lib/elite/pro.ts).
 export type OrgPlanRow = { plan: string | null; plan_status: string | null; plan_renews_at?: string | null };
 export function planOn(org: OrgPlanRow | null | undefined): ClubPlan | null {
   if (!org) return null;
@@ -311,7 +311,7 @@ export function awardWords(team: string, award: Award): string {
 // ---- Every word ---------------------------------------------------------------
 
 export const CLUB_OFFER_WORDS = {
-  giveEveryone: "Give everyone Strive Pro",
+  giveEveryone: "Give everyone Elite",
   managePlan: "Manage plan",
   plan: "Your plan",
   thisWeek: "This week",
@@ -327,8 +327,8 @@ export const CLUB_OFFER_WORDS = {
   awards: "Monday awards",
   awardsLine: "Last week's winners on each team.",
   money: "Money",
-  clubPriceLine: (price: string, org = "Your organization") => `Your players see Strive Pro at ${price}. ${org} earns ${dollarsOf(CLUB_COMMISSION_CENTS)} every month for each family that pays.`,
-  notVerified: (org = "your organization") => `Once Strive checks ${org}, your players see Strive Pro at ${clubPriceLine()}.`,
+  clubPriceLine: (price: string, org = "Your organization") => `Your players see Strive Elite at ${price}. ${org} earns ${dollarsOf(CLUB_COMMISSION_CENTS)} every month for each family that pays.`,
+  notVerified: (org = "your organization") => `Once Strive checks ${org}, your players see Strive Elite at ${clubPriceLine()}.`,
   yourCrews: "Your crews",
   noTeams: "No teams yet. Send the coach link to your first coach.",
   safari: "Finish in Safari, then come back here.",
@@ -336,19 +336,19 @@ export const CLUB_OFFER_WORDS = {
   pageTitle: "Strive for clubs",
   pageLine: "Your players train between practices. You see who's putting in the work.",
   optionOne: "Club Price",
-  optionOneLine: "Free for your club. Your players get Strive Pro at a club discount, and your club earns every month.",
+  optionOneLine: "Free for your club. Your players get Strive Elite at a club discount, and your club earns every month.",
   optionTwo: "Club Pass",
-  optionTwoLine: "Your club pays. Every player on your teams gets Strive Pro.",
+  optionTwoLine: "Your club pays. Every player on your teams gets Strive Elite.",
   freeForClub: "Free for your club",
   startClub: "Start your club",
   signIn: "Sign in to start",
   choose: (name: string) => `Choose ${name}`,
   current: "Your plan",
   tooSmall: (n: number) => `Your club has ${n} teams.`,
-  sundayOut: "Strive Pro on a club's teams does not include the Sunday live call.",
+  sundayOut: "Strive Elite on a club's teams does not include the Sunday live call.",
   season: "Paying for a season? Email us for 3 months for the price of 2.",
   founding: "The first 10 clubs lock their price for life. Ask us for a founding code.",
-  paid: "Your Club Pass is on. Every player on your teams has Strive Pro.",
+  paid: "Your Club Pass is on. Every player on your teams has Strive Elite.",
   canceled: "Your Club Pass ended. Your teams, your coaches and every player's training are all still here.",
 } as const;
 

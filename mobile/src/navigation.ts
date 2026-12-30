@@ -29,7 +29,7 @@ import { kidFirstTab } from "@shared/kid-mode";
 //   free-offer  a free account after the quiz: the offer, then the week's
 //               set-up (a target and the days)
 //   free        the free tabs and everything one tap from them. ONE APP
-//               (lib/elite/one-app.ts): a Strive Pro member who came
+//               (lib/elite/one-app.ts): a Strive Elite member who came
 //               through the free app lives here too, with every free tab
 //               and one more, Train. Upgrading never moves them to another
 //               set of tabs and never takes their friends or clubs away.
@@ -84,12 +84,12 @@ export const AREA_ROOT: Record<Area, string> = {
   free: "(free)",
 };
 
-// Strive Pro is on for someone who lives in the free tabs: they have Train.
+// Strive Elite is on for someone who lives in the free tabs: they have Train.
 export function hasTrain(state: AppMemberState | null | undefined): boolean {
   return state?.kind === "ok" && state.social === true;
 }
 
-// Who the free app's data is for: a free account, and a Strive Pro member
+// Who the free app's data is for: a free account, and a Strive Elite member
 // who came through it. The second one is why no screen may ask "is this a
 // free account?" before loading Friends, Week, Clubs or You: they are the
 // same tabs and must load the same way.
@@ -136,7 +136,7 @@ const APP_ROUTES = new Set(["(tabs)", "session", "course", "drills", "drop", "ex
 // and the screen an invite link opens: app/friend; new friends come in by
 // link only), and the profile screens.
 const FREE_ROUTES = new Set(["(free)", "post", "ball", "card", "comments", "offer", "club", "player", "search", "friend", "blocked", "notify", "answers", "settings", "change-password", "delete-account", "profile-setup"]);
-// What Strive Pro adds to the free tabs, one tap from Train: the session,
+// What Strive Elite adds to the free tabs, one tap from Train: the session,
 // the Monday drop, extra work, the check-in, a course, the drill bank, the
 // Inbox and the live call's questions (app/live, 108).
 const TRAIN_ROUTES = new Set(["session", "drop", "extra", "checkin", "course", "drills", "inbox", "live"]);
@@ -153,7 +153,7 @@ const SIGNED_OUT_ROUTES = new Set(["sign-in", "join"]);
 const ALWAYS = new Set(["settings", "change-password", "delete-account", "pro-manage", "camera", "video-camera"]);
 // KID MODE (116, lib/elite/kid-mode.ts): a kid account's screens. Its three
 // tabs, posting (private), the drill bank and the courses, the offer and
-// the quiz (Strive Pro, which a parent adds), and with Strive Pro on, the
+// the quiz (Strive Elite, which a parent adds), and with Strive Elite on, the
 // session player and the rest of Train, never the live call. Nothing
 // social: no club, no player, no search, no friend, no comments, no card
 // to share.

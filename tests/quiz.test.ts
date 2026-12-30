@@ -251,7 +251,7 @@ describe("a question that may be left empty says Skip", () => {
 });
 
 describe("the quiz a member is asked, by membership (Dec 1 2026)", () => {
-  it("Strive Pro: the whole player quiz, no parent screen; a coaching family keeps it", async () => {
+  it("Strive Elite: the whole player quiz, no parent screen; a coaching family keeps it", async () => {
     const { memberQuizSteps, QUIZ_STEPS, firstUnanswered, emptyAnswers } = await import("@/lib/elite/quiz");
     const pro = memberQuizSteps("pro").map((x) => x.id);
     expect(pro).not.toContain("parent");

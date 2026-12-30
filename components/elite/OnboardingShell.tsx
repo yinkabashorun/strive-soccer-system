@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 // the model, Nov 23 2026): a back chevron top left, a thin progress line,
 // one question, and the main button pinned to the bottom, riding just above
 // the keyboard when it is up, so the thumb never has to look for it.
-// Used by the member quiz, the photo and username set-up, Strive Pro
+// Used by the member quiz, the photo and username set-up, Strive Elite
 // sign-up and the free app's sign-up.
 
 // How far the on-screen keyboard covers the page, in px. Safari and the

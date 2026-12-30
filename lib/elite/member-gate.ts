@@ -8,9 +8,9 @@
 //   2. no player record: a free training log account (069) lives in the
 //      free app; anyone else waits for the coach to set them up
 //   3. the agreement (068) is due: accept it first, once
-//   4. a Strive Pro member (074) who has not paid: the checkout first.
-//      A FREE account that started Strive Pro and did not pay (or whose
-//      Strive Pro ended) is still a free account: it stays in the free
+//   4. a Strive Elite member (074) who has not paid: the checkout first.
+//      A FREE account that started Strive Elite and did not pay (or whose
+//      Strive Elite ended) is still a free account: it stays in the free
 //      app, where starting again is one tap (livesInFreeApp)
 //   5. a player who has not finished the quiz: the quiz
 //   6. any other membership that is not switched on: the coach is the way in
@@ -29,7 +29,7 @@ export type MemberState =
   | { kind: "onboarding" }
   | { kind: "membership"; gate: GateCopy }
   // `social`: a member who also has the free app (a free account that
-  // started Strive Pro). They keep every free tab; Strive Pro ADDS the
+  // started Strive Elite). They keep every free tab; Strive Elite ADDS the
   // Train tab (lib/elite/one-app.ts). Coach Yinka, Nov 24 2026: "pro
   // should just add tabs."
   | { kind: "ok"; social?: true };
@@ -38,12 +38,12 @@ export type MemberGateInput = {
   role: Role;
   playerId: string | null;
   // Has a free training log (069). Read when there is no player record,
-  // and for a Strive Pro member whose membership is not on (mayBeFree).
+  // and for a Strive Elite member whose membership is not on (mayBeFree).
   isFree: boolean;
   // Where that free account is (lib/elite/free-intake.ts). Left out by a
   // caller that only needs to know the account is free (the web shell).
   freeStage?: FreeStage;
-  // This member has a free app account behind them (read for a Strive Pro
+  // This member has a free app account behind them (read for a Strive Elite
   // row whether or not its membership is on).
   hasFreeApp?: boolean;
   consentDue: boolean;
@@ -55,9 +55,9 @@ export type MemberGateInput = {
 };
 
 // Could this member row belong to an account that still lives in the free
-// app? Only a Strive Pro row whose membership is not on: the row a free
+// app? Only a Strive Elite row whose membership is not on: the row a free
 // account gets the moment it taps Start, before it has paid, and the row
-// it keeps if Strive Pro later ends. A caller reads the free account only
+// it keeps if Strive Elite later ends. A caller reads the free account only
 // when this says so, so an ordinary member costs no extra read.
 export function mayBeFree(player: MemberGateInput["player"]): boolean {
   return Boolean(player) && isPro(player?.tier) && proMembershipGate(player?.subscription_status ?? "none") !== null;

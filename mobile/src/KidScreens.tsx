@@ -79,7 +79,7 @@ export function KidTrain() {
   );
 }
 
-// WEEK: this week's own time and days, and one quiet card for Strive Pro.
+// WEEK: this week's own time and days, and one quiet card for Strive Elite.
 export function KidWeek() {
   const home = useKidHome();
   const k = home.data;
@@ -141,7 +141,7 @@ export function KidWeek() {
   );
 }
 
-// The one quiet card: the weekly built plan is Strive Pro, which a parent
+// The one quiet card: the weekly built plan is Strive Elite, which a parent
 // adds. The same way in as everyone's (src/use-start-pro.ts).
 function KidProCard({ pro }: { pro: NonNullable<AppKidHome["pro"]> }) {
   const start = useStartPro();

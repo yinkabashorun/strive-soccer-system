@@ -140,7 +140,7 @@ describe("You", () => {
       week1Monday: "2026-11-16",
       currentWeek: 1,
     });
-    expect(y.card).toEqual({ name: "Marcus B.", since: "Member since Nov 2026", tier: "Pro" });
+    expect(y.card).toEqual({ name: "Marcus B.", since: "Member since Nov 2026", tier: "Elite" });
     expect(y.allTimeMinutes).toBe(75);
     expect(y.weekMinutesDone).toBe(30);
     expect(y.weekMinutesPlanned).toBe(35);

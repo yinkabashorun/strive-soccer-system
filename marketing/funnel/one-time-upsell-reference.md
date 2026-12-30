@@ -26,3 +26,5 @@ add-on ("The 2027 Ecom Growth Playbook").
 - Value tags: only real numbers (the $80 private-session rate is the one confirmed anchor). No invented "$X value" lines.
 - Small print must say exactly what is charged and when the free days end.
 - Strive rules apply: no AI wording to parents, "your player", no em dashes, real scarcity only.
+
+- Always name the Sunday calls as "Sunday calls with pros and D1 standouts" (his rule, Dec 30 2026).

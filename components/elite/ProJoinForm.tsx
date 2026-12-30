@@ -131,7 +131,7 @@ export function ProJoinForm({
   if (step === "age") {
     return (
       <Screen step="age" steps={STEPS} onBack={() => router.push(PRO_PAGE)} onSubmit={(e) => (e.preventDefault(), go("name"))}>
-        <p className="px-[22px] pt-[26px] text-[11px] font-semibold uppercase tracking-[0.24em] text-white/60">Strive Pro · {trialLine(priceLine)}</p>
+        <p className="px-[22px] pt-[26px] text-[13px] font-semibold text-[#8a6d2b]">Strive Pro · {trialLine(priceLine)}</p>
         <Question title="When was the player born?" line="Your first week is built around the answers you give after this." />
         {closed}
         <Wheel>

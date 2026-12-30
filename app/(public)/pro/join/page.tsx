@@ -31,7 +31,7 @@ export default async function ProJoinPage() {
   const live = code ? await affiliateLive(code).catch(() => null) : null;
   const priceLine = live ? proPriceLineFor(true) : PRO_PRICE_LINE;
   return (
-    <div className="member-ui">
+    <div className="member-ui pro-light min-h-screen">
       <ProJoinForm
         configured={isSupabaseConfigured()}
         payments={isStripeConfigured()}

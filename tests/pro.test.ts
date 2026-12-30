@@ -414,7 +414,7 @@ describe("the Pro checkout", () => {
           currency: "usd",
           unit_amount: 2900,
           recurring: { interval: "month" },
-          product_data: { name: "Strive Pro" },
+          product_data: { name: "Strive Elite" },
         },
       },
     ]);

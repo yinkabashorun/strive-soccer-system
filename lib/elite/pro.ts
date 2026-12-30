@@ -19,6 +19,10 @@ export const PRO_CURRENCY = "usd";
 // makes an earned month free (lib/elite/pro-server.ts creditNextMonth).
 export const NEXT_MONTH_FREE_NOTE = "Free month: friends joined";
 export const PRO_PRODUCT_NAME = "Strive Pro";
+// The name on the Stripe checkout page and on receipts (Coach Yinka, Dec 30
+// 2026: "change the payment link to say Strive Elite"). Only new checkouts
+// carry it; a subscription already running keeps the name it was opened with.
+export const CHECKOUT_PRODUCT_NAME = "Strive Elite";
 
 // "$49": whole dollars drop the cents, anything else keeps them.
 export function priceLabel(cents: number = PRO_MONTHLY_CENTS): string {
@@ -168,7 +172,7 @@ export function proCheckoutParams(input: {
           currency: PRO_CURRENCY,
           unit_amount: PRO_MONTHLY_CENTS,
           recurring: { interval: "month" },
-          product_data: { name: PRO_PRODUCT_NAME },
+          product_data: { name: CHECKOUT_PRODUCT_NAME },
         },
       },
     ],

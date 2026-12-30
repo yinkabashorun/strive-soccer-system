@@ -51,10 +51,10 @@ putting it here.
 
 - [ ] THE $1,500 AD TEST FOR THE STRIVE ELITE TRIAL (Dec 30 2026, 10
       creatives; the numbers are marketing/ads/strive-elite-trial-kpis.md).
-      Tracking is BUILT on branch claude/ecstatic-tesla-gjk6bj, NOT MERGED,
-      migration 123 NOT APPLIED. HIS: the word to apply 123 and merge; the
-      Meta login; invoice.paid on the Stripe webhook. NO AD GOES ON before
-      the tracking is live and one test trial has shown on /coach/ads. The
+      Tracking merged Dec 30 2026 on his "yes", migration 123 APPLIED. He
+      monitors spend himself in Ads Manager (Meta login dropped, his word).
+      HIS: invoice.paid on the Stripe webhook; one test trial that shows on
+      /coach/ads BEFORE any ad goes on; the URL parameters on every ad. The
       $199 yearly offer and the shorter sign-up were proposed, he has not
       answered either.
 
@@ -4696,6 +4696,7 @@ putting it here.
 - [x] DECIDED Dec 24 2026, FRIEND SUGGESTIONS AND THE ZIP CODE (Coach Yinka: "it should show any contacts that alr have the app. forget about the 2 years of age who cares they dont have to accept. for existing accounts there needs to be a pop up when they open the app until they put in the zip or say either remind me tmr, or never ... or obv share the zip"). "Suggested for you" on Friends, Instagram style: contacts already on the app first (matched by scrambled phone numbers and emails, nothing kept), then friends of friends, same club or team, near you (zip within 25 miles, never shown), top players this week. NO AGE RULE (his call). Never suggested: non-discoverable accounts, blocks either way, friends, pending requests, anyone hidden with x. Zip optional at sign-up and in Settings; an account with no zip gets a pop-up on open until it saves one, taps Remind me tomorrow, or Never. BUILDING on branch claude/friend-suggestions, not merged; its migration is a file, not applied (his word needed). Zip centers from the npm package us-zips (MIT; census.gov is blocked here).
 - [x] Dec 25 2026, VERSION 1.0.5 FOR BUILD 29 (Coach Yinka: "yes bump it and merge"): mobile/app.json version 1.0.5 (build 28 went up as 1.0.4). Build 29 carries Sunday Live, questions, replays, friends watching, friend suggestions, zip codes and the club race. BUILD 29 IS TO BE RUN FROM MAIN; then App Store Connect: + beside iOS App, version 1.0.5, build 29.
 - [x] MERGED Dec 28 2026, PASS THE BALL REBUILT (Coach Yinka: "make sure pass the ball is up to an elite standard", then "Merge"): https://github.com/yinkabashorun/strive-soccer-system/pull/113 into main as c8ad3a1; verify and mobile green; Vercel production success. A drawn ball; after a session a face grid ("Who's next?"), tap a friend for a gold ring, "Pass to Kai", the ball flies to them, "KAI HAS THE BALL" with today's chain of faces; three cards on Friends (passed to you with Start training, your turn with up to 5 faces, who has it now with the chain, "You passed it to Jalen. Jalen passed it to Kai."); only friends who can take the ball are listed; the night limit is gone (his "who gaf"). Words mine, his to change. Screens need build 31 (version 1.0.6).
+- [x] Dec 30 2026, THE AD TRACKING GOES LIVE (Coach Yinka: "yes"): MIGRATION 123 APPLIED TO PROD (elite_ad_visits, row security on, one coach-read policy, 0 rows; no existing row touched), then the branch merged into main. META ADS LOGIN DROPPED (his "its fine i just wont connect you ill monitor it", after Meta refused to share the assets through Higgsfield): he reads spend in Ads Manager (ad account 610908694779365), so /coach/ads shows trials and payments per ad but no spend and no Scale / Keep / Kill. Still owed: one test trial on /coach/ads before any ad.
 
 ## Skills (use them without being asked)
 

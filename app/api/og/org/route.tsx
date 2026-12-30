@@ -20,7 +20,7 @@ export async function GET(req: Request) {
     head: name,
     description: OFFICIAL_LINK_LINE,
     code: org?.code ?? null,
-    still: "juggling-head-it-up",
+    still: "og-org-hurdles",
     club: { logo: org?.crest ?? null, letters: c.letters, from: c.from, to: c.to, ink: c.ink },
   });
 }

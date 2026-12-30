@@ -28,7 +28,7 @@ export async function GET(req: Request) {
     head: p.head,
     description: p.description,
     code: p.code,
-    still: "juggling-head-it-up",
+    still: "og-invite-touch",
     // a club's invite shows the club's own logo (or its crest), never a player
     club:
       landing?.kind === "club"

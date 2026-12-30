@@ -32,6 +32,8 @@ const nextConfig = {
       "/api/app/free/week/card": ["./lib/elite/fonts/*.ttf"],
       // the link cards read their photos from public
       "/api/og/card": ["./public/og/*.jpg", "./public/drills/posters/*.jpg"],
+      "/api/og/invite": ["./public/og/*.jpg", "./public/drills/posters/*.jpg"],
+      "/api/og/org": ["./public/og/*.jpg", "./public/drills/posters/*.jpg"],
     },
   },
   // The old $97 dribbling course sales page was retired Nov 18 2026. Any

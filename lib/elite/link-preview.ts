@@ -41,7 +41,7 @@ export function linkPreview(kind: LinkKind, first?: string | null): LinkPreview 
       head: name ? `${name} asked for Strive Pro` : "Strive Pro",
       description: "A new week of training every Monday, built around your player. Every drill on video.",
       eyebrow: "STRIVE PRO",
-      still: "weak-foot-pop-and-settle",
+      still: "og-parent-cones",
     };
   }
   if (kind === "partners") {
@@ -53,7 +53,7 @@ export function linkPreview(kind: LinkKind, first?: string | null): LinkPreview 
       head: `Get paid ${per} a month for every player you bring`,
       description: `Share your code. Your players get ${AFFILIATE_DISCOUNT_PERCENT}% off Strive Pro. You get paid every month they stay.`,
       eyebrow: "STRIVE PARTNERS",
-      still: "juggling-thighs-high",
+      still: "og-partners-juggle",
     };
   }
   if (kind === "pro") {
@@ -71,7 +71,7 @@ export function linkPreview(kind: LinkKind, first?: string | null): LinkPreview 
     head: "Train. Post it. Compete.",
     description: APP_LINE,
     eyebrow: "STRIVE SOCCER",
-    still: "juggling-head-it-up",
+    still: "og-app-sprint",
   };
 }
 

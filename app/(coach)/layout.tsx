@@ -11,6 +11,7 @@ const COACH_NAV: NavItem[] = [
   { href: "/coach/calls", label: "Calls", icon: "Film" },
   { href: "/coach/free", label: "Free app", icon: "BarChart3" },
   { href: "/coach/affiliates", label: "Affiliates", icon: "Handshake" },
+  { href: "/coach/ads", label: "Ads", icon: "Megaphone" },
 ];
 
 export default async function CoachLayout({

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { AdVisit } from "@/components/elite/AdVisit";
 import { ProJoinForm } from "@/components/elite/ProJoinForm";
 import { getViewer } from "@/lib/elite/session";
 import { isStripeConfigured } from "@/lib/stripe";
@@ -32,6 +33,7 @@ export default async function ProJoinPage() {
   const priceLine = live ? proPriceLineFor(true) : PRO_PRICE_LINE;
   return (
     <div className="member-ui pro-light min-h-screen">
+      <AdVisit step="signup" />
       <ProJoinForm
         configured={isSupabaseConfigured()}
         payments={isStripeConfigured()}

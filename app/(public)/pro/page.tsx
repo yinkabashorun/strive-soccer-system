@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { linkMetadata, linkPreview, linkPreviewImage } from "@/lib/elite/link-preview";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { isStripeConfigured } from "@/lib/stripe";
 import { PAYMENTS_OFF_MESSAGE, PRO_JOIN, PRO_PRICE_LINE, priceLabel } from "@/lib/elite/pro";
@@ -7,6 +8,11 @@ import { proPriceLineFor } from "@/lib/elite/affiliate";
 import { affiliateFromCookie, affiliateLive } from "@/lib/elite/affiliate-server";
 import { startPage } from "@/lib/elite/start-page";
 import { startPageCounts } from "@/lib/elite/start-page-server";
+import { AdVisit } from "@/components/elite/AdVisit";
+import { MetaPixel } from "@/components/elite/MetaPixel";
+import { ProStartLink } from "@/components/elite/ProStartLink";
+import { META_PIXEL_ID } from "@/lib/elite/ad-visit";
+import { pixelAllowed } from "@/lib/elite/app-links";
 import { VslFilePlayer } from "@/components/elite/VslFilePlayer";
 
 export const metadata: Metadata = linkMetadata(linkPreview("pro"), linkPreviewImage("pro"));
@@ -33,6 +39,7 @@ function Check() {
 }
 
 export default async function ProPage() {
+  const userAgent = headers().get("user-agent");
   const payments = isStripeConfigured();
   const code = affiliateFromCookie();
   const live = code ? await affiliateLive(code).catch(() => null) : null;
@@ -44,9 +51,9 @@ export default async function ProPage() {
   const Cta = ({ id }: { id: string }) =>
     payments ? (
       <div className="w-full">
-        <Link id={id} href={PRO_JOIN} className="no-press flex h-[52px] w-full items-center justify-center rounded-xl bg-[#111] text-[16px] font-semibold text-white">
+        <ProStartLink id={id} href={PRO_JOIN} className="no-press flex h-[52px] w-full items-center justify-center rounded-xl bg-[#111] text-[16px] font-semibold text-white">
           {c.button}
-        </Link>
+        </ProStartLink>
         <p className={`mt-3 text-center text-[13px] ${quiet}`}>{c.underButton}</p>
       </div>
     ) : (
@@ -77,6 +84,8 @@ export default async function ProPage() {
 
   return (
     <div className={`min-h-screen bg-white ${ink} antialiased`} style={{ fontFamily: "var(--font-inter), system-ui, -apple-system, sans-serif" }}>
+      <AdVisit step="visit" />
+      {pixelAllowed(userAgent) && <MetaPixel id={META_PIXEL_ID} strict />}
       <header className="mx-auto flex w-full max-w-xl items-center justify-between px-6 pt-[calc(1.25rem+env(safe-area-inset-top))]">
         <div className="flex items-center gap-2 text-[15px] font-semibold">
           {/* eslint-disable-next-line @next/next/no-img-element */}

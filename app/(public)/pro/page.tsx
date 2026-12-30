@@ -59,7 +59,16 @@ export default async function ProPage() {
       <Check />
       <div className="flex-1">
         {item}
-        {list && list.length > 0 ? <div className={`mt-1 text-[13px] font-medium leading-relaxed ${quiet}`}>{list.join(" · ")}</div> : null}
+        {list && list.length > 0 ? (
+          <ul className="mt-2 space-y-1.5">
+            {list.map((name) => (
+              <li key={name} className={`flex items-center gap-2 text-[14px] font-medium ${soft}`}>
+                <span className="h-1 w-1 flex-none rounded-full bg-[#8a6d2b]" aria-hidden />
+                {name}
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
       <span className={`whitespace-nowrap pt-[2px] text-[12px] ${quiet}`}>{note}</span>
     </li>

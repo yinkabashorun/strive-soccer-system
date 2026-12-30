@@ -55,7 +55,7 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
     steps: [
       { title: "Take a 2-minute quiz", body: "Your player rates their game. We find the weak spots." },
       { title: "Get a new week every Monday", body: "Four sessions in season, six in the off season, every drill on video." },
-      { title: "Train, post, get better", body: "A ball and a few yards is enough. Friends and crews keep them going." },
+      { title: "Train, post, get better", body: "A ball and a few yards is enough. Post every session and race your friends to the top of the weekly board." },
     ],
 
     tiles: [

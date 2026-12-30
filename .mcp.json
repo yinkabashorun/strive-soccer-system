@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "gethookd": {
+      "type": "http",
+      "url": "https://app.gethookd.ai/api/mcp/v1?toolset=research",
+      "headers": {
+        "Authorization": "Bearer proxy-injected"
+      }
+    }
+  }
+}

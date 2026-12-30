@@ -26,7 +26,7 @@ export default async function ProPage() {
   const priceLine = live ? proPriceLineFor(true) : PRO_PRICE_LINE;
   const price = priceLine.replace(/ a month$/, "") || priceLabel();
   const counts = await startPageCounts();
-  const c = startPage({ price, priceLine, drills: counts.drills, courses: counts.courses.length });
+  const c = startPage({ price, priceLine, drills: counts.drills, courses: counts.courses.length, lessons: counts.lessons });
 
   const Cta = ({ id }: { id: string }) =>
     payments ? (
@@ -38,7 +38,11 @@ export default async function ProPage() {
         >
           {c.button}
         </Link>
-        <p className="mt-2.5 text-[13px] text-white/70">{c.underButton}</p>
+        <p className="mx-auto mt-3 max-w-[18rem] text-[14px] leading-snug text-white/75">
+          {c.underButton.replace(/ Cancel anytime\.$/, "")}
+          <br />
+          Cancel anytime.
+        </p>
       </div>
     ) : (
       <p role="status" className="w-full rounded-2xl border border-white/10 bg-black/50 p-4 text-[15px] text-white/80">
@@ -48,21 +52,25 @@ export default async function ProPage() {
 
   return (
     <div className="bg-black">
-      {/* the offer over the photo */}
-      <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/pro/volley.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_45%]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/0 via-40% to-black" />
-        <header className="relative mx-auto flex w-full max-w-xl items-center justify-between px-5 pt-[calc(1.25rem+env(safe-area-inset-top))]">
-          <Wordmark href={null} second="Soccer" />
-          <Link href="/login" className="tap text-sm font-semibold text-white/85">
-            Sign in
-          </Link>
-        </header>
-        <div className="relative mx-auto w-full max-w-xl px-5 pb-10">
+      {/* the photo, whole player in view, then the offer under it */}
+      <section className="relative">
+        <div className="relative h-[58svh] min-h-[380px] overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/pro/volley.jpg" alt="" className="absolute inset-0 h-full w-full origin-[55%_42%] scale-[1.45] object-cover object-[50%_45%]" />
+          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/60 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black to-transparent" />
+          <header className="relative mx-auto flex w-full max-w-xl items-center justify-between px-5 pt-[calc(1.25rem+env(safe-area-inset-top))]">
+            <Wordmark href={null} second="Soccer" />
+            <Link href="/login" className="tap text-sm font-semibold text-white/85">
+              Sign in
+            </Link>
+          </header>
+        </div>
+        <div className="mx-auto w-full max-w-xl px-5 pb-6 pt-2">
           <div className="text-[12px] font-semibold uppercase tracking-[0.24em] text-accent">{c.hero.eyebrow}</div>
-          <h1 className="mt-3 font-display text-[40px] font-black uppercase leading-[0.95] tracking-tight">{c.hero.title}</h1>
-          <div className="mt-7">
+          <h1 className="mt-2 font-display text-[44px] font-black uppercase leading-[0.92] tracking-tight">{c.hero.title}</h1>
+          <p className="mt-3 text-[16px] leading-relaxed text-white/75">{c.hero.line}</p>
+          <div className="mt-6">
             <Cta id="cta-top" />
           </div>
         </div>

@@ -19,7 +19,7 @@ export const APP_STORE_SEARCH = "Search Strive Soccer on the App Store. iPhone."
 // One private session with us (the confirmed drop-in rate, CLAUDE.md).
 export const PRIVATE_SESSION_DOLLARS = 80;
 
-export function startPage(input: { price?: string; priceLine?: string; drills: number; courses: number }) {
+export function startPage(input: { price?: string; priceLine?: string; drills: number; courses: number; lessons?: number }) {
   const price = input.price ?? priceLabel();
   const priceLine = input.priceLine ?? PRO_PRICE_LINE;
   return {
@@ -28,15 +28,19 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
 
     hero: {
       eyebrow: "Strive Pro",
-      title: "A new week of training every Monday, built around your player's game.",
+      title: "Know exactly what to work on.",
+      line: "Every Monday your player gets a new week of training built around their weak spots. Every drill on video.",
     },
 
     tiles: [
       { photo: "/pro/cones.jpg", title: "Their own week", body: "A short quiz finds the weak spots. Every Monday a new week goes after them." },
       {
         photo: "/pro/juggle.jpg",
-        title: input.drills > 0 ? `${input.drills} drills on video` : "Every drill on video",
-        body: "Watch it, then do it. A ball and a few yards is enough.",
+        // Coach Yinka, Dec 29 2026: "say 100 plus ... you forget the courses".
+        // The drills on video plus the written lessons inside the courses,
+        // shown as "100+" only while the live count really passes 100.
+        title: drillsAndLessonsTitle(input.drills, input.lessons ?? 0),
+        body: `${input.drills > 0 ? `${input.drills} drills on video, plus the lessons inside every course.` : "Every drill on video, plus the lessons inside every course."} A ball and a few yards is enough.`,
       },
       {
         photo: "/pro/hurdles.jpg",
@@ -69,4 +73,12 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
 
     final: "Give your player a plan.",
   };
+}
+
+// "100+ drills and lessons" once the two together pass 100; under that,
+// the drills alone, counted. Never a number the database does not hold.
+export function drillsAndLessonsTitle(drills: number, lessons: number): string {
+  const total = drills + lessons;
+  if (total >= 100) return `${Math.floor(total / 100) * 100}+ drills and lessons`;
+  return drills > 0 ? `${drills} drills on video` : "Every drill on video";
 }

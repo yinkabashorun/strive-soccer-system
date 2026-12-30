@@ -152,3 +152,4 @@ learned/**/transcript.md
 
 # Background agents work in their own git worktrees here; never part of the repo
 .claude/worktrees/
+marketing/vsl/strive-pro-60/*.mp4

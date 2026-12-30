@@ -24,7 +24,13 @@ function loadStill(name: string): Promise<string | null> {
   if (!stills.has(name)) {
     stills.set(
       name,
-      readFile(join(process.cwd(), "public", "drills", "posters", `${name}.jpg`))
+      // "og-" names are photos made for a link card (public/og), the rest
+      // are drill stills (public/drills/posters)
+      readFile(
+        name.startsWith("og-")
+          ? join(process.cwd(), "public", "og", `${name.slice(3)}.jpg`)
+          : join(process.cwd(), "public", "drills", "posters", `${name}.jpg`)
+      )
         .then((b) => `data:image/jpeg;base64,${b.toString("base64")}`)
         .catch(() => null)
     );

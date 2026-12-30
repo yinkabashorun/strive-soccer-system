@@ -7,6 +7,7 @@ import { proPriceLineFor } from "@/lib/elite/affiliate";
 import { affiliateFromCookie, affiliateLive } from "@/lib/elite/affiliate-server";
 import { startPage } from "@/lib/elite/start-page";
 import { startPageCounts } from "@/lib/elite/start-page-server";
+import { VslFilePlayer } from "@/components/elite/VslFilePlayer";
 
 export const metadata: Metadata = linkMetadata(linkPreview("pro"), linkPreviewImage("pro"));
 
@@ -59,7 +60,16 @@ export default async function ProPage() {
       <Check />
       <div className="flex-1">
         {item}
-        {list && list.length > 0 ? <div className={`mt-1 text-[13px] font-medium leading-relaxed ${quiet}`}>{list.join(" · ")}</div> : null}
+        {list && list.length > 0 ? (
+          <ul className="mt-2 space-y-1.5">
+            {list.map((name) => (
+              <li key={name} className={`flex items-center gap-2 text-[14px] font-medium ${soft}`}>
+                <span className="h-1 w-1 flex-none rounded-full bg-[#8a6d2b]" aria-hidden />
+                {name}
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
       <span className={`whitespace-nowrap pt-[2px] text-[12px] ${quiet}`}>{note}</span>
     </li>
@@ -84,7 +94,11 @@ export default async function ProPage() {
           <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#8a6d2b]">{c.hero.eyebrow}</p>
           <h1 className="mt-3 text-[36px] font-semibold leading-[1.12] tracking-[-0.02em]">{c.hero.title}</h1>
           <p className={`mt-4 text-[17px] leading-relaxed ${soft}`}>{c.hero.line}</p>
+          {/* the VSL ends on "start your three free days, right below this video" */}
           <div className="mt-7">
+            <VslFilePlayer src="/pro/vsl.mp4" poster="/pro/vsl-poster.jpg" vertical />
+          </div>
+          <div className="mt-6">
             <Cta id="cta-top" />
           </div>
           <div className="mt-10 overflow-hidden rounded-2xl bg-[#f3f2ef]">
@@ -96,7 +110,7 @@ export default async function ProPage() {
         {/* what they get */}
         <section className="mt-16 rounded-2xl border border-[#e6e6e6] px-5 py-6">
           <h2 className="text-[22px] font-semibold tracking-[-0.01em]">Everything in Strive Pro</h2>
-          <p className={`mt-1 text-[12px] font-semibold uppercase tracking-[0.08em] ${quiet} pt-5`}>Today</p>
+          <p className={`mt-1 text-[12px] font-semibold uppercase tracking-[0.08em] ${quiet} pt-5`}>What you get today</p>
           <ul>
             {c.offer.today.map((r) => (
               <Row key={r.item} {...r} />

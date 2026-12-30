@@ -37,15 +37,17 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
     // true note on the right. Sunday calls always named "with pros and D1
     // standouts" (his rule, CLAUDE.md).
     offer: {
+      // "Unlocked the second you join" (Dec 30 2026, Coach Yinka: no
+      // double, and wording that says it is theirs right away). The Sunday
+      // calls are said once, under every month.
       today: [
-        { item: "Your first week, built around your game", note: "2-min quiz" },
-        { item: drillsAndLessonsTitle(input.drills, input.lessons ?? 0), note: "All on video" },
-        { item: input.courses > 0 ? `${input.courses} courses` : "Every course", note: "Included", list: input.courseNames ?? [] },
-        { item: "Sunday calls with pros and D1 standouts", note: "Live, 7 PM ET" },
+        { item: "Your first week, built after a 2-min quiz", note: "Train today" },
+        { item: `${drillsAndLessonsTitle(input.drills, input.lessons ?? 0)}, unlocked`, note: "All on video" },
+        { item: input.courses > 0 ? `${input.courses} courses, open right away` : "Every course, open right away", note: "Included", list: (input.courseNames ?? []).map(courseSalesName) },
       ],
       month: [
         { item: "A new week of training", note: "Every Monday" },
-        { item: "Sunday calls with pros and D1 standouts", note: "Plus replays" },
+        { item: "Sunday calls with pros and D1 standouts", note: "Live + replays" },
         { item: "New drills and courses", note: "As we film them" },
       ],
     },
@@ -112,6 +114,25 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
 
     final: "Give your player a plan.",
   };
+}
+
+// How each course is named on the sales page (Dec 30 2026, Coach Yinka:
+// "Name keep it up as first touch. And name them more premium and
+// appealing"). Keyed by the course's name in the app; a course not listed
+// shows its own name. "General" stays in the nutrition guide's name (his
+// Oct 25 rule).
+export const COURSE_SALES_NAMES: Record<string, string> = {
+  "Keep It Up": "First Touch Mastery",
+  "Dribbling Transformation": "The 30-Day Dribbling Transformation",
+  "Weak Foot": "The Two-Footed Player",
+  Strength: "Strength and Power",
+  Speed: "Explosive Speed",
+  "College Recruiting": "The College Recruiting Playbook",
+  "Academy Recruiting": "The Academy Pathway",
+  "General Nutrition Guide": "Game-Day Fuel: The General Nutrition Guide",
+};
+export function courseSalesName(name: string): string {
+  return COURSE_SALES_NAMES[name] ?? name;
 }
 
 // "100+ drills and lessons" once the two together pass 100; under that,

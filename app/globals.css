@@ -407,3 +407,48 @@ summary,
     stroke-dashoffset: 0 !important;
   }
 }
+
+/* THE STRIVE PRO SIGN-UP IN THE WEBSITE'S WHITE LOOK (Dec 30 2026, Coach
+   Yinka: "restyle the sign up and you're in pages" to match /pro). The
+   sign-up shares its pieces with the free app's dark join (JoinForm,
+   WheelPicker); this scope turns only the Pro sign-up white, so the free
+   join is untouched. */
+.pro-light {
+  background: #fff;
+  color: #111;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.pro-light .bg-black { background: #fff; }
+.pro-light .text-bone { color: #111; }
+.pro-light .bg-bone { background: #111; }
+.pro-light .text-white\/50, .pro-light .text-white\/55, .pro-light .text-white\/60,
+.pro-light .text-white\/65, .pro-light .text-white\/70, .pro-light .text-white\/75 { color: #5a5a5a; }
+.pro-light .placeholder\:text-white\/50::placeholder { color: #9a9a9a; }
+.pro-light .bg-\[\#141414\] { background: #f6f5f2; }
+.pro-light .border-white\/10 { border-color: #e3e3e3; }
+.pro-light .focus\:border-white\/30:focus { border-color: #111; }
+.pro-light .bg-\[\#262626\] { background: #e6e6e6; }
+.pro-light .bg-\[\#1e1e1e\] { background: #f1f0ec; }
+.pro-light .bg-white\/\[0\.05\] { background: #f6f5f2; }
+.pro-light .bg-red-500\/10 { background: #fdecec; }
+.pro-light .text-red-300 { color: #b42318; }
+.pro-light .accent-white { accent-color: #111; }
+.pro-light h1.font-display {
+  font-family: inherit;
+  font-weight: 600;
+  text-transform: none;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.pro-light button.font-display {
+  font-family: inherit;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 16px;
+  height: 52px;
+  border-radius: 12px;
+  color: #fff;
+}

@@ -112,7 +112,7 @@ export default async function ProPage() {
               <Row key={r.item} {...r} />
             ))}
           </ul>
-          <p className={`text-[12px] font-semibold uppercase tracking-[0.08em] ${quiet} pt-6`}>Every month</p>
+          <p className={`text-[12px] font-semibold uppercase tracking-[0.08em] ${quiet} pt-6`}>Every week</p>
           <ul>
             {c.offer.month.map((r) => (
               <Row key={r.item} {...r} />

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cleanAffiliateCode } from "@/lib/elite/affiliate";
 import { affiliateFromCookie, attachAffiliate } from "@/lib/elite/affiliate-server";
+import { visitMadeAccount } from "@/lib/elite/ad-visit-server";
 import { createServiceClient } from "@/lib/elite/supabase/server";
 import { establishSession } from "@/lib/elite/session-start";
 import { sendFirstCode } from "@/lib/elite/email-confirm-server";
@@ -151,6 +152,9 @@ export async function POST(req: Request) {
     const aff = cleanAffiliateCode(body.aff) ?? affiliateFromCookie();
     if (aff) await attachAffiliate(userId, aff, "link", fields.email).catch(() => undefined);
   }
+
+  // the ad that brought this browser (123), best effort
+  await visitMadeAccount(userId).catch(() => undefined);
 
   // 4) the agreement the person just gave (version, time, where)
   await recordConsent({

@@ -91,11 +91,16 @@ describe("guard three: the pixel itself", () => {
     expect(pixel).toContain("if (!id || !allowed) return;");
   });
 
-  it("the pixel is on the landing page only, never on a member screen", () => {
+  // Dec 30 2026, Coach Yinka: "build the tracking". The Strive Elite sales
+  // page and its thank-you page carry it too, both behind pixelAllowed;
+  // the sign-up form and every member screen still never do.
+  it("the pixel is on the public sales pages only, never on the sign-up or a member screen", () => {
     const using = memberFiles()
       .filter((f) => /MetaPixel|fbevents|fbq\(/.test(readFileSync(f, "utf8")))
       .map(rel);
-    expect(using).toEqual([]);
+    expect(using).toEqual(["app/(public)/pro/done/page.tsx", "app/(public)/pro/page.tsx", "components/elite/MetaPixel.tsx"]);
+    expect(read("app/(public)/pro/page.tsx")).toContain("{pixelAllowed(userAgent) && <MetaPixel id={META_PIXEL_ID} strict />}");
+    expect(read("app/(public)/pro/done/page.tsx")).toContain('pixelAllowed(headers().get("user-agent")) && (');
   });
 
   it("the free log's one line about the coached program is never drawn inside the app", () => {

@@ -17,6 +17,7 @@ import {
   proActivation,
   proCheckoutParams,
 } from "./pro";
+import { visitStep } from "./ad-visit-server";
 import { APP_URL } from "./app-url";
 import { textCoaches } from "./coach-alerts";
 import { paymentMayMove } from "./lifetime";
@@ -246,6 +247,8 @@ export async function activateProCheckout(s: Stripe.Checkout.Session): Promise<b
     { onConflict: "stripe_checkout_session_id" }
   );
   if (error) return false;
+  // the ad that brought this account, once (123), best effort
+  if (isTrial) await visitStep(hit.profileId, "trial_at").catch(() => undefined);
   const { error: upErr } = await admin
     .from("elite_players")
     .update({ subscription_status: "active" })

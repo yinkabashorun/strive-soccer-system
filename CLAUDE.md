@@ -4855,6 +4855,11 @@ Assessment call windows: Wed/Thu 6-9pm, Sat evenings (~5-8pm), Sun afternoons
   shit when you keep saying they"): NAME THE PERSON. Never "they", "them"
   or "their" for someone the reader cannot see; say "your friend", "your
   teammate", "your coach".
+- SUNDAY CALLS WORDING (Coach Yinka, Dec 30 2026: "always mention sunday
+  calls with pros and d1 standouts"): every piece that sells Strive Pro
+  (app offer, /pro, posts, DMs, scripts) names the Sunday calls, and names
+  them as "Sunday calls with pros and D1 standouts". It is only true while
+  those guests are booked; flag it if a Sunday has none.
 - Refunds: same-day, gracious, always.
 - Registration = payment. Public scarcity numbers must be real.
 - No em dashes in any player/parent-facing copy or scripts.

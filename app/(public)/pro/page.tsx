@@ -7,6 +7,7 @@ import { proPriceLineFor } from "@/lib/elite/affiliate";
 import { affiliateFromCookie, affiliateLive } from "@/lib/elite/affiliate-server";
 import { startPage } from "@/lib/elite/start-page";
 import { startPageCounts } from "@/lib/elite/start-page-server";
+import { VslFilePlayer } from "@/components/elite/VslFilePlayer";
 
 export const metadata: Metadata = linkMetadata(linkPreview("pro"), linkPreviewImage("pro"));
 
@@ -93,7 +94,11 @@ export default async function ProPage() {
           <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#8a6d2b]">{c.hero.eyebrow}</p>
           <h1 className="mt-3 text-[36px] font-semibold leading-[1.12] tracking-[-0.02em]">{c.hero.title}</h1>
           <p className={`mt-4 text-[17px] leading-relaxed ${soft}`}>{c.hero.line}</p>
+          {/* the VSL ends on "start your three free days, right below this video" */}
           <div className="mt-7">
+            <VslFilePlayer src="/pro/vsl.mp4" poster="/pro/vsl-poster.jpg" vertical />
+          </div>
+          <div className="mt-6">
             <Cta id="cta-top" />
           </div>
           <div className="mt-10 overflow-hidden rounded-2xl bg-[#f3f2ef]">

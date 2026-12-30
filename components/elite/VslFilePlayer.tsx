@@ -21,7 +21,9 @@ import { useEffect, useRef, useState } from "react";
 //
 // Orientation is read from the file itself, so a vertical upload gets a
 // phone-width centered frame and a wide one goes full width.
-export function VslFilePlayer({ src }: { src: string }) {
+// `vertical` fixes the frame to 9:16 before the file loads, so the page
+// never jumps and the frame never collapses while the video is loading.
+export function VslFilePlayer({ src, poster, vertical }: { src: string; poster?: string; vertical?: boolean }) {
   const video = useRef<HTMLVideoElement | null>(null);
   const [unmuted, setUnmuted] = useState(false);
   const [portrait, setPortrait] = useState<boolean | null>(null);
@@ -33,6 +35,9 @@ export function VslFilePlayer({ src }: { src: string }) {
     let cancelled = false;
     const onMeta = () => { setPortrait(v.videoHeight > v.videoWidth); setReady(true); };
     v.addEventListener("loadedmetadata", onMeta);
+    // The file can load before the page finishes starting; then the event
+    // has already fired and the pill would read "Loading" forever.
+    if (v.readyState >= 1) onMeta();
 
     const cleanupGesture: (() => void)[] = [];
     const soundOnFirstTouch = () => {
@@ -88,7 +93,9 @@ export function VslFilePlayer({ src }: { src: string }) {
     setUnmuted(true);
   };
 
-  const frame = portrait
+  const frame = vertical
+    ? "relative mx-auto aspect-[9/16] w-full max-w-[420px] overflow-hidden rounded-2xl bg-black"
+    : portrait
     ? "relative mx-auto w-full max-w-[420px] overflow-hidden rounded-2xl border border-white/8 bg-black"
     : "relative overflow-hidden rounded-2xl border border-white/8 bg-black";
 
@@ -97,7 +104,8 @@ export function VslFilePlayer({ src }: { src: string }) {
       <video
         ref={video}
         src={src}
-        className="block h-auto w-full"
+        poster={poster}
+        className={vertical ? "block h-full w-full object-cover" : "block h-auto w-full"}
         autoPlay
         playsInline
         preload="auto"

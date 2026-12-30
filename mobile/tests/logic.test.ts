@@ -320,7 +320,7 @@ describe("where the app belongs", () => {
   it("Send my link shares the code to type and the link; an older server's link alone still works", () => {
     const link = "https://thestriveapp.com/join?ref=ABCD2345";
     const text = friendShareText({ code: "ABCD2345", link });
-    expect(text).toMatch(/\nMy code: ABCD2345\nhttps:\/\/thestriveapp\.com\/join\?ref=ABCD2345$/);
+    expect(text).toMatch(/\nhttps:\/\/thestriveapp\.com\/join\?ref=ABCD2345$/);
     expect(inviteShare({ invite: link, inviteText: text })).toEqual({ message: text });
     expect(inviteShare({ invite: link })).toEqual({ url: link });
     // what is shared is what the door reads: the whole pasted invite works

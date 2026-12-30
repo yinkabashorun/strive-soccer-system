@@ -66,15 +66,15 @@ export function doorCodeFrom(raw: unknown): DoorCode | null {
   return bare ? { code: bare, kind: null } : null;
 }
 
-// What a player sends a teammate: the code to type in the app AND the
-// link, so a teammate with the app types the code and one without it
-// opens the link. (A club's invite is clubShareText, lib/elite/club-app.ts,
+// What a player sends a teammate: one line and the link (Dec 30 2026,
+// Coach Yinka: a code in a friend invite "is weird"). The link carries the
+// code (?ref=), so pasting the whole invite at the door still works, and a
+// new player names who invited them on "Who invited you?". (A club's invite is clubShareText, lib/elite/club-app.ts,
 // the same shape.)
 //
 // The first line is in the app's voice and rotates (the voice guide, moment
-// 6), held still by the code and the New York day; the "My code:" line and
-// the link never change, because the door reads the code out of the pasted
-// text (doorCodeFrom).
+// 6), held still by the code and the New York day; the link never changes,
+// because the door reads the code out of it (doorCodeFrom).
 export const FRIEND_SHARE_FIRST_LINES: readonly string[] = [
   "Bet you can't outwork me this week. Get on Strive Soccer.",
   "Let's grind on Strive Soccer.",
@@ -82,7 +82,7 @@ export const FRIEND_SHARE_FIRST_LINES: readonly string[] = [
 ];
 export function friendShareText(input: { code: string; link: string; day?: string }): string {
   const first = pickLine(FRIEND_SHARE_FIRST_LINES, `invite:${input.code}:${input.day ?? seedDay()}`);
-  return `${first}\nMy code: ${input.code}\n${input.link}`;
+  return `${first}\n${input.link}`;
 }
 
 // What the door answers.

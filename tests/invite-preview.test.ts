@@ -10,13 +10,15 @@ const root = path.resolve(__dirname, "..");
 const read = (f: string) => readFileSync(path.join(root, f), "utf8");
 
 describe("an invite link's preview", () => {
-  it("says who sent it, or which club, and the code", () => {
+  it("says who sent it, or which club; a friend's card shows no code (Dec 30 2026)", () => {
     expect(invitePreview({ kind: "friend", first: "Marcus" }, "NZTSH383")).toEqual({
       title: "Marcus invited you to Strive Soccer",
       head: "Marcus invited you",
       description: INVITE_LINE,
-      code: "NZTSH383",
+      code: null,
     });
+    // a crew's card keeps its code to type in Crews
+    expect(invitePreview({ kind: "club", name: "Renegados FC" }, "CATH2345").code).toBe("CATH2345");
     expect(invitePreview({ kind: "club", name: "Renegados FC" }, "CATH2345").title).toBe("Join Renegados FC on Strive Soccer");
     // fewer than 4 players: a new club; 4 or more: how many are on it
     expect(invitePreview({ kind: "club", name: "Renegados FC", players: 3 }, "CATH2345").description).toBe(CLUB_INVITE_LINE);

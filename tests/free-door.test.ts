@@ -51,7 +51,7 @@ describe("what a typed or pasted code is", () => {
 
   it("the whole invite, pasted as it was sent, is read", () => {
     const friend = friendShareText({ code: "ABCD2345", link: joinLink(APP, "ABCD2345"), day: "2026-11-28" });
-    expect(FRIEND_SHARE_FIRST_LINES.map((l) => `${l}\nMy code: ABCD2345\nhttps://thestriveapp.com/join?ref=ABCD2345`)).toContain(friend);
+    expect(FRIEND_SHARE_FIRST_LINES.map((l) => `${l}\nhttps://thestriveapp.com/join?ref=ABCD2345`)).toContain(friend);
     expect(doorCodeFrom(friend)).toEqual({ code: "ABCD2345", kind: "friend" });
     const club = clubShareText({ name: "Sunday Pickup", code: "WXYZ6789", appUrl: APP });
     expect(club).toContain("Crew code: WXYZ6789");

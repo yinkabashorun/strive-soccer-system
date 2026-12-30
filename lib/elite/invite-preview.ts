@@ -35,7 +35,7 @@ export function clubInviteLine(players: number | undefined): string {
 
 export function invitePreview(who: InvitePreviewFor, code: string | null): InvitePreview {
   if (who?.kind === "friend") {
-    return { title: `${who.first} invited you to Strive Soccer`, head: `${who.first} invited you`, description: INVITE_LINE, code };
+    return { title: `${who.first} invited you to Strive Soccer`, head: `${who.first} invited you`, description: INVITE_LINE, code: null };
   }
   if (who?.kind === "club") {
     return { title: `Join ${who.name} on Strive Soccer`, head: `Join ${who.name}`, description: clubInviteLine(who.players), code };

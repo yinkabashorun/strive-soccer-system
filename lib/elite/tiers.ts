@@ -16,7 +16,8 @@
 //             the Sunday live call (107). None of the coach's own 1:1 time.
 //
 // The Sunday live call ("liveCall", Dec 22 2026) is on for every paying
-// member: Strive Elite, Elite (the lifetime families) and Complete.
+// member: Strive Elite (tier pro), Strive Coaching (tier elite, the lifetime
+// families) and Complete.
 //
 // A row with no tier (demo data, rows from before 029) reads as complete,
 // which is what the code did before tiers existed.

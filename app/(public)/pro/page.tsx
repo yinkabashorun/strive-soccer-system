@@ -105,7 +105,7 @@ export default async function ProPage() {
         {/* what they get */}
         <section className="mt-16 rounded-2xl border border-[#e6e6e6] px-5 py-6">
           <h2 className="text-[22px] font-semibold tracking-[-0.01em]">Everything in Strive Pro</h2>
-          <p className={`mt-1 text-[12px] font-semibold uppercase tracking-[0.08em] ${quiet} pt-5`}>Unlocked the second you join</p>
+          <p className={`mt-1 text-[12px] font-semibold uppercase tracking-[0.08em] ${quiet} pt-5`}>What you get today</p>
           <ul>
             {c.offer.today.map((r) => (
               <Row key={r.item} {...r} />

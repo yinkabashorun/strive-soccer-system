@@ -118,15 +118,50 @@ export default async function ProPage() {
               <Row key={r.item} {...r} />
             ))}
           </ul>
-          <div className="mt-6 flex items-baseline justify-between">
-            <span className={`text-[14px] line-through ${quiet}`}>{c.price.anchor.replace(/ with us/, "").replace(/\.$/, "")}</span>
-            <span className="whitespace-nowrap text-[24px] font-semibold tracking-[-0.01em]">
+          {/* the price drop: total value, the regular price, the sale */}
+          <div className="mt-6 space-y-2 border-t border-[#111] pt-5">
+            <div className="flex items-baseline justify-between text-[15px] font-semibold">
+              <span>{c.offer.total.replace(/ \$.*/, "")}</span>
+              <span className={`line-through ${quiet}`}>{c.offer.total.replace(/^.* (?=\$)/, "")}</span>
+            </div>
+            <div className={`flex items-baseline justify-between text-[15px] ${quiet}`}>
+              <span>{c.offer.regular.replace(/ \$.*/, "")}</span>
+              <span className="line-through">{c.offer.regular.replace(/^\S+ /, "")}</span>
+            </div>
+          </div>
+          <div className="mt-4 flex items-center justify-between rounded-xl bg-[#f6f1e4] px-4 py-4">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#8a6d2b]">{c.offer.sale}</span>
+            <span className="whitespace-nowrap text-[28px] font-semibold tracking-[-0.01em]">
               {c.price.price}
               <span className={`text-[14px] font-medium ${quiet}`}> / month</span>
             </span>
           </div>
           <div className="mt-5">
             <Cta id="cta-price" />
+          </div>
+        </section>
+
+        {/* Coach Gary's credentials (Dec 30 2026, Coach Yinka: "add coach
+            Gary's credentials back"); his face only, so the strip stays the
+            page's only photos */}
+        <section className="mt-4">
+          <div className="rounded-2xl border border-[#e6e6e6] p-6">
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/pro/gary-face.jpg" alt="Coach Gary" className="h-12 w-12 rounded-full object-cover" />
+              <div>
+                <p className="text-[15px] font-semibold">{c.gary.name}</p>
+                <p className={`text-[13px] ${quiet}`}>{c.gary.role}</p>
+              </div>
+            </div>
+            <ul className="mt-4">
+              {c.gary.credentials.map((line) => (
+                <li key={line} className="flex items-start gap-3 border-b border-[#eee] py-3 text-[14.5px] font-medium leading-snug last:border-b-0">
+                  <Check />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -149,30 +184,6 @@ export default async function ProPage() {
               // eslint-disable-next-line @next/next/no-img-element
               <img key={src} src={src} alt="" className="aspect-[2/3] w-full rounded-xl object-cover" />
             ))}
-          </div>
-        </section>
-
-        {/* Coach Gary's credentials (Dec 30 2026, Coach Yinka: "add coach
-            Gary's credentials back"); his face only, so the strip stays the
-            page's only photos */}
-        <section className="mt-16">
-          <div className="rounded-2xl border border-[#e6e6e6] p-6">
-            <div className="flex items-center gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/pro/gary-face.jpg" alt="Coach Gary" className="h-12 w-12 rounded-full object-cover" />
-              <div>
-                <p className="text-[15px] font-semibold">{c.gary.name}</p>
-                <p className={`text-[13px] ${quiet}`}>{c.gary.role}</p>
-              </div>
-            </div>
-            <ul className="mt-4">
-              {c.gary.credentials.map((line) => (
-                <li key={line} className="flex items-start gap-3 border-b border-[#eee] py-3 text-[14.5px] font-medium leading-snug last:border-b-0">
-                  <Check />
-                  <span>{line}</span>
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 

@@ -19,7 +19,7 @@ export const APP_STORE_SEARCH = "Search Strive Soccer on the App Store. iPhone."
 // One private session with us (the confirmed drop-in rate, CLAUDE.md).
 export const PRIVATE_SESSION_DOLLARS = 80;
 
-export function startPage(input: { price?: string; priceLine?: string; drills: number; courses: number; lessons?: number }) {
+export function startPage(input: { price?: string; priceLine?: string; drills: number; courses: number; lessons?: number; courseNames?: string[] }) {
   const price = input.price ?? priceLabel();
   const priceLine = input.priceLine ?? PRO_PRICE_LINE;
   return {
@@ -29,8 +29,32 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
     hero: {
       eyebrow: "Strive Pro",
       title: "Know exactly what to work on.",
-      line: "Every Monday your player gets a new week of training built around their weak spots. Every drill on video.",
+      line: "A new week of training every Monday, built around your player's weak spots. Every drill on video, and Sunday calls with pros and D1 standouts.",
     },
+
+    // THE OFFER BLOCK (Dec 30 2026, Coach Yinka on the white version: "i
+    // love this"): what they get today and every month, each with a quiet
+    // true note on the right. Sunday calls always named "with pros and D1
+    // standouts" (his rule, CLAUDE.md).
+    offer: {
+      today: [
+        { item: "Your first week, built around your game", note: "2-min quiz" },
+        { item: drillsAndLessonsTitle(input.drills, input.lessons ?? 0), note: "All on video" },
+        { item: input.courses > 0 ? `${input.courses} courses` : "Every course", note: "Included", list: input.courseNames ?? [] },
+        { item: "Sunday calls with pros and D1 standouts", note: "Live, 7 PM ET" },
+      ],
+      month: [
+        { item: "A new week of training", note: "Every Monday" },
+        { item: "Sunday calls with pros and D1 standouts", note: "Plus replays" },
+        { item: "New drills and courses", note: "As we film them" },
+      ],
+    },
+
+    steps: [
+      { title: "Take a 2-minute quiz", body: "Your player rates their game. We find the weak spots." },
+      { title: "Get a new week every Monday", body: "Four sessions in season, six in the off season, every drill on video." },
+      { title: "Train, post, get better", body: "A ball and a few yards is enough. Friends and crews keep them going." },
+    ],
 
     tiles: [
       { photo: "/pro/cones.jpg", title: "Their own week", body: "A short quiz finds the weak spots. Every Monday a new week goes after them." },
@@ -47,7 +71,7 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
         title: input.courses > 0 ? `${input.courses} courses` : "Every course",
         body: "Speed, strength, weak foot, dribbling, recruiting and more.",
       },
-      { photo: "/pro/kick.jpg", title: "The School of Mentors", body: "Inside access to pro and Division I players who've stood exactly where your player is standing. Before each call your player sends their questions in the app, and I interview the guest live with them. Every Sunday at 7 PM ET, first class January 10. Miss one? Watch it back any time in the app's video library." },
+      { photo: "/pro/kick.jpg", title: "Sunday calls with pros and D1 standouts", body: "Inside access to pro and Division I players who've stood exactly where your player is standing. Before each call your player sends their questions in the app, and I interview the guest live with them. Every Sunday at 7 PM ET, first class January 10. Miss one? Watch it back any time in the app's video library." },
     ],
 
     coach: {

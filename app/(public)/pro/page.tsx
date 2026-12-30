@@ -101,10 +101,6 @@ export default async function ProPage() {
           <div className="mt-6">
             <Cta id="cta-top" />
           </div>
-          <div className="mt-10 overflow-hidden rounded-2xl bg-[#f3f2ef]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/pro/juggle.jpg" alt="A player juggling on the turf" className="aspect-[4/5] w-full object-cover object-[50%_45%]" />
-          </div>
         </section>
 
         {/* what they get */}

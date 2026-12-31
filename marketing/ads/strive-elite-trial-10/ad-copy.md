@@ -97,6 +97,26 @@ You get to stop asking.
 
 Try it free for 3 days. Then $29 a month, cancel anytime.
 
+### 10 Ugly Sunday sign
+
+**Headline:** Ask the NCAA's #1 scoring freshman
+
+**Primary text:**
+
+Your player hears "work harder" from you, from the coach, from everybody.
+
+It lands different from someone who was a high school player a year ago, and is now the #1 scoring freshman in the NCAA.
+
+On Sunday, January 10 at 7 PM ET, your player can ask that freshman anything. What did you do on the days with no practice? What did you fix first?
+
+Then Monday comes, and your player has a new week of training to go do it, every drill on video.
+
+Every Sunday after that, more calls with pros and D1 standouts.
+
+Try it free for 3 days. Then $29 a month, cancel anytime.
+
+(Turn this text off after January 10. No name or photo of the guest until the guest says yes.)
+
 ### 11 Comeback
 
 **Headline:** Cleared is where the work starts
@@ -208,15 +228,12 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 | 01 Ugly cleats | Defenders figure out a one-footed player fast. Then they take the strong foot away all game. Tell us the weak foot needs help and we build the week around it. At home, every drill on video. | Make the weak foot a weapon |
 | 03 Ugly garage | Hitting the same ball at the same wall gets your player better at one kick. A 2-minute quiz finds what your player really needs to work on, then every Monday there's a new week of training built around it. | Stop practicing the same thing |
 | 06 Ugly lunch bag | You do the driving, the washing and the snacks. None of it fixes a first touch. A new week of at-home soccer training lands every Monday, ready to go. All it takes is a ball, a few yards and an iPhone. | The training is already packed |
-| 10 Ugly Sunday sign | Every Sunday at 7 PM ET your player can ask questions live on calls with pros and D1 standouts. First call January 10. The new week of training starts every Monday. | Sunday calls with pros and D1 standouts |
 | 13 Ugly cardboard | It won't fix itself at team practice. Tell us the weak foot needs help and we build the week around it. At home, every drill on video. | Fix the weak foot at home |
 
 End every backup text with: **Try it free for 3 days. Then $29 a month, cancel anytime.**
 
-Before ad 10 runs: a pro has to be booked for the January 10 call.
-
 Ad 11: keep it about the comeback. Never write "is your player injured?" (Meta can reject ads that point at a person's health) and never promise it heals or prevents an injury.
 
 **Run these 10 first:** 02, 05, 07, 08, 12, 14, 15, 16 (ugly) and 04, 11 (polished). 04 and 15 say the same thing on purpose, one polished and one ugly.
-**Backups:** 01, 03, 06, 13. **Hold:** 10 until a pro is booked.
+**Backups:** 01, 03, 06, 13. **10** can run (guest booked, Dec 31 2026).
 Rebuild the ugly ones with `node ugly/ugly.mjs`.

@@ -99,37 +99,27 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 09 Speed (Coach Yinka's own video of Coach Gary)
 
-**Headline:** You can fix late
+**Headline:** A faster player is a different player
 
 **Primary text:**
 
-Slow and late look exactly the same from the sideline.
+Nothing changes a player's game like speed.
 
-Slow is when the legs can't get there.
+You've seen it. The ball goes over the top, and one player is already gone. Everybody else is chasing.
 
-Late is when the first step comes a beat after everyone else's.
+It's easy to think that player was born with it. But speed can be trained.
 
-It's easy to see late and call it slow. Then nobody works on it, because who can fix slow?
+A faster first step gets your player to the ball first. Sharper cuts leave defenders behind. More power off the ground wins the 50/50.
 
-But you can fix late.
+Picture your player as the one everybody is chasing.
 
-Watch Coach Gary's first step in this video. Your player can train that same step at home, with every drill on video.
+Now think about this week. How many minutes went to getting faster?
 
-Try Strive Elite free for 3 days. Then $29 a month, cancel anytime.
-
-**Words on the video:** Slow? / Or just late? / You can fix late.
-
-**Second version, for round 2.** Headline: Yelling "run" isn't speed training
-
-"RUN!"
-
-Every parent has yelled it. Your player was already running.
-
-Nobody gets faster from the sideline. Players get faster by training the first step, over and over, on a day when nobody is yelling.
-
-Coach Gary shows every drill on video. You get to save your voice.
+Our speed course trains all of it. Coach Gary played in the U19 Bundesliga, and he shows your player every drill on video.
 
 Try Strive Elite free for 3 days. Then $29 a month, cancel anytime.
+
+**Words on the video:** Nothing changes a player like speed. / Get to the ball first. / Leave defenders behind. / Win the 50/50. / Speed can be trained.
 
 ### 10 Ugly Sunday sign
 

@@ -11,19 +11,17 @@ Written with the deep-ads skill. Copy the primary text and the headline into eac
 
 ### 02 Ugly lost poster
 
-**Headline:** Get your player wanting the ball again
+**Headline:** First touch training at home
 
 **Primary text:**
 
-After a couple of bad touches, watch what your player does. The runs get shorter. The hand stops going up for the ball.
+A bad first touch loses the ball before your player can do anything with it.
 
-It looks like confidence. A lot of the time, it's the first touch.
+So we made first touch training your player can do at home.
 
-Get the touch right and your player wants the ball again.
+The ball sticks. The head comes up. Your player wants it again.
 
-You can't fix that from the sideline. You can fix it at home, before the next game.
-
-A new week of training every Monday, built around what your player needs, every drill on video.
+A new week every Monday, every drill on video.
 
 Try it free for 3 days. Then $29 a month, cancel anytime.
 
@@ -47,19 +45,17 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 05 Ugly receipt
 
-**Headline:** The part club fees don't cover
+**Headline:** The weak foot course for soccer players
 
 **Primary text:**
 
-You never complained about the drives, the hotels or the second pair of cleats. You'd do it all again.
+Club fees. Cleats. Hotels. Gas. And the weak foot is still weak.
 
-But all of that pays for the team. None of it was for your player's weak foot.
+That money pays for the team. So we made a weak foot course for your player.
 
-Picture a game where the ball lands on that foot and your player just hits it.
+Shoot, pass and dribble with either foot.
 
-Right now, it still gets switched to the other foot.
-
-Strive Elite builds the week around what your player needs, every drill on video.
+Every drill on video, at home.
 
 Try it free for 3 days. Then $29 a month, cancel anytime.
 
@@ -81,19 +77,17 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 08 Ugly couch
 
-**Headline:** Four sessions a week, planned
+**Headline:** No practice today? Press start.
 
 **Primary text:**
 
-It's 5 o'clock, there's no practice, and you say "go outside and get some touches."
+"Go outside and get some touches" isn't a plan. That's why your player is back on the couch in ten minutes.
 
-Ten minutes later, your player is back on the couch.
+So we made the plan.
 
-That isn't laziness. "Get some touches" isn't a plan. Players who know exactly what to do next go and do it.
+Open the app. Press start. Train.
 
-So take the guessing out. Your player opens the app, sees today's session and starts. Four a week in season, already planned, every drill on video.
-
-You get to stop asking.
+Four sessions a week in season, every drill on video. You get to stop asking.
 
 Try it free for 3 days. Then $29 a month, cancel anytime.
 
@@ -137,17 +131,17 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 11 Comeback
 
-**Headline:** Cleared is where the work starts
+**Headline:** Strength and speed for the comeback
 
 **Primary text:**
 
-I was out five months with a hip tear. Getting cleared was the easy part to celebrate. Then I had to become a player again.
+I was out five months with a hip tear. Getting cleared didn't make me ready. Training did.
 
-I didn't try to get it all back at once. I trained one thing at a time, and walked into preseason in the best form of my life.
+I came into preseason in the best form of my life.
 
-Being cleared gets a player back on the field. It doesn't bring back the touch, the strength or the speed.
+So we made a strength course, a speed course and ball mastery drills your player can do at home.
 
-That's why Strive Elite has a strength course, a speed course and ball mastery drills, all on video at home. For players a doctor or PT has cleared.
+Every drill on video. For players a doctor or PT has cleared.
 
 Try it free for 3 days. Then $29 a month, cancel anytime.
 
@@ -169,17 +163,15 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 14 Ugly whiteboard
 
-**Headline:** What to do on days off
+**Headline:** Your player's whole week, planned
 
 **Primary text:**
 
-Your player wants to get better. You can see it. Then it's a day off, and nobody in the house knows what to do.
+Players get ahead on the days with no practice.
 
-So it's juggling, a few shots at the garage door, and back inside.
+So we plan those days for your player.
 
-Wanting it was never the problem. Not having a plan was.
-
-Imagine a day off where your player walks outside already knowing the first drill, the next one and when it's done.
+Weak foot. First touch. Speed. 1v1 moves.
 
 A new week every Monday, built around what your player needs, every drill on video.
 
@@ -209,13 +201,13 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 **Primary text:**
 
-I charge $100 for a private session. It's a good hour. Then your player goes home, and there are six more days with no coach.
+A private session with me is $100. A month of my training is $29.
 
-One hour a week was never the whole answer. The other days matter more.
+One hour a week isn't enough. Your player needs the other days too.
 
-So I put my training in an app. A new week every Monday, built around what your player needs, every drill on video. Four sessions a week in season.
+So I put my training in an app.
 
-One private session is $100. A whole month of this is $29.
+Four sessions a week in season. Built around what your player needs. Every drill on video.
 
 Try it free for 3 days. Then $29 a month, cancel anytime.
 
@@ -225,15 +217,13 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 **Primary text:**
 
-"Just go practice."
+"Train outside of practice." Everybody says it. Nobody says how.
 
-Every parent has said it. Every coach has too. Then your player stands in the yard with a ball and no idea what to do first.
+I got old waiting. So Coach Yinka and I made it.
 
-I've aged considerably waiting for that to work.
+A new week every Monday. Courses for speed, strength and the weak foot. Sunday calls with pros and D1 standouts.
 
-Practice is for the team. The days outside of practice are where one player gets better.
-
-So Coach Yinka and I planned those days. A new week every Monday around what your player needs, every drill on video, courses for speed, strength and the weak foot, and Sunday calls with pros and D1 standouts.
+Every drill on video.
 
 Try it free for 3 days. Then $29 a month, cancel anytime.
 
@@ -243,19 +233,19 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 17 Ugly snow day
 
-**Headline:** Training that fits in the living room
+**Headline:** Soccer training for the living room
 
 **Primary text:**
 
-It's dark by 5. It's freezing. The field is closed, and the ball hasn't moved in two weeks.
+The field is closed. Your player's training isn't.
 
-Most players will wait for spring. Then the first practice comes, and the touch has to come back all over again.
+So we made soccer training that fits in the living room.
 
-It doesn't have to go away. A weak foot, a first touch and a 1v1 move don't need a field. They need a ball and a few yards of floor.
+A ball. A few yards. That's it.
 
-Picture the first warm day, and your player looks like the season never stopped.
+Everyone else waits for spring. Your player shows up ready.
 
-In the quiz, your player picks "A few yards", and every drill in the week fits the space. A new week every Monday, every drill on video.
+Pick "A few yards" in the quiz and every drill fits the space, all on video.
 
 Try it free for 3 days. Then $29 a month, cancel anytime.
 

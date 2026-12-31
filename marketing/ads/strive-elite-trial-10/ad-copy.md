@@ -237,3 +237,9 @@ Headline: Your player keeps the ball this season
 Text: The calendar won't change a thing. / The right work at home will. / First 3 days free.
 
 22 (the same goals list on a bathroom mirror) uses ad 19's headline and text.
+
+## Description, the same on every ad (Dec 31 2026)
+
+All the training for less than $1 a day
+
+Short version if Meta cuts it off: Less than $1 a day. True because $29 a month is about 97 cents a day; if the price changes, change this line. It is the one place a price goes on every ad, because it helps us (his ask).

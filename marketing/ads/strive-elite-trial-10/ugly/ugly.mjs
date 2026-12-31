@@ -31,7 +31,7 @@ const html=(a,k)=>{ const s=k==="story", H=s?1920:1350;
   *{margin:0;box-sizing:border-box}body{width:1080px;height:${H}px;overflow:hidden;position:relative;background:#fff}
   .b{position:absolute;width:${s&&a.story?1080*a.story[0]:1080}px;left:${s&&a.story?-540*(a.story[0]-1)+(a.story[2]||0):0}px;top:${s?a.story?.[1]:a.feed}px}.t{position:absolute;left:0;right:0;top:${a.tag?.[s?1:0]}px;text-align:center}
   .t span{display:inline-block;background:#fff;color:#111;font:600 46px/1.25 I;padding:14px 26px;border-radius:14px}
-  .n{padding-left:84px;padding-right:84px;color:#1c1c1e;font:400 ${s?58:62}px/1.36 R,I}.n p{margin-top:${s?52:68}px}.n b{font:600 ${s?92:104}px/1.2 I}.d{font-size:30px;color:#8e8e93;text-align:center;margin:0 0 18px!important}h1{font:600 70px/1.2 I}</style>
+  .n{padding-left:84px;padding-right:84px;text-align:center;color:#1c1c1e;font:400 ${s?58:62}px/1.36 R,I}.n p{margin-top:${s?52:68}px}.n b{font:600 ${s?92:104}px/1.2 I}.d{font-size:30px;color:#8e8e93;text-align:center;margin:0 0 18px!important}h1{font:600 66px/1.2 I}</style>
   ${a.note?note:`${s&&a.story[0]===1?`<img class=b style="top:${a.story[1]+1919}px;transform:scaleY(-1)" src="${a.id.slice(0,2)}.jpg">`:""}<img class=b src="${a.id.slice(0,2)}${s&&a.own?"-story":""}.jpg"><div class=t><span>${a.line||"At-home soccer training on video"}</span></div>`}`; };
 const pick=process.argv.slice(2), b=await pw.chromium.launch();
 await Promise.all(ads.filter(a=>!pick.length||pick.some(p=>a.id.startsWith(p))).flatMap(a=>["feed","story"].map(async k=>{

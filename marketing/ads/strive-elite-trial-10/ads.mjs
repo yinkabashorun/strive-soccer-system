@@ -8,7 +8,6 @@ let pw; try { pw = require("playwright"); } catch { pw = require("/opt/node22/li
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const ads = [
  { id:"04-press-play", up:1, c:"#17130a", f:"Anton", size:[100,112], h:"Team practice<br>isn’t enough.", s:"Press play on the days in between.<br>Every drill on video, a new week every Monday.", feed:[.84,-28], story:[.84,345] },
- { id:"05-receipt", receipt:1, c:"#1c1c1c", f:"Mono", feed:[1.2,-420], story:[1.2,-130] },
  { id:"11-comeback", c:"#fff", f:"Anton", up:1, size:[112,112], h:"Cleared doesn’t<br>mean ready.", s:"Strength, speed and ball mastery training at home.<br>Every drill on video, a new week every Monday.", feed:[1,-185], story:[.88,285] },
 ];
 const row=(a,b,x="")=>`<div class="r ${x}"><span>${a}</span><span>${b}</span></div>`;

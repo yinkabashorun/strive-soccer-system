@@ -15,7 +15,7 @@ Rebuild: `node ads.mjs` (or `node ads.mjs 03`). The scenes in `art/` were genera
 | 06 Lunchbox | You do the driving, the washing and the snacks. None of it fixes a first touch. A new week of at-home soccer training lands every Monday, ready to go. All it takes is a ball, a few yards and an iPhone. | The training is already packed |
 | 07 X-ray | New cleats feel like progress. The weak foot is still weak. A 2-minute quiz finds what your player needs to work on, then we build the week around it. | Take the 2-minute quiz |
 | 08 Couch | No practice today usually means nothing today. Somewhere, another player just finished a session. Your player gets four at-home sessions a week in season, already planned. | Four sessions a week, planned |
-| 09 Parking meter | One private session with us is $80. Strive Elite is $29 a month: a new week of training every Monday, every drill on video, every course open. | A month of training for $29 |
+| 09 One vs sixteen | One private session with us is $80. A month of Strive Elite is $29, and in season that's four at-home sessions a week. Every drill on video, every course open, and a new week every Monday. | A month of training for $29 |
 | 10 Sunday | Every Sunday at 7 PM ET your player can ask questions live on calls with pros and D1 standouts. First call January 10. The new week of training starts every Monday. | Sunday calls with pros and D1 standouts |
 | 11 Comeback | The doctor says yes. The first sprint says not yet. Time off takes strength, speed and touch with it. Once the doctor or PT clears your player, Strive Elite helps build all three back at home: a strength course, a speed course and ball mastery drills, every one on video. | Come back better than before |
 

@@ -6,7 +6,7 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 const ads = [
   { id:"12-ugly-notebook", feed:-250, story:[1.09,-170], tag:[1130,1105] },
   { id:"13-ugly-cardboard", feed:-250, story:[1.095,-178], tag:[1130,1105] },
-  { id:"14-ugly-whiteboard", feed:-250, story:[1.095,-178], tag:[1130,1112] },
+  { id:"14-ugly-whiteboard", feed:-410, story:[1.095,-110], tag:[1196,272] },
   { id:"15-ugly-sticky", feed:-250, story:[1.095,-178], tag:[60,282] },
   { id:"01-ugly-cleats", feed:-250, story:[1.095,-178], tag:[1130,1105] },
   { id:"02-ugly-lost", feed:-250, story:[1,-112], tag:[1130,1110] },

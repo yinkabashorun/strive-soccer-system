@@ -4702,6 +4702,7 @@ putting it here.
 - [x] REWRITTEN Dec 31 2026, THE TEXT FOR THE FIRST 10 TRIAL ADS (Coach Yinka on three examples: "this is more for the copy so thats great. ill need this in a bit"): ads 02, 04, 05, 07, 08, 11, 12, 14, 15, 16 have new primary text and headlines in marketing/ads/strive-elite-trial-10/ad-copy.md, one belief changed per ad. Pictures unchanged; 01, 03, 06, 10, 13 keep the old text. Ad 11 tells his hip tear comeback; "Getting cleared was the easy part to celebrate" is my wording. Not posted.
 - [x] FIXED Dec 31 2026, TRIAL AD 12'S PHOTO (Coach Yinka: "those shin guards look fake asf"): the melted shin guard and shoe are gone; the notebook sits on the bench beside a normal ball. Both sizes re-sent. FOUND: the /pro page still said a private session is $80 (my earlier record that no page stated it was wrong); now $100 ON THE DEV BRANCH, NOT ON MAIN, needs his "merge".
 - [x] CHANGED Dec 31 2026, REAL BALLS IN TRIAL ADS 08 AND 11 (Coach Yinka sent two product photos): the couch ad has the white, black and gold Nike ball, the crutches ad the white and orange one. FLAG said to him: the Nike swoosh shows on both. Also fixed: a thin white line at the bottom of eight Story images (08, 14, 15 are in the first 10). Sent, not posted.
+- [x] CHANGED Dec 31 2026, TRIAL AD 14 (Coach Yinka: "use those 2 balls and put them under the white board"): both Nike balls sit on a workbench under the whiteboard, seen in the feed and the Story size. Sent, not posted.
 
 ## Skills (use them without being asked)
 

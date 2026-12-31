@@ -41,15 +41,15 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 05 Ugly receipt
 
-**Headline:** Turn the weak foot into a weapon
+**Headline:** Don't worry, we'll fix the weak foot
 
 **Primary text:**
 
-Thousands on club fees, cleats and hotels. And your player still won't use that foot.
+Thousands on club fees, cleats and hotels. And the weak foot is still weak.
 
-Pass with it. Dribble with it. Score with it.
+Don't worry, we'll fix it.
 
-$29 a month. First 3 days free.
+First 3 days free.
 
 ### 07 Ugly free cleats
 
@@ -193,7 +193,7 @@ You do the math. First 3 days free.
 
 ### 18 Outside of practice (old Gary)
 
-**Headline:** The ultimate guide to training at home
+**Headline:** How to train outside of practice
 
 **Primary text:**
 
@@ -211,17 +211,15 @@ First 3 days free.
 
 ### 17 Ugly snow day
 
-**Headline:** Get better before the snow melts
+**Headline:** The ultimate at-home soccer training
 
 **Primary text:**
 
-Everybody else is waiting for spring.
+The field is closed. Your player's training isn't.
 
-Your player is getting better in the living room.
+We built the ultimate at-home soccer training platform. All your player needs is a ball and a few yards.
 
-A ball. A few yards. That's all it takes.
-
-First 3 days free.
+Try it free for 3 days.
 
 ## Backups and hold (older, shorter text)
 

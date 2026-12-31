@@ -171,13 +171,13 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 16 Ugly phone note
 
-**Headline:** A whole month for less than one session
+**Headline:** Make 2027 your player's year
 
 **Primary text:**
 
-New year. Your player wants to get better, and one session a week won't do it.
+Everybody's about to buy a gym membership they'll quit by February.
 
-So I put my training in an app. Your player can start 2027 training like it matters, any day of the week.
+Spend it on the one person in your house who'll actually train.
 
 ### 18 Outside of practice (old Gary)
 

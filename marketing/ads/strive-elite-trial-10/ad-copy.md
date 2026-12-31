@@ -219,3 +219,19 @@ Ad 11: keep it about the comeback. Never write "is your player injured?" (Meta c
 **Run these 9 first (Coach Yinka, Dec 31 2026):** 02, 05, 08, 09 (video), 11, 14, 16, 17, 18, one reason to buy each, $70 a day per ad. 18 needs Gary's yes; 15 replaces it if not. 17 runs in one snowy area.
 **Backups:** 01, 03, 04, 06, 07, 12, 13, 15. **10** is out of the test on his word.
 Rebuild the ugly ones with `node ugly/ugly.mjs`.
+
+## New Year's ads (Dec 31 2026)
+
+Run through mid January. Nine ads at a time: 19 can stand in for 08, 20 for 05, 21 for 02. Same page, button and settings as the others. Meta's AI question: yes.
+
+**19 Goals.** Picture: a player's 2027 goals on the fridge, "Here's the plan to do it".
+Headline: Make 2027 the year it happens
+Text: Everybody writes the list in January. / Your player can be the one still training in March. / First 3 days free.
+
+**20 Trash.** Picture: "Weak foot 2026, do not return" on a trash bin, "Score with both feet in 2027".
+Headline: Now defenders have to guess
+Text: Last year they took away one foot and the play was over. / Not anymore. We fix the weak foot at home. / First 3 days free.
+
+**21 Party.** Picture: "New year. Same first touch?", "This is the year it gets fixed".
+Headline: Your player keeps the ball this season
+Text: The calendar won't change a thing. / The right work at home will. / First 3 days free.

@@ -224,7 +224,7 @@ Rebuild the ugly ones with `node ugly/ugly.mjs`.
 
 Run through mid January. Nine ads at a time: 19 can stand in for 08, 20 for 05, 21 for 02. Same page, button and settings as the others. Meta's AI question: yes.
 
-**19 Goals.** Picture: a player's 2027 goals on the fridge, "Here's the plan to do it".
+**19 Goals.** Picture: a player's 2027 goals on the fridge, "Here's the actual plan to do it".
 Headline: Make 2027 the year it happens
 Text: Everybody writes the list in January. / Your player can be the one still training in March. / First 3 days free.
 
@@ -235,3 +235,5 @@ Text: Last year they took away one foot and the play was over. / Not anymore. We
 **21 Party.** Picture: "New year. Same first touch?", "This is the year it gets fixed".
 Headline: Your player keeps the ball this season
 Text: The calendar won't change a thing. / The right work at home will. / First 3 days free.
+
+22 (the same goals list on a bathroom mirror) uses ad 19's headline and text.

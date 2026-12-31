@@ -18,7 +18,8 @@ const ads = [
   { id:"05-ugly-receipt", line:"Don’t worry, we’ll fix it.", feed:-350, story:[1.4,-195,68], own:1, tag:[1130,1100] },
   { id:"16-ugly-note", note:1 },
   { id:"17-ugly-snow", line:"Try the ultimate at-home training free", feed:-322, story:[1.095,-90], tag:[24,276] },
-  { id:"19-ugly-goals", line:"Here’s the plan to do it", feed:-350, story:[1.095,-90], own:1, tag:[900,1140] },
+  { id:"19-ugly-goals", line:"Here’s the actual plan to do it", feed:-250, story:[1.095,-182], tag:[900,1080] },
+  { id:"22-ugly-mirror", line:"Here’s the actual plan to do it", feed:-250, story:[1.095,-182], tag:[1050,1140] },
   { id:"20-ugly-trash", line:"Score with both feet in 2027", feed:-330, story:[1.095,-110], tag:[960,1140] },
   { id:"21-ugly-party", line:"This is the year it gets fixed", feed:-330, story:[1.095,-110], tag:[1130,300] },
 ];

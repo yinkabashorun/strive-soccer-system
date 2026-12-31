@@ -19,7 +19,7 @@ A bad first touch loses the ball before your player can do anything with it.
 
 So we built first touch training your player can do at home. And that's just one part.
 
-Try all of it free for 3 days. Then $29 a month, cancel anytime.
+See everything your player gets. The first 3 days are free.
 
 ### 04 Press play
 
@@ -45,11 +45,11 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 **Primary text:**
 
-Club fees. Cleats. Hotels. Gas. And the weak foot is still weak.
+Club fees. Cleats. Hotels. Gas. A season costs thousands, and the weak foot is still weak.
 
-That money pays for the team. This is training for your player, and the weak foot course is just one part.
+That money pays for the team. For $29 a month, your player gets a weak foot course, a speed course, a strength course and a new week of training every Monday.
 
-Try all of it free for 3 days. Then $29 a month, cancel anytime.
+See everything your player gets. The first 3 days are free.
 
 ### 07 Ugly free cleats
 
@@ -79,7 +79,7 @@ So we made the plan. Open the app. Press start. Train.
 
 Four sessions a week in season, every drill on video.
 
-Try all of it free for 3 days. Then $29 a month, cancel anytime.
+See everything your player gets. The first 3 days are free.
 
 ### 09 Speed (Coach Yinka's own video of Coach Gary)
 
@@ -95,9 +95,9 @@ First to the ball. Past the defender. Gone.
 
 And speed is just one part.
 
-Try all of it free for 3 days. Then $29 a month, cancel anytime.
+See everything your player gets. The first 3 days are free.
 
-**Words on the video:** Speed changes everything. / First to the ball. / Past the defender. / Gone. / Speed is just one part. / Weak foot. First touch. Strength. / All of it: 3 days free, then $29 a month.
+**Words on the video:** Speed changes everything. / First to the ball. / Past the defender. / Gone. / Speed is just one part. / Weak foot. First touch. Strength. / 3-day free trial.
 
 ### 10 Ugly Sunday sign
 
@@ -133,7 +133,7 @@ So we built training your player can do at home, once a doctor or PT says go.
 
 Strength, speed and ball mastery, every drill on video.
 
-Try all of it free for 3 days. Then $29 a month, cancel anytime.
+See everything your player gets. The first 3 days are free.
 
 ### 12 Ugly notebook
 
@@ -163,7 +163,7 @@ So we plan those days for your player. Weak foot. First touch. Speed. 1v1 moves.
 
 A new week every Monday, every drill on video.
 
-Try all of it free for 3 days. Then $29 a month, cancel anytime.
+See everything your player gets. The first 3 days are free.
 
 ### 15 Ugly sticky note
 
@@ -189,13 +189,13 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 **Primary text:**
 
-A private session with me is $100. A month of my training is $29.
+One private session with me is $100. A whole month of my training is $29.
 
 One hour a week isn't enough. Your player needs the other days too. So I put my training in an app.
 
 A new week every Monday, every drill on video.
 
-Try all of it free for 3 days. Then $29 a month, cancel anytime.
+See everything your player gets. The first 3 days are free.
 
 ### 18 Outside of practice (old Gary)
 
@@ -209,7 +209,7 @@ I got old waiting. So Coach Yinka and I made it.
 
 A new week of training every Monday, every drill on video.
 
-Try all of it free for 3 days. Then $29 a month, cancel anytime.
+See everything your player gets. The first 3 days are free.
 
 (Coach Gary's voice. Rebuild the picture with `node gary/gary.mjs`.)
 
@@ -227,7 +227,7 @@ A ball and a few yards of living room is enough. Pick "A few yards" in the quiz 
 
 Everyone else waits for spring. Your player shows up ready.
 
-Try all of it free for 3 days. Then $29 a month, cancel anytime.
+See everything your player gets. The first 3 days are free.
 
 ## Backups and hold (older, shorter text)
 

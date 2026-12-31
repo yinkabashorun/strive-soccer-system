@@ -254,6 +254,6 @@ End every backup text with: **Try it free for 3 days. Then $29 a month, cancel a
 
 Ad 11: keep it about the comeback. Never write "is your player injured?" (Meta can reject ads that point at a person's health) and never promise it heals or prevents an injury.
 
-**Run these 10 first:** 02, 05, 07, 08, 12, 14, 15, 16 (ugly) and 04, 11 (polished). 04 and 15 say the same thing on purpose, one polished and one ugly.
-**Backups:** 01, 03, 06, 13. **10** can run (guest booked, Dec 31 2026).
+**Run these 8 first (Coach Yinka, Dec 31 2026):** 02, 05, 08, 11, 14, 16, 17, 18, one reason to buy each, $70 a day per ad. 18 needs Gary's yes; 15 replaces it if not. 17 runs in one snowy area.
+**Backups:** 01, 03, 04, 06, 07, 12, 13, 15. **10** is out of the test on his word.
 Rebuild the ugly ones with `node ugly/ugly.mjs`.

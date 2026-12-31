@@ -201,9 +201,9 @@ One private session is $100. A whole month of this is $29.
 
 Try it free for 3 days. Then $29 a month, cancel anytime.
 
-### 18 Between Saturdays (old Gary)
+### 18 Outside of practice (old Gary)
 
-**Headline:** What to train between games
+**Headline:** How to train outside of practice
 
 **Primary text:**
 
@@ -213,9 +213,9 @@ Every parent has said it. Every coach has too. Then your player stands in the ya
 
 I've aged considerably waiting for that to work.
 
-Saturday is where it shows. The days between Saturdays are where it's built.
+Practice is for the team. The days outside of practice are where one player gets better.
 
-So Coach Yinka and I built those days. A new week every Monday around what your player needs, every drill on video, courses for speed, strength and the weak foot, and Sunday calls with pros and D1 standouts.
+So Coach Yinka and I planned those days. A new week every Monday around what your player needs, every drill on video, courses for speed, strength and the weak foot, and Sunday calls with pros and D1 standouts.
 
 Try it free for 3 days. Then $29 a month, cancel anytime.
 

@@ -19,12 +19,6 @@ A bad first touch loses the ball before your player can do anything with it.
 
 So we built first touch training your player can do at home. And that's just one part.
 
-Strive Elite gives your player:
-- A new week of training every Monday
-- Weak foot, speed and strength courses
-- Every drill on video
-- Sunday calls with pros and D1 standouts
-
 Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 04 Press play
@@ -55,12 +49,6 @@ Club fees. Cleats. Hotels. Gas. And the weak foot is still weak.
 
 That money pays for the team. This is training for your player, and the weak foot course is just one part.
 
-Strive Elite gives your player:
-- A new week of training every Monday
-- Weak foot, speed and strength courses
-- Every drill on video
-- Sunday calls with pros and D1 standouts
-
 Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 07 Ugly free cleats
@@ -89,11 +77,7 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 So we made the plan. Open the app. Press start. Train.
 
-Strive Elite gives your player:
-- A new week of training every Monday
-- Weak foot, speed and strength courses
-- Every drill on video
-- Sunday calls with pros and D1 standouts
+Four sessions a week in season, every drill on video.
 
 Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
@@ -110,12 +94,6 @@ So we made a speed course. Coach Gary played in the U19 Bundesliga, and he shows
 First to the ball. Past the defender. Gone.
 
 And speed is just one part.
-
-Strive Elite gives your player:
-- A new week of training every Monday
-- Weak foot, speed and strength courses
-- Every drill on video
-- Sunday calls with pros and D1 standouts
 
 Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
@@ -153,11 +131,7 @@ I came into preseason in the best form of my life.
 
 So we built training your player can do at home, once a doctor or PT says go.
 
-Strive Elite gives your player:
-- A new week of training every Monday
-- Weak foot, speed and strength courses
-- Every drill on video
-- Sunday calls with pros and D1 standouts
+Strength, speed and ball mastery, every drill on video.
 
 Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
@@ -187,11 +161,7 @@ Players get ahead on the days with no practice.
 
 So we plan those days for your player. Weak foot. First touch. Speed. 1v1 moves.
 
-Strive Elite gives your player:
-- A new week of training every Monday
-- Weak foot, speed and strength courses
-- Every drill on video
-- Sunday calls with pros and D1 standouts
+A new week every Monday, every drill on video.
 
 Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
@@ -223,11 +193,7 @@ A private session with me is $100. A month of my training is $29.
 
 One hour a week isn't enough. Your player needs the other days too. So I put my training in an app.
 
-Strive Elite gives your player:
-- A new week of training every Monday
-- Weak foot, speed and strength courses
-- Every drill on video
-- Sunday calls with pros and D1 standouts
+A new week every Monday, every drill on video.
 
 Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
@@ -241,11 +207,7 @@ Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
 I got old waiting. So Coach Yinka and I made it.
 
-Strive Elite gives your player:
-- A new week of training every Monday
-- Weak foot, speed and strength courses
-- Every drill on video
-- Sunday calls with pros and D1 standouts
+A new week of training every Monday, every drill on video.
 
 Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
@@ -264,12 +226,6 @@ The field is closed. Your player's training isn't.
 A ball and a few yards of living room is enough. Pick "A few yards" in the quiz and every drill in the week fits the space.
 
 Everyone else waits for spring. Your player shows up ready.
-
-Strive Elite gives your player:
-- A new week of training every Monday
-- Weak foot, speed and strength courses
-- Every drill on video
-- Sunday calls with pros and D1 standouts
 
 Try all of it free for 3 days. Then $29 a month, cancel anytime.
 

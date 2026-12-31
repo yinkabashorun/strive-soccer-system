@@ -175,9 +175,9 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 **Primary text:**
 
-An hour with me is great. But it's one hour.
+New year. Your player wants to get better, and one session a week won't do it.
 
-Your player needs the other six days too. So I put my training in an app.
+So I put my training in an app. Your player can start 2027 training like it matters, any day of the week.
 
 ### 18 Outside of practice (old Gary)
 

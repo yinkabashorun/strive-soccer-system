@@ -1,0 +1,29 @@
+// The "ugly" ads: phone photos and a phone note. node ugly/ugly.mjs -> ../out/feed and ../out/story, same sizes and safe area as ads.mjs.
+import { createRequire } from "module"; import { writeFileSync, unlinkSync } from "fs"; import { fileURLToPath } from "url"; import path from "path";
+const require = createRequire(import.meta.url); let pw; try { pw = require("playwright"); } catch { pw = require("/opt/node22/lib/node_modules/playwright"); }
+const dir = path.dirname(fileURLToPath(import.meta.url));
+// story: [zoom, y shift] of the photo. feed: how far the 9:16 photo moves up for 4:5. tag: where the plain label sits (feed, story).
+const ads = [
+  { id:"12-ugly-notebook", feed:-250, story:[1.09,-170], tag:[1130,1105] },
+  { id:"13-ugly-cardboard", feed:-250, story:[1.09,-178], tag:[1130,1105] },
+  { id:"14-ugly-whiteboard", feed:-250, story:[1.09,-178], tag:[1130,1112] },
+  { id:"15-ugly-sticky", feed:-250, story:[1.09,-178], tag:[60,282] },
+  { id:"16-ugly-note", note:1 },
+];
+const html=(a,k)=>{ const s=k==="story", H=s?1920:1350;
+  const note=`<div class=n style="padding-top:${s?285:80}px"><h1>What soccer training costs</h1>
+  <p>1 private session with me<br><b>$80</b></p><p>1 month of my at-home training<br><b>$29</b></p>
+  <p>That’s a new week every Monday, built around what your player needs to work on. Every drill on video.</p><p>First 3 days are free. Cancel anytime.</p></div>`;
+  return `<!doctype html><meta charset=utf8><style>@font-face{font-family:I;src:url(../fonts/Inter-SemiBold.ttf);font-weight:600}@font-face{font-family:R;src:url(../fonts/Inter-Regular.ttf)}
+  *{margin:0;box-sizing:border-box}body{width:1080px;height:${H}px;overflow:hidden;position:relative;background:#fff}
+  .b{position:absolute;width:${s&&a.story?1080*a.story[0]:1080}px;left:${s&&a.story?-540*(a.story[0]-1):0}px;top:${s?a.story?.[1]:a.feed}px}.t{position:absolute;left:0;right:0;top:${a.tag?.[s?1:0]}px;text-align:center}
+  .t span{display:inline-block;background:#fff;color:#111;font:600 42px/1.25 I;padding:14px 26px;border-radius:14px}
+  .n{padding-left:84px;padding-right:84px;color:#1c1c1e;font:400 ${s?46:52}px/1.36 R,I}.n p{margin-top:${s?26:42}px}.n b{font:600 ${s?66:84}px/1.2 I}.d{font-size:30px;color:#8e8e93;text-align:center;margin:0 0 18px!important}h1{font:600 ${s?60:68}px/1.2 I}</style>
+  ${a.note?note:`<img class=b src="${a.id.slice(0,2)}.jpg"><div class=t><span>At-home soccer training on video<br>3 days free, then $29 a month</span></div>`}`; };
+const pick=process.argv.slice(2), b=await pw.chromium.launch();
+await Promise.all(ads.filter(a=>!pick.length||pick.some(p=>a.id.startsWith(p))).flatMap(a=>["feed","story"].map(async k=>{
+  const p=await b.newPage({viewport:{width:1080,height:k==="feed"?1350:1920},deviceScaleFactor:4/3}), f=`${dir}/.${a.id}-${k}.html`; writeFileSync(f,html(a,k));
+  await p.goto("file://"+f); await p.evaluate(()=>document.fonts.ready);
+  if(k==="story"){ const bad=await p.evaluate(()=>[...document.querySelectorAll("h1,.n p,.t span")].map(e=>e.getBoundingClientRect()).filter(q=>q.top<269||q.bottom>1248).length); if(bad){ console.error("OUTSIDE SAFE AREA",a.id,bad); process.exitCode=1; } }
+  await p.screenshot({type:"jpeg",quality:93,path:`${dir}/../out/${k}/${a.id}-${k==="feed"?"feed-4x5":"story-reel-9x16"}.jpg`}); await p.close(); unlinkSync(f);
+}))); await b.close();

@@ -15,7 +15,6 @@ const ads = [
  { id:"06-lunchbox", c:"#3d2a06", f:"Mont", size:[86,84], h:"Orange slices won’t<br>fix a first touch.", s:"So we packed the training instead.<br>A new week of at-home sessions every Monday.", feed:[1,-380], story:[1,62] },
  { id:"07-xray", c:"#0b2a5b", f:"Mono", size:[118,112], h:"Stop blaming<br>the cleats.", s:"A 2-minute quiz finds your player’s weak spots.<br>Then we build the week around them.", feed:[.62,130], story:[.56,565], bg:"#fff", xray:1 },
  { id:"08-couch", c:"#fff", f:"Anton", up:1, dark:1, size:[138,140], h:"The couch<br>is winning.", s:"Give your player four at-home sessions a week,<br>already planned, every drill on video.", feed:[1,-430], story:[1,20] },
- { id:"09-one-vs-sixteen", math:1, c:"#fff", f:"Bebas", size:[158,150], h:"1 session: $80<br>16 sessions: <em>$29</em>", s:"One private session with us. Or a month<br>at home: four sessions a week, all on video.", feed:[1,-100], story:[1,0] },
  { id:"10-sunday", c:"#f3e6cd", f:"Playfair", size:[102,102], h:"On Sundays, your<br>player asks a pro.", s:"Live Sunday calls with pros and D1 standouts, starting January 10.<br>Plus a new week of training every Monday.", feed:[1,-470], story:[1,0] },
  { id:"11-comeback", c:"#fff", f:"Anton", up:1, size:[112,112], h:"Cleared doesn’t<br>mean ready.", s:"Strength, speed and ball mastery training at home.<br>Every drill on video, a new week every Monday.", feed:[1,-185], story:[.88,285] },
 ];

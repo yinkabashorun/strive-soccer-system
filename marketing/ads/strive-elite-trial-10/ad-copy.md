@@ -1,4 +1,4 @@
-# Strive Elite trial: 11 statics (Dec 30 2026)
+# Strive Elite trial: 15 statics (Dec 30 2026)
 
 Images: `out/feed` (4:5, 1440x1800) and `out/story` (9:16, 1440x2560). Put both sizes of one idea in the SAME ad: 4:5 for the feeds, 9:16 for Stories and Reels.
 Destination: https://thestriveapp.com/pro
@@ -15,12 +15,18 @@ Rebuild: `node ads.mjs` (or `node ads.mjs 03`). The scenes in `art/` were genera
 | 06 Lunchbox | You do the driving, the washing and the snacks. None of it fixes a first touch. A new week of at-home soccer training lands every Monday, ready to go. All it takes is a ball, a few yards and an iPhone. | The training is already packed |
 | 07 X-ray | New cleats feel like progress. The weak foot is still weak. A 2-minute quiz finds what your player needs to work on, then we build the week around it. | Take the 2-minute quiz |
 | 08 Couch | No practice today usually means nothing today. Somewhere, another player just finished a session. Your player gets four at-home sessions a week in season, already planned. | Four sessions a week, planned |
-| 09 One vs sixteen | One private session with us is $80. A month of Strive Elite is $29, and in season that's four at-home sessions a week. Every drill on video, every course open, and a new week every Monday. | A month of training for $29 |
 | 10 Sunday | Every Sunday at 7 PM ET your player can ask questions live on calls with pros and D1 standouts. First call January 10. The new week of training starts every Monday. | Sunday calls with pros and D1 standouts |
 | 11 Comeback | The doctor says yes. The first sprint says not yet. Time off takes strength, speed and touch with it. Once the doctor or PT clears your player, Strive Elite helps build all three back at home: a strength course, a speed course and ball mastery drills, every one on video. | Come back better than before |
+| 12 Ugly notebook | Nobody gets a better first touch on the drive home. It takes touches, at home, on the days with no practice. Your player gets a new week of them every Monday, every drill on video. | Touches at home, on video |
+| 13 Ugly cardboard | It won't fix itself at team practice. Tell us the weak foot needs help and we build the week around it. At home, every drill on video. | Fix the weak foot at home |
+| 14 Ugly whiteboard | No practice today? Here's what to do instead. Your player gets a week like this one every Monday, built around what needs work, every drill on video. | What to do on days off |
+| 15 Ugly sticky note | You drive to every practice. The players who pull ahead are training on the other days too. A new week of at-home sessions every Monday, every drill on video. | Train on the other days |
+| 16 Ugly phone note | I charge $80 for one private session. Not every family can do that every week. So I put my training in an app for $29 a month: a new week every Monday, every drill on video. | A month of training for $29 |
 
 End every primary text with: **Try it free for 3 days. Then $29 a month, cancel anytime.**
 
 Before ad 10 runs: a pro has to be booked for the January 10 call.
 
 Ad 11: keep it about the comeback. Never write "is your player injured?" (Meta can reject ads that point at a person's health) and never promise it heals or prevents an injury.
+
+The first 10 to run: 01, 03, 04, 05, 11 (polished) against 12, 13, 14, 15, 16 (ugly). Backups: 02, 06, 07, 08; 10 waits for a booked pro. The ugly ones rebuild with `node ugly/ugly.mjs`.

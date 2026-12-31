@@ -19,7 +19,7 @@ const ads = [
 ];
 const html=(a,k)=>{ const s=k==="story", H=s?1920:1350;
   const note=`<div class=n style="padding-top:${s?285:80}px"><h1>What soccer training costs</h1>
-  <p>1 private session with me<br><b>$80</b></p><p>1 month of my at-home training<br><b>$29</b></p>
+  <p>1 private session with me<br><b>$100</b></p><p>1 month of my at-home training<br><b>$29</b></p>
   <p>That’s a new week every Monday, built around what your player needs to work on. Every drill on video.</p><p>First 3 days are free. Cancel anytime.</p></div>`;
   return `<!doctype html><meta charset=utf8><style>@font-face{font-family:I;src:url(../fonts/Inter-SemiBold.ttf);font-weight:600}@font-face{font-family:R;src:url(../fonts/Inter-Regular.ttf)}
   *{margin:0;box-sizing:border-box}body{width:1080px;height:${H}px;overflow:hidden;position:relative;background:#fff}

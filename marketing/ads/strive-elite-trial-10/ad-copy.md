@@ -21,7 +21,7 @@ Rebuild: `node ads.mjs` (or `node ads.mjs 03`). The scenes in `art/` were genera
 | 13 Ugly cardboard | It won't fix itself at team practice. Tell us the weak foot needs help and we build the week around it. At home, every drill on video. | Fix the weak foot at home |
 | 14 Ugly whiteboard | No practice today? Here's what to do instead. Your player gets a week like this one every Monday, built around what needs work, every drill on video. | What to do on days off |
 | 15 Ugly sticky note | You drive to every practice. The players who pull ahead are training on the other days too. A new week of at-home sessions every Monday, every drill on video. | Train on the other days |
-| 16 Ugly phone note | I charge $80 for one private session. Not every family can do that every week. So I put my training in an app for $29 a month: a new week every Monday, every drill on video. | A month of training for $29 |
+| 16 Ugly phone note | I charge $100 for one private session. Not every family can do that every week. So I put my training in an app for $29 a month: a new week every Monday, every drill on video. | A month of training for $29 |
 
 End every primary text with: **Try it free for 3 days. Then $29 a month, cancel anytime.**
 

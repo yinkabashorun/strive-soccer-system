@@ -1,4 +1,4 @@
-// 10 statics for the Strive Elite trial. node ads.mjs [ids...] -> out/feed (4:5) and out/story (9:16)
+// 11 statics for the Strive Elite trial. node ads.mjs [ids...] -> out/feed (4:5) and out/story (9:16)
 // bg: [scale, y shift] of the 1080x1920 art, per format. top: where the words start.
 import { createRequire } from "module"; import { writeFileSync, mkdirSync } from "fs"; import { fileURLToPath } from "url"; import path from "path";
 const require = createRequire(import.meta.url);
@@ -7,7 +7,7 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 const ads = [
  { id:"01-two-cleats", c:"#1b1a18", f:"Anton", up:1, size:[116,124], h:"Two feet.<br>Only one gets used.", s:"Get a week of at-home training built around your player’s weak foot. Every drill on video.", feed:[1,-240], story:[1,60] },
  { id:"02-sit-stay", c:"#fff", f:"Playfair", size:[94,94], h:"Does the ball listen<br>to your player?", s:"First touch training at home, all on video.<br>A new week every Monday.", feed:[1,-570], story:[1,0], bar:"top" },
- { id:"03-garage", c:"#2a1208", f:"Anton", up:1, size:[236,236], h:"All that<br>work.<br>No plan.", s:"Your player gets a new week of training<br>every Monday, built around the weak spots.", feed:[1,-570], story:[1,0], cls:"paint" },
+ { id:"03-garage", c:"#17181a", f:"Anton", up:1, size:[98,104], h:"Same wall. Same kick.<br>Same weak spots.", s:"We find what your player needs to work on,<br>then build a new week around it every Monday.", feed:[1,-340], story:[1,-75] },
  { id:"04-assembly", c:"#111", f:"Mont", size:[80,80], h:"Training that comes<br>with instructions.", s:"What to do. How many. How to do it.<br>Every drill on video, a new week every Monday.", feed:[.6,40], story:[.68,180], bg:"#f6f5f0", bary:1 },
  { id:"05-receipt", receipt:1, c:"#1c1c1c", f:"Mono", feed:[1.2,-420], story:[1.2,-130] },
  { id:"06-lunchbox", c:"#3d2a06", f:"Mont", size:[82,82], h:"You pack the lunch.<br>We pack the training.", s:"A new week of at-home sessions every Monday.<br>Just add a ball and a few yards.", feed:[1,-380], story:[1.05,-96] },
@@ -15,11 +15,12 @@ const ads = [
  { id:"08-couch", c:"#fff", f:"Anton", up:1, dark:1, size:[136,136], h:"On days off,<br>the couch starts.", s:"Give your player four at-home sessions a week,<br>already planned, every drill on video.", feed:[1,-430], story:[1,0] },
  { id:"09-meter", c:"#fff", f:"Bebas", size:[164,164], h:"One hour: $80<br>One month: <em>$29</em>", s:"One private session with us. Or a full month of<br>at-home training, with a new week every Monday.", feed:[1,-105], story:[1,50] },
  { id:"10-sunday", c:"#f3e6cd", f:"Playfair", size:[102,102], h:"On Sundays, your<br>player asks a pro.", s:"Live Sunday calls with pros and D1 standouts, starting January 10.<br>Plus a new week of training every Monday.", feed:[1,-470], story:[1,0], bar:"top" },
+ { id:"11-comeback", c:"#fff", f:"Anton", up:1, size:[104,104], h:"Cleared to play.<br>Now come back better.", s:"Strength, speed and ball mastery training at home.<br>Every drill on video, a new week every Monday.", feed:[1,-185], story:[1,70] },
 ];
 const row=(a,b,x="")=>`<div class="r ${x}"><span>${a}</span><span>${b}</span></div>`;
 function html(a, k){
   const H=k==="feed"?1350:1920, [sc,y]=a[k], n=a.id.slice(0,2);
-  const topY=k==="feed"?64:262, size=a.size?.[k==="feed"?0:1];
+  const topY=k==="feed"?(n==="03"?48:64):262, size=a.size?.[k==="feed"?0:1];
   const bar=`<div class="bar"><img src="art/logo.png"><div><b>Strive Elite</b><i>At-home soccer training</i><i>iPhone app</i></div><p><b>Try 3 days free</b><i>then $29 a month. Cancel anytime.</i></p></div>`;
   const inTop=k==="story"&&a.bar==="top";
   const words=a.receipt?`<div class="rc"><h1>You paid for everything<br>but the plan.</h1><hr>${row("CLUB FEES","PAID")}${row("UNIFORM KIT","PAID")}${row("NEW CLEATS","PAID")}${row("NEW CLEATS, AGAIN","PAID")}${row("TOURNAMENT HOTEL","PAID")}${row("GAS","PAID")}${row("MORE GAS","PAID")}<hr>${row("A PLAN FOR THE<br>DAYS IN BETWEEN","NOT FOUND","miss")}<h3>Strive Elite: a new week of at-home training every Monday, built around your player.</h3></div>`

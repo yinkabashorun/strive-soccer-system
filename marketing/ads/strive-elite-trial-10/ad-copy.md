@@ -97,6 +97,30 @@ You get to stop asking.
 
 Try it free for 3 days. Then $29 a month, cancel anytime.
 
+### 09 Speed (Coach Yinka's own video of Coach Gary)
+
+**Headline:** Who taught your player to start?
+
+**Primary text:**
+
+The ball goes in behind the defense. You're on the sideline, and you can already see it. Your player gets there one step late.
+
+So you've said it, maybe just in the car. "My player just isn't fast."
+
+But who ever taught your player how to start?
+
+A lot of races for the ball are over in a few steps. The first push. The stop. The turn. Those are skills, and skills can be trained.
+
+Picture that same ball next season. The defender turns to run, and your player is already gone.
+
+Right now, that first step is still missing.
+
+That's Coach Gary in the video. He played for Armenia's U19 national team and in the U19 Bundesliga. His speed drills are in Strive Elite, all on video, along with a new week of training every Monday.
+
+Try it free for 3 days. Then $29 a month, cancel anytime.
+
+**Words on the video:** "My player just isn't fast." (while Gary is still) / Who ever taught the start? (the moment he goes) / The start. The stop. The turn. / Speed is a skill. Train it.
+
 ### 10 Ugly Sunday sign
 
 **Headline:** Ask the NCAA's #1 scoring freshman
@@ -254,6 +278,6 @@ End every backup text with: **Try it free for 3 days. Then $29 a month, cancel a
 
 Ad 11: keep it about the comeback. Never write "is your player injured?" (Meta can reject ads that point at a person's health) and never promise it heals or prevents an injury.
 
-**Run these 8 first (Coach Yinka, Dec 31 2026):** 02, 05, 08, 11, 14, 16, 17, 18, one reason to buy each, $70 a day per ad. 18 needs Gary's yes; 15 replaces it if not. 17 runs in one snowy area.
+**Run these 9 first (Coach Yinka, Dec 31 2026):** 02, 05, 08, 09 (video), 11, 14, 16, 17, 18, one reason to buy each, $70 a day per ad. 18 needs Gary's yes; 15 replaces it if not. 17 runs in one snowy area.
 **Backups:** 01, 03, 04, 06, 07, 12, 13, 15. **10** is out of the test on his word.
 Rebuild the ugly ones with `node ugly/ugly.mjs`.

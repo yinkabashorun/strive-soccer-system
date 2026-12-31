@@ -99,27 +99,37 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 09 Speed (Coach Yinka's own video of Coach Gary)
 
-**Headline:** Who taught your player to start?
+**Headline:** You can fix late
 
 **Primary text:**
 
-The ball goes in behind the defense. You're on the sideline, and you can already see it. Your player gets there one step late.
+Slow and late look exactly the same from the sideline.
 
-So you've said it, maybe just in the car. "My player just isn't fast."
+Slow is when the legs can't get there.
 
-But who ever taught your player how to start?
+Late is when the first step comes a beat after everyone else's.
 
-A lot of races for the ball are over in a few steps. The first push. The stop. The turn. Those are skills, and skills can be trained.
+It's easy to see late and call it slow. Then nobody works on it, because who can fix slow?
 
-Picture that same ball next season. The defender turns to run, and your player is already gone.
+But you can fix late.
 
-Right now, that first step is still missing.
+Watch Coach Gary's first step in this video. Your player can train that same step at home, with every drill on video.
 
-That's Coach Gary in the video. He played for Armenia's U19 national team and in the U19 Bundesliga. His speed drills are in Strive Elite, all on video, along with a new week of training every Monday.
+Try Strive Elite free for 3 days. Then $29 a month, cancel anytime.
 
-Try it free for 3 days. Then $29 a month, cancel anytime.
+**Words on the video:** Slow? / Or just late? / You can fix late.
 
-**Words on the video:** "My player just isn't fast." (while Gary is still) / Who ever taught the start? (the moment he goes) / The start. The stop. The turn. / Speed is a skill. Train it.
+**Second version, for round 2.** Headline: Yelling "run" isn't speed training
+
+"RUN!"
+
+Every parent has yelled it. Your player was already running.
+
+Nobody gets faster from the sideline. Players get faster by training the first step, over and over, on a day when nobody is yelling.
+
+Coach Gary shows every drill on video. You get to save your voice.
+
+Try Strive Elite free for 3 days. Then $29 a month, cancel anytime.
 
 ### 10 Ugly Sunday sign
 

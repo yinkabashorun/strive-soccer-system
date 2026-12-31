@@ -181,15 +181,13 @@ Your player needs the other six days too. So I put my training in an app.
 
 ### 18 Outside of practice (old Gary)
 
-**Headline:** Everybody says it. Nobody says how.
+**Headline:** none (leave it blank)
 
 **Primary text:**
 
-"Go train on your own."
+I've aged considerably waiting for you to open this.
 
-I got old waiting for somebody to explain that.
-
-So Coach Yinka and I did.
+Your player's training is ready. I'm not getting any younger.
 
 (Coach Gary's voice. Rebuild the picture with `node gary/gary.mjs`.)
 

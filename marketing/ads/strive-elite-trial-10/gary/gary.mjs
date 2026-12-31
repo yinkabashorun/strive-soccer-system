@@ -23,18 +23,18 @@ const css = `@font-face{font-family:O;src:url(file://${fonts}/Oswald-Bold.ttf)}@
 .tag{display:inline-block;margin-top:52px;background:#e3131b;font:92px O;padding:4px 36px 10px}
 .t1,.t2{font-family:O;line-height:1.08}.t1{font-size:128px;margin-top:34px}.t2{font-size:166px;color:#ffd21f;line-height:1.12}
 .s{font-size:50px;line-height:1.3;margin-top:40px}.b{position:absolute;bottom:44px;width:100%;font:54px O;letter-spacing:.14em}.b i{font-style:normal;color:#ffd21f}
-.l{position:absolute;background:#fff;color:#111;border-radius:18px;padding:18px 34px;font-size:46px;white-space:nowrap}`;
+.l{position:absolute;background:#fff;color:#111;border-radius:18px;padding:18px 34px;font-size:46px;line-height:1.25;text-align:center;white-space:nowrap}`;
 // photo: scale s, offset x y. The story sits on story-bg.jpg (the photo extended up and down on Higgsfield).
 const only = process.argv[2];
 const out = [
   { f: "../out/feed/18-outside-practice-feed-4x5.jpg", H: 1800, s: 1800/1606, x: 0, y: 0, l: `right:44px;bottom:40px` },
-  { f: "../out/story/18-outside-practice-story-reel-9x16.jpg", H: 2560, s: 1440/1536, x: 0, y: 527, bg: true, l: `right:88px;top:1562px;font-size:39px;padding:16px 26px` },
+  { f: "../out/story/18-outside-practice-story-reel-9x16.jpg", H: 2560, s: 1440/1536, x: 0, y: 527, bg: true, l: `left:50%;transform:translateX(-50%);top:376px;font-size:46px` },
 ].filter((o) => !only || o.f.includes(only));
 const b = await pw.chromium.launch(), pg = await b.newPage();
 for (const o of out) {
   await pg.setViewportSize({ width: 1440, height: o.H });
   const tmp = path.join(dir, ".t.html");
-  writeFileSync(tmp, `<meta charset=utf-8><style>${css}</style><body style="--yp:50% 30%;--ys:cover">${o.bg ? `<img src="story-bg.jpg" style="position:absolute;left:0;top:-10px;width:1440px">` : ""}<div style="position:absolute;left:${o.x}px;top:${o.y}px;transform:scale(${o.s});transform-origin:0 0">${photo(o.bg ? "-webkit-mask:linear-gradient(transparent,#000 90px,#000 1516px,transparent)" : "")}</div><div class="l" style="${o.l}">3 days free, then $29 a month</div>`);
+  writeFileSync(tmp, `<meta charset=utf-8><style>${css}</style><body style="--yp:50% 30%;--ys:cover">${o.bg ? `<img src="story-bg.jpg" style="position:absolute;left:0;top:-10px;width:1440px">` : ""}<div style="position:absolute;left:${o.x}px;top:${o.y}px;transform:scale(${o.s});transform-origin:0 0">${photo(o.bg ? "-webkit-mask:linear-gradient(transparent,#000 90px,#000 1516px,transparent)" : "")}</div><div class="l" style="${o.l}">Weak foot, first touch, speed and strength<br>All of it: 3 days free, then $29 a month</div>`);
   await pg.goto("file://" + tmp); await pg.evaluate(() => document.fonts.ready);
   await pg.screenshot({ path: path.join(dir, o.f), type: "jpeg", quality: 92 }); unlinkSync(tmp);
 }

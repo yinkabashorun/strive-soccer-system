@@ -11,19 +11,21 @@ Written with the deep-ads skill. Copy the primary text and the headline into eac
 
 ### 02 Ugly lost poster
 
-**Headline:** First touch training at home
+**Headline:** First touch, weak foot, speed, strength
 
 **Primary text:**
 
 A bad first touch loses the ball before your player can do anything with it.
 
-So we made first touch training your player can do at home.
+So we built first touch training your player can do at home. And that's just one part.
 
-The ball sticks. The head comes up. Your player wants it again.
+Strive Elite gives your player:
+- A new week of training every Monday
+- Weak foot, speed and strength courses
+- Every drill on video
+- Sunday calls with pros and D1 standouts
 
-A new week every Monday, every drill on video.
-
-Try it free for 3 days. Then $29 a month, cancel anytime.
+Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 04 Press play
 
@@ -45,19 +47,21 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 05 Ugly receipt
 
-**Headline:** The weak foot course for soccer players
+**Headline:** The training club fees don't cover
 
 **Primary text:**
 
 Club fees. Cleats. Hotels. Gas. And the weak foot is still weak.
 
-That money pays for the team. So we made a weak foot course for your player.
+That money pays for the team. This is training for your player, and the weak foot course is just one part.
 
-Shoot, pass and dribble with either foot.
+Strive Elite gives your player:
+- A new week of training every Monday
+- Weak foot, speed and strength courses
+- Every drill on video
+- Sunday calls with pros and D1 standouts
 
-Every drill on video, at home.
-
-Try it free for 3 days. Then $29 a month, cancel anytime.
+Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 07 Ugly free cleats
 
@@ -83,31 +87,39 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 "Go outside and get some touches" isn't a plan. That's why your player is back on the couch in ten minutes.
 
-So we made the plan.
+So we made the plan. Open the app. Press start. Train.
 
-Open the app. Press start. Train.
+Strive Elite gives your player:
+- A new week of training every Monday
+- Weak foot, speed and strength courses
+- Every drill on video
+- Sunday calls with pros and D1 standouts
 
-Four sessions a week in season, every drill on video. You get to stop asking.
-
-Try it free for 3 days. Then $29 a month, cancel anytime.
+Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 09 Speed (Coach Yinka's own video of Coach Gary)
 
-**Headline:** The speed course for soccer players
+**Headline:** Speed course included
 
 **Primary text:**
 
 Speed changes everything for a soccer player.
 
-So we made a speed course.
+So we made a speed course. Coach Gary played in the U19 Bundesliga, and he shows your player every drill.
 
 First to the ball. Past the defender. Gone.
 
-Coach Gary played in the U19 Bundesliga, and he shows your player every drill on video.
+And speed is just one part.
 
-Try it free for 3 days. Then $29 a month, cancel anytime.
+Strive Elite gives your player:
+- A new week of training every Monday
+- Weak foot, speed and strength courses
+- Every drill on video
+- Sunday calls with pros and D1 standouts
 
-**Words on the video:** Speed changes everything. / First to the ball. / Past the defender. / Gone. / The Strive Elite speed course.
+Try all of it free for 3 days. Then $29 a month, cancel anytime.
+
+**Words on the video:** Speed changes everything. / First to the ball. / Past the defender. / Gone. / Speed is just one part. / Weak foot. First touch. Strength. / All of it: 3 days free, then $29 a month.
 
 ### 10 Ugly Sunday sign
 
@@ -131,7 +143,7 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 11 Comeback
 
-**Headline:** Strength and speed for the comeback
+**Headline:** Strength, speed and ball mastery
 
 **Primary text:**
 
@@ -139,11 +151,15 @@ I was out five months with a hip tear. Getting cleared didn't make me ready. Tra
 
 I came into preseason in the best form of my life.
 
-So we made a strength course, a speed course and ball mastery drills your player can do at home.
+So we built training your player can do at home, once a doctor or PT says go.
 
-Every drill on video. For players a doctor or PT has cleared.
+Strive Elite gives your player:
+- A new week of training every Monday
+- Weak foot, speed and strength courses
+- Every drill on video
+- Sunday calls with pros and D1 standouts
 
-Try it free for 3 days. Then $29 a month, cancel anytime.
+Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 12 Ugly notebook
 
@@ -169,13 +185,15 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 Players get ahead on the days with no practice.
 
-So we plan those days for your player.
+So we plan those days for your player. Weak foot. First touch. Speed. 1v1 moves.
 
-Weak foot. First touch. Speed. 1v1 moves.
+Strive Elite gives your player:
+- A new week of training every Monday
+- Weak foot, speed and strength courses
+- Every drill on video
+- Sunday calls with pros and D1 standouts
 
-A new week every Monday, built around what your player needs, every drill on video.
-
-Try it free for 3 days. Then $29 a month, cancel anytime.
+Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 15 Ugly sticky note
 
@@ -203,13 +221,15 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 A private session with me is $100. A month of my training is $29.
 
-One hour a week isn't enough. Your player needs the other days too.
+One hour a week isn't enough. Your player needs the other days too. So I put my training in an app.
 
-So I put my training in an app.
+Strive Elite gives your player:
+- A new week of training every Monday
+- Weak foot, speed and strength courses
+- Every drill on video
+- Sunday calls with pros and D1 standouts
 
-Four sessions a week in season. Built around what your player needs. Every drill on video.
-
-Try it free for 3 days. Then $29 a month, cancel anytime.
+Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 18 Outside of practice (old Gary)
 
@@ -221,11 +241,13 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 I got old waiting. So Coach Yinka and I made it.
 
-A new week every Monday. Courses for speed, strength and the weak foot. Sunday calls with pros and D1 standouts.
+Strive Elite gives your player:
+- A new week of training every Monday
+- Weak foot, speed and strength courses
+- Every drill on video
+- Sunday calls with pros and D1 standouts
 
-Every drill on video.
-
-Try it free for 3 days. Then $29 a month, cancel anytime.
+Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
 (Coach Gary's voice. Rebuild the picture with `node gary/gary.mjs`.)
 
@@ -233,21 +255,23 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 17 Ugly snow day
 
-**Headline:** Soccer training for the living room
+**Headline:** A full week of training, indoors
 
 **Primary text:**
 
 The field is closed. Your player's training isn't.
 
-So we made soccer training that fits in the living room.
-
-A ball. A few yards. That's it.
+A ball and a few yards of living room is enough. Pick "A few yards" in the quiz and every drill in the week fits the space.
 
 Everyone else waits for spring. Your player shows up ready.
 
-Pick "A few yards" in the quiz and every drill fits the space, all on video.
+Strive Elite gives your player:
+- A new week of training every Monday
+- Weak foot, speed and strength courses
+- Every drill on video
+- Sunday calls with pros and D1 standouts
 
-Try it free for 3 days. Then $29 a month, cancel anytime.
+Try all of it free for 3 days. Then $29 a month, cancel anytime.
 
 ## Backups and hold (older, shorter text)
 

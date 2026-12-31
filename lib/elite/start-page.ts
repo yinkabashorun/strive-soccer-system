@@ -16,8 +16,8 @@ import { PRO_PRICE_LINE, TRIAL_DAYS, priceLabel } from "./pro";
 
 export const APP_STORE_SEARCH = "Search Strive Soccer on the App Store. iPhone.";
 
-// One private session with us (the confirmed drop-in rate, CLAUDE.md).
-export const PRIVATE_SESSION_DOLLARS = 80;
+// One private session with Coach Yinka ($100, his word, Dec 31 2026).
+export const PRIVATE_SESSION_DOLLARS = 100;
 
 export function startPage(input: { price?: string; priceLine?: string; drills: number; courses: number; lessons?: number; courseNames?: string[] }) {
   const price = input.price ?? priceLabel();

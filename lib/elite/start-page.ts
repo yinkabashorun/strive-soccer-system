@@ -19,6 +19,23 @@ export const APP_STORE_SEARCH = "Search Strive Soccer on the App Store. iPhone."
 // One private session with Coach Yinka ($100, his word, Dec 31 2026).
 export const PRIVATE_SESSION_DOLLARS = 100;
 
+// The value of each piece on the offer block (Dec 30 2026, MY numbers, his
+// to change). The week built every Monday is one private session a week.
+export const VALUES = {
+  firstWeek: PRIVATE_SESSION_DOLLARS,
+  drills: 199,
+  courses: 297,
+  weeks: PRIVATE_SESSION_DOLLARS * 4,
+  calls: 200,
+};
+export const VALUE_TOTAL = Object.values(VALUES).reduce((a, b) => a + b, 0);
+// The regular price (decided for new members Dec 22 2026, held while the
+// New Year's sale keeps it at $29: PRO_MONTHLY_CENTS).
+export const REGULAR_DOLLARS = 49;
+function money(d: number): string {
+  return `$${d.toLocaleString("en-US")}`;
+}
+
 export function startPage(input: { price?: string; priceLine?: string; drills: number; courses: number; lessons?: number; courseNames?: string[] }) {
   const price = input.price ?? priceLabel();
   const priceLine = input.priceLine ?? PRO_PRICE_LINE;
@@ -40,16 +57,24 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
       // "Unlocked the second you join" (Dec 30 2026, Coach Yinka: no
       // double, and wording that says it is theirs right away). The Sunday
       // calls are said once, under every month.
+      // The note on the right is each piece's value (Dec 30 2026, Coach
+      // Yinka: "we should add prices, so we can do a price drop"). MY
+      // numbers, his to change: VALUES below. A week built for the player is
+      // priced at one private session ($100).
       today: [
-        { item: "Your first week, built after a 2-min quiz", note: "Train today" },
-        { item: `${drillsAndLessonsTitle(input.drills, input.lessons ?? 0)}, unlocked`, note: "All on video" },
-        { item: input.courses > 0 ? `${input.courses} courses, open right away` : "Every course, open right away", note: "Included", list: (input.courseNames ?? []).map(courseSalesName) },
+        { item: "Your first week, built after a 2-min quiz", note: money(VALUES.firstWeek) },
+        { item: `${drillsAndLessonsTitle(input.drills, input.lessons ?? 0)}, unlocked`, note: money(VALUES.drills) },
+        { item: input.courses > 0 ? `${input.courses} courses, open right away` : "Every course, open right away", note: money(VALUES.courses), list: (input.courseNames ?? []).map(courseSalesName) },
       ],
       month: [
-        { item: "A new week of training", note: "Every Monday" },
-        { item: "Sunday calls with pros and D1 standouts", note: "Live + replays" },
-        { item: "New drills and courses", note: "As we film them" },
+        { item: "A new week of training every Monday", note: `${money(VALUES.weeks)}/mo` },
+        { item: "Sunday calls with pros and D1 standouts", note: `${money(VALUES.calls)}/mo` },
+        { item: "New drills and courses", note: "Included" },
       ],
+      // The price drop: the total, the regular price, then the sale.
+      total: `Total value ${money(VALUE_TOTAL)}`,
+      regular: `Regular ${money(REGULAR_DOLLARS)}/month`,
+      sale: "New Year's sale",
     },
 
     steps: [

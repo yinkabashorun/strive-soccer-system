@@ -4698,6 +4698,7 @@ putting it here.
 - [x] Dec 25 2026, VERSION 1.0.5 FOR BUILD 29 (Coach Yinka: "yes bump it and merge"): mobile/app.json version 1.0.5 (build 28 went up as 1.0.4). Build 29 carries Sunday Live, questions, replays, friends watching, friend suggestions, zip codes and the club race. BUILD 29 IS TO BE RUN FROM MAIN; then App Store Connect: + beside iOS App, version 1.0.5, build 29.
 - [x] MERGED Dec 28 2026, PASS THE BALL REBUILT (Coach Yinka: "make sure pass the ball is up to an elite standard", then "Merge"): https://github.com/yinkabashorun/strive-soccer-system/pull/113 into main as c8ad3a1; verify and mobile green; Vercel production success. A drawn ball; after a session a face grid ("Who's next?"), tap a friend for a gold ring, "Pass to Kai", the ball flies to them, "KAI HAS THE BALL" with today's chain of faces; three cards on Friends (passed to you with Start training, your turn with up to 5 faces, who has it now with the chain, "You passed it to Jalen. Jalen passed it to Kai."); only friends who can take the ball are listed; the night limit is gone (his "who gaf"). Words mine, his to change. Screens need build 31 (version 1.0.6).
 - [x] Dec 30 2026, THE AD TRACKING GOES LIVE (Coach Yinka: "yes"): MIGRATION 123 APPLIED TO PROD (elite_ad_visits, row security on, one coach-read policy, 0 rows; no existing row touched), then the branch merged into main. META ADS LOGIN DROPPED (his "its fine i just wont connect you ill monitor it", after Meta refused to share the assets through Higgsfield): he reads spend in Ads Manager (ad account 610908694779365), so /coach/ads shows trials and payments per ad but no spend and no Scale / Keep / Kill. Still owed: one test trial on /coach/ads before any ad. OUTCOME same day: PR #137 merged (04c445e), Vercel production success; two test trials by him recorded every step and Meta's Test events showed Start trial, Initiate checkout and PageView processed; both test visits deleted from elite_ad_visits on his yes. HIS: cancel both test trials before Sat Jan 2, about 1 PM ET; invoice.paid on the Stripe webhook is unconfirmed.
+- [x] SAVED Dec 31 2026, THE DEEP-ADS SKILL (Coach Yinka pasted a Mark Builds Brands video transcript: "save this understanding as a skill"): .claude/skills/deep-ads/, call /deep-ads. Five layers (thoughts, emotions, beliefs, identity, state), change one belief per ad, meet the parent where they are, lift, return, then ask. My limits added: no invented fear, no blaming the parent, never used on players. No ad was changed.
 
 ## Skills (use them without being asked)
 
@@ -4708,6 +4709,8 @@ work whenever a request fits it, even if Coach Yinka does not name it.
   old clients) to book a call: posts, captions, reels' CTAs, DM scripts,
   Carla's replies, story polls, landing or confirmation page copy, ads,
   freebies, "comment X" posts, follow-up texts. Its Strive rules apply.
+- deep-ads: ANY ad, hook, video script or sales page, and any time he says an
+  ad is shallow, flat or not converting. Its Strive Limits apply.
 - strive-reel: any video he sends to edit, caption or post.
 - learn: any video, podcast or transcript he wants learned or turned into
   a skill. Transcripts never go into this public repo (gitignored).

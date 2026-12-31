@@ -5,25 +5,193 @@ Destination: https://thestriveapp.com/pro
 URL parameters: `utm_source=meta&utm_campaign={{campaign.name}}&utm_content={{ad.name}}&ad_id={{ad.id}}`
 Rebuild: `node ads.mjs` (or `node ads.mjs 03`). The scenes in `art/` were generated; every word on them is set in `ads.mjs`.
 
+## The first 10, ready to paste (Dec 31 2026)
+
+Written with the deep-ads skill. Copy the primary text and the headline into each ad.
+
+### 02 Ugly lost poster
+
+**Headline:** Get your player wanting the ball again
+
+**Primary text:**
+
+After a couple of bad touches, watch what your player does. The runs get shorter. The hand stops going up for the ball.
+
+It looks like confidence. A lot of the time, it's the first touch.
+
+Get the touch right and your player wants the ball again.
+
+You can't fix that from the sideline. You can fix it at home, before the next game.
+
+A new week of training every Monday, built around what your player needs, every drill on video.
+
+Try it free for 3 days. Then $29 a month, cancel anytime.
+
+### 04 Press play
+
+**Headline:** Team practice trains the team
+
+**Primary text:**
+
+You ask how practice was. "Good." You ask what the team worked on. "Passing."
+
+Nobody did anything wrong. A coach with a full team can't stop for one player's weak foot.
+
+That work happens on the days in between. Your player presses play, watches the drill, then goes outside and does it. You don't need to know soccer, and you don't have to be the coach.
+
+Right now, those days are empty.
+
+Strive Elite fills them with a new week every Monday, built around what your player needs.
+
+Try it free for 3 days. Then $29 a month, cancel anytime.
+
+### 05 Ugly receipt
+
+**Headline:** The part club fees don't cover
+
+**Primary text:**
+
+You never complained about the drives, the hotels or the second pair of cleats. You'd do it all again.
+
+But all of that pays for the team. None of it was for your player's weak foot.
+
+Picture a game where the ball lands on that foot and your player just hits it.
+
+Right now, it still gets switched to the other foot.
+
+Strive Elite builds the week around what your player needs, every drill on video.
+
+Try it free for 3 days. Then $29 a month, cancel anytime.
+
+### 07 Ugly free cleats
+
+**Headline:** Take the 2-minute quiz
+
+**Primary text:**
+
+The new cleats come out of the box and your player looks faster already.
+
+Then Saturday comes. The ball lands on the weak foot, and it's the same game in nicer shoes.
+
+It was never the cleats. It's that nobody has shown your player what to work on first.
+
+That takes 2 minutes. Your player takes a quiz, we find the weak spots, and the first week of training is built around them. Every drill on video, and a new week every Monday.
+
+Try it free for 3 days. Then $29 a month, cancel anytime.
+
+### 08 Ugly couch
+
+**Headline:** Four sessions a week, planned
+
+**Primary text:**
+
+It's 5 o'clock, there's no practice, and you say "go outside and get some touches."
+
+Ten minutes later, your player is back on the couch.
+
+That isn't laziness. "Get some touches" isn't a plan. Players who know exactly what to do next go and do it.
+
+So take the guessing out. Your player opens the app, sees today's session and starts. Four a week in season, already planned, every drill on video.
+
+You get to stop asking.
+
+Try it free for 3 days. Then $29 a month, cancel anytime.
+
+### 11 Comeback
+
+**Headline:** Cleared is where the work starts
+
+**Primary text:**
+
+I was out five months with a hip tear. Getting cleared was the easy part to celebrate. Then I had to become a player again.
+
+I didn't try to get it all back at once. I trained one thing at a time, and walked into preseason in the best form of my life.
+
+Being cleared gets a player back on the field. It doesn't bring back the touch, the strength or the speed.
+
+That's why Strive Elite has a strength course, a speed course and ball mastery drills, all on video at home. For players a doctor or PT has cleared.
+
+Try it free for 3 days. Then $29 a month, cancel anytime.
+
+### 12 Ugly notebook
+
+**Headline:** What actually fixes a first touch
+
+**Primary text:**
+
+You've had the talk on the drive home. You meant well, your player was quiet, and next Saturday the same touch got away.
+
+You weren't wrong about it. But a first touch doesn't change because someone explained it. It changes from hundreds of touches, on the days with no practice.
+
+Then one day the ball just sticks, and the drive home is about something else.
+
+Your player gets a new week of training every Monday, built around what needs work, every drill on video.
+
+Try it free for 3 days. Then $29 a month, cancel anytime.
+
+### 14 Ugly whiteboard
+
+**Headline:** What to do on days off
+
+**Primary text:**
+
+Your player wants to get better. You can see it. Then it's a day off, and nobody in the house knows what to do.
+
+So it's juggling, a few shots at the garage door, and back inside.
+
+Wanting it was never the problem. Not having a plan was.
+
+Imagine a day off where your player walks outside already knowing the first drill, the next one and when it's done.
+
+A new week every Monday, built around what your player needs, every drill on video.
+
+Try it free for 3 days. Then $29 a month, cancel anytime.
+
+### 15 Ugly sticky note
+
+**Headline:** Train on the other days
+
+**Primary text:**
+
+You're the parent who gets your player there. Every practice, on time, in the rain.
+
+So it's hard to hear that practice isn't enough.
+
+But everyone on the team goes to the same practices. What makes one player pull ahead is what happens on the other days.
+
+You already do the driving. The other days don't need a ride. A ball, a few yards and a phone is enough.
+
+Strive Elite gives your player a new week of at-home training every Monday, every drill on video.
+
+Try it free for 3 days. Then $29 a month, cancel anytime.
+
+### 16 Ugly phone note
+
+**Headline:** A month of training for $29
+
+**Primary text:**
+
+I charge $100 for a private session. It's a good hour. Then your player goes home, and there are six more days with no coach.
+
+One hour a week was never the whole answer. The other days matter more.
+
+So I put my training in an app. A new week every Monday, built around what your player needs, every drill on video. Four sessions a week in season.
+
+One private session is $100. A whole month of this is $29.
+
+Try it free for 3 days. Then $29 a month, cancel anytime.
+
+## Backups and hold (older, shorter text)
+
 | Ad name | Primary text | Headline |
 |---|---|---|
 | 01 Ugly cleats | Defenders figure out a one-footed player fast. Then they take the strong foot away all game. Tell us the weak foot needs help and we build the week around it. At home, every drill on video. | Make the weak foot a weapon |
-| 02 Ugly lost poster | One bad touch and the other team has the ball. Coaches see it every time. Get first touch drills your player can do at home, all on video, with a new week every Monday. | Fix the first touch at home |
 | 03 Ugly garage | Hitting the same ball at the same wall gets your player better at one kick. A 2-minute quiz finds what your player really needs to work on, then every Monday there's a new week of training built around it. | Stop practicing the same thing |
-| 04 Press play | Team practice trains the team. It can't stop for one player's weak foot. That gets fixed on the days in between. Your player presses play, watches the drill, then goes and does it. You don't need to know soccer. | Train on the days in between |
-| 05 Ugly receipt | Club fees, cleats, hotels, gas. A season adds up fast, and the weak foot is still weak. Give your player a plan for the days between practices. | Fix the weak foot at home |
 | 06 Ugly lunch bag | You do the driving, the washing and the snacks. None of it fixes a first touch. A new week of at-home soccer training lands every Monday, ready to go. All it takes is a ball, a few yards and an iPhone. | The training is already packed |
-| 07 Ugly free cleats | New cleats feel like progress. The weak foot is still weak. A 2-minute quiz finds what your player needs to work on, then we build the week around it. | Take the 2-minute quiz |
-| 08 Ugly couch | No practice today usually means nothing today. Somewhere, another player just finished a session. Your player gets four at-home sessions a week in season, already planned. | Four sessions a week, planned |
 | 10 Ugly Sunday sign | Every Sunday at 7 PM ET your player can ask questions live on calls with pros and D1 standouts. First call January 10. The new week of training starts every Monday. | Sunday calls with pros and D1 standouts |
-| 11 Comeback | The doctor says yes. The first sprint says not yet. Time off takes strength, speed and touch with it. Once the doctor or PT clears your player, Strive Elite helps build all three back at home: a strength course, a speed course and ball mastery drills, every one on video. | Come back better than before |
-| 12 Ugly notebook | Nobody gets a better first touch on the drive home. It takes touches, at home, on the days with no practice. Your player gets a new week of them every Monday, every drill on video. | Touches at home, on video |
 | 13 Ugly cardboard | It won't fix itself at team practice. Tell us the weak foot needs help and we build the week around it. At home, every drill on video. | Fix the weak foot at home |
-| 14 Ugly whiteboard | No practice today? Here's what to do instead. Your player gets a week like this one every Monday, built around what needs work, every drill on video. | What to do on days off |
-| 15 Ugly sticky note | You drive to every practice. The players who pull ahead are training on the other days too. A new week of at-home sessions every Monday, every drill on video. | Train on the other days |
-| 16 Ugly phone note | I charge $100 for one private session. Not every family can do that every week. So I put my training in an app for $29 a month: a new week every Monday, every drill on video. | A month of training for $29 |
 
-End every primary text with: **Try it free for 3 days. Then $29 a month, cancel anytime.**
+End every backup text with: **Try it free for 3 days. Then $29 a month, cancel anytime.**
 
 Before ad 10 runs: a pro has to be booked for the January 10 call.
 

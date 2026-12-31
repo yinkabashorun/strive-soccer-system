@@ -11,13 +11,13 @@ Written with the deep-ads skill. Copy the primary text and the headline into eac
 
 ### 02 Ugly lost poster
 
-**Headline:** The ultimate first touch course
+**Headline:** Your player will want the ball
 
 **Primary text:**
 
-One bad touch and the ball is gone. One great touch and your player runs the game.
+One bad touch and the ball is gone.
 
-This course builds the great one.
+One great touch and your player runs the game.
 
 First 3 days free.
 
@@ -41,13 +41,13 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 05 Ugly receipt
 
-**Headline:** Don't worry, we'll fix the weak foot
+**Headline:** Turn the weak foot into a weapon
 
 **Primary text:**
 
-Thousands on club fees, cleats and hotels. And the weak foot is still weak.
+Thousands on club fees, cleats and hotels.
 
-Don't worry, we'll fix it.
+Now picture your player scoring with the other foot.
 
 First 3 days free.
 
@@ -69,15 +69,13 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 08 Ugly couch
 
-**Headline:** The app that gets players off the couch
+**Headline:** Stop asking. Start training.
 
 **Primary text:**
 
 Your player doesn't need another speech about working harder.
 
 Your player needs a start button.
-
-Open the app. Press start. Go train. And you get to stop asking.
 
 First 3 days free.
 
@@ -87,15 +85,13 @@ First 3 days free.
 
 **Primary text:**
 
-Nothing scares a defender like speed.
-
 First to the ball. Gone before the tackle.
 
 Coach Gary played in the U19 Bundesliga. Now he's teaching your player.
 
 First 3 days free.
 
-**Words on the video:** Nothing scares a defender like speed. / First to the ball. / Gone before the tackle. / The speed course defenders will hate.
+**Words on the video:** What scares a defender most? / Speed. / And it can be trained.
 
 ### 10 Ugly Sunday sign
 
@@ -125,11 +121,7 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 I was out five months with a hip tear. I came back in the best form of my life.
 
-Not because I was cleared. Because of how I trained.
-
-Strength. Speed. Ball mastery. Your player can train it at home, once a doctor or PT says go.
-
-First 3 days free.
+It was how I trained. Your player can train that way at home, once a doctor or PT says go.
 
 ### 12 Ugly notebook
 
@@ -149,15 +141,13 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 14 Ugly whiteboard
 
-**Headline:** Turn days off into an unfair advantage
+**Headline:** Pull ahead while everyone else rests
 
 **Primary text:**
 
 Everybody on the team goes to practice.
 
-The player who pulls ahead trains on the days off.
-
-Now your player will know exactly what to do.
+The days off are where one player gets better than the rest.
 
 First 3 days free.
 
@@ -185,25 +175,21 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 **Primary text:**
 
-I charge $100 for one hour.
+An hour with me is great. But it's one hour.
 
-Or your player can train with my app for a whole month for $29.
-
-You do the math. First 3 days free.
+Your player needs the other six days too. So I put my training in an app.
 
 ### 18 Outside of practice (old Gary)
 
-**Headline:** How to train outside of practice
+**Headline:** Everybody says it. Nobody says how.
 
 **Primary text:**
 
-Everybody says "train outside of practice." Nobody says how.
+"Go train on your own."
 
-I got old waiting.
+I got old waiting for somebody to explain that.
 
-So Coach Yinka and I made this.
-
-First 3 days free.
+So Coach Yinka and I did.
 
 (Coach Gary's voice. Rebuild the picture with `node gary/gary.mjs`.)
 
@@ -211,15 +197,13 @@ First 3 days free.
 
 ### 17 Ugly snow day
 
-**Headline:** The ultimate at-home soccer training
+**Headline:** No field? No problem.
 
 **Primary text:**
 
-The field is closed. Your player's training isn't.
+Everybody else is waiting for spring.
 
-We built the ultimate at-home soccer training platform. All your player needs is a ball and a few yards.
-
-Try it free for 3 days.
+Your player is getting better right now. All it takes is a ball and a few yards.
 
 ## Backups and hold (older, shorter text)
 

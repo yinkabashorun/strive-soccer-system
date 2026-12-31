@@ -1,4 +1,4 @@
-// 11 statics for the Strive Elite trial. node ads.mjs [ids...] -> out/feed (4:5) and out/story (9:16)
+// The 3 polished statics for the Strive Elite trial (the ugly ones are ugly/ugly.mjs). node ads.mjs [ids...] -> out/feed (4:5) and out/story (9:16)
 // Sizes Meta asks for: feed 1440x1800, story/reel 1440x2560 (drawn at 1080 wide, saved at 4/3).
 // Story/reel: every word and the offer bar stay inside y 14%..65%, 6% in from the sides; the build fails if one leaves.
 // feed/story: [scale, y shift] of the art; the edges are filled with its own mirror.
@@ -7,15 +7,8 @@ const require = createRequire(import.meta.url);
 let pw; try { pw = require("playwright"); } catch { pw = require("/opt/node22/lib/node_modules/playwright"); }
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const ads = [
- { id:"01-two-cleats", c:"#1b1a18", f:"Anton", up:1, size:[114,112], h:"One-footed players<br>get figured out.", s:"Get a week of at-home training built around your player’s weak foot. Every drill on video.", feed:[1,-240], story:[.9,212] },
- { id:"02-sit-stay", c:"#fff", f:"Playfair", size:[96,94], h:"A bad first touch<br>costs playing time.", s:"First touch training at home, all on video.<br>A new week every Monday.", feed:[1,-570], story:[1,0] },
- { id:"03-garage", c:"#17181a", f:"Anton", up:1, size:[98,104], h:"Same wall. Same kick.<br>Same weak spots.", s:"We find what your player needs to work on,<br>then build a new week around it every Monday.", feed:[1,-340], story:[.82,205] },
  { id:"04-press-play", up:1, c:"#17130a", f:"Anton", size:[100,112], h:"Team practice<br>isn’t enough.", s:"Press play on the days in between.<br>Every drill on video, a new week every Monday.", feed:[.84,-28], story:[.84,345] },
  { id:"05-receipt", receipt:1, c:"#1c1c1c", f:"Mono", feed:[1.2,-420], story:[1.2,-130] },
- { id:"06-lunchbox", c:"#3d2a06", f:"Mont", size:[86,84], h:"Orange slices won’t<br>fix a first touch.", s:"So we packed the training instead.<br>A new week of at-home sessions every Monday.", feed:[1,-380], story:[1,62] },
- { id:"07-xray", c:"#0b2a5b", f:"Mono", size:[118,112], h:"Stop blaming<br>the cleats.", s:"A 2-minute quiz finds your player’s weak spots.<br>Then we build the week around them.", feed:[.62,130], story:[.56,565], bg:"#fff", xray:1 },
- { id:"08-couch", c:"#fff", f:"Anton", up:1, dark:1, size:[138,140], h:"The couch<br>is winning.", s:"Give your player four at-home sessions a week,<br>already planned, every drill on video.", feed:[1,-430], story:[1,20] },
- { id:"10-sunday", c:"#f3e6cd", f:"Playfair", size:[102,102], h:"On Sundays, your<br>player asks a pro.", s:"Live Sunday calls with pros and D1 standouts, starting January 10.<br>Plus a new week of training every Monday.", feed:[1,-470], story:[1,0] },
  { id:"11-comeback", c:"#fff", f:"Anton", up:1, size:[112,112], h:"Cleared doesn’t<br>mean ready.", s:"Strength, speed and ball mastery training at home.<br>Every drill on video, a new week every Monday.", feed:[1,-185], story:[.88,285] },
 ];
 const row=(a,b,x="")=>`<div class="r ${x}"><span>${a}</span><span>${b}</span></div>`;

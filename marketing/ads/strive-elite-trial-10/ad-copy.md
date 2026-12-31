@@ -99,27 +99,21 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 09 Speed (Coach Yinka's own video of Coach Gary)
 
-**Headline:** A faster player is a different player
+**Headline:** The speed course for soccer players
 
 **Primary text:**
 
-Nothing changes a player's game like speed.
+Speed changes everything for a soccer player.
 
-You've seen it. The ball goes over the top, and one player is already gone. Everybody else is chasing.
+So we made a speed course.
 
-It's easy to think that player was born with it. But speed can be trained.
+First to the ball. Past the defender. Gone.
 
-A faster first step gets your player to the ball first. Sharper cuts leave defenders behind. More power off the ground wins the 50/50.
+Coach Gary played in the U19 Bundesliga, and he shows your player every drill on video.
 
-Picture your player as the one everybody is chasing.
+Try it free for 3 days. Then $29 a month, cancel anytime.
 
-Now think about this week. How many minutes went to getting faster?
-
-Our speed course trains all of it. Coach Gary played in the U19 Bundesliga, and he shows your player every drill on video.
-
-Try Strive Elite free for 3 days. Then $29 a month, cancel anytime.
-
-**Words on the video:** Nothing changes a player like speed. / Get to the ball first. / Leave defenders behind. / Win the 50/50. / Speed can be trained.
+**Words on the video:** Speed changes everything. / First to the ball. / Past the defender. / Gone. / The Strive Elite speed course.
 
 ### 10 Ugly Sunday sign
 

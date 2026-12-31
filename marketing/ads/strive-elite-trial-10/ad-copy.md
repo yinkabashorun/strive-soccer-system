@@ -11,15 +11,15 @@ Written with the deep-ads skill. Copy the primary text and the headline into eac
 
 ### 02 Ugly lost poster
 
-**Headline:** First touch, weak foot, speed, strength
+**Headline:** The ultimate first touch course
 
 **Primary text:**
 
-A bad first touch loses the ball before your player can do anything with it.
+One bad touch and the ball is gone. One great touch and your player runs the game.
 
-So we built first touch training your player can do at home. And that's just one part.
+This course builds the great one.
 
-See everything your player gets. The first 3 days are free.
+First 3 days free.
 
 ### 04 Press play
 
@@ -41,15 +41,15 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 05 Ugly receipt
 
-**Headline:** The training club fees don't cover
+**Headline:** Turn the weak foot into a weapon
 
 **Primary text:**
 
-Club fees. Cleats. Hotels. Gas. A season costs thousands, and the weak foot is still weak.
+Thousands on club fees, cleats and hotels. And your player still won't use that foot.
 
-That money pays for the team. For $29 a month, your player gets a weak foot course, a speed course, a strength course and a new week of training every Monday.
+Pass with it. Dribble with it. Score with it.
 
-See everything your player gets. The first 3 days are free.
+$29 a month. First 3 days free.
 
 ### 07 Ugly free cleats
 
@@ -69,35 +69,33 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 08 Ugly couch
 
-**Headline:** No practice today? Press start.
+**Headline:** The app that gets players off the couch
 
 **Primary text:**
 
-"Go outside and get some touches" isn't a plan. That's why your player is back on the couch in ten minutes.
+Your player doesn't need another speech about working harder.
 
-So we made the plan. Open the app. Press start. Train.
+Your player needs a start button.
 
-Four sessions a week in season, every drill on video.
+Open the app. Press start. Go train. And you get to stop asking.
 
-See everything your player gets. The first 3 days are free.
+First 3 days free.
 
 ### 09 Speed (Coach Yinka's own video of Coach Gary)
 
-**Headline:** Speed course included
+**Headline:** The speed course defenders will hate
 
 **Primary text:**
 
-Speed changes everything for a soccer player.
+Nothing scares a defender like speed.
 
-So we made a speed course. Coach Gary played in the U19 Bundesliga, and he shows your player every drill.
+First to the ball. Gone before the tackle.
 
-First to the ball. Past the defender. Gone.
+Coach Gary played in the U19 Bundesliga. Now he's teaching your player.
 
-And speed is just one part.
+First 3 days free.
 
-See everything your player gets. The first 3 days are free.
-
-**Words on the video:** Speed changes everything. / First to the ball. / Past the defender. / Gone. / Speed is just one part. / Weak foot. First touch. Strength. / 3-day free trial.
+**Words on the video:** Nothing scares a defender like speed. / First to the ball. / Gone before the tackle. / The speed course defenders will hate.
 
 ### 10 Ugly Sunday sign
 
@@ -121,19 +119,17 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 11 Comeback
 
-**Headline:** Strength, speed and ball mastery
+**Headline:** Don't just come back. Come back better.
 
 **Primary text:**
 
-I was out five months with a hip tear. Getting cleared didn't make me ready. Training did.
+I was out five months with a hip tear. I came back in the best form of my life.
 
-I came into preseason in the best form of my life.
+Not because I was cleared. Because of how I trained.
 
-So we built training your player can do at home, once a doctor or PT says go.
+Strength. Speed. Ball mastery. Your player can train it at home, once a doctor or PT says go.
 
-Strength, speed and ball mastery, every drill on video.
-
-See everything your player gets. The first 3 days are free.
+First 3 days free.
 
 ### 12 Ugly notebook
 
@@ -153,17 +149,17 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 14 Ugly whiteboard
 
-**Headline:** Your player's whole week, planned
+**Headline:** Turn days off into an unfair advantage
 
 **Primary text:**
 
-Players get ahead on the days with no practice.
+Everybody on the team goes to practice.
 
-So we plan those days for your player. Weak foot. First touch. Speed. 1v1 moves.
+The player who pulls ahead trains on the days off.
 
-A new week every Monday, every drill on video.
+Now your player will know exactly what to do.
 
-See everything your player gets. The first 3 days are free.
+First 3 days free.
 
 ### 15 Ugly sticky note
 
@@ -185,31 +181,29 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 16 Ugly phone note
 
-**Headline:** A month of training for $29
+**Headline:** A whole month for less than one session
 
 **Primary text:**
 
-One private session with me is $100. A whole month of my training is $29.
+I charge $100 for one hour.
 
-One hour a week isn't enough. Your player needs the other days too. So I put my training in an app.
+Or your player can train with my app for a whole month for $29.
 
-A new week every Monday, every drill on video.
-
-See everything your player gets. The first 3 days are free.
+You do the math. First 3 days free.
 
 ### 18 Outside of practice (old Gary)
 
-**Headline:** How to train outside of practice
+**Headline:** The ultimate guide to training at home
 
 **Primary text:**
 
-"Train outside of practice." Everybody says it. Nobody says how.
+Everybody says "train outside of practice." Nobody says how.
 
-I got old waiting. So Coach Yinka and I made it.
+I got old waiting.
 
-A new week of training every Monday, every drill on video.
+So Coach Yinka and I made this.
 
-See everything your player gets. The first 3 days are free.
+First 3 days free.
 
 (Coach Gary's voice. Rebuild the picture with `node gary/gary.mjs`.)
 
@@ -217,17 +211,17 @@ See everything your player gets. The first 3 days are free.
 
 ### 17 Ugly snow day
 
-**Headline:** A full week of training, indoors
+**Headline:** Get better before the snow melts
 
 **Primary text:**
 
-The field is closed. Your player's training isn't.
+Everybody else is waiting for spring.
 
-A ball and a few yards of living room is enough. Pick "A few yards" in the quiz and every drill in the week fits the space.
+Your player is getting better in the living room.
 
-Everyone else waits for spring. Your player shows up ready.
+A ball. A few yards. That's all it takes.
 
-See everything your player gets. The first 3 days are free.
+First 3 days free.
 
 ## Backups and hold (older, shorter text)
 

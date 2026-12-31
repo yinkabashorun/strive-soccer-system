@@ -34,7 +34,7 @@ const b = await pw.chromium.launch(), pg = await b.newPage();
 for (const o of out) {
   await pg.setViewportSize({ width: 1440, height: o.H });
   const tmp = path.join(dir, ".t.html");
-  writeFileSync(tmp, `<meta charset=utf-8><style>${css}</style><body style="--yp:50% 30%;--ys:cover">${o.bg ? `<img src="story-bg.jpg" style="position:absolute;left:0;top:-10px;width:1440px">` : ""}<div style="position:absolute;left:${o.x}px;top:${o.y}px;transform:scale(${o.s});transform-origin:0 0">${photo(o.bg ? "-webkit-mask:linear-gradient(transparent,#000 90px,#000 1516px,transparent)" : "")}</div><div class="l" style="${o.l}">Weak foot, first touch, speed and strength<br>3-day free trial</div>`);
+  writeFileSync(tmp, `<meta charset=utf-8><style>${css}</style><body style="--yp:50% 30%;--ys:cover">${o.bg ? `<img src="story-bg.jpg" style="position:absolute;left:0;top:-10px;width:1440px">` : ""}<div style="position:absolute;left:${o.x}px;top:${o.y}px;transform:scale(${o.s});transform-origin:0 0">${photo(o.bg ? "-webkit-mask:linear-gradient(transparent,#000 90px,#000 1516px,transparent)" : "")}</div>`);
   await pg.goto("file://" + tmp); await pg.evaluate(() => document.fonts.ready);
   await pg.screenshot({ path: path.join(dir, o.f), type: "jpeg", quality: 92 }); unlinkSync(tmp);
 }

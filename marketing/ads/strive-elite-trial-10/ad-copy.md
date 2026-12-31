@@ -201,6 +201,26 @@ One private session is $100. A whole month of this is $29.
 
 Try it free for 3 days. Then $29 a month, cancel anytime.
 
+### 18 Between Saturdays (old Gary)
+
+**Headline:** What to train between games
+
+**Primary text:**
+
+"Just go practice."
+
+Every parent has said it. Every coach has too. Then your player stands in the yard with a ball and no idea what to do first.
+
+I've aged considerably waiting for that to work.
+
+Saturday is where it shows. The days between Saturdays are where it's built.
+
+So Coach Yinka and I built those days. A new week every Monday around what your player needs, every drill on video, courses for speed, strength and the weak foot, and Sunday calls with pros and D1 standouts.
+
+Try it free for 3 days. Then $29 a month, cancel anytime.
+
+(Coach Gary's voice. Rebuild the picture with `node gary/gary.mjs`.)
+
 ## Cold weather ad (run it where it's cold)
 
 ### 17 Ugly snow day

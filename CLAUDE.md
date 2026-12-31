@@ -4703,6 +4703,7 @@ putting it here.
 - [x] FIXED Dec 31 2026, TRIAL AD 12'S PHOTO (Coach Yinka: "those shin guards look fake asf"): the melted shin guard and shoe are gone; the notebook sits on the bench beside a normal ball. Both sizes re-sent. FOUND: the /pro page still said a private session is $80 (my earlier record that no page stated it was wrong); now $100 ON THE DEV BRANCH, NOT ON MAIN, needs his "merge".
 - [x] CHANGED Dec 31 2026, REAL BALLS IN TRIAL ADS 08 AND 11 (Coach Yinka sent two product photos): the couch ad has the white, black and gold Nike ball, the crutches ad the white and orange one. FLAG said to him: the Nike swoosh shows on both. Also fixed: a thin white line at the bottom of eight Story images (08, 14, 15 are in the first 10). Sent, not posted.
 - [x] CHANGED Dec 31 2026, TRIAL AD 14 (Coach Yinka: "use those 2 balls and put them under the white board"): both Nike balls sit on a workbench under the whiteboard, seen in the feed and the Story size. Sent, not posted.
+- [x] CHANGED Dec 31 2026, TRIAL AD 12 (Coach Yinka sent a third ball for the first touch note): his white and blue Nike ball sits on the bench by the notebook, both sizes. Sent, not posted.
 
 ## Skills (use them without being asked)
 

@@ -4,7 +4,7 @@ const require = createRequire(import.meta.url); let pw; try { pw = require("play
 const dir = path.dirname(fileURLToPath(import.meta.url));
 // story: [zoom, y shift, x shift] of the photo. own: story has its own photo (NN-story.jpg). feed: how far the 9:16 photo moves up for 4:5. tag: where the plain label sits (feed, story).
 const ads = [
-  { id:"12-ugly-notebook", feed:-250, story:[1.09,-170], tag:[1130,1105] },
+  { id:"12-ugly-notebook", feed:-405, story:[1.095,-130], tag:[1200,272] },
   { id:"13-ugly-cardboard", feed:-250, story:[1.095,-178], tag:[1130,1105] },
   { id:"14-ugly-whiteboard", feed:-410, story:[1.095,-110], tag:[1196,272] },
   { id:"15-ugly-sticky", feed:-250, story:[1.095,-178], tag:[60,282] },

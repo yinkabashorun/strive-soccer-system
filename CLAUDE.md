@@ -4704,6 +4704,7 @@ putting it here.
 - [x] CHANGED Dec 31 2026, REAL BALLS IN TRIAL ADS 08 AND 11 (Coach Yinka sent two product photos): the couch ad has the white, black and gold Nike ball, the crutches ad the white and orange one. FLAG said to him: the Nike swoosh shows on both. Also fixed: a thin white line at the bottom of eight Story images (08, 14, 15 are in the first 10). Sent, not posted.
 - [x] CHANGED Dec 31 2026, TRIAL AD 14 (Coach Yinka: "use those 2 balls and put them under the white board"): both Nike balls sit on a workbench under the whiteboard, seen in the feed and the Story size. Sent, not posted.
 - [x] CHANGED Dec 31 2026, TRIAL AD 12 (Coach Yinka sent a third ball for the first touch note): his white and blue Nike ball sits on the bench by the notebook, both sizes. Sent, not posted.
+- [x] BUILT Dec 31 2026, TRIAL AD 17, COLD WEATHER (Coach Yinka: "make one for cold weather that points the indoor sessions as a solution"): a snowed-in goal through the back door, a taped sign "FIELD: CLOSED / LIVING ROOM: OPEN", his orange ball on the floor inside; text in ad-copy.md. TRUE BECAUSE the quiz offers "A few yards" and 52 filmed drills need only a few yards and no wall (checked in the database; passing and speed have none). It is not a separate indoor program. Sent, not posted.
 
 ## Skills (use them without being asked)
 

@@ -1,4 +1,4 @@
-# Strive Elite trial: 15 ads (Dec 30 2026)
+# Strive Elite trial: 16 ads (Dec 30 2026)
 
 Images: `out/feed` (4:5, 1440x1800) and `out/story` (9:16, 1440x2560). Put both sizes of one idea in the SAME ad: 4:5 for the feeds, 9:16 for Stories and Reels.
 Destination: https://thestriveapp.com/pro
@@ -178,6 +178,26 @@ One hour a week was never the whole answer. The other days matter more.
 So I put my training in an app. A new week every Monday, built around what your player needs, every drill on video. Four sessions a week in season.
 
 One private session is $100. A whole month of this is $29.
+
+Try it free for 3 days. Then $29 a month, cancel anytime.
+
+## Cold weather ad (run it where it's cold)
+
+### 17 Ugly snow day
+
+**Headline:** Training that fits in the living room
+
+**Primary text:**
+
+It's dark by 5. It's freezing. The field is closed, and the ball hasn't moved in two weeks.
+
+Most players will wait for spring. Then the first practice comes, and the touch has to come back all over again.
+
+It doesn't have to go away. A weak foot, a first touch and a 1v1 move don't need a field. They need a ball and a few yards of floor.
+
+Picture the first warm day, and your player looks like the season never stopped.
+
+In the quiz, your player picks "A few yards", and every drill in the week fits the space. A new week every Monday, every drill on video.
 
 Try it free for 3 days. Then $29 a month, cancel anytime.
 

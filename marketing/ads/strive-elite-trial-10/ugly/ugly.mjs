@@ -17,6 +17,7 @@ const ads = [
   { id:"10-ugly-sunday", line:"Live calls with pros and D1 standouts", feed:-250, story:[1.095,-178], tag:[1130,1105] },
   { id:"05-ugly-receipt", feed:-350, story:[1.4,-195,68], own:1, tag:[1130,1100] },
   { id:"16-ugly-note", note:1 },
+  { id:"17-ugly-snow", line:"Soccer training that fits inside", feed:-322, story:[1.095,-90], tag:[24,276] },
 ];
 const html=(a,k)=>{ const s=k==="story", H=s?1920:1350;
   const note=`<div class=n style="padding-top:${s?285:80}px"><h1>What soccer training costs</h1>

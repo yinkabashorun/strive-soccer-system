@@ -240,6 +240,6 @@ Text: The calendar won't change a thing. / The right work at home will. / First 
 
 ## Description, the same on every ad (Dec 31 2026)
 
-All the training for less than $1 a day
+Less than $1 a day for all the training a player could ever need
 
-Short version if Meta cuts it off: Less than $1 a day. True because $29 a month is about 97 cents a day; if the price changes, change this line. It is the one place a price goes on every ad, because it helps us (his ask).
+Price first, so it still shows if Meta cuts the line. True because $29 a month is about 97 cents a day; if the price changes, change this line. It is the one place a price goes on every ad, because it helps us (his ask, his words for the second half).

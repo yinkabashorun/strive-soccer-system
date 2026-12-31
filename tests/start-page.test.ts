@@ -15,7 +15,7 @@ describe("the Strive Elite sales page words", () => {
   it("offers the 3 free days and the real price", () => {
     expect(c.button).toBe("Start my 3 days free");
     expect(c.underButton).toBe("Free for 3 days, then $29 a month. Cancel anytime.");
-    expect(c.price.anchor).toContain("$80");
+    expect(c.price.anchor).toContain("$100");
   });
   it("uses live counts and never shows a zero", () => {
     expect(all).toContain("83 drills on video, plus");

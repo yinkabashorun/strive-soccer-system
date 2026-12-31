@@ -16,8 +16,8 @@ import { PRO_PRICE_LINE, TRIAL_DAYS, priceLabel } from "./pro";
 
 export const APP_STORE_SEARCH = "Search Strive Soccer on the App Store. iPhone.";
 
-// One private session with us (the confirmed drop-in rate, CLAUDE.md).
-export const PRIVATE_SESSION_DOLLARS = 80;
+// One private session with Coach Yinka ($100, his word, Dec 31 2026).
+export const PRIVATE_SESSION_DOLLARS = 100;
 
 // The value of each piece on the offer block (Dec 30 2026, MY numbers, his
 // to change). The week built every Monday is one private session a week.
@@ -60,7 +60,7 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
       // The note on the right is each piece's value (Dec 30 2026, Coach
       // Yinka: "we should add prices, so we can do a price drop"). MY
       // numbers, his to change: VALUES below. A week built for the player is
-      // priced at one private session ($80).
+      // priced at one private session ($100).
       today: [
         { item: "Your first week, built after a 2-min quiz", note: money(VALUES.firstWeek) },
         { item: `${drillsAndLessonsTitle(input.drills, input.lessons ?? 0)}, unlocked`, note: money(VALUES.drills) },

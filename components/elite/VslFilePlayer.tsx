@@ -48,23 +48,32 @@ export function VslFilePlayer({ src, hevc, poster, vertical }: { src: string; he
     const soundOnFirstTouch = () => {
       // Any first interaction on the page unlocks audio; restart so they
       // hear it from the top (a VSL only works from the first line).
+      // A scroll is a touch too, but an iPhone does not count it and stops
+      // a video that is unmuted then: the picture goes back to mute, keeps
+      // moving, and waits for the next touch.
+      let trying = false;
       const on = () => {
-        if (cancelled) return;
+        if (cancelled || trying) return;
+        trying = true;
         v.muted = false;
         v.volume = 1;
-        v.currentTime = 0;
-        v.play().catch(() => {});
-        setUnmuted(true);
-        off();
+        v.play()
+          .then(() => {
+            if (cancelled) return;
+            v.currentTime = 0;
+            setUnmuted(true);
+            off();
+          })
+          .catch(() => {
+            if (cancelled) return;
+            v.muted = true;
+            v.play().catch(() => {});
+          })
+          .finally(() => { trying = false; });
       };
-      const off = () => {
-        document.removeEventListener("pointerdown", on, true);
-        document.removeEventListener("touchstart", on, true);
-        document.removeEventListener("keydown", on, true);
-      };
-      document.addEventListener("pointerdown", on, true);
-      document.addEventListener("touchstart", on, true);
-      document.addEventListener("keydown", on, true);
+      const events = ["pointerdown", "touchstart", "touchend", "click", "keydown"] as const;
+      const off = () => events.forEach((e) => document.removeEventListener(e, on, true));
+      events.forEach((e) => document.addEventListener(e, on, true));
       cleanupGesture.push(off);
     };
 

@@ -298,12 +298,14 @@ export function JoinForm({
 export function Screen({
   step,
   steps = STEPS,
+  bar,
   onBack,
   onSubmit,
   children,
 }: {
   step: string;
   steps?: readonly string[]; // the step bar; the waitlist has its own
+  bar?: React.ReactNode; // drawn in place of the step bar (Strive Elite's application bar)
   onBack: () => void;
   onSubmit: (e: React.FormEvent) => void;
   children: React.ReactNode;
@@ -322,11 +324,13 @@ export function Screen({
           <IconBack />
         </button>
       </div>
-      <div className="flex gap-1.5 px-[18px]" aria-label={`Step ${at + 1} of ${steps.length}`}>
-        {steps.map((s, i) => (
-          <i key={s} className={"h-1 flex-1 rounded-sm " + (i <= at ? "bg-bone" : "bg-[#262626]")} />
-        ))}
-      </div>
+      {bar ?? (
+        <div className="flex gap-1.5 px-[18px]" aria-label={`Step ${at + 1} of ${steps.length}`}>
+          {steps.map((s, i) => (
+            <i key={s} className={"h-1 flex-1 rounded-sm " + (i <= at ? "bg-bone" : "bg-[#262626]")} />
+          ))}
+        </div>
+      )}
       {children}
     </form>
   );

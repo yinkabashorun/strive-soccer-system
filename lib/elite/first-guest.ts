@@ -4,7 +4,7 @@
 // 10 goals, tied for the most of any NCAA freshman and alone at the top in
 // goals per game (0.71); first Marquette freshman named First Team
 // All-BIG EAST; the only freshman on the Hermann Trophy midseason list.
-// `photo` is a picture on our own site, null until Coach Yinka sends one.
+// `photo` is a picture on our own site (sent by Coach Yinka Jan 1 2027).
 export const FIRST_GUEST: {
   name: string;
   claim: string;
@@ -17,7 +17,7 @@ export const FIRST_GUEST: {
   name: "Tom Adewumi",
   claim: "The #1 freshman goal scorer in Division I soccer",
   facts: ["10 goals for Marquette as a freshman", "First Team All-BIG EAST", "Hermann Trophy watch list"],
-  photo: null,
+  photo: "/pro/tom-adewumi.jpg",
   startsAt: "2027-01-10T19:00:00-05:00",
   when: "Sunday, January 10 at 7 PM ET",
   line: "Your player sends in a question. Coach Yinka asks it live.",

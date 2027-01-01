@@ -4730,6 +4730,7 @@ putting it here.
       LIVE Jan 1 2027 (Coach Yinka: "Merge"): PR #142 into main as 9885741; checks green, Vercel production success, the live page read back with the bar, Tom's card and his photo.
 - [x] CHANGED Jan 1 2027, ON THE DEV BRANCH, NOT ON MAIN, /PRO (Coach Yinka: "Drop this part. And improve the copy with tom to convert them"): the "What holds your player back most?" part is gone. Tom's card now leads with "Your player asks. Tom Adewumi answers.", three example questions and "Join now and your player is on the call." Words mine, his to change.
 - [x] CHANGED Jan 1 2027, ON THE DEV BRANCH, NOT ON MAIN, THE STRIVE ELITE VIDEO, VERSION 20 (Coach Yinka: "Use names for the first 3. Jackson, Ethan and Sasha"): the first three results are said by name and each review carries its name: Jackson (C team bench to MLS NEXT starter), Ethan (shooting with his left), Sasha (Team of the Week). Nothing else in the video changed.
+- [x] CHANGED Jan 1 2027, ON THE DEV BRANCH, NOT ON MAIN, THE STRIVE ELITE VIDEO, VERSION 21 (Coach Yinka: "The intro sounds way too slow and boring", "The gold names look ass", "Don't put their names just say them", "it is a hook so it needs to actually hook them"): RULE: the players' names are said, never written. New faster voice, the first 14 seconds are now under 9, every opening shot starts on the action, the question plays over four fast drills, and "Right now, your player has team practice" is cut. 2 min 25 s. Replaces version 20.
 
 ## Skills (use them without being asked)
 

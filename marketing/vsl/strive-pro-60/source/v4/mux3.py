@@ -3,7 +3,7 @@ V='/home/user/strive-soccer-system/marketing/vsl/strive-pro-60/source';plan=json
 src=open('v3.html').read()
 SG={m[0]:[float(x) for x in re.findall(r"\['\w+',([\d.]+),",m[1])] for m in re.findall(r"(\w+):\[((?:\['\w+',[\d.]+,[\d.]+\],?)+)\]",src[src.index('const SG='):src.index('const SV=')])}
 SG['a']+=[5.95,9.3,10.6,11.85,13.2,14.95,18.8,21.45,23.65];SG['f']=[0,2.87,6.95,9.7]
-HIT={'a':[5.12,19.55],'b':[11.85],'c':[0],'d':[8.0],'e':[9.5,11.0],'hw':[0],'ha':[0],'f':[2.87,6.95]}
+HIT={'a':[5.12,19.55],'b':[14.6],'c':[2.3],'d':[8.0],'e':[10.4,11.85],'hw':[0],'ha':[0],'f':[2.87,6.95]}
 sr=44100;rng=np.random.default_rng(3)
 def whoosh():
     n=int(.42*sr);x=rng.standard_normal(n);f=np.fft.rfft(x);fr=np.fft.rfftfreq(n,1/sr);f*=np.exp(-((np.log(fr+1)-np.log(1400))**2)/.9);x=np.fft.irfft(f,n);e=np.sin(np.linspace(0,np.pi,n))**2.2;x*=e;return x/np.abs(x).max()*.10
@@ -28,4 +28,4 @@ for v in sys.argv[1:]:
         inp+=['-i',f'../v3/{g}.mp3'];fc+=f'[{i}]aresample=44100,atempo={K},loudnorm=I=-19:TP=-3,aresample=44100,adelay={round(f0/30*1000)}:all=1[v{i}];'
     run(['ffmpeg','-v','error','-y',*inp,'-filter_complex',fc+''.join(f'[v{i}]' for i in range(n))+f'amix=inputs={n}:normalize=0,apad,atrim=0:{D}[o]','-map','[o]','-ac','2','-ar','44100',f'vo3_{v}.wav'])
     run(['ffmpeg','-v','error','-y','-i',f'vo3_{v}.wav','-i',V+'/track1.mp3','-i',f'sfx_{v}.wav','-filter_complex',f"[1]asplit[x][y];[x]atrim=0:60,asetpts=N/SR/TB[a];[y]atrim=17:69,asetpts=N/SR/TB[b];[a][b]acrossfade=d=3,atrim=0:{D},afade=t=out:st={D-2.5}:d=2.5,volume=0.4[m];[0]asplit[v1][v2];[m][v1]sidechaincompress=threshold=0.04:ratio=3:attack=15:release=300[md];[v2][md][2]amix=inputs=3:normalize=0,loudnorm=I=-14:TP=-1.5,atrim=0:{D}[o]",'-map','[o]','-ar','44100',f'mix3_{v}.wav'])
-    run(['ffmpeg','-v','error','-y','-f','concat','-i',f'c_{v}.txt','-i',f'mix3_{v}.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',f'../strive-elite-vsl-v3-{v}.mp4'])
+    run(['ffmpeg','-v','error','-y','-f','concat','-i',f'c_{v}.txt','-i',f'mix3_{v}.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',f'../strive-elite-vsl-v4-{v}.mp4'])

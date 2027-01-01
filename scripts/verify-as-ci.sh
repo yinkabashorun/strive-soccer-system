@@ -22,7 +22,10 @@ ROOT="$PWD"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/site" "$WORK/app"
+# marketing/ is left out for its size, except the one file a site test reads
+# (tests/ad-tracking.test.ts).
 git ls-files -co --exclude-standard | grep -v '^marketing/' > "$WORK/files.txt"
+echo marketing/ads/strive-elite-trial-kpis.md >> "$WORK/files.txt"
 tar -cf - -T "$WORK/files.txt" 2>/dev/null | tar -xf - -C "$WORK/site"
 tar -cf - -T "$WORK/files.txt" 2>/dev/null | tar -xf - -C "$WORK/app"
 ln -s "$ROOT/node_modules" "$WORK/site/node_modules"

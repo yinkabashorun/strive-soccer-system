@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { APPLICATION_WORDS, joinLeftWords, joinProgress, pageProgress } from "@/lib/elite/application-bar";
-import { FIRST_GUEST, guestShows, untilCall } from "@/lib/elite/first-guest";
+import { FIRST_GUEST, guestLabel, guestShows, untilCall } from "@/lib/elite/first-guest";
 import { courseSalesName, startButton, startPage } from "@/lib/elite/start-page";
 
 // The Strive Elite sales page (Dec 29 2026): the house copy rules, and only
@@ -59,6 +59,11 @@ describe("the Strive Elite page", () => {
     expect(joinLeftWords(0, 5)).toBe("5 quick steps left");
     expect(joinLeftWords(4, 5)).toBe("Last step");
   });
+  it("says this Sunday only in the week of the call", () => {
+    expect(guestLabel(new Date("2027-01-04T04:59:00Z"))).toBe("Our guest Sunday, January 10");
+    expect(guestLabel(new Date("2027-01-04T05:00:00Z"))).toBe("Our guest this Sunday");
+  });
+
   it("the guest leaves the page an hour after the call starts", () => {
     expect(guestShows(new Date("2027-01-11T00:59:00Z"))).toBe(true);
     expect(guestShows(new Date("2027-01-11T01:00:00Z"))).toBe(false);

@@ -16,7 +16,7 @@ import { VslFilePlayer } from "@/components/elite/VslFilePlayer";
 import { PageApplicationBar } from "@/components/elite/ApplicationBar";
 import { CallCountdown } from "@/components/elite/CallCountdown";
 import { StickyStart } from "@/components/elite/StickyStart";
-import { FIRST_GUEST, guestShows } from "@/lib/elite/first-guest";
+import { FIRST_GUEST, guestLabel, guestShows } from "@/lib/elite/first-guest";
 
 export const metadata: Metadata = linkMetadata(linkPreview("pro"), linkPreviewImage("pro"));
 
@@ -31,7 +31,7 @@ export const dynamic = "force-dynamic";
 //
 // VSL_V goes up by one whenever the video files change: they are kept by
 // the browser for a year (next.config.js headers).
-const VSL_V = 21;
+const VSL_V = 22;
 
 export default async function ProPage() {
   const userAgent = headers().get("user-agent");
@@ -76,7 +76,8 @@ export default async function ProPage() {
               <img src={g.photo} alt={g.name} loading="lazy" className="aspect-[4/5] w-full object-cover object-top" />
             )}
             <div className="p-5">
-              <p className="text-[14px] font-semibold text-[#d8bd78]">Live {g.when}</p>
+              <p className="text-[17px] font-semibold text-[#d8bd78]">{guestLabel(now)}</p>
+              <p className="mt-0.5 text-[14px] text-white/80">Live {g.when}</p>
               <h2 className="mt-2 text-[46px] uppercase leading-[1.06]" style={{ fontFamily: "var(--font-oswald), sans-serif", fontWeight: 700 }}>
                 {g.headline[0]}
                 <span className="block text-[#d8bd78]">{g.headline[1]}</span>

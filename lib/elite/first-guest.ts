@@ -29,6 +29,14 @@ export const FIRST_GUEST: {
   close: "Join now and your player is on the call.",
 };
 
+// "Our guest this Sunday" (Coach Yinka, Jan 1 2027) in the week of the call;
+// any earlier it names the date, so "this Sunday" is never the wrong one.
+export function guestLabel(now: Date, startsAt: string = FIRST_GUEST.startsAt): string {
+  const start = new Date(startsAt).getTime();
+  // Monday 00:00 ET of the call's week: the Sunday 7 PM call less 6 days 19 h.
+  return now.getTime() >= start - (6 * 24 + 19) * 3_600_000 ? "Our guest this Sunday" : "Our guest Sunday, January 10";
+}
+
 // Off the page by itself an hour after the call starts: a guest who has
 // been and gone is never sold as the next one.
 export function guestShows(now: Date, startsAt: string = FIRST_GUEST.startsAt): boolean {

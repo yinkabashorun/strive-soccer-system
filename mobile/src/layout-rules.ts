@@ -30,3 +30,9 @@ export function tourStage(pagerH: number, wordsH: number): number {
   return Math.max(180, Math.min(360, pagerH - 18 - 28 - wordsH - 12));
 }
 
+// The Strive Elite video on the locked Train tab (9:16): as tall as leaves
+// the headline over it and the button under it on the same screen.
+export function eliteVideoSize(screenW: number, screenH: number): { width: number; height: number } {
+  const h = Math.min(Math.round(screenH * 0.44), Math.round(((screenW - 40) * 16) / 9));
+  return { width: Math.round((h * 9) / 16), height: h };
+}

@@ -7,21 +7,35 @@
 // `photo` is a picture on our own site (sent by Coach Yinka Jan 1 2027).
 export const FIRST_GUEST: {
   name: string;
+  headline: [string, string];
   claim: string;
-  facts: string[];
+  proof: string;
+  questions: string[];
   photo: string | null;
   startsAt: string;
   when: string;
   line: string;
+  close: string;
 } = {
   name: "Tom Adewumi",
-  claim: "The #1 freshman goal scorer in Division I soccer",
-  facts: ["10 goals for Marquette as a freshman", "First Team All-BIG EAST", "Hermann Trophy watch list"],
+  headline: ["Your player asks.", "Tom Adewumi answers."],
+  claim: "Tom is the #1 freshman goal scorer in Division I soccer.",
+  proof: "10 goals for Marquette as a freshman. First Team All-BIG EAST. On the Hermann Trophy watch list.",
+  questions: ["What did you work on outside of practice at my age?", "How do you stay calm in front of goal?", "What got college coaches to notice you?"],
   photo: "/pro/tom-adewumi.jpg",
   startsAt: "2027-01-10T19:00:00-05:00",
   when: "Sunday, January 10 at 7 PM ET",
-  line: "Your player sends in a question. Coach Yinka asks it live.",
+  line: "Your player sends in a question, and Coach Yinka brings the best ones to Tom live.",
+  close: "Join now and your player is on the call.",
 };
+
+// "Our guest this Sunday" (Coach Yinka, Jan 1 2027) in the week of the call;
+// any earlier it names the date, so "this Sunday" is never the wrong one.
+export function guestLabel(now: Date, startsAt: string = FIRST_GUEST.startsAt): string {
+  const start = new Date(startsAt).getTime();
+  // Monday 00:00 ET of the call's week: the Sunday 7 PM call less 6 days 19 h.
+  return now.getTime() >= start - (6 * 24 + 19) * 3_600_000 ? "Our guest this Sunday" : "Our guest Sunday, January 10";
+}
 
 // Off the page by itself an hour after the call starts: a guest who has
 // been and gone is never sold as the next one.

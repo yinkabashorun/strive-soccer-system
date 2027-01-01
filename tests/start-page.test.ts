@@ -41,8 +41,8 @@ describe("the Strive Elite page", () => {
   const read = (f: string) => readFileSync(path.join(__dirname, "..", f), "utf8");
   const page = read("app/(public)/pro/page.tsx");
   const player = read("components/elite/VslFilePlayer.tsx");
-  it("leads with the bar, the video and the button, then the guest and the pick", () => {
-    const order = ["<PageApplicationBar", "<VslFilePlayer", 'id="cta-top"', "guestShows(now) &&", "<WeakSpotPick", "<StickyStart"].map((x) => page.indexOf(x));
+  it("leads with the bar, the video and the button, then the guest", () => {
+    const order = ["<PageApplicationBar", "<VslFilePlayer", 'id="cta-top"', "guestShows(now) &&", "<StickyStart"].map((x) => page.indexOf(x));
     expect(order.every((i) => i > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(page).toContain("{c.underButton}");

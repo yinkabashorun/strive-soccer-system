@@ -36,12 +36,21 @@ function money(d: number): string {
   return `$${d.toLocaleString("en-US")}`;
 }
 
+// THE BUTTON and the line under it: all the page says since Jan 1 2027
+// (the video and the button, nothing else). The rest of startPage below is
+// the longer page's words, kept for the day he wants it back.
+export function startButton(priceLine: string = PRO_PRICE_LINE) {
+  return {
+    button: `Start my ${TRIAL_DAYS} days free`,
+    underButton: `Free for ${TRIAL_DAYS} days, then ${priceLine}. Cancel anytime.`,
+  };
+}
+
 export function startPage(input: { price?: string; priceLine?: string; drills: number; courses: number; lessons?: number; courseNames?: string[] }) {
   const price = input.price ?? priceLabel();
   const priceLine = input.priceLine ?? PRO_PRICE_LINE;
   return {
-    button: `Start my ${TRIAL_DAYS} days free`,
-    underButton: `Free for ${TRIAL_DAYS} days, then ${priceLine}. Cancel anytime.`,
+    ...startButton(priceLine),
 
     hero: {
       eyebrow: "Strive Elite",

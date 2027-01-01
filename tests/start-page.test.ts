@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { APPLICATION_WORDS, joinLeftWords, joinProgress, pageProgress } from "@/lib/elite/application-bar";
+import { FIRST_GUEST, guestShows, untilCall } from "@/lib/elite/first-guest";
 import { courseSalesName, startButton, startPage } from "@/lib/elite/start-page";
 
 // The Strive Elite sales page (Dec 29 2026): the house copy rules, and only
@@ -33,18 +35,39 @@ describe("the Strive Elite sales page words", () => {
   });
 });
 
-// The page itself (Jan 1 2027, Coach Yinka: "Just have the vsl and CTA",
-// "make sure it loads as fast as freaking possible").
-describe("the Strive Elite page is the video and the button", () => {
+// The page itself, in black (Jan 1 2027, Coach Yinka: "Make the landing
+// page more engaging ... more sticky"; "loads as fast as freaking possible").
+describe("the Strive Elite page", () => {
   const read = (f: string) => readFileSync(path.join(__dirname, "..", f), "utf8");
   const page = read("app/(public)/pro/page.tsx");
   const player = read("components/elite/VslFilePlayer.tsx");
-  it("carries one video, one button, the price line, and no photo or count", () => {
-    expect(page.match(/<VslFilePlayer/g)).toHaveLength(1);
-    expect(page.match(/<ProStartLink/g)).toHaveLength(1);
+  it("leads with the bar, the video and the button, then the guest and the pick", () => {
+    const order = ["<PageApplicationBar", "<VslFilePlayer", 'id="cta-top"', "guestShows(now) &&", "<WeakSpotPick", "<StickyStart"].map((x) => page.indexOf(x));
+    expect(order.every((i) => i > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(page).toContain("{c.underButton}");
-    expect(page).not.toMatch(/<img|<h2|<section|startPageCounts|start-page-server/);
+    expect(page).toContain("pros and D1 standouts");
+    expect(page).not.toMatch(/startPageCounts|start-page-server/);
     expect(startButton()).toEqual({ button: startPage({ drills: 1, courses: 1 }).button, underButton: startPage({ drills: 1, courses: 1 }).underButton });
+  });
+  it("the application bar opens near the end, only moves forward, and is never full", () => {
+    expect(pageProgress(0, false)).toBe(88);
+    expect(pageProgress(NaN, false)).toBe(88);
+    const walk = [pageProgress(0, false), pageProgress(1, false), pageProgress(1, true), ...[0, 1, 2, 3, 4].map((i) => joinProgress(i, 5))];
+    expect([...walk].sort((a, b) => a - b)).toEqual(walk);
+    expect(Math.max(...walk)).toBe(98);
+    expect(joinLeftWords(0, 5)).toBe("5 quick steps left");
+    expect(joinLeftWords(4, 5)).toBe("Last step");
+  });
+  it("the guest leaves the page an hour after the call starts", () => {
+    expect(guestShows(new Date("2027-01-11T00:59:00Z"))).toBe(true);
+    expect(guestShows(new Date("2027-01-11T01:00:00Z"))).toBe(false);
+    expect(untilCall(new Date("2027-01-09T22:48:00Z"))).toEqual({ days: 1, hours: 1, minutes: 12 });
+    expect(untilCall(new Date("2027-01-11T00:00:00Z"))).toBeNull();
+    expect(JSON.stringify([FIRST_GUEST, APPLICATION_WORDS])).not.toMatch(/\u2014|your (child|kid)/i);
+  });
+  it("a scroll never leaves the video stopped: a refused unmute goes back to mute", () => {
+    expect(player).toMatch(/\.catch\(\(\) => \{\s*if \(cancelled\) return;\s*v\.muted = true;\s*v\.play\(\)/);
   });
   it("the video starts from the tag itself, in the small format first, and is kept by the browser", () => {
     expect(player).toMatch(/autoPlay\s+muted=\{!unmuted\}/);

@@ -408,33 +408,16 @@ summary,
   }
 }
 
-/* THE STRIVE ELITE SIGN-UP IN THE WEBSITE'S WHITE LOOK (Dec 30 2026, Coach
-   Yinka: "restyle the sign up and you're in pages" to match /pro). The
-   sign-up shares its pieces with the free app's dark join (JoinForm,
-   WheelPicker); this scope turns only the Pro sign-up white, so the free
-   join is untouched. */
-.pro-light {
-  background: #fff;
-  color: #111;
+/* THE STRIVE ELITE SIGN-UP, black like /pro (Jan 1 2027; it was white from
+   Dec 30 2026). It shares its pieces with the free app's join (JoinForm,
+   WheelPicker); this scope gives only the Pro sign-up the page's type. */
+.pro-dark {
+  background: #000;
+  color: #fff;
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-.pro-light .bg-black { background: #fff; }
-.pro-light .text-bone { color: #111; }
-.pro-light .bg-bone { background: #111; }
-.pro-light .text-white\/50, .pro-light .text-white\/55, .pro-light .text-white\/60,
-.pro-light .text-white\/65, .pro-light .text-white\/70, .pro-light .text-white\/75 { color: #5a5a5a; }
-.pro-light .placeholder\:text-white\/50::placeholder { color: #9a9a9a; }
-.pro-light .bg-\[\#141414\] { background: #f6f5f2; }
-.pro-light .border-white\/10 { border-color: #e3e3e3; }
-.pro-light .focus\:border-white\/30:focus { border-color: #111; }
-.pro-light .bg-\[\#262626\] { background: #e6e6e6; }
-.pro-light .bg-\[\#1e1e1e\] { background: #f1f0ec; }
-.pro-light .bg-white\/\[0\.05\] { background: #f6f5f2; }
-.pro-light .bg-red-500\/10 { background: #fdecec; }
-.pro-light .text-red-300 { color: #b42318; }
-.pro-light .accent-white { accent-color: #111; }
-.pro-light h1.font-display {
+.pro-dark h1.font-display {
   font-family: inherit;
   font-weight: 600;
   text-transform: none;
@@ -442,7 +425,7 @@ summary,
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
-.pro-light button.font-display {
+.pro-dark button.font-display {
   font-family: inherit;
   font-weight: 600;
   text-transform: none;
@@ -450,5 +433,19 @@ summary,
   font-size: 16px;
   height: 52px;
   border-radius: 12px;
-  color: #fff;
+  background: #fff;
+  color: #000;
+}
+
+/* The application bar (/pro and its sign-up): fills from empty on arrival. */
+.app-bar-fill {
+  background: linear-gradient(90deg, #8c6d2c, #c8a858 55%, #f0dca0);
+  transition: width 0.6s ease-out;
+  animation: app-bar-in 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes app-bar-in {
+  from { width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-bar-fill { animation: none; transition: none; }
 }

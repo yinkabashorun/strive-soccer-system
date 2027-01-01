@@ -16,7 +16,9 @@ import {
   proAgeStatement,
 } from "@/lib/elite/pro";
 import { FREE_AGE_STATEMENT } from "@/lib/elite/tracker";
+import { joinLeftWords, joinProgress } from "@/lib/elite/application-bar";
 import { AppLink } from "./AppLink";
+import { ApplicationBar } from "./ApplicationBar";
 import { openProCheckout } from "./ProCheckoutButton";
 import { Foot, Input, Question, Screen, TICK_BOTH } from "./JoinForm";
 import { Wheel, WheelColumn } from "./WheelPicker";
@@ -70,6 +72,9 @@ export function ProJoinForm({
   const ageStatement = birth ? proAgeStatement(birth, today) : null;
   const under13 = Boolean(ageStatement && ageStatement !== FREE_AGE_STATEMENT);
   const open = configured && payments;
+  // the sales page's application bar goes on here, a step further each screen
+  const at = STEPS.indexOf(step);
+  const bar = <ApplicationBar value={joinProgress(at, STEPS.length)} left={joinLeftWords(at, STEPS.length)} />;
 
   function go(to: Step) {
     setError(null);
@@ -130,8 +135,8 @@ export function ProJoinForm({
 
   if (step === "age") {
     return (
-      <Screen step="age" steps={STEPS} onBack={() => router.push(PRO_PAGE)} onSubmit={(e) => (e.preventDefault(), go("name"))}>
-        <p className="px-[22px] pt-[26px] text-[13px] font-semibold text-[#8a6d2b]">Strive Elite · {trialLine(priceLine)}</p>
+      <Screen step="age" steps={STEPS} bar={bar} onBack={() => router.push(PRO_PAGE)} onSubmit={(e) => (e.preventDefault(), go("name"))}>
+        <p className="px-[22px] pt-[26px] text-[13px] font-semibold text-[#d8bd78]">Strive Elite · {trialLine(priceLine)}</p>
         <Question title="When was the player born?" line="Your first week is built around the answers you give after this." />
         {closed}
         <Wheel>
@@ -153,7 +158,7 @@ export function ProJoinForm({
 
   if (step === "name") {
     return (
-      <Screen step="name" steps={STEPS} onBack={() => go("age")} onSubmit={(e) => nextIfValid(e, "name", "contact")}>
+      <Screen step="name" steps={STEPS} bar={bar} onBack={() => go("age")} onSubmit={(e) => nextIfValid(e, "name", "contact")}>
         <Question title="The player's name?" line="As it should read on their member card." />
         <div className="mt-8 space-y-3 px-[22px]">
           <Input label="First name" value={firstName} onChange={setFirstName} autoComplete="given-name" autoFocus />
@@ -166,7 +171,7 @@ export function ProJoinForm({
 
   if (step === "contact") {
     return (
-      <Screen step="contact" steps={STEPS} onBack={() => go("name")} onSubmit={(e) => nextIfValid(e, "contact", "password")}>
+      <Screen step="contact" steps={STEPS} bar={bar} onBack={() => go("name")} onSubmit={(e) => nextIfValid(e, "contact", "password")}>
         <Question title="How do we reach you?" line="The email signs you in. The phone gets the training texts." />
         <div className="mt-8 space-y-3 px-[22px]">
           <Input label="Email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" autoComplete="email" autoFocus />
@@ -186,7 +191,7 @@ export function ProJoinForm({
 
   if (step === "password") {
     return (
-      <Screen step="password" steps={STEPS} onBack={() => go("contact")} onSubmit={(e) => nextIfValid(e, "password", "agree")}>
+      <Screen step="password" steps={STEPS} bar={bar} onBack={() => go("contact")} onSubmit={(e) => nextIfValid(e, "password", "agree")}>
         <Question title="Make a password" line="At least 8 characters." />
         <div className="mt-8 px-[22px]">
           <Input
@@ -206,7 +211,7 @@ export function ProJoinForm({
   }
 
   return (
-    <Screen step="agree" steps={STEPS} onBack={() => go("password")} onSubmit={onSubmit}>
+    <Screen step="agree" steps={STEPS} bar={bar} onBack={() => go("password")} onSubmit={onSubmit}>
       <Question title="One last thing" line="Read these, then tick both boxes." />
       {closed}
       <div className="mt-6 space-y-3 px-[22px]">

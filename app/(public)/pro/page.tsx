@@ -31,7 +31,7 @@ export const dynamic = "force-dynamic";
 //
 // VSL_V goes up by one whenever the video files change: they are kept by
 // the browser for a year (next.config.js headers).
-const VSL_V = 23;
+const VSL_V = 24;
 
 export default async function ProPage() {
   const userAgent = headers().get("user-agent");

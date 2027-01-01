@@ -9,6 +9,7 @@ import { PAGE_TOP, Screen } from "@/Screen";
 import { Body, Button, Eyebrow, Head, Icon, Label, Skeleton } from "@/ui";
 import { SAFARI_LINE, useStartPro } from "@/use-start-pro";
 import { CodeBox } from "@/CodeBox";
+import { EliteVideo } from "@/EliteVideo";
 import { TeamDrillsCard } from "@/TeamDrillsCard";
 import { SUNDAY_LIVE_WORDS } from "@shared/sunday-live";
 import { courseNameSize, drillTileSize } from "@/layout-rules";
@@ -111,6 +112,8 @@ export function TrainCover() {
           <Body dim style={{ marginTop: 10 }}>
             {cover.line}
           </Body>
+          {/* it ends on "start below", so the button stays right under it */}
+          <EliteVideo />
           {join}
           <CodeBox affiliate={up?.affiliate} codeBox={up?.codeBox} onAdded={refreshFree} />
         </Animated.View>

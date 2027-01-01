@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { base64ToBytes, oneFileForm } from "@/lib/elite/upload-body";
 
@@ -567,6 +567,17 @@ describe("the free app", () => {
     for (const f of ["app/(free)/friends.tsx", "app/(free)/my-week.tsx", "app/(free)/me.tsx", "app/post.tsx", "src/FeedCards.tsx", "src/FreeTour.tsx"]) {
       expect(code(path.join(root, f)), f).not.toMatch(/upgrade|Strive Elite|\/offer|a month|membership/i);
     }
+  });
+
+  it("the Strive Elite video plays on the Train cover, right over the button", () => {
+    const cover = code(path.join(root, "src/TrainCover.tsx"));
+    expect(cover).toMatch(/<EliteVideo \/>\s*\{join\}/);
+    const video = code(path.join(root, "src/EliteVideo.tsx"));
+    expect(video).toContain("/pro/vsl-app.mp4");
+    for (const f of ["vsl-app.mp4", "vsl-poster.jpg"]) expect(existsSync(path.join(root, "../public/pro", f)), f).toBe(true);
+    // quiet until a tap, and never playing behind another tab
+    expect(video).toMatch(/p\.muted = true/);
+    expect(video).toMatch(/inView\.current = false;\s*player\.pause\(\)/);
   });
 
   it("the cover is a page on its own tab: what it says is the one shared rule", () => {

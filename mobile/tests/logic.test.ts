@@ -1686,7 +1686,7 @@ describe("front camera photos come out as you saw them", () => {
   });
 });
 
-import { courseNameSize, crewNameSize, drillTileSize, tourStage } from "@/layout-rules";
+import { courseNameSize, crewNameSize, drillTileSize, eliteVideoSize, tourStage } from "@/layout-rules";
 
 describe("layout rules from build 20 (Dec 2 2026)", () => {
   it("drill tiles are sized in points, three across", () => {
@@ -1801,5 +1801,16 @@ describe("asking for notifications on open", () => {
     expect(notifyAskDue("ask", nextAskAfter("ask", now), now + (NOT_NOW_DAYS * 24 - 1) * 3600e3)).toBe(false);
     expect(notifyAskDue("ask", nextAskAfter("ask", now), now + NOT_NOW_DAYS * 24 * 3600e3)).toBe(true);
     expect(notifyAskDue("settings", nextAskAfter("settings", now), now + (SAID_NO_DAYS * 24 - 1) * 3600e3)).toBe(false);
+  });
+});
+
+describe("the Strive Elite video on the locked Train tab", () => {
+  it("is 9:16 and leaves room for the headline and the button on every iPhone", () => {
+    for (const [w, h] of [[375, 667], [393, 852], [430, 932]]) {
+      const s = eliteVideoSize(w, h);
+      expect(s.width / s.height).toBeCloseTo(9 / 16, 2);
+      expect(s.width).toBeLessThanOrEqual(w - 40);
+      expect(s.height).toBeLessThanOrEqual(h * 0.45);
+    }
   });
 });

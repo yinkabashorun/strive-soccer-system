@@ -42,6 +42,12 @@ const nextConfig = {
   // That page (/demo) carries the Meta pixel and is never drawn inside the
   // App Store app, so from the app the same old links go to the app's
   // front door. The app's rules come first: the first match wins.
+  // The sales video is asked for with its version (?v= in the /pro page),
+  // so a phone that has it never asks again.
+  async headers() {
+    const year = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
+    return ["/pro/vsl.mp4", "/pro/vsl-hevc.mp4"].map((source) => ({ source, headers: year }));
+  },
   async redirects() {
     return [
       { source: "/dribbling-course", has: [NATIVE_APP_HEADER], destination: "/", permanent: false },

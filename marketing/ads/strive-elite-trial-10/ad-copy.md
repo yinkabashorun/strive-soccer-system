@@ -11,21 +11,15 @@ Written with the deep-ads skill. Copy the primary text and the headline into eac
 
 ### 02 Ugly lost poster
 
-**Headline:** Get your player wanting the ball again
+**Headline:** Your player will want the ball
 
 **Primary text:**
 
-After a couple of bad touches, watch what your player does. The runs get shorter. The hand stops going up for the ball.
+One bad touch and the ball is gone.
 
-It looks like confidence. A lot of the time, it's the first touch.
+One great touch and your player runs the game.
 
-Get the touch right and your player wants the ball again.
-
-You can't fix that from the sideline. You can fix it at home, before the next game.
-
-A new week of training every Monday, built around what your player needs, every drill on video.
-
-Try it free for 3 days. Then $29 a month, cancel anytime.
+First 3 days free.
 
 ### 04 Press play
 
@@ -47,21 +41,15 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 05 Ugly receipt
 
-**Headline:** The part club fees don't cover
+**Headline:** Turn the weak foot into a weapon
 
 **Primary text:**
 
-You never complained about the drives, the hotels or the second pair of cleats. You'd do it all again.
+Thousands on club fees, cleats and hotels.
 
-But all of that pays for the team. None of it was for your player's weak foot.
+Now picture your player scoring with the other foot.
 
-Picture a game where the ball lands on that foot and your player just hits it.
-
-Right now, it still gets switched to the other foot.
-
-Strive Elite builds the week around what your player needs, every drill on video.
-
-Try it free for 3 days. Then $29 a month, cancel anytime.
+First 3 days free.
 
 ### 07 Ugly free cleats
 
@@ -81,37 +69,59 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 08 Ugly couch
 
-**Headline:** Four sessions a week, planned
+**Headline:** Stop asking. Start training.
 
 **Primary text:**
 
-It's 5 o'clock, there's no practice, and you say "go outside and get some touches."
+Your player doesn't need another speech about working harder.
 
-Ten minutes later, your player is back on the couch.
+Your player needs a start button.
 
-That isn't laziness. "Get some touches" isn't a plan. Players who know exactly what to do next go and do it.
+First 3 days free.
 
-So take the guessing out. Your player opens the app, sees today's session and starts. Four a week in season, already planned, every drill on video.
+### 09 Speed (Coach Yinka's own video of Coach Gary)
 
-You get to stop asking.
+**Headline:** The speed course defenders will hate
+
+**Primary text:**
+
+First to the ball. Gone before the tackle.
+
+Coach Gary played in the U19 Bundesliga. Now he's teaching your player.
+
+First 3 days free.
+
+**Words on the video:** What scares a defender most? / Speed. / And it can be trained.
+
+### 10 Ugly Sunday sign
+
+**Headline:** Ask the NCAA's #1 scoring freshman
+
+**Primary text:**
+
+Your player hears "work harder" from you, from the coach, from everybody.
+
+It lands different from someone who was a high school player a year ago, and is now the #1 scoring freshman in the NCAA.
+
+On Sunday, January 10 at 7 PM ET, your player can ask that freshman anything. What did you do on the days with no practice? What did you fix first?
+
+Then Monday comes, and your player has a new week of training to go do it, every drill on video.
+
+Every Sunday after that, more calls with pros and D1 standouts.
 
 Try it free for 3 days. Then $29 a month, cancel anytime.
+
+(Turn this text off after January 10. No name or photo of the guest until the guest says yes.)
 
 ### 11 Comeback
 
-**Headline:** Cleared is where the work starts
+**Headline:** Don't just come back. Come back better.
 
 **Primary text:**
 
-I was out five months with a hip tear. Getting cleared was the easy part to celebrate. Then I had to become a player again.
+I was out five months with a hip tear. I came back in the best form of my life.
 
-I didn't try to get it all back at once. I trained one thing at a time, and walked into preseason in the best form of my life.
-
-Being cleared gets a player back on the field. It doesn't bring back the touch, the strength or the speed.
-
-That's why Strive Elite has a strength course, a speed course and ball mastery drills, all on video at home. For players a doctor or PT has cleared.
-
-Try it free for 3 days. Then $29 a month, cancel anytime.
+It was how I trained. Your player can train that way at home, once a doctor or PT says go.
 
 ### 12 Ugly notebook
 
@@ -131,21 +141,15 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 14 Ugly whiteboard
 
-**Headline:** What to do on days off
+**Headline:** Pull ahead while everyone else rests
 
 **Primary text:**
 
-Your player wants to get better. You can see it. Then it's a day off, and nobody in the house knows what to do.
+Everybody on the team goes to practice.
 
-So it's juggling, a few shots at the garage door, and back inside.
+The days off are where one player gets better than the rest.
 
-Wanting it was never the problem. Not having a plan was.
-
-Imagine a day off where your player walks outside already knowing the first drill, the next one and when it's done.
-
-A new week every Monday, built around what your player needs, every drill on video.
-
-Try it free for 3 days. Then $29 a month, cancel anytime.
+First 3 days free.
 
 ### 15 Ugly sticky note
 
@@ -167,39 +171,37 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 
 ### 16 Ugly phone note
 
-**Headline:** A month of training for $29
+**Headline:** Make 2027 your player's year
 
 **Primary text:**
 
-I charge $100 for a private session. It's a good hour. Then your player goes home, and there are six more days with no coach.
+Everybody's about to buy a gym membership they'll quit by February.
 
-One hour a week was never the whole answer. The other days matter more.
+Spend it on the one person in your house who'll actually train.
 
-So I put my training in an app. A new week every Monday, built around what your player needs, every drill on video. Four sessions a week in season.
+### 18 Outside of practice (old Gary)
 
-One private session is $100. A whole month of this is $29.
+**Headline:** none (leave it blank)
 
-Try it free for 3 days. Then $29 a month, cancel anytime.
+**Primary text:**
+
+I've aged considerably waiting for you to open this.
+
+Your player's training is ready. I'm not getting any younger.
+
+(Coach Gary's voice. Rebuild the picture with `node gary/gary.mjs`.)
 
 ## Cold weather ad (run it where it's cold)
 
 ### 17 Ugly snow day
 
-**Headline:** Training that fits in the living room
+**Headline:** No field? No problem.
 
 **Primary text:**
 
-It's dark by 5. It's freezing. The field is closed, and the ball hasn't moved in two weeks.
+Everybody else is waiting for spring.
 
-Most players will wait for spring. Then the first practice comes, and the touch has to come back all over again.
-
-It doesn't have to go away. A weak foot, a first touch and a 1v1 move don't need a field. They need a ball and a few yards of floor.
-
-Picture the first warm day, and your player looks like the season never stopped.
-
-In the quiz, your player picks "A few yards", and every drill in the week fits the space. A new week every Monday, every drill on video.
-
-Try it free for 3 days. Then $29 a month, cancel anytime.
+Your player is getting better right now. All it takes is a ball and a few yards.
 
 ## Backups and hold (older, shorter text)
 
@@ -208,15 +210,36 @@ Try it free for 3 days. Then $29 a month, cancel anytime.
 | 01 Ugly cleats | Defenders figure out a one-footed player fast. Then they take the strong foot away all game. Tell us the weak foot needs help and we build the week around it. At home, every drill on video. | Make the weak foot a weapon |
 | 03 Ugly garage | Hitting the same ball at the same wall gets your player better at one kick. A 2-minute quiz finds what your player really needs to work on, then every Monday there's a new week of training built around it. | Stop practicing the same thing |
 | 06 Ugly lunch bag | You do the driving, the washing and the snacks. None of it fixes a first touch. A new week of at-home soccer training lands every Monday, ready to go. All it takes is a ball, a few yards and an iPhone. | The training is already packed |
-| 10 Ugly Sunday sign | Every Sunday at 7 PM ET your player can ask questions live on calls with pros and D1 standouts. First call January 10. The new week of training starts every Monday. | Sunday calls with pros and D1 standouts |
 | 13 Ugly cardboard | It won't fix itself at team practice. Tell us the weak foot needs help and we build the week around it. At home, every drill on video. | Fix the weak foot at home |
 
 End every backup text with: **Try it free for 3 days. Then $29 a month, cancel anytime.**
 
-Before ad 10 runs: a pro has to be booked for the January 10 call.
-
 Ad 11: keep it about the comeback. Never write "is your player injured?" (Meta can reject ads that point at a person's health) and never promise it heals or prevents an injury.
 
-**Run these 10 first:** 02, 05, 07, 08, 12, 14, 15, 16 (ugly) and 04, 11 (polished). 04 and 15 say the same thing on purpose, one polished and one ugly.
-**Backups:** 01, 03, 06, 13. **Hold:** 10 until a pro is booked.
+**Run these 9 first (Coach Yinka, Dec 31 2026):** 02, 05, 08, 09 (video), 11, 14, 16, 17, 18, one reason to buy each, $70 a day per ad. 18 needs Gary's yes; 15 replaces it if not. 17 runs in one snowy area.
+**Backups:** 01, 03, 04, 06, 07, 12, 13, 15. **10** is out of the test on his word.
 Rebuild the ugly ones with `node ugly/ugly.mjs`.
+
+## New Year's ads (Dec 31 2026)
+
+Run through mid January. Nine ads at a time: 19 can stand in for 08, 20 for 05, 21 for 02. Same page, button and settings as the others. Meta's AI question: yes.
+
+**19 Goals.** Picture: a player's 2027 goals on the fridge, "Here's the actual plan to do it".
+Headline: Make 2027 the year it happens
+Text: Everybody writes the list in January. / Your player can be the one still training in March. / First 3 days free.
+
+**20 Trash.** Picture: "Weak foot 2026, do not return" on a trash bin, "Score with both feet in 2027".
+Headline: Now defenders have to guess
+Text: Last year they took away one foot and the play was over. / Not anymore. We fix the weak foot at home. / First 3 days free.
+
+**21 Party.** Picture: "New year. Same first touch?", "This is the year it gets fixed".
+Headline: Your player keeps the ball this season
+Text: The calendar won't change a thing. / The right work at home will. / First 3 days free.
+
+22 (the same goals list on a bathroom mirror) uses ad 19's headline and text.
+
+## Description, the same on every ad (Dec 31 2026)
+
+Weekly training built around your player, plus Sunday calls with pros and D1 standouts. Less than $1 a day.
+
+Price first, so it still shows if Meta cuts the line. True because $29 a month is about 97 cents a day; if the price changes, change this line. It is the one place a price goes on every ad, because it helps us (his ask, his words for the second half).

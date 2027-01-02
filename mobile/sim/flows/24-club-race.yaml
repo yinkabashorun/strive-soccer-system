@@ -34,7 +34,7 @@ appId: com.strivesoccer.elite
     timeout: 2000
 - tapOn: "Top crews"
 - extendedWaitUntil:
-    visible: "Top clubs this week"
+    visible: "Top crews this week"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000

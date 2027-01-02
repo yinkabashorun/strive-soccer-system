@@ -41,6 +41,7 @@ putting it here.
       building on branch claude/crew-home-chat. Send him the screenshots,
       apply its migration only on his word, merge only on his word; needs
       build 32.
+- [ ] THE SHOOTING / FINISHING COURSE, Jan 1 2027 (his "We are also adding a shooting/ finishing course tonight"): named Scoring Goals. Bank his clips under Shooting and build the course the moment he sends them; switch it on with his word. The slideshow already lists it.
 - [ ] THE SOCIAL BATCH AFTER THE CREW HOME (his "everything else sounds
       good", Dec 28 2026): training-now live dots, video posts up to 15 s,
       @mentions, pinned posts on a profile, the monthly recap, share a post
@@ -4742,6 +4743,7 @@ putting it here.
 - [x] CHANGED Jan 1 2027, THE SLIDESHOW OPENS ON THE DRILL WALL (Coach Yinka: "the shot where you're scrolling through the hundreds of drills in the drill bank. Use an eye capturing shot like that"; on the clip of him dribbling in the blue shirt: "such a shit video"): 84 drills scroll past, all playing, tilted. RULE: never open or close a piece on a plain phone clip of one player dribbling; the blue shirt freestyle clip is out of all marketing.
 - [x] REBUILT Jan 1 2027, THE SLIDESHOW IS "MY LIFE'S WORK" (Coach Yinka: "an even more eye catching way", mix in Gary's drills that are not in the bank yet, no two drills in the same setting side by side, each at its best moment, "build each slide to match the tone ... I told them a few days ago that this is my life's work"): opens on Gary striking into the sun, the camera whips back to 80 drills at once and dives back in so it loops; then his story, Gary's, the weekly plan, courses, School of Mentors, messages, $100 a session against $29 a month. Whole set is dark and personal. The wall is marketing/program/drill-wall/life.py. Not posted.
 - [x] CHANGED Jan 1 2027, THE SLIDESHOW SAYS "OUR LIFE'S WORK" (Coach Yinka: "Could we say our life's work?"), and the drill wall is re-timed: every square is mid-action, sprints, dribbling and skill moves in the middle, floor and catch drills at the edges. RULE for any drill wall: action in the middle, nobody standing still, no empty square.
+- [x] CHANGED Jan 1 2027, THE SLIDESHOW, HIS NOTES: the wall says "Everything designed for you." (was "This is all of it."); the price reads "Right now, all of this is $29 a month" (true: $49 is the decided regular price); the last slide is his sunset volley photo with a slow push-in, not the soft clip of Gary at the cones; slide 5 lists a ninth course, SCORING GOALS, because he is adding a shooting / finishing course tonight. That course is NOT in the app yet and the bank has no shooting drills: it needs his clips, and the post waits until it is live.
 
 ## Skills (use them without being asked)
 

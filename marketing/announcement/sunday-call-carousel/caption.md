@@ -1,12 +1,14 @@
 # The Strive Elite announcement (Jan 1 2027) THE ONE TO POST
 
-out/years/: 1.mp4, 2.mp4, 3.mp4, 4.jpg, 5.jpg, 6.jpg, 7.mp4, in that order. No dates, so any week. Link in bio = thestriveapp.com/pro.
+out/years/: 1.mp4, 2.jpg, 3.jpg, 4.mp4, 5.jpg, 6.mp4, 7.jpg, 8.mp4, in that order. No dates, so any week. Link in bio = thestriveapp.com/pro.
 
-We looked at what this would cost one session at a time and it made no sense to charge that.
+Coach Gary and I can only be on the field with so many players.
 
-So we put all of it in one place and made it $29 a month. First 3 days free.
+This is how we get to everybody else.
 
-Send this to a parent whose player trains alone. Link in bio. Strive Elite is on iPhone.
+Tell me in the comments which one on slide 5 sounds like your player and I'll tell you where I'd start.
+
+Link in bio to try it free. iPhone only for now.
 
 ---
 

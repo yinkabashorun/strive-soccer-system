@@ -660,6 +660,19 @@ export const FIXTURE_COURSES: AppCourse[] = [
     ],
   },
   {
+    slug: "shooting",
+    name: "Shooting from Distance & Finishing in the Box",
+    subtitle: "Score with either foot.",
+    kind: "drill",
+    intro: ["Every drill is 3 sets of 5 on each foot.", "You need a goal and a few cones. Bring every ball you have.", "Pick your corner before you start, then hit it."],
+    cover: m("/courses/shooting.jpg"),
+    levels: [
+      { no: 1, label: "Level 1", name: "One touch, then shoot", steps: [courseDrill("sh1", "Touch past the cones, shoot", "shooting-touch-past-and-shoot", { cue: "Your touch sets up the shot. Get it out in front of you." })] },
+      { no: 2, label: "Level 2", name: "Out of the air", steps: [courseDrill("sh2", "Out of the air, shoot", "shooting-out-of-the-air", { cue: "Kill the ball first. Then push it toward the goal." })] },
+      { no: 3, label: "Level 3", name: "Off the dribble", steps: [courseDrill("sh3", "Dribble through the cones, shoot", "shooting-dribble-through-and-shoot", { cue: "Small touches in the cones, one big touch out." })] },
+    ],
+  },
+  {
     slug: "speed",
     name: "Speed",
     subtitle: "Explosive first steps and quick feet.",

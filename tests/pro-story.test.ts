@@ -43,11 +43,11 @@ describe("the Strive Elite sign-up story", () => {
     }
   });
   it("shows a drill count only for what the bank really holds", () => {
-    // none filmed for shooting yet: no count is claimed for it
-    for (const s of story.STORY_SPOTS) expect(s.drills > 0).toBe(s.id !== "shooting");
-    expect(story.loadingPlan(story.storySpots(["shooting"]))[0].line).toBe("Adding shooting");
-    // counted in the bank Jan 2 2027: 63 filmed drills across the other five
-    expect(story.STORY_SPOTS.reduce((a, s) => a + s.drills, 0)).toBe(63);
+    for (const s of story.STORY_SPOTS) expect(s.drills).toBeGreaterThan(0);
+    // one with nothing filmed claims no count
+    expect(story.loadingPlan([{ said: "heading", drills: 0 }])[0].line).toBe("Adding heading");
+    // counted in the bank Jan 2 2027: 66 filmed drills across the six
+    expect(story.STORY_SPOTS.reduce((a, s) => a + s.drills, 0)).toBe(66);
   });
   it("asks for two typed things and nothing more before the card", () => {
     const form = read("components/elite/ProJoinForm.tsx");

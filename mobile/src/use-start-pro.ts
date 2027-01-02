@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { useRouter } from "expo-router";
+import type { StorySpot } from "@shared/pro-story";
 import type { AppBootstrap } from "@shared/app-contract";
 import { keys } from "@/api/queries";
 import { queryClient } from "@/api/queryClient";
@@ -28,15 +29,14 @@ export function useStartPro() {
   // true once the checkout is open in Safari: coming back to the app checks it
   const [inSafari, setInSafari] = useState(false);
 
-  async function start() {
+  // spots: what the player picked first (app/offer.tsx), for the first week
+  async function start(spots: StorySpot[] = []) {
     setError(null);
     setBusy(true);
     try {
-      const res = await startUpgrade();
-      // THE QUIZ BEFORE THE 3 FREE DAYS (Coach Yinka, Dec 12 2026): an
-      // account that has not answered it opens it now; the offer after it
-      // starts the checkout, and the week is built the moment the card is in.
-      if (!res.ok && res.needsQuiz) return router.push("/onboarding");
+      const res = await startUpgrade(spots);
+      // no quiz stands before the card any more (Jan 2 2027): it is asked
+      // once the membership is on
       if (!res.ok) return setError(res.error);
       await openInSafari(res.url);
       setInSafari(true);

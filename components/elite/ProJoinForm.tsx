@@ -12,7 +12,8 @@ import {
   STORY_PICK,
   STORY_SPOTS,
   STORY_WHO,
-  loadingBeat,
+  loadingAt,
+  loadingPlan,
   storyAgreement,
   storyClip,
   storySpots,
@@ -39,7 +40,7 @@ type Step = "pick" | "age" | "loading" | "who";
 const STEPS: Step[] = ["pick", "age", "loading", "who"];
 // Which part of a box's clip a short phone keeps, so the ball and the face
 // both stay in it.
-const TILE_Y: Record<StorySpot, string> = { weak_foot: "100%", first_touch: "23%", speed: "37%", one_v_one: "100%", passing: "75%", strength: "30%" };
+const TILE_Y: Record<StorySpot, string> = { weak_foot: "100%", first_touch: "23%", speed: "37%", one_v_one: "100%", passing: "75%", strength: "40%" };
 const noSubmit = (e: React.FormEvent) => e.preventDefault();
 
 export function ProJoinForm({
@@ -64,6 +65,7 @@ export function ProJoinForm({
   const [exists, setExists] = useState(false);
 
   const spots = storySpots(picked);
+  const [shown, setShown] = useState(0);
   const open = configured && payments;
   // an answer that is missing (a reload on #4) starts again
   const step: Step = !spots.length ? "pick" : at > 1 && age === null ? "age" : STEPS[at];
@@ -223,7 +225,8 @@ export function ProJoinForm({
   // From here the first thing they picked is the screen: dark black and
   // white, and the color comes on as the week loads. One wrapper for every
   // step, so the same video keeps playing from screen to screen.
-  const first = spots[0];
+  // while it loads, the screen cuts to each pick as its drills are found
+  const first = (step === "loading" ? spots[shown] : null) ?? spots[0];
   const loading = step === "loading";
   const inside = () => {
     if (step === "age") {
@@ -251,7 +254,7 @@ export function ProJoinForm({
     if (loading) {
       return (
         <Screen {...screen} onSubmit={noSubmit}>
-          <WeekLoading lines={[...spots.map((s) => s.tile), STORY_LOADING.last]} onDone={() => go(3, true)} />
+          <WeekLoading spots={spots} onPick={setShown} onDone={() => go(3, true)} />
         </Screen>
       );
     }
@@ -269,7 +272,7 @@ export function ProJoinForm({
           muted
           loop
           playsInline
-          className={"absolute inset-x-0 top-0 h-[calc(100svh-205px)] w-full object-cover transition-[filter,opacity,transform] ease-out " + (loading ? "duration-[2600ms] " : "duration-500 ") + (first.id === "speed" ? "object-top " : "object-center ") + (loading ? "scale-100 opacity-100" : step === "who" ? "scale-105 opacity-0" : "scale-105 opacity-[0.38] grayscale")}
+          className={"absolute inset-x-0 top-0 h-[calc(100svh-205px)] w-full object-cover transition-[filter,opacity,transform] ease-out " + (loading ? "story-cut duration-300 " : "duration-500 ") + (first.id === "speed" ? "object-top " : "object-center ") + (loading ? "scale-100 opacity-100" : step === "who" ? "scale-105 opacity-0" : "scale-105 opacity-[0.38] grayscale")}
         />
         {/* dark under the bar, and dark under the words at the bottom */}
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/95 via-black/60 to-transparent" />
@@ -289,38 +292,49 @@ function Tick() {
   );
 }
 
-// The week loading: one line ticks gold after another under a filling bar,
-// then the sign-up opens by itself.
-function WeekLoading({ lines, onDone }: { lines: string[]; onDone: () => void }) {
-  const [done, setDone] = useState(0);
-  const finish = useRef(onDone);
-  finish.current = onDone;
-  const count = lines.length;
+// The week loading (pro-story.ts loadingPlan): the number climbs in surges,
+// each pick is found with its drill count, then the sign-up opens by itself.
+function WeekLoading({ spots, onPick, onDone }: { spots: ReturnType<typeof storySpots>; onPick: (i: number) => void; onDone: () => void }) {
+  const [plan] = useState(() => loadingPlan(spots));
+  const [ms, setMs] = useState(0);
+  const calls = useRef({ onPick, onDone });
+  calls.current = { onPick, onDone };
   useEffect(() => {
-    const t = setTimeout(
-      () => (done < count ? setDone(done + 1) : finish.current()),
-      done < count ? loadingBeat(count) + (done ? 0 : 350) : 750
-    );
-    return () => clearTimeout(t);
-  }, [done, count]);
+    const t0 = performance.now();
+    const id = setInterval(() => setMs(performance.now() - t0), 50);
+    return () => clearInterval(id);
+  }, []);
+  const at = loadingAt(plan, ms);
+  useEffect(() => calls.current.onPick(at.pick), [at.pick]);
+  useEffect(() => {
+    if (at.over) calls.current.onDone();
+  }, [at.over]);
+  const ready = at.pct === 100;
   return (
-    <div className="mt-auto px-[22px]" role="status">
-      <h1 className="text-[27px] font-semibold leading-[1.1] text-white">{STORY_LOADING.title}</h1>
-      <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/15">
-        <div className="app-bar-fill h-full rounded-full" style={{ width: `${(done / count) * 100}%` }} />
+    <div className="mt-auto px-[22px]">
+      <div className="flex items-end justify-between gap-3">
+        <h1 className="text-[27px] font-semibold leading-[1.1] text-white">{STORY_LOADING.title}</h1>
+        <span aria-hidden className={"text-[27px] font-semibold leading-[1.1] tabular-nums transition-colors duration-300 " + (ready ? "text-[#d8bd78]" : "text-white")}>
+          {at.pct}%
+        </span>
       </div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/15">
+        <div className="h-full rounded-full bg-gradient-to-r from-[#8c6d2c] via-[#c8a858] to-[#f0dca0]" style={{ width: `${at.pct}%` }} />
+      </div>
+      <p role="status" className="mt-2.5 text-[14.5px] leading-snug text-white/75">
+        {ready ? STORY_LOADING.last : at.line}
+      </p>
       <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 pb-2">
-        {lines.map((l, i) => (
-          <li
-            key={l}
-            className={"flex items-center gap-2.5 text-[16px] font-semibold transition-colors duration-300 " + (i < done ? "text-white" : "text-white/60") + (i === count - 1 ? " col-span-2" : "")}
-          >
-            <span className={"grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors duration-300 " + (i < done ? "bg-[#d8bd78]" : "bg-white/15")}>
-              {i < done && <Tick />}
-            </span>
-            {l}
-          </li>
-        ))}
+        {spots.map((s, i) => {
+          const on = i < at.found;
+          return (
+            <li key={s.id} className={"flex items-center gap-[7px] text-[14px] font-semibold transition-colors duration-200 " + (on ? "text-white" : "text-white/60")}>
+              <span className={"grid h-6 w-6 shrink-0 place-items-center rounded-full transition-[background-color,transform] duration-200 " + (on ? "scale-100 bg-[#d8bd78]" : "scale-90 bg-white/15")}>{on && <Tick />}</span>
+              <span className="whitespace-nowrap">{s.tile}</span>
+              {on && <span className="story-in ml-auto whitespace-nowrap text-[12px] text-[#d8bd78]">{s.drills} drills</span>}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

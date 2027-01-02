@@ -353,12 +353,12 @@ describe("the one upgrade prompt in the free app", () => {
     for (const f of [...TRAIN_DRILL_TILES.map((t) => t.still), TRAIN_WEEK_STILL]) {
       expect(existsSync(resolve(__dirname, "..", "public/drills/posters", `${f}.jpg`)), f).toBe(true);
     }
-    // join goes straight to the checkout: no quiz before paying
-    expect(read("mobile/src/TrainCover.tsx")).toContain("onPress={() => void pro.start()}");
+    // join opens pick, load, start: no quiz before paying
+    expect(read("mobile/src/TrainCover.tsx")).toContain('onPress={() => router.push("/offer")}');
     expect(read("lib/elite/free-upgrade-server.ts")).toContain("if (!tracker) return { ok: false, error: UPGRADE_NEEDS_QUIZ, status: 409 };");
     // the courses are the real shelf, locked, from the server; and a parent can be sent it
     expect(read("mobile/src/TrainCover.tsx")).toContain("useCourses()");
-    expect(read("lib/elite/free-app-server.ts")).toContain("parent: { label: PARENT_SEND, text: parentShareText(parentLink) }");
+    expect(read("lib/elite/free-app-server.ts")).toContain("parent: { label: PARENT_SEND, text: parentShareText(parentLink, trial) }");
   });
 
   it("is never shown to a member, and has no price it was not sent", () => {

@@ -288,13 +288,38 @@ appId: com.strivesoccer.elite
     timeout: 4000
 - takeScreenshot: t39-free-week
 # TRAIN, COVERED BY STRIVE PRO (Dec 1 2026): the free app's one upgrade
-# prompt, on its own tab. Since Dec 1 its button goes straight to the card
-# checkout in Safari; the player quiz comes after paying, so the flow ends here.
+# prompt, on its own tab. Its button opens PICK, LOAD, START (Jan 2 2027,
+# app/offer.tsx): no quiz before the card.
 - tapOn: "Train"
 - extendedWaitUntil:
-    visible: "Join for .*"
+    visible: "Start my 3 days free"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: t40-train-cover
 - assertVisible: "Have a code? Get 10% off"
+- tapOn: "Start my 3 days free"
+- extendedWaitUntil:
+    visible: "Tap at least one"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Weak foot"
+- tapOn: "Speed"
+- takeScreenshot: t41-pick-work
+- tapOn: "Build the week"
+- takeScreenshot: t42-week-loading
+# it moves on by itself in under four seconds
+- extendedWaitUntil:
+    visible: "Let's build your week"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+# under 18: the parent first, and Start still there
+- assertVisible: "Send to a parent"
+- assertVisible: "Start my 3 days free"
+- takeScreenshot: t43-ready-to-start
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Have a code? Get 10% off"
+    timeout: 15000

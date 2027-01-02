@@ -39,6 +39,12 @@ export async function completeOnboarding(input: OnboardingInput) {
   const admin = createServiceClient();
   if (!admin) return { ok: false as const };
 
+  // What was picked before the card (the sign-up's "What does your player
+  // need to work on?") stays first, and the quiz's own low ratings follow:
+  // the first week is built around what they asked for. Only the first time.
+  const { data: before } = await admin.from("elite_players").select("weaknesses, onboarded_at").eq("id", viewer.playerId).maybeSingle();
+  const asked = before && !before.onboarded_at && Array.isArray(before.weaknesses) ? (before.weaknesses as string[]) : [];
+
   const update: Record<string, unknown> = {
     age: input.age || 0,
     position: input.position.trim(),
@@ -47,7 +53,7 @@ export async function completeOnboarding(input: OnboardingInput) {
     dominant_foot: input.dominant_foot,
     gender: input.gender,
     goals: input.goals.filter(Boolean).slice(0, 6),
-    weaknesses: input.weaknesses.filter(Boolean).slice(0, 6),
+    weaknesses: [...new Set([...asked, ...input.weaknesses])].filter(Boolean).slice(0, 6),
     self_assessment: cleanSelfAssessment(input.self_assessment),
     parent_email: input.parent_email.trim(),
     has_wall: input.has_wall,

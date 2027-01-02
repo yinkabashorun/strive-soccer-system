@@ -10,6 +10,9 @@ import {
   cleanParentCode,
   parentHeadline,
   parentLink,
+  parentLinkWith,
+  parentPicks,
+  parentPicksLine,
   parentShareText,
   parentStart,
 } from "@/lib/elite/parent-link";
@@ -38,6 +41,25 @@ describe("the link", () => {
     const text = parentShareText("https://thestriveapp.com/pro/for/x");
     expect(text).toBe("Can you look at this for me? It is the soccer training I want to do. https://thestriveapp.com/pro/for/x");
     expect(text).not.toMatch(/\$|guarantee|—/);
+  });
+});
+
+describe("the picks on the link", () => {
+  it("carries only our own six, and the page says them", () => {
+    expect(parentLinkWith("https://x/pro/for/c", ["speed", "weak_foot"])).toBe("https://x/pro/for/c?w=speed,weak_foot");
+    expect(parentLinkWith("https://x/pro/for/c", [])).toBe("https://x/pro/for/c");
+    expect(parentPicks("speed,<script>,weak_foot,speed").map((s) => s.weakness)).toEqual(["Speed", "Weak foot"]);
+    for (const v of [undefined, null, 7, "", "nope"]) expect(parentPicks(v)).toEqual([]);
+    expect(parentPicksLine("Marcus", ["speed", "passing", "weak foot"])).toBe("Marcus wants to work on speed, passing and weak foot.");
+    expect(parentPicksLine("Marcus", [])).toBeNull();
+  });
+  it("gives the parent the same 3 free days the player's own Start gives, said before the card", () => {
+    const server = read("lib/elite/parent-link-server.ts");
+    expect(server).toContain("trial: !overEarnedMonth");
+    expect(server).toContain('free: trial && status !== "trialing"');
+    expect(read("app/(public)/pro/for/[code]/page.tsx")).toContain("charged every month until you cancel.");
+    expect(parentStart("Marcus", true)).toBe("Start Marcus's 3 days free");
+    expect(parentShareText("https://x", true)).toContain("The first 3 days are free.");
   });
 });
 
@@ -102,7 +124,7 @@ describe("the parent's page", () => {
 
 describe("where the player finds it", () => {
   it("on the offer, beside Start, and on an earned month that is running: nowhere else", () => {
-    expect(read("mobile/app/offer.tsx")).toContain("Share.share({ message: o.parent!.text })");
+    expect(read("mobile/app/offer.tsx")).toContain("parentShareText(parentLinkWith(s.parentLink, picked), s.free)");
     expect(read("mobile/app/(tabs)/you.tsx")).toContain("y.earned.parent");
     expect(read("lib/elite/free-app-server.ts")).toContain("parent: { label: PARENT_SEND, text: parentShareText(link) }");
     expect(read("lib/elite/app-data.ts")).toContain('player.subscription_status !== "trialing"');

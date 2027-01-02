@@ -25,8 +25,27 @@ describe("the Strive Elite sign-up story", () => {
     expect(story.STORY_WHO.line(story.storySpots(["speed", "weak_foot", "passing"]))).toBe("Built around speed, weak foot and passing.");
     expect(story.STORY_WHO.line(story.STORY_SPOTS)).toBe("Built around weak foot, first touch, speed and 3 more.");
   });
-  it("the week never takes more than four seconds to load", () => {
-    for (let n = 2; n <= 7; n++) expect(350 + n * story.loadingBeat(n) + 750).toBeLessThan(4000);
+  it("the week loads like a real load: uneven, always forward, and under five seconds", () => {
+    for (let n = 1; n <= 6; n++) {
+      const plan = story.loadingPlan(story.STORY_SPOTS.slice(0, n));
+      const total = story.loadingTotal(plan);
+      expect(total, `${n}`).toBeLessThan(5000);
+      expect(total, `${n}`).toBeGreaterThan(2800);
+      let last = { pct: 0, found: 0 };
+      for (let ms = 0; ms <= total + 25; ms += 25) {
+        const at = story.loadingAt(plan, ms);
+        expect(at.pct).toBeGreaterThanOrEqual(last.pct);
+        expect(at.found).toBeGreaterThanOrEqual(last.found);
+        expect(at.pick).toBeLessThan(n);
+        last = at;
+      }
+      expect(last).toMatchObject({ pct: 100, found: n, over: true });
+    }
+  });
+  it("shows a drill count only for what the bank really holds", () => {
+    for (const s of story.STORY_SPOTS) expect(s.drills).toBeGreaterThan(0);
+    // counted in the bank Jan 2 2027: 71 filmed drills across the six
+    expect(story.STORY_SPOTS.reduce((a, s) => a + s.drills, 0)).toBe(71);
   });
   it("asks for two typed things and nothing more before the card", () => {
     const form = read("components/elite/ProJoinForm.tsx");
@@ -43,6 +62,11 @@ describe("the Strive Elite sign-up story", () => {
     expect(story.storyAgreement(13)).toContain("I'm the player or");
     for (const v of [6, 99, "13", null, 12.5]) expect(story.cleanStoryAge(v)).toBeNull();
     expect(story.cleanStoryAge(18)).toBe(18);
+  });
+  it("the guest's video can be heard only until the call he invites them to is over", () => {
+    expect(story.guestVideoNow(Date.parse("2027-01-03T19:59:00-05:00")).sound).toBe("Hear Tom");
+    expect(story.guestVideoNow(Date.parse("2027-01-03T20:00:00-05:00")).sound).toBeNull();
+    for (const f of [story.GUEST_VIDEO.clip, story.GUEST_VIDEO.still]) expect(existsSync(path.join(root, "public", f)), f).toBe(true);
   });
   it("keeps the house words", () => {
     expect(JSON.stringify(story)).not.toMatch(/—|\bAI\b|your child|your kid|guarantee|\b(they|them|their)\b/i);

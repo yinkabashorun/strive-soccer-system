@@ -64,6 +64,14 @@ export async function createProMember(
   return !error;
 }
 
+// What a player picked to work on, onto the row they already have (they
+// opened the checkout before and came back). Only until their membership is
+// on and their quiz is done: after that the quiz and the coach own it.
+export async function keepPicks(admin: Admin, playerId: string, weaknesses: string[]): Promise<void> {
+  if (!weaknesses.length) return;
+  await admin.from("elite_players").update({ weaknesses }).eq("id", playerId).eq("subscription_status", "none").is("onboarded_at", null);
+}
+
 // ---- The checkout ---------------------------------------------------------
 
 export type ProCheckout =

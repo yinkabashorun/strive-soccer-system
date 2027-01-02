@@ -1,5 +1,6 @@
 import { ScrollView, Share, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
+import { useRouter } from "expo-router";
 import Animated, { FadeIn, FadeInDown, useReducedMotion } from "react-native-reanimated";
 import { TRAIN_DRILL_TILES, TRAIN_WEEK_STILL, trainCover, type TrainSection } from "@shared/upgrade-card";
 import { refreshFree, useFreeWeek } from "@/api/free";
@@ -7,7 +8,6 @@ import { useCourses } from "@/api/queries";
 import { MEDIA_BASE } from "@/config";
 import { PAGE_TOP, Screen } from "@/Screen";
 import { Body, Button, Eyebrow, Head, Icon, Label, Skeleton } from "@/ui";
-import { SAFARI_LINE, useStartPro } from "@/use-start-pro";
 import { CodeBox } from "@/CodeBox";
 import { EliteVideo } from "@/EliteVideo";
 import { TeamDrillsCard } from "@/TeamDrillsCard";
@@ -27,8 +27,9 @@ import { color } from "@/theme";
 // server), the drill bank (the best-looking stills, no drill named). The
 // words are the one shared rule (lib/elite/upgrade-card.ts). Since Dec 12
 // 2026 the button is "Start my 3 days free" for an account that can still
-// have its trial: the quiz first (the server says when it is owed), then
-// the offer, then the card checkout in Safari. "Send to a parent" sits under it.
+// have its trial. Since Jan 2 2027 it opens pick, load, start (app/offer.tsx):
+// what needs work, the week loading, then the card or a parent, and no quiz
+// before paying. Under 18, "Send to a parent" sits right under the button.
 //
 // Nothing pops up and nothing can be dismissed: the player opened this tab.
 const poster = (f: string) => `${MEDIA_BASE}/drills/posters/${f}.jpg`;
@@ -61,7 +62,7 @@ export function TrainCover() {
   const tile = drillTileSize(width);
   const week = useFreeWeek();
   const courses = useCourses();
-  const pro = useStartPro();
+  const router = useRouter();
   const up = week.data?.upgrade;
   const cover = up ? trainCover({ member: false, area: up.area, sessions: up.sessions, price: up.price ?? null }) : null;
   const shelf = (courses.data?.courses ?? []).filter((c) => c.cover).slice(0, 8);
@@ -74,15 +75,10 @@ export function TrainCover() {
   const joinLabel = up?.trial?.button ?? up?.affiliate?.join ?? cover?.action ?? "Join Strive Elite";
   const join = (
     <View style={{ marginTop: 18 }}>
-      <Button label={joinLabel} onPress={() => void pro.start()} busy={pro.busy} />
+      <Button label={joinLabel} onPress={() => router.push("/offer")} />
       <Body dim size={13} style={{ marginTop: 8, textAlign: "center" }}>
-        {pro.inSafari ? SAFARI_LINE : (up?.trial?.line ?? cover?.cancel)}
+        {up?.trial?.line ?? cover?.cancel}
       </Body>
-      {pro.error ? (
-        <Body size={13} style={{ marginTop: 6, textAlign: "center" }}>
-          {pro.error}
-        </Body>
-      ) : null}
     </View>
   );
 
@@ -115,6 +111,9 @@ export function TrainCover() {
           {/* it ends on "start below", so the button stays right under it */}
           <EliteVideo />
           {join}
+          {up?.start?.parentFirst && up.parent ? (
+            <Button quiet style={{ marginTop: 12 }} label={up.parent.label} onPress={() => void Share.share({ message: up.parent!.text }).catch(() => undefined)} />
+          ) : null}
           <CodeBox affiliate={up?.affiliate} codeBox={up?.codeBox} onAdded={refreshFree} />
         </Animated.View>
 

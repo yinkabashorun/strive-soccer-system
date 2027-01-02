@@ -5,7 +5,7 @@
 // and one email before the card. The password is made after the free days
 // have started. Every word lives here so a test holds the rules. It talks
 // to the parent, who came from an ad and holds the card.
-export type StorySpot = "weak_foot" | "first_touch" | "speed" | "one_v_one" | "passing" | "strength";
+export type StorySpot = "weak_foot" | "first_touch" | "speed" | "one_v_one" | "shooting" | "strength";
 
 export const STORY_PICK = {
   title: "What does your player need to work on?",
@@ -22,13 +22,14 @@ export const STORY_SPOTS: readonly {
   weakness: string;
   // the filmed drills the bank holds for it, counted Jan 2 2027 (active, with
   // a video). The bank grows, so it can be low, never high.
+  // 0 = none filmed yet: no count is shown and no drills are said to be found.
   drills: number;
 }[] = [
   { id: "weak_foot", tile: "Weak foot", said: "weak foot", weakness: "Weak foot", drills: 8 },
   { id: "first_touch", tile: "First touch", said: "first touch", weakness: "First touch", drills: 20 },
   { id: "speed", tile: "Speed", said: "speed", weakness: "Speed", drills: 14 },
   { id: "strength", tile: "Strength", said: "strength", weakness: "Strength", drills: 13 },
-  { id: "passing", tile: "Passing", said: "passing", weakness: "Short passing", drills: 8 },
+  { id: "shooting", tile: "Shooting", said: "shooting", weakness: "Shooting", drills: 0 },
   { id: "one_v_one", tile: "1v1s", said: "1v1s", weakness: "Dribbling and 1v1", drills: 8 },
 ];
 // The picks as the boxes know them, in the order they were tapped; anything
@@ -64,7 +65,7 @@ export function loadingPlan(spots: readonly { said: string; drills: number }[]):
   let run = 0;
   const finds = spots.map((s, i) => {
     run += PACE[i % PACE.length];
-    return { line: `Finding ${s.said} drills`, to: Math.round((run / sum) * 72), ms: Math.round(PACE[i % PACE.length] * fit), pick: i };
+    return { line: s.drills ? `Finding ${s.said} drills` : `Adding ${s.said}`, to: Math.round((run / sum) * 72), ms: Math.round(PACE[i % PACE.length] * fit), pick: i };
   });
   return [
     ...finds,

@@ -4760,6 +4760,8 @@ putting it here.
 - [x] CHANGED Jan 2 2027, ON THE DEV BRANCH, NOT ON MAIN, THE STRENGTH BOX IS COACH YINKA'S V-UPS (his "Do my core V ups"), on the website and in the app; replaces Gary's side bounds.
       LIVE Jan 2 2027 (Coach Yinka: "Yes", then "And in the app"): PR #147 merged as 0c8d449, Vercel production success, the V-ups, 3 cone and Tom clips read back from the live site. The app half needs build 33.
 - [x] BUILT Jan 2 2027, ON THE DEV BRANCH, NOT ON MAIN, TOM'S PICTURE SWIPES TO HIS VIDEO ON /PRO (Coach Yinka: "allow players to swipe from Tom's picture to his video on the landing page"). The button on the picture says Swipe to hear Tom. The video loads only once it is swiped to and pauses the sales video. It leaves with Tom's card, an hour after his call starts.
+      LIVE Jan 2 2027 (Coach Yinka: "Yes put Tom's swipe live"): PR #148 merged as dca1833, Vercel production success, the live page read back.
+- [x] BUILT Jan 2 2027, ON THE DEV BRANCH, NOT ON MAIN, SHOOTING REPLACES PASSING (Coach Yinka: "just trim it to his volley and have shooting replace passing"): the box plays Gary's volley into the net, from the clip he sent, on the website and in the app. THE BANK HAS 0 SHOOTING DRILLS, so the loading screen shows no count for it and says "Adding shooting"; the week cannot hold shooting until his clips are banked. Then set the count in lib/elite/pro-story.ts.
 
 ## Skills (use them without being asked)
 

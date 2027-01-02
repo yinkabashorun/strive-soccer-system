@@ -22,7 +22,7 @@ describe("the Strive Elite sign-up story", () => {
     expect(story.storySpots(["speed", "weak_foot", "speed", "nope", 3]).map((s) => s.id)).toEqual(["speed", "weak_foot"]);
     expect(story.storySpots("speed")).toEqual([]);
     expect(story.STORY_WHO.line(story.storySpots(["speed"]))).toBe("Built around speed.");
-    expect(story.STORY_WHO.line(story.storySpots(["speed", "weak_foot", "passing"]))).toBe("Built around speed, weak foot and passing.");
+    expect(story.STORY_WHO.line(story.storySpots(["speed", "weak_foot", "shooting"]))).toBe("Built around speed, weak foot and shooting.");
     expect(story.STORY_WHO.line(story.STORY_SPOTS)).toBe("Built around weak foot, first touch, speed and 3 more.");
   });
   it("the week loads like a real load: uneven, always forward, and under five seconds", () => {
@@ -43,9 +43,11 @@ describe("the Strive Elite sign-up story", () => {
     }
   });
   it("shows a drill count only for what the bank really holds", () => {
-    for (const s of story.STORY_SPOTS) expect(s.drills).toBeGreaterThan(0);
-    // counted in the bank Jan 2 2027: 71 filmed drills across the six
-    expect(story.STORY_SPOTS.reduce((a, s) => a + s.drills, 0)).toBe(71);
+    // none filmed for shooting yet: no count is claimed for it
+    for (const s of story.STORY_SPOTS) expect(s.drills > 0).toBe(s.id !== "shooting");
+    expect(story.loadingPlan(story.storySpots(["shooting"]))[0].line).toBe("Adding shooting");
+    // counted in the bank Jan 2 2027: 63 filmed drills across the other five
+    expect(story.STORY_SPOTS.reduce((a, s) => a + s.drills, 0)).toBe(63);
   });
   it("asks for two typed things and nothing more before the card", () => {
     const form = read("components/elite/ProJoinForm.tsx");

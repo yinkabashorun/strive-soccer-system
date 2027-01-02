@@ -40,7 +40,7 @@ type Step = "pick" | "age" | "loading" | "who";
 const STEPS: Step[] = ["pick", "age", "loading", "who"];
 // Which part of a box's clip a short phone keeps, so the ball and the face
 // both stay in it.
-const TILE_Y: Record<StorySpot, string> = { weak_foot: "100%", first_touch: "23%", speed: "37%", one_v_one: "100%", passing: "75%", strength: "40%" };
+const TILE_Y: Record<StorySpot, string> = { weak_foot: "100%", first_touch: "23%", speed: "37%", one_v_one: "100%", shooting: "40%", strength: "40%" };
 const noSubmit = (e: React.FormEvent) => e.preventDefault();
 
 export function ProJoinForm({
@@ -331,7 +331,7 @@ function WeekLoading({ spots, onPick, onDone }: { spots: ReturnType<typeof story
             <li key={s.id} className={"flex items-center gap-[7px] text-[14px] font-semibold transition-colors duration-200 " + (on ? "text-white" : "text-white/60")}>
               <span className={"grid h-6 w-6 shrink-0 place-items-center rounded-full transition-[background-color,transform] duration-200 " + (on ? "scale-100 bg-[#d8bd78]" : "scale-90 bg-white/15")}>{on && <Tick />}</span>
               <span className="whitespace-nowrap">{s.tile}</span>
-              {on && <span className="story-in ml-auto whitespace-nowrap text-[12px] text-[#d8bd78]">{s.drills} drills</span>}
+              {on && s.drills > 0 && <span className="story-in ml-auto whitespace-nowrap text-[12px] text-[#d8bd78]">{s.drills} drills</span>}
             </li>
           );
         })}

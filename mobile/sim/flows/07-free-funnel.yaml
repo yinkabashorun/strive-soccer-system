@@ -50,14 +50,14 @@ appId: com.strivesoccer.elite
 - takeScreenshot: t24b-join-account
 - tapOn: "Next"
 # the zip code (111, Dec 24 2026): one optional screen, with Skip
+# the iPhone's own "Save Password?" box can come up over it, and nothing
+# under that box is visible to this tool until it is answered
+- tapOn:
+    text: "Not Now"
+    optional: true
 - extendedWaitUntil:
     visible: "What's your zip code\\?"
     timeout: 15000
-- runFlow:
-    when:
-      visible: "Not Now"
-    commands:
-      - tapOn: "Not Now"
 - takeScreenshot: t24c-join-zip
 - tapOn: "Skip"
 - extendedWaitUntil:

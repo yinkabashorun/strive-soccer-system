@@ -1,0 +1,45 @@
+# PICK, LOAD, START on its own (Jan 2 2027): the locked Train tab to the last
+# screen before the card. 07-free-funnel walks the same road after a whole
+# sign-up; this one starts at Train, so a stop earlier on never hides it.
+appId: com.strivesoccer.elite
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixtureState: locked
+- extendedWaitUntil:
+    visible: "Start training"
+    timeout: 30000
+- tapOn: "Train"
+- extendedWaitUntil:
+    visible: "Start my 3 days free"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: t27a-train-cover
+- assertVisible: "Have a code\\? Get 10% off"
+- tapOn: "Start my 3 days free"
+- extendedWaitUntil:
+    visible: "Tap at least one"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Weak foot"
+- tapOn: "Speed"
+- takeScreenshot: t27b-pick-work
+- tapOn: "Build the week"
+- takeScreenshot: t27c-week-loading
+# it moves on by itself in under four seconds
+- extendedWaitUntil:
+    visible: "Let's build your week"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+# under 18: the parent first, and Start still there
+- assertVisible: "Send to a parent"
+- assertVisible: "Start my 3 days free"
+- takeScreenshot: t27d-ready-to-start
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Have a code\\? Get 10% off"
+    timeout: 15000

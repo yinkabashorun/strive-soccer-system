@@ -1,0 +1,14 @@
+@font-face{font-family:Oswald;src:url(Oswald-Bold.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(Inter-SemiBold.woff2)}
+@font-face{font-family:Inter;font-weight:500;src:url(Inter-Medium.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1350px;background:#070707;color:#fff;font-family:Inter;overflow:hidden;position:relative}
+.gold{color:#c8a858}
+.metal{background:linear-gradient(180deg,#f0dca0,#c8a858 55%,#8c6d2c);-webkit-background-clip:text;color:transparent}
+.eyebrow{font-weight:600;font-size:26px;letter-spacing:.28em;text-transform:uppercase;color:#c8a858}
+.top{position:absolute;top:64px;left:72px;right:72px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.logo{width:74px;filter:invert(1)}
+.h{font-family:Oswald;text-transform:uppercase;line-height:.98;letter-spacing:.005em}
+.rule{width:120px;height:4px;background:linear-gradient(90deg,#f0dca0,#8c6d2c)}
+.body{font-weight:500;font-size:38px;line-height:1.35;color:rgba(255,255,255,.86)}
+.foot{position:absolute;bottom:56px;left:72px;right:72px;display:flex;justify-content:space-between;font-weight:600;font-size:22px;letter-spacing:.22em;color:rgba(255,255,255,.5);text-transform:uppercase}

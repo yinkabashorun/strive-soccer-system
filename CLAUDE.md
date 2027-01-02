@@ -4747,6 +4747,7 @@ putting it here.
 - [x] RENAMED Jan 1 2027, THE FINISHING COURSE IS "SHOOTING FROM DISTANCE & FINISHING IN THE BOX" (Coach Yinka: "Instead of scoring goals name it shooting from distance & finishing in the box"). Slide 5 says it.
 - [x] CHANGED Jan 1 2027, SLIDES 3 AND 6 (Coach Yinka: "Crop Gary's pic properly, and what can we do for this slide ?"): Gary is centered and large, name and number 8 clear of the words; slide 6 is Tom Adewumi full frame with a red "Live on Sundays" tag and players' questions coming in one at a time, "First up is Tom Adewumi". When a new guest is booked, swap the photo and that one line.
 - [x] CHANGED Jan 1 2027, THE MESSAGES SLIDE IS A VIDEO (Coach Yinka: "Make a video slide for the testimonials as well"): slide 7 shows five messages one at a time, about 2 seconds each, the key line turning gold; names covered. Five of the 8 slides are video now. The message images stay out of this public repo.
+- [x] CHANGED Jan 1 2027, SLIDES 2 AND 3 SHORTER, WITH THE CLIMB (Coach Yinka: "shorten the copy on slide 2&3", then "Don't forget Gary national team. Don't forget my climb either"): slide 2 is worst on the B team, best on it, a top ECNL team, college freshman starter; slide 3 names Armenia's U19 national team and the U19 Bundesliga.
 
 ## Skills (use them without being asked)
 

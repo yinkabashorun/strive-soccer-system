@@ -142,7 +142,18 @@ appId: com.strivesoccer.elite
     visible: "Take my start photo"
     timeout: 15000
 - takeScreenshot: t35-clock-start
+# the screen is still sliding up when it is first drawn, and the phone's
+# photo picker does not open over a screen that is moving (48a81a0)
+- waitForAnimationToEnd:
+    timeout: 4000
 - tapOn: "Take my start photo"
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow:
+    when:
+      visible: "Take my start photo"
+    commands:
+      - tapOn: "Take my start photo"
 - extendedWaitUntil:
     visible: "Cancel"
     timeout: 15000

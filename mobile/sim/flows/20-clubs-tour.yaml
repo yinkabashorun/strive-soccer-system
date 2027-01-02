@@ -10,9 +10,9 @@ appId: com.strivesoccer.elite
 - extendedWaitUntil:
     visible: "Start training"
     timeout: 30000
-- tapOn: "Clubs"
+- tapOn: "Crews"
 - extendedWaitUntil:
-    visible: "Start your club."
+    visible: "Start your crew."
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 4000
@@ -28,7 +28,7 @@ appId: com.strivesoccer.elite
 - takeScreenshot: t71-clubs-tour-matchup
 - tapOn: "Next"
 - extendedWaitUntil:
-    visible: "Be the club's MVP."
+    visible: "Be the crew's MVP."
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 4000
@@ -40,9 +40,9 @@ appId: com.strivesoccer.elite
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: t72-clubs-tour-champs
-- assertVisible: "Have a club code?"
+- assertVisible: "Have a crew code?"
 - tapOn: "Not now"
 - extendedWaitUntil:
-    visible: "Clubs"
+    visible: "Crews"
     timeout: 10000
 - assertNotVisible: "Be champs of the week."

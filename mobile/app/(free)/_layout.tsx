@@ -27,7 +27,10 @@ export default function FreeLayout() {
   // Suggested for you: read again on coming back after a few hours
   useSuggestionsOnReturn();
   // the crew chat's dot on the Crews tab (121): something new since the
-  // member last opened it. A dot, never a count.
+  // member last opened it. A dot, never a count. Its gold belongs to the
+  // whole bar from the start (badgeBackgroundColor): a colour that arrived
+  // with the dot restyled a bar already on screen, and the iPhone then cut
+  // the tab names off ("Frie...", the simulator run on 48a81a0).
   const crewUnread = useClubs().data?.crewUnread === true;
   const area = ready ? areaFor(signedIn, me.data?.state, me.data?.profileSetup) : null;
   if (area !== "free") {
@@ -47,12 +50,12 @@ export default function FreeLayout() {
   const hidden = (Object.keys(ONE_APP_SCREENS) as (keyof typeof ONE_APP_SCREENS)[]).filter((k) => !bar.some((t) => t.key === k));
   return (
     <>
-    <NativeTabs key={`${kid ? "kid" : "all"}-${train ? "pro" : "free"}-${org ?? "crews"}`} tintColor={color.bone} iconColor={{ default: color.faint, selected: color.bone }} backgroundColor={color.black}>
+    <NativeTabs key={`${kid ? "kid" : "all"}-${train ? "pro" : "free"}-${org ?? "crews"}`} tintColor={color.bone} iconColor={{ default: color.faint, selected: color.bone }} backgroundColor={color.black} badgeBackgroundColor={color.gold}>
       {bar.map((t) => (
         <NativeTabs.Trigger key={t.route} name={t.route} disableAutomaticContentInsets>
           <NativeTabs.Trigger.Icon sf={{ default: t.sf as never, selected: t.sfSelected as never }} />
           <NativeTabs.Trigger.Label>{t.label}</NativeTabs.Trigger.Label>
-          {t.key === "clubs" && crewUnread ? <NativeTabs.Trigger.Badge selectedBackgroundColor={color.gold}>{" "}</NativeTabs.Trigger.Badge> : null}
+          {t.key === "clubs" && crewUnread ? <NativeTabs.Trigger.Badge>{" "}</NativeTabs.Trigger.Badge> : null}
         </NativeTabs.Trigger>
       ))}
       {hidden.map((k) => (

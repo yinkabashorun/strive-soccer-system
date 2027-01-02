@@ -15,7 +15,7 @@ p{margin-top:26px;color:#f1f1f1}i{font-style:normal;color:#d8bd78}
 .st .h{background:#111;color:#fff;font:600 42px/1.28 I;text-align:center;padding:34px 44px}
 .st .f{margin:30px 34px;background:#ececec;border-radius:20px;padding:34px;text-align:center;color:#8a8a8a;font:500 36px I}
 `;
-const top = (s = "Swipe") => `<div class="top"><span>Strive Soccer</span><span>${s}</span></div>`;
+const top = (s = "Swipe") => `<div class="top"><span style="font:700 34px/1 O;letter-spacing:1px">STRIVE <i>ELITE</i></span><span>${s}</span></div>`;
 const img = (f, pos = "center", size = "cover", x = "") => `<div class="bg" style="background-image:url(file://${f});background-position:${pos};background-size:${size};${x}"></div>`;
 const grad = (g) => `<div class="g" style="background:linear-gradient(${g})"></div>`;
 const bub = (q, rot, ml) => `<div class="st" style="width:760px;margin:0 0 34px ${ml}px;transform:rotate(${rot}deg)"><div style="background:#111;color:#bbb;font:600 24px I;padding:16px;text-align:center">Your player asks</div><div style="padding:32px 36px;font:600 40px/1.3 I;text-align:center">${q}</div></div>`;
@@ -41,15 +41,15 @@ const T = tomSlides, call = (c, d, l, r = "") => `<div style="text-align:center;
 // The timeless post: no dates, no guest named.
 const main = [
  `${img(__dirname + "/img/gary-8.jpg", "50% 8%", "1080px")}${grad("180deg,#000a,#0005 30%,#0002 46%,#0b0b0bcc 70%,#0b0b0b 86%")}
-  <div style="position:absolute;top:96px;left:0;right:0;text-align:center;text-shadow:0 2px 20px #000a"><div style="font:500 34px I;color:#e6e6e6">Sunday 7:00 PM</div><div style="font:600 82px/1.15 I;letter-spacing:-2px;margin-top:12px">Someone who made it</div><div style="font:500 34px I;color:#e6e6e6;margin-top:12px">is calling your player</div></div>
+  <div style="position:absolute;top:56px;left:0;right:0;text-align:center;font:700 34px/1 O;letter-spacing:1px">STRIVE <i>ELITE</i></div><div style="position:absolute;top:128px;left:0;right:0;text-align:center;text-shadow:0 2px 20px #000a"><div style="font:500 34px I;color:#e6e6e6">Sunday 7:00 PM</div><div style="font:600 82px/1.15 I;letter-spacing:-2px;margin-top:12px">Someone who made it</div><div style="font:500 34px I;color:#e6e6e6;margin-top:12px">is calling your player</div></div>
   <div class="b" style="bottom:72px"><div style="display:flex;justify-content:space-between;padding:0 110px;margin-bottom:54px">${call("#eb4b3f", 135, "Decline")}${call("#34c759", 0, "Accept", "box-shadow:0 0 0 16px #34c75940,0 0 0 34px #34c75920")}</div><h1 style="font-size:98px;text-align:center">Would your<br>player pick up?</h1></div>`,
  `${img(S + "yinka-sideline-notes.jpg", "50% -60px", "1080px")}${grad("180deg,#0008,#0001 22%,#0000 44%,#0b0b0be0 68%,#0b0b0b")}${top()}
-  <div class="b"><h1>The School<br>of Mentors.</h1><p>Every Sunday at 7 PM ET, your player gets on a live call with pros and D1 standouts. Miss one? Watch it back in the app.</p></div>`,
+  <div class="b"><h1>The School<br>of Mentors.</h1><p>Inside Strive Elite. Every Sunday at 7 PM ET, your player gets on a live call with pros and D1 standouts.</p></div>`,
  `${top()}<div style="position:absolute;top:150px;left:72px">${bub("What would you change if you were 13 again?", -2, 0)}${bub("How did you come back from your worst season?", 1.5, 176)}${bub("Were you ever stuck on the bench?", -1, 20)}</div>
   <div class="b"><h1 style="font-size:104px">Ask what you<br>can't Google.</h1><p>Your player sends in the question. Coach Yinka asks it live.</p></div>`,
  T[2].replace("Then it's<br>Monday.", "Advice fades.<br>Training stays.").replace(/<p>.*<\/p>/, "<p>One great answer gets your player fired up. Then it's Monday, and the work still has to get done.</p>"),
  T[3].replace("So Monday has a plan.", "So Monday has a plan."), T[4], T[5],
- T[6].replace(/<h1.*<\/h1>/, `<h1>The mentors.<br>The plan.<br><i>3 days free.</i></h1>`).replace(/<p>.*<\/p>/, "<p>Strive Elite. Then $29 a month. Cancel anytime.</p>"),
+ T[6].replace(/<h1.*<\/h1>/, `<h1>The mentors.<br>The plan.<br><i>3 days free.</i></h1>`).replace(/<p>.*<\/p>/, "<p>Strive Elite is $29 a month after that. Cancel anytime.</p>"),
 ];
 const tom = [T[0], T[1], T[6].replace(/<h1.*<\/h1>/, `<h1>Get your player<br>on the call.<br><i>It's free.</i></h1>`).replace(/<p>.*<\/p>/, "<p>Start Strive Elite before Sunday at 7 PM ET. First 3 days free, then $29 a month. Cancel anytime.</p>")];
 (async () => { const b = await chromium.launch(); fs.rmSync(__dirname + "/out", { recursive: true, force: true }); fs.mkdirSync(__dirname + "/out");

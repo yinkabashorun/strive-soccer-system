@@ -313,7 +313,7 @@ function WeekLoading({ lines, onDone }: { lines: string[]; onDone: () => void })
         {lines.map((l, i) => (
           <li
             key={l}
-            className={"flex items-center gap-2.5 text-[16px] font-semibold transition-colors duration-300 " + (i < done ? "text-white" : "text-white/45") + (i === count - 1 ? " col-span-2" : "")}
+            className={"flex items-center gap-2.5 text-[16px] font-semibold transition-colors duration-300 " + (i < done ? "text-white" : "text-white/60") + (i === count - 1 ? " col-span-2" : "")}
           >
             <span className={"grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors duration-300 " + (i < done ? "bg-[#d8bd78]" : "bg-white/15")}>
               {i < done && <Tick />}

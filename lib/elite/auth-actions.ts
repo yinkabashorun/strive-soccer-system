@@ -2,9 +2,11 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createClient } from "./supabase/server";
+import { createClient, createServiceClient } from "./supabase/server";
 import { DEMO_COOKIE } from "./session";
 import type { Role } from "./types";
+import { PASSWORD_MIN } from "./account";
+import { FIRST_PASSWORD, NEEDS_PASSWORD } from "./pro-story";
 import { rateLimit } from "@/lib/rate-limit";
 import {
   NEW_PASSWORD_FAILED,
@@ -151,4 +153,24 @@ export async function setNewPassword(
 
   const role = await roleOf(supabase, userId);
   redirect(signInLanding({ role }));
+}
+
+// The first password of an account the short Strive Elite sign-up made
+// (lib/elite/pro-story.ts), asked for after the checkout. Only the
+// signed-in account itself, and only while it has never had one: any later
+// change goes through Account or Forgot your password.
+export async function setFirstPassword(_prev: { error?: string; ok?: boolean }, formData: FormData): Promise<{ error?: string; ok?: boolean }> {
+  const password = String(formData.get("password") ?? "");
+  if (password.length < PASSWORD_MIN) return { error: `Use at least ${PASSWORD_MIN} characters.` };
+  const supabase = createClient();
+  const admin = createServiceClient();
+  if (!supabase || !admin) return { error: FIRST_PASSWORD.failed };
+  try {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user || data.user.app_metadata?.[NEEDS_PASSWORD] !== true) return { error: FIRST_PASSWORD.lost };
+    const { error } = await admin.auth.admin.updateUserById(data.user.id, { password, app_metadata: { [NEEDS_PASSWORD]: false } });
+    return error ? { error: FIRST_PASSWORD.failed } : { ok: true };
+  } catch {
+    return { error: FIRST_PASSWORD.failed };
+  }
 }

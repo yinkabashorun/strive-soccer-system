@@ -301,9 +301,11 @@ export function Screen({
   bar,
   onBack,
   onSubmit,
+  tight = false,
   children,
 }: {
   step: string;
+  tight?: boolean; // less air at the top, for Instagram's short browser
   steps?: readonly string[]; // the step bar; the waitlist has its own
   bar?: React.ReactNode; // drawn in place of the step bar (Strive Elite's application bar)
   onBack: () => void;
@@ -319,7 +321,7 @@ export function Screen({
       noValidate
       className="mx-auto flex min-h-[100svh] w-full max-w-md flex-col pb-[calc(32px+env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)]"
     >
-      <div className="mt-[26px] flex h-11 items-center px-[10px]">
+      <div className={(tight ? "mt-1" : "mt-[26px]") + " flex h-11 items-center px-[10px]"}>
         <button type="button" onClick={onBack} aria-label="Back" className="grid h-11 w-11 place-items-center text-bone">
           <IconBack />
         </button>

@@ -449,3 +449,11 @@ summary,
 @media (prefers-reduced-motion: reduce) {
   .app-bar-fill { animation: none; transition: none; }
 }
+/* The Strive Elite sign-up: the boxes and answers rise in one after another. */
+.story-in { animation: story-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes story-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-in { animation: none; }
+}

@@ -1,4 +1,9 @@
+"use client";
+
+import { useState } from "react";
 import { APP_STORE_SEARCH } from "@/lib/elite/start-page";
+import { FIRST_PASSWORD } from "@/lib/elite/pro-story";
+import { FirstPassword } from "./FirstPassword";
 
 // The page a Strive Elite checkout started on the website comes back to
 // (Dec 29 2026, Coach Yinka: "pay on the site then download it"). The
@@ -9,12 +14,16 @@ export function WebDone({
   state,
   trialDays,
   appLink,
+  needsPassword = false,
 }: {
   state: "trial" | "paid" | "confirming" | "on";
   trialDays: number;
   appLink: string | null;
+  needsPassword?: boolean;
 }) {
+  const [asking, setAsking] = useState(needsPassword);
   const head = state === "confirming" ? "Almost there." : "You're in.";
+  if (asking) return <FirstPassword onDone={() => setAsking(false)} />;
   const line =
     state === "trial"
       ? `Your ${trialDays} free days of Strive Elite have started.`
@@ -44,7 +53,7 @@ export function WebDone({
           <h2 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#6b6b6b]">Next steps</h2>
           <ol className="mt-2">
             <Step n={1} title="Download Strive Soccer" body="Free on the App Store, iPhone." />
-            <Step n={2} title="Sign in" body="Tap Sign in and use the email and password you just made." />
+            <Step n={2} title="Sign in" body={`Tap Sign in and use your email and password. ${FIRST_PASSWORD.lost.replace(" in the app", "")}`} />
             <Step n={3} title="Answer the quiz" body="A few taps about the player's game. Their first week is built around the answers." last />
           </ol>
         </section>

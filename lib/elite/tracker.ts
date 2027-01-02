@@ -1755,12 +1755,13 @@ const joinText = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ")
 // nobody, so joining free never asks for a phone; one typed anyway is
 // still checked. Strive Elite's own sign-up (lib/elite/pro.ts) keeps the
 // phone: its training texts go there. `phone: "optional"` is the free one.
-export function joinProblem(input: JoinInput, only?: JoinStep, opts: { phone?: "required" | "optional" } = {}): JoinProblem | null {
+export function joinProblem(input: JoinInput, only?: JoinStep, opts: { phone?: "required" | "optional"; lastName?: "required" | "optional" } = {}): JoinProblem | null {
   const check = (step: JoinStep) => !only || only === step;
   if (check("name")) {
     const first = joinText(input.firstName);
     const last = joinText(input.lastName);
-    if (!first || !last) return { step: "name", message: "Enter your first and last name." };
+    if (!first && opts.lastName === "optional") return { step: "name", message: "Enter the player's first name." };
+    if (!first || (!last && opts.lastName !== "optional")) return { step: "name", message: "Enter your first and last name." };
     if (first.length > 60 || last.length > 60)
       return { step: "name", message: "Your first and last name can be 60 letters each at most." };
   }
@@ -1779,7 +1780,7 @@ export function joinProblem(input: JoinInput, only?: JoinStep, opts: { phone?: "
   return null;
 }
 
-export function cleanJoin(input: JoinInput, opts: { phone?: "required" | "optional" } = {}): JoinFields | null {
+export function cleanJoin(input: JoinInput, opts: { phone?: "required" | "optional"; lastName?: "required" | "optional" } = {}): JoinFields | null {
   if (joinProblem(input, undefined, opts)) return null;
   return {
     firstName: joinText(input.firstName),

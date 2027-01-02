@@ -38,7 +38,7 @@ type Admin = NonNullable<ReturnType<typeof createServiceClient>>;
 // it on (activateProCheckout).
 export async function createProMember(
   admin: Admin,
-  input: { profileId: string; fullName: string; age: number; email: string; phone: string }
+  input: { profileId: string; fullName: string; age: number; email: string; phone: string; weaknesses?: string[] }
 ): Promise<boolean> {
   const { data: coach } = await admin
     .from("elite_profiles")
@@ -53,7 +53,8 @@ export async function createProMember(
     full_name: input.fullName,
     age: input.age,
     parent_email: input.email,
-    parent_phone: normalizePhone(input.phone) ?? input.phone,
+    parent_phone: normalizePhone(input.phone) ?? (input.phone || null),
+    ...(input.weaknesses?.length ? { weaknesses: input.weaknesses } : {}),
     tier: "pro",
     // Never "active" here: the paid checkout switches it on (webhook).
     subscription_status: "none",

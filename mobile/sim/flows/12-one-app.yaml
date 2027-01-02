@@ -18,7 +18,7 @@ appId: com.strivesoccer.elite
     visible: "Start training"
     timeout: 15000
 - takeScreenshot: t61-train-friends
-- tapOn: "Clubs"
+- tapOn: "Crews"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: t62-train-clubs

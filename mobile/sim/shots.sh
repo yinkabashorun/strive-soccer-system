@@ -106,6 +106,7 @@ SHOTS='
 14-week|ok|week|11
 14b-courses|ok|courses|12
 14c-course-drills|ok|course/keep-it-up|14
+14e-course-shooting|ok|course/shooting|14
 14d-course-lessons|ok|course/general-nutrition-guide|12
 15-you|ok|you|11
 16-extra|ok|extra|11

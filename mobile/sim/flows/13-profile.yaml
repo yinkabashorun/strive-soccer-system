@@ -47,7 +47,7 @@ appId: com.strivesoccer.elite
 - takeScreenshot: t81-player-menu
 - tapOn: "Cancel"
 - scrollUntilVisible:
-    element: "Renegados FC. Open the club."
+    element: "Renegados FC. Open the crew."
     direction: DOWN
     timeout: 15000
 - takeScreenshot: t82-player-clubs-photos

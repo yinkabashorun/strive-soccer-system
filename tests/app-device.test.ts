@@ -1498,4 +1498,12 @@ describe("the first screen is for joining", () => {
     expect(src).toContain('accessibilityLabel="Sign in" onPress={() => setSigningIn(true)}');
     expect(src).toContain("if (joinOpen && !signingIn)");
   });
+
+  it("colours the chat dot with the whole tab bar, so its arrival never restyles a bar on screen", () => {
+    const bar = readFileSync(path.join(process.cwd(), "mobile/app/(free)/_layout.tsx"), "utf8");
+    expect(bar).toContain("badgeBackgroundColor={color.gold}");
+    expect(bar).toContain('<NativeTabs.Trigger.Badge>{" "}');
+    expect(bar).not.toContain("selectedBackgroundColor");
+    expect(bar).toContain("crewUnread && settled");
+  });
 });

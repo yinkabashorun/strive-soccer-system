@@ -29,7 +29,7 @@ export const STORY_SPOTS: readonly {
   { id: "first_touch", tile: "First touch", said: "first touch", weakness: "First touch", drills: 20 },
   { id: "speed", tile: "Speed", said: "speed", weakness: "Speed", drills: 14 },
   { id: "strength", tile: "Strength", said: "strength", weakness: "Strength", drills: 13 },
-  { id: "shooting", tile: "Shooting", said: "shooting", weakness: "Shooting", drills: 0 },
+  { id: "shooting", tile: "Shooting", said: "shooting", weakness: "Shooting", drills: 4 },
   { id: "one_v_one", tile: "1v1s", said: "1v1s", weakness: "Dribbling and 1v1", drills: 8 },
 ];
 // The picks as the boxes know them, in the order they were tapped; anything

@@ -34,9 +34,10 @@ export function pickedAfterScroll(picked: Picked, inView: readonly string[]): Pi
   return typeof picked === "string" && inView.includes(picked) ? picked : undefined;
 }
 
-// Every step with a clip, in the course's own order.
+// Every step with a clip, in the course's own order. A tutorial with sound
+// is not one: it never plays by itself (src/TalkVideo.tsx).
 export function clipOrder(course: Pick<AppCourse, "levels">): string[] {
-  return course.levels.flatMap((l) => l.steps.filter((s) => s.video).map((s) => s.id));
+  return course.levels.flatMap((l) => l.steps.filter((s) => s.video && !s.sound).map((s) => s.id));
 }
 
 // The clips on screen, top first: the list reports what is visible in no

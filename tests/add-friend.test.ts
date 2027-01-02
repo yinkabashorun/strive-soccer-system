@@ -464,7 +464,7 @@ describe("in the app", () => {
     // find anyone (Dec 7 2026): a findable player found, added, and the public card
     expect(flow).toContain('tapOn: "Add Luca P. as a friend"');
     expect(flow).toContain("visible: \"Add Luca as a friend to see Luca's training photos.\"");
-    expect(flow).toContain('tapOn: "Clubs feed"');
+    expect(flow).toContain('tapOn: "Crews feed"');
     expect(flow).toContain(`visible: "${MY_CODE_SAID}"`);
   });
 

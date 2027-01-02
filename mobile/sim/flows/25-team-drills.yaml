@@ -48,6 +48,8 @@ appId: com.strivesoccer.elite
     element:
       text: "Save this week's drills"
     direction: DOWN
+    speed: 80
+    timeout: 90000
 - tapOn: "Save this week's drills"
 - extendedWaitUntil:
     visible: "Saved. Your players see these drills on Train."

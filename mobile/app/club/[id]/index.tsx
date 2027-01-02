@@ -491,7 +491,7 @@ export default function Club() {
             )}
             {c.photos.some((t) => t.state === "locked") ? (
               <Body dim size={13.5} style={{ marginHorizontal: 20, marginTop: 10 }}>
-                Post your training today to see today&apos;s photos from your club.
+                {`Post your training today to see today's photos from your ${c.team ? "team" : "crew"}.`}
               </Body>
             ) : null}
           </View>

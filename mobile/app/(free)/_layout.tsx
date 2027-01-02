@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { NativeTabs } from "expo-router/native-tabs";
 import { useMe } from "@/api/queries";
 import { useAuth } from "@/auth/session";
@@ -8,6 +9,9 @@ import { ONE_APP_SCREENS, kidTabBar, oneAppTabBar } from "@/tabs";
 import { ZipPrompt } from "@/ZipPrompt";
 import { useSuggestionsOnReturn } from "@/api/suggestions";
 import { useClubs } from "@/api/clubs";
+
+// How long the bar is on screen, still, before the chat dot may join it.
+const DOT_AFTER_MS = 1500;
 
 // The one app's tab bar (lib/elite/one-app.ts): Friends, Week, Clubs and
 // You for a free player, and the same four with Train in front once Strive
@@ -27,9 +31,19 @@ export default function FreeLayout() {
   // Suggested for you: read again on coming back after a few hours
   useSuggestionsOnReturn();
   // the crew chat's dot on the Crews tab (121): something new since the
-  // member last opened it. A dot, never a count.
+  // member last opened it. A dot, never a count. Its gold belongs to the
+  // whole bar from the start, so the dot never restyles a bar on screen.
   const crewUnread = useClubs().data?.crewUnread === true;
   const area = ready ? areaFor(signedIn, me.data?.state, me.data?.profileSetup) : null;
+  // The dot joins once the bar has settled: one that arrived while the
+  // iPhone was still laying the bar out left the tab names cut off.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    setSettled(false);
+    if (area !== "free") return;
+    const t = setTimeout(() => setSettled(true), DOT_AFTER_MS);
+    return () => clearTimeout(t);
+  }, [area]);
   if (area !== "free") {
     const failed = ready && signedIn && !me.data && (me.isError || me.isPaused);
     return <Holding failed={failed} busy={me.isFetching} retry={() => void me.refetch()} />;
@@ -47,12 +61,12 @@ export default function FreeLayout() {
   const hidden = (Object.keys(ONE_APP_SCREENS) as (keyof typeof ONE_APP_SCREENS)[]).filter((k) => !bar.some((t) => t.key === k));
   return (
     <>
-    <NativeTabs key={`${kid ? "kid" : "all"}-${train ? "pro" : "free"}-${org ?? "crews"}`} tintColor={color.bone} iconColor={{ default: color.faint, selected: color.bone }} backgroundColor={color.black}>
+    <NativeTabs key={`${kid ? "kid" : "all"}-${train ? "pro" : "free"}-${org ?? "crews"}`} tintColor={color.bone} iconColor={{ default: color.faint, selected: color.bone }} backgroundColor={color.black} badgeBackgroundColor={color.gold}>
       {bar.map((t) => (
         <NativeTabs.Trigger key={t.route} name={t.route} disableAutomaticContentInsets>
           <NativeTabs.Trigger.Icon sf={{ default: t.sf as never, selected: t.sfSelected as never }} />
           <NativeTabs.Trigger.Label>{t.label}</NativeTabs.Trigger.Label>
-          {t.key === "clubs" && crewUnread ? <NativeTabs.Trigger.Badge selectedBackgroundColor={color.gold}>{" "}</NativeTabs.Trigger.Badge> : null}
+          {t.key === "clubs" && crewUnread && settled ? <NativeTabs.Trigger.Badge>{" "}</NativeTabs.Trigger.Badge> : null}
         </NativeTabs.Trigger>
       ))}
       {hidden.map((k) => (

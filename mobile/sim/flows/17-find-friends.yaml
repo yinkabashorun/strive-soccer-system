@@ -84,9 +84,9 @@ appId: com.strivesoccer.elite
 
 # THE CLUBS FEED
 - extendedWaitUntil:
-    visible: "Clubs feed"
+    visible: "Crews feed"
     timeout: 10000
-- tapOn: "Clubs feed"
+- tapOn: "Crews feed"
 - extendedWaitUntil:
     visible: ".*Renegados FC · 18 min ago.*"
     timeout: 15000

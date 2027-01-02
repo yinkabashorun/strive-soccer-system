@@ -1,6 +1,6 @@
 # The Strive Elite announcement, "I told you this is our life's work." (Jan 1 2027) THE ONE TO POST
 
-out/years/: 1.mp4, 2.jpg, 3.jpg, 4.mp4, 5.jpg, 6.mp4, 7.jpg, 8.mp4, in that order. No dates, so any week. Slide 5 lists Scoring Goals: post once that course is live in the app. Link in bio = thestriveapp.com/pro.
+out/years/: 1.mp4, 2.jpg, 3.jpg, 4.mp4, 5.jpg, 6.mp4, 7.jpg, 8.mp4, in that order. No dates, so any week. Slide 5 lists Shooting from Distance & Finishing in the Box: post once that course is live in the app. Link in bio = thestriveapp.com/pro.
 
 I said it a few days ago and I meant it.
 

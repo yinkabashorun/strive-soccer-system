@@ -1,9 +1,9 @@
--- 124: the shooting course, and the first three Shooting drills in the bank
+-- 124: the shooting course, and the first four Shooting drills in the bank
 -- (Jan 2 2027, Coach Yinka: "Create a shooting course to our level of
 -- organization"; "Do everything 3x 5 on each foot"; named by him Jan 1).
 --
--- Each drill is one clip: the right foot, then the left (the dribble was
--- filmed with the right foot only). Ordinary bank drills, not course-only,
+-- The first drill is two, one from each side (his word). Out of the air is
+-- one clip, right foot then left; the dribble was filmed right-footed only. Ordinary bank drills, not course-only,
 -- so a player who asked for shooting gets them in the week; they were
 -- filmed at a goal and go only to a player who has one (needs_goal).
 -- Run after the clips are live. Adds rows only; safe to run twice.
@@ -15,11 +15,16 @@ declare
 begin
   insert into public.elite_drills (pillar, title, how, reps, minutes, cues, needs_wall, active, sort, video_url, small_space, opt_in, needs_goal, level)
   select v.* from (values
-    ('Shooting', 'Shooting: Touch past the cones, shoot',
-     'Set three cones in a line just outside the box. Start with the ball a few steps behind them. Push the ball past one side with one touch, catch up to it and shoot. Go past the right side to shoot with your right foot, and the left side to shoot with your left foot.',
-     '3 x 5 each foot', 8,
+    ('Shooting', 'Shooting: Touch past the cones, right side',
+     'Set three cones in a line just outside the box. Start with the ball a few steps behind them. Push the ball past the right side of the cones with one touch, catch up to it and shoot with your right foot.',
+     '3 x 5, right foot', 5,
      'One touch past the cones, out in front of you. Plant beside the ball, strike through the middle with your laces.',
-     false, true, 100, 'https://thestriveapp.com/drills/shooting-touch-past-and-shoot.mp4', false, false, true, 1),
+     false, true, 100, 'https://thestriveapp.com/drills/shooting-touch-past-right-side.mp4', false, false, true, 1),
+    ('Shooting', 'Shooting: Touch past the cones, left side',
+     'Set three cones in a line just outside the box. Start with the ball a few steps behind them. Push the ball past the left side of the cones with one touch, catch up to it and shoot with your left foot.',
+     '3 x 5, left foot', 5,
+     'One touch past the cones, out in front of you. Plant beside the ball, strike through the middle with your laces.',
+     false, true, 105, 'https://thestriveapp.com/drills/shooting-touch-past-left-side.mp4', false, false, true, 1),
     ('Shooting', 'Shooting: Out of the air, shoot',
      'Make a small square with four cones at the edge of the box. Stand in it and kick the ball up above your head. Bring it down with your first touch, push it out of the square with the next one, and shoot before it stops rolling.',
      '3 x 5 each foot', 10,
@@ -42,17 +47,28 @@ begin
   select id into cid from public.elite_courses where slug = 'shooting';
   if not exists (select 1 from public.elite_course_steps where course_id = cid) then
     insert into public.elite_course_steps (course_id, level_no, level_name, drill_id, cue, sort)
-    select cid, v.n, v.level_name, d.id, v.cue, 10
+    select cid, v.n, v.level_name, d.id, v.cue, v.sort
     from (values
-      (1, 'One touch, then shoot', 'Shooting: Touch past the cones, shoot', 'Your touch sets up the shot. Get it out in front of you.'),
-      (2, 'Out of the air', 'Shooting: Out of the air, shoot', 'Kill the ball first. Then push it toward the goal.'),
-      (3, 'Off the dribble', 'Shooting: Dribble through the cones, shoot', 'Small touches in the cones, one big touch out.')
-    ) as v(n, level_name, title, cue)
+      (1, 'One touch, then shoot', 'Shooting: Touch past the cones, right side', 'Push it past the right side. Shoot with your right foot.', 10),
+      (1, 'One touch, then shoot', 'Shooting: Touch past the cones, left side', 'Push it past the left side. Shoot with your left foot.', 20),
+      (2, 'Out of the air', 'Shooting: Out of the air, shoot', 'Kill the ball first. Then push it toward the goal.', 20),
+      (3, 'Off the dribble', 'Shooting: Dribble through the cones, shoot', 'Small touches in the cones, one big touch out.', 10)
+    ) as v(n, level_name, title, cue, sort)
     join public.elite_drills d on d.title = v.title;
+
+    -- The two tutorials: a coach talking, the only videos with sound
+    -- (lib/elite/courses.ts hasVoice). The words are what he says.
+    insert into public.elite_course_steps (course_id, level_no, level_name, title, body, video_url, sort) values
+      (cid, 2, 'Out of the air', 'How to strike a volley',
+       E'THREE THINGS TO REMEMBER\nGet your chest over the ball.\nStrike it with your laces.\nWrap your hips around the ball, toward your target.\n\nPRACTICE IT\nHave a partner toss you the ball. 3 sets of 5 on each foot.',
+       'https://thestriveapp.com/drills/tutorial-volley.mp4', 10),
+      (cid, 4, 'Headers', 'How to score with your head',
+       E'HEAD IT ON GOAL\nHit it with your forehead. Keep your eyes on your target and use your arms to guide you.\n\nTOO FAR OUT TO SCORE?\nHead the ball back into a dangerous area so a teammate can finish it.\n\nPRACTICE IT\nHave a partner toss you the ball. 3 sets of 5.\n\nYOUNGER PLAYERS\n10 or younger? Skip this one for now. 11 to 13? Keep it to a few headers in practice, and ask your club coach.',
+       'https://thestriveapp.com/drills/tutorial-heading.mp4', 10);
   end if;
 
   select count(*) into placed from public.elite_course_steps where course_id = cid;
-  if placed < 3 then
-    raise exception 'Shooting course has % steps, expected 3', placed;
+  if placed < 6 then
+    raise exception 'Shooting course has % steps, expected 6', placed;
   end if;
 end $$;

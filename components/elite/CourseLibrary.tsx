@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, BookOpen, ChevronRight, Download, ExternalLink, PencilLine } from "lucide-react";
 import type { Course } from "@/lib/elite/types";
-import { courseCover, courseNotice, externalHref, isInternalHref, levelsOf, stepTitle, stepVideo } from "@/lib/elite/courses";
+import { courseCover, courseNotice, externalHref, hasVoice, isInternalHref, levelsOf, stepTitle, stepVideo } from "@/lib/elite/courses";
 import { AppLink } from "@/components/elite/AppLink";
 import { DrillVideo } from "@/components/elite/DrillVideo";
 import { cn } from "@/lib/utils";
@@ -317,7 +317,7 @@ export function CourseView({
                       </span>
                     )}
                     <h3 className="mt-2 font-semibold leading-snug text-bone">{stepTitle(s)}</h3>
-                    {video && <DrillVideo src={video} label="Watch" />}
+                    {video && <DrillVideo src={video} label={hasVoice(video) ? "Watch with sound" : "Watch"} sound={hasVoice(video)} />}
                     {s.cue && <p className="mt-2.5 text-sm leading-relaxed text-white/60">{s.cue}</p>}
                     {s.pass_mark && (
                       <p className="mt-1.5 text-sm text-white/80">

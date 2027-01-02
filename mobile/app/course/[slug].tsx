@@ -10,6 +10,7 @@ import { hasTrain, homeOf } from "@/navigation";
 import { queryClient } from "@/api/queryClient";
 import { clipOrder, clipsInView, liveClip, pickedAfterScroll, pickedAfterTap, type Picked } from "@/course-view";
 import { DrillVideo } from "@/DrillVideo";
+import { TalkVideo } from "@/TalkVideo";
 import { openLink } from "@/links";
 import { usePrefs } from "@/prefs";
 import { Shade } from "@/Shade";
@@ -230,7 +231,11 @@ function Step({ step, live, onClip }: { step: AppCourseStep; live: boolean; onCl
   const download = step.download;
   return (
     <View style={styles.step}>
-      {step.video ? (
+      {step.video && step.sound ? (
+        <View style={styles.clip}>
+          <TalkVideo src={step.video} poster={step.poster} title={step.title} />
+        </View>
+      ) : step.video ? (
         <Press onPress={onClip} style={styles.clip} accessibilityLabel={`${live ? "Pause" : "Play"} ${step.title}`}>
           {live ? (
             <DrillVideo src={step.video} poster={step.poster} autoplay />

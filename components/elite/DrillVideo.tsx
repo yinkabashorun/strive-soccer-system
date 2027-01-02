@@ -11,7 +11,7 @@ import { drillPoster } from "@/lib/elite/drill-poster";
 // the video's own opening frame (#t=0.5 + preload=metadata). Tapping
 // expands a framed player in place - portrait crop that keeps the ball
 // work centered without swallowing the screen.
-export function DrillVideo({ src, label = "Watch demo" }: { src: string; label?: string }) {
+export function DrillVideo({ src, label = "Watch demo", sound = false }: { src: string; label?: string; sound?: boolean }) {
   const [open, setOpen] = useState(false);
   const poster = drillPoster(src);
 
@@ -60,10 +60,10 @@ export function DrillVideo({ src, label = "Watch demo" }: { src: string; label?:
         poster={poster ?? undefined}
         controls
         autoPlay
-        muted
+        muted={!sound}
         playsInline
         preload="metadata"
-        className="aspect-[4/5] w-full object-cover"
+        className={sound ? "aspect-[9/16] w-full" : "aspect-[4/5] w-full object-cover"}
       />
       <button
         onClick={() => setOpen(false)}

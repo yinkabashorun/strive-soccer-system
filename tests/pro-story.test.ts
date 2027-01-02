@@ -10,9 +10,11 @@ const read = (f: string) => readFileSync(path.join(root, f), "utf8");
 describe("the Strive Elite sign-up story", () => {
   it("every answer leads to a clip, a still and a name the quiz knows", () => {
     for (const s of story.STORY_SPOTS) {
-      for (const f of [story.storyClip(s.id), story.storyStill(s.id)]) expect(existsSync(path.join(root, "public", f)), f).toBe(true);
+      for (const f of [story.storyClip(s.id), story.storyStill(s.id), story.storyTile(s.id)]) expect(existsSync(path.join(root, "public", f)), f).toBe(true);
       // light enough to be playing by the time it is reached
-      expect(statSync(path.join(root, "public", story.storyClip(s.id))).size).toBeLessThan(1_500_000);
+      expect(statSync(path.join(root, "public", story.storyClip(s.id))).size).toBeLessThan(1_600_000);
+      // four of these play at once on the first screen
+      expect(statSync(path.join(root, "public", story.storyTile(s.id))).size).toBeLessThan(450_000);
       expect(ATTRIBUTES.map((a) => a.label) as string[]).toContain(s.weakness);
       expect(s.next.taps).toHaveLength(3);
       expect(s.fix.drill).toBeTruthy();

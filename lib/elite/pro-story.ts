@@ -5,10 +5,10 @@
 // and one email before the card. The password is made after the free days
 // have started. Every word lives here so a test holds the rules.
 //
-// It reads right to a parent (from an ad) and to a player (from the bio).
+// It talks to the parent, who came from an ad and holds the card.
 export type StorySpot = "weak_foot" | "first_touch" | "speed" | "one_v_one";
 
-export const STORY_OPEN = { title: "It's Saturday. The ball's coming.", line: "What goes wrong?" };
+export const STORY_OPEN = { title: "Tie game. The ball's coming to your player.", line: "What are you hoping doesn't happen?" };
 
 export const STORY_SPOTS: readonly {
   id: StorySpot;
@@ -16,56 +16,65 @@ export const STORY_SPOTS: readonly {
   // the quiz's own name for it (quiz.ts ATTRIBUTES), stored on the player
   weakness: string;
   next: { title: string; line: string; taps: readonly string[] };
-  fix: { title: string; drill: string }; // the bank drill the clip is cut from
+  // "around": what the first week is built around, said on the last screen
+  fix: { title: string; drill: string; around: string }; // drill = what the clip shows, for us
 }[] = [
   {
     id: "weak_foot",
-    tile: "It lands on the weak foot",
+    tile: "It's on the weak foot",
     weakness: "Weak foot",
-    next: { title: "And the defender already knows.", line: "So what happens next?", taps: ["Turns back to the strong foot", "Plays the safe pass", "Loses the ball"] },
-    fix: { title: "This is how the weak foot gets fixed.", drill: "Weak foot tap, pull, push" },
+    next: { title: "You already know how this ends.", line: "What does your player do?", taps: ["Turns back to the strong foot", "Gets rid of it fast", "Loses it"] },
+    fix: { title: "Same ball. Now either foot works.", drill: "Weak foot outside pull, inside pull", around: "the weak foot" },
   },
   {
     id: "first_touch",
-    tile: "The first touch gets away",
+    tile: "The touch gets away",
     weakness: "First touch",
-    next: { title: "One touch too heavy.", line: "So what happens next?", taps: ["Chases it down", "Loses the ball", "Plays it safe the next time"] },
-    fix: { title: "This is how the first touch gets fixed.", drill: "2 touch ball mastery variation 2" },
+    next: { title: "One bad touch and the chance is gone.", line: "What does your player do next?", taps: ["Chases it down", "Plays it safe from then on", "Stops asking for the ball"] },
+    fix: { title: "Same ball. Now it sticks.", drill: "Coach Gary at the corner flag", around: "the first touch" },
   },
   {
     id: "speed",
-    tile: "Somebody gets there first",
+    tile: "Beaten to the ball",
     weakness: "Speed",
-    next: { title: "Half a second late.", line: "So what happens next?", taps: ["Spends the game chasing", "Stops making the run", "Gets there and fouls"] },
-    fix: { title: "This is how that half a second comes back.", drill: "Speed: Kneel and drive" },
+    next: { title: "So close. Half a step late.", line: "What does the rest of the game look like?", taps: ["Chasing, all game", "Fouling to catch up", "Not making the run anymore"] },
+    fix: { title: "Same ball. Now your player's already gone.", drill: "Speed: Zigzag sprint", around: "speed" },
   },
   {
     id: "one_v_one",
-    tile: "The defender wins it",
+    tile: "The defender takes it",
     weakness: "Dribbling and 1v1",
-    next: { title: "One on one. Nobody to pass to.", line: "So what happens next?", taps: ["Turns around and goes back", "Tries it and loses it", "Stops taking players on"] },
-    fix: { title: "This is how defenders start backing off.", drill: "Mbappe Chop" },
+    next: { title: "One defender to beat. That's it.", line: "What does your player do the next time?", taps: ["Turns around and passes back", "Tries it and loses it again", "Stops taking players on"] },
+    fix: { title: "Same defender. Now the defender's backing up.", drill: "Coach Gary through the cones", around: "beating defenders" },
   },
 ];
 export function storySpot(v: unknown) {
   return STORY_SPOTS.find((s) => s.id === v) ?? null;
 }
 export const storyClip = (id: StorySpot) => `/pro/story/${id}.mp4`;
+// the same drill, small and short, for the boxes on the first screen
+export const storyTileStill = (id: StorySpot) => `/pro/story/${id}-tile.jpg`;
+export const storyTile = (id: StorySpot) => `/pro/story/${id}-tile.mp4`;
 export const storyStill = (id: StorySpot) => `/pro/story/${id}.jpg`;
 
-export const STORY_AGE = { title: "Next Saturday, it happens again.", line: "Unless something changes before then. How old is the player?" };
+export const STORY_AGE = {
+  title: "Your player doesn't need to try harder.",
+  line: "Team practice is for the whole team. This one thing needs its own work. How old is your player?",
+};
 export const STORY_AGES: readonly { label: string; age: number }[] = [
   ...[7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map((age) => ({ label: String(age), age })),
   { label: "18+", age: 18 },
 ];
 
 export const STORY_FIX = {
-  line: "At home. A ball and a few yards.",
-  more: "Then every Monday, a new week built around the player.",
-  button: "Let's fix it",
+  line: "At home, with a ball and a few yards. Every drill on video, and a new week every Monday.",
+  button: "Start fixing it",
 };
 
-export const STORY_WHO = { title: "Who are we fixing it for?", line: "One name, one email. That's it." };
+export const STORY_WHO = {
+  title: "Who are we training?",
+  line: (around: string) => `We'll build the first week around ${around}.`,
+};
 
 // What is agreed to, as one box (the server keeps both parts, as always).
 export function storyAgreement(age: number): string {

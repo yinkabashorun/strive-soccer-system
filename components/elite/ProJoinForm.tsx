@@ -17,6 +17,8 @@ import {
   storySpot,
   storyStill,
   storyTerms,
+  storyTile,
+  storyTileStill,
   type StorySpot,
 } from "@/lib/elite/pro-story";
 import { joinLeftWords, joinProgress } from "@/lib/elite/application-bar";
@@ -33,6 +35,9 @@ import { Foot, Input, Question, Screen } from "./JoinForm";
 // every field again and creates nothing while payments are off.
 type Step = "moment" | "next" | "age" | "fix" | "who";
 const STEPS: Step[] = ["moment", "next", "age", "fix", "who"];
+// Which part of a box's clip a short phone keeps, so the ball and the face
+// both stay in it.
+const TILE_Y: Record<StorySpot, string> = { weak_foot: "100%", first_touch: "23%", speed: "37%", one_v_one: "100%" };
 const noSubmit = (e: React.FormEvent) => e.preventDefault();
 
 export function ProJoinForm({
@@ -126,8 +131,8 @@ export function ProJoinForm({
             {PAYMENTS_OFF_MESSAGE}
           </p>
         )}
-        <div className="mt-6 grid grid-cols-2 gap-3 px-[22px]">
-          {STORY_SPOTS.map((s) => (
+        <div className="mt-5 grid grid-cols-2 gap-3 px-[18px]">
+          {STORY_SPOTS.map((s, i) => (
             <button
               key={s.id}
               type="button"
@@ -135,13 +140,21 @@ export function ProJoinForm({
                 setSpotId(s.id);
                 go(1);
               }}
-              className="relative h-[min(210px,26svh)] overflow-hidden rounded-2xl bg-[#141414] text-left"
+              style={{ animationDelay: `${i * 70}ms` }}
+              className="story-in overflow-hidden rounded-[20px] bg-[#161616] text-left ring-1 ring-white/10 transition-transform duration-150 active:scale-[0.96] active:ring-[#d8bd78]"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={storyStill(s.id)} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: s.id === "speed" ? "50% 62%" : "50% 88%" }} />
-              {/* the words sit on top, so the ball at the bottom is never covered */}
-              <span className="absolute inset-0 bg-gradient-to-b from-black/90 via-black/30 via-45% to-transparent" />
-              <span className="absolute inset-x-3 top-3 text-[17px] font-semibold leading-tight text-white">{s.tile}</span>
+              <video
+                src={storyTile(s.id)}
+                poster={storyTileStill(s.id)}
+                autoPlay
+                muted
+                loop
+                playsInline
+                aria-hidden
+                className="pointer-events-none block h-[clamp(132px,calc(50svh-190px),215px)] w-full object-cover"
+                style={{ objectPosition: `50% ${TILE_Y[s.id]}` }}
+              />
+              <span className="flex h-[46px] items-center whitespace-nowrap px-3 text-[15px] font-semibold text-white">{s.tile}</span>
             </button>
           ))}
         </div>
@@ -149,74 +162,9 @@ export function ProJoinForm({
     );
   }
 
-  if (step === "next") {
-    return (
-      <Screen {...screen} onSubmit={noSubmit}>
-        <Question title={spot.next.title} line={spot.next.line} />
-        <div className="mt-7 space-y-3 px-[22px]">
-          {spot.next.taps.map((t) => (
-            <button key={t} type="button" onClick={() => go(2)} className="flex min-h-[64px] w-full items-center rounded-2xl bg-[#171717] px-5 text-left text-[18px] font-semibold text-bone active:bg-[#262626]">
-              {t}
-            </button>
-          ))}
-        </div>
-        {/* the clip two screens on, fetched while they answer */}
-        <video src={storyClip(spot.id)} preload="auto" muted playsInline className="hidden" aria-hidden />
-      </Screen>
-    );
-  }
-
-  if (step === "age") {
-    return (
-      <Screen {...screen} onSubmit={noSubmit}>
-        <Question title={STORY_AGE.title} line={STORY_AGE.line} />
-        <div className="mt-7 grid grid-cols-4 gap-2.5 px-[22px]">
-          {STORY_AGES.map((a) => (
-            <button
-              key={a.age}
-              type="button"
-              onClick={() => {
-                setAge(a.age);
-                go(3);
-              }}
-              className="h-[62px] rounded-2xl bg-[#171717] text-[20px] font-semibold text-bone active:bg-[#262626]"
-            >
-              {a.label}
-            </button>
-          ))}
-        </div>
-      </Screen>
-    );
-  }
-
-  if (step === "fix") {
-    return (
-      <Screen {...screen} onSubmit={(e) => (e.preventDefault(), go(4))}>
-        <Question title={spot.fix.title} line={STORY_FIX.line} />
-        <div className="mt-5 px-[22px]">
-          <video
-            src={storyClip(spot.id)}
-            poster={storyStill(spot.id)}
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="h-[calc(100svh-390px)] max-h-[520px] min-h-[220px] w-full rounded-2xl bg-[#141414] object-cover object-[50%_88%]"
-          />
-          <p className="mt-4 text-[16px] font-semibold leading-snug text-bone">{STORY_FIX.more}</p>
-        </div>
-        <div className="sticky bottom-0 mt-auto bg-black px-[22px] pb-1 pt-4">
-          <button type="submit" className="flex h-[58px] w-full items-center justify-center rounded-[18px] bg-bone font-display text-[23px] font-black uppercase tracking-[0.5px] text-black">
-            {STORY_FIX.button}
-          </button>
-        </div>
-      </Screen>
-    );
-  }
-
-  return (
+  const details = () => (
     <Screen {...screen} onSubmit={onSubmit}>
-      <Question title={STORY_WHO.title} line={STORY_WHO.line} />
+      <Question title={STORY_WHO.title} line={STORY_WHO.line(spot.fix.around)} />
       <div className="mt-4 space-y-3 px-[22px]">
         <Input label="Player's first name" value={firstName} onChange={setFirstName} autoComplete="off" autoFocus />
         <Input label="Your email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" autoComplete="email" />
@@ -249,5 +197,93 @@ export function ProJoinForm({
       </div>
       <Foot loading={busy} label={TRIAL_BUTTON} note={storyTerms(priceLine, TRIAL_DAYS)} error={error} />
     </Screen>
+  );
+
+  // From here the clip they picked is the screen: black and white while it
+  // is the problem, and the color comes on with the fix. One wrapper for
+  // every step, so the same video keeps playing from screen to screen.
+  const fixed = step === "fix";
+  const inside = () => {
+    if (step === "next") {
+      return (
+        <Screen {...screen} onSubmit={noSubmit}>
+          <Question title={spot.next.title} line={spot.next.line} />
+          <div className="mt-auto space-y-3 px-[22px]">
+            {spot.next.taps.map((t, i) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => go(2)}
+                style={{ animationDelay: `${120 + i * 70}ms` }}
+                className="story-in flex min-h-[64px] w-full items-center rounded-2xl bg-black/55 px-5 text-left text-[18px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition-transform duration-150 active:scale-[0.97] active:bg-white active:text-black"
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </Screen>
+      );
+    }
+    if (step === "age") {
+      return (
+        <Screen {...screen} onSubmit={noSubmit}>
+          <Question title={STORY_AGE.title} line={STORY_AGE.line} />
+          <div className="mt-auto grid grid-cols-4 gap-2.5 px-[22px]">
+            {STORY_AGES.map((a) => (
+              <button
+                key={a.age}
+                type="button"
+                onClick={() => {
+                  setAge(a.age);
+                  go(3);
+                }}
+                className="h-[62px] rounded-2xl bg-black/55 text-[20px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition-transform duration-150 active:scale-[0.94] active:bg-white active:text-black"
+              >
+                {a.label}
+              </button>
+            ))}
+          </div>
+        </Screen>
+      );
+    }
+    if (fixed) {
+      return (
+        <Screen {...screen} onSubmit={(e) => (e.preventDefault(), go(4))}>
+          <div className="story-in mt-auto px-[22px]" style={{ animationDelay: "350ms" }}>
+            <h1 className="font-display text-[27px] font-black leading-[1.08] text-white [text-wrap:balance]">{spot.fix.title}</h1>
+            <p className="mt-2 text-[15px] leading-[1.4] text-white/75">{STORY_FIX.line}</p>
+            <button
+              type="submit"
+              className="mt-4 flex h-[58px] w-full items-center justify-center rounded-[18px] bg-bone font-display text-[20px] font-black text-black transition-transform duration-150 active:scale-[0.97]"
+            >
+              {STORY_FIX.button}
+            </button>
+          </div>
+        </Screen>
+      );
+    }
+    return details();
+  };
+
+  return (
+    <div className="relative">
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-0 mx-auto h-[100svh] max-w-md overflow-hidden bg-black">
+        <video
+          key={spot.id}
+          src={storyClip(spot.id)}
+          poster={storyStill(spot.id)}
+          autoPlay
+          muted
+          loop
+          playsInline
+          className={"absolute inset-x-0 top-0 h-[calc(100svh-205px)] w-full object-cover transition-[filter,opacity,transform] duration-[1100ms] ease-out " + (spot.id === "speed" ? "object-top " : "object-center ") + (fixed ? "scale-100 opacity-100" : step === "who" ? "scale-105 opacity-0" : "scale-105 opacity-[0.38] grayscale")}
+        />
+        {/* dark under the bar, and dark under the words at the bottom */}
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/95 via-black/60 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[205px] bg-black" />
+        <div className="absolute inset-x-0 bottom-[204px] h-40 bg-gradient-to-t from-black to-transparent" />
+      </div>
+      <div className="relative z-10">{inside()}</div>
+    </div>
   );
 }

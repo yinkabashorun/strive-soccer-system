@@ -16,6 +16,7 @@ import { VslFilePlayer } from "@/components/elite/VslFilePlayer";
 import { PageApplicationBar } from "@/components/elite/ApplicationBar";
 import { CallCountdown } from "@/components/elite/CallCountdown";
 import { GuestSwipe } from "@/components/elite/GuestSwipe";
+import { Reveal } from "@/components/elite/Reveal";
 import { StickyStart } from "@/components/elite/StickyStart";
 import { FIRST_GUEST, guestLabel, guestShows } from "@/lib/elite/first-guest";
 import { GUEST_VIDEO } from "@/lib/elite/pro-story";
@@ -83,11 +84,17 @@ export default async function ProPage() {
               </h2>
               <p className="mt-3 text-[19px] font-semibold leading-snug">{g.claim}</p>
               <p className="mt-2 text-[15px] leading-snug text-white/80">{g.proof}</p>
-              <p className="mt-6 text-[15px] font-semibold">Your player could ask:</p>
-              <ul className="mt-3 space-y-2">
-                {g.questions.map((q) => (
-                  <li key={q} className="rounded-2xl rounded-bl-md bg-white/10 px-4 py-3 text-[16px] leading-snug">
-                    {q}
+              <p className="mt-8 text-[26px] uppercase leading-tight" style={{ fontFamily: "var(--font-oswald), sans-serif", fontWeight: 700 }}>
+                Your player could ask
+              </p>
+              {/* Coach Yinka, Jan 2 2027: "Make the questions pop". Sent
+                  messages in gold, popping in one after the other. */}
+              <ul className="mt-4 space-y-3">
+                {g.questions.map((q, i) => (
+                  <li key={q}>
+                    <Reveal variant="build" delay={i * 220} className="ml-auto w-[92%] rounded-3xl rounded-br-md bg-gradient-to-br from-[#f0dca0] to-[#c8a858] px-5 py-4 text-[21px] font-bold leading-[1.25] text-black">
+                      {q}
+                    </Reveal>
                   </li>
                 ))}
               </ul>

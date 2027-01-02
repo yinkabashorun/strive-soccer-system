@@ -280,9 +280,12 @@ appId: com.strivesoccer.elite
 # Just now"), which is what the tapping tool matches, so the wait matches
 # the whole of it (the run on 83a8cec waited for "Just now" alone and
 # stopped here with the post on screen).
-- extendedWaitUntil:
-    visible: ".*Just now.*"
-    timeout: 20000
+# Suggested for you and Pass the ball sit above the feed (Dec 28), so the
+# post is one scroll down.
+- scrollUntilVisible:
+    element: ".*Just now.*"
+    direction: DOWN
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: t38-friends-unlocked

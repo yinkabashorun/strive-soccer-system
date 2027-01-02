@@ -42,6 +42,20 @@ export function stepVideo(step: Pick<CourseStep, "drill" | "video_url">): string
   return step.drill?.video_url || step.video_url || null;
 }
 
+// A tutorial is a coach talking, so it plays with sound; every drill clip
+// is silent (Oct 25 2026, and Jan 2 2027: "make sure only those tutorials
+// have sound"). Known by its file name, so nothing else can turn sound on.
+// tests/shooting-course.test.ts reads every file and holds both halves.
+export function hasVoice(video: string | null | undefined): boolean {
+  return /\/drills\/tutorial-[a-z0-9-]+\.mp4$/.test(video ?? "");
+}
+
+// A part that is only tutorials (the bottom of the shooting course): it is
+// not a level, so it carries no number.
+export function isTutorials(level: { steps: Pick<CourseStep, "drill" | "video_url">[] }): boolean {
+  return level.steps.length > 0 && level.steps.every((s) => hasVoice(stepVideo(s)));
+}
+
 // The picture on a course's card (the Courses shelf, Nov 21 2026): the
 // still of its first step's clip in ladder order, when that clip is one of
 // Strive's own (lib/elite/drill-poster.ts); none for a course of written

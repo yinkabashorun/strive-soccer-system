@@ -13,6 +13,7 @@ export async function startAsParent(input: {
   terms: boolean;
   guardianName: string;
   email: string;
+  picks?: string;
 }): Promise<ParentStart> {
   const h = headers();
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
@@ -24,5 +25,6 @@ export async function startAsParent(input: {
     guardianName: typeof input.guardianName === "string" ? input.guardianName : "",
     email: typeof input.email === "string" ? input.email.slice(0, 200) : "",
     userAgent: h.get("user-agent"),
+    picks: input.picks,
   });
 }

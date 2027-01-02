@@ -17,7 +17,6 @@ import type {
   AppFreeYou,
   AppProfile,
   AppMemberState,
-  AppOffer,
   AppWeek,
   AppYou,
 } from "@shared/app-contract";
@@ -661,6 +660,42 @@ export const FIXTURE_COURSES: AppCourse[] = [
     ],
   },
   {
+    slug: "shooting",
+    name: "Shooting from Distance & Finishing in the Box",
+    subtitle: "Score with either foot.",
+    kind: "drill",
+    intro: ["Every drill is 3 sets of 5 on each foot.", "You need a goal and a few cones. Bring every ball you have.", "Pick your corner before you start, then hit it."],
+    cover: m("/courses/shooting.jpg"),
+    levels: [
+      {
+        no: 1,
+        label: "Level 1",
+        name: "One touch, then shoot",
+        steps: [
+          courseDrill("sh1", "Touch past the cones, right side", "shooting-touch-past-right-side", { cue: "Push it past the right side. Shoot with your right foot." }),
+          courseDrill("sh2", "Touch past the cones, left side", "shooting-touch-past-left-side", { cue: "Push it past the left side. Shoot with your left foot." }),
+        ],
+      },
+      {
+        no: 2,
+        label: "Level 2",
+        name: "Out of the air",
+        steps: [
+          courseDrill("sh4", "Out of the air, shoot", "shooting-out-of-the-air", { cue: "Kill the ball first. Then push it toward the goal." }),
+        ],
+      },
+      { no: 3, label: "Level 3", name: "Off the dribble", steps: [courseDrill("sh5", "Dribble through the cones, shoot", "shooting-dribble-through-and-shoot", { cue: "Small touches in the cones, one big touch out." })] },
+      {
+        no: 4,
+        label: "Watch",
+        name: "Tutorials",
+        steps: [
+          { ...courseDrill("sh3", "How to strike a volley", "tutorial-volley"), kind: "lesson", sound: true, blocks: lessonBlocks("THREE THINGS TO REMEMBER\nGet your chest over the ball.\nStrike it with your laces.\nWrap your hips around the ball, toward your target.\n\nPRACTICE IT\nHave a partner toss you the ball. 3 sets of 5 on each foot.") },
+          { ...courseDrill("sh6", "How to score with your head", "tutorial-heading"), kind: "lesson", sound: true, blocks: lessonBlocks("HEAD IT ON GOAL\nHit it with your forehead. Keep your eyes on your target and use your arms to guide you.\n\nPRACTICE IT\nHave a partner toss you the ball. 3 sets of 5.") }],
+      },
+    ],
+  },
+  {
     slug: "speed",
     name: "Speed",
     subtitle: "Explosive first steps and quick feet.",
@@ -951,24 +986,6 @@ const MY_WEEK_MINUTES = 120;
 const POST_MINUTES = 45;
 const TARGET = 240;
 
-export const FIXTURE_OFFER: Omit<AppOffer, "later"> = {
-  card: { name: "Marcus B.", tier: "Elite" },
-  headline: "Marcus, your first week goes after your weak foot and first touch.",
-  parent: { label: "Send to a parent", text: "Can you look at this for me? It is the soccer training I want to do. https://thestriveapp.com/pro/for/exampleexampleexampleexamp" },
-  drillsLabel: "Inside your first week",
-  drills: [
-    { poster: m("/drills/posters/weak-foot-tap-pull-push.jpg") },
-    { poster: m("/drills/posters/two-touch-ball-mastery-v1.jpg") },
-    { poster: m("/drills/posters/weak-foot-outside-pull-inside-pull.jpg") },
-    { poster: m("/drills/posters/l-turn-roll-touch.jpg") },
-  ],
-  drillLocked: "A drill from your first week. It opens when you start.",
-  gets: ["A new week every Monday, built around what you told us.", "One drill at a time, with the video.", "Every course is included."],
-  price: "$29 a month. Cancel anytime.",
-  start: "Start Strive Elite",
-  terms: "Strive Elite is $29 a month, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
-};
-
 function fixtureFeed(): AppFreeFeed {
   const l = now();
   type Who = { id: string; name: string; first: string; initials: string; photo: string };
@@ -1147,6 +1164,19 @@ function fixtureFreeWeek(): AppFreeWeek {
       ...(l.later || l.stage !== "ready" || l.alone ? { area: null, sessions: 0, quiz: true } : { area: "Weak foot", sessions: 4 }),
       ...(affiliateNow() ? { price: "$26.10 a month", affiliate: affiliateNow()! } : { price: "$29 a month", codeBox: true }),
       parent: { label: "Send to a parent", text: "Can you look at this for me? https://thestriveapp.com/pro/for/EXAMPLE" },
+      // pick, load, start: a free player of 15, so the parent comes first;
+      // "free_later" is an adult
+      trial: { button: "Start my 3 days free", line: `Free for 3 days, then ${affiliateNow() ? "$26.10" : "$29"} a month. Cancel anytime.` },
+      start: {
+        title: "Let's build your week",
+        button: "Start my 3 days free",
+        line: `Free for 3 days, then ${affiliateNow() ? "$26.10" : "$29"} a month. Cancel anytime.`,
+        terms: `Strive Elite is free for 3 days, then ${affiliateNow() ? "$26.10 a month with Coach Mike's code" : "$29 a month"}, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.`,
+        parentFirst: !l.later,
+        parentLink: "https://thestriveapp.com/pro/for/exampleexampleexampleexamp",
+        free: true,
+        video: { clip: "/pro/story/guest.mp4", still: "/pro/story/guest.jpg", sound: "Hear Tom" },
+      },
       // the Sunday live call, teased: the guest, never a link
       live: chosenState() === "freelive" ? { ...liveCallTease(fixtureLiveRow()), now: liveNowTease("Coach Gary", `${MEDIA_BASE}/free-demo/av-gary.jpg`) } : liveCallTease(fixtureLiveRow()),
     },
@@ -1567,20 +1597,6 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
     l.stage = "ready";
     l.later = true;
     return { ok: true, kind: "club", line: clubRequestSentLine("Renegados FC", false), skipped: true } satisfies AppDoorAnswer;
-  }
-  if (at === "offer") {
-    const aff = affiliateNow();
-    return {
-      ...FIXTURE_OFFER,
-      ...(aff
-        ? {
-            price: "$26.10 a month with Coach Mike's code. Cancel anytime.",
-            terms: "Strive Elite is $26.10 a month with Coach Mike's code, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
-            affiliate: aff,
-          }
-        : { codeBox: true }),
-      later: l.stage === "ready" ? "Not now" : "Not now, start free",
-    } satisfies AppOffer;
   }
   if (at === "plan") {
     if (method === "GET") return l.stage === "ready" ? { ...FIXTURE_PLAN, days: [0, 1, 3, 5] } : FIXTURE_PLAN;

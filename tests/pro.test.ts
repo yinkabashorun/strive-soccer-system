@@ -381,6 +381,21 @@ describe("Pro sign-up", () => {
     expect(state.signIns).toEqual([{ email: "a@example.com", password: "longenough" }]);
   });
 
+  // Jan 2 2027: the short sign-up (lib/elite/pro-story.ts)
+  it("makes an account from an age, a first name and an email, with no password anyone knows", async () => {
+    state.rows.elite_profiles = [{ id: "coach-1", role: "admin" }];
+    const short = { age: 13, firstName: "Marcus", email: "m@example.com", spots: ["weak_foot", "speed"], agreed: { guardian: true, terms: true } };
+    for (const bad of [{ age: 3 }, { age: "13" }, { firstName: "" }, { email: "x" }, { agreed: { guardian: false, terms: true } }]) {
+      expect((await postSignup({ ...short, ...bad })).status, JSON.stringify(bad)).toBe(400);
+    }
+    expect(state.created).toHaveLength(0);
+    const res = await postSignup({ ...short, password: "chosenbyabody" });
+    expect(await res.json()).toEqual({ ok: true, signedIn: true });
+    expect(state.created[0]).toMatchObject({ app_metadata: { role: "player", needs_password: true } });
+    expect(String(state.created[0].password).length).toBeGreaterThanOrEqual(30);
+    expect(state.rows.elite_players[0]).toMatchObject({ full_name: "Marcus", age: 13, parent_phone: null, weaknesses: ["Weak foot", "Speed"], subscription_status: "none" });
+  });
+
   it("says plainly when the email already has a free account", async () => {
     state.createError = "A user with this email address has already been registered";
     state.freeAccount = true;

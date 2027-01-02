@@ -551,6 +551,11 @@ export type AppFreeWeek = {
     // the 3 free days (lib/elite/pro.ts TRIAL_DAYS), for an account that
     // can still have them: the button and the line under it
     trial?: { button: string; line: string };
+    // PICK, LOAD, START (Jan 2 2027, app/offer.tsx, build 33): the last
+    // screen's words. parentFirst: under 18, so the parent, who has the
+    // card, comes first. parentLink: the player's own link, which the phone
+    // adds the picks to (parent-link.ts parentLinkWith).
+    start?: { title: string; button: string; line: string; terms: string; parentFirst: boolean; parentLink: string | null; free: boolean; video?: { clip: string; still: string; sound: string | null } };
   };
   // The Monday moment (lib/elite/week-recap.ts): last week in a few lines,
   // shown once a week at the top of Week. Absent or null: no card (a week

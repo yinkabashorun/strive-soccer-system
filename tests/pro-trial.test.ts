@@ -48,16 +48,23 @@ describe("the checkout", () => {
   });
 });
 
-describe("the quiz comes first", () => {
-  it("an account that can have the trial and has not answered the quiz is sent to it", () => {
+describe("the quiz and the card", () => {
+  // Jan 2 2027: build 33 never asks for it first (pick, load, start); builds
+  // 29 to 32 still say quizFirst and are still answered
+  it("only an older build is sent to the quiz before the trial", () => {
     const up = read("lib/elite/free-upgrade-server.ts");
     const check = up.indexOf("if (trial && opts.quizFirst)");
     expect(check).toBeGreaterThan(-1);
     expect(up.indexOf("needsQuiz: true")).toBeGreaterThan(check);
     expect(up.indexOf("needsQuiz: true")).toBeLessThan(up.indexOf("openProCheckout("));
-    // the app asks for it, and opens the quiz when told
-    expect(read("mobile/src/api/free.ts")).toContain("body: { quizFirst: true }");
-    expect(read("mobile/src/use-start-pro.ts")).toContain('if (!res.ok && res.needsQuiz) return router.push("/onboarding")');
+    expect(read("mobile/src/api/free.ts")).toContain("body: { spots }");
+    expect(read("mobile/src/api/free.ts")).not.toContain("quizFirst");
+  });
+
+  it("what was picked before the card stays in front of the quiz's own low ratings", () => {
+    expect(read("lib/elite/player-actions.ts")).toContain("weaknesses: [...new Set([...asked, ...input.weaknesses])]");
+    // and a pick never rewrites a member who is already on
+    expect(read("lib/elite/pro-server.ts")).toMatch(/keepPicks[\s\S]{0,400}\.eq\("subscription_status", "none"\)\.is\("onboarded_at", null\)/);
   });
 
   it("after the card, the answers carry: nothing is asked twice", () => {

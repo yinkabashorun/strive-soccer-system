@@ -1,3 +1,4 @@
+import type { StorySpot } from "@shared/pro-story";
 import { hasFreeApp } from "@/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -13,7 +14,6 @@ import {
   type AppFreeYou,
   type AppFriends,
   type AppJoinOpen,
-  type AppOffer,
   type AppProfile,
   type AppUpgradeStart,
   type AppAffiliateAttach,
@@ -40,7 +40,6 @@ import { queryClient } from "./queryClient";
 
 export const freeKeys = {
   open: ["free", "open"] as const,
-  offer: ["free", "offer"] as const,
   feed: ["free", "feed"] as const,
   week: ["free", "week"] as const,
   you: ["free", "you"] as const,
@@ -69,18 +68,6 @@ function useIsFree(stage?: "ready"): boolean {
   return hasFreeApp(useMe().data?.state, stage);
 }
 
-export function useOffer() {
-  const free = useIsFree();
-  return useQuery({
-    queryKey: freeKeys.offer,
-    queryFn: () => api<AppOffer>(APP_API.freeOffer),
-    enabled: free,
-    staleTime: 60_000,
-    // "quiz first" (a player who came in by the door) is an answer, not a
-    // failure to try again: the offer screen opens the quiz at once
-    retry: (count, error) => !(error instanceof ApiError && error.status === 409) && count < 2,
-  });
-}
 
 export function useFeed() {
   const free = useIsFree("ready");
@@ -148,9 +135,9 @@ export const saveIntake = (answers: FreeAnswers) => api<Ok>(APP_API.freeIntake, 
 // The door (app/onboarding/index.tsx, src/CodeDoor.tsx): a teammate's or a
 // club's code, typed once by a new free account.
 export const enterCode = (code: string) => api<AppDoorAnswer>(APP_API.freeCode, { method: "POST", body: { code } });
-// quizFirst: this build opens the quiz before the 3 free days (Dec 12 2026)
-export const startUpgrade = () =>
-  api<AppUpgradeStart>(APP_API.freeUpgrade, { method: "POST", body: { quizFirst: true }, timeoutMs: 30_000 });
+// spots: what the player picked to work on (app/offer.tsx, Jan 2 2027)
+export const startUpgrade = (spots: StorySpot[] = []) =>
+  api<AppUpgradeStart>(APP_API.freeUpgrade, { method: "POST", body: { spots }, timeoutMs: 30_000 });
 // The box beside Join: an affiliate's code onto this account (099)
 export const sendAffiliateCode = (code: string) => api<AppAffiliateAttach>(APP_API.affiliateCode, { method: "POST", body: { code } });
 export const confirmUpgrade = () => api<{ active: boolean }>(APP_API.freeUpgradeConfirm, { method: "POST", timeoutMs: 30_000 });

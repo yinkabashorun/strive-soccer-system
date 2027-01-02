@@ -1,3 +1,4 @@
+import { randomBytes } from "crypto";
 import { NextResponse } from "next/server";
 import { cleanAffiliateCode } from "@/lib/elite/affiliate";
 import { affiliateFromCookie, attachAffiliate } from "@/lib/elite/affiliate-server";
@@ -20,6 +21,7 @@ import {
   cleanJoin,
   joinProblem,
 } from "@/lib/elite/tracker";
+import { NEEDS_PASSWORD, cleanStoryAge, storySpots } from "@/lib/elite/pro-story";
 import {
   PAYMENTS_OFF_MESSAGE,
   PRO_EMAIL_EXISTS_MESSAGE,
@@ -40,7 +42,13 @@ export const dynamic = "force-dynamic";
 // Nothing is created while payments are off: an account that cannot pay
 // would only ever see a waiting screen.
 //
-// POST { birth: { month, year }, firstName, lastName, email, phone, password, agreed }
+// THE SHORT SIGN-UP (Jan 2 2027, lib/elite/pro-story.ts) sends an age, a
+// first name, an email and what the player needs to work on, and no password:
+// the login gets a random one nobody knows, marked NEEDS_PASSWORD, and the
+// page after the checkout asks for the real one.
+//
+// POST { age, firstName, email, spots, agreed }
+//   or { birth: { month, year }, firstName, lastName, email, phone, password, agreed }
 //   -> { ok, signedIn } | { error, reason?, step? }
 export async function POST(req: Request) {
   if (!rateLimit(`pro-signup:${clientIp(req)}`, 10, 10 * 60_000)) {
@@ -56,6 +64,8 @@ export async function POST(req: Request) {
     email?: unknown;
     phone?: unknown;
     password?: unknown;
+    age?: unknown;
+    spots?: unknown;
     birth?: { month?: unknown; year?: unknown };
     agreed?: { guardian?: unknown; terms?: unknown };
     // an affiliate's code from the link that brought them (the app holds
@@ -73,8 +83,10 @@ export async function POST(req: Request) {
   }
 
   const today = nyToday();
-  const birth = cleanBirth(body.birth ?? {}, today);
-  if (!birth) return NextResponse.json({ error: BIRTH_REQUIRED_MESSAGE, reason: "field", step: "birth" }, { status: 400 });
+  const short = body.age !== undefined;
+  const birth = short ? null : cleanBirth(body.birth ?? {}, today);
+  const age = short ? cleanStoryAge(body.age) : birth ? ageFromBirth(birth, today) : null;
+  if (age === null) return NextResponse.json({ error: BIRTH_REQUIRED_MESSAGE, reason: "field", step: "birth" }, { status: 400 });
 
   // Both boxes, ticked by the person (068). Which words the first box
   // carries follows the player's age (lib/elite/pro.ts proAgeStatement);
@@ -82,8 +94,10 @@ export async function POST(req: Request) {
   if (!agreementComplete(body.agreed ?? {})) {
     return NextResponse.json({ error: AGREEMENT_REQUIRED_MESSAGE }, { status: 400 });
   }
-  const problem = joinProblem(body);
-  const fields = cleanJoin(body);
+  if (short) Object.assign(body, { lastName: "", phone: "", password: randomBytes(24).toString("base64url") });
+  const opts = short ? ({ phone: "optional", lastName: "optional" } as const) : {};
+  const problem = joinProblem(body, undefined, opts);
+  const fields = cleanJoin(body, opts);
   if (problem || !fields) {
     return NextResponse.json(
       { error: problem?.message ?? JOIN_FIELDS_MESSAGE, reason: "field", step: problem?.step ?? "name" },
@@ -96,7 +110,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: PAYMENTS_OFF_MESSAGE, reason: "payments_off" }, { status: 503 });
   }
 
-  const fullName = `${fields.firstName} ${fields.lastName}`;
+  const fullName = `${fields.firstName} ${fields.lastName}`.trim();
 
   // 1) the login, email already confirmed. The role goes where only the
   // server can write it (070).
@@ -105,7 +119,7 @@ export async function POST(req: Request) {
     password: fields.password,
     email_confirm: true,
     user_metadata: { full_name: fullName },
-    app_metadata: { role: "player" },
+    app_metadata: { role: "player", ...(short ? { [NEEDS_PASSWORD]: true } : {}) },
   });
   if (createErr || !created?.user) {
     const exists = Boolean(createErr?.message?.includes("already"));
@@ -134,7 +148,8 @@ export async function POST(req: Request) {
   const made = await createProMember(admin, {
     profileId: userId,
     fullName,
-    age: ageFromBirth(birth, today),
+    age,
+    weaknesses: short ? storySpots(body.spots).map((s) => s.weakness) : [],
     email: fields.email,
     phone: fields.phone,
   });

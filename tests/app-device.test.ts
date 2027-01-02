@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { base64ToBytes, oneFileForm } from "@/lib/elite/upload-body";
 
@@ -248,11 +248,13 @@ describe("the room for the status bar", () => {
     const form = code(path.join(root, "src/FormScreen.tsx"));
     expect(form).toContain("marginTop: safeTop && !header ? insets.top : 0");
     // the pushed pages that scroll on their own
-    for (const f of ["app/club/[id]/index.tsx", "app/club/[id]/near.tsx", "app/settings.tsx", "app/offer.tsx"]) {
+    for (const f of ["app/club/[id]/index.tsx", "app/club/[id]/near.tsx", "app/settings.tsx"]) {
       // (a club's page scrolls on Reanimated's own scroll view, Nov 29
       // 2026, so its picture can follow the page)
       expect(code(path.join(root, f)), f).toMatch(/<(?:Animated\.)?ScrollView\s+style=\{\[[^\]]*belowClock\]\}/);
     }
+    // pick, load, start: every step sits in one frame below the clock
+    expect(code(path.join(root, "app/offer.tsx"))).toContain("<View style={[{ flex: 1 }, belowClock]} ");
     // a form with no fixed header of its own asks for the room
     for (const f of sources.filter((x) => /<FormScreen\b/.test(code(x)) && !x.endsWith("FormScreen.tsx"))) {
       for (const tag of code(f).match(/<FormScreen\b[^>]*>/g) ?? []) {
@@ -416,13 +418,7 @@ describe("the offer's drills", () => {
     const sent = server.slice(server.indexOf("drills: preview.drills.flatMap"), server.indexOf("gets: [...OFFER_GETS]"));
     expect(sent).toContain("[{ poster:");
     expect(sent).not.toMatch(/title/);
-    const screen = code(path.join(root, "app/offer.tsx"));
-    expect(screen).not.toMatch(/d\.title/);
-    expect(screen).toContain('<Icon name="lock"');
-    expect(screen).toContain("accessibilityLabel={o.drillLocked}");
-    const fixtures = read(path.join(root, "src/api/fixtures.ts"));
-    const example = fixtures.slice(fixtures.indexOf("FIXTURE_OFFER"), fixtures.indexOf("gets:", fixtures.indexOf("FIXTURE_OFFER")));
-    expect(example).not.toMatch(/title:/);
+    // (the screen itself is builds 12 to 32; build 33 is pick, load, start)
   });
 });
 
@@ -556,17 +552,27 @@ describe("the free app", () => {
     expect(users).toEqual(["app/(free)/train.tsx"]);
     expect(sources.filter((f) => /UpgradeCard/.test(code(f))).map(rel)).toEqual([]);
     // the only ways to the offer: a locked course and the end of a free
-    // quiz; the Train lock joins at once (Dec 1 2026), no offer between
+    // quiz, and the Train lock's button (pick, load, start, Jan 2 2027)
     const toOffer = sources.filter((f) => /["`]\/offer["`]/.test(code(f))).map(rel).sort();
-    expect(toOffer).toEqual(["app/onboarding/[step].tsx", "src/CoursesList.tsx"]);
+    expect(toOffer).toEqual(["app/onboarding/[step].tsx", "src/CoursesList.tsx", "src/TrainCover.tsx"]);
     const quiz = code(path.join(root, "app/onboarding/[step].tsx"));
     expect(quiz).toMatch(/if \(quizWasLater\([^\n]+\{\s*void refreshFree\(\);[^\n]*\s*if \(router\.canDismiss\(\)\) router\.dismissAll\(\);\s*router\.replace\("\/offer"\);/);
-    // the lock's one button joins at once: the card checkout in Safari
-    expect(code(path.join(root, "src/TrainCover.tsx"))).toContain("onPress={() => void pro.start()}");
+    expect(code(path.join(root, "src/TrainCover.tsx"))).toContain('onPress={() => router.push("/offer")}');
     // nothing on Friends, on Week, on You, in the tour, or after a post
     for (const f of ["app/(free)/friends.tsx", "app/(free)/my-week.tsx", "app/(free)/me.tsx", "app/post.tsx", "src/FeedCards.tsx", "src/FreeTour.tsx"]) {
       expect(code(path.join(root, f)), f).not.toMatch(/upgrade|Strive Elite|\/offer|a month|membership/i);
     }
+  });
+
+  it("the Strive Elite video plays on the Train cover, right over the button", () => {
+    const cover = code(path.join(root, "src/TrainCover.tsx"));
+    expect(cover).toMatch(/<EliteVideo \/>\s*\{join\}/);
+    const video = code(path.join(root, "src/EliteVideo.tsx"));
+    expect(video).toContain("/pro/vsl-app.mp4");
+    for (const f of ["vsl-app.mp4", "vsl-poster.jpg"]) expect(existsSync(path.join(root, "../public/pro", f)), f).toBe(true);
+    // quiet until a tap, and never playing behind another tab
+    expect(video).toMatch(/p\.muted = true/);
+    expect(video).toMatch(/inView\.current = false;\s*player\.pause\(\)/);
   });
 
   it("the cover is a page on its own tab: what it says is the one shared rule", () => {
@@ -838,7 +844,7 @@ describe("the member card", () => {
   const withCard = sources.filter((f) => rel(f).startsWith("app/") && /<MemberCard\b/.test(code(f)));
 
   it("is given the photo and the @username wherever it is shown", () => {
-    expect(withCard.map(rel).sort()).toEqual(["app/(free)/me.tsx", "app/(tabs)/you.tsx", "app/offer.tsx", "app/onboarding/index.tsx"]);
+    expect(withCard.map(rel).sort()).toEqual(["app/(free)/me.tsx", "app/(tabs)/you.tsx", "app/onboarding/index.tsx"]);
     for (const f of withCard) {
       const src = code(f);
       for (const tag of src.match(/<MemberCard\b[^>]*\/>/g) ?? []) {
@@ -880,18 +886,25 @@ describe("the member card", () => {
 
 describe("the offer", () => {
   const offer = code(path.join(root, "app/offer.tsx"));
-  it("is the server's words and price, with one button and a quiet way on", () => {
-    expect(offer).toContain("{o.headline}");
-    expect(offer).toContain("{o.price}");
-    expect(offer).toContain("label={o.start}");
-    expect(offer).toContain("{o.later}");
-    // ONE main button (Start). The only other button is the quiet "Send
-    // to a parent" (lib/elite/parent-link.ts): the same offer, for the one
-    // who pays, not a second ask of the player.
-    const buttons = offer.match(/<Button\b[\s\S]*?\/>/g)?.filter((b) => /label=\{o\./.test(b)) ?? [];
-    expect(buttons.filter((b) => !/\bquiet\b/.test(b))).toHaveLength(1);
-    expect(buttons.filter((b) => /\bquiet\b/.test(b)).map((b) => /label=\{(o\.[\w.]+)\}/.exec(b)?.[1])).toEqual(["o.parent.label"]);
-    expect(offer).not.toMatch(/countdown|left today|spots|guarantee|\d+% off|testimonial/i);
+  const pick = code(path.join(root, "src/PickWork.tsx"));
+  // Coach Yinka, Jan 2 2027: "pick what to work on, loading your week, then
+  // the card", and "Send to a parent" big for anyone under 18.
+  it("is pick, the week loading, then start, with no quiz before the card", () => {
+    expect(offer).toMatch(/type Step = "pick" \| "loading" \| "start"/);
+    expect(offer).not.toContain("/onboarding");
+    expect(code(path.join(root, "src/use-start-pro.ts"))).not.toMatch(/needsQuiz|onboarding/);
+    // the picks go to the server with Start, and to the parent on the link
+    expect(offer.match(/start\(picked\)/g)).toHaveLength(2);
+    expect(offer).toContain("parentLinkWith(s.parentLink, picked)");
+    // the boxes and their words are the website's own list
+    expect(pick).toContain("STORY_SPOTS.map(");
+    expect(pick).toContain('from "@shared/pro-story"');
+  });
+  it("the words and the price are the server's, and under 18 the parent comes first", () => {
+    for (const w of ["{s.title}", "{s.line}", "label={s.button}", "{s.terms}"]) expect(offer).toContain(w);
+    const minor = offer.slice(offer.indexOf("{parentFirst ? ("), offer.indexOf(") : (", offer.indexOf("{parentFirst ? (")));
+    expect(minor.indexOf("label={PARENT_SEND}")).toBeLessThan(minor.indexOf("label={s.button}"));
+    expect(offer + pick).not.toMatch(/countdown|left today|guarantee|\d+% off|testimonial/i);
   });
   // Nov 29 2026, his "have it open in safari": the purchase happens outside
   // the app (Apple 3.1.1(a), United States), and coming back checks it.
@@ -1484,5 +1497,13 @@ describe("the first screen is for joining", () => {
     expect(src).toContain('<Button label="Join free"');
     expect(src).toContain('accessibilityLabel="Sign in" onPress={() => setSigningIn(true)}');
     expect(src).toContain("if (joinOpen && !signingIn)");
+  });
+
+  it("colours the chat dot with the whole tab bar, so its arrival never restyles a bar on screen", () => {
+    const bar = readFileSync(path.join(process.cwd(), "mobile/app/(free)/_layout.tsx"), "utf8");
+    expect(bar).toContain("badgeBackgroundColor={color.gold}");
+    expect(bar).toContain('<NativeTabs.Trigger.Badge>{" "}');
+    expect(bar).not.toContain("selectedBackgroundColor");
+    expect(bar).toContain("crewUnread && settled");
   });
 });

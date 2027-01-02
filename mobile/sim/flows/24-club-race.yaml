@@ -13,16 +13,28 @@ appId: com.strivesoccer.elite
 - extendedWaitUntil:
     visible: "Start training"
     timeout: 30000
-- tapOn: "Clubs"
+- tapOn: "Crews"
 - extendedWaitUntil:
-    visible: "Top clubs"
+    visible: "Renegados FC. Opens the crew page."
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: t90-clubs-race
-- tapOn: "Top clubs"
+- scrollUntilVisible:
+    element: "Top crews"
+    direction: DOWN
+    visibilityPercentage: 100
+    speed: 70
+    timeout: 60000
+# clear of the tab bar that floats over the bottom
+- swipe:
+    start: "50%,70%"
+    end: "50%,40%"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn: "Top crews"
 - extendedWaitUntil:
-    visible: "Top clubs this week"
+    visible: "Top crews this week"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
@@ -32,13 +44,19 @@ appId: com.strivesoccer.elite
     timeout: 3000
 - takeScreenshot: t92-top-clubs-state
 - tapOn: "Back"
-# back on the Clubs tab ("Have a club code?" sits below the race cards)
+# back on the Clubs tab ("Have a crew code?" sits below the race cards)
 - extendedWaitUntil:
-    visible: "Top clubs"
+    visible: "Top crews"
     timeout: 15000
-- tapOn: "Renegados FC.*"
+- scrollUntilVisible:
+    element: "Renegados FC. Opens the crew page."
+    direction: UP
+    visibilityPercentage: 100
+    speed: 70
+    timeout: 60000
+- tapOn: "Renegados FC. Opens the crew page."
 - extendedWaitUntil:
-    visible: "Invite to the club"
+    visible: "Invite to the crew"
     timeout: 20000
 - scrollUntilVisible:
     element: "How the race works"

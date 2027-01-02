@@ -106,6 +106,7 @@ SHOTS='
 14-week|ok|week|11
 14b-courses|ok|courses|12
 14c-course-drills|ok|course/keep-it-up|14
+14e-course-shooting|ok|course/shooting|14
 14d-course-lessons|ok|course/general-nutrition-guide|12
 15-you|ok|you|11
 16-extra|ok|extra|11
@@ -131,7 +132,7 @@ SHOTS='
 26-free-quiz-grade|free_quiz|onboarding/grade|10
 27-free-quiz-on-ball|free_quiz|onboarding/onBall|10
 28-free-quiz-aim|free_quiz|onboarding/aim|10
-29-offer|free_offer|-|13|film
+29-pick-work|free_later|offer|13|film
 30-tour|tour|-|12
 30b-train-cover|alone|train|11
 30c-who-invited-you|invited|-|12
@@ -142,7 +143,7 @@ SHOTS='
 32-free-week|locked|my-week|12
 33-free-you|locked|me|11
 34-post|locked|post|10
-35-offer-again|locked|offer|12
+35-pick-again|locked|offer|12
 36-free-settings|locked|settings|10
 37-clubs|locked|clubs|12
 38-club|locked|club/c-renegados|13|film

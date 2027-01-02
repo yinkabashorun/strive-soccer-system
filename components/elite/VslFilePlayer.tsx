@@ -23,43 +23,57 @@ import { useEffect, useRef, useState } from "react";
 // phone-width centered frame and a wide one goes full width.
 // `vertical` fixes the frame to 9:16 before the file loads, so the page
 // never jumps and the frame never collapses while the video is loading.
-export function VslFilePlayer({ src, poster, vertical }: { src: string; poster?: string; vertical?: boolean }) {
+//
+// SPEED (Jan 1 2027, Coach Yinka: "make sure it loads as fast as freaking
+// possible"): the tag itself carries autoplay and muted, so the picture
+// starts moving before any of our script has loaded; the script only adds
+// the sound. `hevc` is the same video at about half the size for browsers
+// that play it (every iPhone); the rest take `src`.
+export function VslFilePlayer({ src, hevc, poster, vertical }: { src: string; hevc?: string; poster?: string; vertical?: boolean }) {
   const video = useRef<HTMLVideoElement | null>(null);
   const [unmuted, setUnmuted] = useState(false);
   const [portrait, setPortrait] = useState<boolean | null>(null);
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const v = video.current;
     if (!v) return;
     let cancelled = false;
-    const onMeta = () => { setPortrait(v.videoHeight > v.videoWidth); setReady(true); };
+    const onMeta = () => { setPortrait(v.videoHeight > v.videoWidth); };
     v.addEventListener("loadedmetadata", onMeta);
     // The file can load before the page finishes starting; then the event
-    // has already fired and the pill would read "Loading" forever.
+    // has already fired.
     if (v.readyState >= 1) onMeta();
 
     const cleanupGesture: (() => void)[] = [];
     const soundOnFirstTouch = () => {
       // Any first interaction on the page unlocks audio; restart so they
       // hear it from the top (a VSL only works from the first line).
+      // A scroll is a touch too, but an iPhone does not count it and stops
+      // a video that is unmuted then: the picture goes back to mute, keeps
+      // moving, and waits for the next touch.
+      let trying = false;
       const on = () => {
-        if (cancelled) return;
+        if (cancelled || trying) return;
+        trying = true;
         v.muted = false;
         v.volume = 1;
-        v.currentTime = 0;
-        v.play().catch(() => {});
-        setUnmuted(true);
-        off();
+        v.play()
+          .then(() => {
+            if (cancelled) return;
+            v.currentTime = 0;
+            setUnmuted(true);
+            off();
+          })
+          .catch(() => {
+            if (cancelled) return;
+            v.muted = true;
+            v.play().catch(() => {});
+          })
+          .finally(() => { trying = false; });
       };
-      const off = () => {
-        document.removeEventListener("pointerdown", on, true);
-        document.removeEventListener("touchstart", on, true);
-        document.removeEventListener("keydown", on, true);
-      };
-      document.addEventListener("pointerdown", on, true);
-      document.addEventListener("touchstart", on, true);
-      document.addEventListener("keydown", on, true);
+      const events = ["pointerdown", "touchstart", "touchend", "click", "keydown"] as const;
+      const off = () => events.forEach((e) => document.removeEventListener(e, on, true));
+      events.forEach((e) => document.addEventListener(e, on, true));
       cleanupGesture.push(off);
     };
 
@@ -67,7 +81,12 @@ export function VslFilePlayer({ src, poster, vertical }: { src: string; poster?:
     v.muted = false;
     v.volume = 1;
     v.play()
-      .then(() => { if (!cancelled) setUnmuted(true); })
+      .then(() => {
+        if (cancelled) return;
+        // the picture may have been running on mute: heard from the top
+        if (v.currentTime > 0.5) v.currentTime = 0;
+        setUnmuted(true);
+      })
       .catch(() => {
         // 2. refused: muted now, sound at the first touch anywhere
         if (cancelled) return;
@@ -103,14 +122,22 @@ export function VslFilePlayer({ src, poster, vertical }: { src: string; poster?:
     <div className={frame}>
       <video
         ref={video}
-        src={src}
+        src={hevc ? undefined : src}
         poster={poster}
         className={vertical ? "block h-full w-full object-cover" : "block h-auto w-full"}
         autoPlay
+        muted={!unmuted}
         playsInline
         preload="auto"
         controls={unmuted}
-      />
+      >
+        {hevc ? (
+          <>
+            <source src={hevc} type='video/mp4; codecs="hvc1.1.6.L93.B0, mp4a.40.2"' />
+            <source src={src} type="video/mp4" />
+          </>
+        ) : null}
+      </video>
       {!unmuted ? (
         <button
           type="button"
@@ -120,7 +147,7 @@ export function VslFilePlayer({ src, poster, vertical }: { src: string; poster?:
         >
           <span className="flex items-center gap-3 rounded-full border border-white/25 bg-black/70 px-6 py-3.5 font-display text-base font-black uppercase tracking-wider text-white backdrop-blur-sm">
             <span className="inline-block h-2.5 w-2.5 rounded-full bg-accent" />
-            {ready ? "Tap for sound" : "Loading"}
+            Tap for sound
           </span>
         </button>
       ) : null}

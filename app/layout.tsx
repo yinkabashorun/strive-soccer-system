@@ -6,6 +6,8 @@ import { SITE_NAME, linkMetadata, linkPreview, linkPreviewImage } from "@/lib/el
 // THE SITE'S OWN LINK (Dec 1 2026, Coach Yinka: "change the link names from
 // strive elite to Strive Soccer"): any page without a card of its own
 // previews as the app (lib/elite/link-preview.ts).
+const BARLOW =
+  "https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800;900&display=swap";
 const SITE = linkPreview("app");
 export const metadata: Metadata = {
   ...linkMetadata(SITE, linkPreviewImage("app")),
@@ -48,10 +50,12 @@ export default function RootLayout({
           href="https://fonts.gstatic.com"
           crossOrigin="anonymous"
         />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800;900&display=swap"
-          rel="stylesheet"
-        />
+        {/* Added by script so no page waits on Google before it draws; the
+            brand type swaps in as it did before (display=swap). */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){var l=document.createElement("link");l.rel="stylesheet";l.href="${BARLOW}";document.head.appendChild(l)})()` }} />
+        <noscript>
+          <link href={BARLOW} rel="stylesheet" />
+        </noscript>
       </head>
       <body className="bg-black font-body text-bone antialiased">
         {children}

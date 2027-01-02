@@ -36,12 +36,21 @@ function money(d: number): string {
   return `$${d.toLocaleString("en-US")}`;
 }
 
+// THE BUTTON and the line under it: all the page says since Jan 1 2027
+// (the video and the button, nothing else). The rest of startPage below is
+// the longer page's words, kept for the day he wants it back.
+export function startButton(priceLine: string = PRO_PRICE_LINE) {
+  return {
+    button: `Start my ${TRIAL_DAYS} days free`,
+    underButton: `Free for ${TRIAL_DAYS} days, then ${priceLine}. Cancel anytime.`,
+  };
+}
+
 export function startPage(input: { price?: string; priceLine?: string; drills: number; courses: number; lessons?: number; courseNames?: string[] }) {
   const price = input.price ?? priceLabel();
   const priceLine = input.priceLine ?? PRO_PRICE_LINE;
   return {
-    button: `Start my ${TRIAL_DAYS} days free`,
-    underButton: `Free for ${TRIAL_DAYS} days, then ${priceLine}. Cancel anytime.`,
+    ...startButton(priceLine),
 
     hero: {
       eyebrow: "Strive Elite",
@@ -98,7 +107,7 @@ export function startPage(input: { price?: string; priceLine?: string; drills: n
         title: input.courses > 0 ? `${input.courses} courses` : "Every course",
         body: "Speed, strength, weak foot, dribbling, recruiting and more.",
       },
-      { photo: "/pro/kick.jpg", title: "Sunday calls with pros and D1 standouts", body: "Inside access to pro and Division I players who've stood exactly where your player is standing. Before each call your player sends their questions in the app, and I interview the guest live with them. Every Sunday at 7 PM ET, first class January 10. Miss one? Watch it back any time in the app's video library." },
+      { photo: "/pro/kick.jpg", title: "Sunday calls with pros and D1 standouts", body: "Inside access to pro and Division I players who've stood exactly where your player is standing. Before each call your player sends their questions in the app, and I interview the guest live with them. Every Sunday at 7 PM ET, first class January 3. Miss one? Watch it back any time in the app's video library." },
     ],
 
     coach: {

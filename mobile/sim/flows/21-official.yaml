@@ -9,16 +9,16 @@ appId: com.strivesoccer.elite
       fixtureState: officialcoach
       fixtureRoute: club/org-start
 - extendedWaitUntil:
-    visible: "Club name"
+    visible: "Organization name"
     timeout: 30000
 - takeScreenshot: t80-org-start-name
-- tapOn: "Club name"
+- tapOn: "Organization name"
 - inputText: "Loudoun FC"
 - tapOn:
-    text: "Start your club"
+    text: "Start your organization"
     index: 1
 - extendedWaitUntil:
-    visible: "Your club is ready"
+    visible: "Your organization is ready"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 4000
@@ -29,10 +29,10 @@ appId: com.strivesoccer.elite
       fixtureState: officialcoach
       fixtureRoute: club/team-start
 - extendedWaitUntil:
-    visible: "Club code"
+    visible: "Organization code"
     timeout: 30000
 - takeScreenshot: t82-team-start-code
-- tapOn: "Club code"
+- tapOn: "Organization code"
 - inputText: "CEDAR234"
 - tapOn: "Next"
 - extendedWaitUntil:

@@ -7,7 +7,7 @@ import { AppLink } from "./AppLink";
 
 // The parent's part of the page: who they are, the two boxes (never ticked
 // for them), and the button that opens the card checkout for their player.
-export function ParentStartForm({ code, first }: { code: string; first: string }) {
+export function ParentStartForm({ code, first, free = false, picks }: { code: string; first: string; free?: boolean; picks?: string }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [guardian, setGuardian] = useState(false);
@@ -22,7 +22,7 @@ export function ParentStartForm({ code, first }: { code: string; first: string }
     }
     start(async () => {
       setError(null);
-      const res = await startAsParent({ code, guardian, terms, guardianName: name, email });
+      const res = await startAsParent({ code, guardian, terms, guardianName: name, email, picks });
       if (res.ok) window.location.assign(res.url);
       else setError(res.error);
     });
@@ -65,7 +65,7 @@ export function ParentStartForm({ code, first }: { code: string; first: string }
       </label>
       {error ? <p className="mt-4 text-[14px] text-white">{error}</p> : null}
       <button type="submit" disabled={busy} className="mt-6 inline-flex h-14 w-full items-center justify-center rounded-2xl bg-bone px-6 text-[16px] font-semibold text-black disabled:opacity-60">
-        {parentStart(first)}
+        {parentStart(first, free)}
       </button>
     </form>
   );

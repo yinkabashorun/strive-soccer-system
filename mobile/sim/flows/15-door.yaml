@@ -60,12 +60,11 @@ appId: com.strivesoccer.elite
 - assertNotVisible: "Start my week"
 
 # Train, covered by Strive Pro (Dec 1 2026, later the same day): the page
-# shows what Strive Pro has and its one button goes straight to the card
-# checkout; the player quiz comes after paying, so nothing opens from here
-# in the example build.
+# shows what Strive Pro has and its one button opens pick, load, start
+# (07-free-funnel walks it).
 - tapOn: "Train"
 - extendedWaitUntil:
-    visible: "Join for .*"
+    visible: "Start my 3 days free"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000

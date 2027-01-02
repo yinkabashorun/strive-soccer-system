@@ -30,3 +30,29 @@ export function tourStage(pagerH: number, wordsH: number): number {
   return Math.max(180, Math.min(360, pagerH - 18 - 28 - wordsH - 12));
 }
 
+// The Strive Elite video on the locked Train tab (9:16): as tall as leaves
+// the headline over it and the button under it on the same screen.
+export function eliteVideoSize(screenW: number, screenH: number): { width: number; height: number } {
+  const h = Math.min(Math.round(screenH * 0.44), Math.round(((screenW - 40) * 16) / 9));
+  return { width: Math.round((h * 9) / 16), height: h };
+}
+
+// A box on "What do you need to work on?" (src/PickWork.tsx): three across,
+// two rows, the clip as tall as the phone leaves room for, so the button
+// under them is never pushed off a small iPhone.
+export function pickTileSize(width: number, height: number): { width: number; height: number } {
+  const w = Math.floor((width - 32 - 20) / 3);
+  const room = Math.floor((height - 400) / 2) - 42;
+  return { width: w, height: Math.max(84, Math.min(Math.round(w * 1.45), room)) };
+}
+
+// The guest's video behind the last screen (src/PickWork.tsx GuestBackdrop):
+// full width, and moved up so his chin (63% of the way down the video) lands
+// above the words, however tall they are. It never moves past the top of his
+// hair by more than a small iPhone needs.
+export function guestVideoBox(screenW: number, screenH: number, room: number): { height: number; up: number; frame: number } {
+  const h = Math.round((screenW * 16) / 9);
+  const free = Math.max(0, screenH - room);
+  const up = Math.round(Math.min(h * 0.24, Math.max(0, h * 0.63 - free)));
+  return { height: h, up, frame: Math.min(h - up, free + 60) };
+}

@@ -1,119 +1,120 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MONTH_NAMES, cleanBirth, joinProblem, type JoinStep } from "@/lib/elite/tracker";
+import { joinProblem } from "@/lib/elite/tracker";
+import { PAYMENTS_OFF_MESSAGE, PRO_PAGE, PRO_PRICE_LINE, TRIAL_BUTTON, TRIAL_DAYS } from "@/lib/elite/pro";
 import {
-  TRIAL_BUTTON,
-  trialLine,
-  PAYMENTS_OFF_MESSAGE,
-  proAgreementPoints,
-  PRO_PAGE,
-  PRO_PRICE_LINE,
-  PRO_UNDER_13_LINE,
-  PRO_UNDER_18_LINE,
-  proAgeStatement,
-} from "@/lib/elite/pro";
-import { FREE_AGE_STATEMENT } from "@/lib/elite/tracker";
+  STORY_AGE,
+  STORY_AGES,
+  STORY_LOADING,
+  STORY_PICK,
+  STORY_SPOTS,
+  STORY_WHO,
+  loadingAt,
+  loadingPlan,
+  storyAgreement,
+  storyClip,
+  storySpots,
+  storyStill,
+  storyTerms,
+  storyTile,
+  storyTileStill,
+  type StorySpot,
+} from "@/lib/elite/pro-story";
+import { joinLeftWords, joinProgress } from "@/lib/elite/application-bar";
 import { AppLink } from "./AppLink";
+import { ApplicationBar } from "./ApplicationBar";
 import { openProCheckout } from "./ProCheckoutButton";
-import { Foot, Input, Question, Screen, TICK_BOTH } from "./JoinForm";
-import { Wheel, WheelColumn } from "./WheelPicker";
+import { Foot, Input, Question, Screen } from "./JoinForm";
 
-// Strive Elite sign-up (074), one thing a screen the way Instagram does it
-// (Nov 23 2026): the back arrow, the step bar, one question, the main
-// button pinned to the bottom above the keyboard, the first field already
-// focused, and each screen checked with the server's own rule before Next
-// (lib/elite/tracker.ts joinProblem), so a problem shows on the screen it
-// belongs to. The same pieces as the free app's sign-up (JoinForm), not a
-// second set. The birth month and year come first: they decide which
-// words the first agreement box carries (proAgeStatement). The server
-// checks every field again (app/api/elite/pro/signup) and creates nothing
-// while payments are off. On success the account is signed in on the
-// server and the card checkout opens.
-type Step = "age" | "name" | "contact" | "password" | "agree";
-const STEPS: Step[] = ["age", "name", "contact", "password", "agree"];
+// Strive Elite sign-up (Jan 2 2027, lib/elite/pro-story.ts has every word
+// and why): pick everything that needs work, the age, the week loading, then
+// one name and one email, and the card. The phone's back button goes one
+// screen back (the step sits in the address as #2, #3 ...), so a back swipe
+// never throws the sign-up away; the loading screen is never gone back to.
+// The server checks every field again and creates nothing while payments
+// are off.
+type Step = "pick" | "age" | "loading" | "who";
+const STEPS: Step[] = ["pick", "age", "loading", "who"];
+// Which part of a box's clip a short phone keeps, so the ball and the face
+// both stay in it.
+const TILE_Y: Record<StorySpot, string> = { weak_foot: "100%", first_touch: "23%", speed: "37%", one_v_one: "100%", shooting: "40%", strength: "40%" };
+const noSubmit = (e: React.FormEvent) => e.preventDefault();
 
 export function ProJoinForm({
   configured,
   payments,
-  today,
-  years,
   priceLine = PRO_PRICE_LINE,
 }: {
   configured: boolean;
   payments: boolean;
   // the price with the code when the visit came through an affiliate's link
   priceLine?: string;
-  today: string; // NY date, YYYY-MM-DD
-  years: number[];
 }) {
   const router = useRouter();
-  const oldestFirst = [...years].sort((a, b) => a - b);
-  const [step, setStep] = useState<Step>("age");
-  const [month, setMonth] = useState(1);
-  // the wheel starts on a typical member's age; they turn it to their own
-  const [year, setYear] = useState(years.includes(years[0] - 8) ? years[0] - 8 : years[0]);
+  const [at, setAt] = useState(0);
+  const [picked, setPicked] = useState<StorySpot[]>([]);
+  const [age, setAge] = useState<number | null>(null);
   const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
-  const [guardian, setGuardian] = useState(false);
-  const [terms, setTerms] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [signIn, setSignIn] = useState(false);
+  const [exists, setExists] = useState(false);
 
-  const birth = cleanBirth({ month: String(month), year: String(year) }, today);
-  const ageStatement = birth ? proAgeStatement(birth, today) : null;
-  const under13 = Boolean(ageStatement && ageStatement !== FREE_AGE_STATEMENT);
+  const spots = storySpots(picked);
+  const [shown, setShown] = useState(0);
   const open = configured && payments;
+  // an answer that is missing (a reload on #4) starts again
+  const step: Step = !spots.length ? "pick" : at > 1 && age === null ? "age" : STEPS[at];
+  const here = STEPS.indexOf(step);
 
-  function go(to: Step) {
+  useEffect(() => {
+    const read = () => {
+      const n = Number(window.location.hash.slice(1));
+      setError(null);
+      setAt(n >= 2 && n <= STEPS.length ? n - 1 : 0);
+    };
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, []);
+
+  function go(to: number, replace = false) {
     setError(null);
-    setSignIn(false);
-    setStep(to);
+    window.history[replace ? "replaceState" : "pushState"](null, "", `#${to + 1}`);
+    setAt(to);
+    window.scrollTo(0, 0);
   }
-
-  function nextIfValid(e: React.FormEvent, here: JoinStep, to: Step) {
-    e.preventDefault();
-    const problem = joinProblem({ firstName, lastName, email, phone, password }, here);
-    if (problem) return setError(problem.message);
-    go(to);
-  }
+  const back = () => (here === 0 ? router.push(PRO_PAGE) : window.history.back());
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setSignIn(false);
+    setExists(false);
     if (!open) return setError(PAYMENTS_OFF_MESSAGE);
-    if (!guardian || !terms) return setError(TICK_BOTH);
-    if (!birth) {
-      go("age");
-      return setError("Pick the month and year the player was born.");
-    }
-    const problem = joinProblem({ firstName, lastName, email, phone, password });
-    if (problem) {
-      go(problem.step as Step);
-      return setError(problem.message);
-    }
+    const typed = { firstName, lastName: "", email, phone: "" };
+    const optional = { phone: "optional", lastName: "optional" } as const;
+    const problem = joinProblem(typed, "name", optional) ?? joinProblem(typed, "contact", optional);
+    if (problem) return setError(problem.message);
+    if (!agreed) return setError("Tick the box to go on.");
     setBusy(true);
     const res = await fetch("/api/elite/pro/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ birth, firstName, lastName, email, phone, password, agreed: { guardian, terms } }),
+      body: JSON.stringify({ age, spots: picked, firstName, email, agreed: { guardian: agreed, terms: agreed } }),
     }).catch(() => null);
     const data = ((await res?.json().catch(() => ({}))) ?? {}) as { error?: string; reason?: string; signedIn?: boolean };
     if (!res || !res.ok) {
       setError(data.error || "Something went wrong. Please try again.");
-      setSignIn(data.reason === "exists");
+      setExists(data.reason === "exists" || data.reason === "free_account");
       setBusy(false);
       return;
     }
     if (!data.signedIn) {
-      router.push("/login?next=/dashboard");
+      setError("We couldn't open the checkout. Please try again in a minute.");
+      setBusy(false);
       return;
     }
     // Signed in: straight to the card checkout. If it cannot open, Home
@@ -122,135 +123,219 @@ export function ProJoinForm({
     if (checkout.error) router.push("/dashboard");
   }
 
-  const closed = !open && (
-    <p role="status" className="mx-[22px] mt-5 rounded-2xl bg-white/[0.05] px-4 py-3 text-[15px] text-bone">
-      {PAYMENTS_OFF_MESSAGE}
-    </p>
-  );
+  const bar = <ApplicationBar value={joinProgress(here, STEPS.length)} left={joinLeftWords(here, STEPS.length)} />;
+  const screen = { tight: true, step, steps: STEPS, bar, onBack: back };
 
-  if (step === "age") {
+  if (step === "pick") {
     return (
-      <Screen step="age" steps={STEPS} onBack={() => router.push(PRO_PAGE)} onSubmit={(e) => (e.preventDefault(), go("name"))}>
-        <p className="px-[22px] pt-[26px] text-[13px] font-semibold text-[#8a6d2b]">Strive Elite · {trialLine(priceLine)}</p>
-        <Question title="When was the player born?" line="Your first week is built around the answers you give after this." />
-        {closed}
-        <Wheel>
-          <WheelColumn
-            label="Month"
-            options={MONTH_NAMES.map((_, i) => i + 1)}
-            value={month}
-            onChange={setMonth}
-            render={(m) => MONTH_NAMES[m - 1]}
-            className="flex-1"
-          />
-          <WheelColumn label="Year" options={oldestFirst} value={year} onChange={setYear} className="flex-[0.7]" />
-        </Wheel>
-        {under13 && <p className="px-[22px] pt-4 text-[14px] text-white/60">{PRO_UNDER_13_LINE}</p>}
-        <Foot loading={false} label="Next" error={error} />
-      </Screen>
-    );
-  }
-
-  if (step === "name") {
-    return (
-      <Screen step="name" steps={STEPS} onBack={() => go("age")} onSubmit={(e) => nextIfValid(e, "name", "contact")}>
-        <Question title="The player's name?" line="As it should read on their member card." />
-        <div className="mt-8 space-y-3 px-[22px]">
-          <Input label="First name" value={firstName} onChange={setFirstName} autoComplete="given-name" autoFocus />
-          <Input label="Last name" value={lastName} onChange={setLastName} autoComplete="family-name" />
+      <Screen {...screen} onSubmit={(e) => (e.preventDefault(), picked.length > 0 && go(1))}>
+        <Question title={STORY_PICK.title} line={STORY_PICK.line} />
+        {!open && (
+          <p role="status" className="mx-[22px] mt-5 rounded-2xl bg-white/[0.05] px-4 py-3 text-[15px] text-bone">
+            {PAYMENTS_OFF_MESSAGE}
+          </p>
+        )}
+        <div className="my-auto grid grid-cols-3 gap-2.5 px-4 py-4">
+          {STORY_SPOTS.map((s, i) => {
+            const on = picked.includes(s.id);
+            return (
+              <button
+                key={s.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setPicked((p) => (p.includes(s.id) ? p.filter((x) => x !== s.id) : [...p, s.id]))}
+                style={{ animationDelay: `${i * 50}ms` }}
+                className={
+                  "story-in relative overflow-hidden rounded-[18px] text-left transition-[transform,box-shadow,background-color] duration-200 active:scale-[0.95] " +
+                  (on ? "bg-[#d8bd78] ring-[3px] ring-[#d8bd78]" : "bg-[#161616] ring-1 ring-white/10")
+                }
+              >
+                <video
+                  src={storyTile(s.id)}
+                  poster={storyTileStill(s.id)}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  aria-hidden
+                  className={"pointer-events-none block h-[clamp(96px,calc(50svh-232px),172px)] w-full object-cover transition-opacity duration-200 " + (on || !picked.length ? "opacity-100" : "opacity-60")}
+                  style={{ objectPosition: `50% ${TILE_Y[s.id]}` }}
+                />
+                <span className={"flex h-[38px] items-center justify-center whitespace-nowrap text-[14.5px] font-semibold " + (on ? "text-black" : "text-white")}>{s.tile}</span>
+                <span
+                  aria-hidden
+                  className={"absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-[#d8bd78] transition-transform duration-200 " + (on ? "scale-100" : "scale-0")}
+                >
+                  <Tick />
+                </span>
+              </button>
+            );
+          })}
         </div>
-        <Foot loading={false} label="Next" error={error} />
-      </Screen>
-    );
-  }
-
-  if (step === "contact") {
-    return (
-      <Screen step="contact" steps={STEPS} onBack={() => go("name")} onSubmit={(e) => nextIfValid(e, "contact", "password")}>
-        <Question title="How do we reach you?" line="The email signs you in. The phone gets the training texts." />
-        <div className="mt-8 space-y-3 px-[22px]">
-          <Input label="Email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" autoComplete="email" autoFocus />
-          <Input
-            label={under13 ? "Parent's phone (for training texts)" : "Phone (a parent's for a younger player)"}
-            type="tel"
-            value={phone}
-            onChange={setPhone}
-            placeholder="(703) 555-0100"
-            autoComplete="tel"
-          />
+        <div className="sticky bottom-0 bg-black px-[22px] pb-1 pt-2">
+          <button
+            type="submit"
+            disabled={!picked.length}
+            className="flex h-[58px] w-full items-center justify-center rounded-[18px] bg-bone text-[18px] font-semibold text-black transition-[transform,opacity] duration-150 active:scale-[0.97] disabled:bg-[#262626] disabled:text-white/60"
+          >
+            {picked.length ? STORY_PICK.button : STORY_PICK.none}
+          </button>
         </div>
-        <Foot loading={false} label="Next" error={error} />
       </Screen>
     );
   }
 
-  if (step === "password") {
-    return (
-      <Screen step="password" steps={STEPS} onBack={() => go("contact")} onSubmit={(e) => nextIfValid(e, "password", "agree")}>
-        <Question title="Make a password" line="At least 8 characters." />
-        <div className="mt-8 px-[22px]">
-          <Input
-            label="Password"
-            type="password"
-            value={password}
-            onChange={setPassword}
-            placeholder="At least 8 characters"
-            autoComplete="new-password"
-            minLength={8}
-            autoFocus
-          />
-        </div>
-        <Foot loading={false} label="Next" error={error} />
-      </Screen>
-    );
-  }
-
-  return (
-    <Screen step="agree" steps={STEPS} onBack={() => go("password")} onSubmit={onSubmit}>
-      <Question title="One last thing" line="Read these, then tick both boxes." />
-      {closed}
-      <div className="mt-6 space-y-3 px-[22px]">
-        <ul className="space-y-2">
-          {proAgreementPoints(priceLine, true).map((point) => (
-            <li key={point} className="flex gap-2.5 text-[14px] leading-relaxed text-white/70">
-              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-bone" />
-              {point}
-            </li>
-          ))}
-          {!under13 && (
-            <li className="flex gap-2.5 text-[14px] leading-relaxed text-white/70">
-              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-bone" />
-              {PRO_UNDER_18_LINE}
-            </li>
-          )}
-        </ul>
-        <label className="flex min-h-[44px] items-start gap-3 rounded-2xl bg-[#141414] p-4 text-[15px] leading-snug text-bone">
-          <input type="checkbox" required checked={guardian} onChange={(e) => setGuardian(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-white" />
-          <span>{ageStatement ?? FREE_AGE_STATEMENT}</span>
-        </label>
-        <label className="flex min-h-[44px] items-start gap-3 rounded-2xl bg-[#141414] p-4 text-[15px] leading-snug text-bone">
-          <input type="checkbox" required checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-white" />
+  const details = () => (
+    <Screen {...screen} onSubmit={onSubmit}>
+      <Question title={STORY_WHO.title} line={STORY_WHO.line(spots)} />
+      <div className="mt-4 space-y-3 px-[22px]">
+        <Input label="Player's first name" value={firstName} onChange={setFirstName} autoComplete="off" autoFocus />
+        <Input label="Your email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" autoComplete="email" />
+        <label className="flex min-h-[44px] items-start gap-3 py-1 text-[14px] leading-snug text-white/80">
+          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 h-6 w-6 shrink-0 accent-white" />
           <span>
-            I agree to the{" "}
-            <AppLink href="/terms" title="Terms of Service" className="tap underline underline-offset-2">
-              Terms of Service
+            {storyAgreement(age ?? 0)}{" "}
+            <AppLink href="/terms" title="Terms of Service" className="underline underline-offset-2">
+              Terms
             </AppLink>{" "}
-            and the{" "}
-            <AppLink href="/privacy" title="Privacy Policy" className="tap underline underline-offset-2">
+            and{" "}
+            <AppLink href="/privacy" title="Privacy Policy" className="underline underline-offset-2">
               Privacy Policy
             </AppLink>
             .
           </span>
         </label>
-        {signIn && (
-          <p className="text-[14px] text-white/70">
+        {exists && (
+          <p className="text-[14px] text-white/80">
             <Link href="/login" className="tap font-semibold text-bone underline underline-offset-4">
-              Sign in instead
-            </Link>
+              Sign in
+            </Link>{" "}
+            or{" "}
+            <Link href="/forgot" className="tap font-semibold text-bone underline underline-offset-4">
+              set a password
+            </Link>{" "}
+            to pick up where you left off.
           </p>
         )}
       </div>
-      <Foot loading={busy} label={TRIAL_BUTTON} error={error} />
+      <Foot loading={busy} label={TRIAL_BUTTON} note={storyTerms(priceLine, TRIAL_DAYS)} error={error} />
     </Screen>
+  );
+
+  // From here the first thing they picked is the screen: dark black and
+  // white, and the color comes on as the week loads. One wrapper for every
+  // step, so the same video keeps playing from screen to screen.
+  // while it loads, the screen cuts to each pick as its drills are found
+  const first = (step === "loading" ? spots[shown] : null) ?? spots[0];
+  const loading = step === "loading";
+  const inside = () => {
+    if (step === "age") {
+      return (
+        <Screen {...screen} onSubmit={noSubmit}>
+          <Question title={STORY_AGE.title} line={STORY_AGE.line} />
+          <div className="mt-auto grid grid-cols-4 gap-2.5 px-[22px]">
+            {STORY_AGES.map((a) => (
+              <button
+                key={a.age}
+                type="button"
+                onClick={() => {
+                  setAge(a.age);
+                  go(2);
+                }}
+                className="h-[62px] rounded-2xl bg-black/55 text-[20px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition-transform duration-150 active:scale-[0.94] active:bg-white active:text-black"
+              >
+                {a.label}
+              </button>
+            ))}
+          </div>
+        </Screen>
+      );
+    }
+    if (loading) {
+      return (
+        <Screen {...screen} onSubmit={noSubmit}>
+          <WeekLoading spots={spots} onPick={setShown} onDone={() => go(3, true)} />
+        </Screen>
+      );
+    }
+    return details();
+  };
+
+  return (
+    <div className="relative">
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-0 mx-auto h-[100svh] max-w-md overflow-hidden bg-black">
+        <video
+          key={first.id}
+          src={storyClip(first.id)}
+          poster={storyStill(first.id)}
+          autoPlay
+          muted
+          loop
+          playsInline
+          className={"absolute inset-x-0 top-0 h-[calc(100svh-205px)] w-full object-cover transition-[filter,opacity,transform] ease-out " + (loading ? "story-cut duration-300 " : "duration-500 ") + (first.id === "speed" ? "object-top " : "object-center ") + (loading ? "scale-100 opacity-100" : step === "who" ? "scale-105 opacity-0" : "scale-105 opacity-[0.38] grayscale")}
+        />
+        {/* dark under the bar, and dark under the words at the bottom */}
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/95 via-black/60 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[205px] bg-black" />
+        <div className="absolute inset-x-0 bottom-[204px] h-40 bg-gradient-to-t from-black to-transparent" />
+      </div>
+      <div className="relative z-10">{inside()}</div>
+    </div>
+  );
+}
+
+function Tick() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+// The week loading (pro-story.ts loadingPlan): the number climbs in surges,
+// each pick is found with its drill count, then the sign-up opens by itself.
+function WeekLoading({ spots, onPick, onDone }: { spots: ReturnType<typeof storySpots>; onPick: (i: number) => void; onDone: () => void }) {
+  const [plan] = useState(() => loadingPlan(spots));
+  const [ms, setMs] = useState(0);
+  const calls = useRef({ onPick, onDone });
+  calls.current = { onPick, onDone };
+  useEffect(() => {
+    const t0 = performance.now();
+    const id = setInterval(() => setMs(performance.now() - t0), 50);
+    return () => clearInterval(id);
+  }, []);
+  const at = loadingAt(plan, ms);
+  useEffect(() => calls.current.onPick(at.pick), [at.pick]);
+  useEffect(() => {
+    if (at.over) calls.current.onDone();
+  }, [at.over]);
+  const ready = at.pct === 100;
+  return (
+    <div className="mt-auto px-[22px]">
+      <div className="flex items-end justify-between gap-3">
+        <h1 className="text-[27px] font-semibold leading-[1.1] text-white">{STORY_LOADING.title}</h1>
+        <span aria-hidden className={"text-[27px] font-semibold leading-[1.1] tabular-nums transition-colors duration-300 " + (ready ? "text-[#d8bd78]" : "text-white")}>
+          {at.pct}%
+        </span>
+      </div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/15">
+        <div className="h-full rounded-full bg-gradient-to-r from-[#8c6d2c] via-[#c8a858] to-[#f0dca0]" style={{ width: `${at.pct}%` }} />
+      </div>
+      <p role="status" className="mt-2.5 text-[14.5px] leading-snug text-white/75">
+        {ready ? STORY_LOADING.last : at.line}
+      </p>
+      <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 pb-2">
+        {spots.map((s, i) => {
+          const on = i < at.found;
+          return (
+            <li key={s.id} className={"flex items-center gap-[7px] text-[14px] font-semibold transition-colors duration-200 " + (on ? "text-white" : "text-white/60")}>
+              <span className={"grid h-6 w-6 shrink-0 place-items-center rounded-full transition-[background-color,transform] duration-200 " + (on ? "scale-100 bg-[#d8bd78]" : "scale-90 bg-white/15")}>{on && <Tick />}</span>
+              <span className="whitespace-nowrap">{s.tile}</span>
+              {on && s.drills > 0 && <span className="story-in ml-auto whitespace-nowrap text-[12px] text-[#d8bd78]">{s.drills} drills</span>}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

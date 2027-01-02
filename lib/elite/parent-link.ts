@@ -16,6 +16,7 @@
 //
 // Pure: the words and the shapes. Tested in tests/parent-link.test.ts.
 import { TIER_LABEL } from "./tiers";
+import { storySpots } from "./pro-story";
 
 const PRO_PRODUCT_NAME = TIER_LABEL.pro;
 
@@ -34,10 +35,27 @@ export function parentLink(appUrl: string, code: string): string {
   return `${appUrl.replace(/\/+$/, "")}${parentPath(code)}`;
 }
 
+// What the player picked to work on, carried on the link they send, so the
+// page says it and the first week is built around it. Only the sign-up's
+// own six picks are ever read back (pro-story.ts storySpots).
+export const PARENT_PICKS_PARAM = "w";
+export function parentLinkWith(link: string, picks: readonly string[]): string {
+  return picks.length ? `${link}?${PARENT_PICKS_PARAM}=${picks.join(",")}` : link;
+}
+export function parentPicks(raw: unknown) {
+  return storySpots(typeof raw === "string" ? raw.slice(0, 200).split(",") : []);
+}
+export function parentPicksLine(first: string, said: readonly string[]): string | null {
+  if (!said.length) return null;
+  const list = said.length > 1 ? `${said.slice(0, -1).join(", ")} and ${said[said.length - 1]}` : said[0];
+  return `${first} wants to work on ${list}.`;
+}
+
 // The button in the player's hands, and the text it sends.
 export const PARENT_SEND = "Send to a parent";
-export function parentShareText(link: string): string {
-  return `Can you look at this for me? It is the soccer training I want to do. ${link}`;
+// free: this account can still have its 3 free days, so the text says so
+export function parentShareText(link: string, free = false): string {
+  return `Can you look at this for me? It is the soccer training I want to do. ${free ? "The first 3 days are free. " : ""}${link}`;
 }
 
 // The parent's page.
@@ -60,8 +78,8 @@ export const PARENT_WHAT = [
 ] as const;
 export const PARENT_GUARDIAN = "I am this player's parent or legal guardian.";
 export const PARENT_TERMS_LEAD = "I agree to the";
-export function parentStart(first: string): string {
-  return `Start ${first}'s membership`;
+export function parentStart(first: string, free = false): string {
+  return free ? `Start ${first}'s 3 days free` : `Start ${first}'s membership`;
 }
 export const PARENT_NOT_FOUND = "This link does not open anything. Ask your player to send it again.";
 export const PARENT_ALREADY_ON = "This membership is already on. There is nothing to pay.";

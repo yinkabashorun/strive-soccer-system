@@ -15,17 +15,17 @@ appId: com.strivesoccer.elite
 - extendedWaitUntil:
     visible: "Start training"
     timeout: 30000
-- tapOn: "Clubs"
+- tapOn: "Crews"
 
 # The tab: the player's clubs, each with its week, who trained today, this
 # week's matchup and what is next.
 - extendedWaitUntil:
-    visible: "Have a club code?"
+    visible: "Renegados FC. Opens the crew page."
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: t50-clubs
-- tapOn: "Renegados FC.*"
+- tapOn: "Renegados FC. Opens the crew page."
 
 # The club's page: its picture, its numbers, its members and Invite to the
 # club (Nov 29 2026, the walkthrough film's club page), then this week's
@@ -33,7 +33,7 @@ appId: com.strivesoccer.elite
 # outworking Haymarket 08s this week. Don't let up."), which carries "How
 # it works" under the fold. Wait for the page, then bring the link up.
 - extendedWaitUntil:
-    visible: "Invite to the club"
+    visible: "Invite to the crew"
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 4000
@@ -89,15 +89,16 @@ appId: com.strivesoccer.elite
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn: "Back"
-# The film's club cards (Nov 29) are taller, so "Have a club code?" sits
+# The film's club cards (Nov 29) are taller, so "Have a crew code?" sits
 # below the first screen; a player scrolls to it, and so does this.
 # centred, so the tap is not on the tab bar that floats over the bottom
 # (Dec 2 2026: the tap landed on Week)
 - scrollUntilVisible:
-    element: "Have a club code?"
+    element: "Have a crew code?"
     direction: DOWN
     visibilityPercentage: 100
-    timeout: 15000
+    speed: 70
+    timeout: 60000
 # one more push up, so the row is clear of the tab bar that floats over the
 # bottom (Dec 2 2026: a tap landed on Week; centring fails at the list's end)
 - swipe:
@@ -105,11 +106,11 @@ appId: com.strivesoccer.elite
     end: "50%,40%"
 - waitForAnimationToEnd:
     timeout: 2000
-- tapOn: "Have a club code?"
+- tapOn: "Have a crew code?"
 - extendedWaitUntil:
     visible: "Ask to join"
     timeout: 15000
-- tapOn: "Club code"
+- tapOn: "Crew code"
 - inputText: "CATH2345"
 - takeScreenshot: t56-club-code-typing
 - tapOn: "Ask to join"
@@ -119,5 +120,5 @@ appId: com.strivesoccer.elite
 - takeScreenshot: t57-club-request-sent
 - tapOn: "Done"
 - extendedWaitUntil:
-    visible: "Have a club code?"
+    visible: "Have a crew code?"
     timeout: 15000

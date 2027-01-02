@@ -186,20 +186,20 @@ describe("sign-up, Instagram style: one thing a screen", () => {
     expect(join).toMatch(/onSubmit=\{onSubmit\}\s*\/\/[^\n]*\n[^\n]*\n\s*noValidate/);
     expect(join).toContain("if (!guardian || !terms) {");
     const pro = read("components/elite/ProJoinForm.tsx");
-    expect(pro).toContain("if (!guardian || !terms) return setError(TICK_BOTH);");
-    expect(pro).toContain("joinProblem({ firstName, lastName, email, phone, password }, here)");
+    expect(pro).toContain('if (!agreed) return setError("Tick the box to go on.");');
+    expect(pro).toContain('joinProblem(typed, "name", optional) ?? joinProblem(typed, "contact", optional)');
   });
 
   it("Strive Elite sign-up is the same screens as the free one, not a second set", () => {
     const pro = read("components/elite/ProJoinForm.tsx");
-    expect(pro).toContain('import { Foot, Input, Question, Screen, TICK_BOTH } from "./JoinForm";');
-    expect(pro).toContain('const STEPS: Step[] = ["age", "name", "contact", "password", "agree"];');
+    expect(pro).toContain('import { Foot, Input, Question, Screen } from "./JoinForm";');
+    expect(pro).toContain('const STEPS: Step[] = ["pick", "age", "loading", "who"];');
     expect(pro).not.toContain("<select");
   });
 
   it("the first field of a typed screen has the keyboard up as it lands", () => {
     expect(read("components/elite/JoinForm.tsx").match(/autoFocus\b/g)!.length).toBeGreaterThanOrEqual(4);
-    expect(read("components/elite/ProJoinForm.tsx").match(/ autoFocus\b|\n\s*autoFocus\n/g)!.length).toBeGreaterThanOrEqual(3);
+    expect(read("components/elite/ProJoinForm.tsx").match(/ autoFocus\b/g)!.length).toBe(1);
     expect(read("components/elite/ProfileSetup.tsx")).toContain("<UsernameInput value={name} onChange={setName} state={state} autoFocus onEnter={takeName} />");
   });
 });

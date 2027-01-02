@@ -1,0 +1,23 @@
+# THE SHOOTING COURSE (124, Jan 2 2027): three levels of drills, then the
+# tutorials at the bottom, each with its "Watch with sound" button. The clips
+# themselves load from the live site, so before the course is live they are
+# blank here; what this checks is the page and that the tutorials are reached.
+appId: com.strivesoccer.elite
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixtureState: ok
+      fixtureRoute: course/shooting
+- extendedWaitUntil:
+    visible: "Back to Courses"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: t26a-shooting-top
+- scrollUntilVisible:
+    element: ".*with sound.*"
+    direction: DOWN
+    speed: 70
+    timeout: 90000
+- takeScreenshot: t26b-shooting-tutorial

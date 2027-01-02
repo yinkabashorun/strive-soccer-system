@@ -14,7 +14,7 @@ const row=(a,b,x="")=>`<div class="r ${x}"><span>${a}</span><span>${b}</span></d
 function html(a, k){
   const H=k==="feed"?1350:1920, [sc,y]=a[k], n=a.id.slice(0,2);
   const topY=k==="feed"?(n==="03"?48:64):272, size=a.size?.[k==="feed"?0:1];
-  const bar=`<div class="bar"><img src="art/logo.png"><div><b>Strive Elite</b><i>At-home soccer training</i><i>iPhone app</i></div><p><b>Try 3 days free</b><i>then $29 a month. Cancel anytime.</i></p></div>`;
+  const bar=`<div class="bar"><img src="art/logo.png"><div><b>Strive Soccer</b><i>At-home soccer training</i><i>iPhone app</i></div><p><b>3-day free trial</b><i>Cancel anytime.</i></p></div>`;
   const story=k==="story", inTop=story;
   const words=a.receipt?`<div class="rc"><h1>You paid for everything<br>but the plan.</h1><hr>${row("CLUB FEES","PAID")}${story?"":row("UNIFORM KIT","PAID")}${row("NEW CLEATS","PAID")}${row("NEW CLEATS, AGAIN","PAID")}${row("TOURNAMENT HOTEL","PAID")}${row("GAS","PAID")}${story?"":row("MORE GAS","PAID")}<hr>${row("A PLAN FOR THE<br>DAYS IN BETWEEN","NOT FOUND","miss")}${story?"":"<h3>Strive Elite: a new week of at-home training every Monday, built around your player.</h3>"}</div>${story?bar:""}`
    :`<div class="w ${a.cls||""}"><h1>${a.h}</h1><h2>${a.s}</h2>${inTop?bar:""}</div>`;

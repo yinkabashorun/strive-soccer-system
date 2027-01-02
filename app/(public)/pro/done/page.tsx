@@ -10,6 +10,8 @@ import { META_PIXEL_ID } from "@/lib/elite/ad-visit";
 import { pixelAllowed } from "@/lib/elite/app-links";
 import { WebDone } from "@/components/elite/ProWebDone";
 import { rateLimit } from "@/lib/rate-limit";
+import { createClient } from "@/lib/elite/supabase/server";
+import { NEEDS_PASSWORD } from "@/lib/elite/pro-story";
 
 export const metadata: Metadata = { title: "Strive Elite", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -44,6 +46,9 @@ export default async function ProDonePage({
   // app. The quiz and the first week happen in the app after signing in.
   if (searchParams?.[PRO_WEB_PARAM] === "1" && !byParent) {
     const app = await getAppVersion();
+    // the short sign-up made no password: it is picked here, first
+    const me = await createClient()?.auth.getUser().catch(() => null);
+    const needsPassword = me?.data.user?.app_metadata?.[NEEDS_PASSWORD] === true;
     return (
       <>
         {/* Meta hears "a trial started" only here: a browser checkout that
@@ -55,6 +60,7 @@ export default async function ProDonePage({
           state={paid ? (info.trial ? "trial" : "paid") : sessionId ? "confirming" : "on"}
           trialDays={TRIAL_DAYS}
           appLink={app.link}
+          needsPassword={needsPassword}
         />
       </>
     );

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Wordmark } from "@/components/elite/Wordmark";
 import { ParentStartForm } from "@/components/elite/ParentStartForm";
-import { PARENT_ALREADY_ON, PARENT_NOT_FOUND, PARENT_WHAT, cleanParentCode, parentHeadline } from "@/lib/elite/parent-link";
+import { PARENT_ALREADY_ON, PARENT_NOT_FOUND, PARENT_PICKS_PARAM, PARENT_WHAT, cleanParentCode, parentHeadline } from "@/lib/elite/parent-link";
 import { linkMetadata, linkPreview, linkPreviewImage } from "@/lib/elite/link-preview";
 import { ownerOf, parentPageFor } from "@/lib/elite/parent-link-server";
 
@@ -19,8 +19,16 @@ export const dynamic = "force-dynamic";
 // (lib/elite/parent-link.ts). It signs nobody in: it shows the player's
 // first name, what their first week goes after and the price, and the
 // parent agrees and pays here. No guarantee, no countdown, nothing invented.
-export default async function ParentPage({ params }: { params: { code: string } }) {
-  const page = await parentPageFor(params.code);
+export default async function ParentPage({
+  params,
+  searchParams,
+}: {
+  params: { code: string };
+  searchParams?: Record<string, string | string[] | undefined>;
+}) {
+  const raw = searchParams?.[PARENT_PICKS_PARAM];
+  const picks = typeof raw === "string" ? raw : undefined;
+  const page = await parentPageFor(params.code, picks);
 
   return (
     <div className="mx-auto flex min-h-[100svh] w-full max-w-md flex-col px-6 py-10">
@@ -31,7 +39,9 @@ export default async function ParentPage({ params }: { params: { code: string } 
         <>
           <h1 className="mt-10 font-display text-[38px] font-black uppercase leading-[1.02]">{parentHeadline(page.first)}</h1>
           <p className="mt-4 text-[16px] leading-relaxed text-white/80">
-            {page.areas
+            {page.picks
+              ? page.picks
+              : page.areas
               ? `${page.first} took our quiz. Their first week goes after ${page.areas.replace(/^your /, "their ")}.`
               : `${page.first} wants a training week built around them.`}
           </p>
@@ -44,7 +54,12 @@ export default async function ParentPage({ params }: { params: { code: string } 
               </li>
             ))}
           </ul>
-          {page.regular ? (
+          {page.free && !page.on ? (
+            <>
+              <p className="mt-7 font-display text-[30px] font-black uppercase leading-none">{page.free}</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-white/75">Then {page.price}, charged every month until you cancel.</p>
+            </>
+          ) : page.regular ? (
             <>
               <p className="mt-7 text-[16px] text-white/50 line-through">{page.regular}</p>
               <p className="mt-1 font-display text-[30px] font-black uppercase leading-none text-accent">{page.price}</p>
@@ -55,7 +70,7 @@ export default async function ParentPage({ params }: { params: { code: string } 
           {page.on ? (
             <p className="mt-6 text-[15px] leading-relaxed text-white/80">{PARENT_ALREADY_ON}</p>
           ) : (
-            <ParentStartForm code={params.code} first={page.first} />
+            <ParentStartForm code={params.code} first={page.first} free={Boolean(page.free)} picks={picks} />
           )}
         </>
       )}

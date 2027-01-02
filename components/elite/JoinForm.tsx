@@ -298,12 +298,16 @@ export function JoinForm({
 export function Screen({
   step,
   steps = STEPS,
+  bar,
   onBack,
   onSubmit,
+  tight = false,
   children,
 }: {
   step: string;
+  tight?: boolean; // less air at the top, for Instagram's short browser
   steps?: readonly string[]; // the step bar; the waitlist has its own
+  bar?: React.ReactNode; // drawn in place of the step bar (Strive Elite's application bar)
   onBack: () => void;
   onSubmit: (e: React.FormEvent) => void;
   children: React.ReactNode;
@@ -317,16 +321,18 @@ export function Screen({
       noValidate
       className="mx-auto flex min-h-[100svh] w-full max-w-md flex-col pb-[calc(32px+env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)]"
     >
-      <div className="mt-[26px] flex h-11 items-center px-[10px]">
+      <div className={(tight ? "mt-1" : "mt-[26px]") + " flex h-11 items-center px-[10px]"}>
         <button type="button" onClick={onBack} aria-label="Back" className="grid h-11 w-11 place-items-center text-bone">
           <IconBack />
         </button>
       </div>
-      <div className="flex gap-1.5 px-[18px]" aria-label={`Step ${at + 1} of ${steps.length}`}>
-        {steps.map((s, i) => (
-          <i key={s} className={"h-1 flex-1 rounded-sm " + (i <= at ? "bg-bone" : "bg-[#262626]")} />
-        ))}
-      </div>
+      {bar ?? (
+        <div className="flex gap-1.5 px-[18px]" aria-label={`Step ${at + 1} of ${steps.length}`}>
+          {steps.map((s, i) => (
+            <i key={s} className={"h-1 flex-1 rounded-sm " + (i <= at ? "bg-bone" : "bg-[#262626]")} />
+          ))}
+        </div>
+      )}
       {children}
     </form>
   );

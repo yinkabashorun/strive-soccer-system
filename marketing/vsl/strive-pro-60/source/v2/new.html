@@ -1,0 +1,103 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:I;src:url(Inter-Medium.woff2);font-weight:500}
+@font-face{font-family:I;src:url(Inter-SemiBold.woff2);font-weight:600}
+@font-face{font-family:O;src:url(Oswald-Bold.ttf);font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#000;font-family:I;color:#111;-webkit-font-smoothing:antialiased}
+.sc{position:absolute;inset:0;display:none;overflow:hidden}
+.bleed{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sh{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.62) 0,rgba(0,0,0,.15) 34%,rgba(0,0,0,.05) 50%,rgba(0,0,0,.8) 100%)}
+.big{position:absolute;left:36px;right:36px;bottom:112px;color:#fff;font-weight:600;letter-spacing:-.035em;line-height:1.02;font-size:66px}
+.gold{background:linear-gradient(90deg,#f0dca0,#c8a858 60%,#b08c3c);-webkit-background-clip:text;color:transparent}
+.sm{font-size:25px;letter-spacing:-.01em;line-height:1.3;color:rgba(255,255,255,.86);font-weight:500;margin-top:12px}
+#stack{position:absolute;left:36px;top:60px;z-index:20}
+.it{height:38px;display:flex;align-items:center;gap:11px;color:#fff;font-size:20px;font-weight:600;letter-spacing:-.01em;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.ck{width:23px;height:23px;border-radius:50%;background:linear-gradient(135deg,#f0dca0,#c8a858 55%,#8c6d2c);display:flex;align-items:center;justify-content:center;flex:none}
+.card{background:#fff;border-radius:22px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #eee;font-size:18px;font-weight:600}
+.pr{height:62px;display:flex;align-items:center;gap:16px;font-size:25px;font-weight:600;letter-spacing:-.02em;border-bottom:1px solid #ece9e1}
+.pr .ck{width:30px;height:30px;background:#111}
+.logo{width:150px;height:136px;border-radius:24px;background:#fff;display:flex;align-items:center;justify-content:center}
+.pcard{position:absolute;border-radius:26px;overflow:hidden;background:#1a1a1a;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.pcard img{position:absolute;display:block}.pcard .g{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 110px,rgba(8,8,8,0) 440px,rgba(8,8,8,.97) 600px,#080808 100%)}
+.pcard .f{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.88),rgba(0,0,0,0) 48%)}
+.time{font-family:O;font-weight:700;color:#F4D27A;line-height:1.18;text-shadow:0 6px 24px rgba(0,0,0,.9),0 0 40px rgba(244,210,122,.35);white-space:nowrap}
+.eb{font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+</style></head><body>
+<!-- HOOK -->
+<div class="sc" id="h1"><img class="bleed" id="h1v"><div class="sh"></div>
+ <div class="big" id="h1q" style="bottom:auto;top:84px;font-size:60px">What if you had access to</div>
+ <div class="card" id="h1w" style="position:absolute;left:36px;right:36px;top:410px;padding:22px 24px 10px">
+  <div style="display:flex;justify-content:space-between;align-items:center"><div class="eb" style="color:#6b6b6b">This week</div><div style="font-size:14px;color:#8a6d2b;font-weight:600;background:#f6efdd;padding:5px 11px;border-radius:99px">Ready</div></div>
+  <div style="font-size:31px;font-weight:600;letter-spacing:-.03em;margin-top:8px">A weekly plan</div>
+  <div class="row wr"><span>Mon</span><span style="color:#777;font-weight:500">Weak foot</span></div><div class="row wr"><span>Wed</span><span style="color:#777;font-weight:500">First touch</span></div><div class="row wr"><span>Fri</span><span style="color:#777;font-weight:500">Ball mastery</span></div><div class="row wr" style="border:0"><span>Sat</span><span style="color:#777;font-weight:500">Speed</span></div></div>
+ <div class="big" id="h1b" style="font-size:40px;bottom:96px">Built around your player.</div></div>
+<div class="sc" id="h2" style="background:#000"><div id="wall" style="position:absolute;left:-30px;top:-120px;width:600px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div><div class="sh" style="background:linear-gradient(to bottom,rgba(0,0,0,.72) 0,rgba(0,0,0,.2) 30%,rgba(0,0,0,.25) 45%,rgba(0,0,0,.93) 82%)"></div>
+ <div class="big"><span id="h2n" class="gold" style="font-size:138px;line-height:1;display:inline-block">100+</span><br><span id="h2a">drills and lessons</span><div class="sm" id="h2b">All on video.</div></div></div>
+<div class="sc" id="h3"><img class="bleed" id="h3v"><div class="sh"></div><div class="big" style="font-size:112px">Speed<div class="sm" style="font-size:29px;margin-top:4px">A full course</div></div></div>
+<div class="sc" id="h4"><img class="bleed" id="h4v"><div class="sh"></div><div class="big" style="font-size:112px">Strength<div class="sm" style="font-size:29px;margin-top:4px">A full course</div></div></div>
+<div class="sc" id="h5"><img class="bleed" id="h5v"><div class="sh"></div><div class="big" style="font-size:104px">Weak foot<div class="sm" style="font-size:29px;margin-top:4px">A full course</div></div></div>
+<div class="sc" id="h6"><img class="bleed" id="h6v" src="college-recruiting.jpg" style="object-position:40% 50%"><div class="sh"></div><div class="big" style="font-size:78px">College recruiting<div class="sm" style="font-size:29px;margin-top:8px">A full course</div></div></div>
+<div class="sc" id="h7" style="background:#000"><img class="bleed" id="h7v" src="gary-hero.jpg" style="object-position:50% 40%"><div class="sh" style="background:linear-gradient(to bottom,rgba(0,0,0,.75) 0,rgba(0,0,0,.35) 40%,rgba(0,0,0,.2) 52%,rgba(0,0,0,.94) 84%)"></div>
+ <div class="big" style="font-size:62px;bottom:92px"><span id="h7p" style="display:inline-flex;align-items:center;gap:9px;background:#e5322d;font-size:16px;letter-spacing:.1em;padding:9px 15px;border-radius:99px;line-height:1;margin-bottom:16px"><i id="ld" style="width:9px;height:9px;border-radius:50%;background:#fff"></i>LIVE</span><br>Sunday calls<div style="display:flex;gap:16px;margin-top:20px"><div class="logo" id="lg1"><img src="mls.png" style="height:104px"></div><div class="logo" id="lg2"><img src="ncaa.png" style="height:104px;border-radius:50%"></div></div><div class="sm" id="h7t" style="font-size:27px;color:#fff;font-weight:600">with pros and D1 standouts</div></div></div>
+<div class="sc" id="h8" style="background:#fff"><div style="position:absolute;left:36px;right:36px;top:84px"><div class="eb" style="color:#8a6d2b;margin-bottom:12px">All of it</div><div id="prs"></div></div>
+ <div id="h8p" style="position:absolute;left:36px;right:36px;top:560px;letter-spacing:-.045em;font-weight:600;line-height:1"><div style="font-size:42px">Less than</div><div style="font-size:150px;margin-left:-6px"><span class="gold">$1</span><span style="font-size:76px;letter-spacing:-.04em"> a day</span></div><div style="font-size:20px;letter-spacing:0;color:#6b6b6b;font-weight:500;margin-top:14px">$29 a month, after 3 days free</div></div></div>
+<div class="sc" id="h9"><img class="bleed" id="h9v"><div class="sh"></div><div class="big" style="font-size:62px">What <span class="gold">type of player</span> could yours become?</div></div>
+<div class="sc" id="h10"><img class="bleed" id="h10v"><div class="sh"></div><div class="big" style="font-size:66px">What <span class="gold">level</span> could your player reach?</div></div>
+<div id="stack" style="display:none"></div>
+<!-- PROOF -->
+<div class="sc" id="p" style="background:#080808;color:#fff"><div id="glow" style="position:absolute;left:-130px;top:120px;width:800px;height:800px;border-radius:50%;background:radial-gradient(circle,rgba(200,168,88,.4),rgba(200,168,88,0) 62%)"></div>
+ <div id="pt" style="position:absolute;left:36px;right:36px;top:84px;font-weight:600;letter-spacing:-.03em;font-size:50px;line-height:1.06">Players are already <span class="gold">putting in the work.</span></div>
+ <div class="pcard" id="cN"><img src="a.jpg" id="iN"><div class="f"></div><div class="g" id="gN"></div></div>
+ <div class="pcard" id="cJ"><img src="b.jpg" id="iJ"><div class="f"></div><div class="g" id="gJ"></div></div>
+ <div id="dN" class="det"></div><div id="dJ" class="det"></div>
+ <div id="pe" style="position:absolute;left:36px;right:36px;top:84px;font-weight:600;letter-spacing:-.03em;font-size:50px;line-height:1.06">Every minute, <span class="gold">timed in the app.</span></div>
+ <div id="pf" style="position:absolute;left:0;right:0;top:800px;display:flex;justify-content:center"><div style="display:flex;align-items:center;gap:13px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);border-radius:99px;padding:13px 24px;font-size:22px;font-weight:600"><i id="rd" style="width:12px;height:12px;border-radius:50%;background:#e5322d"></i><span id="clk" style="font-variant-numeric:tabular-nums"></span></div></div>
+</div>
+<script>
+const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>1-Math.pow(1-cl(x),3),io=(t,a,b)=>ease((t-a)/(b-a)),mix=(a,b,v)=>a+(b-a)*v;
+const pop=x=>{x=cl(x);return x<=0?0:1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2)};
+const show=(e,v,dy=18)=>{e.style.opacity=v;e.style.transform=`translateY(${(1-v)*dy}px)`};
+const fr=(d,t,n)=>`f/${d}/${String(Math.min(n,Math.max(1,Math.floor(t*30)+1))).padStart(4,'0')}.jpg`;
+const CK='<span class="ck"><svg viewBox="0 0 10 10" width="13"><path d="M2 5.2l2 2 4-4.4" stroke="#111" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span>';
+const ITEMS=[['A weekly plan',4.3],['100+ drills and lessons',7.7],['Speed course',9.0],['Strength course',10.3],['Weak foot course',11.65],['College recruiting course',13.45],['Sunday calls with pros and D1 standouts',17.2]];
+$('stack').innerHTML=ITEMS.slice(0,6).map((x,i)=>`<div class="it" id="it${i}">${CK}${x[0]}</div>`).join('');
+$('prs').innerHTML=ITEMS.map((x,i)=>`<div class="pr" id="pr${i}" style="${i==6?'font-size:21px;border:0':''}">${CK.replace('#111','#fff')}${x[0]}</div>`).join('');
+$('wall').innerHTML=Array.from({length:20},(_,i)=>`<img data-i="${i%12+1}" style="width:100%;border-radius:12px;display:block;aspect-ratio:9/16;object-fit:cover">`).join('');
+const H=[['h1',0,4.3],['h2',4.3,7.7],['h3',7.7,9.0],['h4',9.0,10.3],['h5',10.3,11.65],['h6',11.65,13.45],['h7',13.45,17.2],['h8',17.2,19.95],['h9',19.95,22.15],['h10',22.15,99]];
+const VID={h1:['open',138],h3:['speed',54],h4:['str',54],h5:['weak',54],h9:['type',90],h10:['level',90]};
+function hook(t){for(const[k,a,b]of H){const on=t>=a&&t<b;$(k).style.display=on?'block':'none';if(!on)continue;const l=t-a;
+  const v=$(k+'v');if(v){if(VID[k])v.src=fr(VID[k][0],l,VID[k][1]);v.style.transform=`scale(${1+.07*(1-io(l,0,.5))+.02*l})`;}
+  const b0=$(k).querySelector('.big');if(k!='h1'&&b0)show(b0,io(l,-.12,.28),30);}
+ if(t<4.3){show($('h1q'),t<.05?.9:1,10);const w=pop((t-1.15)/.5);$('h1w').style.opacity=cl(w*2);$('h1w').style.transform=`translateY(${(1-w)*120}px) scale(${.9+.1*w})`;document.querySelectorAll('.wr').forEach((r,i)=>show(r,io(t,1.5+i*.16,1.85+i*.16),10));show($('h1b'),io(t,2.55,2.95));}
+ if(t>=4.3&&t<7.7){const l=t-4.3;$('wall').style.transform=`translateY(${-l*52}px)`;[...$('wall').children].forEach((m,i)=>{m.src=fr('g'+m.dataset.i,l+(i%5)*.1,m.dataset.i==11?69:102);m.style.opacity=io(l,(i%7)*.03,(i%7)*.03+.25)});$('h2n').textContent=Math.round(mix(12,100,io(l,0,.9)))+(l>.85?'+':'');show($('h2b'),io(t,6.5,6.85),12);}
+ if(t>=13.45&&t<17.2){$('ld').style.opacity=.35+.65*Math.abs(Math.sin(t*4));['lg1','lg2'].forEach((q,i)=>{const x=pop((t-(15.35+i*.45))/.4);$(q).style.opacity=cl(x*2);$(q).style.transform=`scale(${.6+.4*x})`});show($('h7t'),io(t,15.2,15.6),12);}
+ const s=t>=4.3&&t<17.2;$('stack').style.display=s?'block':'none';if(s)ITEMS.slice(0,6).forEach((x,i)=>{const v=pop((t-x[1])/.35);$('it'+i).style.opacity=cl(v);$('it'+i).style.transform=`translateX(${(1-v)*-30}px)`});
+ if(t>=17.2&&t<19.95){ITEMS.forEach((x,i)=>show($('pr'+i),io(t,17.2+i*.05,17.5+i*.05),12));const v=pop((t-18.0)/.45);$('h8p').style.opacity=cl(v*2);$('h8p').style.transform=`scale(${.86+.14*v})`;$('h8p').style.transformOrigin='0 50%';}
+}
+// the two players' names, times and days are NOT in git (public repo)
+const P={N:{at:2.72,end:6.8,min:120,name:'Player A',rk:'#1',wk:'Week',bars:[20,20,20,20,20,20,0],note:'Trained 6 days out of 7'},J:{at:6.8,end:9.62,min:120,name:'Player B',rk:'#2',wk:'Week',ses:['1h','1h'],note:'2 timed sessions'}};
+const hm=m=>`${Math.floor(m/60)}h ${String(Math.round(m)%60).padStart(1,'0')}m`;
+for(const k of['N','J']){const p=P[k];$('d'+k).innerHTML=`<div style="position:absolute;left:36px;top:62px;right:36px;display:flex;justify-content:space-between;align-items:center"><div class="eb" style="color:#F4D27A;background:rgba(0,0,0,.66);padding:10px 15px;border-radius:99px;font-size:13px;letter-spacing:.09em">Strive leaderboard · ${p.wk}</div><img src="strive-logo-512.png" style="width:46px;height:46px;border-radius:50%;border:2px solid #fff"></div>
+ <div style="position:absolute;left:36px;right:36px;bottom:64px"><div style="display:flex;align-items:baseline;gap:16px"><span class="time" style="font-size:56px" >${p.rk}</span><span style="font-size:42px;font-weight:600;letter-spacing:-.03em;text-shadow:0 2px 14px #000">${p.name}</span></div><div class="time" id="tm${k}" style="font-size:118px;margin-top:-10px">0h 0m</div>
+ <div style="font-size:21px;font-weight:600;color:rgba(255,255,255,.9);margin-top:-4px">${p.note}</div>
+ ${p.bars?`<div style="display:flex;gap:9px;align-items:flex-end;height:104px;margin-top:14px">${p.bars.map((b,i)=>`<div style="flex:1;text-align:center"><div class="br" style="height:${b?Math.max(8,b/119*74):3}px;border-radius:7px;background:${b?'linear-gradient(to top,#8c6d2c,#F4D27A)':'rgba(255,255,255,.3)'};transform-origin:50% 100%"></div><div style="font-size:14px;font-weight:600;margin-top:7px;color:rgba(255,255,255,.75)">${'MTWTFSS'[i]}</div></div>`).join('')}</div>`:`<div style="display:flex;gap:12px;height:104px;margin-top:14px;align-items:center">${p.ses.map((s,i)=>`<div class="br" style="flex:1;border:1px solid rgba(244,210,122,.55);background:rgba(0,0,0,.5);border-radius:18px;padding:13px 16px"><div class="eb" style="font-size:12px;color:rgba(255,255,255,.7)">Session ${i+1}</div><div style="font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:3px">${s}</div></div>`).join('')}</div>`}</div>`;}
+// card layouts: x,y,w,h,rot
+const DUO={N:[30,300,250,380,-6],J:[262,350,250,380,6]},FULL=[0,0,540,960,0],END={N:[34,262,228,330,-3],J:[278,262,228,330,3]};
+const IM={N:{f:.47,t:.27,full:[735,-125,-137]},J:{f:.585,t:.09,full:[900,-250,-20]}};
+function img(k,w,fv,z){const m=IM[k],s0=2.1*w,a=[s0,w/2-m.f*s0,-m.t*s0],q=a.map((x,i)=>mix(x,m.full[i],fv));const e=$('i'+k);const S=q[0]*z;e.style.width=e.style.height=S+'px';e.style.left=(q[1]-(S-q[0])*m.f)+'px';e.style.top=(q[2]-(S-q[0])*.35)+'px';$('g'+k).style.opacity=fv;}
+function place(c,a,b,v){const q=a.map((x,i)=>mix(x,b[i],v));c.style.left=q[0]+'px';c.style.top=q[1]+'px';c.style.width=q[2]+'px';c.style.height=q[3]+'px';c.style.borderRadius=(26*(1-(b===FULL?v:a===FULL?1-v:0)))+'px';c.style.transform=`rotate(${q[4]}deg)`;}
+function proof(t){$('p').style.display='block';$('glow').style.transform=`translate(${Math.sin(t)*24}px,0)`;
+ show($('pt'),io(t,.05,.5)*(1-io(t,2.5,2.75)));const eV=io(t,9.7,10.1);show($('pe'),eV);show($('pf'),io(t,10.0,10.4));
+ for(const k of['N','J']){const c=$('c'+k),p=P[k],i=k=='N'?0:1;const inn=pop((t-(.5+i*.28))/.55);c.style.opacity=cl(inn*2);
+  const up=io(t,p.at-.1,p.at+.35),dn=io(t,9.55,9.95);const from=DUO[k].slice();from[1]+=(1-inn)*260;
+  const z=1+.05*cl((t-p.at)/4);if(t<9.55){place(c,from,FULL,up);img(k,mix(250,250,up),up,z);}else{const v=k=='J'?dn:1;place(c,k=='J'?FULL:END.N,END[k],v);img(k,228,1-v,1);}
+  c.style.zIndex=k=='J'&&t>P.J.at-.1?5:(k=='N'&&t>P.N.at-.1&&t<P.J.at?4:k=='J'?3:2);if(t>=9.55)c.style.zIndex=k=='J'?5:2;
+  const d=$('d'+k),dv=io(t,p.at+.1,p.at+.45)*(1-(k=='N'?io(t,P.J.at-.05,P.J.at+.1):io(t,9.5,9.65)));d.style.opacity=dv;d.style.cssText+=';position:absolute;inset:0;z-index:6';
+  $('tm'+k).textContent=hm(p.min*io(t,p.at+.25,p.at+1.9));[...d.querySelectorAll('.br')].forEach((b,j)=>{const v=pop((t-(p.at+.6+j*.1))/.4);b.style.transform=p.bars?`scaleY(${Math.max(.02,v)})`:`scale(${.8+.2*v})`;b.style.opacity=cl(v*2)});}
+ let L=$('lbl');if(!L){L=document.createElement('div');L.id='lbl';$('p').appendChild(L);L.innerHTML=['N','J'].map(k=>`<div style="position:absolute;left:${END[k][0]}px;width:228px;top:616px;text-align:center"><div style="font-size:23px;font-weight:600">${P[k].name}</div><div class="time" style="font-size:54px">${hm(P[k].min)}</div><div style="font-size:15px;color:rgba(255,255,255,.65);font-weight:600">in one week</div></div>`).join('');}
+ L.style.opacity=io(t,9.85,10.2);
+ $('rd').style.opacity=.3+.7*Math.abs(Math.sin(t*4));const s=Math.floor((t-10)*3)+2697;$('clk').textContent=`Training 0:${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+}
+window.render=(t,m)=>{if(m=='proof')proof(t);else hook(t)};
+</script></body></html>

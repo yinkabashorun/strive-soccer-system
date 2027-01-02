@@ -50,14 +50,14 @@ appId: com.strivesoccer.elite
 - takeScreenshot: t24b-join-account
 - tapOn: "Next"
 # the zip code (111, Dec 24 2026): one optional screen, with Skip
+# the iPhone's own "Save Password?" box can come up over it, and nothing
+# under that box is visible to this tool until it is answered
+- tapOn:
+    text: "Not Now"
+    optional: true
 - extendedWaitUntil:
     visible: "What's your zip code\\?"
     timeout: 15000
-- runFlow:
-    when:
-      visible: "Not Now"
-    commands:
-      - tapOn: "Not Now"
 - takeScreenshot: t24c-join-zip
 - tapOn: "Skip"
 - extendedWaitUntil:
@@ -142,7 +142,20 @@ appId: com.strivesoccer.elite
     visible: "Take my start photo"
     timeout: 15000
 - takeScreenshot: t35-clock-start
+# the screen is still sliding up when it is first drawn, and the phone's
+# photo picker does not open over a screen that is moving (48a81a0)
+- waitForAnimationToEnd:
+    timeout: 4000
 - tapOn: "Take my start photo"
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow:
+    when:
+      visible: "Take my start photo"
+    commands:
+      - tapOn:
+          text: "Take my start photo"
+          optional: true
 - extendedWaitUntil:
     visible: "Cancel"
     timeout: 15000
@@ -243,7 +256,7 @@ appId: com.strivesoccer.elite
 # you should be prompted to pass the ball to a teammate"): the friends who
 # haven't trained today, each with Pass, and Not now.
 - extendedWaitUntil:
-    visible: "Who's next?"
+    visible: "Who's next\\?"
     timeout: 20000
 - takeScreenshot: t36d-pass-the-ball
 - tapOn: "Not now"
@@ -288,13 +301,38 @@ appId: com.strivesoccer.elite
     timeout: 4000
 - takeScreenshot: t39-free-week
 # TRAIN, COVERED BY STRIVE PRO (Dec 1 2026): the free app's one upgrade
-# prompt, on its own tab. Since Dec 1 its button goes straight to the card
-# checkout in Safari; the player quiz comes after paying, so the flow ends here.
+# prompt, on its own tab. Its button opens PICK, LOAD, START (Jan 2 2027,
+# app/offer.tsx): no quiz before the card.
 - tapOn: "Train"
 - extendedWaitUntil:
-    visible: "Join for .*"
+    visible: "Start my 3 days free"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: t40-train-cover
-- assertVisible: "Have a code? Get 10% off"
+- assertVisible: "Have a code\\? Get 10% off"
+- tapOn: "Start my 3 days free"
+- extendedWaitUntil:
+    visible: "Tap at least one"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Weak foot"
+- tapOn: "Speed"
+- takeScreenshot: t41-pick-work
+- tapOn: "Build the week"
+- takeScreenshot: t42-week-loading
+# it moves on by itself in under four seconds
+- extendedWaitUntil:
+    visible: "Let's build your week"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+# under 18: the parent first, and Start still there
+- assertVisible: "Send to a parent"
+- assertVisible: "Start my 3 days free"
+- takeScreenshot: t43-ready-to-start
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Have a code\\? Get 10% off"
+    timeout: 15000

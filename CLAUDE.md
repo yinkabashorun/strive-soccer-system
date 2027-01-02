@@ -4745,6 +4745,7 @@ putting it here.
 - [x] CHANGED Jan 1 2027, THE SLIDESHOW SAYS "OUR LIFE'S WORK" (Coach Yinka: "Could we say our life's work?"), and the drill wall is re-timed: every square is mid-action, sprints, dribbling and skill moves in the middle, floor and catch drills at the edges. RULE for any drill wall: action in the middle, nobody standing still, no empty square.
 - [x] CHANGED Jan 1 2027, THE SLIDESHOW, HIS NOTES: the wall says "Everything designed for you." (was "This is all of it."); the price reads "Right now, all of this is $29 a month" (true: $49 is the decided regular price); the last slide is his sunset volley photo with a slow push-in, not the soft clip of Gary at the cones; slide 5 lists a ninth course, SCORING GOALS, because he is adding a shooting / finishing course tonight. That course is NOT in the app yet and the bank has no shooting drills: it needs his clips, and the post waits until it is live.
 - [x] RENAMED Jan 1 2027, THE FINISHING COURSE IS "SHOOTING FROM DISTANCE & FINISHING IN THE BOX" (Coach Yinka: "Instead of scoring goals name it shooting from distance & finishing in the box"). Slide 5 says it.
+- [x] CHANGED Jan 1 2027, SLIDES 3 AND 6 (Coach Yinka: "Crop Gary's pic properly, and what can we do for this slide ?"): Gary is centered and large, name and number 8 clear of the words; slide 6 is Tom Adewumi full frame with a red "Live on Sundays" tag and players' questions coming in one at a time, "First up is Tom Adewumi". When a new guest is booked, swap the photo and that one line.
 
 ## Skills (use them without being asked)
 

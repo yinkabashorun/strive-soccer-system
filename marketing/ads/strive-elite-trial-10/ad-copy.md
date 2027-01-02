@@ -103,7 +103,7 @@ Your player hears "work harder" from you, from the coach, from everybody.
 
 It lands different from someone who was a high school player a year ago, and is now the #1 scoring freshman in the NCAA.
 
-On Sunday, January 10 at 7 PM ET, your player can ask that freshman anything. What did you do on the days with no practice? What did you fix first?
+On Sunday, January 3 at 7 PM ET, your player can ask that freshman anything. What did you do on the days with no practice? What did you fix first?
 
 Then Monday comes, and your player has a new week of training to go do it, every drill on video.
 
@@ -111,7 +111,7 @@ Every Sunday after that, more calls with pros and D1 standouts.
 
 Try it free for 3 days. Then $29 a month, cancel anytime.
 
-(Turn this text off after January 10. No name or photo of the guest until the guest says yes.)
+(Turn this text off after January 3. No name or photo of the guest until the guest says yes.)
 
 ### 11 Comeback
 

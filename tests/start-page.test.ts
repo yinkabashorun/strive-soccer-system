@@ -60,15 +60,15 @@ describe("the Strive Elite page", () => {
     expect(joinLeftWords(4, 5)).toBe("Last step");
   });
   it("says this Sunday only in the week of the call", () => {
-    expect(guestLabel(new Date("2027-01-04T04:59:00Z"))).toBe("Our guest Sunday, January 10");
-    expect(guestLabel(new Date("2027-01-04T05:00:00Z"))).toBe("Our guest this Sunday");
+    expect(guestLabel(new Date("2026-12-28T04:59:00Z"))).toBe("Our guest Sunday, January 3");
+    expect(guestLabel(new Date("2026-12-28T05:00:00Z"))).toBe("Our guest this Sunday");
   });
 
   it("the guest leaves the page an hour after the call starts", () => {
-    expect(guestShows(new Date("2027-01-11T00:59:00Z"))).toBe(true);
-    expect(guestShows(new Date("2027-01-11T01:00:00Z"))).toBe(false);
-    expect(untilCall(new Date("2027-01-09T22:48:00Z"))).toEqual({ days: 1, hours: 1, minutes: 12 });
-    expect(untilCall(new Date("2027-01-11T00:00:00Z"))).toBeNull();
+    expect(guestShows(new Date("2027-01-04T00:59:00Z"))).toBe(true);
+    expect(guestShows(new Date("2027-01-04T01:00:00Z"))).toBe(false);
+    expect(untilCall(new Date("2027-01-02T22:48:00Z"))).toEqual({ days: 1, hours: 1, minutes: 12 });
+    expect(untilCall(new Date("2027-01-04T00:00:00Z"))).toBeNull();
     expect(JSON.stringify([FIRST_GUEST, APPLICATION_WORDS])).not.toMatch(/\u2014|your (child|kid)/i);
   });
   it("a scroll never leaves the video stopped: a refused unmute goes back to mute", () => {

@@ -193,7 +193,7 @@ describe("sign-up, Instagram style: one thing a screen", () => {
   it("Strive Elite sign-up is the same screens as the free one, not a second set", () => {
     const pro = read("components/elite/ProJoinForm.tsx");
     expect(pro).toContain('import { Foot, Input, Question, Screen } from "./JoinForm";');
-    expect(pro).toContain('const STEPS: Step[] = ["moment", "next", "age", "fix", "who"];');
+    expect(pro).toContain('const STEPS: Step[] = ["pick", "age", "loading", "who"];');
     expect(pro).not.toContain("<select");
   });
 

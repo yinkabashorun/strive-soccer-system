@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { joinProblem } from "@/lib/elite/tracker";
@@ -8,13 +8,14 @@ import { PAYMENTS_OFF_MESSAGE, PRO_PAGE, PRO_PRICE_LINE, TRIAL_BUTTON, TRIAL_DAY
 import {
   STORY_AGE,
   STORY_AGES,
-  STORY_FIX,
-  STORY_OPEN,
+  STORY_LOADING,
+  STORY_PICK,
   STORY_SPOTS,
   STORY_WHO,
+  loadingBeat,
   storyAgreement,
   storyClip,
-  storySpot,
+  storySpots,
   storyStill,
   storyTerms,
   storyTile,
@@ -27,17 +28,18 @@ import { ApplicationBar } from "./ApplicationBar";
 import { openProCheckout } from "./ProCheckoutButton";
 import { Foot, Input, Question, Screen } from "./JoinForm";
 
-// Strive Elite sign-up as a short story (Jan 2 2027, lib/elite/pro-story.ts
-// has every word and why): three taps, the fix playing on screen, then one
-// name and one email, and the card. A tap moves on by itself. The phone's
-// back button goes one screen back (the step sits in the address as #2, #3
-// ...), so a back swipe never throws the sign-up away. The server checks
-// every field again and creates nothing while payments are off.
-type Step = "moment" | "next" | "age" | "fix" | "who";
-const STEPS: Step[] = ["moment", "next", "age", "fix", "who"];
+// Strive Elite sign-up (Jan 2 2027, lib/elite/pro-story.ts has every word
+// and why): pick everything that needs work, the age, the week loading, then
+// one name and one email, and the card. The phone's back button goes one
+// screen back (the step sits in the address as #2, #3 ...), so a back swipe
+// never throws the sign-up away; the loading screen is never gone back to.
+// The server checks every field again and creates nothing while payments
+// are off.
+type Step = "pick" | "age" | "loading" | "who";
+const STEPS: Step[] = ["pick", "age", "loading", "who"];
 // Which part of a box's clip a short phone keeps, so the ball and the face
 // both stay in it.
-const TILE_Y: Record<StorySpot, string> = { weak_foot: "100%", first_touch: "23%", speed: "37%", one_v_one: "100%" };
+const TILE_Y: Record<StorySpot, string> = { weak_foot: "100%", first_touch: "23%", speed: "37%", one_v_one: "100%", passing: "75%", strength: "30%" };
 const noSubmit = (e: React.FormEvent) => e.preventDefault();
 
 export function ProJoinForm({
@@ -52,7 +54,7 @@ export function ProJoinForm({
 }) {
   const router = useRouter();
   const [at, setAt] = useState(0);
-  const [spotId, setSpotId] = useState<StorySpot | null>(null);
+  const [picked, setPicked] = useState<StorySpot[]>([]);
   const [age, setAge] = useState<number | null>(null);
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
@@ -61,10 +63,10 @@ export function ProJoinForm({
   const [error, setError] = useState<string | null>(null);
   const [exists, setExists] = useState(false);
 
-  const spot = storySpot(spotId);
+  const spots = storySpots(picked);
   const open = configured && payments;
-  // an answer that is missing (a reload on #4) starts the story again
-  const step: Step = !spot ? "moment" : at > 2 && age === null ? "age" : STEPS[at];
+  // an answer that is missing (a reload on #4) starts again
+  const step: Step = !spots.length ? "pick" : at > 1 && age === null ? "age" : STEPS[at];
   const here = STEPS.indexOf(step);
 
   useEffect(() => {
@@ -77,9 +79,9 @@ export function ProJoinForm({
     return () => window.removeEventListener("popstate", read);
   }, []);
 
-  function go(to: number) {
+  function go(to: number, replace = false) {
     setError(null);
-    window.history.pushState(null, "", `#${to + 1}`);
+    window.history[replace ? "replaceState" : "pushState"](null, "", `#${to + 1}`);
     setAt(to);
     window.scrollTo(0, 0);
   }
@@ -99,7 +101,7 @@ export function ProJoinForm({
     const res = await fetch("/api/elite/pro/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ age, spot: spotId, firstName, email, agreed: { guardian: agreed, terms: agreed } }),
+      body: JSON.stringify({ age, spots: picked, firstName, email, agreed: { guardian: agreed, terms: agreed } }),
     }).catch(() => null);
     const data = ((await res?.json().catch(() => ({}))) ?? {}) as { error?: string; reason?: string; signedIn?: boolean };
     if (!res || !res.ok) {
@@ -122,41 +124,60 @@ export function ProJoinForm({
   const bar = <ApplicationBar value={joinProgress(here, STEPS.length)} left={joinLeftWords(here, STEPS.length)} />;
   const screen = { tight: true, step, steps: STEPS, bar, onBack: back };
 
-  if (step === "moment" || !spot) {
+  if (step === "pick") {
     return (
-      <Screen {...screen} onSubmit={noSubmit}>
-        <Question title={STORY_OPEN.title} line={STORY_OPEN.line} />
+      <Screen {...screen} onSubmit={(e) => (e.preventDefault(), picked.length > 0 && go(1))}>
+        <Question title={STORY_PICK.title} line={STORY_PICK.line} />
         {!open && (
           <p role="status" className="mx-[22px] mt-5 rounded-2xl bg-white/[0.05] px-4 py-3 text-[15px] text-bone">
             {PAYMENTS_OFF_MESSAGE}
           </p>
         )}
-        <div className="mt-5 grid grid-cols-2 gap-3 px-[18px]">
-          {STORY_SPOTS.map((s, i) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => {
-                setSpotId(s.id);
-                go(1);
-              }}
-              style={{ animationDelay: `${i * 70}ms` }}
-              className="story-in overflow-hidden rounded-[20px] bg-[#161616] text-left ring-1 ring-white/10 transition-transform duration-150 active:scale-[0.96] active:ring-[#d8bd78]"
-            >
-              <video
-                src={storyTile(s.id)}
-                poster={storyTileStill(s.id)}
-                autoPlay
-                muted
-                loop
-                playsInline
-                aria-hidden
-                className="pointer-events-none block h-[clamp(132px,calc(50svh-190px),215px)] w-full object-cover"
-                style={{ objectPosition: `50% ${TILE_Y[s.id]}` }}
-              />
-              <span className="flex h-[46px] items-center whitespace-nowrap px-3 text-[15px] font-semibold text-white">{s.tile}</span>
-            </button>
-          ))}
+        <div className="my-auto grid grid-cols-3 gap-2.5 px-4 py-4">
+          {STORY_SPOTS.map((s, i) => {
+            const on = picked.includes(s.id);
+            return (
+              <button
+                key={s.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setPicked((p) => (p.includes(s.id) ? p.filter((x) => x !== s.id) : [...p, s.id]))}
+                style={{ animationDelay: `${i * 50}ms` }}
+                className={
+                  "story-in relative overflow-hidden rounded-[18px] text-left transition-[transform,box-shadow,background-color] duration-200 active:scale-[0.95] " +
+                  (on ? "bg-[#d8bd78] ring-[3px] ring-[#d8bd78]" : "bg-[#161616] ring-1 ring-white/10")
+                }
+              >
+                <video
+                  src={storyTile(s.id)}
+                  poster={storyTileStill(s.id)}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  aria-hidden
+                  className={"pointer-events-none block h-[clamp(96px,calc(50svh-232px),172px)] w-full object-cover transition-opacity duration-200 " + (on || !picked.length ? "opacity-100" : "opacity-60")}
+                  style={{ objectPosition: `50% ${TILE_Y[s.id]}` }}
+                />
+                <span className={"flex h-[38px] items-center justify-center whitespace-nowrap text-[14.5px] font-semibold " + (on ? "text-black" : "text-white")}>{s.tile}</span>
+                <span
+                  aria-hidden
+                  className={"absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-[#d8bd78] transition-transform duration-200 " + (on ? "scale-100" : "scale-0")}
+                >
+                  <Tick />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="sticky bottom-0 bg-black px-[22px] pb-1 pt-2">
+          <button
+            type="submit"
+            disabled={!picked.length}
+            className="flex h-[58px] w-full items-center justify-center rounded-[18px] bg-bone text-[18px] font-semibold text-black transition-[transform,opacity] duration-150 active:scale-[0.97] disabled:bg-[#262626] disabled:text-white/60"
+          >
+            {picked.length ? STORY_PICK.button : STORY_PICK.none}
+          </button>
         </div>
       </Screen>
     );
@@ -164,7 +185,7 @@ export function ProJoinForm({
 
   const details = () => (
     <Screen {...screen} onSubmit={onSubmit}>
-      <Question title={STORY_WHO.title} line={STORY_WHO.line(spot.fix.around)} />
+      <Question title={STORY_WHO.title} line={STORY_WHO.line(spots)} />
       <div className="mt-4 space-y-3 px-[22px]">
         <Input label="Player's first name" value={firstName} onChange={setFirstName} autoComplete="off" autoFocus />
         <Input label="Your email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" autoComplete="email" />
@@ -199,31 +220,12 @@ export function ProJoinForm({
     </Screen>
   );
 
-  // From here the clip they picked is the screen: black and white while it
-  // is the problem, and the color comes on with the fix. One wrapper for
-  // every step, so the same video keeps playing from screen to screen.
-  const fixed = step === "fix";
+  // From here the first thing they picked is the screen: dark black and
+  // white, and the color comes on as the week loads. One wrapper for every
+  // step, so the same video keeps playing from screen to screen.
+  const first = spots[0];
+  const loading = step === "loading";
   const inside = () => {
-    if (step === "next") {
-      return (
-        <Screen {...screen} onSubmit={noSubmit}>
-          <Question title={spot.next.title} line={spot.next.line} />
-          <div className="mt-auto space-y-3 px-[22px]">
-            {spot.next.taps.map((t, i) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => go(2)}
-                style={{ animationDelay: `${120 + i * 70}ms` }}
-                className="story-in flex min-h-[64px] w-full items-center rounded-2xl bg-black/55 px-5 text-left text-[18px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition-transform duration-150 active:scale-[0.97] active:bg-white active:text-black"
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-        </Screen>
-      );
-    }
     if (step === "age") {
       return (
         <Screen {...screen} onSubmit={noSubmit}>
@@ -235,7 +237,7 @@ export function ProJoinForm({
                 type="button"
                 onClick={() => {
                   setAge(a.age);
-                  go(3);
+                  go(2);
                 }}
                 className="h-[62px] rounded-2xl bg-black/55 text-[20px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition-transform duration-150 active:scale-[0.94] active:bg-white active:text-black"
               >
@@ -246,19 +248,10 @@ export function ProJoinForm({
         </Screen>
       );
     }
-    if (fixed) {
+    if (loading) {
       return (
-        <Screen {...screen} onSubmit={(e) => (e.preventDefault(), go(4))}>
-          <div className="story-in mt-auto px-[22px]" style={{ animationDelay: "350ms" }}>
-            <h1 className="font-display text-[27px] font-black leading-[1.08] text-white [text-wrap:balance]">{spot.fix.title}</h1>
-            <p className="mt-2 text-[15px] leading-[1.4] text-white/75">{STORY_FIX.line}</p>
-            <button
-              type="submit"
-              className="mt-4 flex h-[58px] w-full items-center justify-center rounded-[18px] bg-bone font-display text-[20px] font-black text-black transition-transform duration-150 active:scale-[0.97]"
-            >
-              {STORY_FIX.button}
-            </button>
-          </div>
+        <Screen {...screen} onSubmit={noSubmit}>
+          <WeekLoading lines={[...spots.map((s) => s.tile), STORY_LOADING.last]} onDone={() => go(3, true)} />
         </Screen>
       );
     }
@@ -269,14 +262,14 @@ export function ProJoinForm({
     <div className="relative">
       <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-0 mx-auto h-[100svh] max-w-md overflow-hidden bg-black">
         <video
-          key={spot.id}
-          src={storyClip(spot.id)}
-          poster={storyStill(spot.id)}
+          key={first.id}
+          src={storyClip(first.id)}
+          poster={storyStill(first.id)}
           autoPlay
           muted
           loop
           playsInline
-          className={"absolute inset-x-0 top-0 h-[calc(100svh-205px)] w-full object-cover transition-[filter,opacity,transform] duration-[1100ms] ease-out " + (spot.id === "speed" ? "object-top " : "object-center ") + (fixed ? "scale-100 opacity-100" : step === "who" ? "scale-105 opacity-0" : "scale-105 opacity-[0.38] grayscale")}
+          className={"absolute inset-x-0 top-0 h-[calc(100svh-205px)] w-full object-cover transition-[filter,opacity,transform] ease-out " + (loading ? "duration-[2600ms] " : "duration-500 ") + (first.id === "speed" ? "object-top " : "object-center ") + (loading ? "scale-100 opacity-100" : step === "who" ? "scale-105 opacity-0" : "scale-105 opacity-[0.38] grayscale")}
         />
         {/* dark under the bar, and dark under the words at the bottom */}
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/95 via-black/60 to-transparent" />
@@ -284,6 +277,51 @@ export function ProJoinForm({
         <div className="absolute inset-x-0 bottom-[204px] h-40 bg-gradient-to-t from-black to-transparent" />
       </div>
       <div className="relative z-10">{inside()}</div>
+    </div>
+  );
+}
+
+function Tick() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+// The week loading: one line ticks gold after another under a filling bar,
+// then the sign-up opens by itself.
+function WeekLoading({ lines, onDone }: { lines: string[]; onDone: () => void }) {
+  const [done, setDone] = useState(0);
+  const finish = useRef(onDone);
+  finish.current = onDone;
+  const count = lines.length;
+  useEffect(() => {
+    const t = setTimeout(
+      () => (done < count ? setDone(done + 1) : finish.current()),
+      done < count ? loadingBeat(count) + (done ? 0 : 350) : 750
+    );
+    return () => clearTimeout(t);
+  }, [done, count]);
+  return (
+    <div className="mt-auto px-[22px]" role="status">
+      <h1 className="text-[27px] font-semibold leading-[1.1] text-white">{STORY_LOADING.title}</h1>
+      <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/15">
+        <div className="app-bar-fill h-full rounded-full" style={{ width: `${(done / count) * 100}%` }} />
+      </div>
+      <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 pb-2">
+        {lines.map((l, i) => (
+          <li
+            key={l}
+            className={"flex items-center gap-2.5 text-[16px] font-semibold transition-colors duration-300 " + (i < done ? "text-white" : "text-white/45") + (i === count - 1 ? " col-span-2" : "")}
+          >
+            <span className={"grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors duration-300 " + (i < done ? "bg-[#d8bd78]" : "bg-white/15")}>
+              {i < done && <Tick />}
+            </span>
+            {l}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

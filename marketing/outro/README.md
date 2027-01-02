@@ -30,3 +30,6 @@ render.mjs finds Chrome from CHROME or the Playwright installs it has run on.
 ## Earlier cuts (source kept, finals not committed)
 - 5 s: src/site-build-5s.html + sfx-site-5s.py (same build, no tilt/sheen)
 - 6.6 s with the price block: src/site-build.html + sfx-site.py
+
+## Reel outro, 9.8 s (Jan 2 2027)
+`strive-elite-reel-outro-10s.mp4`, 9:16. In `src/drill-wall`: `OUT=<dir> node text.cjs <dir>`, `python3 outro.py`, `python3 sound.py`, then encode `<dir>/f/%04d.jpg` with `<dir>/s.wav` at 30 fps.

@@ -16,7 +16,6 @@ import { VslFilePlayer } from "@/components/elite/VslFilePlayer";
 import { PageApplicationBar } from "@/components/elite/ApplicationBar";
 import { CallCountdown } from "@/components/elite/CallCountdown";
 import { GuestSwipe } from "@/components/elite/GuestSwipe";
-import { Reveal } from "@/components/elite/Reveal";
 import { StickyStart } from "@/components/elite/StickyStart";
 import { FIRST_GUEST, guestLabel, guestShows } from "@/lib/elite/first-guest";
 import { GUEST_VIDEO } from "@/lib/elite/pro-story";
@@ -74,7 +73,7 @@ export default async function ProPage() {
 
         {guestShows(now) && (
           <section className="mb-10 mt-12 overflow-hidden rounded-3xl border border-[#c8a858]/40 bg-[#121212]">
-            {g.photo && <GuestSwipe photo={g.photo} name={g.name} first={g.name.split(" ")[0]} clip={GUEST_VIDEO.clip} still={GUEST_VIDEO.still} />}
+            {g.photo && <GuestSwipe photo={g.photo} questions={g.questions} name={g.name} first={g.name.split(" ")[0]} clip={GUEST_VIDEO.clip} still={GUEST_VIDEO.still} />}
             <div className="p-5">
               <p className="text-[17px] font-semibold text-[#d8bd78]">{guestLabel(now)}</p>
               <p className="mt-0.5 text-[14px] text-white/80">Live {g.when}</p>
@@ -84,20 +83,6 @@ export default async function ProPage() {
               </h2>
               <p className="mt-3 text-[19px] font-semibold leading-snug">{g.claim}</p>
               <p className="mt-2 text-[15px] leading-snug text-white/80">{g.proof}</p>
-              <p className="mt-8 text-[26px] uppercase leading-tight" style={{ fontFamily: "var(--font-oswald), sans-serif", fontWeight: 700 }}>
-                Your player could ask
-              </p>
-              {/* Coach Yinka, Jan 2 2027: "Make the questions pop". Sent
-                  messages in gold, popping in one after the other. */}
-              <ul className="mt-4 space-y-3">
-                {g.questions.map((q, i) => (
-                  <li key={q}>
-                    <Reveal variant="build" delay={i * 220} className="ml-auto w-[92%] rounded-3xl rounded-br-md bg-bone px-5 py-4 text-[21px] font-bold leading-[1.25] text-black">
-                      {q}
-                    </Reveal>
-                  </li>
-                ))}
-              </ul>
               <p className="mt-4 text-[15px] leading-snug text-white/80">{g.line}</p>
               <p className="mb-3 mt-6 text-[15px] font-semibold">{g.close}</p>
               <CallCountdown from={now.toISOString()} startsAt={g.startsAt} />

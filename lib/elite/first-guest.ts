@@ -21,7 +21,8 @@ export const FIRST_GUEST: {
   headline: ["Your player asks.", "Tom Adewumi answers."],
   claim: "Tom is the #1 freshman goal scorer in Division I soccer.",
   proof: "10 goals for Marquette as a freshman. First Team All-BIG EAST. On the Hermann Trophy watch list.",
-  questions: ["What did you work on outside of practice at my age?", "How do you stay calm in front of goal?", "What got college coaches to notice you?"],
+  // The four on the carousel, in its order.
+  questions: ["What did you do on the days with no practice?", "Were you ever stuck on the bench?", "What got college coaches to notice you?", "How do you stay calm in front of goal?"],
   photo: "/pro/tom-adewumi.jpg",
   startsAt: "2027-01-03T19:00:00-05:00",
   when: "Sunday, January 3 at 7 PM ET",

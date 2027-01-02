@@ -16,9 +16,17 @@ describe("the Strive Elite sign-up story", () => {
       // four of these play at once on the first screen
       expect(statSync(path.join(root, "public", story.storyTile(s.id))).size).toBeLessThan(450_000);
       expect(ATTRIBUTES.map((a) => a.label) as string[]).toContain(s.weakness);
-      expect(s.next.taps).toHaveLength(3);
-      expect(s.fix.drill).toBeTruthy();
     }
+  });
+  it("keeps the picks in the order they were tapped, and drops anything else", () => {
+    expect(story.storySpots(["speed", "weak_foot", "speed", "nope", 3]).map((s) => s.id)).toEqual(["speed", "weak_foot"]);
+    expect(story.storySpots("speed")).toEqual([]);
+    expect(story.STORY_WHO.line(story.storySpots(["speed"]))).toBe("Built around speed.");
+    expect(story.STORY_WHO.line(story.storySpots(["speed", "weak_foot", "passing"]))).toBe("Built around speed, weak foot and passing.");
+    expect(story.STORY_WHO.line(story.STORY_SPOTS)).toBe("Built around weak foot, first touch, speed and 3 more.");
+  });
+  it("the week never takes more than four seconds to load", () => {
+    for (let n = 2; n <= 7; n++) expect(350 + n * story.loadingBeat(n) + 750).toBeLessThan(4000);
   });
   it("asks for two typed things and nothing more before the card", () => {
     const form = read("components/elite/ProJoinForm.tsx");

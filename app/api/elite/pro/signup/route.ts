@@ -21,7 +21,7 @@ import {
   cleanJoin,
   joinProblem,
 } from "@/lib/elite/tracker";
-import { NEEDS_PASSWORD, cleanStoryAge, storySpot } from "@/lib/elite/pro-story";
+import { NEEDS_PASSWORD, cleanStoryAge, storySpots } from "@/lib/elite/pro-story";
 import {
   PAYMENTS_OFF_MESSAGE,
   PRO_EMAIL_EXISTS_MESSAGE,
@@ -43,11 +43,11 @@ export const dynamic = "force-dynamic";
 // would only ever see a waiting screen.
 //
 // THE SHORT SIGN-UP (Jan 2 2027, lib/elite/pro-story.ts) sends an age, a
-// first name, an email and the one thing that goes wrong, and no password:
+// first name, an email and what the player needs to work on, and no password:
 // the login gets a random one nobody knows, marked NEEDS_PASSWORD, and the
 // page after the checkout asks for the real one.
 //
-// POST { age, firstName, email, spot, agreed }
+// POST { age, firstName, email, spots, agreed }
 //   or { birth: { month, year }, firstName, lastName, email, phone, password, agreed }
 //   -> { ok, signedIn } | { error, reason?, step? }
 export async function POST(req: Request) {
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
     phone?: unknown;
     password?: unknown;
     age?: unknown;
-    spot?: unknown;
+    spots?: unknown;
     birth?: { month?: unknown; year?: unknown };
     agreed?: { guardian?: unknown; terms?: unknown };
     // an affiliate's code from the link that brought them (the app holds
@@ -149,7 +149,7 @@ export async function POST(req: Request) {
     profileId: userId,
     fullName,
     age,
-    weaknesses: short ? [storySpot(body.spot)?.weakness].filter((w): w is string => Boolean(w)) : [],
+    weaknesses: short ? storySpots(body.spots).map((s) => s.weakness) : [],
     email: fields.email,
     phone: fields.phone,
   });

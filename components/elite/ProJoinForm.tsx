@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LiveClip } from "@/components/elite/LiveClip";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { joinProblem } from "@/lib/elite/tracker";
@@ -21,6 +22,7 @@ import {
   storyTerms,
   storyTile,
   storyTileStill,
+  storyTileMoving,
   type StorySpot,
 } from "@/lib/elite/pro-story";
 import { joinLeftWords, joinProgress } from "@/lib/elite/application-bar";
@@ -150,14 +152,10 @@ export function ProJoinForm({
                   (on ? "bg-[#d8bd78] ring-[3px] ring-[#d8bd78]" : "bg-[#161616] ring-1 ring-white/10")
                 }
               >
-                <video
+                <LiveClip
                   src={storyTile(s.id)}
                   poster={storyTileStill(s.id)}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  aria-hidden
+                  moving={storyTileMoving(s.id)}
                   className={"pointer-events-none block h-[clamp(96px,calc(50svh-232px),172px)] w-full object-cover transition-opacity duration-200 " + (on || !picked.length ? "opacity-100" : "opacity-60")}
                   style={{ objectPosition: `50% ${TILE_Y[s.id]}` }}
                 />
@@ -264,14 +262,11 @@ export function ProJoinForm({
   return (
     <div className="relative">
       <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-0 mx-auto h-[100svh] max-w-md overflow-hidden bg-black">
-        <video
+        <LiveClip
           key={first.id}
           src={storyClip(first.id)}
           poster={storyStill(first.id)}
-          autoPlay
-          muted
-          loop
-          playsInline
+          moving={storyTileMoving(first.id)}
           className={"absolute inset-x-0 top-0 h-[calc(100svh-205px)] w-full object-cover transition-[filter,opacity,transform] ease-out " + (loading ? "story-cut duration-300 " : "duration-500 ") + (first.id === "speed" ? "object-top " : "object-center ") + (loading ? "scale-100 opacity-100" : step === "who" ? "scale-105 opacity-0" : "scale-105 opacity-[0.38] grayscale")}
         />
         {/* dark under the bar, and dark under the words at the bottom */}

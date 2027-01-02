@@ -92,7 +92,7 @@ export default async function ProPage() {
               <ul className="mt-4 space-y-3">
                 {g.questions.map((q, i) => (
                   <li key={q}>
-                    <Reveal variant="build" delay={i * 220} className="ml-auto w-[92%] rounded-3xl rounded-br-md bg-gradient-to-br from-[#f0dca0] to-[#c8a858] px-5 py-4 text-[21px] font-bold leading-[1.25] text-black">
+                    <Reveal variant="build" delay={i * 220} className="ml-auto w-[92%] rounded-3xl rounded-br-md bg-bone px-5 py-4 text-[21px] font-bold leading-[1.25] text-black">
                       {q}
                     </Reveal>
                   </li>

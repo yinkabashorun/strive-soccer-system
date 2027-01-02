@@ -4749,6 +4749,7 @@ putting it here.
 - [x] CHANGED Jan 1 2027, THE MESSAGES SLIDE IS A VIDEO (Coach Yinka: "Make a video slide for the testimonials as well"): slide 7 shows five messages one at a time, about 2 seconds each, the key line turning gold; names covered. Five of the 8 slides are video now. The message images stay out of this public repo.
 - [x] CHANGED Jan 1 2027, SLIDES 2 AND 3 SHORTER, WITH THE CLIMB (Coach Yinka: "shorten the copy on slide 2&3", then "Don't forget Gary national team. Don't forget my climb either"): slide 2 is worst on the B team, best on it, a top ECNL team, college freshman starter; slide 3 names Armenia's U19 national team and the U19 Bundesliga.
 - [x] CHANGED Jan 1 2027, SLIDE 2 IS A VIDEO (Coach Yinka: "Could the image of me shift into a Live Photo of me In college"): young him in black and white shifts into his college #27 photo in color, with depth and a slow camera move; the words change with it. His body is not animated by a generator. Six of the 8 slides are video. The photo stays out of this public repo.
+- [x] Jan 1 2027, TOM'S CALL IS JANUARY 3 EVERYWHERE (Coach Yinka: "Yes put January 3 live and move Tom's call"): the /pro page date merged, and the app's call moved from Jan 10 to Sunday Jan 3, 7 PM ET, guest Tom Adewumi, "#1 freshman scorer in D1 soccer", with his photo, so members can now see it in the app.
 
 ## Skills (use them without being asked)
 

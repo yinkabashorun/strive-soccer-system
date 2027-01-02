@@ -23,8 +23,8 @@ export const FIRST_GUEST: {
   proof: "10 goals for Marquette as a freshman. First Team All-BIG EAST. On the Hermann Trophy watch list.",
   questions: ["What did you work on outside of practice at my age?", "How do you stay calm in front of goal?", "What got college coaches to notice you?"],
   photo: "/pro/tom-adewumi.jpg",
-  startsAt: "2027-01-10T19:00:00-05:00",
-  when: "Sunday, January 10 at 7 PM ET",
+  startsAt: "2027-01-03T19:00:00-05:00",
+  when: "Sunday, January 3 at 7 PM ET",
   line: "Your player sends in a question, and Coach Yinka brings the best ones to Tom live.",
   close: "Join now and your player is on the call.",
 };
@@ -34,7 +34,7 @@ export const FIRST_GUEST: {
 export function guestLabel(now: Date, startsAt: string = FIRST_GUEST.startsAt): string {
   const start = new Date(startsAt).getTime();
   // Monday 00:00 ET of the call's week: the Sunday 7 PM call less 6 days 19 h.
-  return now.getTime() >= start - (6 * 24 + 19) * 3_600_000 ? "Our guest this Sunday" : "Our guest Sunday, January 10";
+  return now.getTime() >= start - (6 * 24 + 19) * 3_600_000 ? "Our guest this Sunday" : "Our guest Sunday, January 3";
 }
 
 // Off the page by itself an hour after the call starts: a guest who has

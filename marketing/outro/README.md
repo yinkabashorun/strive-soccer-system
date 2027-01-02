@@ -34,3 +34,8 @@ render.mjs finds Chrome from CHROME or the Playwright installs it has run on.
 ## Reel outro, 9.8 s (Jan 2 2027)
 `strive-elite-reel-outro-10s.mp4`, 9:16. In `src/drill-wall`: `OUT=<dir> node text.cjs <dir>`, `python3 outro.py`, `python3 sound.py`, then encode `<dir>/f/%04d.jpg` with `<dir>/s.wav` at 30 fps.
 `strive-elite-reel-outro-any-10s.mp4` is the same flight for any post: add `all` to `text.cjs`, `outro.py` and `sound.py` (`app.py` makes its app pictures).
+
+## The locked ball (strive-elite-reel-outro-ball-10s.mp4)
+
+Works after any reel. The ball stays still in the middle while the drills change around it, then becomes the ball in the logo.
+In `src/locked-ball`, with `OUT=<empty folder>`: `cd $OUT && python3 track.py` (or copy `track.json` in), `node text.cjs $OUT`, `python3 sound.py`, `python3 outro.py` (`test` = a frame sheet), then encode `$OUT/f/%04d.jpg` at 60 fps with `$OUT/s.wav`. `FLAG=<clip>` is Coach Gary's corner flag clip.

@@ -64,14 +64,15 @@ def cam(t):
     dx,dy=1.25*np.sin(2*np.pi*u*.9)*k,0.95*np.sin(2*np.pi*u*.9+1.1)*k-.1*k
     return z,dx,dy,-9*o*(1-i)
 TT=N/FPS
-def one(t):
+def one(t,tc=None):
+    tc=t if tc is None else tc
     z,dx,dy,a=cam(t);w,h=TW*z,TH*z;px,py=(TW+GAP)*z,(TH+GAP)*z
     W,Hh=(1080,1350) if abs(a)<.05 else (1340,1560); im=Image.new('RGB',(W,Hh),(9,9,9)); rad=max(2,int(16*z*(1-ss((z-2.4)/1.8))))
     for (x,y) in cells+[hc]:
         cx=W/2+(x-hc[0]-dx)*px; cy=Hh/2+(y-hc[1]-dy)*py
         if cx+w/2<0 or cx-w/2>W or cy+h/2<0 or cy-h/2>Hh: continue
         sz=(max(1,round(w)),max(1,round(h)))
-        ti=himg(t) if (x,y)==hc else Image.fromarray(V[G[(x,y)]][min(N//2,int(t*15))])
+        ti=himg(tc) if (x,y)==hc else Image.fromarray(V[G[(x,y)]][min(N//2,int(t*15))])
         if ti.size!=sz: ti=ti.resize(sz,Image.BILINEAR if z>1.3 else Image.LANCZOS)
         m=Image.new('L',sz,0);ImageDraw.Draw(m).rounded_rectangle((0,0,sz[0]-1,sz[1]-1),rad if z<Z0-.02 else 0,fill=255)
         im.paste(ti,(round(cx-w/2),round(cy-h/2)),m)
@@ -80,7 +81,7 @@ def one(t):
 OUT=B+'/f/life'
 def fr(i):
     t=i/FPS; z=cam(t)[0]; v=abs(np.log(cam(t+.033)[0]/z)); k=5 if v>.05 else 3 if v>.02 else 1
-    f=np.mean([np.asarray(one(min(TT-.001,t+j*.02/k)),np.float32) for j in range(k)],0) if k>1 else np.asarray(one(t))
+    f=np.mean([np.asarray(one(min(TT-.001,t+j*.02/k),t),np.float32) for j in range(k)],0) if k>1 else np.asarray(one(t))
     Image.fromarray(f.astype(np.uint8)).save(f'{OUT}/{i:04d}.jpg',quality=94)
 if __name__=='__main__':
     shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT)

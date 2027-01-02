@@ -50,6 +50,12 @@ export function hasVoice(video: string | null | undefined): boolean {
   return /\/drills\/tutorial-[a-z0-9-]+\.mp4$/.test(video ?? "");
 }
 
+// A part that is only tutorials (the bottom of the shooting course): it is
+// not a level, so it carries no number.
+export function isTutorials(level: { steps: Pick<CourseStep, "drill" | "video_url">[] }): boolean {
+  return level.steps.length > 0 && level.steps.every((s) => hasVoice(stepVideo(s)));
+}
+
 // The picture on a course's card (the Courses shelf, Nov 21 2026): the
 // still of its first step's clip in ladder order, when that clip is one of
 // Strive's own (lib/elite/drill-poster.ts); none for a course of written

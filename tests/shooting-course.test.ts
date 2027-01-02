@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { hasVoice } from "@/lib/elite/courses";
+import { hasVoice, isTutorials } from "@/lib/elite/courses";
 
 // The shooting course (Jan 2 2027). "Make sure only those tutorials have
 // sound": a file has a sound track exactly when its name says tutorial.
@@ -33,6 +33,12 @@ describe("the shooting course", () => {
   it("starts with two drills, one from each side", () => {
     expect(sql).toContain("(1, 'One touch, then shoot', 'Shooting: Touch past the cones, right side'");
     expect(sql).toContain("(1, 'One touch, then shoot', 'Shooting: Touch past the cones, left side'");
+  });
+  it("keeps the two tutorials apart, at the bottom, with no level number", () => {
+    expect(sql.match(/\(cid, 4, 'Tutorials'/g)).toHaveLength(2);
+    const t = { drill: null, video_url: "https://thestriveapp.com/drills/tutorial-volley.mp4" };
+    const d = { drill: null, video_url: "https://thestriveapp.com/drills/shooting-out-of-the-air.mp4" };
+    expect([isTutorials({ steps: [t, t] }), isTutorials({ steps: [t, d] }), isTutorials({ steps: [] })]).toEqual([true, false, false]);
   });
   it("only adds: no update, no delete", () => {
     expect(sql.replace(/--.*$/gm, "")).not.toMatch(/\b(update|delete|drop)\b/i);

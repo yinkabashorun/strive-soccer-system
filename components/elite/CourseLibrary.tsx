@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, BookOpen, ChevronRight, Download, ExternalLink, PencilLine } from "lucide-react";
 import type { Course } from "@/lib/elite/types";
-import { courseCover, courseNotice, externalHref, hasVoice, isInternalHref, levelsOf, stepTitle, stepVideo } from "@/lib/elite/courses";
+import { courseCover, courseNotice, externalHref, hasVoice, isInternalHref, isTutorials, levelsOf, stepTitle, stepVideo } from "@/lib/elite/courses";
 import { AppLink } from "@/components/elite/AppLink";
 import { DrillVideo } from "@/components/elite/DrillVideo";
 import { cn } from "@/lib/utils";
@@ -297,7 +297,7 @@ export function CourseView({
         {levels.map((lvl) => (
           <section key={lvl.no}>
             <div className="mb-3 flex items-baseline gap-3">
-              <span className="font-display text-3xl font-black text-accent">{lvl.no}</span>
+              {!isTutorials(lvl) && <span className="font-display text-3xl font-black text-accent">{lvl.no}</span>}
               <h2 className="font-display text-xl font-bold uppercase tracking-tight">{lvl.name ?? `Level ${lvl.no}`}</h2>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">

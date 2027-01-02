@@ -51,20 +51,21 @@ begin
     from (values
       (1, 'One touch, then shoot', 'Shooting: Touch past the cones, right side', 'Push it past the right side. Shoot with your right foot.', 10),
       (1, 'One touch, then shoot', 'Shooting: Touch past the cones, left side', 'Push it past the left side. Shoot with your left foot.', 20),
-      (2, 'Out of the air', 'Shooting: Out of the air, shoot', 'Kill the ball first. Then push it toward the goal.', 20),
+      (2, 'Out of the air', 'Shooting: Out of the air, shoot', 'Kill the ball first. Then push it toward the goal.', 10),
       (3, 'Off the dribble', 'Shooting: Dribble through the cones, shoot', 'Small touches in the cones, one big touch out.', 10)
     ) as v(n, level_name, title, cue, sort)
     join public.elite_drills d on d.title = v.title;
 
-    -- The two tutorials: a coach talking, the only videos with sound
+    -- The two tutorials: a coach talking, the only videos with sound, in
+    -- their own part at the bottom (his word)
     -- (lib/elite/courses.ts hasVoice). The words are what he says.
     insert into public.elite_course_steps (course_id, level_no, level_name, title, body, video_url, sort) values
-      (cid, 2, 'Out of the air', 'How to strike a volley',
+      (cid, 4, 'Tutorials', 'How to strike a volley',
        E'THREE THINGS TO REMEMBER\nGet your chest over the ball.\nStrike it with your laces.\nWrap your hips around the ball, toward your target.\n\nPRACTICE IT\nHave a partner toss you the ball. 3 sets of 5 on each foot.',
        'https://thestriveapp.com/drills/tutorial-volley.mp4', 10),
-      (cid, 4, 'Headers', 'How to score with your head',
+      (cid, 4, 'Tutorials', 'How to score with your head',
        E'HEAD IT ON GOAL\nHit it with your forehead. Keep your eyes on your target and use your arms to guide you.\n\nTOO FAR OUT TO SCORE?\nHead the ball back into a dangerous area so a teammate can finish it.\n\nPRACTICE IT\nHave a partner toss you the ball. 3 sets of 5.\n\nYOUNGER PLAYERS\n10 or younger? Skip this one for now. 11 to 13? Keep it to a few headers in practice, and ask your club coach.',
-       'https://thestriveapp.com/drills/tutorial-heading.mp4', 10);
+       'https://thestriveapp.com/drills/tutorial-heading.mp4', 20);
   end if;
 
   select count(*) into placed from public.elite_course_steps where course_id = cid;

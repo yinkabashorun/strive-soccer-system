@@ -18,7 +18,7 @@
 //
 // The library is a library: nothing here is ticked, counted or tracked.
 import type { Course, CourseStep, CourseTag } from "./types";
-import { courseCover, courseForApp, hasVoice, levelsOf, linkCourseAsPages, stepIsUsable, stepTitle, stepVideo, visibleCourses } from "./courses";
+import { courseCover, courseForApp, hasVoice, isTutorials, levelsOf, linkCourseAsPages, stepIsUsable, stepTitle, stepVideo, visibleCourses } from "./courses";
 import { drillPoster } from "./drill-poster";
 import { absoluteMedia } from "./app-payload";
 
@@ -166,7 +166,8 @@ export function coursePayload(found: Course | null | undefined, base: string): A
     cover: absoluteMedia(courseCover({ ...course, steps }), base),
     levels: levelsOf(steps).map((lvl) => ({
       no: lvl.no,
-      label: `${kind === "drill" ? "Level" : "Part"} ${lvl.no}`,
+      // tutorials sit under the levels, not as one more to climb
+      label: isTutorials(lvl) ? "Watch" : `${kind === "drill" ? "Level" : "Part"} ${lvl.no}`,
       name: lvl.name?.trim() || null,
       steps: lvl.steps.map((s) => appStep(s, base)),
     })),

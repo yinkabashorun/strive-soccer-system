@@ -229,7 +229,7 @@ export function WeekLoading({ picks, onPick, onDone, bottom }: { picks: ReturnTy
               <Label size={14} dim={!on} numberOfLines={1} style={{ flex: 1 }}>
                 {p.tile}
               </Label>
-              {on ? (
+              {on && p.drills > 0 ? (
                 <Animated.View entering={FadeIn.duration(200)}>
                   <Label size={12} style={{ color: color.gold }}>{`${p.drills} drills`}</Label>
                 </Animated.View>

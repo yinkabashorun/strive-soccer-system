@@ -42,6 +42,7 @@ putting it here.
       apply its migration only on his word, merge only on his word; needs
       build 32.
 - [ ] PICK, LOAD, START IN THE APP (his "yes build that into the app", Jan 2 2027): MERGED Jan 2 2027 on his "Yes" (PR #147). LEFT: read the iPhone simulator run (53262979417), then tell him to run BUILD 33 (version 1.0.8), which also carries the sales video.
+- [ ] BANK HIS SHOOTING DRILLS THE MOMENT HE SENDS THEM (Jan 2 2027; the sign-up already offers Shooting): add them, set the count for shooting in lib/elite/pro-story.ts, and check that a player who picked it gets them.
 - [ ] THE SHOOTING / FINISHING COURSE, Jan 1 2027 (his "We are also adding a shooting/ finishing course tonight"): named SHOOTING FROM DISTANCE & FINISHING IN THE BOX (his word, same night; replaces Scoring Goals). Bank his clips under Shooting and build the course the moment he sends them; switch it on with his word. The slideshow already lists it.
 - [ ] THE SOCIAL BATCH AFTER THE CREW HOME (his "everything else sounds
       good", Dec 28 2026): training-now live dots, video posts up to 15 s,
@@ -4760,6 +4761,9 @@ putting it here.
 - [x] CHANGED Jan 2 2027, ON THE DEV BRANCH, NOT ON MAIN, THE STRENGTH BOX IS COACH YINKA'S V-UPS (his "Do my core V ups"), on the website and in the app; replaces Gary's side bounds.
       LIVE Jan 2 2027 (Coach Yinka: "Yes", then "And in the app"): PR #147 merged as 0c8d449, Vercel production success, the V-ups, 3 cone and Tom clips read back from the live site. The app half needs build 33.
 - [x] BUILT Jan 2 2027, ON THE DEV BRANCH, NOT ON MAIN, TOM'S PICTURE SWIPES TO HIS VIDEO ON /PRO (Coach Yinka: "allow players to swipe from Tom's picture to his video on the landing page"). The button on the picture says Swipe to hear Tom. The video loads only once it is swiped to and pauses the sales video. It leaves with Tom's card, an hour after his call starts.
+      LIVE Jan 2 2027 (Coach Yinka: "Yes put Tom's swipe live"): PR #148 merged as dca1833, Vercel production success, the live page read back.
+- [x] BUILT Jan 2 2027, ON THE DEV BRANCH, NOT ON MAIN, SHOOTING REPLACES PASSING (Coach Yinka: "just trim it to his volley and have shooting replace passing"): the box plays Gary's volley into the net, from the clip he sent, on the website and in the app. THE BANK HAS 0 SHOOTING DRILLS, so the loading screen shows no count for it and says "Adding shooting"; the week cannot hold shooting until his clips are banked. Then set the count in lib/elite/pro-story.ts.
+      APPROVED Jan 2 2027 (Coach Yinka: "Put Shooting live now, I'll send the drills"): merged on his word with 0 shooting drills in the bank; he was told a player who picks it gets no shooting in the week until they arrive.
 
 ## Skills (use them without being asked)
 

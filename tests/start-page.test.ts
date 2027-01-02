@@ -64,6 +64,15 @@ describe("the Strive Elite page", () => {
     expect(guestLabel(new Date("2026-12-28T05:00:00Z"))).toBe("Our guest this Sunday");
   });
 
+  it("the guest's picture swipes to the guest's video, fetched only then and never over the sales video", () => {
+    const swipe = readFileSync("components/elite/GuestSwipe.tsx", "utf8");
+    expect(page).toContain("<GuestSwipe photo={g.photo}");
+    expect(swipe).toContain("snap-x snap-mandatory");
+    expect(swipe).toContain('preload="none"');
+    expect(swipe).toContain("if (!now) return v.pause()");
+    expect(swipe.match(/hushOthers\(v\)/g)).toHaveLength(2);
+  });
+
   it("the guest leaves the page an hour after the call starts", () => {
     expect(guestShows(new Date("2027-01-04T00:59:00Z"))).toBe(true);
     expect(guestShows(new Date("2027-01-04T01:00:00Z"))).toBe(false);

@@ -15,8 +15,10 @@ import { pixelAllowed } from "@/lib/elite/app-links";
 import { VslFilePlayer } from "@/components/elite/VslFilePlayer";
 import { PageApplicationBar } from "@/components/elite/ApplicationBar";
 import { CallCountdown } from "@/components/elite/CallCountdown";
+import { GuestSwipe } from "@/components/elite/GuestSwipe";
 import { StickyStart } from "@/components/elite/StickyStart";
 import { FIRST_GUEST, guestLabel, guestShows } from "@/lib/elite/first-guest";
+import { GUEST_VIDEO } from "@/lib/elite/pro-story";
 
 export const metadata: Metadata = linkMetadata(linkPreview("pro"), linkPreviewImage("pro"));
 
@@ -71,10 +73,7 @@ export default async function ProPage() {
 
         {guestShows(now) && (
           <section className="mb-10 mt-12 overflow-hidden rounded-3xl border border-[#c8a858]/40 bg-[#121212]">
-            {g.photo && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={g.photo} alt={g.name} loading="lazy" className="aspect-[4/5] w-full object-cover object-top" />
-            )}
+            {g.photo && <GuestSwipe photo={g.photo} name={g.name} first={g.name.split(" ")[0]} clip={GUEST_VIDEO.clip} still={GUEST_VIDEO.still} />}
             <div className="p-5">
               <p className="text-[17px] font-semibold text-[#d8bd78]">{guestLabel(now)}</p>
               <p className="mt-0.5 text-[14px] text-white/80">Live {g.when}</p>

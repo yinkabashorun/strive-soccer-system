@@ -1,4 +1,4 @@
-// "I told you this is our life's work." 8 slides, 1, 4, 6 and 8 are video.
+// "I told you this is our life's work." 8 slides, 1, 4, 6, 7 and 8 are video.
 // node announce.cjs [stills] [slide numbers]   Frames and the young photo stay out of git: they sit in VSL.
 const { chromium } = require("playwright"); const fs = require("fs"), path = require("path"), { spawn } = require("child_process");
 const R = path.resolve(__dirname, "../../.."), F = R + "/.claude/skills/strive-reel/fonts", B = process.env.VSL || "/tmp/claude-0/s/374064086122/scratchpad/vsl/b", S = R + "/marketing/announcement/offer-post/photos/src/";
@@ -22,6 +22,13 @@ const msg = (f, x, y, w, rot) => `<img src="file://${B}/${f}.png" class="a" styl
 const ph = (src, x, extra = "") => `<div class="a" style="left:${x}px;top:540px;width:446px;height:900px;border-radius:60px;border:10px solid #222;background:#000;overflow:hidden"><img src="file://${src}" style="width:426px">${extra}</div>`;
 const rows = [["Always second to the ball", "Explosive Speed"], ["Only uses one foot", "The Two-Footed Player"], ["The ball gets away", "First Touch Mastery"], ["Can't get past anyone", "The 30-Day Dribbling Transformation"], ["Gets the chance and misses it", "Shooting from Distance & Finishing in the Box"], ["Gets pushed off the ball", "Strength and Power"], ["Wants to play in college", "The College Recruiting Playbook"], ["Wants an academy trial", "The Academy Pathway"], ["Skips breakfast on game day", "Game-Day Fuel"]];
 const dark = (t) => `<div class="a" style="left:72px;right:72px;top:132px">${t}</div>`;
+const cards = [
+ { f: "t13", w: 936, r: 357 / 1060, b: 1.3, who: "Google review", hl: [[0.745, 0.43, 0.905, 0.565], [0.03, 0.6, 0.73, 0.735]] },
+ { f: "t2", w: 870, r: 596 / 792, who: "From a parent", hl: [[0.226, 0.56, 0.937, 0.655]] },
+ { f: "t8x", cut: 1, w: 940, r: 360 / 754, who: "From a parent", hl: [[0.058, 0.59, 0.862, 0.735]] },
+ { f: "t6x", cut: 1, w: 940, r: 524 / 860, who: "From a player", hl: [[0.612, 0.69, 0.735, 0.795], [0.055, 0.805, 0.82, 0.92]] },
+ { f: "t9", w: 800, r: 1, who: "From a parent", hl: [[0.672, 0.738, 0.975, 0.81], [0.05, 0.815, 0.865, 0.886], [0.05, 0.893, 0.705, 0.965]] },
+];
 const slides = [
  { v: 216, h: `<div class="p" style="inset:0"><img data-c="life" src="${fr("life")[0]}"></div>${grad("180deg,#0004,#0000 30%")}<div id="gt" class="g" style="background:linear-gradient(180deg,#000d,#0009 24%,#0000 46%,#0000 78%,#000b)"></div>
    <h2 id="l1" class="a" style="left:72px;right:60px;top:92px;font-size:104px;letter-spacing:-5px;line-height:1.04;text-shadow:0 2px 40px #0009">I told you this is our life's work.</h2>
@@ -37,7 +44,7 @@ const slides = [
    <div class="a" style="right:72px;top:50px;background:#e5261f;color:#fff;border-radius:12px;padding:9px 20px;font:600 30px/1.2 I;display:flex;align-items:center;gap:12px"><span id="dot" style="width:14px;height:14px;border-radius:50%;background:#fff"></span>Live on Sundays</div>
    ${["What did you do on the days with no practice?", "Were you ever stuck on the bench?", "What got college coaches to notice you?", "How do you stay calm in front of goal?"].map((t, i) => `<div class="a lq" data-i="${i}" style="left:72px;top:0;background:#fff;color:#0b0b0b;border-radius:34px;padding:20px 32px;white-space:nowrap;font:600 35px/1.3 I;letter-spacing:-.5px;box-shadow:0 14px 44px #0008">${t}</div>`).join("")}
    <div class="b" style="bottom:56px"><h2 style="font-size:66px">Your player gets to ask<br>someone who made it.</h2><p style="font-size:35px;margin-top:16px">First up is Tom Adewumi, the #1 freshman scorer in D1 soccer. Every Sunday at 7 PM ET, a pro or D1 standout gets on live and I ask them your player's questions. We call it the School of Mentors.</p></div>` },
- { h: `${top}${dark(`<h2>This is why we do it.</h2><p style="color:#a39e94;margin-top:16px">Messages and reviews from players and parents we've coached.</p>`)}${msg("t13", 72, 404, 936, 0)}${msg("t2", 72, 752, 510, 0)}${msg("t8", 604, 752, 404, 0)}${msg("t6", 604, 968, 404, 0)}` },
+ { v: 330, h: `${top}${dark(`<h2>This is why we do it.</h2><p style="color:#a39e94;margin-top:16px">Messages and reviews from players and parents we've coached.</p>`)}<div class="a" style="left:0;right:0;top:360px;bottom:0;overflow:hidden">${cards.map((c, i) => `<div class="a mc" data-i="${i}" style="left:72px;top:${(900 - c.w * c.r) / 2 - 30}px;width:${c.w}px"><div style="font:600 34px/1 I;color:#d8bd78;margin:0 0 24px 2px">${c.who}</div><div style="position:relative;border-radius:34px;overflow:hidden;${c.cut ? "margin-left:-10px;" : ""}"><img src="file://${B}/${c.f}.png" style="width:100%;display:block;filter:${c.cut ? "brightness(1.35) contrast(1.0)" : `brightness(${c.b || 1})`}">${c.f === "t9" ? `<div class="a" style="left:45%;top:3.4%;width:25%;height:7%;background:#4b4b4f;border-radius:10px"></div>` : ""}${c.hl.map(([x, y, X, Y], k) => `<div class="a hl" data-k="${k}" data-n="${c.hl.length}" style="left:${x * 100}%;top:${y * 100}%;width:${(X - x) * 100}%;height:${(Y - y) * 100}%;background:#f0c75a;mix-blend-mode:multiply;transform-origin:0 50%"></div>`).join("")}</div></div>`).join("")}</div>` },
  { v: 150, h: `<div class="p" style="inset:0"><img id="vz" src="file://${P}volley.jpg" style="height:auto;top:-105px;transform-origin:58% 30%"></div>${grad("180deg,#0009,#0005 20%,#0000 34%,#0000 60%,#0b0b0bd9 80%,#0b0b0b 92%")}
    <div class="a" style="left:72px;right:60px;top:84px;text-shadow:0 2px 30px #000a"><div style="font:600 46px/1.25 I;letter-spacing:-1.400px">One session with me is $100.</div><h2 style="font-size:88px;letter-spacing:-4px;margin-top:10px">Right now, all of this<br>is $29 a month.</h2></div>
    <div class="b" style="bottom:62px"><h2 style="font-size:58px;letter-spacing:-2px">Your player's first 3 days are free.</h2><p style="font-size:35px;margin-top:10px">The link is in our bio. Cancel anytime.</p></div>` },
@@ -50,6 +57,9 @@ const tick = (f, n, k, frames) => { const q = (s) => document.querySelector(s), 
  if (k === 5) { const c = (x) => Math.max(0, Math.min(1, x)), E = (x) => 1 - (1 - c(x)) ** 3, t = f / 30, L = [0.15, 1.35, 2.55, 3.75], out = 1 - c((t - 6.5) / 0.4);
   for (const e of document.querySelectorAll(".lq")) { const i = +e.dataset.i, on = E((t - L[i]) / 0.35); let up = 0; for (let j = i + 1; j < 4; j++) up += E((t - L[j]) / 0.35); e.style.opacity = on * (1 - c((up - 1) * 1.6)) * out; e.style.transform = `translateY(${800 - up * 104 + (1 - on) * 50}px) scale(${0.92 + 0.08 * on})`; e.style.transformOrigin = "0 50%"; }
   q("#tz").style.transform = `scale(${1 + 0.05 * (1 - Math.cos(2 * Math.PI * f / n)) / 2})`; q("#dot").style.opacity = 0.55 + 0.45 * Math.cos(2 * Math.PI * f / 42); }
+ if (k === 6) { const c = (x) => Math.max(0, Math.min(1, x)), E = (x) => 1 - (1 - c(x)) ** 4, T = n / 30, D = T / 5;
+  for (const e of document.querySelectorAll(".mc")) { let p = (f / 30 + 0.6 - e.dataset.i * D) % T; if (p < 0) p += T; const on = E((p - 0.04) / 0.5), off = E((p - D + 0.18) / 0.3), z = 1 - 0.14 * off; e.style.opacity = p > D + 0.5 ? 0 : on * (1 - off); e.style.transform = `translateY(${(1 - on) * 260 - off * 190}px) scale(${(0.94 + 0.06 * on) * z})`;
+   for (const h of e.querySelectorAll(".hl")) h.style.transform = `scaleX(${c((p - 0.55 - h.dataset.k * 0.28) / 0.28)})`; } }
  return Promise.all(ps).then(() => true); };
 (async () => { const b = await chromium.launch();
  const run = async (s, k) => { const vid = s.v && process.argv[2] !== "stills"; const p = await b.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: s.v ? 1 : 2 });

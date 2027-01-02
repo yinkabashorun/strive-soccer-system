@@ -20,6 +20,13 @@ Spec keys (see SKILL.md for the rules behind them):
   punch          true = a small punch-in zoom when each name lands (default true)
   watermark      true = STRIVE ELITE / PERSONALIZED REMOTE TRAINING bottom-right
   endcard        true = 2.4 s end card with DM US "ELITE" and the outro swish
+  labels         optional timed blocks our own words, placed clear of the face:
+                 [{"start":0.2,"end":3.6,"eyebrow":"SCHOOL OF MENTORS","lines":["TOM ADEWUMI"],
+                   "sub":"{g}#1 freshman scorer{/g} in D1 soccer"}]
+  watermark_lines optional [big line, small line] in place of STRIVE ELITE /
+                 PERSONALIZED REMOTE TRAINING; gold with {g}..{/g}
+  endcard_lines  optional {"title","sub","cta","url"} in place of the default
+                 end card words (DM US "ELITE", thestriveapp.com/demo)
   captions       [] (default). Only filled from lines the coach SENT, never guessed.
                  [{"start":..,"end":..,"text":".."}]; gold with {g}..{/g}.
   loudness       integrated loudness target in LUFS (default -14, speech; a
@@ -207,11 +214,36 @@ elif names:
         say(6, n["start"], en, "Num", f"\\an{an}\\pos({ax},{y})\\fad(120,160)", n["num"])
         say(6, n["start"], en, "Name", f"\\an{an}\\pos({ax},{y+40})\\fad(120,160)\\fscx90\\fscy90\\t(0,140,\\fscx100\\fscy100)", f"{l1}\\N{l2}")
 
+for lb in spec.get("labels", []):
+    # A title card in our own words (a guest's name, a time, a call to
+    # action). Lower half first (a selfie face lives in the upper half), then
+    # the top of the safe box; checked against the face like everything else.
+    nl = len(lb["lines"]); LH = 40 + 118 * nl + (62 if lb.get("sub") else 0)
+    LW = SAFE_R - SAFE_L
+    cands = [(SAFE_L, SAFE_B - LH), (SAFE_L, SAFE_B - LH - 120), (SAFE_L, SAFE_T + 20)]
+    clear_c = [c for c in cands if clear((c[0], c[1], c[0] + LW, c[1] + LH), lb["start"], lb["end"])]
+    if clear_c:
+        lx, ly = clear_c[0]
+    else:
+        lx, ly = min(cands, key=lambda c: hits((c[0], c[1], c[0] + LW, c[1] + LH), lb["start"], lb["end"]))
+        print(f"label {lb['lines'][0]}: no clear spot, took the one the face reaches least")
+    print(f"label {lb['lines'][0]}: ({lx},{ly})")
+    t0, t1 = lb["start"], lb["end"]
+    yy = ly
+    if lb.get("eyebrow"):
+        say(2, t0, t1, "LabelEye", f"\\an8\\pos({SAFE_CX},{yy})\\fad(150,200)", gold(lb["eyebrow"])); yy += 48
+    pop = "\\fscx94\\fscy94\\t(0,240,\\fscx100\\fscy100)"
+    for i, line in enumerate(lb["lines"]):
+        say(2, t0 + 0.08 * i, t1, "Label", f"\\an8\\pos({SAFE_CX},{yy})\\fad(150,200){pop}", gold(line)); yy += 118
+    if lb.get("sub"):
+        say(2, t0 + 0.2, t1, "LabelSub", f"\\an8\\pos({SAFE_CX},{yy+6})\\fad(180,200)", gold(lb["sub"]))
+
 if spec.get("watermark", True):
     # Bottom-left, just above where Instagram and TikTok print the handle and
     # caption, and well clear of the icon column on the right.
-    say(0, 0, DUR, "Wm", f"\\an1\\pos({SAFE_L},{WM_Y})", f"STRIVE {{\\c{GOLD}}}ELITE")
-    say(0, 0, DUR, "WmSub", f"\\an1\\pos({SAFE_L},{WM_Y+40})", "PERSONALIZED REMOTE TRAINING")
+    wm1, wm2 = spec.get("watermark_lines") or ["STRIVE {g}ELITE{/g}", "PERSONALIZED REMOTE TRAINING"]
+    say(0, 0, DUR, "Wm", f"\\an1\\pos({SAFE_L},{WM_Y})", gold(wm1))
+    say(0, 0, DUR, "WmSub", f"\\an1\\pos({SAFE_L},{WM_Y+40})", gold(wm2))
 
 styles = f"""[Script Info]
 ScriptType: v4.00+
@@ -227,6 +259,9 @@ Style: Eyebrow,{SMALL},30,{GOLD},{GOLD},{BLACK},&H00000000,0,0,0,0,100,100,6,0,1
 Style: Cap,{DISPLAY},100,{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,60,60,0,1
 Style: Num,{SMALL},30,{GOLD},{GOLD},{BLACK},&H00000000,0,0,0,0,100,100,5,0,1,0,0,7,0,0,0,1
 Style: Stack,{DISPLAY},72,{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: Label,{DISPLAY},112,{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,0,0,1,0,0,8,0,0,0,1
+Style: LabelEye,{SMALL},34,{GOLD},{GOLD},{BLACK},&H00000000,0,0,0,0,100,100,5,0,1,0,0,8,0,0,0,1
+Style: LabelSub,{SMALL},38,{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,1,0,1,0,0,8,0,0,0,1
 Style: Name,{DISPLAY},84,{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 Style: Wm,{DISPLAY},54,{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,1,0,1,0,0,3,0,0,0,1
 Style: WmSub,{SMALL_MED},22,{DIM},{DIM},{BLACK},&H00000000,0,0,0,0,100,100,4,0,1,0,0,3,0,0,0,1
@@ -241,12 +276,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 open(f"{D}/overlays.ass", "w").write(styles + "\n".join(ev) + "\n")
 
 E = END_CARD
+EC = spec.get("endcard_lines") or {"title": "STRIVE {g}ELITE{/g}", "sub": "PERSONALIZED REMOTE TRAINING",
+                                   "cta": 'DM US {g}"ELITE"{/g}', "url": "thestriveapp.com/demo"}
 end_ev = [
-    f"Dialogue: 1,{ts(0)},{ts(E)},EndTitle,,0,0,0,,{{\\an5\\pos(540,880)\\fad(200,0)\\fscx94\\fscy94\\t(0,300,\\fscx100\\fscy100)}}STRIVE {{\\c{GOLD}}}ELITE",
+    f"Dialogue: 1,{ts(0)},{ts(E)},EndTitle,,0,0,0,,{{\\an5\\pos(540,880)\\fad(200,0)\\fscx94\\fscy94\\t(0,300,\\fscx100\\fscy100)\\fs{EC.get('title_size', 176)}}}" + gold(EC["title"]),
     f"Dialogue: 1,{ts(0.15)},{ts(E)},Rule,,0,0,0,,{{\\an5\\pos(540,990)\\fad(200,0)\\p1}}m 0 0 l 96 0 l 96 4 l 0 4{{\\p0}}",
-    f"Dialogue: 1,{ts(0.3)},{ts(E)},EndSub,,0,0,0,,{{\\an5\\pos(540,1050)\\fad(220,0)}}PERSONALIZED REMOTE TRAINING",
-    f"Dialogue: 1,{ts(0.55)},{ts(E)},EndSub,,0,0,0,,{{\\an5\\pos(540,1150)\\fad(220,0)}}DM US {{\\c{GOLD}}}\"ELITE\"",
-    f"Dialogue: 1,{ts(0.7)},{ts(E)},EndUrl,,0,0,0,,{{\\an5\\pos(540,1215)\\fad(220,0)}}thestriveapp.com/demo",
+    f"Dialogue: 1,{ts(0.3)},{ts(E)},EndSub,,0,0,0,,{{\\an5\\pos(540,1050)\\fad(220,0)}}" + gold(EC["sub"]),
+    f"Dialogue: 1,{ts(0.55)},{ts(E)},EndSub,,0,0,0,,{{\\an5\\pos(540,1150)\\fad(220,0)}}" + gold(EC["cta"]),
+    f"Dialogue: 1,{ts(0.7)},{ts(E)},EndUrl,,0,0,0,,{{\\an5\\pos(540,1215)\\fad(220,0)}}" + gold(EC["url"]),
 ]
 open(f"{D}/endcard.ass", "w").write(styles + "\n".join(end_ev) + "\n")
 

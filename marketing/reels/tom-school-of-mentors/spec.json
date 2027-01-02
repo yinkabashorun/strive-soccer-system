@@ -1,0 +1,52 @@
+{
+  "src": "src.mov",
+  "out": "tom-school-of-mentors.mp4",
+  "fonts": "fonts",
+  "outro": "../../outro/strive-elite-outro-9s-vertical-1080x1920.mp4",
+  "faces": "faces.json",
+  "keep_hook": true,
+  "punch": false,
+  "labels": [
+    {
+      "start": 0.2,
+      "end": 4.2,
+      "eyebrow": "SCHOOL OF MENTORS  \u00b7  CLASS 1",
+      "lines": [
+        "TOM ADEWUMI"
+      ],
+      "sub": "{g}#1 freshman scorer{/g} in D1 soccer"
+    },
+    {
+      "start": 11.0,
+      "end": 15.5,
+      "eyebrow": "LIVE IN THE STRIVE SOCCER APP",
+      "lines": [
+        "SUNDAY {g}7 PM ET{/g}"
+      ]
+    },
+    {
+      "start": 21.5,
+      "end": 26.0,
+      "eyebrow": "BEFORE 7 PM SUNDAY",
+      "lines": [
+        "ASK TOM YOUR",
+        "{g}QUESTION{/g}"
+      ]
+    }
+  ],
+  "watermark": true,
+  "watermark_lines": [
+    "STRIVE {g}SOCCER{/g}",
+    "SCHOOL OF MENTORS"
+  ],
+  "endcard": true,
+  "endcard_lines": {
+    "title": "SCHOOL OF {g}MENTORS{/g}",
+    "title_size": 120,
+    "sub": "CLASS 1  \u00b7  TOM ADEWUMI  \u00b7  SUNDAY 7 PM ET",
+    "cta": "ASK YOUR QUESTION IN THE {g}APP{/g}",
+    "url": "Strive Soccer on the App Store"
+  },
+  "captions": [],
+  "loudness": -14
+}

@@ -1,0 +1,47 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Hook,Oswald,128,&H00FFFFFF,&H00FFFFFF,&H000D0D0D,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,40,40,0,1
+Style: Eyebrow,Inter SemiBold,30,&H0058A8C8,&H0058A8C8,&H000D0D0D,&H00000000,0,0,0,0,100,100,6,0,1,0,0,5,40,40,0,1
+Style: Cap,Oswald,100,&H00FFFFFF,&H00FFFFFF,&H000D0D0D,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,60,60,0,1
+Style: Num,Inter SemiBold,30,&H0058A8C8,&H0058A8C8,&H000D0D0D,&H00000000,0,0,0,0,100,100,5,0,1,0,0,7,0,0,0,1
+Style: Stack,Oswald,72,&H00FFFFFF,&H00FFFFFF,&H000D0D0D,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: Label,Oswald,112,&H00FFFFFF,&H00FFFFFF,&H000D0D0D,&H00000000,0,0,0,0,100,100,0,0,1,0,0,8,0,0,0,1
+Style: LabelEye,Inter SemiBold,34,&H0058A8C8,&H0058A8C8,&H000D0D0D,&H00000000,0,0,0,0,100,100,5,0,1,0,0,8,0,0,0,1
+Style: LabelSub,Inter SemiBold,38,&H00FFFFFF,&H00FFFFFF,&H000D0D0D,&H00000000,0,0,0,0,100,100,1,0,1,0,0,8,0,0,0,1
+Style: Name,Oswald,84,&H00FFFFFF,&H00FFFFFF,&H000D0D0D,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: Wm,Oswald,54,&H00FFFFFF,&H00FFFFFF,&H000D0D0D,&H00000000,0,0,0,0,100,100,1,0,1,0,0,3,0,0,0,1
+Style: WmSub,Inter Medium,22,&H00D9D9D9,&H00D9D9D9,&H000D0D0D,&H00000000,0,0,0,0,100,100,4,0,1,0,0,3,0,0,0,1
+Style: EndTitle,Oswald,176,&H00FFFFFF,&H00FFFFFF,&H000D0D0D,&H00000000,0,0,0,0,100,100,2,0,1,0,0,5,0,0,0,1
+Style: EndSub,Inter SemiBold,32,&H00FFFFFF,&H00FFFFFF,&H000D0D0D,&H00000000,0,0,0,0,100,100,9,0,1,0,0,5,0,0,0,1
+Style: EndUrl,Inter Medium,30,&H00D9D9D9,&H00D9D9D9,&H000D0D0D,&H00000000,0,0,0,0,100,100,2,0,1,0,0,5,0,0,0,1
+Style: Rule,Inter Medium,30,&H0058A8C8,&H0058A8C8,&H0058A8C8,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 2,0:00:00.20,0:00:04.20,LabelEye,,0,0,0,,{\an8\pos(490,290)\fad(150,200)\c&H000000&\1a&H50&\blur10\bord6\3c&H000000&\3a&H50&}SCHOOL OF MENTORS  ·  CLASS 1
+Dialogue: 3,0:00:00.20,0:00:04.20,LabelEye,,0,0,0,,{\an8\pos(490,290)\fad(150,200)}SCHOOL OF MENTORS  ·  CLASS 1
+Dialogue: 2,0:00:00.20,0:00:04.20,Label,,0,0,0,,{\an8\pos(490,338)\fad(150,200)\fscx94\fscy94\t(0,240,\fscx100\fscy100)\c&H000000&\1a&H50&\blur10\bord6\3c&H000000&\3a&H50&}TOM ADEWUMI
+Dialogue: 3,0:00:00.20,0:00:04.20,Label,,0,0,0,,{\an8\pos(490,338)\fad(150,200)\fscx94\fscy94\t(0,240,\fscx100\fscy100)}TOM ADEWUMI
+Dialogue: 2,0:00:00.40,0:00:04.20,LabelSub,,0,0,0,,{\an8\pos(490,462)\fad(180,200)\c&H000000&\1a&H50&\blur10\bord6\3c&H000000&\3a&H50&}{\c&H0058A8C8}#1 freshman scorer{\c&H00FFFFFF} in D1 soccer
+Dialogue: 3,0:00:00.40,0:00:04.20,LabelSub,,0,0,0,,{\an8\pos(490,462)\fad(180,200)}{\c&H0058A8C8}#1 freshman scorer{\c&H00FFFFFF} in D1 soccer
+Dialogue: 2,0:00:11.00,0:00:15.50,LabelEye,,0,0,0,,{\an8\pos(490,1202)\fad(150,200)\c&H000000&\1a&H50&\blur10\bord6\3c&H000000&\3a&H50&}LIVE IN THE STRIVE SOCCER APP
+Dialogue: 3,0:00:11.00,0:00:15.50,LabelEye,,0,0,0,,{\an8\pos(490,1202)\fad(150,200)}LIVE IN THE STRIVE SOCCER APP
+Dialogue: 2,0:00:11.00,0:00:15.50,Label,,0,0,0,,{\an8\pos(490,1250)\fad(150,200)\fscx94\fscy94\t(0,240,\fscx100\fscy100)\c&H000000&\1a&H50&\blur10\bord6\3c&H000000&\3a&H50&}SUNDAY {\c&H0058A8C8}7 PM ET{\c&H00FFFFFF}
+Dialogue: 3,0:00:11.00,0:00:15.50,Label,,0,0,0,,{\an8\pos(490,1250)\fad(150,200)\fscx94\fscy94\t(0,240,\fscx100\fscy100)}SUNDAY {\c&H0058A8C8}7 PM ET{\c&H00FFFFFF}
+Dialogue: 2,0:00:21.50,0:00:26.00,LabelEye,,0,0,0,,{\an8\pos(490,1084)\fad(150,200)\c&H000000&\1a&H50&\blur10\bord6\3c&H000000&\3a&H50&}BEFORE 7 PM SUNDAY
+Dialogue: 3,0:00:21.50,0:00:26.00,LabelEye,,0,0,0,,{\an8\pos(490,1084)\fad(150,200)}BEFORE 7 PM SUNDAY
+Dialogue: 2,0:00:21.50,0:00:26.00,Label,,0,0,0,,{\an8\pos(490,1132)\fad(150,200)\fscx94\fscy94\t(0,240,\fscx100\fscy100)\c&H000000&\1a&H50&\blur10\bord6\3c&H000000&\3a&H50&}ASK TOM YOUR
+Dialogue: 3,0:00:21.50,0:00:26.00,Label,,0,0,0,,{\an8\pos(490,1132)\fad(150,200)\fscx94\fscy94\t(0,240,\fscx100\fscy100)}ASK TOM YOUR
+Dialogue: 2,0:00:21.58,0:00:26.00,Label,,0,0,0,,{\an8\pos(490,1250)\fad(150,200)\fscx94\fscy94\t(0,240,\fscx100\fscy100)\c&H000000&\1a&H50&\blur10\bord6\3c&H000000&\3a&H50&}{\c&H0058A8C8}QUESTION{\c&H00FFFFFF}
+Dialogue: 3,0:00:21.58,0:00:26.00,Label,,0,0,0,,{\an8\pos(490,1250)\fad(150,200)\fscx94\fscy94\t(0,240,\fscx100\fscy100)}{\c&H0058A8C8}QUESTION{\c&H00FFFFFF}
+Dialogue: 0,0:00:00.00,0:00:27.00,Wm,,0,0,0,,{\an1\pos(60,1440)\c&H000000&\1a&H50&\blur10\bord6\3c&H000000&\3a&H50&}STRIVE {\c&H0058A8C8}SOCCER{\c&H00FFFFFF}
+Dialogue: 1,0:00:00.00,0:00:27.00,Wm,,0,0,0,,{\an1\pos(60,1440)}STRIVE {\c&H0058A8C8}SOCCER{\c&H00FFFFFF}
+Dialogue: 0,0:00:00.00,0:00:27.00,WmSub,,0,0,0,,{\an1\pos(60,1480)\c&H000000&\1a&H50&\blur10\bord6\3c&H000000&\3a&H50&}SCHOOL OF MENTORS
+Dialogue: 1,0:00:00.00,0:00:27.00,WmSub,,0,0,0,,{\an1\pos(60,1480)}SCHOOL OF MENTORS

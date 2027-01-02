@@ -16,15 +16,21 @@ def setting(i):
     if i in (56,57,59,61,65): return 'sky'
     if i in (58,62,63,66,67): return 'navy'
     return 'grass'
+# the live part of each clip (start, end, the moment that lands first); it repeats, so a square is never standing still or empty
+SEG={1:(.22,.55,.33),2:(.25,.95,.5),3:(.3,.78,.55),4:(.08,.95,.3),6:(.15,.5,.35),24:(.2,.95,.45),25:(.2,.5,.3),26:(0,.28,.12),27:(.08,.6,.3),28:(.08,.45,.25),29:(.45,.75,.58),39:(.5,.92,.7),40:(0,.5,.3),55:(.1,.6,.4),
+41:(.2,.62,.38),42:(0,.28,.1),43:(.15,.7,.4),44:(.6,1,.8),45:(.55,.97,.78),46:(.35,.97,.55),47:(.5,1,.7),48:(.3,.85,.55),49:(.5,1,.7),50:(.0,.3,.08),51:(.3,1,.6),52:(.2,.6,.35),53:(.25,.6,.38),54:(.25,.62,.42)}
+# 3 = the middle of the wall, 0 = the edges
+ACT={i:3 for i in (2,3,4,6,24,27,28,39,41,44,45,46,48,49,54)};ACT.update({i:2.4 for i in (26,29,40,42,43,47,50,51,52,53,55,78,79,74,70,71,81,17,16,19,61)});ACT.update({i:1.6 for i in (0,1,11,14,21,23,25,30,69,72,76,77,9,73,80,82,83,66)});ACT.update({i:1 for i in (31,33,37,35,32,34,36,67,75,65)})
+ACT.update({74:1.2,79:1.7,78:1.9,55:1.5,70:2,71:2.2,39:3.4,41:3.3,48:3.3,4:3.2,54:3.3})
 YC={'indoor':.6,'brick':.6,'gym':.55,'turf':.45,'sky':.72,'navy':.85,'grass':.62}
 NEAR=.0
-clips=[(fs[i],b,setting(i),YC[setting(i)],1) for i,b in BEST.items()]
-for f,b,y in ((B+'/src/flag.mp4',.52,.08),(B+'/src/flag.mp4',.8,.1),(B+'/src/cone.mp4',.35,.17),(B+'/src/cone.mp4',.8,.17)): clips.append((f,b,'gary',y,3))
+clips=[(fs[i],SEG.get(i,(0,1,b)),setting(i),YC[setting(i)],ACT.get(i,0)) for i,b in BEST.items()]
+for f,b,y in ((B+'/src/flag.mp4',(.14,.97,.5),.08),(B+'/src/flag.mp4',(.14,.97,.78),.1),(B+'/src/cone.mp4',(0,1,.35),.17),(B+'/src/cone.mp4',(0,1,.8),.17)): clips.append((f,b,'gary',y,3.2))
 def dur(f): return float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f],capture_output=True,text=True).stdout)
 HIT=2.9
 def load(c):
     f,b,s,y,_=c;d=dur(f);r=subprocess.run(['ffmpeg','-nostdin','-v','error','-threads','1','-i',f,'-vf',f'fps=15,scale={TW}:-2,crop={TW}:{TH}:0:(ih-oh)*{y},eq=contrast=1.06:saturation=1.12','-pix_fmt','rgb24','-f','rawvideo','-'],capture_output=True).stdout
-    v=np.frombuffer(r,np.uint8).reshape(-1,TH,TW,3);n=len(v);o=int((b*d-HIT)*15)
+    v=np.frombuffer(r,np.uint8).reshape(-1,TH,TW,3);n0=len(v);v=v[int(b[0]*n0):max(int(b[0]*n0)+8,int(b[1]*n0))];n=len(v);o=int((b[2]-b[0])*n0-HIT*15)
     return np.stack([v[(o+k)%n] for k in range(N//2+1)])
 with ThreadPoolExecutor(4) as e: V=list(e.map(load,clips))
 S=[c[2] for c in clips]; col=np.array([v[43].reshape(-1,3).mean(0) for v in V]); hc=C//2,R//2
@@ -40,13 +46,13 @@ def cost(p):
         if q in G:
             j=G[q];c+=60 if S[i]==S[j] or {S[i],S[j]}=={'gary','turf'} else 0;c+=max(0,70-np.abs(col[i]-col[j]).sum()/1.5)*.12
             if i==j:c+=200
-    w=dist(p); c+=w*(6 if S[i]=='gary' else 0)+(4-w)*(5 if S[i]=='gym' else 2 if S[i]=='brick' else 0)
+    w=np.hypot(p[0]-hc[0],p[1]-hc[1]); c+=w*clips[i][4]*4.5
     return c
 T=30.
-for it in range(60000):
+for it in range(120000):
     p,q=rng.sample(cells,2);b0=cost(p)+cost(q);G[p],G[q]=G[q],G[p];d=cost(p)+cost(q)-b0
     if d>0 and rng.random()>np.exp(-d/T): G[p],G[q]=G[q],G[p]
-    T=max(.3,T*.9998)
+    T=max(.3,T*.9999)
 print('touching pairs in the same setting:',sum(S[G[p]]==S[G[q]] for p in cells for q in nb(p) if q in G)//2, 'tiles',len(cells),'unique',len(set(G.values())))
 r=subprocess.run(['ffmpeg','-nostdin','-v','error','-i',STRIKE,'-vf','fps=60,scale=1080:1920,eq=contrast=1.1:saturation=1.18','-pix_fmt','rgb24','-f','rawvideo','-'],capture_output=True).stdout
 H=np.frombuffer(r,np.uint8).reshape(-1,1920,1080,3);print('strike frames',len(H))
@@ -83,6 +89,12 @@ def fr(i):
     t=i/FPS; z=cam(t)[0]; v=abs(np.log(cam(t+.033)[0]/z)); k=5 if v>.05 else 3 if v>.02 else 1
     f=np.mean([np.asarray(one(min(TT-.001,t+j*.02/k),t),np.float32) for j in range(k)],0) if k>1 else np.asarray(one(t))
     Image.fromarray(f.astype(np.uint8)).save(f'{OUT}/{i:04d}.jpg',quality=94)
+if 'sheet' in sys.argv:
+    W=Image.new('RGB',(C*200,R*152));D=ImageDraw.Draw(W)
+    for (x,y),i in G.items():
+        for k,t in enumerate((2.4,3.6,4.8)): W.paste(Image.fromarray(V[i][int(t*15)]).resize((64,80)),(x*200+k*65,y*152))
+        D.text((x*200,y*152+82),os.path.basename(clips[i][0])[:28],fill='yellow')
+    W.crop((0,0,C*200,R*152)).save('/tmp/claude-0/s/374064086122/scratchpad/c.jpg',quality=92);sys.exit()
 if __name__=='__main__':
     shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT)
     idx=list(range(0,N,12)) if 'test' in sys.argv else range(N)

@@ -1,4 +1,4 @@
-# The Strive Elite announcement, "I told you this is my life's work." (Jan 1 2027) THE ONE TO POST
+# The Strive Elite announcement, "I told you this is our life's work." (Jan 1 2027) THE ONE TO POST
 
 out/years/: 1.mp4, 2.jpg, 3.jpg, 4.mp4, 5.jpg, 6.mp4, 7.jpg, 8.mp4, in that order. No dates, so any week. Link in bio = thestriveapp.com/pro.
 

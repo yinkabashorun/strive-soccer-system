@@ -1,4 +1,4 @@
-// "I told you this is my life's work." 8 slides, 1, 4, 6 and 8 are video.
+// "I told you this is our life's work." 8 slides, 1, 4, 6 and 8 are video.
 // node announce.cjs [stills] [slide numbers]   Frames and the young photo stay out of git: they sit in VSL.
 const { chromium } = require("playwright"); const fs = require("fs"), path = require("path"), { spawn } = require("child_process");
 const R = path.resolve(__dirname, "../../.."), F = R + "/.claude/skills/strive-reel/fonts", B = process.env.VSL || "/tmp/claude-0/s/374064086122/scratchpad/vsl/b", S = R + "/marketing/announcement/offer-post/photos/src/";
@@ -23,7 +23,7 @@ const rows = [["Always second to the ball", "Explosive Speed"], ["Only uses one 
 const dark = (t) => `<div class="a" style="left:72px;right:72px;top:132px">${t}</div>`;
 const slides = [
  { v: 216, h: `<div class="p" style="inset:0"><img data-c="life" src="${fr("life")[0]}"></div>${grad("180deg,#0004,#0000 30%")}<div id="gt" class="g" style="background:linear-gradient(180deg,#000c,#0007 22%,#0000 44%,#0000 78%,#000b)"></div>
-   <h2 id="l1" class="a" style="left:72px;right:60px;top:92px;font-size:104px;letter-spacing:-5px;line-height:1.04;text-shadow:0 2px 40px #0009">I told you this is my life's work.</h2>
+   <h2 id="l1" class="a" style="left:72px;right:60px;top:92px;font-size:104px;letter-spacing:-5px;line-height:1.04;text-shadow:0 2px 40px #0009">I told you this is our life's work.</h2>
    <h2 id="l2" class="a" style="left:72px;right:60px;top:92px;font-size:124px;letter-spacing:-6px;line-height:1.02;text-shadow:0 2px 40px #000c">This is all of it.</h2>
    <div id="l3" class="b" style="bottom:60px;font:600 36px/1.3 I;text-shadow:0 1px 16px #000">Strive Elite, by Coach Yinka and Coach Gary</div>` },
  { h: `<div class="p" style="inset:0 0 auto;height:980px"><img src="file://${B}/yinka-young.jpg" style="object-position:50% 62%;filter:grayscale(1) contrast(1.05) brightness(.9)"></div>${grad("180deg,#0006,#0000 14%,#0000 58%,#0b0b0b 72%")}${top}
@@ -34,7 +34,7 @@ const slides = [
  { h: `${top}${dark(`<h2>Which one sounds<br>like your player?</h2><div style="margin-top:34px">${rows.map(([p, c]) => `<div style="border-top:2px solid #2c2a27;padding:10px 0 11px"><div style="font:500 28px/1.3 I;color:#a39e94">${p}</div><div style="font:600 40px/1.2 I;letter-spacing:-1.200px">${c}</div></div>`).join("")}</div><div style="font:600 34px/1.3 I;border-top:2px solid #2c2a27;padding-top:20px">8 full courses. Your player gets every one of them.</div>`)}` },
  { v: 180, h: `<div class="p" style="left:0;top:230px;width:1080px;height:1120px"><img src="file://${S}yinka-sideline-notes.jpg" style="height:auto"></div>${grad("180deg,#0b0b0b 17%,#0b0b0b88 26%,#0000 36%,#0000 55%,#0b0b0be8 71%,#0b0b0b 80%")}${top}${ask("What would you change if you were 13 again?", 0)}${ask("Were you ever stuck on the bench?", 1)}${ask("What got college coaches to notice you?", 2)}
    <div class="b" style="bottom:56px"><h2 style="font-size:66px">Your player gets to ask<br>someone who made it.</h2><p style="font-size:35px;margin-top:18px">Every Sunday at 7 PM ET, pros and D1 standouts get on a live call. Your player sends the questions, I ask them. We call it the School of Mentors.</p></div>` },
- { h: `${top}${dark(`<h2>This is why I do it.</h2><p style="color:#a39e94;margin-top:16px">Messages and reviews from players and parents we've coached.</p>`)}${msg("t13", 72, 404, 936, 0)}${msg("t2", 72, 752, 510, 0)}${msg("t8", 604, 752, 404, 0)}${msg("t6", 604, 968, 404, 0)}` },
+ { h: `${top}${dark(`<h2>This is why we do it.</h2><p style="color:#a39e94;margin-top:16px">Messages and reviews from players and parents we've coached.</p>`)}${msg("t13", 72, 404, 936, 0)}${msg("t2", 72, 752, 510, 0)}${msg("t8", 604, 752, 404, 0)}${msg("t6", 604, 968, 404, 0)}` },
  { v: 129, h: `<div class="p" style="left:0;top:-128px;width:1080px;height:1920px"><img data-c="conef" src="${fr("conef")[0]}"></div>${grad("180deg,#000c,#0007 20%,#0000 36%,#0000 74%,#0b0b0be0 86%,#0b0b0b")}
    <div class="a" style="left:72px;right:60px;top:84px;text-shadow:0 2px 30px #000a"><div style="font:600 46px/1.25 I;letter-spacing:-1.400px">One session with me is $100.</div><h2 style="font-size:88px;letter-spacing:-4px;margin-top:10px">All of this is<br>$29 a month.</h2></div>
    <div class="b" style="bottom:62px"><h2 style="font-size:58px;letter-spacing:-2px">Your player's first 3 days are free.</h2><p style="font-size:35px;margin-top:10px">The link is in our bio. Cancel anytime.</p></div>` },

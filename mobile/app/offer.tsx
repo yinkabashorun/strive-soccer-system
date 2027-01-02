@@ -1,214 +1,175 @@
-import { useEffect } from "react";
-import { ScrollView, Share, StyleSheet, View } from "react-native";
-import { Image } from "expo-image";
+import { useState } from "react";
+import { Share, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useMe } from "@/api/queries";
-import { ApiError, OFFLINE_MESSAGE } from "@/api/client";
-import { useOffer } from "@/api/free";
-import { SAFARI_LINE, useStartPro } from "@/use-start-pro";
-import { openHome } from "@/go-home";
-import { MemberCard } from "@/MemberCard";
-import { openSite } from "@/links";
-import { Shade } from "@/Shade";
-import { useMyPhoto } from "@/usePhoto";
-import { Body, Button, Eyebrow, Head, Icon, Label, Press, Skeleton } from "@/ui";
-import { useBelowClock } from "@/Screen";
-import { color } from "@/theme";
+import { PARENT_SEND, parentLinkWith, parentShareText } from "@shared/parent-link";
+import { STORY_START, storySpots, type StorySpot } from "@shared/pro-story";
+import { OFFLINE_MESSAGE } from "@/api/client";
+import { refreshFree, useFreeWeek } from "@/api/free";
 import { CodeBox } from "@/CodeBox";
+import { openHome } from "@/go-home";
+import { openSite } from "@/links";
+import { GuestBackdrop, PickBackdrop, PickWork, WeekLoading } from "@/PickWork";
+import { useBelowClock } from "@/Screen";
+import { Body, Button, Disc, Head, Icon, Label, Press, Skeleton } from "@/ui";
+import { SAFARI_LINE, useStartPro } from "@/use-start-pro";
+import { color } from "@/theme";
 
-// The offer. A free account sees it once, right after the quiz and its
-// photo, and can open it again from the one card on Week or from a locked
-// course. Every word and the price come from the server
-// (lib/elite/offer.ts): what is named is the player's own weakest areas,
-// and the drills are filmed ones from the bank that train them.
+// STARTING STRIVE ELITE IN THE APP (Coach Yinka, Jan 2 2027: "yes build that
+// into the app"). It replaces the 12 screen quiz that stood before the card:
+// of 288 accounts 15 had finished it. Opened from the Train tab's button and
+// from a locked course, over the free app:
 //
-// The card at the top is THEIR card, with their photo and @username, the
-// same component the door and You use. One button starts the membership;
-// the quiet one under it goes on to the free app. Nothing counts down,
-// nothing is promised.
+//   1. pick everything that needs work (src/PickWork.tsx, the website's own
+//      six boxes)
+//   2. "Loading your week", under four seconds
+//   3. start. For an adult, Start and then the quiet "Send to a parent". For
+//      a player under 18 the parent comes first and both are full buttons,
+//      because the parent is the one with the card.
 //
-// Start: the server makes this account's member row (once) and answers
-// with the card checkout's address, which opens in Safari (src/links.ts
-// openInSafari: a purchase outside the app, Nov 29 2026). When the player
-// comes back to the app the server is asked whether it was paid and this
-// account is read again; a paid one goes on to Train, an unpaid one stays
-// right here on the free side. The page Stripe returns to
-// (/pro/done) has already switched a paid membership on by then.
+// The picks go with both: with Start to the server, and on the parent's
+// link, so the first week is built around them either way. The player quiz
+// comes after the card. The words and the price are the server's
+// (lib/elite/free-app-server.ts upgrade.start); this file writes no price.
+//
+// Start opens the card checkout in Safari (a purchase outside the app, Nov
+// 29 2026); coming back to the app asks the server whether it was paid
+// (src/use-start-pro.ts). The close at the top always goes back to
+// the free app. Behind it all: the Sunday guest talking to them.
+type Step = "pick" | "loading" | "start";
+
 export default function Offer() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const belowClock = useBelowClock();
-  const me = useMe();
-  const photo = useMyPhoto();
-  const offer = useOffer();
-  // Start, Safari and the check on coming back: one piece (src/use-start-pro.ts)
+  const week = useFreeWeek();
+  const up = week.data?.upgrade;
+  const s = up?.start;
   const { start, busy, error, inSafari } = useStartPro();
-  const o = offer.data;
-  // Opened from the Train tab's cover (after the quiz the first time), over
-  // the free app: the quiet button closes it. `first` is a build still sent
-  // the stage "offer" by an older server; the days a player trains are never
-  // asked since Dec 1 2026, so it goes to the free app all the same.
-  const first = me.data?.state.kind === "free" && me.data.state.stage === "offer";
+  const [step, setStep] = useState<Step>("pick");
+  const [picked, setPicked] = useState<StorySpot[]>([]);
+  const spots = storySpots(picked);
+  const [shown, setShown] = useState(0);
+  // how tall the last screen's words are, so the guest's face sits above them
+  const [room, setRoom] = useState(430);
 
-  // A player who came in by the door (lib/elite/free-door.ts) has not rated
-  // their game yet, so there is no offer to name: the server says so, and
-  // the quiz opens in its place. The offer follows it.
-  const quizFirst = offer.error instanceof ApiError && offer.error.code === "quiz_first";
-  useEffect(() => {
-    if (quizFirst) router.replace("/onboarding");
-  }, [quizFirst, router]);
-
-  function later() {
-    if (!first && router.canGoBack()) router.back();
+  function close() {
+    if (router.canGoBack()) router.back();
     else openHome(router);
   }
+  const send = () => {
+    if (!s?.parentLink) return;
+    void Share.share({ message: parentShareText(parentLinkWith(s.parentLink, picked), s.free) }).catch(() => undefined);
+  };
 
+  // while it loads, the screen cuts to each pick as its drills are found
+  const first = (step === "loading" ? spots[shown] : null) ?? spots[0];
+  const parentFirst = Boolean(s?.parentFirst && s.parentLink);
   return (
     <View style={{ flex: 1, backgroundColor: color.black }}>
-      <ScrollView
-        style={[{ flex: 1 }, belowClock]}
-        contentContainerStyle={{ paddingTop: 8, paddingBottom: 24 }}
-        contentInsetAdjustmentBehavior="never"
-        showsVerticalScrollIndicator={false}
-      >
-        {first ? (
-          <View style={{ height: 8 }} />
+      {step === "start" && s?.video ? (
+        <GuestBackdrop video={s.video} room={room} top={insets.top + 4} />
+      ) : step !== "pick" && first ? (
+        <PickBackdrop spot={first.id} lit={step === "loading"} />
+      ) : null}
+      <View style={[{ flex: 1 }, belowClock]} pointerEvents="box-none">
+        <Press onPress={close} style={styles.close} accessibilityLabel="Close">
+          <Icon name="close" />
+        </Press>
+
+        {step === "pick" ? (
+          <PickWork
+            picked={picked}
+            onToggle={(id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))}
+            onDone={() => setStep("loading")}
+            bottom={insets.bottom}
+          />
+        ) : step === "loading" ? (
+          <WeekLoading picks={spots} onPick={setShown} onDone={() => setStep("start")} bottom={insets.bottom} />
         ) : (
-          <Press onPress={() => router.back()} style={styles.close} accessibilityLabel="Close">
-            <Icon name="close" />
-          </Press>
-        )}
-
-        <View style={{ marginHorizontal: 20 }}>
-          {o ? (
-            <MemberCard name={o.card.name} since={null} tier={o.card.tier} photo={photo} username={me.data?.profileSetup?.username} rise={first} />
-          ) : (
-            <Skeleton height={204} r={22} />
-          )}
-        </View>
-
-        {o ? (
-          <Animated.View entering={FadeInDown.delay(first ? 500 : 0).duration(400)}>
-            <Head size={30} style={{ marginHorizontal: 20, marginTop: 18 }}>
-              {o.headline}
-            </Head>
-
-            {o.drills.length ? (
-              <>
-                <Eyebrow style={{ marginHorizontal: 20, marginTop: 18 }}>{o.drillsLabel}</Eyebrow>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.drills}>
-                  {o.drills.map((d) => (
-                    <View key={d.poster} style={styles.drill} accessible accessibilityRole="image" accessibilityLabel={o.drillLocked}>
-                      <Image source={{ uri: d.poster }} style={styles.still} contentFit="cover" transition={200} cachePolicy="disk" />
-                      <View style={styles.lock}>
-                        <Icon name="lock" size={15} stroke={color.bone} />
-                      </View>
+          <View style={{ flex: 1, justifyContent: "flex-end", paddingHorizontal: 20, paddingBottom: insets.bottom + 6 }} pointerEvents="box-none">
+            {s ? (
+              <Animated.View entering={FadeInDown.duration(400)} onLayout={(e) => setRoom(Math.ceil(e.nativeEvent.layout.height) + insets.bottom + 6)}>
+                <Head size={32}>{s.title}</Head>
+                <Press onPress={() => setStep("pick")} style={styles.picks} accessibilityLabel={STORY_START.redo}>
+                  {spots.map((p) => (
+                    <View key={p.id} style={styles.pick}>
+                      <Disc size={20} earned>
+                        <Icon name="check" size={10} stroke={color.black} />
+                      </Disc>
+                      <Label size={14.5}>{p.tile}</Label>
                     </View>
                   ))}
-                </ScrollView>
-              </>
-            ) : null}
+                </Press>
 
-            <View style={{ marginHorizontal: 20, marginTop: 22, gap: 10 }}>
-              {o.gets.map((g) => (
-                <View key={g} style={styles.get}>
-                  <Icon name="check" size={16} stroke={color.dim} />
-                  <Body style={{ flex: 1 }}>{g}</Body>
+                {up?.affiliate ? (
+                  <CodeBox affiliate={up.affiliate} onAdded={refreshFree} />
+                ) : (
+                  <Label size={13.5} style={{ textAlign: "center" }}>
+                    {s.line}
+                  </Label>
+                )}
+                {error ? (
+                  <Body size={13.5} style={{ color: color.danger, textAlign: "center", marginTop: 8 }}>
+                    {error}
+                  </Body>
+                ) : null}
+                {parentFirst ? (
+                  <>
+                    <Button style={{ marginTop: 14 }} label={PARENT_SEND} onPress={send} />
+                    <Body dim size={13.5} style={{ textAlign: "center", marginTop: 8 }}>
+                      {STORY_START.parent}
+                    </Body>
+                    <Button quiet style={{ marginTop: 12 }} label={s.button} busy={busy} onPress={() => void start(picked)} />
+                  </>
+                ) : (
+                  <>
+                    <Button style={{ marginTop: 14 }} label={s.button} busy={busy} onPress={() => void start(picked)} />
+                    {s.parentLink ? <Button quiet style={{ marginTop: 10 }} label={PARENT_SEND} onPress={send} /> : null}
+                  </>
+                )}
+                {inSafari ? (
+                  <Body dim size={13.5} style={{ textAlign: "center", marginTop: 8 }}>
+                    {SAFARI_LINE}
+                  </Body>
+                ) : null}
+                {up?.codeBox ? <CodeBox codeBox onAdded={refreshFree} /> : null}
+                <Body dim size={11.5} style={{ textAlign: "center" }}>
+                  {s.terms}
+                </Body>
+                {/* the two documents that line names, one tap each */}
+                <View style={styles.links}>
+                  <Press onPress={() => void openSite("/terms")} style={styles.link} accessibilityRole="link">
+                    <Label dim size={12}>Terms of Service</Label>
+                  </Press>
+                  <Press onPress={() => void openSite("/privacy")} style={styles.link} accessibilityRole="link">
+                    <Label dim size={12}>Privacy Policy</Label>
+                  </Press>
                 </View>
-              ))}
-            </View>
-
-            {/* the two documents the line under the button names, one tap each */}
-            <View style={styles.links}>
-              <Press onPress={() => void openSite("/terms")} style={styles.link} accessibilityRole="link">
-                <Label dim size={12}>Terms of Service</Label>
-              </Press>
-              <Press onPress={() => void openSite("/privacy")} style={styles.link} accessibilityRole="link">
-                <Label dim size={12}>Privacy Policy</Label>
-              </Press>
-            </View>
-          </Animated.View>
-        ) : offer.isError ? (
-          <View style={{ margin: 20 }}>
-            <Body dim>{OFFLINE_MESSAGE}</Body>
-            <Button quiet style={{ marginTop: 16 }} label="Try again" busy={offer.isFetching} onPress={() => void offer.refetch()} />
-          </View>
-        ) : (
-          <View style={{ margin: 20, gap: 12 }}>
-            <Skeleton height={70} />
-            <Skeleton height={170} />
+              </Animated.View>
+            ) : week.isError ? (
+              <Animated.View entering={FadeIn}>
+                <Body dim>{OFFLINE_MESSAGE}</Body>
+                <Button quiet style={{ marginTop: 16 }} label="Try again" busy={week.isFetching} onPress={() => void week.refetch()} />
+              </Animated.View>
+            ) : (
+              <View style={{ gap: 12 }}>
+                <Skeleton height={70} />
+                <Skeleton height={54} />
+              </View>
+            )}
           </View>
         )}
-      </ScrollView>
-
-      {o ? (
-        <View style={[styles.foot, { paddingBottom: insets.bottom + 12 }]}>
-          {/* the page runs on under the buttons: a soft fall, not a hard cut */}
-          <View style={styles.fall} pointerEvents="none">
-            <Shade id="offer-fall" stops={FALL} />
-          </View>
-          {o.affiliate ? (
-            <CodeBox affiliate={o.affiliate} onAdded={() => offer.refetch()} />
-          ) : (
-            <Label size={16} style={{ textAlign: "center" }}>
-              {o.price}
-            </Label>
-          )}
-          {error ? (
-            <Body size={13.5} style={{ color: color.danger, textAlign: "center", marginTop: 8 }}>
-              {error}
-            </Body>
-          ) : null}
-          <Button style={{ marginTop: 12 }} label={o.start} busy={busy} onPress={() => void start()} />
-          {inSafari ? (
-            <Body dim size={13.5} style={{ textAlign: "center", marginTop: 8 }}>
-              {SAFARI_LINE}
-            </Body>
-          ) : null}
-          {o.parent ? (
-            <Button
-              quiet
-              style={{ marginTop: 10 }}
-              label={o.parent.label}
-              onPress={() => void Share.share({ message: o.parent!.text }).catch(() => undefined)}
-            />
-          ) : null}
-          {o.codeBox ? <CodeBox codeBox onAdded={() => offer.refetch()} /> : null}
-          <Press onPress={later} disabled={busy} style={styles.later} accessibilityLabel={o.later}>
-            <Label dim size={15}>
-              {o.later}
-            </Label>
-          </Press>
-          <Body dim size={11.5} style={{ textAlign: "center" }}>
-            {o.terms}
-          </Body>
-        </View>
-      ) : null}
+      </View>
     </View>
   );
 }
 
-// Under Start once the checkout is open in Safari. The membership turns on
-// when the player comes back to the app, with nothing else to tap.
-
-// clear at the top of the strip, black where it meets the buttons
-const FALL: [number, number][] = [
-  [0, 0],
-  [1, 1],
-];
-
 const styles = StyleSheet.create({
   close: { width: 44, height: 44, justifyContent: "center", marginLeft: 16, marginBottom: 4 },
-  drills: { paddingHorizontal: 20, gap: 10, marginTop: 12 },
-  drill: { width: 108 },
-  still: { width: 108, height: 128, borderRadius: 16, backgroundColor: color.fill2 },
-  lock: { position: "absolute", top: 8, right: 8, width: 30, height: 30, borderRadius: 15, backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center" },
-  get: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  foot: { paddingHorizontal: 20, paddingTop: 8, backgroundColor: color.black },
-  fall: { position: "absolute", left: 0, right: 0, top: -28, height: 28 },
-  later: { minHeight: 44, alignItems: "center", justifyContent: "center", marginTop: 2 },
-  links: { flexDirection: "row", justifyContent: "center", gap: 18, marginTop: 14 },
+  picks: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 8, minHeight: 44, alignItems: "center", marginBottom: 4 },
+  pick: { flexDirection: "row", alignItems: "center", gap: 7 },
+  links: { flexDirection: "row", justifyContent: "center", gap: 18 },
   link: { minHeight: 44, justifyContent: "center" },
 });

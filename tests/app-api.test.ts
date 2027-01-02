@@ -1263,12 +1263,15 @@ describe("the free app's bodies are checked first", () => {
     const res = await h(req("POST", { body: { profileId: "someone-else", price: 1 } }));
     expect(await res.json()).toEqual({ ok: true, url: "https://checkout.stripe.com/c/pay/cs_test_1" });
     expect((s.calls[0].args[0] as { profile: { id: string } }).profile.id).toBe("u1");
-    // the viewer, the phone's user agent, and whether this build opens the
-    // quiz before the 3 free days (Dec 12 2026); nothing else
+    // the viewer, the phone's user agent, whether this build opens the quiz
+    // before the 3 free days (Dec 12 2026, builds 29 to 32), and what the
+    // player picked to work on (build 33), only ever our own six; nothing else
     expect(s.calls[0].args).toHaveLength(3);
-    expect(s.calls[0].args[2]).toEqual({ quizFirst: false });
+    expect(s.calls[0].args[2]).toEqual({ quizFirst: false, spots: [] });
     await h(req("POST", { body: { quizFirst: true } }));
-    expect(s.calls[1].args[2]).toEqual({ quizFirst: true });
+    expect(s.calls[1].args[2]).toEqual({ quizFirst: true, spots: [] });
+    await h(req("POST", { body: { spots: ["speed", "drop table", "speed", "weak_foot"] } }));
+    expect((s.calls[2].args[2] as { spots: { weakness: string }[] }).spots.map((x) => x.weakness)).toEqual(["Speed", "Weak foot"]);
   });
 
   it("log, props, report, block and friend need well-formed ids and choices", async () => {

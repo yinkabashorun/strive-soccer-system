@@ -454,6 +454,12 @@ summary,
 @keyframes story-in {
   from { opacity: 0; transform: translateY(16px) scale(0.98); }
 }
+/* each cut to the next pick while the week loads */
+.story-cut { animation: story-cut 0.4s ease-out both; }
+@keyframes story-cut {
+  from { opacity: 0.25; transform: scale(1.07); }
+}
 @media (prefers-reduced-motion: reduce) {
+  .story-cut { animation: none; }
   .story-in { animation: none; }
 }

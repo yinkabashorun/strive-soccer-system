@@ -89,6 +89,8 @@ import { firstDays } from "./first-days";
 import { friendShareText, referralOpen } from "./free-door";
 import { parentLinkFor } from "./parent-link-server";
 import { PARENT_SEND, parentShareText } from "./parent-link";
+import { STORY_START, guestVideoNow } from "./pro-story";
+import { ageOf } from "./free-upgrade-server";
 import { affiliateStatusFor } from "./affiliate-server";
 import { liveCallTeaseNow } from "./live-call-data";
 import { askedOnLive, liveNowTeaseFor } from "./sunday-live-server";
@@ -207,6 +209,13 @@ export async function freeFeedFor(viewer: Viewer, tracker: Tracker, today: strin
   };
 }
 
+// Under 18 by the birthday given at sign-up. No birthday on file counts as
+// under 18: the parent's button comes first, Start is still there.
+function isMinor(tracker: Tracker, today: string): boolean {
+  const age = ageOf(tracker, today);
+  return age === null || age < 18;
+}
+
 export async function freeWeekFor(
   viewer: Viewer,
   tracker: Tracker,
@@ -280,7 +289,19 @@ export async function freeWeekFor(
       ...(trial ? { trial: { button: TRIAL_BUTTON, line: trialLine(aff.affiliate ? aff.affiliate.month : PRO_PRICE_LINE) } } : {}),
       // the player is not the one who pays: the Train tab's lock has "Send
       // to a parent" too (the offer's own words and link)
-      ...(parentLink ? { parent: { label: PARENT_SEND, text: parentShareText(parentLink) } } : {}),
+      ...(parentLink ? { parent: { label: PARENT_SEND, text: parentShareText(parentLink, trial) } } : {}),
+      // pick, load, start (app/offer.tsx, build 33)
+      start: {
+        title: STORY_START.ready,
+        ...(({ start, price, terms }) => ({ button: start, line: price, terms }))(
+          trial ? offerTrial(aff.affiliate) : { start: OFFER_START, price: offerPriceWith(aff.affiliate), terms: offerTermsWith(aff.affiliate) }
+        ),
+        // a kid account's phone is already in the parent's hands (116)
+        parentFirst: !tracker.kid && isMinor(tracker, today),
+        parentLink,
+        free: trial,
+        video: guestVideoNow(Date.now()),
+      },
     },
     recap,
     weekCard: card,

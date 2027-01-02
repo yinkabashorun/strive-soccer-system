@@ -5,8 +5,8 @@ import { randomBytes } from "node:crypto";
 import { createServiceClient } from "./supabase/server";
 import { APP_URL } from "./app-url";
 import { recordConsent } from "./legal-server";
-import { PAYMENTS_OFF_MESSAGE, PRO_PRICE_LINE } from "./pro";
-import { createProMember, openProCheckout } from "./pro-server";
+import { PAYMENTS_OFF_MESSAGE, PRO_PRICE_LINE, TRIAL_DAYS } from "./pro";
+import { createProMember, keepPicks, openProCheckout, proTrialEligible } from "./pro-server";
 import { ageOf } from "./free-upgrade-server";
 import { readIntake, setUpgradeCheckout } from "./free-intake-server";
 import { attributesWeakestFirst } from "./quiz";
@@ -17,7 +17,7 @@ import { fmtDuration } from "./time-trained";
 import { nyToday } from "./time";
 import { isPro } from "./tiers";
 import { affiliateFor } from "./affiliate-server";
-import { PARENT_ALREADY_ON, PARENT_NEEDS_BOXES, PARENT_NOT_FOUND, cleanParentCode, parentLink, parentPath, parentProofLine } from "./parent-link";
+import { PARENT_ALREADY_ON, PARENT_NEEDS_BOXES, PARENT_NOT_FOUND, cleanParentCode, parentLink, parentPath, parentPicks, parentPicksLine, parentProofLine } from "./parent-link";
 
 const ALPHABET = "abcdefghijklmnopqrstuvwxyz234567";
 function newCode(): string {
@@ -60,21 +60,22 @@ export async function ownerOf(code: string): Promise<Owner | null> {
 // regular: the full price, struck through, when the player's account
 // carries an affiliate's code; price is then the price with it, named with
 // the code ("$44.10 a month with Coach Mike's code")
-export type ParentPage = { first: string; areas: string | null; proof: string | null; price: string; regular: string | null; on: boolean };
+export type ParentPage = { first: string; areas: string | null; proof: string | null; price: string; regular: string | null; on: boolean; picks: string | null; free: string | null };
 
 // What the parent's page shows: the player's first name, what their first
 // week goes after (from the quiz they took, when they took it), the price.
-export async function parentPageFor(rawCode: unknown): Promise<ParentPage | null> {
+export async function parentPageFor(rawCode: unknown, rawPicks?: unknown): Promise<ParentPage | null> {
   const code = cleanParentCode(rawCode);
   if (!code) return null;
   const owner = await ownerOf(code);
   if (!owner) return null;
   const admin = createServiceClient();
-  const [intake, row, logs, aff] = await Promise.all([
+  const [intake, row, logs, aff, trial] = await Promise.all([
     readIntake(owner.profileId).catch(() => null),
     admin ? admin.from("elite_players").select("subscription_status").eq("profile_id", owner.profileId).maybeSingle() : null,
     getWeekLogs(owner.profileId, nyToday()).catch(() => []),
     affiliateFor(owner.profileId).catch(() => null),
+    proTrialEligible(owner.profileId).catch(() => false),
   ]);
 
   const first = owner.fullName.trim().split(/\s+/)[0] || "Your player";
@@ -89,6 +90,11 @@ export async function parentPageFor(rawCode: unknown): Promise<ParentPage | null
     price: aff ? aff.price : PRO_PRICE_LINE,
     regular: aff ? aff.regular : null,
     on: status === "active",
+    // what the player picked in the app before sending the link
+    picks: parentPicksLine(first, parentPicks(rawPicks).map((s) => s.said)),
+    // the 3 free days: the same trial the player's own Start opens, never
+    // over an earned month that is already running
+    free: trial && status !== "trialing" ? `First ${TRIAL_DAYS} days free` : null,
   };
 }
 
@@ -106,6 +112,7 @@ export async function startParentCheckout(input: {
   guardianName: string;
   email: string;
   userAgent: string | null;
+  picks?: unknown;
 }): Promise<ParentStart> {
   const code = cleanParentCode(input.code);
   const owner = code ? await ownerOf(code) : null;
@@ -119,6 +126,7 @@ export async function startParentCheckout(input: {
     const { data } = await admin.from("elite_players").select("id, tier, subscription_status").eq("profile_id", owner.profileId).maybeSingle();
     return (data as { id: string; tier: string | null; subscription_status: string | null } | null) ?? null;
   };
+  const weaknesses = parentPicks(input.picks).map((s) => s.weakness);
   let row = await ownRow();
   if (row && (!isPro(row.tier) || row.subscription_status === "active")) return { ok: false, error: PARENT_ALREADY_ON };
   if (!row) {
@@ -130,10 +138,11 @@ export async function startParentCheckout(input: {
       age: ageOf(tracker, nyToday()) ?? 0,
       email: input.email.trim() || owner.email,
       phone: tracker.phone ?? "",
+      weaknesses,
     });
     row = made ? await ownRow() : null;
     if (!row) return { ok: false, error: PAYMENTS_OFF_MESSAGE };
-  }
+  } else await keepPicks(admin, row.id, weaknesses);
   // On an earned month ("trialing", no card behind it) the card is started
   // over it: nothing is switched off while the parent is paying. A
   // "trialing" account with a card subscription already running has
@@ -158,6 +167,8 @@ export async function startParentCheckout(input: {
     returnTo: "parent",
     cancelPath: parentPath(code),
     overEarnedMonth,
+    // checked again inside: an account that had its trial starts at the price
+    trial: !overEarnedMonth,
   });
   if (!checkout.ok) return { ok: false, error: checkout.error };
   await setUpgradeCheckout(owner.profileId, checkout.sessionId).catch(() => undefined);

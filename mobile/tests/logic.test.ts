@@ -1686,7 +1686,7 @@ describe("front camera photos come out as you saw them", () => {
   });
 });
 
-import { courseNameSize, crewNameSize, drillTileSize, eliteVideoSize, tourStage } from "@/layout-rules";
+import { guestVideoBox, pickTileSize, courseNameSize, crewNameSize, drillTileSize, eliteVideoSize, tourStage } from "@/layout-rules";
 
 describe("layout rules from build 20 (Dec 2 2026)", () => {
   it("drill tiles are sized in points, three across", () => {
@@ -1811,6 +1811,26 @@ describe("the Strive Elite video on the locked Train tab", () => {
       expect(s.width / s.height).toBeCloseTo(9 / 16, 2);
       expect(s.width).toBeLessThanOrEqual(w - 40);
       expect(s.height).toBeLessThanOrEqual(h * 0.45);
+    }
+  });
+});
+
+// Pick, load, start (Jan 2 2027, src/PickWork.tsx)
+describe("the boxes on \"What do you need to work on?\"", () => {
+  it("keep the guest's face above the words on the last screen", () => {
+    for (const [w, h, room] of [[375, 667, 400], [390, 844, 434], [440, 956, 434]] as const) {
+      const b = guestVideoBox(w, h, room);
+      expect(b.height * 0.63 - b.up, `${h}`).toBeLessThanOrEqual(h - room + 4);
+      // the eyes (36% down the video) are always on screen
+      expect(b.height * 0.36 - b.up).toBeGreaterThan(40);
+    }
+  });
+  it("fit every iPhone with the button under them", () => {
+    for (const [w, h] of [[375, 667], [390, 844], [402, 874], [440, 956]] as const) {
+      const t = pickTileSize(w, h);
+      expect(t.width * 3 + 20 + 32, `${w}`).toBeLessThanOrEqual(w);
+      expect(2 * (t.height + 42) + 400, `${h}`).toBeLessThanOrEqual(h);
+      expect(t.height).toBeGreaterThanOrEqual(84);
     }
   });
 });

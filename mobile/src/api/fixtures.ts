@@ -17,7 +17,6 @@ import type {
   AppFreeYou,
   AppProfile,
   AppMemberState,
-  AppOffer,
   AppWeek,
   AppYou,
 } from "@shared/app-contract";
@@ -951,24 +950,6 @@ const MY_WEEK_MINUTES = 120;
 const POST_MINUTES = 45;
 const TARGET = 240;
 
-export const FIXTURE_OFFER: Omit<AppOffer, "later"> = {
-  card: { name: "Marcus B.", tier: "Elite" },
-  headline: "Marcus, your first week goes after your weak foot and first touch.",
-  parent: { label: "Send to a parent", text: "Can you look at this for me? It is the soccer training I want to do. https://thestriveapp.com/pro/for/exampleexampleexampleexamp" },
-  drillsLabel: "Inside your first week",
-  drills: [
-    { poster: m("/drills/posters/weak-foot-tap-pull-push.jpg") },
-    { poster: m("/drills/posters/two-touch-ball-mastery-v1.jpg") },
-    { poster: m("/drills/posters/weak-foot-outside-pull-inside-pull.jpg") },
-    { poster: m("/drills/posters/l-turn-roll-touch.jpg") },
-  ],
-  drillLocked: "A drill from your first week. It opens when you start.",
-  gets: ["A new week every Monday, built around what you told us.", "One drill at a time, with the video.", "Every course is included."],
-  price: "$29 a month. Cancel anytime.",
-  start: "Start Strive Elite",
-  terms: "Strive Elite is $29 a month, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
-};
-
 function fixtureFeed(): AppFreeFeed {
   const l = now();
   type Who = { id: string; name: string; first: string; initials: string; photo: string };
@@ -1147,6 +1128,19 @@ function fixtureFreeWeek(): AppFreeWeek {
       ...(l.later || l.stage !== "ready" || l.alone ? { area: null, sessions: 0, quiz: true } : { area: "Weak foot", sessions: 4 }),
       ...(affiliateNow() ? { price: "$26.10 a month", affiliate: affiliateNow()! } : { price: "$29 a month", codeBox: true }),
       parent: { label: "Send to a parent", text: "Can you look at this for me? https://thestriveapp.com/pro/for/EXAMPLE" },
+      // pick, load, start: a free player of 15, so the parent comes first;
+      // "free_later" is an adult
+      trial: { button: "Start my 3 days free", line: `Free for 3 days, then ${affiliateNow() ? "$26.10" : "$29"} a month. Cancel anytime.` },
+      start: {
+        title: "Let's build your week",
+        button: "Start my 3 days free",
+        line: `Free for 3 days, then ${affiliateNow() ? "$26.10" : "$29"} a month. Cancel anytime.`,
+        terms: `Strive Elite is free for 3 days, then ${affiliateNow() ? "$26.10 a month with Coach Mike's code" : "$29 a month"}, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.`,
+        parentFirst: !l.later,
+        parentLink: "https://thestriveapp.com/pro/for/exampleexampleexampleexamp",
+        free: true,
+        video: { clip: "/pro/story/guest.mp4", still: "/pro/story/guest.jpg", sound: "Hear Tom" },
+      },
       // the Sunday live call, teased: the guest, never a link
       live: chosenState() === "freelive" ? { ...liveCallTease(fixtureLiveRow()), now: liveNowTease("Coach Gary", `${MEDIA_BASE}/free-demo/av-gary.jpg`) } : liveCallTease(fixtureLiveRow()),
     },
@@ -1567,20 +1561,6 @@ function fixtureFree(path: string, method: string, body?: unknown): unknown {
     l.stage = "ready";
     l.later = true;
     return { ok: true, kind: "club", line: clubRequestSentLine("Renegados FC", false), skipped: true } satisfies AppDoorAnswer;
-  }
-  if (at === "offer") {
-    const aff = affiliateNow();
-    return {
-      ...FIXTURE_OFFER,
-      ...(aff
-        ? {
-            price: "$26.10 a month with Coach Mike's code. Cancel anytime.",
-            terms: "Strive Elite is $26.10 a month with Coach Mike's code, charged every month until you cancel. By starting you agree to the Terms of Service and the Privacy Policy.",
-            affiliate: aff,
-          }
-        : { codeBox: true }),
-      later: l.stage === "ready" ? "Not now" : "Not now, start free",
-    } satisfies AppOffer;
   }
   if (at === "plan") {
     if (method === "GET") return l.stage === "ready" ? { ...FIXTURE_PLAN, days: [0, 1, 3, 5] } : FIXTURE_PLAN;

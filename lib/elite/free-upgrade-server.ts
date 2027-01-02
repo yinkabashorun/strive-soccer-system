@@ -29,7 +29,7 @@ import { recordConsent } from "./legal-server";
 import { nyToday } from "./time";
 import { ageFromBirth, cleanBirth } from "./tracker";
 import { PAYMENTS_OFF_MESSAGE } from "./pro";
-import { confirmProSession, createProMember, openProCheckout, proTrialEligible } from "./pro-server";
+import { confirmProSession, createProMember, keepPicks, openProCheckout, proTrialEligible } from "./pro-server";
 import { readIntake, setUpgradeCheckout } from "./free-intake-server";
 import { memberAnswersFrom } from "./free-intake";
 import { getTracker, type Tracker } from "./tracker-server";
@@ -52,7 +52,7 @@ export type UpgradeStart =
 export async function startProFromFree(
   viewer: Viewer,
   userAgent: string | null,
-  opts: { quizFirst?: boolean } = {}
+  opts: { quizFirst?: boolean; spots?: readonly { weakness: string }[] } = {}
 ): Promise<UpgradeStart> {
   if (!isStripeConfigured()) return { ok: false, error: PAYMENTS_OFF_MESSAGE, status: 503 };
   const admin = createServiceClient();
@@ -86,6 +86,10 @@ export async function startProFromFree(
     const intake = await readIntake(profileId).catch(() => null);
     if (!intake?.answers) return { ok: false, error: UPGRADE_NEEDS_QUIZ, status: 409, needsQuiz: true };
   }
+  // PICK, LOAD, START (Jan 2 2027, mobile/app/offer.tsx, from build 33): the
+  // app sends what the player picked and never asks for the quiz first; the
+  // whole quiz comes after the card.
+  const weaknesses = (opts.spots ?? []).map((s) => s.weakness);
   if (!row) {
     const made = await createProMember(admin, {
       profileId,
@@ -93,10 +97,11 @@ export async function startProFromFree(
       age: ageOf(tracker, nyToday()) ?? 0,
       email: viewer.profile.email,
       phone: tracker.phone ?? "",
+      weaknesses,
     });
     row = made ? await ownRow() : null;
     if (!row) return { ok: false, error: UPGRADE_FAILED, status: 500 };
-  }
+  } else await keepPicks(admin, row.id, weaknesses);
   const playerId = row.id;
 
   // Starting is agreeing to the Terms and the Privacy Policy as they stand

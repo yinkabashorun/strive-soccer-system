@@ -1,14 +1,14 @@
-# The Strive Elite announcement (Jan 1 2027) THE ONE TO POST
+# The Strive Elite announcement, "I told you this is my life's work." (Jan 1 2027) THE ONE TO POST
 
 out/years/: 1.mp4, 2.jpg, 3.jpg, 4.mp4, 5.jpg, 6.mp4, 7.jpg, 8.mp4, in that order. No dates, so any week. Link in bio = thestriveapp.com/pro.
 
-Coach Gary and I can only be on the field with so many players.
+I said it a few days ago and I meant it.
 
-This is how we get to everybody else.
+If your player trains hard and still isn't where they want to be, I know exactly what that feels like. Slide 2 is me.
 
-Tell me in the comments which one on slide 5 sounds like your player and I'll tell you where I'd start.
+Tell me which one on slide 5 sounds like your player and I'll tell you where I'd start.
 
-Link in bio to try it free. iPhone only for now.
+Link in bio. iPhone only for now.
 
 ---
 

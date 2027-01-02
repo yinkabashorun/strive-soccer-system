@@ -42,6 +42,8 @@ export const storyClip = (id: StorySpot) => `/pro/story/${id}.mp4`;
 // the same drill, small and short, for the boxes on the first screen
 export const storyTileStill = (id: StorySpot) => `/pro/story/${id}-tile.jpg`;
 export const storyTile = (id: StorySpot) => `/pro/story/${id}-tile.mp4`;
+// the same clip as a moving picture, for a phone that will not start a video
+export const storyTileMoving = (id: StorySpot) => `/pro/story/${id}-tile.webp`;
 export const storyStill = (id: StorySpot) => `/pro/story/${id}.jpg`;
 
 export const STORY_AGE = { title: "How old is your player?", line: "So every drill fits." };

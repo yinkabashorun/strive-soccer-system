@@ -97,4 +97,12 @@ describe("the Strive Elite page", () => {
   it("no page waits on Google's font file before it draws", () => {
     expect(read("app/layout.tsx").replace(/<noscript>[\s\S]*?<\/noscript>/, "")).not.toMatch(/rel="stylesheet"\s*\/?>/);
   });
+
+  // Jan 2 2027, Coach Yinka: the questions pop up over the picture like the carousel.
+  it("brings the questions in over the guest's picture, not as a list under it", () => {
+    const page = readFileSync("app/(public)/pro/page.tsx", "utf8");
+    expect(page).toContain("questions={g.questions}");
+    expect(page).not.toContain("g.questions.map");
+    expect(readFileSync("components/elite/GuestSwipe.tsx", "utf8")).toContain("<GuestQuestions questions={questions} />");
+  });
 });

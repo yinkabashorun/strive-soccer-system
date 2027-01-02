@@ -75,7 +75,9 @@ export default function Offer() {
       ) : null}
       <View style={[{ flex: 1 }, belowClock]} pointerEvents="box-none">
         <Press onPress={close} style={styles.close} accessibilityLabel="Close">
-          <Icon name="close" />
+          <View style={styles.closeDisc}>
+            <Icon name="close" />
+          </View>
         </Press>
 
         {step === "pick" ? (
@@ -168,6 +170,8 @@ export default function Offer() {
 
 const styles = StyleSheet.create({
   close: { width: 44, height: 44, justifyContent: "center", marginLeft: 16, marginBottom: 4 },
+  // Dark under the X, so it reads over the guest's video too.
+  closeDisc: { width: 36, height: 36, borderRadius: 18, marginLeft: -8, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.5)" },
   picks: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 8, minHeight: 44, alignItems: "center", marginBottom: 4 },
   pick: { flexDirection: "row", alignItems: "center", gap: 7 },
   links: { flexDirection: "row", justifyContent: "center", gap: 18 },

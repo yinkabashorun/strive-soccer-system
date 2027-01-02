@@ -78,3 +78,11 @@ describe("the Strive Elite sign-up story", () => {
     expect(a).toContain("data.user.app_metadata?.[NEEDS_PASSWORD] !== true");
   });
 });
+
+describe("the pick boxes never sit frozen on a phone that won't start a video", () => {
+  it("every clip goes through LiveClip, with a moving picture behind it", () => {
+    expect(read("components/elite/ProJoinForm.tsx")).not.toMatch(/<video/);
+    expect(read("components/elite/LiveClip.tsx")).toMatch(/NotAllowedError/);
+    for (const s of story.STORY_SPOTS) expect(existsSync(path.join(root, "public", story.storyTileMoving(s.id)))).toBe(true);
+  });
+});

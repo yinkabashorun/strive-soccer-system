@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { GuestQuestions } from "@/components/elite/GuestQuestions";
 
 // THE GUEST'S PICTURE, AND A SWIPE AWAY THE GUEST TALKING (Jan 2 2027, Coach
 // Yinka: "allow players to swipe from Tom's picture to his video on the
@@ -9,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 // keyboard. The video is fetched only once it is swiped to, starts by
 // itself (with sound where the phone allows it, else one tap turns it on),
 // stops when it leaves the screen, and never talks over the sales video.
-export function GuestSwipe({ photo, name, first, clip, still }: { photo: string; name: string; first: string; clip: string; still: string }) {
+export function GuestSwipe({ photo, questions, name, first, clip, still }: { photo: string; questions: string[]; name: string; first: string; clip: string; still: string }) {
   const rail = useRef<HTMLDivElement | null>(null);
   const video = useRef<HTMLVideoElement | null>(null);
   const [at, setAt] = useState(0);
@@ -80,6 +81,7 @@ export function GuestSwipe({ photo, name, first, clip, still }: { photo: string;
         <div className="relative aspect-[4/5] w-full flex-none snap-start snap-always">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photo} alt={name} loading="lazy" className="h-full w-full object-cover object-top" />
+          <GuestQuestions questions={questions} />
           <button type="button" onClick={() => go(1)} className="no-press absolute bottom-4 right-4 flex h-12 items-center gap-2 rounded-full bg-black/80 px-5 text-[16px] font-semibold text-white">
             Swipe to hear {first} <span aria-hidden>→</span>
           </button>

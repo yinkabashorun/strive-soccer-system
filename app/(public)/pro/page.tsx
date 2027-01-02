@@ -73,7 +73,7 @@ export default async function ProPage() {
 
         {guestShows(now) && (
           <section className="mb-10 mt-12 overflow-hidden rounded-3xl border border-[#c8a858]/40 bg-[#121212]">
-            {g.photo && <GuestSwipe photo={g.photo} name={g.name} first={g.name.split(" ")[0]} clip={GUEST_VIDEO.clip} still={GUEST_VIDEO.still} />}
+            {g.photo && <GuestSwipe photo={g.photo} questions={g.questions} name={g.name} first={g.name.split(" ")[0]} clip={GUEST_VIDEO.clip} still={GUEST_VIDEO.still} />}
             <div className="p-5">
               <p className="text-[17px] font-semibold text-[#d8bd78]">{guestLabel(now)}</p>
               <p className="mt-0.5 text-[14px] text-white/80">Live {g.when}</p>
@@ -83,14 +83,6 @@ export default async function ProPage() {
               </h2>
               <p className="mt-3 text-[19px] font-semibold leading-snug">{g.claim}</p>
               <p className="mt-2 text-[15px] leading-snug text-white/80">{g.proof}</p>
-              <p className="mt-6 text-[15px] font-semibold">Your player could ask:</p>
-              <ul className="mt-3 space-y-2">
-                {g.questions.map((q) => (
-                  <li key={q} className="rounded-2xl rounded-bl-md bg-white/10 px-4 py-3 text-[16px] leading-snug">
-                    {q}
-                  </li>
-                ))}
-              </ul>
               <p className="mt-4 text-[15px] leading-snug text-white/80">{g.line}</p>
               <p className="mb-3 mt-6 text-[15px] font-semibold">{g.close}</p>
               <CallCountdown from={now.toISOString()} startsAt={g.startsAt} />

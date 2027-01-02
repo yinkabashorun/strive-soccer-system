@@ -20,10 +20,13 @@ all=0
 [ "${1:-}" = "--all" ] && all=1
 mkdir -p public/drills/posters
 made=0
+# Pictures picked by hand (Jan 2 2027): the strike, not half a second in.
+# --all never writes over them.
+picked=" shooting-touch-past-right-side shooting-touch-past-left-side shooting-out-of-the-air shooting-dribble-through-and-shoot tutorial-volley tutorial-heading "
 for clip in public/drills/*.mp4; do
   name="$(basename "$clip" .mp4)"
   out="public/drills/posters/$name.jpg"
-  if [ "$all" -eq 0 ] && [ -s "$out" ]; then continue; fi
+  if [ -s "$out" ] && { [ "$all" -eq 0 ] || [[ "$picked" == *" $name "* ]]; }; then continue; fi
   ffmpeg -nostdin -loglevel error -y -ss 0.5 -i "$clip" -frames:v 1 \
     -vf "scale=540:-2" -q:v 11 "$out"
   made=$((made + 1))

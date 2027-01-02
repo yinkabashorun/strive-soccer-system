@@ -190,7 +190,8 @@ function Course({ course, barHeight, onPastTop }: { course: AppCourse; barHeight
 function Top({ course, top }: { course: AppCourse; top: number }) {
   const words = (
     <>
-      <Head size={40}>{course.name}</Head>
+      {/* a long name is set smaller, so it never covers the picture */}
+      <Head size={course.name.length > 28 ? 30 : 40}>{course.name}</Head>
       {course.subtitle ? (
         <Body dim size={14.5} style={{ marginTop: 8 }}>
           {course.subtitle}

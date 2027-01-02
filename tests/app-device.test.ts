@@ -1504,5 +1504,6 @@ describe("the first screen is for joining", () => {
     expect(bar).toContain("badgeBackgroundColor={color.gold}");
     expect(bar).toContain('<NativeTabs.Trigger.Badge>{" "}');
     expect(bar).not.toContain("selectedBackgroundColor");
+    expect(bar).toContain("crewUnread && settled");
   });
 });

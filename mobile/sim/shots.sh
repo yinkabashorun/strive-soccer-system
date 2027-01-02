@@ -182,6 +182,14 @@ SHOTS='
 46zb-crew-off|crewoff|clubs|12
 46zc-no-crew|nocrew|clubs|12
 47-train|social|-|13|film
+99a-bar-dot|locked|-|9
+99b-bar-nodot|nocrew|-|9
+99c-bar-dot|locked|-|9
+99d-bar-nodot|nocrew|-|9
+99e-bar-dot|locked|-|9
+99f-bar-nodot|nocrew|-|9
+99g-bar-dot|locked|-|9
+99h-bar-nodot|nocrew|-|9
 48-train-friends|social|friends|12
 49-train-week|social|my-week|12
 50-train-you|social|me|12

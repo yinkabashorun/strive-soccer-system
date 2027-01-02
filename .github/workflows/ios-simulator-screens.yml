@@ -45,7 +45,7 @@ permissions:
 jobs:
   screens:
     runs-on: macos-26
-    timeout-minutes: 110
+    timeout-minutes: 150
     defaults:
       run:
         working-directory: mobile
@@ -144,7 +144,20 @@ jobs:
           xcrun simctl terminate "$UDID" com.strivesoccer.elite || true
           # screenshots land in the folder Maestro is run from
           cd "$SCREENS"
-          maestro --device "$UDID" test "$GITHUB_WORKSPACE/mobile/sim/flows" 2>&1 | tee "$SCREENS/taps-log.txt"
+          if maestro --device "$UDID" test "$GITHUB_WORKSPACE/mobile/sim/flows" 2>&1 | tee "$SCREENS/taps-log.txt"; then exit 0; fi
+          # The flows that failed, once more on a freshly started simulator:
+          # when the simulator itself dies part way, every flow after it
+          # fails in seconds (20 of 25 in the run on aec0f67). The log keeps
+          # both passes, and a flow that fails twice still fails the run.
+          cp "$SCREENS/taps-log.txt" "$RUNNER_TEMP/first-pass.txt"
+          again=()
+          while read -r flow; do again+=("$GITHUB_WORKSPACE/mobile/sim/flows/$flow.yaml"); done < <(sed -n 's/^\[Failed\] \([^ ]*\) .*/\1/p' "$RUNNER_TEMP/first-pass.txt")
+          [ "${#again[@]}" -gt 0 ] || exit 1
+          xcrun simctl shutdown "$UDID" || true
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          echo "== second pass, the failed flows only ==" | tee -a "$SCREENS/taps-log.txt"
+          maestro --device "$UDID" test "${again[@]}" 2>&1 | tee -a "$SCREENS/taps-log.txt"
 
       - name: Shrink the pictures and write what ran
         if: always()

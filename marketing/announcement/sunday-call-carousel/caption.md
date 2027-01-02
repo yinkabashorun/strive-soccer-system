@@ -1,3 +1,15 @@
+# The Strive Elite carousel, "Same player. Two different years." (Jan 1 2027) THE ONE TO POST
+
+out/years/: 1.mp4, 2.mp4, 3.mp4, 4.jpg, 5.jpg, 6.jpg, 7.mp4, in that order. No dates, so any week. Link in bio = thestriveapp.com/pro.
+
+A year from now your player will be a year older either way.
+
+The team plan won't change much. What happens on the other days can.
+
+Tap the link in bio and start free. Strive Elite is on iPhone.
+
+---
+
 # Two posts, link in bio = thestriveapp.com/pro (Jan 1 2027)
 
 ## The main post (main-01 to main-08): any week, no dates, no guest named

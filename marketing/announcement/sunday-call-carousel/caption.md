@@ -1,12 +1,12 @@
-# The Strive Elite carousel, "Same player. Two different years." (Jan 1 2027) THE ONE TO POST
+# The Strive Elite announcement (Jan 1 2027) THE ONE TO POST
 
 out/years/: 1.mp4, 2.mp4, 3.mp4, 4.jpg, 5.jpg, 6.jpg, 7.mp4, in that order. No dates, so any week. Link in bio = thestriveapp.com/pro.
 
-A year from now your player will be a year older either way.
+We looked at what this would cost one session at a time and it made no sense to charge that.
 
-The team plan won't change much. What happens on the other days can.
+So we put all of it in one place and made it $29 a month. First 3 days free.
 
-Tap the link in bio and start free. Strive Elite is on iPhone.
+Send this to a parent whose player trains alone. Link in bio. Strive Elite is on iPhone.
 
 ---
 
